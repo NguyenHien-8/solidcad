@@ -21,22 +21,21 @@ pub use solidcraft_kernel_api::asked::{
 pub use solidcraft_kernel_api::asked::{FeatureScope, OpEvent, OpSink, Outcome, feature_scope, set_op_sink};
 use solidcraft_kernel_api::route::Route;
 
-/// The environment variable that names the kernel a run asks first, as for the loopback and
-/// Open CASCADE builds (`SOLIDCRAFT_KERNEL=probe`, say).
+/// The environment variable that names the kernel a run asks first, as for the loopback
+/// builds (`SOLIDCRAFT_KERNEL=probe`, say).
 pub const KERNEL_ENV: &str = "SOLIDCRAFT_KERNEL";
 
 /// The kernels the router itself handles by name, never registered: solidcore (the default),
-/// and the loopback and Open CASCADE of builds with those features.
+/// and the loopback. The retired `occt` name stays reserved for saved configurations.
 const BUILT_IN: &[&str] = &["solidcore", "loopback", "occt"];
 
 /// Whether this binary has the kernel the router handles itself by `name` ([`BUILT_IN`]):
-/// solidcore always, the loopback and Open CASCADE only in builds with their features. A run
+/// solidcore always, the loopback only in builds with its feature. A run
 /// that names one this build lacks runs on solidcore, so a measurement must check this first.
 pub fn built_in(name: &str) -> bool {
     match name.trim() {
         "solidcore" => true,
         "loopback" => cfg!(feature = "backend-loopback"),
-        "occt" => cfg!(feature = "backend-occt"),
         _ => false,
     }
 }
@@ -425,13 +424,13 @@ mod tests {
         assert_eq!((route.kernel_for("fillet"), route.kernel_for("shell")), (Some("loopback"), None));
     }
 
-    /// solidcore is always built in; the loopback and Open CASCADE only with their features; any
+    /// solidcore is always built in; the loopback only with its feature; any
     /// other name is not the router's own.
     #[test]
     fn the_routers_own_kernels_are_built_in_only_with_their_features() {
         assert!(built_in("solidcore") && built_in(" solidcore "));
         assert_eq!(built_in("loopback"), cfg!(feature = "backend-loopback"));
-        assert_eq!(built_in("occt"), cfg!(feature = "backend-occt"));
+        assert!(!built_in("occt"), "the retired backend must not be available");
         for other in ["probe", "missing", ""] {
             assert!(!built_in(other), "{other:?}");
         }

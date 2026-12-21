@@ -167,9 +167,6 @@ pub use solidcraft_kernel_api::import_records::{
     MAX_ASSEMBLY_DEPTH as IMPORT_MAX_DEPTH, MAX_BODIES as IMPORT_MAX_BODIES, MAX_VISITS as IMPORT_MAX_VISITS,
 };
 pub mod dxf;
-/// Open CASCADE beside solidcore, for measurement: which kernel runs what it takes.
-#[cfg(feature = "backend-occt")]
-pub mod foreign;
 pub mod form_maths;
 pub mod form_services;
 pub mod forms_view;

@@ -723,7 +723,6 @@ the way, and keeps the pcurves the kernel holds instead of fitting them again.
   STEP against 0.13 s exact; M30 × 1.5 over 64 turns (453 faces) 1.34 s against 0.59 s. What is
   left is fitting the pcurves of helices on the core's cylinder, which has no closed form on the
   cylinder's NURBS form, on either path.
-- The OCCT adapter still crosses by STEP; moving it onto exact bodies is its own change.
 
 ### What each backend loses
 

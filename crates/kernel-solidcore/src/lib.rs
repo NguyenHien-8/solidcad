@@ -1169,10 +1169,6 @@ mod tests;
 #[cfg(test)]
 mod trimmed_face_mesh_tests;
 
-// Open CASCADE compiled in beside solidcore, for measurement (`backend-occt`): the exchange the
-// router's `foreign` calls when it chooses that kernel.
-#[cfg(feature = "backend-occt")]
-pub mod occt_exchange;
 
 /// Shared compile-time input: `tests/step-regressions/block_edge_off_its_face.step`.
 pub const STEP_BLOCK_EDGE_OFF_ITS_FACE: &str =

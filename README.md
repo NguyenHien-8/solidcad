@@ -59,7 +59,6 @@ Every other package (ARM64, Snap, Flatpak, .deb, .rpm, portable) is on the [down
 
 ## Sponsors
 
-[![CI powered by Blacksmith](docs/sponsors/blacksmith-ci-powered.png)](https://www.blacksmith.sh)
 
 SolidCraft's CI runs on [Blacksmith](https://www.blacksmith.sh), which sponsors its CI minutes.
 

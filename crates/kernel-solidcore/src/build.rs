@@ -303,26 +303,8 @@ pub(crate) struct RevolutionPlan {
     pub angle: f64,
 }
 
-/// [`revolve`], [`revolve_whole`] and [`revolve_whole_sides`]'s revolution of `regions`, checked
-/// and planned region by region (for [`revolve_joining_arcs`], the pieces before the arcs join):
-/// what another kernel builds the same solids from, and what names them after.
-#[cfg(feature = "backend-occt")]
-pub(crate) fn revolution_plans_of(
-    plane: &Plane,
-    regions: &[Region2],
-    axis_origin: Vec2,
-    axis_dir: Vec2,
-    angle: f64,
-    one_curve: Option<&dyn Fn(&Seg2, &Seg2) -> bool>,
-) -> Result<Vec<RevolutionPlan>> {
-    let profile = match one_curve {
-        Some(f) => RevolveProfile::JoinFreeForm(f),
-        None => RevolveProfile::AsDrawn,
-    };
-    revolved(plane, regions, axis_origin, axis_dir, angle, profile, Ok)
-}
 
-/// The plans of [`revolution_plans_of`], each handed to `each` as soon as it is made: the
+/// The revolution plans, each handed to `each` as soon as it is made: the
 /// checks, on-axis snapping and side of the axis every revolve shares.
 fn revolved<T>(
     plane: &Plane,

@@ -156,7 +156,7 @@ const NO_READ_BACK: &[&str] = &[];
 /// one pure-Rust libm, so this export writes the same bytes on every platform and the macOS set
 /// that stood beside this table is gone: macOS now writes each of these digests. Eleven rows moved
 /// with it, measured as the exports' text just before and after #28481: `rod_doubled_edge.step`
-/// (both copies, 2 numbers by 4 ulp), `curve_warnings_block.step` (7 numbers, at most 2.8e-14) and
+/// (both copies, 2 numbers by 4 ulp) and
 /// `block_bore_rim_edge_without_curve.step` (385 numbers, at most 1.1e-14) change only in numbers.
 /// In `discord-2026-10-30-fillet.step`, `torus_patch_and_rest.step` and
 /// `tube_windows_covering_every_angle.step` a point, direction or axis now rounds to the same bits
@@ -219,7 +219,6 @@ const DIGESTS: &[(&str, &str)] = &[
     ("tests/step-regressions/cone_band_rims_same_winding.step", "5b6e4ab61f0e83df"),
     ("tests/step-regressions/cone_band_split_rim_same_winding.step", "d0cb565cdcb2a360"),
     ("tests/step-regressions/cr_edgetol_0001.step", "7773eee7c76dc421"),
-    ("tests/step-regressions/curve_warnings_block.step", "8f67cfc7269c3aa3"),
     ("tests/step-regressions/cylinder_rim_off_its_wall.step", "87df449c1ae0a37d"),
     ("tests/step-regressions/cylinder_rim_two_edges_at_spline_seam.step", "07ac2f82e6bbfe7c"),
     ("tests/step-regressions/cylinder_spline_rims.step", "ed34ee7908eddf1d"),

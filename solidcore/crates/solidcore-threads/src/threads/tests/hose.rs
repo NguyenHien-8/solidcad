@@ -7,7 +7,7 @@ use super::common::{
     HOSTILE_U64,
 };
 use crate::threads::hose::{
-    self, oracle, Angle, Class, HoseSize, Series, Service, Thread, NIPPLE_MINOR_MAX_KEPT, TABLE_X2,
+    self, oracle, Angle, Class, HoseSize, Series, Service, Thread, NIPPLE_MINOR_MAX_KEPT,
 };
 use crate::threads::pipe::{Size, Spelling};
 use crate::threads::{Provenance, Side, ThreadFailure};
@@ -121,77 +121,6 @@ fn catalogue_grades_follow_the_table() {
         seen += 1;
     }
     assert_eq!(seen, 10);
-}
-
-fn parse_row(text: &str) -> Vec<(String, String)> {
-    text.split(" | ")
-        .map(|kv| {
-            let (k, v) = kv.split_once(": ").unwrap();
-            (k.to_string(), v.to_string())
-        })
-        .collect()
-}
-
-/// Cross-check: the handbook's tables X.2, X.3 and X.6 as `all/tables-all.csv` holds them (`hose /
-/// hose_coupling_limits`, the reading of `h28_pipe.HOSE_COUPLING`), every one of the 17 rows and 18 columns from the
-/// library: the inputs, the ten printed limits, the tolerance and the deviations in lead and half angle.
-#[test]
-fn the_handbooks_table_as_read() {
-    let table = read_csv("all/tables-all.csv");
-    let mut rows = 0;
-    let mut cells = 0;
-    let mut produced = TABLE_X2.iter();
-    for r in table
-        .records
-        .iter()
-        .filter(|r| table.cell(r, "table") == "hose_coupling_limits")
-    {
-        let row = produced.next().unwrap();
-        let cols = parse_row(table.cell(r, "row"));
-        let threads: Vec<(Thread, _)> = oracle::database_threads()
-            .into_iter()
-            .filter(|(_, x)| *x == row)
-            .collect();
-        let t = threads.first().unwrap().0;
-        let n = t.limits(Class::Nipple).unwrap().limits;
-        let c = t.limits(Class::Coupling).unwrap().limits;
-        let tol = t.tolerances().unwrap();
-        let names: Vec<String> = threads
-            .iter()
-            .map(|(t, _)| oracle::designation(*t))
-            .collect();
-        for (k, v) in &cols {
-            let num = |x: f64| assert_eq!(v.parse::<f64>().unwrap(), x, "{t} {k}");
-            match k.as_str() {
-                "hose size and service" => assert_eq!(*v, oracle::hose_sizes_text(row)),
-                "symbol" => assert_eq!(*v, t.series().name()),
-                "threads per inch" => num(t.tpi()),
-                "allowance" => num(tol.allowance),
-                "pitch diameter tolerance" => num(tol.pitch_diameter),
-                "deviation in lead" => num(tol.lead_deviation),
-                "deviation in half angle" => {
-                    let a = tol.half_angle_deviation;
-                    assert_eq!(*v, format!("{} deg {} min", a.degrees, a.minutes), "{t}");
-                }
-                "nipple major max" => num(n.major_max.unwrap()),
-                "nipple major min" => num(n.major_min.unwrap()),
-                "nipple pitch max" => num(n.pitch_max.unwrap()),
-                "nipple pitch min" => num(n.pitch_min.unwrap()),
-                "nipple minor max" => num(n.minor_max.unwrap()),
-                "coupling minor min" => num(c.minor_min.unwrap()),
-                "coupling minor max" => num(c.minor_max.unwrap()),
-                "coupling pitch min" => num(c.pitch_min.unwrap()),
-                "coupling pitch max" => num(c.pitch_max.unwrap()),
-                "coupling major min" => num(c.major_min.unwrap()),
-                "threads of the list" => assert_eq!(*v, names.join("; ")),
-                other => panic!("column {other} not checked"),
-            }
-            cells += 1;
-        }
-        rows += 1;
-    }
-    assert!(produced.next().is_none());
-    assert_eq!((rows, cells), (17, 17 * 18));
 }
 
 /// The cell kept as printed, by name: 1 1/2-9NH nipple largest minor 1.8457 (the rule of the other rows gives

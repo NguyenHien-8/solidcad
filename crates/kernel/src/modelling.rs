@@ -76,10 +76,6 @@ fn primitive(p: &Primitive) -> Result<Body> {
     if let Some(made) = crate::held_kernel::ask(op.name(), |k| k.primitive(p)) {
         return made.and_then(|made| adopt::primitive(p, made));
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::primitive(p)) {
-        return made;
-    }
     match which(op) {
         Which::Solidcore => crate::held_kernel::reran(op.name(), || Solidcore.primitive(p)),
     }
@@ -111,10 +107,6 @@ fn extruded(plane: &Plane, regions: &[Region2], start: f64, end: f64, sides: Ext
     let op = OpKind::Extrude;
     if let Some(made) = crate::held_kernel::ask(op.name(), |k| k.extrude(plane, regions, start, end, sides)) {
         return made.and_then(|made| adopt::extrusion(plane, regions, start, end, sides, made));
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::extrude(plane, regions, start, end, sides)) {
-        return made;
     }
     match which(op) {
         Which::Solidcore => crate::held_kernel::reran(op.name(), || Solidcore.extrude(plane, regions, start, end, sides)),
@@ -236,10 +228,6 @@ fn revolved(plane: &Plane, regions: &[Region2], axis: Axis2, angle: f64, whole: 
     if let Some(made) = crate::held_kernel::ask(op.name(), |k| k.revolve(plane, regions, axis, angle, whole, sides)) {
         return made.and_then(adopt::made_each_from_nothing);
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::revolve(plane, regions, axis, angle, whole, sides)) {
-        return made;
-    }
     match which(op) {
         Which::Solidcore => crate::held_kernel::reran(op.name(), || Solidcore.revolve(plane, regions, axis, angle, whole, sides)),
     }
@@ -282,10 +270,6 @@ fn held_mirror_symmetric(parts: &[&Body], origin: Vec3, normal: Vec3) -> Option<
 /// The kernel's refusal (a result its check refuses).
 pub fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
     if let Some(made) = held_boolean(a, b, op) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::boolean(a, b, op)) {
         return made;
     }
     match which(OpKind::Boolean) {
@@ -397,10 +381,6 @@ pub fn fillet(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
     if let Some(made) = held_body(body, OpKind::Fillet, |k, h| k.fillet(h, edges, radius, FilletTurn::Mitre)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::fillet(body, edges, radius)) {
-        return made;
-    }
     match which(OpKind::Fillet) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::Fillet.name(), || Solidcore.fillet(body, edges, radius, FilletTurn::Mitre)),
     }
@@ -417,10 +397,6 @@ pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTur
     if let Some(made) = held_one(body, OpKind::Fillet, |k, h| k.fillet_removing(h, edges, radius, turn)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::fillet_removing(body, edges, radius, turn)) {
-        return made;
-    }
     match which(OpKind::Fillet) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::Fillet.name(), || Solidcore.fillet_removing(body, edges, radius, turn)),
     }
@@ -432,10 +408,6 @@ pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTur
 /// As [`fillet`].
 pub fn fillet_each(body: &Body, edges: &[Vec3], radii: &[f64], turn: FilletTurn) -> Result<Body> {
     if let Some(made) = held_body(body, OpKind::Fillet, |k, h| k.fillet_each(h, edges, radii, turn)) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::fillet_each(body, edges, radii, turn)) {
         return made;
     }
     match which(OpKind::Fillet) {
@@ -466,10 +438,6 @@ pub fn chamfer_carrying_face(body: &Body, edges: &[Vec3], distance: f64) -> Resu
     if let Some(made) = held_body(body, OpKind::Chamfer, |k, h| k.chamfer_carrying_face(h, edges, distance)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::chamfer_carrying_face(body, edges, distance)) {
-        return made;
-    }
     match which(OpKind::Chamfer) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::Chamfer.name(), || Solidcore.chamfer_carrying_face(body, edges, distance)),
     }
@@ -494,10 +462,6 @@ pub fn chamfer_sides_carrying_face(body: &Body, edges: &[Vec3], d1: f64, side: C
 /// The kernel's refusal (a distance too large, an edge it cannot cut).
 pub fn chamfer(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
     if let Some(made) = held_body(body, OpKind::Chamfer, |k, h| k.chamfer(h, edges, distance)) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::chamfer(body, edges, distance)) {
         return made;
     }
     match which(OpKind::Chamfer) {
@@ -548,10 +512,6 @@ pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
     if let Some(made) = held_body_as(b, OpKind::Shell, |k, h| k.shell(h, open, thickness), |made| adopt::shell(b, open, thickness, made)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::shell(b, open, thickness)) {
-        return made;
-    }
     match which(OpKind::Shell) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::Shell.name(), || Solidcore.shell(b, open, thickness)),
     }
@@ -563,10 +523,6 @@ pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
 /// The kernel's refusal (a sheet that cannot be offset that far).
 pub fn thicken(body: &Body, thickness: f64, symmetric: bool) -> Result<Body> {
     if let Some(made) = held_body(body, OpKind::Thicken, |k, h| k.thicken(h, thickness, symmetric)) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::thicken(body, thickness, symmetric)) {
         return made;
     }
     match which(OpKind::Thicken) {
@@ -606,10 +562,6 @@ pub fn offset_faces(b: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
     if let Some(made) = held_body(b, OpKind::OffsetFaces, |k, h| k.offset_faces(h, at, distance)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::offset_faces(b, at, distance)) {
-        return made;
-    }
     match which(OpKind::OffsetFaces) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::OffsetFaces.name(), || Solidcore.offset_faces(b, at, distance)),
     }
@@ -638,10 +590,6 @@ pub fn transform_face(b: &Body, at: Vec3, translate: Vec3, origin: Vec3, axis: V
 /// The kernel's refusal (a face it cannot tilt).
 pub fn draft(b: &Body, faces: &[Vec3], neutral: &Plane, pull: Vec3, angle: f64) -> Result<Body> {
     if let Some(made) = held_body(b, OpKind::Draft, |k, h| k.draft(h, faces, neutral, pull, angle)) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::draft(b, faces, neutral, pull, angle)) {
         return made;
     }
     match which(OpKind::Draft) {
@@ -777,10 +725,6 @@ pub fn split_body(body: &Body, tool: &SplitTool) -> Result<Vec<Body>> {
     if let Some(made) = held_as(body, OpKind::Split, ask, |made| adopt::pieces(made, body)) {
         return made;
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::split_body(body, tool)) {
-        return made;
-    }
     match which(OpKind::Split) {
         Which::Solidcore => crate::held_kernel::reran(OpKind::Split.name(), || Solidcore.split_body(body, tool)),
     }
@@ -836,10 +780,6 @@ pub fn trim_keep(body: &Body, tool: &SplitTool, keep: TrimKeep) -> Result<Body> 
         k.trim_keep(h, &held_tool(tool, sheet.as_ref(), k)?, keep)
     };
     if let Some(made) = held_as(body, OpKind::Split, ask, |made| adopt::made_from(made, body)) {
-        return made;
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::trim_keep(body, tool, keep)) {
         return made;
     }
     match which(OpKind::Split) {
@@ -1023,10 +963,6 @@ pub fn loft_with_rails(sections: &[(Plane, Loop2)], rails: &[Vec<Vec3>], fit: Ra
     if let Some(made) = crate::held_kernel::ask(op.name(), |k| k.loft(sections, rails, fit)) {
         return made.and_then(adopt::made_from_nothing);
     }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::loft_with_rails(sections, rails, fit)) {
-        return made;
-    }
     match which(op) {
         Which::Solidcore => crate::held_kernel::reran(op.name(), || Solidcore.loft(sections, rails, fit)),
     }
@@ -1080,10 +1016,6 @@ pub fn loft_to_point_with_rails(plane: &Plane, lp: &Loop2, apex: Vec3, rails: &[
     let op = OpKind::Loft;
     if let Some(made) = crate::held_kernel::ask(op.name(), |k| k.loft_to_point(plane, lp, apex, rails, fit)) {
         return made.and_then(adopt::made_from_nothing);
-    }
-    #[cfg(feature = "backend-occt")]
-    if let Some(made) = crate::foreign::asked(|| solidcraft_kernel_solidcore::occt_exchange::loft_to_point_with_rails(plane, lp, apex, rails, fit)) {
-        return made;
     }
     match which(op) {
         Which::Solidcore => crate::held_kernel::reran(op.name(), || Solidcore.loft_to_point(plane, lp, apex, rails, fit)),

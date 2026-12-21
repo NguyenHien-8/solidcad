@@ -1496,8 +1496,6 @@ crates/kernel-api/src/face_surface.rs:dot components=5
 crates/kernel-probe/src/lib.rs:ProbeBox::tessellate triangles=1
 crates/kernel-probe/src/lib.rs:ProbeKernel::split_body components=9
 crates/kernel-probe/src/lib.rs:extruded_rectangle components=10
-crates/kernel-solidcore/src/backend/occt.rs:Occt::draft components=9
-crates/kernel-solidcore/src/backend/occt.rs:Occt::primitive components=3
 crates/kernel-solidcore/src/blend.rs:Faces::direction_into_face cross=1,normalized=2
 crates/kernel-solidcore/src/blend.rs:Faces::natural_plane_normal cross=1,normalized=1
 crates/kernel-solidcore/src/blend.rs:Faces::normal_at cross=1,normalized=1

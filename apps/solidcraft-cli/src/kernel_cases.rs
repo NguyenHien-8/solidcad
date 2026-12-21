@@ -20,7 +20,7 @@ fn kernel() -> String {
 
 /// An error when `SOLIDCRAFT_KERNEL` names a kernel this build has none of: the cases would run
 /// on solidcore under that kernel's name. The router's own this build has (solidcore always, the
-/// loopback and Open CASCADE with their features: `held_kernel::built_in`) and the kernels this
+/// loopback with its feature: `held_kernel::built_in`) and the kernels this
 /// binary is built with ([`crate::compiled_kernels`]) are known.
 fn kernel_known() -> Result<(), String> {
     let name = kernel();

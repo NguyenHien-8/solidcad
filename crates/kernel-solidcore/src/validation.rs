@@ -2263,47 +2263,4 @@ mod tests {
         assert_ne!(decided_on(&fresh, None), Some(other), "the part's own check is another: a heal on it runs");
     }
 
-    /// solidcore#3653, with a public part: `curve_warnings_block.step` is a 12-face block the
-    /// kernel cut from the input of CADGenBench task 214 around one of its imported B-spline
-    /// edges, which fails five of SMLib's warning-level tests (near-kinks, slow and zero-speed
-    /// points, repeated control points) and nothing else, as the part does. A 1 mm slab cut off
-    /// each of its six sides, clear of that edge and through the faces beside it, builds under
-    /// each mode that checks, and the result fails no warning more often than the block.
-    #[test]
-    fn an_imported_part_failing_only_curve_warnings_is_cut_on_every_side() {
-        let text = include_str!("../../../tests/step-regressions/curve_warnings_block.step");
-        let part = crate::step_import(text).unwrap().bodies.remove(0).body;
-        let had = failing_check(&part).unwrap().into_failure().expect("the block fails SMLib's check");
-        assert!(had.tests.iter().all(|t| matches_named_test(&t.name, WARNING_TESTS)), "only warnings: {had}");
-        assert_eq!(had.tests.len(), 5, "{had}");
-        let b = part.exact_bounds().unwrap();
-        let volume = crate::measure(&part).unwrap().volume;
-        let (lo, hi) = ([b.min.x, b.min.y, b.min.z], [b.max.x, b.max.y, b.max.z]);
-        for axis in 0..3 {
-            for top in [false, true] {
-                let (mut from, mut to) = (lo.map(|c| c - 1.0), hi.map(|c| c + 1.0));
-                if top {
-                    from[axis] = hi[axis] - 1.0;
-                } else {
-                    to[axis] = lo[axis] + 1.0;
-                }
-                let v = |p: [f64; 3]| solidcore_record::Vec3::new(p[0], p[1], p[2]);
-                let slab = crate::box_solid(v(from), v(to)).unwrap();
-                for mode in [Validation::EachFeature, Validation::EachStep] {
-                    let (cut, deferred) = validating(mode, || crate::boolean(&part, &slab, crate::BoolOp::Cut));
-                    let cut = cut.unwrap_or_else(|e| panic!("axis {axis} top {top} {mode:?}: {e}")).expect("a body");
-                    if deferred {
-                        check_kept(&cut).unwrap_or_else(|e| panic!("axis {axis} top {top} {mode:?}: {e}"));
-                    }
-                    let removed = volume - crate::measure(&cut).unwrap().volume;
-                    assert!(removed > 0.0, "axis {axis} top {top}: the slab cuts the block ({removed})");
-                    let left = failing_check(&cut).unwrap().into_failure().expect("the edge still warns");
-                    for t in &left.tests {
-                        let before = had.tests.iter().find(|h| h.name == t.name).map_or(0, |h| h.times);
-                        assert!(matches_named_test(&t.name, WARNING_TESTS) && t.times <= before, "axis {axis} top {top}: {left}");
-                    }
-                }
-            }
-        }
-    }
 }

@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
+> Historical measurements below refer to the original 119-case corpus. This checkout retains 94 cases; the 25 paper-derived cases and their illustrations have been removed.
+
 # Surface/surface intersection
 
 This page describes how solidcore intersects two surfaces: the theory the code rests on, the
@@ -165,7 +167,6 @@ Why, in the code: `find_interior_curves` drops a leaf pair whose normals are wit
 
 *Look at the four interior contacts in the parameter-space panels: none is in the output. From #17.*
 
-![y23_t6_ex4: an isolated tangential point, missed.](ssi/smlib-y23_t6_ex4_tangential_point.png)
 
 *Look at the close-up: the single tangential point has no output point. From #17.*
 
@@ -189,7 +190,6 @@ steps straight through a branch point (§4.4).
 
 *Look at the marked crossing: an output curve runs through it without ending. From #17.*
 
-![y23_fig1a: two loops crossing at two points, not split.](ssi/smlib-y23_fig1a_two_loops_cross.png)
 
 *Look at the two crossings of the loops: neither ends a curve. From #17.*
 
@@ -218,19 +218,15 @@ comes back empty is reversed.
 
 *Look at the output list: the one tangent line is returned once in each direction. From #17.*
 
-![y23_t6_ex1: a tangent line returned twice and 3.4e-5 off the surfaces.](ssi/smlib-y23_t6_ex1_tangent_line.png)
 
 *Look at the close-up: the duplicated tangent line sits off the exact curve. From #17.*
 
-![y23_t2_ex1: a straight second-order contact; the tangent curve collapses to its end points.](ssi/smlib-y23_t2_ex1_tangent_line.png)
 
 *Look at the output: two end points where a whole tangent line should be. From #17.*
 
-![y23_fig1f: a second-order contact where the sheets cross; the tangent curve collapses to its end points.](ssi/smlib-y23_fig1f_high_order_contact.png)
 
 *Look at the contact curve: only its two ends are returned. From #17.*
 
-![y23_t2_ex2: a tangential curve covered at 23%.](ssi/smlib-y23_t2_ex2_tangential_curve.png)
 
 *Look at the coverage: the output follows under a quarter of the tangent curve. From #17.*
 
@@ -238,7 +234,6 @@ comes back empty is reversed.
 
 *Look at the status line: the intersection fails instead of returning the contact parabola. From #17.*
 
-![y23_t2_ex5: two loops, one tangential along its whole length; the call fails with SM_ERR_NULL_POINTER.](ssi/smlib-y23_t2_ex5_two_loops.png)
 
 *Look at the tangential loop: nothing of it comes back at 1e-6. From #17.*
 
@@ -253,19 +248,15 @@ torus/ellipsoid pairs and appendix Example 2. Each image has three columns: the 
 case rendered from the fitted camera, and the two overlaid; the top row is the paper's surfaces panel
 and the bottom row its result panel.
 
-![Reconstruction of Yang, Jia and Yan's Fig. 1a, two loops crossing.](ssi/fit-y23_fig1a_two_loops_cross.png)
 
 *Look at the overlay column: the rebuilt surfaces and loops sit on the paper's figure. From #17.*
 
-![Reconstruction of Fig. 1f, a high-order contact.](ssi/fit-y23_fig1f_high_order_contact.png)
 
 *Look at the result panel: the rebuilt contact curve matches the paper's. From #17.*
 
-![Reconstruction of Table 2, example 5, two loops.](ssi/fit-y23_t2_ex5_two_loops.png)
 
 *Look at the overlay: both loops, the tangential one included, match the paper's. From #17.*
 
-![Reconstruction of Table 6, example 6, four boundary curves.](ssi/fit-y23_t6_ex6_four_boundary_curves.png)
 
 *Look at the four boundary curves in the result panel against the paper's. From #17.*
 

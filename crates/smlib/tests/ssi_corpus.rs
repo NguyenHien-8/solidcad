@@ -23,7 +23,7 @@ use ssi_score::{Case, Coverage, EngineCurve, EngineResult, Outcome, Score, Toler
 
 fn all_cases() -> Vec<Case> {
     let ids = case_ids();
-    assert_eq!(ids.len(), 119, "corpus case count");
+    assert_eq!(ids.len(), 94, "corpus case count");
     ids.iter().map(|id| load_case(id).unwrap_or_else(|e| panic!("{id}: {e}"))).collect()
 }
 
@@ -66,12 +66,6 @@ fn truth_as_output(case: &Case) -> EngineResult {
 #[test]
 fn every_case_parses_and_cites_its_source() {
     let cases = all_cases();
-    let y23: Vec<&Case> = cases.iter().filter(|c| c.id.starts_with("y23_")).collect();
-    assert_eq!(y23.len(), 25);
-    for c in &y23 {
-        let src = c.json.get("source").and_then(Value::as_str).unwrap_or_default();
-        assert!(src.contains("Yang, Jia & Yan 2023"), "{}: source {src:?}", c.id);
-    }
     for c in &cases {
         assert_eq!(c.surfaces.len(), 2, "{}", c.id);
         assert!(c.cov_tol > 0.0, "{}", c.id);
@@ -307,7 +301,7 @@ fn parity_with_python_scorer() {
         .unwrap_or_default();
     let py = python_json(&std::fs::read_to_string(&scores).expect("scores"));
     let py = py.as_array().expect("score list");
-    assert_eq!(py.len(), 119, "score.py scored {} cases", py.len());
+    assert_eq!(py.len(), 94, "score.py scored {} cases", py.len());
 
     let scored = par_map(py, |p| {
         let id = p["id"].as_str().expect("id");
@@ -359,7 +353,7 @@ fn parity_with_python_scorer() {
             problems.push(format!("{id}: {b}"));
         }
     }
-    println!("{same}/119 identical verdicts");
+    println!("{same}/94 identical verdicts");
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
@@ -454,31 +448,6 @@ const GSI_1E6_PASS: &[&str] = &[
     "c9n_rational_deg5_cyl_arc",
     "c9n_rational_deg5_sphere_arc",
     "c9n_refined_torus_sphere",
-    "y23_appendix_ex2",
-    "y23_fig1a_two_loops_cross",
-    "y23_fig1b_two_arcs_and_point",
-    "y23_fig1c_boundary_triangle",
-    "y23_fig1d_two_quads",
-    "y23_fig1e_loops_touching",
-    "y23_fig1f_high_order_contact",
-    "y23_fig1g_three_points",
-    "y23_t2_ex1_tangent_line",
-    "y23_t2_ex2_tangential_curve",
-    "y23_t2_ex3_loop_two_curves",
-    "y23_t2_ex4_tangential_curve_saddle",
-    "y23_t2_ex5_two_loops",
-    "y23_t2_ex6_loop_and_point",
-    "y23_t3_ex1_torus_ellipsoid",
-    "y23_t3_ex2_torus_ellipsoid",
-    "y23_t3_ex3_torus_ellipsoid",
-    "y23_t3_ex4_torus_ellipsoid",
-    "y23_t3_ex5_torus_ellipsoid",
-    "y23_t6_ex1_tangent_line",
-    "y23_t6_ex2_tangential_arc",
-    "y23_t6_ex3_two_crossing_curves",
-    "y23_t6_ex4_tangential_point",
-    "y23_t6_ex5_four_boundary_curves",
-    "y23_t6_ex6_four_boundary_curves",
 ];
 
 /// The corpus runner's samples per curve.
@@ -631,5 +600,5 @@ fn solidcore_global_intersect_at_1e_6() {
     let newly: Vec<_> = passed.difference(&listed).collect();
     let lost: Vec<_> = listed.difference(&passed).collect();
     assert!(newly.is_empty() && lost.is_empty(), "now pass (add to GSI_1E6_PASS): {newly:?}; no longer pass: {lost:?}");
-    assert_eq!(passed.len(), 111);
+    assert_eq!(passed.len(), 86);
 }

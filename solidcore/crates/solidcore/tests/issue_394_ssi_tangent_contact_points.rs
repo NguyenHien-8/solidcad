@@ -3,8 +3,8 @@
 //! leaf pair whose normals are (nearly) parallel or whose local intersection finds
 //! nothing, which is exactly where two surfaces only touch.
 //!
-//! The cases are the ssi-corpus' `c3n_parab_apex`, `c3n_four_points` and
-//! `y23_t6_ex4_tangential_point` (jyviko/ssi-corpus `b04c8a6`, surfaces copied here),
+//! The cases are the ssi-corpus' `c3n_parab_apex` and `c3n_four_points`
+//! (jyviko/ssi-corpus `b04c8a6`, surfaces copied here),
 //! intersected as `difftest --ssi-corpus` does (natural domains, edges on, approximation
 //! tolerance `1e-6`). The pinned C++ returns nothing; the kernel returns each true
 //! contact as one degenerate `TOUCHING` curve.
@@ -161,38 +161,6 @@ fn four_points() -> (Surface, Surface) {
     (quartic, plane_z0())
 }
 
-fn y23_t6_ex4() -> (Surface, Surface) {
-    let sheet = bezier(
-        2,
-        &[
-            [0.585068, -4.333621, 0.85481695],
-            [0.509593, -2.311593, 0.5250965],
-            [0.669593, -0.459544, 0.30328915],
-            [2.443775, -4.072479, 1.4661931],
-            [2.683173, -2.230938, 1.2737512500000001],
-            [2.606752, -0.802878, 1.0327949],
-            [4.352898999999999, -4.311293, 2.1702085999999996],
-            [3.775453, -2.642078, 1.7177202500000002],
-            [4.357476, -0.5659029999999998, 1.6100020500000003],
-        ],
-    );
-    let curved = bezier(
-        2,
-        &[
-            [1.552345, -3.378542, 1.3577967955163],
-            [1.413697, -2.416558, 1.0168665955163],
-            [1.564005, -1.463028, 1.0783390955163001],
-            [2.315583, -4.142466, 1.1463361955163],
-            [2.681395, -2.343542, 0.8564259955163002],
-            [2.312151, -0.687855, 0.6307317455163002],
-            [3.405102, -3.332677, 2.3130169955163],
-            [3.0195729999999994, -2.454211, 1.8982061455163002],
-            [3.414793, -1.522873, 2.0487266455163002],
-        ],
-    );
-    (sheet, curved)
-}
-
 #[test]
 fn issue_394_finds_the_paraboloid_apex() {
     let (a, b) = parab_apex();
@@ -294,19 +262,6 @@ fn nearby_distinct_contacts_survive_certification_against_a_trim_edge() {
             );
         }
     }
-}
-
-#[test]
-fn issue_394_finds_the_y23_tangential_point() {
-    let (a, b) = y23_t6_ex4();
-    let x = intersect(&a, &b);
-    // the corpus' truth, to its own data's precision (the control points have six to
-    // eight digits)
-    assert_points(
-        &touching_points(&x, &a, &b),
-        &[[2.2399990803239955, -2.4200008322270063, 1.1469998029474493]],
-        1e-5,
-    );
 }
 
 /// `z = 1e8 x ((x-a)² + y²)` over `[-l, l] × [-b, b]`: its zero set is the

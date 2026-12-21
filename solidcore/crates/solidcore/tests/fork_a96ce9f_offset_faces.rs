@@ -38,13 +38,10 @@ use solidcore::offset::offset_faces::{OffsetFacesExecutive, OffsetFacesRefusal};
 use solidcore::primitive::api_primitives::{create_box, create_cylinder};
 use solidcore::query::api_queries::brep_is_manifold_solid;
 use solidcore::surface::plane::Plane;
-use solidcore::topology::api_files::read_brep_from_file;
 use solidcore::topology::brep::p1 as bp1;
-use solidcore::topology::brep::p10::TopologyEnv;
 use solidcore::topology::brep::p2::ArenaNotifyState;
 use solidcore::topology::brep::p3;
 use solidcore::topology::face::p2 as face2;
-use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{edge, vertex, Brep, EdgeId, FaceId, NamingScheme};
 use solidcore::Kernel;
 
@@ -313,27 +310,6 @@ fn a_face_without_blends_moves_as_the_local_operation_moves_it() {
     assert_eq!(b.face_list().len(), 6);
 }
 
-/// A 5 x 4 x 3 block the kernel cut from the part of tangency-labs/solidcraft#17598
-/// (`CADGenBench` task 215, imported from STEP; `data/issue_17598_pole_corner_patch.smb`)
-/// around a three-sided corner patch: a B-spline whose one side closes to a pole, where
-/// two of its edges end, one of them on a plane beside it.
-fn pole_corner_block(k: &mut Kernel) -> Brep {
-    let data = include_bytes!("data/issue_17598_pole_corner_patch.smb").to_vec();
-    let mut attributes = AttributeStore::default();
-    let mut records = NotifyRecords::new();
-    let key = solidcore::topology::loopuse::notify_ref;
-    let mut env = TopologyEnv {
-        all_attributes: &[],
-        attributes: &mut attributes,
-        key_of: &key,
-        records: &mut records,
-        next_key: 1 << 50,
-    };
-    let mut b = read_brep_from_file(k, Some(data), false, false, &mut env).unwrap();
-    b.refresh_cached_topology();
-    b
-}
-
 /// The faces, edges, vertices and shells of `b`.
 fn counts(k: &mut Kernel, b: &Brep) -> (usize, usize, usize, usize) {
     (
@@ -342,39 +318,6 @@ fn counts(k: &mut Kernel, b: &Brep) -> (usize, usize, usize, usize) {
         bp1::vertices(b, None).unwrap().len(),
         bp1::shells(k, b, None).unwrap().len(),
     )
-}
-
-/// tangency-labs/solidcraft#17598: every face of the block moved by the local operation
-/// failed with "a kept edge use, nor its mate, has an offset", whichever face it was. The
-/// patch keeps its surface and is rebuilt from its own loops; its edge on the plane runs
-/// into the pole at v = 0, and dropped again from the lifted edge its trim curve ended at
-/// the pole at v = 0.0113, so its middle no longer matched the original's and the kept
-/// edge had no offset. Moving the bottom down 0.2 leaves the patch and every edge as they
-/// were, and the block grows by the bottom's area times 0.2: its walls stand square on
-/// it (measured 7.6e-10 off).
-#[test]
-fn a_face_moved_beside_a_corner_patch_with_a_pole_keeps_the_patchs_edges() {
-    let mut k = Kernel::default();
-    let mut b = pole_corner_block(&mut k);
-    assert_eq!(counts(&mut k, &b), (13, 31, 20, 2));
-    let bottom: Vec<FaceId> = b
-        .face_list()
-        .iter()
-        .copied()
-        .filter(|&f| face_points(&b, f).iter().all(|p| (p.z - 11.0).abs() < 1e-9))
-        .collect();
-    assert_eq!(bottom.len(), 1);
-    assert!(is_plane(&b, bottom[0]));
-    let before = volume(&k, &mut b);
-    let area = face_area(&k, &mut b, bottom[0], 1e-9).unwrap();
-    let mut ex = OffsetFacesExecutive::new();
-    ex.offset_faces(&mut k, &mut b, &bottom, 0.2).unwrap();
-    assert_eq!(ex.refusal(), OffsetFacesRefusal::None);
-    assert!(brep_is_manifold_solid(&b).unwrap());
-    assert_eq!(counts(&mut k, &b), (13, 31, 20, 2));
-    let got = volume(&k, &mut b);
-    let want = before + 0.2 * area;
-    assert!(near(got, want, 1e-8), "volume {got}, want {want}");
 }
 
 /// A 20 x 20 x 5 plate with a hole r 3 through it, its top moved up 1 by the local

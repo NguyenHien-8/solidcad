@@ -1,7 +1,7 @@
 //! solidcore's STEP crossing ([`solidcraft_kernel_api::StepCrossing`]): what a kernel built
 //! outside this tree uses to take a record as STEP and give its bodies back as STEP, when it
 //! cannot read or write the record itself. solidcore's own STEP writer and reader do the work,
-//! as for the Open CASCADE experiment (`backend::occt`); the router installs this at start.
+//! when the router installs this at start.
 
 use solidcore_record::brep::Brep;
 use solidcraft_kernel_api::{BackendError, RecordMarks, StepCrossing};

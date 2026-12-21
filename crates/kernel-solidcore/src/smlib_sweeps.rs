@@ -84,11 +84,6 @@ pub(crate) use imp::{
     loft_to_point_with_rails, nearest_on_chain, path_curve, project_onto_face, rail_curves, railed_skin, revolve, screw, screw_holds_axis,
     screw_radial, sheet_curves, skin_sections, sphere, sweep, sweep_controlled, torus,
 };
-#[cfg(feature = "backend-occt")]
-pub(crate) use imp::{
-    cylinder_circle, extrusion_curves, loft_curves_of, name_extrusion, name_loft, name_loft_to_point, name_revolution, revolution_curves,
-    section_curves,
-};
 #[cfg(test)]
 pub(crate) use imp::{loft_joined_turns_back, loft_piece_by_piece};
 pub(crate) use imp::{name_cylinder, name_revolved_primitive};
@@ -899,15 +894,6 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
-    /// The curves another kernel extrudes for [`extrude`] without a draft along the normal
-    /// (`sign` 1): the profile `pieces` moved `from` along `plane`'s normal and broken at their
-    /// seams, each run of one curve as one curve, loop after loop, and the unit direction.
-    #[cfg(feature = "backend-occt")]
-    pub(crate) fn extrusion_curves(plane: &Plane, pieces: &[Piece], from: f64) -> Result<(Vec<Curve>, [f64; 3])> {
-        let base = plane.offset(from);
-        let n = profile_normal(plane)?;
-        Ok((curves(&base, &broken_at_seams(&base, pieces)?)?, p(n)))
-    }
 
     /// The unit normal of a profile's plane.
     fn profile_normal(plane: &Plane) -> Result<Vec3> {
@@ -957,16 +943,6 @@ mod imp {
         Ok(extrude_sources(&roles, pieces, Some(region), plane, &base, &top))
     }
 
-    /// `body`, another kernel's extrusion of [`extrusion_curves`] by `distance`, with the roles,
-    /// construction sources and history [`extrude`] gives its own.
-    #[cfg(feature = "backend-occt")]
-    pub(crate) fn name_extrusion(body: Body, plane: &Plane, pieces: &[Piece], region: Option<&Region2>, from: f64, distance: f64) -> Result<Body> {
-        let base = plane.offset(from);
-        let pieces = &broken_at_seams(&base, pieces)?;
-        let top = plane.offset(from + distance);
-        let edges = seeds(&base, pieces, |q| q);
-        named_extrusion(body, plane, pieces, region, &base, &top, &edges, true)
-    }
 
     /// The solid `pieces` (one closed loop) on `plane` sweep, moved `from` along its normal and
     /// drafted `d` over `distance` along `sign` × the normal, as [`extrude`] builds it, without
@@ -2972,19 +2948,7 @@ mod imp {
         loft_roles(body_from_record(&record, "loft")?, sections, first)
     }
 
-    /// The section curves [`loft`] skins (each piece a curve of its own), section by section:
-    /// what another kernel lofts.
-    #[cfg(feature = "backend-occt")]
-    pub(crate) fn loft_curves_of(sections: &[(Plane, Vec<Piece>)]) -> Result<Vec<Vec<Curve>>> {
-        loft_section_curves(sections, false)
-    }
 
-    /// `body`, another kernel's loft of [`loft_curves_of`], with the roles and history [`loft`]
-    /// gives its own.
-    #[cfg(feature = "backend-occt")]
-    pub(crate) fn name_loft(body: Body, sections: &[(Plane, Vec<Piece>)], first: usize) -> Result<Body> {
-        loft_roles(body, sections, first)
-    }
 
     /// `body`, a loft through `sections` (`first` as [`loft`] takes it), with the roles and the
     /// history its faces and walls have.
@@ -3167,11 +3131,6 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
-    /// The section curves [`loft_to_point`] lofts: what another kernel lofts.
-    #[cfg(feature = "backend-occt")]
-    pub(crate) fn section_curves(plane: &Plane, pieces: &[Piece]) -> Result<Vec<Curve>> {
-        curves(plane, pieces)
-    }
 
     /// [`loft_to_point`] following 1…[`crate::MAX_LOFT_RAILS`] guide `rails` (polylines from the
     /// section to the apex), `fit` saying how one or two reshape the section on the way (three or
