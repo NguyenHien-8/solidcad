@@ -86,6 +86,16 @@ pub fn route_of(kernel: Option<&str>, route: Option<&str>, compiled: &[Arc<dyn H
         notes.extend(ignored.into_iter().map(|i| format!("{ROUTE_ENV}: `{}` left out: {}", i.part, i.why)));
         chosen = chosen.with(over);
     }
+    if chosen.first.as_deref() == Some("occt") {
+        notes.push(format!("{ROUTE_ENV}: `*=occt` names the retired OCCT kernel; solidcore runs its operations"));
+        chosen.first = None;
+    }
+    for (op, kernel) in &mut chosen.ops {
+        if kernel == "occt" {
+            notes.push(format!("{ROUTE_ENV}: `{op}=occt` names the retired OCCT kernel; solidcore runs that operation"));
+            *kernel = "solidcore".to_owned();
+        }
+    }
     let mut kernels = Vec::new();
     for name in chosen.kernels() {
         if BUILT_IN.contains(&name) {
@@ -146,7 +156,11 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
     }
     let kernel = kernel.map(str::to_owned).or_else(|| std::env::var(KERNEL_ENV).ok());
     if let Some(name) = kernel.as_deref().map(str::trim).filter(|k| BUILT_IN.contains(k) && !built_in(k)) {
-        log::warn!("{KERNEL_ENV}={name}: this build has no {name} kernel (its feature is off); solidcore runs everything");
+        if name == "occt" {
+            log::warn!("{KERNEL_ENV}={name}: the OCCT kernel has been retired; operations without another route run on solidcore");
+        } else {
+            log::warn!("{KERNEL_ENV}={name}: this build has no {name} kernel (its feature is off); operations without another route run on solidcore");
+        }
     }
     let route = [std::env::var(ROUTE_ENV).ok(), route.map(str::to_owned)].into_iter().flatten().collect::<Vec<_>>().join(",");
     #[cfg_attr(not(feature = "backend-loopback"), expect(unused_mut))]
@@ -422,6 +436,30 @@ mod tests {
         let (route, kernels, notes) = route_of(Some("loopback"), Some("fillet=loopback"), &compiled);
         assert!(kernels.is_empty() && notes.is_empty(), "the router registers the loopback itself: {notes:?}");
         assert_eq!((route.kernel_for("fillet"), route.kernel_for("shell")), (Some("loopback"), None));
+    }
+
+    /// A saved OCCT route warns and normalises to solidcore without changing other routes.
+    #[test]
+    fn retired_occt_routes_warn_and_run_on_solidcore() {
+        let compiled: Vec<Arc<dyn HeldKernel>> = vec![Arc::new(Named("probe"))];
+        let (route, kernels, notes) = route_of(None, Some("fillet=occt"), &compiled);
+        assert!(route.is_all_solidcore() && kernels.is_empty());
+        assert_eq!(route.kernel_for("fillet"), None);
+        assert!(notes.iter().any(|note| note.contains("fillet=occt") && note.contains("retired")));
+
+        let (route, kernels, notes) = route_of(Some("probe"), Some("fillet=occt"), &compiled);
+        assert_eq!(route.kernel_for("fillet"), None);
+        assert_eq!(route.kernel_for("shell"), Some("probe"));
+        assert_eq!(kernels.len(), 1);
+        assert_eq!(notes.len(), 1);
+        assert_eq!(route.spelling().get("fillet").map(String::as_str), Some("solidcore"));
+
+        let (route, kernels, notes) = route_of(Some("probe"), Some("*=occt,fillet=probe"), &compiled);
+        assert_eq!(route.kernel_for("shell"), None);
+        assert_eq!(route.kernel_for("fillet"), Some("probe"));
+        assert_eq!(kernels.len(), 1);
+        assert!(notes.iter().any(|note| note.contains("*=occt") && note.contains("retired")));
+        assert!(!route.spelling().values().any(|name| name == "occt"));
     }
 
     /// solidcore is always built in; the loopback only with its feature; any

@@ -4,6 +4,7 @@
 //! database read them, that the limits file holds the plan's threads only, and hostile input to every public
 //! function.
 
+use std::collections::HashMap;
 
 use super::common::{
     compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT, HOSTILE_U64,
@@ -132,6 +133,190 @@ fn catalogue_tr_rows_are_all_on_the_standards_pages() {
 // ---------------------------------------------------------------------------------------------------------------
 // The tables of ISO 2903 as the database stores them
 // ---------------------------------------------------------------------------------------------------------------
+
+fn table_rows(name: &str) -> Vec<HashMap<String, String>> {
+    let t = read_csv("all/tables-all.csv");
+    t.records
+        .iter()
+        .filter(|r| t.cell(r, "family_id") == "fit_classes" && t.cell(r, "table") == name)
+        .map(|r| {
+            t.cell(r, "row")
+                .split(" | ")
+                .filter_map(|part| {
+                    part.split_once(": ")
+                        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn num(row: &HashMap<String, String>, k: &str) -> Option<f64> {
+    row.get(k).and_then(|v| v.parse::<f64>().ok())
+}
+
+fn pitch_of(row: &HashMap<String, String>) -> Pitch {
+    Pitch::from_mm(num(row, "pitch mm").unwrap()).unwrap()
+}
+
+fn band_of(row: &HashMap<String, String>) -> (Band, f64) {
+    let (over, upto) = (
+        num(row, "diameter over mm").unwrap(),
+        num(row, "up to mm").unwrap(),
+    );
+    let b = Band::of(upto).unwrap();
+    assert_eq!(b.limits(), (over, upto));
+    (b, upto)
+}
+
+/// Table 1 of ISO 2903 (`iso2903_fundamental_deviations`): 22 pitches, EI for H and es for c and e, 66 cells, each
+/// given by the rule or one of its two kept values.
+#[test]
+fn stored_deviations_are_the_rules() {
+    let rows = table_rows("iso2903_fundamental_deviations");
+    assert_eq!(rows.len(), 22);
+    let mut cells = 0;
+    for r in &rows {
+        let p = pitch_of(r);
+        for (col, pos, sign) in [
+            ("EI for H", Position::H, 1.0),
+            ("es for c", Position::C, -1.0),
+            ("es for e", Position::E, -1.0),
+        ] {
+            let v = trapezoidal::deviation(pos, p).unwrap();
+            assert_eq!(num(r, col), Some(sign * f64::from(v.value)), "P {p} {col}");
+            cells += 1;
+        }
+    }
+    assert_eq!(cells, 66);
+}
+
+/// Tables 3 and 4 (`iso2903_crest_tolerances`): TD1 and Td of grade 4, 44 cells.
+#[test]
+fn stored_crest_tolerances_are_the_rules() {
+    let rows = table_rows("iso2903_crest_tolerances");
+    assert_eq!(rows.len(), 22);
+    for r in &rows {
+        let p = pitch_of(r);
+        assert_eq!(
+            num(r, "TD1 grade 4"),
+            Some(f64::from(
+                trapezoidal::nut_minor_tolerance(p).unwrap().value
+            )),
+            "P {p}"
+        );
+        assert_eq!(
+            num(r, "Td grade 4"),
+            Some(f64::from(
+                trapezoidal::bolt_major_tolerance(p).unwrap().value
+            )),
+            "P {p}"
+        );
+    }
+}
+
+/// The pitch diameter tolerances (`iso2903_pitch_diameter_tolerances`): 46 ranges and pitches, the 119 stored
+/// cells each given by the rule or a kept value, the 65 empty cells exactly those no source gives, and the column
+/// "values on ISO's own pages" exactly the cells whose source is ISO's.
+#[test]
+fn stored_pitch_tolerances_are_the_rules() {
+    let rows = table_rows("iso2903_pitch_diameter_tolerances");
+    assert_eq!(rows.len(), TOLERANCE_CELLS.len());
+    let (mut stored, mut empty) = (0, 0);
+    for r in &rows {
+        let (band, d) = band_of(r);
+        let p = pitch_of(r);
+        assert!(
+            TOLERANCE_CELLS.iter().any(|c| c.0 == band && c.1 == p.um()),
+            "{band:?} P {p}"
+        );
+        let on_iso: Vec<&str> = r.get("values on ISO's own pages").map_or(vec![], |s| {
+            s.split("; ").filter(|x| !x.is_empty()).collect()
+        });
+        for (col, side, grade, iso) in [
+            ("TD2 grade 7", Side::Internal, 7, "TD2 7"),
+            ("Td2 grade 7", Side::External, 7, "Td2 7"),
+            ("Td2 grade 8", Side::External, 8, "Td2 8"),
+            ("Td2 grade 9", Side::External, 9, "Td2 9"),
+        ] {
+            let got = trapezoidal::pitch_tolerance(d, p, side, grade);
+            if let Some(v) = num(r, col) {
+                let t = got.unwrap();
+                assert_eq!(f64::from(t.tolerance.value), v, "{band:?} P {p} {col}");
+                assert_eq!(
+                    t.source.on_iso_pages(),
+                    on_iso.contains(&iso),
+                    "{band:?} P {p} {col}"
+                );
+                stored += 1;
+            } else {
+                assert!(
+                    matches!(failure(&got), Some(ThreadFailure::NotFound { .. })),
+                    "{band:?} P {p} {col}: {got:?}"
+                );
+                assert_eq!(r.get(col).map(String::as_str), Some("None"));
+                empty += 1;
+            }
+        }
+    }
+    assert_eq!((stored, empty), (119, 65));
+}
+
+/// Table 5 and its continuation (`iso2903_minor_diameter_tolerances_bolt`): the 121 stored Td3, each |es| + 1,25 Td2
+/// rounded by the rule, and the empty cells exactly those the library does not give (above 45 mm only e grade 7).
+#[test]
+fn stored_minor_tolerances_are_the_rules() {
+    let rows = table_rows("iso2903_minor_diameter_tolerances_bolt");
+    assert_eq!(rows.len(), 46);
+    let mut stored = 0;
+    for r in &rows {
+        let (band, d) = band_of(r);
+        let p = pitch_of(r);
+        let on_iso: Vec<&str> = r.get("values on ISO's own pages").map_or(vec![], |s| {
+            s.split("; ").filter(|x| !x.is_empty()).collect()
+        });
+        for (pos, letter) in [(Position::C, "c"), (Position::E, "e")] {
+            for grade in [7u8, 8, 9] {
+                let col = format!("{letter} grade {grade}");
+                let got = trapezoidal::bolt_minor_tolerance(d, p, pos, grade);
+                match num(r, &col) {
+                    Some(v) => {
+                        let t = got.unwrap();
+                        assert_eq!(f64::from(t.tolerance.value), v, "{band:?} P {p} {col}");
+                        assert_eq!(
+                            t.source.on_iso_pages(),
+                            on_iso.contains(&format!("{letter} {grade}").as_str())
+                        );
+                        stored += 1;
+                    }
+                    None => assert!(
+                        matches!(failure(&got), Some(ThreadFailure::NotFound { .. })),
+                        "{band:?} P {p} {col}"
+                    ),
+                }
+            }
+        }
+    }
+    assert_eq!(stored, 121);
+}
+
+/// Table 1 of the draft of ISO 2903-2 (`iso2903_recommended_classes`).
+#[test]
+fn stored_recommended_classes() {
+    let rows = table_rows("iso2903_recommended_classes");
+    assert_eq!(rows.len(), 7);
+    for (r, (class, from, to)) in rows.iter().zip(trapezoidal::RECOMMENDED_CLASSES) {
+        assert_eq!(r.get("class").map(String::as_str), Some(class.name()));
+        assert_eq!(
+            r.get("thread").map(String::as_str),
+            Some(class.side().as_csv())
+        );
+        assert_eq!(
+            (num(r, "from mm"), num(r, "to mm")),
+            (Some(f64::from(from)), Some(f64::from(to)))
+        );
+    }
+}
 
 /// The rules round raw values to the R40 series. No raw value of any table cell (all 22 pitches, all 6 ranges)
 /// lies within a millionth of a rounding boundary, so neither the comparison `x² ≤ a b` in place of the script's

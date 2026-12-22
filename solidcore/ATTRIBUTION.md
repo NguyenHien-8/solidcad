@@ -65,8 +65,15 @@ These are fetched at run time (never committed) and used only by the goldens cra
   [issue #17](https://github.com/tangency-labs/solidcore/issues/17)
 - Licence: MIT OR Apache-2.0
 - Copyright: (c) 2026 SolidCraft contributors
-- Use: 94 surface/surface intersection cases with exact ground truth. The scorer in
+- Use: 119 surface/surface intersection cases with exact ground truth. The scorer in
   `crates/goldens/src/ssi/` (`score.rs`, `polyset.rs`, `geom.rs`) is ported from the
   corpus' `scoring/score.py` and `scoring/ssi_geom.py`, and `crates/goldens/src/ssi/kernel.rs`
   samples intersections as its `runner/ssi_runner.cpp` does; each of those files says so in
   its header. The truth generators are not ported.
+
+### Yang, Jia & Yan (2023)
+
+- Yang, Jia and Yan, "Topology Guaranteed B-Spline Surface/Surface Intersection",
+  *ACM Transactions on Graphics* 42(6), Article 211, 2023. Licence: CC-BY.
+- Use: the corpus' 25 `y23_*` cases come from this paper (its published data, or surface
+  pairs reconstructed from its figures); each such case cites it in its `source` field.

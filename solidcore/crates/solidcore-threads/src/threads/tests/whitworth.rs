@@ -126,6 +126,61 @@ fn catalogue_grade_a_is_the_handbook_tables() {
     assert_eq!(a, 41);
 }
 
+/// The crest table the database stores from tables 149 and 150 (`all/tables-all.csv`,
+/// `whitworth_crest_diameters_h28_1944`, 41 rows of ten columns): every number regenerated. The screw's major
+/// diameter and the nut's smallest minor diameter are the American truncated form's
+/// (`Thread::american_truncated_crests`); the other three are the basic diameters.
+#[test]
+fn crest_table_every_cell() {
+    let table = read_csv("all/tables-all.csv");
+    let mut rows = 0;
+    let mut cells = 0;
+    for r in table
+        .records
+        .iter()
+        .filter(|r| table.cell(r, "table") == "whitworth_crest_diameters_h28_1944")
+    {
+        let parts: Vec<(&str, &str)> = table
+            .cell(r, "row")
+            .split(" | ")
+            .filter_map(|kv| kv.split_once(": "))
+            .collect();
+        let get = |k: &str| {
+            parts
+                .iter()
+                .find(|(a, _)| *a == k)
+                .map(|(_, v)| *v)
+                .unwrap()
+        };
+        let t = Thread::from_designation(&format!("{} {}", get("size"), get("series"))).unwrap();
+        assert!(t.in_handbook_tables());
+        let c = t.american_truncated_crests().unwrap();
+        let b = t.basic().unwrap();
+        assert_eq!(c.provenance, Provenance::HandbookTable);
+        for (k, v) in [
+            ("threads per inch", b.tpi.unwrap()),
+            (
+                "screw major diameter max (truncated form)",
+                c.screw_major_max,
+            ),
+            (
+                "its tolerance (minus, all classes)",
+                c.screw_major_tolerance,
+            ),
+            ("screw minor diameter max", b.minor),
+            ("nut major diameter min", b.major),
+            ("nut minor diameter min (truncated form)", c.nut_minor_min),
+            ("its tolerance (plus, all classes)", c.nut_minor_tolerance),
+            ("nut minor diameter max", c.nut_minor_max),
+        ] {
+            assert_eq!(get(k).parse::<f64>().unwrap(), v, "{t} {k}");
+            cells += 1;
+        }
+        rows += 1;
+    }
+    assert_eq!((rows, cells), (41, 41 * 8));
+}
+
 /// The values the database's rule gives for the 25 BSW and BSF sizes beyond the handbook's tables
 /// (`all/rule-predictions.csv`, module `rule_whitworth`: 11 cells per size). The library gives the same through
 /// `Thread::limits_by_rule`, `Thread::basic` and `Thread::american_truncated_crests`, each saying that it is the

@@ -1,9 +1,17 @@
 # SSI corpus
 
-94 surface/surface intersection (SSI) cases with exact ground truth, from
+119 surface/surface intersection (SSI) cases with exact ground truth, from
 [ssi-corpus](https://github.com/jyviko/ssi-corpus) (`cases/data`, commit b04c8a6), dual-licensed
 MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE` here). Each case is stored gzip-compressed as
 `cases/<id>.json.gz` (the raw JSON is 31 MB; compressed, 9 MB). The content is unchanged.
+
+The 25 `y23_*` cases come from Yang, Jia and Yan, "Topology Guaranteed B-Spline Surface/Surface
+Intersection", ACM Transactions on Graphics 42(6), Article 211, 2023 (CC BY 4.0): six use the
+paper's published surfaces, nineteen are reconstructions of its figures with closed-form truth.
+Each cites the paper in its `source` field.
+
+These fixtures are for developer testing and correctness reports. Preserve their source and
+licence information when reusing them. They are not inputs to the desktop or web application build.
 
 ## A case
 

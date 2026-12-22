@@ -84,8 +84,7 @@ pub fn kernel_route() -> KernelRoute {
 /// The route this process runs, as a design records it (`docs/design/kernel-layer.md` §5): each
 /// operation not on solidcore by name, `*` for the kernel asked first for the rest
 /// ([`solidcraft_kernel_api::route::Route::spelling`]). Empty on the all-solidcore route, so a
-/// design built on it records nothing; a backend the router runs itself (the loopback, Open
-/// CASCADE) is `*` then.
+/// design built on it records nothing; a backend the router runs itself (the loopback) is `*` then.
 pub fn route_spelling() -> std::collections::BTreeMap<String, String> {
     let spelling = solidcraft_kernel_api::asked::route().spelling();
     match active_backend() {

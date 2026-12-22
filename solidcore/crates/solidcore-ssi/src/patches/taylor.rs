@@ -118,6 +118,14 @@ impl Series {
         total
     }
 
+    /// The largest the terms of total order d can be over |x| <= a, |y| <= b.
+    #[cfg(test)]
+    pub fn order_bound(&self, d: usize, a: f64, b: f64) -> f64 {
+        (0..=d)
+            .map(|j| self.coef(d, j).abs() * det::powi(a, (d - j) as i32) * det::powi(b, j as i32))
+            .sum()
+    }
+
     /// The polynomial in Bernstein form of degree (n, n) on the cell
     /// x in [x0, x1], y in [y0, y1], as cell-local [0, 1]^2.
     pub fn bernstein(&self, x0: f64, x1: f64, y0: f64, y1: f64) -> Bern {
@@ -862,6 +870,264 @@ mod tests {
         assert!(one.c[1..].iter().all(|x| x.abs() < 1e-14), "{:?}", one.c);
     }
 
+    use super::test_json as json;
+
+    use crate::patches::invert::Side;
+    use crate::patches::trace2d::{critical, Inside};
+    use crate::patches::Patch;
+
+    fn nurbs(s: &json::Json) -> Patch {
+        let num = |k: &str| s.get(k).and_then(json::Json::num).unwrap();
+        let nums = |k: &str| s.get(k).and_then(json::Json::nums).unwrap();
+        let degree = nums("degree");
+        Patch {
+            u_degree: degree[0] as usize,
+            v_degree: degree[1] as usize,
+            u_count: num("nu") as usize,
+            v_count: num("nv") as usize,
+            poles: s
+                .get("points")
+                .and_then(json::Json::arr)
+                .unwrap()
+                .iter()
+                .map(|p| p.nums().unwrap().try_into().unwrap())
+                .collect(),
+            weights: Some(nums("weights")),
+            u_knots: nums("knots_u"),
+            v_knots: nums("knots_v"),
+            analytic: None,
+        }
+    }
+
+    /// The piece holding patch parameters (u, v), and the local (s, t) there.
+    fn local(pieces: &[Piece], (u, v): (f64, f64)) -> (&Piece, (f64, f64)) {
+        let p = pieces
+            .iter()
+            .find(|p| p.u0 <= u && u <= p.u1 && p.v0 <= v && v <= p.v1)
+            .unwrap();
+        (p, ((u - p.u0) / (p.u1 - p.u0), (v - p.v0) / (p.v1 - p.v0)))
+    }
+
+    /// Feasibility gate (run with --ignored --nocapture): on a cell of one of
+    /// ssi-corpus `y23_fig1a`'s two tubes about a singular point (the two loops
+    /// cross there, the normals parallel), how well a Taylor polynomial of the
+    /// separation holds it, whether the cell test proves the saddle, and
+    /// whether two neighboring cells' polynomials agree on their shared edge.
+    /// Reads the case from an ssi-corpus clone: `SSI_CORPUS` when set, else
+    /// `corpus/ssi` of the Solidcore workspace (`scripts/fetch-ssi-corpus.sh`).
+    #[test]
+    #[ignore = "a report, not a check: reads the ssi-corpus (SSI_CORPUS)"]
+    fn gate_fig1a_singular_point() {
+        let corpus = std::env::var_os("SSI_CORPUS").map_or_else(
+            || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/ssi"),
+            std::path::PathBuf::from,
+        );
+        let path = corpus.join("cases/data/y23_fig1a_two_loops_cross.json");
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "{}: {e}; set SSI_CORPUS to an ssi-corpus clone",
+                path.display()
+            )
+        });
+        let case = json::parse(&text).unwrap();
+        let surfaces = case.get("surfaces").and_then(json::Json::arr).unwrap();
+        let (pa, pb) = (nurbs(&surfaces[0]), nurbs(&surfaces[1]));
+        let (pieces_a, pieces_b) = (pa.bezier_pieces(0).unwrap(), pb.bezier_pieces(1).unwrap());
+        let side_a = Side::with_pieces(&pa, 0, pieces_a.clone()).unwrap();
+        let side_b = Side::with_pieces(&pb, 1, pieces_b.clone()).unwrap();
+        let star = [0.0, 0.0, 0.2027129965];
+        let (a, (sa, ta)) = local(&pieces_a, side_a.invert(star, None).unwrap());
+        let (b, (ub, vb)) = local(&pieces_b, side_b.invert(star, None).unwrap());
+        let ea = a.evaluate(sa, ta);
+        let dir = normal(a, sa, ta);
+        let nb = normal(b, ub, vb);
+        eprintln!(
+            "A local ({sa:.6}, {ta:.6}) at {:?}, B local ({ub:.6}, {vb:.6}); normals' angle {:.2e}; |A_s| {:.3} |A_t| {:.3}",
+            ea.point,
+            det::acos(dot(dir, nb).abs().min(1.0)),
+            norm(ea.ds),
+            norm(ea.dt)
+        );
+        let placements = [(-0.3, 0.2, "inside"), (-0.3, -1.0, "edge")];
+        for (&size, &(fs, ft, place)) in [0.1, 0.03, 0.01, 0.003, 0.001]
+            .iter()
+            .flat_map(|s| placements.iter().map(move |f| (s, f)))
+        {
+            let (ha, hb) = (size / norm(ea.ds), size / norm(ea.dt));
+            // The singular point off the cell's center, as a cell would hold it,
+            // or on the cell's edge (here a knot line).
+            let center = (sa + fs * ha, ta + ft * hb);
+            let start = match separation(a, b, dir, center, (ub, vb, 0.0)) {
+                Some(x) if x.2.is_finite() => x,
+                _ => {
+                    eprintln!("cell {size} {place}: no separation at the center");
+                    continue;
+                }
+            };
+            for &order in &[4usize, 6, 8] {
+                let [_, _, series] = separation_series(a, b, dir, center, start, order).unwrap();
+                let [_, _, longer] =
+                    separation_series(a, b, dir, center, start, order + 3).unwrap();
+                let tail: f64 = (order + 1..=order + 3)
+                    .map(|d| longer.order_bound(d, ha, hb))
+                    .sum();
+                let (mut error, mut range) = (0.0_f64, 0.0_f64);
+                for i in 0..=20 {
+                    for j in 0..=20 {
+                        let (x, y) = (
+                            ha * (f64::from(i) / 10.0 - 1.0),
+                            hb * (f64::from(j) / 10.0 - 1.0),
+                        );
+                        let truth = separation(a, b, dir, (center.0 + x, center.1 + y), start)
+                            .map_or(f64::NAN, |r| r.2);
+                        if truth.is_finite() {
+                            error = error.max((series.eval(x, y) - truth).abs());
+                            range = range.max(truth.abs());
+                        }
+                    }
+                }
+                let g = series.bernstein(-ha, ha, -hb, hb);
+                let band = error.max(tail).max(1e-300);
+                let verdict = match critical(&g, band / 1e-14) {
+                    Inside::Free => "free".to_string(),
+                    Inside::Unknown => "unknown".to_string(),
+                    Inside::One(c) => {
+                        let (s, t) = (
+                            center.0 - ha + 2.0 * ha * c.s,
+                            center.1 - hb + 2.0 * hb * c.t,
+                        );
+                        let p = a.evaluate(s, t).point;
+                        format!(
+                            "one, index {} value {:.1e} at {:.1e} from the singular point",
+                            c.index,
+                            g.at(c.s, c.t),
+                            norm(sub(p, star))
+                        )
+                    }
+                };
+                let cell = (center.0 - ha, center.0 + ha, center.1 - hb, center.1 + hb);
+                let proved = match local_field(a, b, dir, cell, start, order) {
+                    Some(local) => {
+                        // The true gradient at the grid's roots: J w_x = A_x, its λ row.
+                        let mut gerr = 0.0_f64;
+                        let (gs, gt) = (local.g.derivative(0), local.g.derivative(1));
+                        let mut hess = 0.0_f64;
+                        for i in 0..=10 {
+                            for j in 0..=10 {
+                                let (cs, ct) = (f64::from(i) / 10.0, f64::from(j) / 10.0);
+                                let (ps, pt) = (cell.0 + 2.0 * ha * cs, cell.2 + 2.0 * hb * ct);
+                                let Some(w) = separation(a, b, dir, (ps, pt), start) else {
+                                    continue;
+                                };
+                                let (ea, eb) = (a.evaluate(ps, pt), b.evaluate(w.0, w.1));
+                                let cols = [eb.ds, eb.dt, scale(dir, -1.0)];
+                                let (Some(xs), Some(xt)) =
+                                    (solve3(cols, ea.ds), solve3(cols, ea.dt))
+                                else {
+                                    continue;
+                                };
+                                gerr = gerr
+                                    .max((xs[2] - gs.at(cs, ct) / (2.0 * ha)).abs())
+                                    .max((xt[2] - gt.at(cs, ct) / (2.0 * hb)).abs());
+                                hess = hess.max(
+                                    (local.g.derivative(0).derivative(0).at(cs, ct)
+                                        / (4.0 * ha * ha))
+                                        .abs(),
+                                );
+                            }
+                        }
+                        format!(
+                            "proved {:.1e} ({:.1}x measured{}), gradient {:.1e} ({:.1}x measured {:.1e}{}), Hessian {:.1e} of |L_ss| {:.1e}",
+                            local.band,
+                            local.band / error,
+                            if local.band >= error { "" } else { ", UNSOUND" },
+                            local.gradient,
+                            local.gradient / gerr,
+                            gerr,
+                            if local.gradient >= gerr { "" } else { ", UNSOUND" },
+                            local.hessian,
+                            hess
+                        )
+                    }
+                    None => "not proved".to_string(),
+                };
+                eprintln!(
+                    "cell {size:>6} {place:<6} order {order}: field up to {range:.2e}, off by {error:.1e}, {proved}: {verdict}"
+                );
+            }
+        }
+        // Cost of one local field, by order, on the 1% cell.
+        for &order in &[4usize, 6, 8] {
+            let (ha, hb) = (0.01 / norm(ea.ds), 0.01 / norm(ea.dt));
+            let center = (sa - 0.3 * ha, ta + 0.2 * hb);
+            let start = separation(a, b, dir, center, (ub, vb, 0.0)).unwrap();
+            let cell = (center.0 - ha, center.0 + ha, center.1 - hb, center.1 + hb);
+            let clock = std::time::Instant::now();
+            for _ in 0..20 {
+                std::hint::black_box(local_field(a, b, dir, cell, start, order));
+            }
+            eprintln!(
+                "cost order {order}: {:.2} ms a local field",
+                clock.elapsed().as_secs_f64() * 1e3 / 20.0
+            );
+        }
+        // Two neighbors' polynomials on their shared edge s = s0 + ha.
+        let (size, order) = (0.01, 6);
+        let (ha, hb) = (size / norm(ea.ds), size / norm(ea.dt));
+        let left = (sa - 0.3 * ha, ta + 0.2 * hb);
+        let right = (left.0 + 2.0 * ha, left.1);
+        let fields: Vec<(Bern, f64)> = [left, right]
+            .iter()
+            .map(|&c| {
+                let start = separation(a, b, dir, c, (ub, vb, 0.0)).unwrap();
+                let [_, _, series] = separation_series(a, b, dir, c, start, order).unwrap();
+                let mut error = 0.0_f64;
+                for i in 0..=20 {
+                    for j in 0..=20 {
+                        let (x, y) = (
+                            ha * (f64::from(i) / 10.0 - 1.0),
+                            hb * (f64::from(j) / 10.0 - 1.0),
+                        );
+                        let truth = separation(a, b, dir, (c.0 + x, c.1 + y), start).unwrap().2;
+                        error = error.max((series.eval(x, y) - truth).abs());
+                    }
+                }
+                (series.bernstein(-ha, ha, -hb, hb), error)
+            })
+            .collect();
+        let edge_roots =
+            |g: &Bern, e: usize, band: f64| crate::patches::field::roots(&g.edge(e), band);
+        let from_left = edge_roots(&fields[0].0, 1, fields[0].1);
+        let from_right = edge_roots(&fields[1].0, 0, fields[1].1);
+        // The separation itself along the edge: its sign changes, by bisection.
+        let s_edge = left.0 + ha;
+        let start = separation(a, b, dir, (s_edge, left.1), (ub, vb, 0.0)).unwrap();
+        let lam = |t: f64| separation(a, b, dir, (s_edge, t), start).unwrap().2;
+        let mut truth = Vec::new();
+        let steps = 400;
+        for k in 0..steps {
+            let (mut lo, mut hi) = (
+                left.1 - hb + 2.0 * hb * f64::from(k) / f64::from(steps),
+                left.1 - hb + 2.0 * hb * f64::from(k + 1) / f64::from(steps),
+            );
+            if (lam(lo) > 0.0) != (lam(hi) > 0.0) {
+                for _ in 0..60 {
+                    let mid = 0.5 * (lo + hi);
+                    if (lam(mid) > 0.0) == (lam(lo) > 0.0) {
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                truth.push((0.5 * (lo + hi) - (left.1 - hb)) / (2.0 * hb));
+            }
+        }
+        eprintln!(
+            "shared edge, cell 0.01 order 6: left cell's roots {from_left:?} (band {:.1e}), right cell's {from_right:?} (band {:.1e}), the separation's own {truth:?}",
+            fields[0].1, fields[1].1
+        );
+    }
+
     #[test]
     fn a_window_past_the_square_matches_the_polynomial() {
         let b = Bern {
@@ -892,3 +1158,11 @@ mod tests {
         }
     }
 }
+
+// The corpus runner's JSON reader, shared with the tests above. Declared here, outside the inline
+// `tests` module, so its #[path] is relative to src/ (inside `tests` it went through the
+// nonexistent src/taylor/tests/, which fails to resolve on Linux).
+#[cfg(test)]
+#[path = "../bin/ssi_corpus_runner/json.rs"]
+#[allow(dead_code)]
+mod test_json;

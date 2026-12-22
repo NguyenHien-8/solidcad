@@ -67,7 +67,7 @@ proved bound.
 `difftest --ssi-corpus` runs this crate as a fourth engine, `solidcore-ssi`. Each case's surfaces are
 built with solidcore's own types (the port's builder), intersected here, and sampled the way the
 port's output is sampled (4001 points per curve). The other engines are the C++ reference, the
-port and the `patches` module alone, which writes its marched points. the historical jyviko corpus, 119 cases before the 25 case files were removed from this checkout, approximation
+port and the `patches` module alone, which writes its marched points. jyviko's corpus, 119 cases, approximation
 tolerance 1e-6:
 
 | Engine | Pass | Not passing |

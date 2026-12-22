@@ -1,7 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-> Historical measurements below refer to the original 119-case corpus. This checkout retains 94 cases; the 25 paper-derived cases and their illustrations have been removed.
-
 # Surface/surface intersection
 
 This page describes how solidcore intersects two surfaces: the theory the code rests on, the
@@ -167,9 +165,6 @@ Why, in the code: `find_interior_curves` drops a leaf pair whose normals are wit
 
 *Look at the four interior contacts in the parameter-space panels: none is in the output. From #17.*
 
-
-*Look at the close-up: the single tangential point has no output point. From #17.*
-
 **Gap 2: tiny loops above the zone tolerance are missed.** Loops of diameter 2e-4 and 2e-5 on a model
 of size 2. On a NURBS paraboloid nothing is returned (2 of 26 configurations find the 2e-4 loop); on
 the analytic sphere a single point is returned (`adv`/`basic` at 1e-6 find the 2e-4 loop, 4 of 26).
@@ -189,9 +184,6 @@ steps straight through a branch point (§4.4).
 ![c4_viviani_figure8: a sphere and a cylinder through its centre meet in a figure eight; the crossing is not a curve end.](ssi/smlib-c4_viviani_figure8.png)
 
 *Look at the marked crossing: an output curve runs through it without ending. From #17.*
-
-
-*Look at the two crossings of the loops: neither ends a curve. From #17.*
 
 **Gap 4: tangent and high-order contact curves.**
 - Open tangent curves come back twice, once in each direction: `c2n_cylN_on_planeN`, `y23_t6_ex1`
@@ -218,24 +210,9 @@ comes back empty is reversed.
 
 *Look at the output list: the one tangent line is returned once in each direction. From #17.*
 
-
-*Look at the close-up: the duplicated tangent line sits off the exact curve. From #17.*
-
-
-*Look at the output: two end points where a whole tangent line should be. From #17.*
-
-
-*Look at the contact curve: only its two ends are returned. From #17.*
-
-
-*Look at the coverage: the output follows under a quarter of the tangent curve. From #17.*
-
 ![c2n_quartic_contact_parabola: a fourth-order contact; the call fails with SM_ERR_NULL_POINTER.](ssi/smlib-c2n_quartic_contact_parabola.png)
 
 *Look at the status line: the intersection fails instead of returning the contact parabola. From #17.*
-
-
-*Look at the tangential loop: nothing of it comes back at 1e-6. From #17.*
 
 ### 3.4 Reconstructions against the paper
 
@@ -244,21 +221,7 @@ rebuilt them: each was fitted to the paper's figure through a camera recovered f
 keeping the stated degrees, topology and contact type, with the exact intersection known in closed
 form. An independent audit against the paper found 15 of 19 faithful in shape and topology and 4
 matching in topology with a documented shape difference. The published-data cases are the Table 3/4
-torus/ellipsoid pairs and appendix Example 2. Each image has three columns: the paper's figure, the
-case rendered from the fitted camera, and the two overlaid; the top row is the paper's surfaces panel
-and the bottom row its result panel.
-
-
-*Look at the overlay column: the rebuilt surfaces and loops sit on the paper's figure. From #17.*
-
-
-*Look at the result panel: the rebuilt contact curve matches the paper's. From #17.*
-
-
-*Look at the overlay: both loops, the tangential one included, match the paper's. From #17.*
-
-
-*Look at the four boundary curves in the result panel against the paper's. From #17.*
+torus/ellipsoid pairs and appendix Example 2.
 
 ### 3.5 The proposal, and what came of it
 

@@ -2,6 +2,7 @@
 //! the collection keeps in `all/threads-all.csv` and the largest diameters of the male limits table in
 //! `all/tables-all.csv` as cross-checks, the depth factor's interval, and hostile input to every public function.
 
+use std::collections::HashMap;
 
 use super::common::{
     compare, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT, HOSTILE_U64,
@@ -101,6 +102,41 @@ fn threads_all_depth_and_radius() {
         if let Some(p) = field("pitch_as_collected_mm") {
             assert_eq!((t.tpi(), p), (18, 1.41), "{t}");
         }
+        n += 1;
+    }
+    assert_eq!(n, 10);
+}
+
+/// The largest pitch and minor diameters of the male limits table in `all/tables-all.csv` are the basic ones, and
+/// its largest major diameter is d (30 cells). The smallest values (a tolerance per band) are not part of the
+/// library: it offers no class.
+#[test]
+fn tables_all_male_limits_largest_values() {
+    let table = read_csv("all/tables-all.csv");
+    let mut n = 0;
+    for r in table
+        .records
+        .iter()
+        .filter(|r| table.cell(r, "table") == "pg_male_limits")
+    {
+        let cells: HashMap<&str, &str> = table
+            .cell(r, "row")
+            .split(" | ")
+            .filter_map(|kv| kv.split_once(": "))
+            .collect();
+        let t = Thread::from_designation(cells["PG"]).unwrap();
+        let b = t.basic().unwrap();
+        assert_eq!(cells["male d max"].parse::<f64>().unwrap(), b.major, "{t}");
+        assert_eq!(
+            cells["male d2 max"].parse::<f64>().unwrap(),
+            b.pitch_diameter,
+            "{t}"
+        );
+        assert_eq!(
+            cells["male d1 max"].parse::<f64>().unwrap(),
+            b.minor_diameter,
+            "{t}"
+        );
         n += 1;
     }
     assert_eq!(n, 10);
