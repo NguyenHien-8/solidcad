@@ -5,7 +5,7 @@
   <resources>
     <stringTable>
       <string id="Recommended">Recommended defaults (users can change)</string>
-      <string id="SolidCraft">SolidCraft</string>
+      <string id="SolidCraft">CIRNET CAD</string>
       <string id="SUPPORTED_SolidCraft_0_44">SolidCraft 0.44 or later</string>
       <string id="SUPPORTED_SolidCraft_0_46">SolidCraft 0.46 or later</string>
       <string id="SUPPORTED_SolidCraft_0_51">SolidCraft 0.51 or later</string>

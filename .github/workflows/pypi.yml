@@ -43,7 +43,7 @@ concurrency:
 jobs:
   wheels:
     name: Fetch the release's wheel, or build a post release's
-    if: vars.PYTHON_PUBLISH == 'true'
+    if: vars.CIRNET_RELEASE_PUBLISH == 'true' && vars.PYTHON_PUBLISH == 'true'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     outputs:
       found: ${{ steps.result.outputs.found }}

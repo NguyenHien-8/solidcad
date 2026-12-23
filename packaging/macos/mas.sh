@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for the Mac App Store (issue #26091; .github/workflows/mas-build.yml):
 #
-#   $DIST/solidcraft-<version>-mas.pkg    SolidCraft.app built with the `mas` feature (no updater),
+#   $DIST/solidcraft-<version>-mas.pkg    CIRNET CAD.app built with the `mas` feature (no updater),
 #                                         sandboxed, signed for the store, in an installer package
 #                                         signed for the store
 #
@@ -27,7 +27,7 @@
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
-MACOS_BUNDLE_ID=io.tangencylabs.solidcraft
+MACOS_BUNDLE_ID=io.github.cirnetlab.solidcad
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SKIP_BUILD=0
@@ -85,7 +85,7 @@ TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
 SHORT_VERSION="${VERSION%%-*}"
 BUILD_NUMBER="${MAS_BUILD_NUMBER:-1}"
 WORK="$CARGO_TARGET_DIR/mas-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/CIRNET CAD.app"
 PKG="$DIST/solidcraft-$VERSION-mas.pkg"
 ADHOC_ZIP="$DIST/solidcraft-$VERSION-mas-adhoc.zip"
 
@@ -104,7 +104,7 @@ for bin in solidcraft solidcraft-cli-bundle solidcraft-thumbnail-extension solid
 done
 strip "$WORK/bin/solidcraft"
 
-# ---- SolidCraft.app, laid out as package.sh lays out the DMG's ---------------------------------
+# ---- CIRNET CAD.app, laid out as package.sh lays out the DMG's ---------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"

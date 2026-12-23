@@ -99,7 +99,10 @@ if ($Phase -ne 'package') {
   Copy-Item (Join-Path $Bin 'solidcraft.exe') $Stage
   Copy-Item (Join-Path $Bin 'solidcraft-cli-bundle.exe') (Join-Path $Stage 'solidcraft-cli.exe')
   Copy-Item (Join-Path $Bin 'solidcraft-cli.exe') (Join-Path $Stage 'solidcraft-cli-full.exe')
-  foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
+  foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
+  Copy-Item (Join-Path $Root "solidcore/LICENSE") (Join-Path $Stage "SOLIDCORE-LICENSE")
+  Copy-Item (Join-Path $Root "solidcore/NOTICE") (Join-Path $Stage "SOLIDCORE-NOTICE")
+  Copy-Item (Join-Path $Root "solidcore/ATTRIBUTION.md") (Join-Path $Stage "SOLIDCORE-ATTRIBUTION.md")
   # The file types' document icons (solidcraft.wxs installs them in the icons folder).
   New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
   foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
@@ -186,7 +189,10 @@ $Portable = Join-Path $TargetDir "windows-package\solidcraft-$Version-windows-$A
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage 'solidcraft.exe'), (Join-Path $Stage 'solidcraft-cli.exe') $Portable
-foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Portable }
+foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Portable }
+  Copy-Item (Join-Path $Root "solidcore/LICENSE") (Join-Path $Portable "SOLIDCORE-LICENSE")
+  Copy-Item (Join-Path $Root "solidcore/NOTICE") (Join-Path $Portable "SOLIDCORE-NOTICE")
+  Copy-Item (Join-Path $Root "solidcore/ATTRIBUTION.md") (Join-Path $Portable "SOLIDCORE-ATTRIBUTION.md")
 $Zip = Join-Path $Dist "solidcraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
@@ -200,7 +206,10 @@ $CliDir = Join-Path $TargetDir "windows-package\$CliName"
 Remove-Item -Recurse -Force $CliDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $CliDir | Out-Null
 Copy-Item (Join-Path $Stage 'solidcraft-cli-full.exe') (Join-Path $CliDir 'solidcraft-cli.exe')
-foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $CliDir }
+foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $CliDir }
+  Copy-Item (Join-Path $Root "solidcore/LICENSE") (Join-Path $CliDir "SOLIDCORE-LICENSE")
+  Copy-Item (Join-Path $Root "solidcore/NOTICE") (Join-Path $CliDir "SOLIDCORE-NOTICE")
+  Copy-Item (Join-Path $Root "solidcore/ATTRIBUTION.md") (Join-Path $CliDir "SOLIDCORE-ATTRIBUTION.md")
 $CliZip = Join-Path $Dist "$CliName.zip"
 Remove-Item -Force $CliZip -ErrorAction SilentlyContinue
 Compress-Archive -Path $CliDir -DestinationPath $CliZip

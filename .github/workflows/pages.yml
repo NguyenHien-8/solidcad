@@ -36,7 +36,7 @@ env:
 
 jobs:
   build:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && vars.CIRNET_RELEASE_PUBLISH == 'true' }}
     outputs:
       web-size: ${{ steps.web-size.outcome }}
     # Blacksmith, as CI: the web app's release build outgrew 60 minutes on GitHub's 4-core runner.

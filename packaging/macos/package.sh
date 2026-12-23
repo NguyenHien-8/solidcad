@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for macOS:
 #
-#   $DIST/solidcraft-<version>-macos-<arch>.dmg        SolidCraft.app (with solidcraft-cli and the
+#   $DIST/solidcraft-<version>-macos-<arch>.dmg        CIRNET CAD.app (with solidcraft-cli and the
 #                                                      Quick Look extensions inside) on a
 #                                                      drag-to-Applications DMG with a drawn window
 #                                                      (assets/platforms/macos/dmg)
@@ -26,7 +26,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 # The same reverse-DNS id as the Linux APP_ID.
-MACOS_BUNDLE_ID=io.tangencylabs.solidcraft
+MACOS_BUNDLE_ID=io.github.cirnetlab.solidcad
 
 # sign_code <path> [identifier] [entitlements] [always]: Developer ID with the hardened runtime and
 # a secure timestamp, or the ad-hoc signature (Apple silicon refuses unsigned code) without an
@@ -155,7 +155,7 @@ export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="${CARGO_TARGET_AARCH64_APPLE_DA
 export CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER="${CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER:-$MACOS_CLANG}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/CIRNET CAD.app"
 DMG="$DIST/solidcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/solidcraft-cli-$VERSION-macos-$ARCH.zip"
 
@@ -269,7 +269,7 @@ done
 strip "$WORK/bin/solidcraft" "$WORK/bin/solidcraft-cli"
 codesign --force --sign - --timestamp=none "$WORK/bin/solidcraft-cli" # runnable here (Apple silicon) until signed for good below
 
-# ---- SolidCraft.app ----------------------------------------------------------------------------
+# ---- CIRNET CAD.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
@@ -359,32 +359,35 @@ rm -f "$DMG"
 MNT="$(mktemp -d)"
 hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
 MOUNTED_MNT="$MNT"
-ls -la "$MNT" "$MNT/SolidCraft.app/Contents" "$MNT/SolidCraft.app/Contents/MacOS" "$MNT/SolidCraft.app/Contents/Resources"
+ls -la "$MNT" "$MNT/CIRNET CAD.app/Contents" "$MNT/CIRNET CAD.app/Contents/MacOS" "$MNT/CIRNET CAD.app/Contents/Resources"
 test -L "$MNT/Applications" && test "$(readlink "$MNT/Applications")" = /Applications
 # The window's look: Finder layout, background art and the volume icon.
 test -s "$MNT/.DS_Store" && test -s "$MNT/.VolumeIcon.icns"
 test -s "$MNT/.background.tiff"
-plutil -lint "$MNT/SolidCraft.app/Contents/Info.plist"
+plutil -lint "$MNT/CIRNET CAD.app/Contents/Info.plist"
 # Check the names Finder/LaunchServices actually use, and the bundle identity.
-for key in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIconFile CFBundleIconName; do
-  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/SolidCraft.app/Contents/Info.plist")" = SolidCraft
+for key in CFBundleName CFBundleDisplayName; do
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/CIRNET CAD.app/Contents/Info.plist")" = "CIRNET CAD"
 done
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/SolidCraft.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
-test -s "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/SolidCraft.app/Contents/Resources/Assets.car"
+for key in CFBundleExecutable CFBundleIconFile CFBundleIconName; do
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/CIRNET CAD.app/Contents/Info.plist")" = SolidCraft
+done
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/CIRNET CAD.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
+test -s "$MNT/CIRNET CAD.app/Contents/Resources/SolidCraft.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/CIRNET CAD.app/Contents/Resources/SolidCraft.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/CIRNET CAD.app/Contents/Resources/Assets.car"
 cmp "$ROOT/assets/platforms/macos/README.txt" "$MNT/README.txt"
 for app_bin in \
-  "$MNT/SolidCraft.app/Contents/MacOS/SolidCraft" \
-  "$MNT/SolidCraft.app/Contents/MacOS/solidcraft-cli" \
-  "$MNT/SolidCraft.app/Contents/PlugIns/SolidCraftThumbnail.appex/Contents/MacOS/solidcraft-thumbnail-extension" \
-  "$MNT/SolidCraft.app/Contents/PlugIns/SolidCraftPreview.appex/Contents/MacOS/solidcraft-preview-extension"; do
+  "$MNT/CIRNET CAD.app/Contents/MacOS/SolidCraft" \
+  "$MNT/CIRNET CAD.app/Contents/MacOS/solidcraft-cli" \
+  "$MNT/CIRNET CAD.app/Contents/PlugIns/SolidCraftThumbnail.appex/Contents/MacOS/solidcraft-thumbnail-extension" \
+  "$MNT/CIRNET CAD.app/Contents/PlugIns/SolidCraftPreview.appex/Contents/MacOS/solidcraft-preview-extension"; do
   assert_macho_archs "$app_bin" "$ARCH"
 done
-test -s "$MNT/SolidCraft.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
+test -s "$MNT/CIRNET CAD.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
 # Not --strict: the mounted HFS volume adds Finder info, which strict verification rejects.
-codesign --verify --deep --verbose=2 "$MNT/SolidCraft.app"
-smoke_version "$MNT/SolidCraft.app/Contents/MacOS/SolidCraft"
+codesign --verify --deep --verbose=2 "$MNT/CIRNET CAD.app"
+smoke_version "$MNT/CIRNET CAD.app/Contents/MacOS/SolidCraft"
 hdiutil detach "$MNT"
 rmdir "$MNT" 2>/dev/null || true
 MOUNTED_MNT=""
@@ -403,7 +406,7 @@ if [ "$NOTARIZE" = 1 ]; then
   MNT="$(mktemp -d)"
   hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
   MOUNTED_MNT="$MNT"
-  spctl --assess --type execute --verbose=4 "$MNT/SolidCraft.app"
+  spctl --assess --type execute --verbose=4 "$MNT/CIRNET CAD.app"
   hdiutil detach "$MNT"
   rmdir "$MNT" 2>/dev/null || true
   MOUNTED_MNT=""

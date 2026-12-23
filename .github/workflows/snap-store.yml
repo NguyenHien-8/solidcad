@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   promote:
+    if: vars.CIRNET_RELEASE_PUBLISH == 'true'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       - id: creds
@@ -35,6 +36,6 @@ jobs:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         run: |
           sudo snap install snapcraft --classic
-          snapcraft status solidcraft
-          snapcraft promote solidcraft --from-channel=candidate --to-channel=stable --yes
-          snapcraft status solidcraft
+          snapcraft status solidcad
+          snapcraft promote solidcad --from-channel=candidate --to-channel=stable --yes
+          snapcraft status solidcad

@@ -1,6 +1,6 @@
 //! Settings an organization's administrator sets for the people who use this computer (#10260).
 //!
-//! On Windows the administrator writes values under `Software\Policies\SolidCraft`, with Group
+//! On Windows the administrator writes values under `Software\Policies\CIRNET CAD`, with Group
 //! Policy or Intune (the templates are in `packaging/windows/policies/`). On macOS they are a
 //! managed preference of the app's domain ([`MACOS_DOMAIN`]), from a configuration profile or MDM.
 //! On Linux and FreeBSD they are the JSON file [`SYSTEM_FILE`]. A value there is mandatory: it
@@ -20,7 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-pub const KEY: &str = r"Software\Policies\SolidCraft";
+pub const KEY: &str = r"Software\Policies\CIRNET CAD";
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";
@@ -234,7 +234,7 @@ pub const LOG_FOLDER: &str = "LogFolder";
 pub const MAX_LOG_FOLDER: usize = 4096;
 
 /// The macOS preference domain of the managed values: the app's bundle identifier.
-pub const MACOS_DOMAIN: &str = "io.tangencylabs.solidcraft";
+pub const MACOS_DOMAIN: &str = "io.github.cirnetlab.solidcad";
 
 /// Where macOS keeps the managed preferences a profile installs: the computer's in this folder,
 /// a user's in its subfolder named after the user.

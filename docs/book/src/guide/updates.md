@@ -1,5 +1,9 @@
 # Updates and privacy
 
+CIRNET CAD checks for updates when an administrator supplies an `UpdateFeedUrl`
+or when a developer supplies a local test feed. The instructions below describe
+the original SolidCraft release service.
+
 SolidCraft tells you when a newer release is out. It never updates itself without asking, and
 the check sends nothing about you or your designs.
 

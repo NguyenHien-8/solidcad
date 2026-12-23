@@ -1,7 +1,9 @@
 # .deb and .rpm packages (nfpm: https://nfpm.goreleaser.com). Run by package.sh, which stages
 # the file tree, substitutes its path for ${STAGE} (nfpm doesn't expand env vars in `src`) and
 # exports VERSION and NFPM_ARCH. Adapted from PhotoCraft's (storytold/photocraft, Apache-2.0).
-name: solidcraft
+name: solidcad
+conflicts:
+  - solidcraft
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -11,11 +13,11 @@ release: 1
 section: graphics
 priority: optional
 maintainer: ${SOLIDCRAFT_MAINTAINER}
-vendor: SolidCraft contributors
-homepage: https://solidcraft.io/
+vendor: CIRNET Lab
+homepage: https://github.com/NguyenHien-8/solidcad
 license: MIT OR Apache-2.0
 description: |-
-  Open-source, independent parametric 3D CAD
+  CIRNET CAD - parametric 3D CAD
   Sketches with a constraint solver, a parametric feature timeline, components and
   joints, sheet metal; STEP, IGES, 3MF, STL and OBJ. Includes solidcraft-cli, a
   headless command runner and MCP server for AI agents.

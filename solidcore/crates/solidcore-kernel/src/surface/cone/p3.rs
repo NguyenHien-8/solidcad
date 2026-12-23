@@ -18,8 +18,8 @@
 //! passes the base `SmSurface::GlobalSurfaceIntersect`); it receives every original
 //! argument. The coincident-cylinder `IntersectSurfaceBoundaries` calls run
 //! [`Surface::intersect_surface_boundaries`] on the caller's common surfaces when
-//! dispatched through `Surface`, else on bare copies of the cones; an absent
-//! tolerance there (UB-123, a native null dereference) is `InvalidInput`.
+//! dispatched through `Surface`, else on bare copies of the cones. When the caller
+//! omits a tolerance, those boundary curves use the system approximation tolerance (UB-123).
 //! Bounding boxes are those of
 //! bare geometry (no face owner), with upstream's zone-tolerance expansion.
 //! A generator solve with no solution explicitly writes EXTERIOR upstream:
@@ -77,7 +77,7 @@ use crate::geom::geom_utility::p1::{
 };
 use crate::geom::geom_utility::p2::segment_segment_intersect;
 use crate::geom::tol::{
-    approx_tol3d, are_same_to_tol, contact_tol_3d, is_zero, within_contact_tol,
+    approx_tol3d, are_same_to_tol, contact_tol_3d, is_zero, within_contact_tol, USE_DEFAULT,
 };
 use crate::geom::vector2d::Point2;
 use crate::geom::vector3d::{sqrt, Point3, Vec3};
@@ -218,14 +218,8 @@ fn boundary_intersections(
     other_domain: &Extent2d,
     approx_tol: Option<f64>,
 ) -> Result<SurfaceIntersection> {
-    // Upstream passes `*pdOptApproxTol3d` here, dereferencing an absent tolerance
-    // (UB-123); the FFI refuses that input.
-    let Some(tol) = approx_tol else {
-        return Err(SolidError::invalid_input(
-            OP,
-            "coincident cylinders without an approximation tolerance (UB-123)",
-        ));
-    };
+    // Resolve the omitted tolerance using the same system default as SmApproxTol3d.
+    let tol = approx_tol3d(k, approx_tol.unwrap_or(USE_DEFAULT));
     let found = this.intersect_surface_boundaries(k, domain, other, other_domain, tol)?;
     let count = found.curves_3d.len();
     Ok(SurfaceIntersection {
@@ -1167,8 +1161,6 @@ impl Cone {
                 max = other_max;
             }
             if distance <= tol {
-                // (the boundary calls take the clamped `*pdOptApproxTol3d`)
-                let boundary_tol = approx_tol.map(|t| approx_tol3d(k, t));
                 let (own_this, own_other);
                 let this_surface = if let Some(s) = surfaces[0] {
                     s
@@ -1188,7 +1180,7 @@ impl Cone {
                     domain,
                     other_surface,
                     other_domain,
-                    boundary_tol,
+                    approx_tol,
                 ))? {
                     append(out, first);
                 }
@@ -1198,7 +1190,7 @@ impl Cone {
                     other_domain,
                     this_surface,
                     domain,
-                    boundary_tol,
+                    approx_tol,
                 );
                 // Upstream overwrites the first status/needs-more with the second.
                 let second = second?;

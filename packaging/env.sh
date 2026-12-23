@@ -38,8 +38,10 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 # The reverse-DNS id: Flatpak app id, desktop, metainfo and MIME file names, icon name and the
 # window's Wayland app_id / X11 class. Earlier releases used ai.storyteller.solidcraft (0.8 until
 # the move to Tangency Labs); the Flatpak repository rebases it to this one (packaging/flatpak-site.sh, docs/compatibility.md).
-APP_ID=io.tangencylabs.solidcraft
+APP_ID=io.github.cirnetlab.solidcad
 export APP_ID
+# Temporary source artwork identifier, until CIRNET artwork is supplied.
+ARTWORK_APP_ID=io.tangencylabs.solidcraft
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).
 warn() {
@@ -50,9 +52,12 @@ warn() {
 # them (Help > About > Licences, `solidcraft-cli licences`).
 copy_docs() {
   local dest="$1" f
-  for f in README.md LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt; do
+  for f in README.md LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt; do
     if [ -f "$ROOT/$f" ]; then cp "$ROOT/$f" "$dest/"; fi
   done
+  cp "$ROOT/solidcore/LICENSE" "$dest/SOLIDCORE-LICENSE"
+  cp "$ROOT/solidcore/NOTICE" "$dest/SOLIDCORE-NOTICE"
+  cp "$ROOT/solidcore/ATTRIBUTION.md" "$dest/SOLIDCORE-ATTRIBUTION.md"
 }
 
 # Copy canonical package exports; $1 is retained for callers' CLI argument compatibility.
@@ -60,11 +65,15 @@ make_icons() {
   local out="$2" s
   for s in 16 24 32 48 64 128 256 512; do
     mkdir -p "$out/hicolor/${s}x${s}/apps"
-    cp "$ROOT/assets/icons/app/linux/exports/hicolor/${s}x${s}/apps/$APP_ID.png" "$out/hicolor/${s}x${s}/apps/$APP_ID.png" || return
+    cp "$ROOT/assets/icons/app/linux/exports/hicolor/${s}x${s}/apps/$ARTWORK_APP_ID.png" "$out/hicolor/${s}x${s}/apps/$APP_ID.png" || return
     # The file types' document icons, named in the shared-mime-info file (Part, Assembly, Drawing,
     # Drawing Template). Their names start with the app id, so the Flatpak exports them too.
     mkdir -p "$out/hicolor/${s}x${s}/mimetypes"
-    cp "$ROOT/assets/icons/documents/linux/exports/hicolor/${s}x${s}/mimetypes/"*.png "$out/hicolor/${s}x${s}/mimetypes/" || return
+    local icon basename
+    for icon in "$ROOT/assets/icons/documents/linux/exports/hicolor/${s}x${s}/mimetypes/"*.png; do
+      basename="${icon##*/}"
+      cp "$icon" "$out/hicolor/${s}x${s}/mimetypes/${basename/$ARTWORK_APP_ID/$APP_ID}" || return
+    done
   done
   cp "$ROOT/assets/icons/app/windows/exports/solidcraft.ico" "$out/solidcraft.ico"
 }

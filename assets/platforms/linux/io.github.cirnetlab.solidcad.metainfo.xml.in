@@ -2,23 +2,23 @@
 <!-- AppStream metadata (software centres, Flathub). Template: package.sh substitutes @VERSION@
      and @DATE@ from Cargo.toml and the build date. -->
 <component type="desktop-application">
-  <id>io.tangencylabs.solidcraft</id>
+  <id>io.github.cirnetlab.solidcad</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>SolidCraft</name>
+  <name>CIRNET CAD</name>
   <summary>Independent parametric 3D CAD</summary>
   <summary xml:lang="ru">Независимая параметрическая 3D САПР</summary>
   <developer id="io.github.bherbruck">
-    <name>SolidCraft contributors</name>
+    <name>CIRNET Lab</name>
   </developer>
   <description>
     <p>
-      SolidCraft is an open-source parametric 3D CAD application written in Rust. Sketch on a
+      CIRNET CAD is an open-source parametric 3D CAD application written in Rust. Sketch on a
       plane, constrain and dimension the sketch, turn profiles into solids on a feature
       timeline, and change a parameter to watch the timeline rebuild.
     </p>
     <p xml:lang="ru">
-      SolidCraft — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
+      CIRNET CAD — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
       плоскости, задавайте в нём ограничения и размеры, превращайте профили в тела на
       шкале операций и меняйте параметр, чтобы увидеть, как шкала перестраивается.
     </p>
@@ -35,11 +35,11 @@
       <li xml:lang="ru">Каждое действие — это команда, которую можно вызывать из CLI, через управляющий канал JSON и сервер MCP</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.tangencylabs.solidcraft.desktop</launchable>
-  <icon type="stock">io.tangencylabs.solidcraft</icon>
-  <url type="homepage">https://docs.solidcraft.io/</url>
-  <url type="bugtracker">https://github.com/bherbruck/solidcraft/issues</url>
-  <url type="help">https://docs.solidcraft.io/</url>
+  <launchable type="desktop-id">io.github.cirnetlab.solidcad.desktop</launchable>
+  <icon type="stock">io.github.cirnetlab.solidcad</icon>
+  <url type="homepage">https://github.com/NguyenHien-8/solidcad</url>
+  <url type="bugtracker">https://github.com/NguyenHien-8/solidcad/issues</url>
+  <url type="help">https://github.com/NguyenHien-8/solidcad</url>
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>

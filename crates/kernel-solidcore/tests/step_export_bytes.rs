@@ -285,24 +285,37 @@ fn round_trip(name: &str, first: &[(usize, f64)], text: &str) -> Result<(), Stri
     Ok(())
 }
 
-#[cfg(all(target_os = "windows", target_env = "msvc", target_arch = "x86_64"))]
-fn fixed_input_digest(name: &str, live: &[solidcraft_kernel::ImportedBody], header: &StepHeader) -> Option<String> {
-    use solidcraft_kernel::{decode_native_body, encode_native_body};
+// These native input records preserve the writer's byte golden even where the live
+// import differs across operating systems. Keep the actual live and fixed digests separate.
+const FIXED_INPUTS: &[(&str, &[u8], &str)] = &[
+    // Captured before #20422.
+    (
+        "solidcore/crates/solidcore-step/tests/fixtures/discord-2026-10-30-fillet.step",
+        include_bytes!("fixtures/step-export-inputs/discord-2026-10-30-fillet.scbrep"),
+        "2034253132736403",
+    ),
+    // Captured before solidcore#3508 covered the vertices' gaps from their faces.
+    (
+        "tests/step-regressions/cylinder_rim_off_its_wall.step",
+        include_bytes!("fixtures/step-export-inputs/cylinder_rim_off_its_wall.scbrep"),
+        "ac967c75ee8ab845",
+    ),
+    // The historical and live records write different uncertainties.
+    ("tests/step-regressions/thread_crest_band.step", include_bytes!("fixtures/step-export-inputs/thread_crest_band.scbrep"), "2f95767146353f33"),
+    // Captured before #28481, which changed direction sharing.
+    (
+        "tests/step-regressions/torus_patch_and_rest.step",
+        include_bytes!("fixtures/step-export-inputs/torus_patch_and_rest.scbrep"),
+        "53f942fe6c191fbb",
+    ),
+];
 
-    // Inputs captured from the unchanged Linux test at 6ff467866. Pin each record's
-    // export here and keep DIGESTS pinned to the live Linux exports.
-    let input: &[u8] = match name {
-        "solidcore/crates/solidcore-step/tests/fixtures/discord-2026-10-30-fillet.step" => {
-            include_bytes!("fixtures/step-export-inputs/discord-2026-10-30-fillet.scbrep")
-        }
-        "tests/step-regressions/cylinder_rim_off_its_wall.step" => include_bytes!("fixtures/step-export-inputs/cylinder_rim_off_its_wall.scbrep"),
-        "tests/step-regressions/thread_crest_band.step" => include_bytes!("fixtures/step-export-inputs/thread_crest_band.scbrep"),
-        "tests/step-regressions/torus_patch_and_rest.step" => include_bytes!("fixtures/step-export-inputs/torus_patch_and_rest.scbrep"),
-        _ => return None,
-    };
+fn check_fixed_input_digest(name: &str, live: &[solidcraft_kernel::ImportedBody], header: &StepHeader, out: &str) -> bool {
+    use solidcraft_kernel::{decode_native_body, encode_native_body};
+    let Some((_, input, expected)) = FIXED_INPUTS.iter().find(|(fixture, _, _)| *fixture == name) else { return false };
     let [live] = live else { panic!("{name}: expected one imported body, got {}", live.len()) };
     let fixed = decode_native_body(input).unwrap_or_else(|e| panic!("{name}: fixed input: {e}"));
-    assert!(encode_native_body(&fixed).unwrap() == input, "{name}: fixed input bytes changed on decode");
+    assert!(encode_native_body(&fixed).unwrap() == *input, "{name}: fixed input bytes changed on decode");
     assert_eq!(fixed.face_count(), live.body.face_count(), "{name}: imported face count");
     assert_eq!(fixed.edge_count(), live.body.edge_count(), "{name}: imported edge count");
     assert_eq!(fixed.paint(), live.body.paint(), "{name}: imported face paint");
@@ -312,33 +325,31 @@ fn fixed_input_digest(name: &str, live: &[solidcraft_kernel::ImportedBody], head
     let volume_delta = (reference_volume - live_volume).abs();
     assert!(volume_delta <= 1e-6 * reference_volume.abs().max(live_volume.abs()), "{name}: imported volume {live_volume}, fixed {reference_volume}");
 
-    // Keep the current import's name and colour in the byte check.
-    let body = ExportBody { name: live.name.clone(), body: &fixed, color: live.color };
-    let bytes = step_export_bodies(&[body], header).unwrap_or_else(|e| panic!("{name}: fixed input export: {e}"));
-    // `discord-2026-10-30-fillet.scbrep` is still the 6ff467866 Linux capture (prior to #20422):
-    // the live export includes the #20422 change.
-    if name == "solidcore/crates/solidcore-step/tests/fixtures/discord-2026-10-30-fillet.step" {
-        assert_eq!(digest(&bytes), "2034253132736403", "{name}: fixed input export changed");
-        return Some("ef62c6e4b3edb9fb".to_string());
+    let fixed_body = ExportBody { name: live.name.clone(), body: &fixed, color: live.color };
+    let bytes = step_export_bodies(&[fixed_body], header).unwrap_or_else(|e| panic!("{name}: fixed input export: {e}"));
+    assert_eq!(digest(&bytes), *expected, "{name}: fixed input export changed");
+
+    let live_body = ExportBody { name: live.name.clone(), body: &live.body, color: live.color };
+    let repeat = step_export_bodies(&[live_body], header).unwrap_or_else(|e| panic!("{name}: repeat live export: {e}"));
+    assert_eq!(digest(&repeat), digest(out), "{name}: repeat live export digest");
+    assert_eq!(repeat, out, "{name}: repeat live export bytes");
+    true
+}
+
+/// Exercise the fixed-input path and actual live output on every test platform.
+#[test]
+fn fixed_inputs_and_live_exports_are_reproducible() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for &(name, _, _) in FIXED_INPUTS {
+        let text = std::fs::read_to_string(root.join(name)).unwrap();
+        let imp = step_import(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let bodies: Vec<ExportBody> = imp.bodies.iter().map(|b| ExportBody { name: b.name.clone(), body: &b.body, color: b.color }).collect();
+        let file_name = name.rsplit('/').next().unwrap_or(name).to_string();
+        let header = StepHeader { file_name, ..Default::default() };
+        let out = step_export_bodies(&bodies, &header).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert!(check_fixed_input_digest(name, &imp.bodies, &header, &out), "{name}: missing fixed input");
+        round_trip(name, &measures(&imp.bodies), &out).unwrap_or_else(|e| panic!("{e}"));
     }
-    // `torus_patch_and_rest.scbrep` predates #28481. The live export shares one direction
-    // fewer because two directions now round apart.
-    if name == "tests/step-regressions/torus_patch_and_rest.step" {
-        assert_eq!(digest(&bytes), "53f942fe6c191fbb", "{name}: fixed input export changed");
-        return Some("9a92bc1a8809cd08".to_string());
-    }
-    // `cylinder_rim_off_its_wall.scbrep` is the record read before solidcore#3508 covered its
-    // vertices' gaps from their faces. Its export has a different uncertainty from the live one.
-    if name == "tests/step-regressions/cylinder_rim_off_its_wall.step" {
-        assert_eq!(digest(&bytes), "ac967c75ee8ab845", "{name}: fixed input export changed");
-        return Some("74b91fde399c92f0".to_string());
-    }
-    // The historical thread crest record and live import write different uncertainties.
-    if name == "tests/step-regressions/thread_crest_band.step" {
-        assert_eq!(digest(&bytes), "2f95767146353f33", "{name}: fixed input export changed");
-        return Some("31553eedc077cfad".to_string());
-    }
-    Some(digest(&bytes))
 }
 
 #[test]
@@ -347,6 +358,7 @@ fn step_export_keeps_its_bytes_and_reads_back() {
     let print = std::env::var_os("STEP_EXPORT_BYTES_PRINT").is_some();
     let mut table: Vec<(String, String)> = Vec::new();
     let mut failures = Vec::new();
+    let mut checked_fixed_inputs = std::collections::BTreeSet::new();
     for name in fixtures(&root) {
         let text = std::fs::read_to_string(root.join(&name)).unwrap();
         let imp = step_import(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -355,8 +367,12 @@ fn step_export_keeps_its_bytes_and_reads_back() {
         let header = StepHeader { file_name, ..Default::default() };
         let out = step_export_bodies(&bodies, &header).unwrap_or_else(|e| panic!("{name}: {e}"));
         let output_digest = digest(&out);
-        #[cfg(all(target_os = "windows", target_env = "msvc", target_arch = "x86_64"))]
-        let output_digest = if print { output_digest } else { fixed_input_digest(&name, &imp.bodies, &header).unwrap_or(output_digest) };
+        if cfg!(all(target_os = "windows", target_env = "msvc", target_arch = "x86_64"))
+            && !print
+            && check_fixed_input_digest(&name, &imp.bodies, &header, &out)
+        {
+            checked_fixed_inputs.insert(name.clone());
+        }
         table.push((name.clone(), output_digest));
         let read_back = round_trip(&name, &measures(&imp.bodies), &out);
         if NO_READ_BACK.contains(&name.as_str()) {
@@ -407,7 +423,17 @@ fn step_export_keeps_its_bytes_and_reads_back() {
         return;
     }
     let expected: Vec<(String, String)> = DIGESTS.iter().map(|(n, d)| ((*n).to_string(), (*d).to_string())).collect();
-    assert_eq!(table, expected, "the export's bytes changed");
+    if cfg!(all(target_os = "windows", target_env = "msvc", target_arch = "x86_64")) {
+        assert_eq!(checked_fixed_inputs.len(), FIXED_INPUTS.len(), "fixed-input golden coverage");
+        assert_eq!(table.iter().map(|(name, _)| name).collect::<Vec<_>>(), expected.iter().map(|(name, _)| name).collect::<Vec<_>>());
+        assert_eq!(
+            table.iter().filter(|(name, _)| !checked_fixed_inputs.contains(name)).collect::<Vec<_>>(),
+            expected.iter().filter(|(name, _)| !checked_fixed_inputs.contains(name)).collect::<Vec<_>>(),
+            "the export's bytes changed"
+        );
+    } else {
+        assert_eq!(table, expected, "the export's bytes changed");
+    }
     assert!(failures.is_empty(), "round trips: {failures:#?}");
 }
 

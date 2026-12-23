@@ -329,3 +329,7 @@ SolidCraft changes:
 - `src/platform_impl/macos/window_delegate.rs` (`set_visible`): a window created hidden with
   `with_active(false)` takes no focus when it is first shown, as on Windows. winit focused it, and
   the main window's focus loss cancelled the drag that takes a panel out of it.
+
+## Rhai
+
+Rhai 1.27.0 is vendored under MIT OR Apache-2.0 with its original notices. See `rhai/CIRNET-MODIFICATIONS.md` for the compact_str backend change and upstream origin.

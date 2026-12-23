@@ -70,14 +70,14 @@ fn methods_per_installation() {
     }
 }
 
-const BASE: &str = "https://github.com/bherbruck/solidcraft/releases/download/v9.9.9/";
+const BASE: &str = "https://github.com/NguyenHien-8/solidcad/releases/download/v9.9.9/";
 
 fn release_with(assets: &[(&str, usize)]) -> Release {
     Release {
         tag: "v9.9.9".into(),
         name: "SolidCraft v9.9.9".into(),
         notes: String::new(),
-        page: "https://github.com/bherbruck/solidcraft/releases/tag/v9.9.9".into(),
+        page: "https://github.com/NguyenHien-8/solidcad/releases/tag/v9.9.9".into(),
         assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
         from_feed: false,
     }
@@ -402,7 +402,7 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     let target = dir.join("SolidCraft.AppImage");
     let name = "solidcraft-linux-x86_64.AppImage";
     let shown = release_with(&[(name, 3), (SUMS, 100)]);
-    let base = "https://github.com/tangency-labs/solidcraft/releases/download/v10.0.0/";
+    let base = "https://github.com/NguyenHien-8/solidcad/releases/download/v10.0.0/";
     let feed = serde_json::json!({
         "tag_name": "v10.0.0",
         "assets": [
@@ -422,13 +422,15 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     ] {
         std::fs::write(&target, b"old").unwrap();
         let chosen_base = if expected == "10.0.0" { base } else { BASE };
+        let feed_path = dir.join("refresh.json");
+        match &answer {
+            Ok(body) => std::fs::write(&feed_path, body).unwrap(),
+            Err(_) => { let _ = std::fs::remove_file(&feed_path); }
+        }
         let n = Net {
-            feed: None,
+            feed: Some(feed_path),
             feed_url: None,
             get: Arc::new(move |url| {
-                if url == super::LATEST_API {
-                    return answer.clone();
-                }
                 assert_eq!(url, format!("{chosen_base}{SUMS}"), "checksums from the chosen release");
                 Ok(format!("{}  {name}\n", hex(if corrupt { b"bad" } else { b"new" })).into_bytes())
             }),

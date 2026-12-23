@@ -613,3 +613,12 @@ calculate versions, or require a semantic-release bot to bypass `main` protectio
 
 This workflow replaces the every-push-to-main semantic-release proposal in PR #38; do not
 merge that automation alongside this release model without redesigning its triggers.
+
+## CIRNET CAD development packaging
+
+The desktop identity is CIRNET CAD (`io.github.cirnetlab.solidcad`); command and file-format
+names remain compatible with existing designs. Automatic publication from the release workflow
+requires `CIRNET_RELEASE_PUBLISH=true` in repository variables. Keep it off while the development
+artwork remains and until CIRNET release signing, distributor accounts and endpoints are ready.
+The MSI uses an independent upgrade identity. The package includes the original notices and
+SolidCore's Apache licence and attribution.

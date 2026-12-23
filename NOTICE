@@ -43,3 +43,34 @@ Inventor, Alias and Tinkercad are trademarks of Autodesk, Inc.; SolidWorks and C
 trademarks of Dassault Systèmes; Onshape and Creo are trademarks of PTC; Blender is a trademark
 of the Blender Foundation. Product names appear only to describe compatibility, such as the mouse
 navigation presets in Preferences › Navigation and file formats from public specifications.
+
+CIRNET CAD modifications
+
+CIRNET CAD is a development fork maintained by CIRNET Lab. The original copyright
+and licence notices above remain in effect. The SolidCore Apache-2.0 licence and
+attribution are included in the source tree and packaged as SOLIDCORE-LICENSE,
+SOLIDCORE-NOTICE and SOLIDCORE-ATTRIBUTION.md. The CC-BY 4.0 paper-derived SSI cases
+and ODC-By-1.0 CADGenBench regression data are retained for verification with their
+source credits in ATTRIBUTION.md; they are not part of the normal desktop package.
+Rhai's existing compact_str backend replaces its smartstring dependency.
+
+The current artwork is retained for development/testing; distribution of
+SolidCraft Brand Material requires the rights described in LICENSE-BRAND.
+
+Regression data credits (source distributions retain the fixtures and original notices):
+
+- Yang, Jia and Yan (2023), "Topology Guaranteed B-Spline Surface/Surface
+  Intersection", ACM Transactions on Graphics 42(6), Article 211. Twenty-five
+  reconstructed/reference SSI cases: CC-BY-4.0 paper
+  (https://creativecommons.org/licenses/by/4.0/); case files MIT OR Apache-2.0.
+- HuggingAI4Engineering, CADGenBench, revision f76f9655
+  (https://huggingface.co/datasets/HuggingAI4Engineering/cadgenbench-data).
+  Five derived or cut-down regression bodies/STEP files, as described in
+  ATTRIBUTION.md and attribution/pending/3653-curve-warnings-block.md and
+  attribution/pending/coaxial-bore-recut.md. ODC-By-1.0
+  (https://opendatacommons.org/licenses/by/1-0/).
+- International Organization for Standardization (ISO), iso_deliverables_metadata
+  (https://www.iso.org/open-data.html#iso_deliverables_metadata), source of the
+  cross-reference in the thread oracle tables-all.csv. ODC-By-1.0
+  (https://opendatacommons.org/licenses/by/1-0/), as recorded in
+  attribution/pending/screw-thread-oracle-data.md.

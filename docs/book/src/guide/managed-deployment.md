@@ -145,8 +145,8 @@ organization, and the policy that turns each off:
 
 | What leaves the computer | Where it goes | Policy |
 |---|---|---|
-| Update checks | GitHub's `api.github.com`, or your own update feed | `CheckForUpdates` = `0`, or `UpdateFeedUrl` to ask your own server |
-| Anonymous usage statistics | SolidCraft's metrics server (`metrics.solidcraft.io`, [Privacy](https://github.com/tangency-labs/solidcraft/blob/main/docs/privacy.md)) | `UsageStatistics` = `0` |
+| Update checks | An explicitly configured managed feed | `UpdateFeedUrl` sets the feed, and `CheckForUpdates` = `0` turns checks off |
+| Anonymous usage statistics | Disabled in CIRNET CAD. The optional module ships with an empty endpoint. | See [Privacy](../../../privacy.md). |
 | What a person asks an AI agent, and what the agent sees | The AI provider the agent uses | `AiFeatures` = `0`, `AgentControl` = `0`, `ConnectAiApps` = `0` |
 | Problem reports, with what the person ticks | SolidCraft's ticket server, or GitHub | `AllowProblemReports` = `0` |
 | A model sent to Open with EasyPrint | Printables | `AllowEasyPrint` = `0` |

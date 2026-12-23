@@ -322,6 +322,23 @@ pub fn fillet_tapered(body: &Body, edges: &[Vec3], radius: f64) -> Result<(Body,
     let _span = solidcraft_profile::span("kernel", "fillet_tapered");
     let why = match crate::fillet(body, edges, radius) {
         Err(KernelError::TooLarge(why)) => why,
+        Err(error) if error.wrapper_status() == Some(1001) && let [edge] = edges => {
+            // Trimming a rail past a narrowing face can fail as an operation (status
+            // 1001). Recover only when the taper calculation finds a closing tip.
+            if crate::watch::cancelled() {
+                return Err(crate::watch::cancelled_error("fillet"));
+            }
+            let taper = match taper(body, *edge, radius) {
+                Ok(taper) => taper,
+                Err(e @ (KernelError::Stopped(_) | KernelError::Internal(_))) => return Err(e),
+                Err(_) => return Err(error),
+            };
+            if taper.spline.radii.first() != Some(&0.0) && taper.spline.radii.last() != Some(&0.0) {
+                return Err(error);
+            }
+            let rounded = fillet_variable_spline(body, *edge, taper.start, &taper.spline)?;
+            return Ok((rounded, vec![Some(taper)]));
+        }
         other => return other.map(|b| (b, vec![None; edges.len()])),
     };
     let mut tapers = vec![None; edges.len()];

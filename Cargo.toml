@@ -232,7 +232,7 @@ toml = "1"
 # Apache-2.0, pure Rust, builds for wasm). No clock (it panics on wasm) and no custom syntax.
 # Modules stay on for command namespaces (the engine installs no module resolver and disables
 # `import`), closures for `list.filter(|x| ...)`. Never `unchecked`: the limits need it off.
-rhai = { version = "1.27", default-features = false, features = ["std", "sync", "no_time", "no_custom_syntax"] }
+rhai = { version = "1.27", default-features = false, features = ["std", "sync", "no_time", "no_custom_syntax", "compact_str"] }
 # TypeScript code mode (RFC #32260), used only by crates/script: QuickJS-NG through rquickjs (MIT;
 # the C engine is compiled with the crate's own wasm libc for the web build, which needs clang), and
 # oxc's TypeScript parser (MIT), which the stripper uses to blank types in place. Only `std` (eval
@@ -465,6 +465,8 @@ opt-level = 3
 
 # Vendored crates with SolidCraft fixes (see vendor/README.md and ATTRIBUTION.md).
 [patch.crates-io]
+# Rhai uses its existing compact_str backend; the vendored manifest drops smartstring.
+rhai = { path = "vendor/rhai" }
 # egui 0.37.0, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
 # egui-wgpu keeps OpenGL pipelines, resolve textures and CAD callbacks at the same safe sample count.
 ecolor = { path = "vendor/egui/crates/ecolor" }

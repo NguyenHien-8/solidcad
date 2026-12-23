@@ -607,6 +607,7 @@ dependencies = [
  "solidcore-failure",
  "solidcore-nurbs",
  "solidcore-record",
+ "solidcore-ssi",
  "solidcore-weld-values",
 ]
 

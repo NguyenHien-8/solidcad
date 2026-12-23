@@ -1,0 +1,1 @@
+blend: explicit single-edge taper recovers a rounded rail that closes to a tip after the constant blend refuses its trim

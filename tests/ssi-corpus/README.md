@@ -33,6 +33,21 @@ points; the status; or a crash) and returns the verdict. `crates/smlib/tests/ssi
 the scorer on every case, and, as an ignored test, its parity with the Python scorer on the raw
 runner outputs (see that file).
 
+For a reproducible Python parity run, set `SSI_RECORD_RAW` to an output directory
+when running `solidcore_global_intersect_at_1e_6`. The test writes each actual
+engine result as runner JSON. Fetch the pinned reference with
+`bash solidcore/scripts/fetch-ssi-corpus.sh <reference-dir>`, then run the
+reference's `scoring/score.py` using `solidcore/scripts/ssi-corpus-runner.sh` as
+`SSI_RUNNER` and the recorded results as `SSI_SC_RAW`. Run
+`parity_with_python_scorer -- --ignored` with `SSI_PARITY_RAW` and
+`SSI_PARITY_SCORES` pointing to those raw results and the independently scored
+JSON. Run the adapter from a local executable filesystem.
+
+The explicit Global patch intersection gate requires all 119 cases to pass.
+The recovery solver is used for empty or ambiguous non-crossing results; the
+primary kernel's resolved crossings and singular-vertex topology are kept.
+
+
 ## Scoring rules
 
 With an approximation tolerance `tol`, `acc_tol = 10 * tol`. The coverage tolerance is `cov_tol`,

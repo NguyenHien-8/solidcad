@@ -52,6 +52,8 @@ path = "tests/round_between_crossing_cylinders.rs"
 # Layers §3: ops sits on the kernel, the record and the conversion only.
 [dependencies]
 solidcore = { path = "../solidcore" }
+# The precision SSI solver, for explicitly toleranced patch intersections.
+solidcore-ssi = { path = "../solidcore-ssi" }
 solidcore-record = { path = "../solidcore-record" }
 solidcore-convert = { path = "../solidcore-convert" }
 # The placement maths (affine maps, points) ops answers with: the same code applications run without a kernel.

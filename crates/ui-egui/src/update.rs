@@ -35,20 +35,26 @@ use solidcraft_theme::Tokens;
 pub const STORE_BUILD: bool = cfg!(feature = "mas");
 
 /// The repository releases come from.
-pub const REPO: &str = "tangency-labs/solidcraft";
-/// The one request an update check makes.
-pub const LATEST_API: &str = "https://api.github.com/repos/tangency-labs/solidcraft/releases/latest";
+pub const REPO: &str = "NguyenHien-8/solidcad";
+/// Test fixture URL for mocked release feeds. Production checks require an explicit feed.
+#[cfg(test)]
+pub const LATEST_API: &str = "https://api.github.com/repos/NguyenHien-8/solidcad/releases/latest";
 /// Where Download goes when no package fits this installation.
-pub const RELEASES_PAGE: &str = "https://github.com/tangency-labs/solidcraft/releases/latest";
-/// Release pages and assets must be on GitHub, under this repository. The repository moved to the
-/// `tangency-labs` organisation, so releases may still name either owner (older releases and the
-/// links GitHub redirects keep the old one).
-const RELEASE_PREFIXES: [&str; 2] = ["https://github.com/bherbruck/solidcraft/releases/", "https://github.com/tangency-labs/solidcraft/releases/"];
-
-/// A release page or asset URL: github.com, one of the two owners, exactly `solidcraft`, then
-/// `/releases/` (the trailing slash rules out look-alike names such as `solidcraft-evil`).
+pub const RELEASES_PAGE: &str = "https://github.com/NguyenHien-8/solidcad/releases/latest";
+/// Local release manifests may name only this fork's GitHub releases.
 fn is_release_url(url: &str) -> bool {
-    RELEASE_PREFIXES.iter().any(|p| url.starts_with(p))
+    url.starts_with("https://github.com/NguyenHien-8/solidcad/releases/")
+}
+
+/// The previous project's release feeds and packages cannot update this fork.
+fn is_upstream_release_url(url: &str) -> bool {
+    let url = url.to_ascii_lowercase();
+    [
+        "https://github.com/tangency-labs/solidcraft/releases",
+        "https://github.com/bherbruck/solidcraft/releases",
+        "https://api.github.com/repos/tangency-labs/solidcraft/",
+        "https://api.github.com/repos/bherbruck/solidcraft/",
+    ].iter().any(|prefix| url.starts_with(prefix))
 }
 
 /// While the app stays open, automatic checks run once a day (every start checks too).
@@ -75,7 +81,7 @@ const MAX_ASSETS: usize = 400;
 const TAB_ROOM: f32 = 300.0;
 
 /// The Linux app ID (Flatpak, desktop files).
-pub const APP_ID: &str = "io.tangencylabs.solidcraft";
+pub const APP_ID: &str = "io.github.cirnetlab.solidcad";
 
 pub use solidcraft_engine::plugin::github::{FetchError, HttpGet};
 
@@ -104,7 +110,7 @@ pub fn comparable(v: &semver::Version) -> semver::Version {
 /// candidate and nightly releases are all tagged `v<version>`), else, for a development build or
 /// a string that is not a version, the release history.
 pub fn release_notes_url(version: &str, release_build: bool) -> String {
-    const HISTORY: &str = "https://github.com/tangency-labs/solidcraft/releases";
+    const HISTORY: &str = "https://github.com/NguyenHien-8/solidcad/releases";
     if release_build && parse_version(version).is_some() && version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')) {
         format!("{HISTORY}/tag/v{version}")
     } else {
@@ -217,10 +223,10 @@ pub fn detect(p: &Probe) -> InstallKind {
             }
             if exe.starts_with("/usr") {
                 // nfpm installs both packages under /usr; dpkg keeps a file list per package.
-                if (p.exists)(Path::new("/var/lib/dpkg/info/solidcraft.list")) {
+                if (p.exists)(Path::new("/var/lib/dpkg/info/solidcad.list")) {
                     // The source file the install instructions add (one-line or deb822 format).
-                    let repo = (p.exists)(Path::new("/etc/apt/sources.list.d/solidcraft.list"))
-                        || (p.exists)(Path::new("/etc/apt/sources.list.d/solidcraft.sources"));
+                    let repo = (p.exists)(Path::new("/etc/apt/sources.list.d/solidcad.list"))
+                        || (p.exists)(Path::new("/etc/apt/sources.list.d/solidcad.sources"));
                     return InstallKind::Deb { repo };
                 }
                 if (p.exists)(Path::new("/var/lib/rpm")) || (p.exists)(Path::new("/usr/lib/sysimage/rpm")) {
@@ -256,7 +262,7 @@ pub fn detect(p: &Probe) -> InstallKind {
 /// The SolidCraft Snap is running: `SNAP` is set and `SNAP_NAME`, when set, is ours. SolidCraft
 /// started from a terminal inside another snap (a confined editor) sees that snap's variables.
 pub(crate) fn is_snap(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n.starts_with("solidcraft"))
+    env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n == "solidcad")
 }
 
 /// `path` is inside `dir` (Windows paths: case-insensitive).
@@ -303,7 +309,7 @@ pub fn this_install() -> InstallKind {
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     let hive = if machine { winreg::enums::HKEY_LOCAL_MACHINE } else { winreg::enums::HKEY_CURRENT_USER };
-    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\SolidCraft").ok()?;
+    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\CIRNET CAD").ok()?;
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
@@ -456,7 +462,7 @@ impl InstallKind {
     pub fn update_command(&self, asset: Option<&str>) -> Option<String> {
         match self {
             InstallKind::Flatpak(id) => Some(format!("flatpak update {id}")),
-            InstallKind::Snap { store: true } => Some("sudo snap refresh solidcraft".into()),
+            InstallKind::Snap { store: true } => Some("sudo snap refresh solidcad".into()),
             InstallKind::Snap { store: false } => {
                 Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("solidcraft-linux-x86_64.snap")))
             }
@@ -544,7 +550,11 @@ impl Release {
     }
 
     fn parse_as(json: &[u8], custom: bool) -> Result<Release, FetchError> {
-        let ours = |url: &str| if custom { url.get(..8).is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://")) } else { is_release_url(url) };
+        let ours = |url: &str| if custom {
+            url.get(..8).is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://")) && !is_upstream_release_url(url)
+        } else {
+            is_release_url(url)
+        };
         if json.len() > MAX_RELEASE_BYTES {
             return Err(FetchError::Failed("release response is too large".into()));
         }
@@ -769,7 +779,7 @@ pub fn available(app: &mut SolveApp) -> bool {
     !STORE_BUILD
         && !app.updater.off
         && app.policy.mandatory.check_for_updates() != Some(false)
-        && (app.updater.feed.is_some() || (app.services.http_get.is_some() && app.updater.kind().checks()))
+        && (app.updater.rx.is_some() || app.updater.feed.is_some() || (app.policy.update_feed_url().is_some() && app.services.http_get.is_some() && app.updater.kind().checks()))
 }
 
 /// Per frame: the first frame of each launch starts an automatic check, the open app checks
@@ -849,6 +859,9 @@ pub fn check_now(app: &mut SolveApp, ctx: &egui::Context) {
 /// GitHub is never asked. The next check tries the feed again.
 fn fetch_latest(feed: Option<&Path>, http: Option<&HttpGet>, feed_url: Option<&str>) -> Result<Release, FetchError> {
     if let (None, Some(url), Some(get)) = (feed, feed_url, http) {
+        if is_upstream_release_url(url) {
+            return Err(FetchError::Failed("the SolidCraft release service is not a CIRNET CAD feed".into()));
+        }
         return get(url)
             .and_then(|body| Release::parse_feed(&body))
             .inspect_err(|e| log::warn!("update feed {url} failed ({e}); this check fails and is retried at the next check"));
@@ -861,8 +874,7 @@ fn fetch_latest(feed: Option<&Path>, http: Option<&HttpGet>, feed_url: Option<&s
             file.take(MAX_RELEASE_BYTES as u64 + 1).read_to_end(&mut body).map_err(|e| FetchError::Failed(e.to_string()))?;
             body
         }
-        (None, Some(get)) => get(LATEST_API)?,
-        (None, None) => return Err(FetchError::Failed("no network client".into())),
+        (None, _) => return Err(FetchError::Failed("CIRNET CAD update feed is not configured".into())),
     };
     Release::parse(&body)
 }
@@ -960,6 +972,9 @@ pub fn install_method(app: &mut SolveApp) -> Option<install::Method> {
 
 /// Re-check the feed, then download, verify and apply the newest release (Update now).
 pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
+    if !available(app) {
+        return;
+    }
     let (Some(release), Some(method), Some(get), Some(download)) =
         (app.updater.release.clone(), install_method(app), app.services.http_get.clone(), app.services.http_download.clone())
     else {
