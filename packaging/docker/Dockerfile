@@ -31,14 +31,16 @@ WORKDIR /src/apps/solidcraft-web
 # Trunk downloads the wasm-bindgen and wasm-opt its build needs; its post-build hook writes sw.js.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    trunk build --release
+    trunk build --release \
+ && . /src/packaging/env.sh \
+ && stage_web_docs /src/dist/web
 
 FROM scratch AS site
 COPY --from=build /src/dist/web/ /
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
 COPY packaging/docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt /usr/share/doc/solidcraft/
+COPY LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt /usr/share/doc/solidcraft/
 COPY --from=site / /srv/solidcraft/
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s CMD wget -q --spider http://127.0.0.1:8080/ || exit 1

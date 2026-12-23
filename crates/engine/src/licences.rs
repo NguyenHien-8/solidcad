@@ -1,35 +1,109 @@
-//! SolidCraft's licence texts and the third-party licences, built into every program so a single
-//! downloaded executable carries them (Help ▸ About ▸ Licences, `solidcraft-cli licences`).
+//! Licence and attribution documents read from the distribution at runtime.
 //! THIRD-PARTY-LICENSES.txt is written by `cargo xtask licences` and checked by `cargo xtask ci`.
 
-use crate::packed_text::PackedText;
+use std::sync::OnceLock;
 
-static LICENSE_MIT: PackedText = PackedText::new(include_bytes!(concat!(env!("OUT_DIR"), "/package-inputs/LICENSE-MIT.z")));
-static LICENSE_APACHE: PackedText = PackedText::new(include_bytes!(concat!(env!("OUT_DIR"), "/package-inputs/LICENSE-APACHE.z")));
-static NOTICE: PackedText = PackedText::new(include_bytes!(concat!(env!("OUT_DIR"), "/package-inputs/NOTICE.z")));
-static THIRD_PARTY: PackedText = PackedText::new(include_bytes!(concat!(env!("OUT_DIR"), "/package-inputs/THIRD-PARTY-LICENSES.txt.z")));
+/// The subdirectory for documents installed next to a binary in a shared folder.
+pub const DOCUMENTS_DIR: &str = "solidcraft-licences";
 
-/// LICENSE-MIT, unpacked when it is first read.
+struct Document {
+    file: &'static str,
+    text: OnceLock<Result<String, String>>,
+}
+
+impl Document {
+    const fn new(file: &'static str) -> Self {
+        Self { file, text: OnceLock::new() }
+    }
+
+    fn get(&'static self) -> crate::Result<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        let text = self.text.get_or_init(|| {
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            read_document(&exe, self.file)
+        });
+        #[cfg(target_arch = "wasm32")]
+        let text = self.text.get().ok_or_else(|| crate::EngineError::Other(format!("Loading {}", self.file)))?;
+
+        text.as_deref().map_err(|e| crate::EngineError::Other(e.clone()))
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn read_document(exe: &std::path::Path, file: &str) -> Result<String, String> {
+    let bin = exe.parent().ok_or("cannot find the executable directory")?;
+    // Portable and MSI packages put the documents next to the binary. Unix packages and macOS
+    // app bundles use their own documentation directory. Cargo builds can read the source checkout.
+    let installed = [
+        bin.join(DOCUMENTS_DIR).join(file),
+        bin.join(file),
+        bin.join("../share/doc/solidcraft").join(file),
+        bin.join("../Resources/Licenses").join(file),
+    ];
+    let checkout = bin.ancestors().find(|dir| dir.join("crates/engine/package-inputs.txt").is_file()).map(|dir| dir.join(file));
+    for path in installed.into_iter().chain(checkout) {
+        match std::fs::read_to_string(&path) {
+            Ok(text) => return Ok(text),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        }
+    }
+    Err(format!("Could not find {file} in the SolidCraft distribution."))
+}
+
+static MIT: Document = Document::new("LICENSE-MIT");
+static APACHE: Document = Document::new("LICENSE-APACHE");
+static NOTICE: Document = Document::new("NOTICE");
+static THIRD_PARTY: Document = Document::new("THIRD-PARTY-LICENSES.txt");
+static ATTRIBUTION: Document = Document::new("ATTRIBUTION.md");
+
+const DOCUMENTS: [&Document; 5] = [&MIT, &APACHE, &NOTICE, &THIRD_PARTY, &ATTRIBUTION];
+
+/// The documents shipped with a distribution, including the brand licence.
+pub fn distribution_documents() -> impl Iterator<Item = &'static str> {
+    DOCUMENTS.into_iter().map(|document| document.file).chain(["LICENSE-BRAND"])
+}
+
+/// The standalone files the web host serves alongside the app.
+#[cfg(target_arch = "wasm32")]
+pub fn web_documents() -> impl Iterator<Item = &'static str> {
+    DOCUMENTS.into_iter().map(|document| document.file)
+}
+
+/// Supplies a licence or attribution document fetched by the web host.
+#[cfg(target_arch = "wasm32")]
+pub fn set_web_document(file: &str, text: Result<String, String>) {
+    if let Some(document) = DOCUMENTS.iter().find(|document| document.file == file) {
+        let _ = document.text.set(text.map_err(|e| format!("{file}: {e}")));
+    }
+}
+
+/// LICENSE-MIT from the distribution.
 pub fn license_mit() -> crate::Result<&'static str> {
-    LICENSE_MIT.get()
+    MIT.get()
 }
 
-/// LICENSE-APACHE, unpacked when it is first read.
+/// LICENSE-APACHE from the distribution.
 pub fn license_apache() -> crate::Result<&'static str> {
-    LICENSE_APACHE.get()
+    APACHE.get()
 }
 
-/// NOTICE, unpacked when it is first read.
+/// NOTICE from the distribution.
 pub fn notice() -> crate::Result<&'static str> {
     NOTICE.get()
 }
 
-/// THIRD-PARTY-LICENSES.txt, unpacked when it is first read.
+/// THIRD-PARTY-LICENSES.txt from the distribution.
 pub fn third_party() -> crate::Result<&'static str> {
     THIRD_PARTY.get()
 }
 
-/// Everything, as one text.
+/// ATTRIBUTION.md from the distribution.
+pub fn attribution() -> crate::Result<&'static str> {
+    ATTRIBUTION.get()
+}
+
+/// The application and third-party licences as one text.
 pub fn all() -> crate::Result<String> {
     let (notice, mit, apache, third_party) = (notice()?, license_mit()?, license_apache()?, third_party()?);
     let rule = "=".repeat(80);
@@ -38,43 +112,20 @@ pub fn all() -> crate::Result<String> {
     ))
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
-    use crate::packed_text::unpack;
-
     #[test]
-    fn the_licences_are_built_in() {
-        assert!(super::license_mit().unwrap().contains("MIT License") && super::license_apache().unwrap().contains("Apache License"));
-        let third_party = super::third_party().unwrap();
-        assert!(third_party.contains("wgpu") && third_party.contains("egui"));
-        assert!(super::all().unwrap().contains("NOTICE"));
-    }
-
-    #[test]
-    fn the_licences_unpack_to_their_source_files() {
-        for (text, source) in [
-            (super::license_mit(), include_str!(concat!(env!("OUT_DIR"), "/package-inputs/LICENSE-MIT"))),
-            (super::license_apache(), include_str!(concat!(env!("OUT_DIR"), "/package-inputs/LICENSE-APACHE"))),
-            (super::notice(), include_str!(concat!(env!("OUT_DIR"), "/package-inputs/NOTICE"))),
-            (super::third_party(), include_str!(concat!(env!("OUT_DIR"), "/package-inputs/THIRD-PARTY-LICENSES.txt"))),
+    fn the_licences_match_the_distributed_documents() {
+        let checkout = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for (file, text) in [
+            ("LICENSE-MIT", super::license_mit()),
+            ("LICENSE-APACHE", super::license_apache()),
+            ("NOTICE", super::notice()),
+            ("THIRD-PARTY-LICENSES.txt", super::third_party()),
         ] {
-            assert!(text.unwrap() == source, "a licence differs from its source: {:?}", source.lines().next());
-        }
-    }
-
-    #[test]
-    fn a_damaged_packed_text_is_an_error() {
-        let packed = include_bytes!(concat!(env!("OUT_DIR"), "/package-inputs/NOTICE.z"));
-        assert!(unpack(packed).is_ok());
-        for length in [0, 7, 8, 9, packed.len() / 2, packed.len() - 5] {
-            assert!(unpack(&packed[..length]).is_err(), "cut to {length} bytes");
-        }
-        // A recorded length that is not the text's: one byte short, one long, and none.
-        let length = u64::from_le_bytes(packed[..8].try_into().unwrap());
-        for wrong in [length - 1, length + 1, 0] {
-            let mut changed = packed.to_vec();
-            changed[..8].copy_from_slice(&wrong.to_le_bytes());
-            assert!(unpack(&changed).is_err(), "recorded length {wrong}");
+            let source = std::fs::read_to_string(checkout.join(file)).unwrap();
+            assert_eq!(text.unwrap(), source);
+            assert!(super::all().unwrap().contains(&source));
         }
     }
 }

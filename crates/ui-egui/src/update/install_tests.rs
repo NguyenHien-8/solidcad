@@ -189,7 +189,7 @@ fn an_appimage_is_replaced_only_when_it_verifies() {
 }
 
 #[test]
-fn the_portable_zip_swaps_both_executables() {
+fn the_portable_zip_swaps_both_executables_and_the_licences() {
     let dir = scratch("portable");
     let exe = dir.join("solidcraft.exe");
     std::fs::write(&exe, b"old app").unwrap();
@@ -199,7 +199,7 @@ fn the_portable_zip_swaps_both_executables() {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
         z.add_directory("solidcraft-9.9.9-windows-x64-portable/", o).unwrap();
-        for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("README.md", b"readme")] {
+        for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("NOTICE", b"new notice"), ("README.md", b"readme")] {
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -213,6 +213,7 @@ fn the_portable_zip_swaps_both_executables() {
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"new app");
     assert_eq!(std::fs::read(dir.join("solidcraft-cli.exe")).unwrap(), b"new cli");
+    assert_eq!(std::fs::read(dir.join("NOTICE")).unwrap(), b"new notice");
     assert!(!dir.join("staging").join(name).exists(), "the zip is removed");
     // A zip without the app is refused and changes nothing.
     std::fs::write(dir.join("empty.zip"), {
@@ -239,7 +240,7 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
-        for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli")] {
+        for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli"), ("NOTICE", b"new notice")] {
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -251,10 +252,12 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     let out = run(&r, &InstallKind::WindowsExe, &Method::Exe(exe.clone()), "x86_64", &n, &dir.join("staging"), &Progress::default()).unwrap();
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"MZ new app");
-    // Only the app: no CLI appears beside a lone .exe, and neither the zip nor a part file stays.
+    let docs_dir = solidcraft_engine::licences::DOCUMENTS_DIR;
+    assert_eq!(std::fs::read(dir.join(docs_dir).join("NOTICE")).unwrap(), b"new notice");
+    // A lone exe gets its documents in a dedicated folder.
     let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
     left.sort();
-    assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe"]);
+    assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe", docs_dir]);
     // A zip without the app is refused and changes nothing.
     let empty = dir.join("empty.zip");
     std::fs::write(&empty, {

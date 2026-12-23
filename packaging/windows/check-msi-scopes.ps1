@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 # Stand-ins: any PE file will do for the installer; the wizard's Launch box is left unticked.
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft.exe')
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft-cli.exe')
-foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
+foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
 foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
   Copy-Item (Join-Path $Root "assets/icons/documents/windows/exports/$kind.ico") (Join-Path $Stage 'icons')

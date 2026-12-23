@@ -1,7 +1,3 @@
-LICENSE-APACHE
-LICENSE-MIT
-NOTICE
-THIRD-PARTY-LICENSES.txt
 assets/fonts/biz-udp-gothic/BIZUDPGothic-Regular.ttf
 assets/render/catalog/capabilities.json
 assets/render/catalog/environments.json

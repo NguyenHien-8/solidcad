@@ -20,11 +20,9 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// The texts the engine embeds compressed (`src/packed_text.rs`): the licences and the render
-/// library's JSON, 5.2 MB that a run seldom reads.
+/// The render library's JSON is unpacked on first use (see `src/packed_text.rs`).
 fn packed(input: &str) -> bool {
-    matches!(input, "LICENSE-APACHE" | "LICENSE-MIT" | "NOTICE" | "THIRD-PARTY-LICENSES.txt")
-        || (input.starts_with("assets/render/") && input.ends_with(".json"))
+    input.starts_with("assets/render/") && input.ends_with(".json")
 }
 
 /// The text's length (8 bytes, little-endian), then the text as a zlib stream. The format holds no

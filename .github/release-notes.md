@@ -64,7 +64,9 @@ still need an internet connection. [Linux installation details](https://docs.sol
 The builds aren't signed yet. On macOS, right-click `SolidCraft.app` in Applications and choose
 **Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/SolidCraft.app`).
 On Windows, SmartScreen may say "Windows protected your PC": **More info**, then **Run anyway**.
-Licences are built in (Help ▸ About ▸ Licences, `solidcraft-cli licences`); the packages also
-install `THIRD-PARTY-LICENSES.txt`.
+Packages include standalone licence, notice and attribution documents. Help ▸ About ▸ Licences
+and `solidcraft-cli licences` read the installed documents.
+On Windows, install the new MSI or extract the complete portable ZIP when upgrading from a
+version whose updater only replaced the executables.
 
 </details>

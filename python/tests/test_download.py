@@ -44,13 +44,14 @@ def release(tmp_path: Path, body: bytes, sums_override: str | None = None, name:
     name = name or _download.asset_name(VERSION)
     assert name, "no CLI archive for the platform the tests run on"
     top = name.rsplit(".", 2 if name.endswith(".tar.gz") else 1)[0]
+    files = {f"{top}/README.md": b"readme", f"{top}/{_download.EXE}": body, f"{top}/NOTICE": b"release notice"}
     if name.endswith(".zip"):
         with zipfile.ZipFile(folder / name, "w") as z:
-            z.writestr(f"{top}/README.md", "readme")
-            z.writestr(f"{top}/{_download.EXE}", body)
+            for member, data in files.items():
+                z.writestr(member, data)
     else:
         with tarfile.open(folder / name, "w:gz") as t:
-            for member, data in ((f"{top}/README.md", b"readme"), (f"{top}/{_download.EXE}", body)):
+            for member, data in files.items():
                 info = tarfile.TarInfo(member)
                 info.size, info.mode = len(data), 0o755
                 t.addfile(info, io.BytesIO(data))
@@ -79,6 +80,7 @@ def test_a_matching_download_runs_and_is_cached(tmp_path):
     assert r.stdout.splitlines()[0] == '["downloaded", "--version"]'
     assert f"downloading solidcraft-cli {VERSION}" in r.stderr
     assert cache_file(tmp_path).is_file()
+    assert cache_file(tmp_path).with_name("NOTICE").read_bytes() == b"release notice"
     # Next time from the cache: no download line, and the release folder is not needed.
     for f in folder.iterdir():
         f.unlink()
@@ -187,6 +189,7 @@ def test_install_cli_copies_it_to_the_user_bin_folder(tmp_path):
     assert r.returncode == 0, r.stderr
     dest = tmp_path / "bin" / _download.EXE
     assert dest.read_bytes() == fake_binary("downloaded")
+    assert (dest.parent / _download.LICENCES_DIR / "NOTICE").read_bytes() == b"release notice"
     assert "is not on PATH" in r.stdout and f'export PATH="{tmp_path / "bin"}:$PATH"' in r.stdout
     # Another file there is never replaced without --force.
     dest.write_text("#!/bin/sh\necho mine\n")

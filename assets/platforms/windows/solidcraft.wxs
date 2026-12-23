@@ -303,6 +303,12 @@
         <File Id="Notice" Source="$(var.BinDir)\NOTICE" />
         <File Id="ThirdParty" Source="$(var.BinDir)\THIRD-PARTY-LICENSES.txt" />
       </Component>
+      <Component Id="SolidcraftAttribution" Guid="*">
+        <File Id="Attribution" Source="$(var.BinDir)\ATTRIBUTION.md" KeyPath="yes" />
+      </Component>
+      <Component Id="SolidcraftBrandLicence" Guid="*">
+        <File Id="LicenseBrand" Source="$(var.BinDir)\LICENSE-BRAND" KeyPath="yes" />
+      </Component>
     </ComponentGroup>
   </Fragment>
 </Wix>

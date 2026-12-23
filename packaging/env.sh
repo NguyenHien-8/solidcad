@@ -46,13 +46,19 @@ warn() {
   if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::$*"; else echo "warning: $*" >&2; fi
 }
 
-# Copy the licence, notice and readme files into a package directory. The programs also carry
-# them (Help > About > Licences, `solidcraft-cli licences`).
+# Install the standalone licence, notice, attribution and readme files with the package.
 copy_docs() {
   local dest="$1" f
-  for f in README.md LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt; do
-    if [ -f "$ROOT/$f" ]; then cp "$ROOT/$f" "$dest/"; fi
+  for f in LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt; do
+    cp "$ROOT/$f" "$dest/" || return
   done
+  if [ -f "$ROOT/README.md" ]; then cp "$ROOT/README.md" "$dest/"; fi
+}
+
+# Include the standalone documents in the deployed site's offline cache.
+stage_web_docs() {
+  copy_docs "$1" || return
+  (cd "$ROOT" && cargo xtask web-offline "$1")
 }
 
 # Copy canonical package exports; $1 is retained for callers' CLI argument compatibility.

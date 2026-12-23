@@ -3786,6 +3786,13 @@ mod tests {
         put("vendor/README.md", "updated notes\n");
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
 
+        for file in ["solidcore/LICENSE", "crates/sketch/OFL.txt", "vendor/winit/LICENSE-MIT", "solidcore/ATTRIBUTION.md"] {
+            put(file, "distribution document\n");
+            assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
+            std::fs::remove_file(dir.0.join(file)).unwrap();
+            assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
+        }
+
         // An edit to a Rust file's comments alone keeps the digest (#23132).
         put("crates/doc/src/lib.rs", "/// The crate's name.\npub const CRATE: &str = \"doc\"; // noted\n");
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()), "a comment computes no model");
@@ -3908,6 +3915,16 @@ mod tests {
                 write(&root, outside, "changed\n");
                 commit(&root, outside);
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()), "{outside} computes no model");
+            }
+            for file in ["solidcore/LICENSE", "solidcore/crates/solidcore/NOTICE", "crates/sketch/OFL.txt", "vendor/egui/LICENSE-MIT"] {
+                write(&root, file, "distribution document\n");
+                assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                commit(&root, file);
+                assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                fs::remove_file(root.join(file)).unwrap();
+                assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                commit(&root, "remove distribution document");
+                assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
             }
             write(&root, "solidcore/crates/solidcore/src/lib.rs", "pub fn kernel() { }\n");
             commit(&root, "kernel");

@@ -144,6 +144,8 @@
           buildInputs = (runtimeLibs pkgs) ++ [ pkgs.zstd ];
 
           postInstall = ''
+            mkdir -p "$out/share/doc/solidcraft"
+            cp LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt "$out/share/doc/solidcraft/"
             ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
               install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.desktop \
                 $out/share/applications/io.tangencylabs.solidcraft.desktop

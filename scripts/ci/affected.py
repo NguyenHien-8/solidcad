@@ -18,7 +18,7 @@ Prints and optionally appends to $GITHUB_OUTPUT:
 A changed file maps to the package whose directory holds it. The packages that depend on those
 (directly or not, dev-dependencies included) are added. Test data under tests/ maps to the
 packages that read it, a vendored crates.io patch (vendor/, see VENDOR_USES) to the packages
-that use it, and a root file or folder a crate embeds to that crate. A change in a crate of the
+that use it, and a root file or folder a crate embeds or reads at runtime to that crate. A change in a crate of the
 vendored kernel (`solidcore/crates/`) maps to the packages that use that crate, directly or
 through other solidcore crates (see SOLIDCORE below). Anything that can change every package
 (solidcore's workspace manifest, a vendored tree no mapping names), or that no package owns,
@@ -46,12 +46,12 @@ FULL_PREFIXES = (".cargo/", ".config/", "scripts/")
 FULL_FILES = ("Cargo.toml", "Cargo.lock", ".github/workflows/ci.yml", ".github/workflows/windows-check.yml")
 # Changes here affect no code: documentation, packaging, the other workflows and GitHub settings,
 # and the GitHub bots' scripts (tested in the repository checks). Root *.md files too, unless
-# embedded (below). The TypeScript client (typescript/) is no Rust package: Select checks'
+# read by a package's tests. The TypeScript client (typescript/) is no Rust package: Select checks'
 # `typescript` runs its own tests for it.
 IGNORED_PREFIXES = ("docs/", "packaging/", ".github/", "scripts/claim/", "scripts/triage/", "typescript/")
 IGNORED_FILES = ("vendor/README.md",)
-# Root files that a crate embeds (include_str!), so they are not ignorable documentation.
-EMBEDDED = {
+# The engine and UI read these distribution documents at runtime, including in their tests.
+RUNTIME_DOCS = {
     "ATTRIBUTION.md": "solidcraft-ui-egui",
     "LICENSE-MIT": "solidcraft-engine",
     "LICENSE-APACHE": "solidcraft-engine",
@@ -295,8 +295,8 @@ def owners(meta, paths):
             hit.update(readers)
         elif dirs:
             hit.add(by_dir[max(dirs, key=len)])
-        elif path in EMBEDDED:
-            hit.add(EMBEDDED[path])
+        elif path in RUNTIME_DOCS:
+            hit.add(RUNTIME_DOCS[path])
         elif any(path.startswith(p) for p in EMBEDDED_PREFIXES):
             hit.update(next(v for p, v in EMBEDDED_PREFIXES.items() if path.startswith(p)))
         elif "/" not in path and path.endswith(".md"):

@@ -355,46 +355,12 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
             std::fs::rename(package, target).map_err(|e| format!("replacing {}: {e}", target.display()))?;
             Ok(Outcome::Restart(target.clone()))
         }
-        Method::Exe(exe) if is_zip(package) => {
-            let new = sibling(exe, ".new")?;
-            if !unzip_one(package, "solidcraft.exe", &new)? {
-                return Err("the portable zip has no solidcraft.exe".into());
-            }
-            let _ = std::fs::remove_file(package);
-            swap(exe, &new).inspect_err(|_| {
-                let _ = std::fs::remove_file(&new);
-            })?;
-            Ok(Outcome::Restart(exe.clone()))
-        }
+        Method::Exe(exe) if is_zip(package) => apply_portable_zip(exe, package, false),
         Method::Exe(exe) => {
             swap(exe, package)?;
             Ok(Outcome::Restart(exe.clone()))
         }
-        Method::PortableZip(exe) => {
-            let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
-            let name = exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "solidcraft.exe".into());
-            let files = [name.as_str(), "solidcraft-cli.exe"];
-            let mut extracted = Vec::new();
-            for file in files {
-                let to = dir.join(format!("{file}.update"));
-                match unzip_one(package, file, &to) {
-                    Ok(true) => extracted.push((dir.join(file), to)),
-                    Ok(false) if file == name => return Err(format!("the portable zip has no {file}")),
-                    Ok(false) => {}
-                    Err(e) => {
-                        for (_, t) in &extracted {
-                            let _ = std::fs::remove_file(t);
-                        }
-                        return Err(e);
-                    }
-                }
-            }
-            let _ = std::fs::remove_file(package);
-            for (target, new) in &extracted {
-                swap(target, new)?;
-            }
-            Ok(Outcome::Restart(exe.clone()))
-        }
+        Method::PortableZip(exe) => apply_portable_zip(exe, package, true),
         // /passive is non-interactive. Without REBOOT=ReallySuppress, Windows Installer may
         // restart the user's computer to replace a still-running solidcraft-cli.exe (#18774).
         // Windows Installer finds the installed version only in its own context, so a per-user
@@ -408,6 +374,45 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
         }
         Method::Dmg => Ok(Outcome::DmgReady(package.to_path_buf())),
     }
+}
+
+fn apply_portable_zip(exe: &Path, package: &Path, with_cli: bool) -> Result<Outcome, String> {
+    use solidcraft_engine::licences::{DOCUMENTS_DIR, distribution_documents};
+
+    let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
+    let separate_docs = dir.join(DOCUMENTS_DIR);
+    let doc_dir = if with_cli && !separate_docs.is_dir() { dir } else { &separate_docs };
+    let app = if with_cli { exe.file_name().and_then(|n| n.to_str()).unwrap_or("solidcraft.exe") } else { "solidcraft.exe" };
+    let files = std::iter::once((app, exe.to_path_buf()))
+        .chain(with_cli.then(|| ("solidcraft-cli.exe", dir.join("solidcraft-cli.exe"))))
+        .chain(distribution_documents().map(|file| (file, doc_dir.join(file))));
+    let mut extracted = Vec::new();
+    let result = (|| {
+        for (file, target) in files {
+            // For a lone exe, the downloaded zip already occupies exe.update.
+            let new = sibling(&target, ".new")?;
+            match unzip_one(package, file, &new) {
+                Ok(true) => extracted.push((target, new)),
+                Ok(false) if file == app => return Err(format!("the portable zip has no {file}")),
+                Ok(false) => {}
+                Err(error) => {
+                    let _ = std::fs::remove_file(new);
+                    return Err(error);
+                }
+            }
+        }
+        for (target, new) in extracted.iter().rev() {
+            swap(target, new)?;
+        }
+        Ok(Outcome::Restart(exe.to_path_buf()))
+    })();
+    for (_, new) in extracted {
+        let _ = std::fs::remove_file(new);
+    }
+    if result.is_ok() {
+        let _ = std::fs::remove_file(package);
+    }
+    result
 }
 
 /// `path` with `suffix` appended to its file name, in the same folder.
@@ -459,6 +464,9 @@ fn unzip_one(zip: &Path, name: &str, to: &Path) -> Result<bool, String> {
     }
     // The file is closed at the end of this block (before it may be deleted below).
     let copied = {
+        if let Some(parent) = to.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
         let mut out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
         let copied = std::io::copy(&mut (&mut entry).take(MAX_UNZIPPED + 1), &mut out).map_err(|e| format!("{}: {e}", to.display()))?;
         out.flush().map_err(|e| format!("{}: {e}", to.display()))?;

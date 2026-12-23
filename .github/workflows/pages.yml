@@ -69,6 +69,10 @@ jobs:
       - name: Build the web app
         working-directory: apps/solidcraft-web
         run: trunk build --release --public-url ./
+      - name: Stage the web app licence documents
+        run: |
+          source packaging/env.sh
+          stage_web_docs "$PWD/dist/web"
       - name: Check the web app's wasm sizes (xtask/web-size-budget.toml)
         id: web-size
         # The release build above, as it ships; seconds, no build of its own. Over budget, the run

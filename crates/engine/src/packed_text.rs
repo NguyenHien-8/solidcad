@@ -1,9 +1,7 @@
-//! Texts the program embeds compressed and unpacks when they are first read: the licences and the
-//! render library's JSON. The build script packs them (`package_inputs.rs`), which keeps about
-//! 4.7 MB out of every program. Unpacking is synchronous, so a command can read them on any platform.
+//! The render library's JSON, compressed by the build script (`package_inputs.rs`) and unpacked
+//! on first use. Unpacking is synchronous, so a command can read the JSON on any platform.
 
 use std::io::Read;
-use std::sync::OnceLock;
 
 /// The bytes before the zlib stream: the text's length, little-endian.
 const HEADER: usize = 8;
@@ -24,18 +22,26 @@ pub(crate) fn unpack(packed: &[u8]) -> Result<String, String> {
     Ok(text)
 }
 
-/// A packed text that stays in memory once it has been read.
-pub(crate) struct PackedText {
-    packed: &'static [u8],
-    text: OnceLock<Result<String, String>>,
-}
+#[cfg(test)]
+mod tests {
+    use super::unpack;
+    use std::io::Write as _;
 
-impl PackedText {
-    pub(crate) const fn new(packed: &'static [u8]) -> Self {
-        Self { packed, text: OnceLock::new() }
-    }
-
-    pub(crate) fn get(&'static self) -> crate::Result<&'static str> {
-        self.text.get_or_init(|| unpack(self.packed)).as_deref().map_err(|e| crate::EngineError::Other(e.clone()))
+    #[test]
+    fn a_damaged_packed_text_is_an_error() {
+        let text = b"{\"id\":\"test\",\"roughness\":0.5}";
+        let mut encoder = flate2::write::ZlibEncoder::new((text.len() as u64).to_le_bytes().to_vec(), flate2::Compression::best());
+        encoder.write_all(text).unwrap();
+        let packed = encoder.finish().unwrap();
+        assert_eq!(unpack(&packed).unwrap().as_bytes(), text);
+        for length in [0, 7, 8, 9, packed.len() / 2, packed.len() - 5] {
+            assert!(unpack(&packed[..length]).is_err(), "cut to {length} bytes");
+        }
+        let length = text.len() as u64;
+        for wrong in [length - 1, length + 1, 0] {
+            let mut changed = packed.clone();
+            changed[..8].copy_from_slice(&wrong.to_le_bytes());
+            assert!(unpack(&changed).is_err(), "recorded length {wrong}");
+        }
     }
 }

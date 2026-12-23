@@ -72,6 +72,7 @@ $SortableVersion = (($MsiVersion -split '\.') | ForEach-Object { $_.PadLeft(5, '
 $Target = switch ($Arch) { 'x64' { 'x86_64-pc-windows-msvc' } 'x86' { 'i686-pc-windows-msvc' } 'arm64' { 'aarch64-pc-windows-msvc' } }
 $Dist = if ($env:DIST) { $env:DIST } else { Join-Path $Root 'dist\release' }
 $TargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root 'target' }
+$LicenceDocs = 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt'
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
 Write-Output "SolidCraft $Version for Windows $Arch ($Target)"
@@ -99,7 +100,6 @@ if ($Phase -ne 'package') {
   Copy-Item (Join-Path $Bin 'solidcraft.exe') $Stage
   Copy-Item (Join-Path $Bin 'solidcraft-cli-bundle.exe') (Join-Path $Stage 'solidcraft-cli.exe')
   Copy-Item (Join-Path $Bin 'solidcraft-cli.exe') (Join-Path $Stage 'solidcraft-cli-full.exe')
-  foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
   # The file types' document icons (solidcraft.wxs installs them in the icons folder).
   New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
   foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
@@ -161,6 +161,9 @@ if ($Phase -eq 'stage') {
   exit 0
 }
 
+# Stage distribution documents only when assembling the packages.
+foreach ($f in $LicenceDocs) { Copy-Item (Join-Path $Root $f) $Stage }
+
 $Icon = if ($env:SOLIDCRAFT_ICONS) { Join-Path $env:SOLIDCRAFT_ICONS 'solidcraft.ico' } else { Join-Path $Root 'assets/icons/app/windows/exports/solidcraft.ico' }
 if (-not (Test-Path $Icon)) { throw "Missing package icon: $Icon" }
 
@@ -186,7 +189,8 @@ $Portable = Join-Path $TargetDir "windows-package\solidcraft-$Version-windows-$A
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage 'solidcraft.exe'), (Join-Path $Stage 'solidcraft-cli.exe') $Portable
-foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Portable }
+Copy-Item (Join-Path $Root 'README.md') $Portable
+foreach ($f in $LicenceDocs) { Copy-Item (Join-Path $Stage $f) $Portable }
 $Zip = Join-Path $Dist "solidcraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
@@ -200,7 +204,7 @@ $CliDir = Join-Path $TargetDir "windows-package\$CliName"
 Remove-Item -Recurse -Force $CliDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $CliDir | Out-Null
 Copy-Item (Join-Path $Stage 'solidcraft-cli-full.exe') (Join-Path $CliDir 'solidcraft-cli.exe')
-foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $CliDir }
+foreach ($f in $LicenceDocs) { Copy-Item (Join-Path $Stage $f) $CliDir }
 $CliZip = Join-Path $Dist "$CliName.zip"
 Remove-Item -Force $CliZip -ErrorAction SilentlyContinue
 Compress-Archive -Path $CliDir -DestinationPath $CliZip

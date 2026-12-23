@@ -626,6 +626,7 @@ mod web {
         korean_bytes: Option<Vec<u8>>,
         /// Kind requested by the in-flight fetch (`"ja"`, `"zh"`, `"zh-TW"` or `"ko"`).
         font_fetch_kind: Option<&'static str>,
+        requested_licences: bool,
         /// The language the fonts were last set up for (a CJK UI leads with the CJK face).
         font_language: String,
         /// The fonts a drawing's text asked for, other than Japanese, each fetched once a session.
@@ -1604,7 +1605,7 @@ mod web {
             let ctx = ctx.clone();
             let path = path.to_owned();
             wasm_bindgen_futures::spawn_local(async move {
-                let res = fetch_font_bytes(&path).await.map(|bytes| (path, bytes));
+                let res = fetch_bytes(&path).await.map(|bytes| (path, bytes));
                 *slot.borrow_mut() = Some(res);
                 ctx.request_repaint();
             });
@@ -1630,7 +1631,7 @@ mod web {
                 }
                 let (done, ctx) = (self.drawing_fonts_done.clone(), ctx.clone());
                 wasm_bindgen_futures::spawn_local(async move {
-                    let res = fetch_font_bytes(&format!("./{}/{}", crate::FONTS, font.file())).await;
+                    let res = fetch_bytes(&format!("./{}/{}", crate::FONTS, font.file())).await;
                     done.borrow_mut().push((font, res));
                     ctx.request_repaint();
                 });
@@ -1649,6 +1650,17 @@ mod web {
             self.tick_font(ctx);
             self.fetch_drawing_fonts(ctx);
             self.app.logic(ctx);
+            if self.app.help.about && !self.requested_licences {
+                self.requested_licences = true;
+                for file in solidcraft_engine::licences::web_documents() {
+                    let ctx = ctx.clone();
+                    wasm_bindgen_futures::spawn_local(async move {
+                        let text = fetch_bytes(&format!("./{file}")).await.and_then(|bytes| String::from_utf8(bytes).map_err(|e| e.to_string()));
+                        solidcraft_engine::licences::set_web_document(file, text);
+                        ctx.request_repaint();
+                    });
+                }
+            }
             self.form_check_worker.poll(ctx);
             self.ahead_worker.poll();
             self.api.poll();
@@ -1779,8 +1791,8 @@ mod web {
         log::info!("SolidCraft graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
     }
 
-    /// Fetch font bytes asynchronously through the browser.
-    async fn fetch_font_bytes(url: &str) -> Result<Vec<u8>, String> {
+    /// Fetch a file asynchronously through the browser.
+    async fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
         let window = web_sys::window().ok_or("no window")?;
         let resp_val = wasm_bindgen_futures::JsFuture::from(window.fetch_with_str(url)).await.map_err(|e| format!("{e:?}"))?;
         let resp: web_sys::Response = resp_val.dyn_into().map_err(|_| "response cast failed")?;
@@ -2005,6 +2017,7 @@ mod web {
                             chinese_kind: None,
                             korean_bytes: None,
                             font_fetch_kind: None,
+                            requested_licences: false,
                             font_language,
                             drawing_fonts_asked: Default::default(),
                             drawing_fonts_done: Default::default(),

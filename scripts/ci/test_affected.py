@@ -250,7 +250,7 @@ class RealWorkspace(unittest.TestCase):
         self.assertIn("xtask", pk)
         self.assertNotIn("solidcraft-kernel", pk)
 
-    def test_embedded_root_files_select_their_crate(self):
+    def test_runtime_documents_and_embedded_folders_select_their_crate(self):
         for path, pkg in [("ATTRIBUTION.md", "solidcraft-ui-egui"), ("LICENSE-MIT", "solidcraft-engine"),
                           ("NOTICE", "solidcraft-engine"), ("THIRD-PARTY-LICENSES.txt", "solidcraft-engine"),
                           ("skills/solidcraft-modeling/SKILL.md", "solidcraft-mcp"),

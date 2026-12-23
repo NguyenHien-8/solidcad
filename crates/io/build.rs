@@ -316,6 +316,18 @@ fn solidcore_evaluated(path: &str) -> bool {
     !dirs.any(|d| DIRECTORY_OUTSIDE.contains(&d))
 }
 
+/// Distribution documents do not contribute to the computed model.
+fn distribution_document(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path).to_ascii_uppercase();
+    let stem = [".TXT", ".MD", ".RST"].iter().find_map(|suffix| name.strip_suffix(suffix)).unwrap_or(&name);
+    matches!(stem, "LICENSE" | "LICENCE" | "COPYING" | "COPYRIGHT" | "NOTICE" | "ATTRIBUTION" | "THIRD-PARTY-LICENSES" | "OFL")
+        || ["LICENSE-", "LICENCE-"].iter().any(|prefix| {
+            stem.strip_prefix(prefix).is_some_and(|suffix| {
+                !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+            })
+        })
+}
+
 /// What in the working tree computes models, relative to the workspace root: the build script
 /// reruns when any of it changes, and its uncommitted changes are part of the git digest.
 pub(crate) fn watched(root: &Path) -> Vec<String> {
@@ -325,7 +337,7 @@ pub(crate) fn watched(root: &Path) -> Vec<String> {
         if let Some(entries) = sorted_dir(&crate_path) {
             let mut added = false;
             for (name, _) in entries {
-                if !name.starts_with('.') && !DIRECTORY_OUTSIDE.contains(&name.as_str()) {
+                if !name.starts_with('.') && !DIRECTORY_OUTSIDE.contains(&name.as_str()) && !distribution_document(&name) {
                     paths.push(format!("crates/{c}/{name}"));
                     added = true;
                 }
@@ -348,7 +360,7 @@ pub(crate) fn watched(root: &Path) -> Vec<String> {
             }
             if let Some(sub_entries) = sorted_dir(&krate_path) {
                 for (name, _) in sub_entries {
-                    if !name.starts_with('.') && !DIRECTORY_OUTSIDE.contains(&name.as_str()) {
+                    if !name.starts_with('.') && !DIRECTORY_OUTSIDE.contains(&name.as_str()) && !distribution_document(&name) {
                         paths.push(format!("solidcore/crates/{krate}/{name}"));
                         added = true;
                     }
@@ -390,6 +402,9 @@ fn working_changes(root: &Path, digest: &mut Sha256) -> Option<()> {
     let untracked = git_bytes(root, &others)?;
     for file in changed.split(|&b| b == 0).filter(|f| !f.is_empty()) {
         let path = String::from_utf8_lossy(file);
+        if distribution_document(&path) {
+            continue;
+        }
         let now = std::fs::read(root.join(path.as_ref())).ok();
         if is_rust(&path) {
             let then = git_bytes(root, &["show", &format!("HEAD:./{path}")]);
@@ -410,6 +425,9 @@ fn working_changes(root: &Path, digest: &mut Sha256) -> Option<()> {
     }
     for file in untracked.split(|&b| b == 0).filter(|f| !f.is_empty()) {
         let path = String::from_utf8_lossy(file);
+        if distribution_document(&path) {
+            continue;
+        }
         let code = hashed_content(&path, std::fs::read(root.join(path.as_ref())).unwrap_or_default());
         digest.update(format!("untracked {path} {}\n", code.len()));
         digest.update(code);
@@ -454,7 +472,8 @@ pub(crate) fn evaluation_source(root: &Path) -> Option<String> {
         // The vendored kernel's tree: every file that computes models, not the repository's own;
         // `vendor/`: every entry but the notes and the interface's renderer.
         let outside = parsed.as_ref().is_some_and(|(_, file)| {
-            EVALUATION_TREES.iter().any(|t| file.strip_prefix(&format!("{t}/")).is_some_and(|rest| !solidcore_evaluated(rest)))
+            distribution_document(file)
+                || EVALUATION_TREES.iter().any(|t| file.strip_prefix(&format!("{t}/")).is_some_and(|rest| !solidcore_evaluated(rest)))
                 || file.strip_prefix("vendor/").is_some_and(|rest| VENDOR_OUTSIDE.contains(&rest.split('/').next().unwrap_or(rest)))
         });
         if !outside {
@@ -489,7 +508,8 @@ pub(crate) fn evaluation_source(root: &Path) -> Option<String> {
 /// directory, whose name only starts with `target` (`target_loops.json`, `target_frame.rs`) is
 /// source and is hashed.
 fn skip_disk_name(name: &str, is_dir: bool) -> bool {
-    name == ".git"
+    (!is_dir && distribution_document(name))
+        || name == ".git"
         || name == ".DS_Store"
         || name == "__pycache__"
         || (is_dir && (name == "target" || name.starts_with("target-")))

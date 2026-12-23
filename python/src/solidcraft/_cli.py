@@ -87,6 +87,7 @@ def install_cli(args: list[str]) -> int:
             return 1
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        _download.copy_licence_docs(Path(cli).parent, folder / _download.LICENCES_DIR)
         tmp = folder / f".{_download.EXE}.{os.getpid()}"
         shutil.copyfile(cli, tmp)
         tmp.chmod(0o755)
@@ -119,6 +120,7 @@ def seed_cache(version: str, source: Path) -> str:
         return _download.install_archive(version, source, name, expected)
     folder = _download.cache_dir(version)
     folder.mkdir(parents=True, exist_ok=True)
+    _download.copy_licence_docs(source.parent, folder)
     tmp = folder / f".{_download.EXE}.{os.getpid()}"
     shutil.copyfile(source, tmp)
     tmp.chmod(0o755)
