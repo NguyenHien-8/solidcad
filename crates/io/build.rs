@@ -7,14 +7,13 @@
 //! model. Without `.git` (Docker, Nix or a source archive), the same inputs are hashed from disk;
 //! `"unknown"` only when part of that source cannot be read, which never trusts a cache.
 //!
-//! The commit is not stamped here: each program stamps its own and hands it to
-//! `set_source_commit` when it starts, so a new commit rebuilds the program and not this crate
-//! and every crate above it. Nor does a commit rerun this script: the digest is of content (the
-//! committed trees plus the working tree's changes), and every file it reads is [`watched`], so a
-//! commit that changes what computes models reruns it through those files. A commit of changes
-//! already in the working tree keeps the digest the build had (the commit's trees plus those
-//! changes) where a clean build of that commit has the commit's own; the two hold the same
-//! source, so the result is a cache one of them does not take, never a cache from other source.
+//! Each program stamps its commit and hands it to `set_source_commit` when it starts. The separate
+//! `SOLIDCRAFT_IMPORT_SOURCE` digest keys opened imports by the committed tree without distribution
+//! documents, covering import code outside the saved model's evaluation inputs. The model digest is
+//! of content (the committed trees plus the working tree's changes), and its inputs are [`watched`].
+//! A commit of changes already in the working tree keeps the digest the build had (the commit's
+//! trees plus those changes) where a clean build of that commit has the commit's own; the two hold
+//! the same source, so the result is a cache one of them does not take, never a cache from other source.
 //!
 //! A git working tree with uncommitted changes has a digest of its own, of those changes: the
 //! trees hashed are the *committed* ones, so without them a build from a changed tree would carry
@@ -320,11 +319,11 @@ fn solidcore_evaluated(path: &str) -> bool {
 fn distribution_document(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path).to_ascii_uppercase();
     let stem = [".TXT", ".MD", ".RST"].iter().find_map(|suffix| name.strip_suffix(suffix)).unwrap_or(&name);
-    matches!(stem, "LICENSE" | "LICENCE" | "COPYING" | "COPYRIGHT" | "NOTICE" | "ATTRIBUTION" | "THIRD-PARTY-LICENSES" | "OFL")
-        || ["LICENSE-", "LICENCE-"].iter().any(|prefix| {
-            stem.strip_prefix(prefix).is_some_and(|suffix| {
-                !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
-            })
+    matches!(stem, "LICENSE" | "LICENCE" | "COPYING" | "COPYRIGHT" | "NOTICE" | "ATTRIBUTION" | "THIRD-PARTY-LICENSES" | "OFL" | "UFL")
+        || matches!(name.as_str(), "EMOJI-ICON-FONT-MIT-LICENSE.TXT" | "OCCT_LGPL_EXCEPTION.TXT")
+        || ["LICENSE-", "LICENSE_", "LICENCE-", "LICENCE_"].iter().any(|prefix| {
+            stem.strip_prefix(prefix)
+                .is_some_and(|suffix| !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'))
         })
 }
 
@@ -439,6 +438,38 @@ fn hex_digest(digest: Sha256) -> String {
     digest.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// An opened import can depend on code outside the model evaluator. Keep the coverage of the old
+/// commit-based key by hashing the committed tree, omitting distribution documents.
+pub(crate) fn import_source(root: &Path) -> Option<String> {
+    if !root.join(".git").exists() {
+        return None;
+    }
+    let listing = git_bytes(root, &["ls-tree", "-r", "-z", "HEAD"])?;
+    let mut digest = Sha256::new();
+    for record in listing.split(|&b| b == 0).filter(|record| !record.is_empty()) {
+        let tab = record.iter().position(|&b| b == b'\t')?;
+        let path = String::from_utf8_lossy(record.get(tab + 1..)?);
+        if !distribution_document(&path) {
+            digest.update(record);
+            digest.update([0]);
+        }
+    }
+    Some(hex_digest(digest))
+}
+
+/// A commit can change the import source even when the model evaluator's files are unchanged.
+fn watch_import_source(root: &Path) {
+    let branch = git(root, &["symbolic-ref", "-q", "HEAD"]);
+    for name in ["HEAD", "logs/HEAD"].into_iter().chain(branch.as_deref().map(str::trim)) {
+        if let Some(path) = git(root, &["rev-parse", "--path-format=absolute", "--git-path", name]) {
+            let path = Path::new(path.trim_end());
+            if name != "logs/HEAD" || path.exists() {
+                println!("cargo:rerun-if-changed={}", path.display());
+            }
+        }
+    }
+}
+
 /// The digest of the committed source of the saved model (see the module notes), or `None` when
 /// `.git` is absent, `git` is unavailable, or a part of the source is not in the commit.
 pub(crate) fn evaluation_source(root: &Path) -> Option<String> {
@@ -531,6 +562,13 @@ fn sorted_dir(path: &Path) -> Option<Vec<(String, PathBuf)>> {
 fn hash_disk_path(root: &Path, path: &Path, digest: &mut Sha256, watch: bool) -> Option<()> {
     let rel = path.strip_prefix(root).ok()?.to_str()?.replace('\\', "/");
     let meta = std::fs::symlink_metadata(path).ok()?;
+    // Source archives can omit this directory entirely when it only contains licence texts.
+    if rel == "vendor/occt-capi/licenses"
+        && meta.is_dir()
+        && sorted_dir(path)?.iter().all(|(name, child)| distribution_document(name) && !is_real_dir(child))
+    {
+        return Some(());
+    }
     if watch {
         println!("cargo:rerun-if-changed={}", path.display());
     }
@@ -610,6 +648,10 @@ fn main() {
     let source = evaluation_source(&root).or_else(|| evaluation_source_from_disk(&root, true)).unwrap_or_else(|| "unknown".into());
     println!("cargo:rustc-env=SOLIDCRAFT_EVALUATION_SOURCE={source}");
     println!("cargo:rustc-env=SOLIDCRAFT_EVALUATION_CRATES={}", EVALUATION_CRATES.join(","));
+    if let Some(source) = import_source(&root) {
+        println!("cargo:rustc-env=SOLIDCRAFT_IMPORT_SOURCE={source}");
+        watch_import_source(&root);
+    }
     // An edit to what computes models restamps the digest: it carries uncommitted changes.
     if has_git {
         for path in watched(&root) {

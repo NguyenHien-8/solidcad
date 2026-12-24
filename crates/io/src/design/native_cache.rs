@@ -45,9 +45,8 @@ pub fn max_model_records() -> usize {
     max_manifest()
 }
 
-/// The build that wrote a cache (recorded; earlier builds read only their own caches). A program
-/// that never set its commit (a test or an example, `crate::set_source_commit`) is a build of its
-/// own for each run, so it never takes the import caches of another build.
+/// The build that wrote a cache, recorded in the saved model. A program that never set its commit
+/// (a test or an example, `crate::set_source_commit`) gets a separate identity for each run.
 fn build() -> String {
     static UNSET: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
         use std::hash::BuildHasher as _;
@@ -92,9 +91,15 @@ pub(super) fn identity_for_kernel(kernel: &str) -> Value {
 /// [`identity_for_kernel`] on a route that asks registered kernels for some operations (its
 /// spelling, `docs/design/kernel-layer.md` §8: "the route enters the evaluation cache key only
 /// when it isn't all-solidcore"): its bodies are those kernels', so its caches are its own. The
-/// all-solidcore route (empty) keeps the identity every cache has today.
+/// all-solidcore route (empty) uses the base identity.
 pub(super) fn identity_for_route(kernel: &str, route: &std::collections::BTreeMap<String, String>) -> Value {
-    let mut identity = vec![json!(FORMAT), json!(PRODUCER), json!(env!("CARGO_PKG_VERSION")), json!(build())];
+    // Keep the per-run identity for callers that did not set a build, and the existing identity
+    // for source archives. In a checkout, the key follows the import source.
+    let source = match (crate::source_commit_set(), option_env!("SOLIDCRAFT_IMPORT_SOURCE")) {
+        (Some(_), Some(source)) => format!("{source}/{}-{}", std::env::consts::ARCH, std::env::consts::OS),
+        _ => build(),
+    };
+    let mut identity = vec![json!(FORMAT), json!(PRODUCER), json!(env!("CARGO_PKG_VERSION")), json!(source)];
     if kernel != "solidcore" {
         identity.push(json!(kernel));
     }

@@ -3757,6 +3757,9 @@ mod tests {
         }
         put("vendor/winit/src/lib.rs", "pub fn window() {}\n");
         put("vendor/egui-wgpu/src/lib.rs", "pub fn ui_only() {}\n");
+        let font = "vendor/egui/crates/epaint_default_fonts/fonts/font.ttf";
+        put(font, "font bytes");
+        put("vendor/occt-capi/Cargo.toml", "[package]\n");
         put("vendor/README.md", "notes\n");
         let lock_v = |app_ver: &str, dep_ver: &str| {
             format!(
@@ -3786,12 +3789,25 @@ mod tests {
         put("vendor/README.md", "updated notes\n");
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
 
-        for file in ["solidcore/LICENSE", "crates/sketch/OFL.txt", "vendor/winit/LICENSE-MIT", "solidcore/ATTRIBUTION.md"] {
+        for file in [
+            "solidcore/LICENSE",
+            "crates/sketch/OFL.txt",
+            "vendor/winit/LICENSE-MIT",
+            "solidcore/ATTRIBUTION.md",
+            "vendor/egui/crates/epaint_default_fonts/fonts/UFL.txt",
+            "vendor/egui/crates/epaint_default_fonts/fonts/emoji-icon-font-mit-license.txt",
+            "vendor/occt-capi/licenses/LICENSE_LGPL_21.txt",
+            "vendor/occt-capi/licenses/OCCT_LGPL_EXCEPTION.txt",
+        ] {
             put(file, "distribution document\n");
+            assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
+            put(file, "edited document\n");
             assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
             std::fs::remove_file(dir.0.join(file)).unwrap();
             assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
         }
+        std::fs::remove_dir(dir.0.join("vendor/occt-capi/licenses")).unwrap();
+        assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
 
         // An edit to a Rust file's comments alone keeps the digest (#23132).
         put("crates/doc/src/lib.rs", "/// The crate's name.\npub const CRATE: &str = \"doc\"; // noted\n");
@@ -3804,6 +3820,7 @@ mod tests {
             ("solidcore/src/lib.rs", "pub fn kernel() { let _ = 1; }\n".into(), "pub fn kernel() {}\n".into()),
             (".cargo/config.toml", "[build]\nrustflags = [\"-C\", \"target-cpu=native\"]\n".into(), "// evaluation file\n".into()),
             ("vendor/winit/src/lib.rs", "pub fn window_v2() {}\n".into(), "pub fn window() {}\n".into()),
+            (font, "changed font bytes".into(), "font bytes".into()),
             ("Cargo.lock", lock_v("0.41.0", "0.10.10"), lock_v("0.41.0", "0.10.9")),
             ("Cargo.toml", manifest_v("0.41.0", 2), manifest_v("0.41.0", 3)),
         ] {
@@ -3916,16 +3933,37 @@ mod tests {
                 commit(&root, outside);
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()), "{outside} computes no model");
             }
-            for file in ["solidcore/LICENSE", "solidcore/crates/solidcore/NOTICE", "crates/sketch/OFL.txt", "vendor/egui/LICENSE-MIT"] {
+            let import = build_script::import_source(&root).expect("a clean import digest");
+            for file in [
+                "LICENSE-MIT",
+                "solidcore/LICENSE",
+                "solidcore/crates/solidcore/NOTICE",
+                "crates/sketch/OFL.txt",
+                "vendor/egui/LICENSE-MIT",
+                "vendor/egui/crates/epaint_default_fonts/fonts/UFL.txt",
+                "vendor/egui/crates/epaint_default_fonts/fonts/emoji-icon-font-mit-license.txt",
+                "vendor/occt-capi/licenses/LICENSE_LGPL_21.txt",
+                "vendor/occt-capi/licenses/OCCT_LGPL_EXCEPTION.txt",
+            ] {
                 write(&root, file, "distribution document\n");
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
                 commit(&root, file);
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                assert_eq!(build_script::import_source(&root).as_deref(), Some(import.as_str()));
+                write(&root, file, "edited document\n");
+                commit(&root, "edit distribution document");
+                assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                assert_eq!(build_script::import_source(&root).as_deref(), Some(import.as_str()));
                 fs::remove_file(root.join(file)).unwrap();
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
                 commit(&root, "remove distribution document");
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+                assert_eq!(build_script::import_source(&root).as_deref(), Some(import.as_str()));
             }
+            write(&root, "crates/engine/src/license_policy.rs", "pub fn import_policy() {}\n");
+            commit(&root, "importer source");
+            assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
+            assert_ne!(build_script::import_source(&root).as_deref(), Some(import.as_str()));
             write(&root, "solidcore/crates/solidcore/src/lib.rs", "pub fn kernel() { }\n");
             commit(&root, "kernel");
             let kernel = build_script::evaluation_source(&root).expect("a digest");
