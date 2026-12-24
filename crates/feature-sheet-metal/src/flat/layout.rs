@@ -41,15 +41,12 @@ const RIP_TOL: f64 = 1e-9;
 /// along it are looked at.
 const TEAR_TOL: f64 = 1e-3;
 const MAX_TEAR_SPANS: usize = 16;
-<<<<<<< HEAD
-=======
 
 /// How far apart (mm) two pieces of a cut under a bend ([`Zone::cuts`]) may end and start where
 /// neither can be moved onto the other: the document's planar booleans close a loop whose segments
 /// end within 1e-7 of each other (`CLOSE` in the document's `sheet_surface`), less a nanometre for
 /// each of the two points the document rounds onto its grid before it cuts.
 const CUT_CLOSE: f64 = 1e-7 - 2e-9;
->>>>>>> nguyenhien
 const TEAR_SAMPLES: usize = 64;
 
 /// A joint's frame in the flat: where its `a` anchor lies, the joint's direction, and the
@@ -84,8 +81,6 @@ impl JointFrame {
     fn at(&self, along: f64, across: f64) -> Vec2 {
         self.origin + self.along * along + self.toward_b * across
     }
-<<<<<<< HEAD
-=======
 
     /// Where `q` lies in the frame: how far along the joint from its origin, and how far across
     /// it toward the `b` panel. The vector from the origin is turned back by the turn that takes
@@ -94,7 +89,6 @@ impl JointFrame {
         let p = Rigid2::along_unit(self.along, Vec2::ZERO).inverse().vector(q - self.origin);
         (p.x, -p.y)
     }
->>>>>>> nguyenhien
 }
 
 /// How far the `b` anchor lies from the `a` one in the flat, toward the `b` panel, for a joint
@@ -233,10 +227,7 @@ pub fn develop(sheet: &Sheet, anchors: &[(usize, Rigid2)]) -> Result<Development
         .collect();
     out.placements = placements;
     let mut sides: Vec<Vec<RipSide>> = (0..sheet.panels.len()).map(|_| Vec::new()).collect();
-<<<<<<< HEAD
-=======
     let mut bends: Vec<(usize, JointFrame, Rigid2, Rigid2)> = Vec::new();
->>>>>>> nguyenhien
     for (j, joint) in sheet.joints.iter().enumerate() {
         let (Some(a), Some(b)) = (out.placements.get(joint.a.panel).copied().flatten(), out.placements.get(joint.b.panel).copied().flatten()) else {
             continue;
@@ -249,11 +240,7 @@ pub fn develop(sheet: &Sheet, anchors: &[(usize, Rigid2)]) -> Result<Development
             out.loops.push(Mismatch { joint: j, distance, angle: fits.inverse().then(&b).angle().abs() });
         }
         match &joint.kind {
-<<<<<<< HEAD
-            JointKind::Bend(bend) => add_zone(&mut out, sheet, j, joint, bend, &frame, (&a, &b))?,
-=======
             JointKind::Bend(_) => bends.push((j, frame, a, b)),
->>>>>>> nguyenhien
             JointKind::Seam => {}
             JointKind::Rip(_) => {
                 let Some(bands) = bands.get(j) else { continue };
@@ -285,14 +272,11 @@ pub fn develop(sheet: &Sheet, anchors: &[(usize, Rigid2)]) -> Result<Development
             *flat = cut_by_rips(flat, sides)?;
         }
     }
-<<<<<<< HEAD
-=======
     for (j, frame, a, b) in bends {
         let Some(joint) = sheet.joints.get(j) else { continue };
         let JointKind::Bend(bend) = &joint.kind else { continue };
         add_zone(&mut out, sheet, j, joint, bend, &frame, (&a, &b))?;
     }
->>>>>>> nguyenhien
     out.cuts = sheet.corners.iter().filter_map(|c| corner_cut(&out, c)).collect();
     for cut in &sheet.cuts {
         let place = out.placements.get(cut.panel).copied().flatten().ok_or(Refusal::Panel { panel: cut.panel, why: PanelRefusal::CutUnplaced })?;
@@ -1399,8 +1383,6 @@ fn add_zone(
         segs.extend(end(&bend.relief.1, (near.1, far.1))?);
         segs.push(Seg2::Line { a: f1, b: f0 });
         segs.extend(end(&bend.relief.0, (near.0, far.0))?.iter().rev().map(Seg2::reversed));
-<<<<<<< HEAD
-=======
         // What the panels' outlines leave out under the bend, carried into the zone: only what
         // lies along the joint within the zone's own span can reach it.
         let cuts = match BendMap::of(sheet, bend) {
@@ -1417,17 +1399,13 @@ fn add_zone(
             }
             None => Vec::new(),
         };
->>>>>>> nguyenhien
         out.zones.push(Zone {
             joint: j,
             region: Region2 { outer: Loop2 { segs }.ccw(), holes: Vec::new() },
             near: [n0, n1],
             far: [f0, f1],
             panels: [joint.a.panel, joint.b.panel],
-<<<<<<< HEAD
-=======
             cuts,
->>>>>>> nguyenhien
         });
     }
     // A panel's band runs from its tangent line across its anchor, and a thickness past it so
@@ -1448,21 +1426,14 @@ fn add_zone(
         Relief::Slot { width, .. } | Relief::Obround { width, .. } => width > 0.0 && run_on < width + EDGE_TOL,
         _ => false,
     };
-<<<<<<< HEAD
-    for (panel, place, (u0, u1), line, depth, tail) in bands {
-=======
     for (side_no, (panel, place, (u0, u1), line, depth, tail)) in bands.into_iter().enumerate() {
         let keeps = bend.keeps_overhang.get(side_no).copied().unwrap_or_default();
->>>>>>> nguyenhien
         // The band's ends run on past the panel wherever nothing of the panel lies beyond them
         // in the band: always for a trimmed tail, which goes the same way, and for a kept one
         // where the panel ends with the zone. Either way the cut is the same, and an end left
         // on the panel's own edge would be a rounding away from it, for the planar booleans to
         // trip on.
         let reach = panel_reach(sheet, panel)?;
-<<<<<<< HEAD
-        let extent = if tail == Tail::Keep { band_extent(sheet, panel, place, frame, line, depth)? } else { None };
-=======
         let (region, region_place) = match out.panels.get(panel).and_then(Option::as_ref) {
             Some(flat) => (&flat.region, &Rigid2::IDENTITY),
             None => (&sheet.panels.get(panel).ok_or(Refusal::NoPanel(panel))?.region, place),
@@ -1488,7 +1459,6 @@ fn add_zone(
             (if out_dir < 0.0 { keeps[0] } else { keeps[1] })
                 || outside.is_some_and(|(klo, khi)| if out_dir < 0.0 { klo < u - w - EDGE_TOL } else { khi > u + w + EDGE_TOL })
         };
->>>>>>> nguyenhien
         // At an end that follows the panels' outlines, the panel's side there bounds what the
         // zone takes: the band runs just past that side, square across, and no further, so that
         // whatever of the panel lies on beyond a gap (a notch in the edge) keeps its band.
@@ -1499,8 +1469,6 @@ fn add_zone(
             _ => None,
         };
         let sides = (side(&bend.relief.0, u0, -1.0), side(&bend.relief.1, u1, 1.0));
-<<<<<<< HEAD
-=======
         if let (Tail::Keep, Some((lo, hi))) = (tail, extent) {
             let trimmed = |relief: &Relief, run_on: f64, u: f64, out_dir: f64| {
                 run_on > EDGE_TOL && !relieved(relief) && !narrow(relief, run_on) && !supported(relief, u, out_dir)
@@ -1512,29 +1480,20 @@ fn add_zone(
                 out.overhangs.push((j, side_no, 1));
             }
         }
->>>>>>> nguyenhien
         let (s0, s1) = match (tail, extent) {
             (Tail::Trim, _) => (u0.min(u1) - reach, u0.max(u1) + reach),
             (Tail::Keep, None) => continue,
             (Tail::Keep, Some((lo, hi))) => (
                 if let Some((x, y)) = sides.0 {
                     x.min(y)
-<<<<<<< HEAD
-                } else if lo >= u0 - EDGE_TOL || relieved(&bend.relief.0) || narrow(&bend.relief.0, u0 - lo) {
-=======
                 } else if lo >= u0 - EDGE_TOL || relieved(&bend.relief.0) || narrow(&bend.relief.0, u0 - lo) || !supported(&bend.relief.0, u0, -1.0) {
->>>>>>> nguyenhien
                     u0 - reach
                 } else {
                     u0
                 },
                 if let Some((x, y)) = sides.1 {
                     x.max(y)
-<<<<<<< HEAD
-                } else if hi <= u1 + EDGE_TOL || relieved(&bend.relief.1) || narrow(&bend.relief.1, hi - u1) {
-=======
                 } else if hi <= u1 + EDGE_TOL || relieved(&bend.relief.1) || narrow(&bend.relief.1, hi - u1) || !supported(&bend.relief.1, u1, 1.0) {
->>>>>>> nguyenhien
                     u1 + reach
                 } else {
                     u1
@@ -1578,11 +1537,7 @@ fn add_zone(
         }
         // Only what runs on inside the band takes a relief: an edge lying along the panel's
         // tangent line runs on beside the zone, not into it.
-<<<<<<< HEAD
-        let inner = band_extent(sheet, panel, place, frame, line + depth.signum() * 2.0 * EDGE_TOL, depth - depth.signum() * 2.0 * EDGE_TOL)?;
-=======
         let inner = band_extent(region, region_place, frame, line + sign * 2.0 * EDGE_TOL, depth - sign * 2.0 * EDGE_TOL);
->>>>>>> nguyenhien
         let Some((lo, hi)) = inner else { continue };
         let (other, beyond) = if depth > 0.0 { (joint.b.panel, far_line) } else { (joint.a.panel, near_line) };
         let across = panel_across(sheet, other, if depth > 0.0 { &joint.b } else { &joint.a })?;
@@ -1592,11 +1547,7 @@ fn add_zone(
                 Relief::Obround { width, depth } => (width, depth, true),
                 _ => continue,
             };
-<<<<<<< HEAD
-            let runs_on = if out_dir < 0.0 { lo < u - w - EDGE_TOL } else { hi > u + w + EDGE_TOL };
-=======
             let runs_on = supported(&relief, u, out_dir) && if out_dir < 0.0 { lo < u - w - EDGE_TOL } else { hi > u + w + EDGE_TOL };
->>>>>>> nguyenhien
             if !runs_on {
                 continue;
             }
@@ -1980,8 +1931,6 @@ enum Walk {
     Round(Vec<Seg2>),
 }
 
-<<<<<<< HEAD
-=======
 /// The line along the joint at `level` across it, long enough to hold segment `s`: by a box round
 /// its points and control points.
 fn line_along(s: &Seg2, frame: &JointFrame, level: f64) -> [Seg2; 1] {
@@ -1991,25 +1940,14 @@ fn line_along(s: &Seg2, frame: &JointFrame, level: f64) -> [Seg2; 1] {
     [Seg2::Line { a: o - frame.along * far, b: o + frame.along * far }]
 }
 
->>>>>>> nguyenhien
 /// Where along `s`, past its start, it first meets one of the lines along the joint at `levels`
 /// across it: the parameter and which level. Read off the segment's own crossings with each line
 /// ([`crossings`]), never off points of it, so that a curve that leaves a band and comes back
 /// between two of its points is caught.
 fn first_meeting(s: &Seg2, frame: &JointFrame, levels: &[f64]) -> Option<(f64, usize)> {
-<<<<<<< HEAD
-    // Lines long enough to hold the segment, by a box round its points and control points.
-    let b: Box2 = extremes(s, &[Vec2::X, Vec2::Y]).into_iter().collect();
-    let far = (b.min - frame.origin).len() + b.size().len() + 1.0;
-    let mut first: Option<(f64, usize)> = None;
-    for (k, level) in levels.iter().enumerate() {
-        let o = frame.origin + frame.toward_b * *level;
-        let line = [Seg2::Line { a: o - frame.along * far, b: o + frame.along * far }];
-=======
     let mut first: Option<(f64, usize)> = None;
     for (k, level) in levels.iter().enumerate() {
         let line = line_along(s, frame, *level);
->>>>>>> nguyenhien
         for c in crossings(&line, std::slice::from_ref(s)) {
             // Where the segment starts on the line it is not met again.
             let t = c.3;
@@ -2096,8 +2034,6 @@ fn record_curve(s: &Seg2) -> Option<(Curve, [f64; 2])> {
     })
 }
 
-<<<<<<< HEAD
-=======
 /// What panel `panel`'s outline, placed by `place`, leaves out under a bend whose zone spans `span`
 /// along the joint, carried into the zone by the bend's `map` (see [`Zone::cuts`]): the `b`
 /// panel's when `on_b`. Each hole of the panel that reaches past its tangent line toward the sharp
@@ -2244,7 +2180,6 @@ fn laid_under(segs: &[Seg2], frame: &JointFrame, map: &BendMap, on_b: bool) -> O
     Some(out)
 }
 
->>>>>>> nguyenhien
 /// Where along the joint panel `panel`'s side at a bend's end bounds its band, the band running
 /// from `line` to `line + depth` across the joint: on `line` and on `line + depth`. The side is
 /// the loop of the panel's outline or of one of its holes (a bend on a hole's edge beside a slit,
@@ -2485,12 +2420,7 @@ fn gap_span(a: &Zone, b: &Zone, c: Vec2, r: f64) -> Option<[f64; 2]> {
 /// band: an arc's within its sweep (see [`extremes`]), any other curve's where its way runs
 /// square to the bend (see [`square_to`]). A line's and an arc's crossings are found in closed
 /// form, any other curve's by [`crossings`].
-<<<<<<< HEAD
-fn band_extent(sheet: &Sheet, panel: usize, place: &Rigid2, frame: &JointFrame, line: f64, depth: f64) -> Result<Option<(f64, f64)>, Refusal> {
-    let region = &sheet.panels.get(panel).ok_or(Refusal::NoPanel(panel))?.region;
-=======
 fn band_extent(region: &Region2, place: &Rigid2, frame: &JointFrame, line: f64, depth: f64) -> Option<(f64, f64)> {
->>>>>>> nguyenhien
     let (lo, hi) = (line.min(line + depth) - EDGE_TOL, line.max(line + depth) + EDGE_TOL);
     // A point of the flat's length along the bend and its place across it.
     let uv = |q: Vec2| {
@@ -2558,11 +2488,7 @@ fn band_extent(region: &Region2, place: &Rigid2, frame: &JointFrame, line: f64, 
             }
         }
     }
-<<<<<<< HEAD
-    Ok(extent)
-=======
     extent
->>>>>>> nguyenhien
 }
 
 /// How far panel `panel`'s region reaches across a joint from its anchor `at` there: what a bend
@@ -2594,11 +2520,7 @@ mod tests {
     use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
     use super::{JointFrame, band_extent, crossings, crossings_of, meetings, prune};
-<<<<<<< HEAD
-    use crate::flat::{Panel, Rigid2, Sheet};
-=======
     use crate::flat::Rigid2;
->>>>>>> nguyenhien
     use cad_values::Vec2;
     use cad_values::{Loop2, Region2, Seg2};
     use solidcraft_math::prelude::*;
@@ -2622,16 +2544,6 @@ mod tests {
             Seg2::Line { a: Vec2::new(0.0, 60.0), b: Vec2::ZERO },
         ];
         let region = Region2 { outer: Loop2 { segs }, holes: Vec::new() };
-<<<<<<< HEAD
-        let sheet = Sheet { panels: vec![Panel { region, ..Panel::default() }], ..Sheet::default() };
-        let frame = JointFrame { origin: Vec2::ZERO, along: Vec2::X, toward_b: Vec2::new(0.0, -1.0) };
-        let near = |a: &Option<(f64, f64)>, b: (f64, f64)| a.is_some_and(|a| (a.0 - b.0).abs() < 1e-12 && (a.1 - b.1).abs() < 1e-12);
-        let whole = band_extent(&sheet, 0, &Rigid2::IDENTITY, &frame, -4.0, 6.0);
-        assert!(whole.as_ref().is_ok_and(|e| near(e, (0.0, 96.0))), "{whole:?}");
-        let top = band_extent(&sheet, 0, &Rigid2::IDENTITY, &frame, -6.0, 1.0);
-        let reach = 93.0 + (9.0 - (2.0 - 1e-6f64).det_powi(2)).sqrt();
-        assert!(top.as_ref().is_ok_and(|e| near(e, (0.0, reach))), "{top:?}");
-=======
         let frame = JointFrame { origin: Vec2::ZERO, along: Vec2::X, toward_b: Vec2::new(0.0, -1.0) };
         let near = |a: &Option<(f64, f64)>, b: (f64, f64)| a.is_some_and(|a| (a.0 - b.0).abs() < 1e-12 && (a.1 - b.1).abs() < 1e-12);
         let whole = band_extent(&region, &Rigid2::IDENTITY, &frame, -4.0, 6.0);
@@ -2639,7 +2551,6 @@ mod tests {
         let top = band_extent(&region, &Rigid2::IDENTITY, &frame, -6.0, 1.0);
         let reach = 93.0 + (9.0 - (2.0 - 1e-6f64).det_powi(2)).sqrt();
         assert!(near(&top, (0.0, reach)), "{top:?}");
->>>>>>> nguyenhien
     }
 
     /// A curve's furthest point along a bend counts where it lies in the band, between its ends.
@@ -2660,16 +2571,6 @@ mod tests {
             Seg2::Line { a: Vec2::new(0.0, 60.0), b: Vec2::ZERO },
         ];
         let region = Region2 { outer: Loop2 { segs }, holes: Vec::new() };
-<<<<<<< HEAD
-        let sheet = Sheet { panels: vec![Panel { region, ..Panel::default() }], ..Sheet::default() };
-        let frame = JointFrame { origin: Vec2::ZERO, along: Vec2::X, toward_b: Vec2::new(0.0, -1.0) };
-        let near = |a: &Option<(f64, f64)>, b: (f64, f64), tol: f64| a.is_some_and(|a| (a.0 - b.0).abs() < tol && (a.1 - b.1).abs() < tol);
-        let whole = band_extent(&sheet, 0, &Rigid2::IDENTITY, &frame, -4.0, 6.0);
-        assert!(whole.as_ref().is_ok_and(|e| near(e, (0.0, 96.0), 1e-12)), "{whole:?}");
-        let top = band_extent(&sheet, 0, &Rigid2::IDENTITY, &frame, -6.0, 1.0);
-        let reach = 93.0 + (5.0 + 4e-6 - 1e-12) / 3.0;
-        assert!(top.as_ref().is_ok_and(|e| near(e, (0.0, reach), 1e-9)), "{top:?}");
-=======
         let frame = JointFrame { origin: Vec2::ZERO, along: Vec2::X, toward_b: Vec2::new(0.0, -1.0) };
         let near = |a: &Option<(f64, f64)>, b: (f64, f64), tol: f64| a.is_some_and(|a| (a.0 - b.0).abs() < tol && (a.1 - b.1).abs() < tol);
         let whole = band_extent(&region, &Rigid2::IDENTITY, &frame, -4.0, 6.0);
@@ -2677,7 +2578,6 @@ mod tests {
         let top = band_extent(&region, &Rigid2::IDENTITY, &frame, -6.0, 1.0);
         let reach = 93.0 + (5.0 + 4e-6 - 1e-12) / 3.0;
         assert!(near(&top, (0.0, reach), 1e-9), "{top:?}");
->>>>>>> nguyenhien
     }
 
     /// Two crossings inside one sixteenth of a curve are both found. The parabola from

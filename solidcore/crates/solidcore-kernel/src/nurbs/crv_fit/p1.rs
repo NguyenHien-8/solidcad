@@ -69,24 +69,15 @@ use crate::nurbs::fit_arrays::{
     add, alloc, at, at_mut, banded, basis, copy_knots, curve, hi, idx, mget, mset, out_of_range,
     put, sg, Block,
 };
-<<<<<<< HEAD
-use crate::nurbs::geom::{dist_cpt_cpt_homo, dist_pt_pt};
-use crate::nurbs::knots::{KnotVector, Side};
-use crate::nurbs::math::{blend_pt, translate_sum2_pts, CPoint, RealMatrix};
-=======
 use crate::nurbs::geom::{dist_cpt_cpt, dist_cpt_cpt_homo, dist_pt_pt};
 use crate::nurbs::knots::{KnotVector, Side};
 use crate::nurbs::math::{blend_pt, translate_sum2_pts, CPoint, RealMatrix, NOW};
->>>>>>> nguyenhien
 
 mod sealed {
     pub trait Sealed {}
     impl Sealed for crate::math::Vec3 {}
     impl Sealed for crate::nurbs::math::CPoint {}
-<<<<<<< HEAD
-=======
     impl Sealed for super::Homogeneous {}
->>>>>>> nguyenhien
 }
 
 /// Data accepted by the fitting routines: Euclidean points (`Vec3`, upstream
@@ -94,12 +85,8 @@ mod sealed {
 pub trait FitPoint: Copy + sealed::Sealed {
     /// `NL_ZERO` / `NL_CZERO`.
     const ZERO: Self;
-<<<<<<< HEAD
-    /// Distance used for parametrisation (`N_DistPtPt` / `N_DistCptCptHomo`).
-=======
     /// Distance used for parametrisation: Euclidean between the represented points so chord-length
     /// and centripetal parameters stay invariant under rigid motions and weight rescaling.
->>>>>>> nguyenhien
     fn dist(self, other: Self) -> f64;
     /// Control point holding this datum (`N_PtToCPt` / `N_CopyCPt`).
     fn to_cpoint(self) -> CPoint;
@@ -143,9 +130,6 @@ impl FitPoint for Vec3 {
 impl FitPoint for CPoint {
     const ZERO: Self = CPoint::ZERO;
     fn dist(self, other: Self) -> f64 {
-<<<<<<< HEAD
-        dist_cpt_cpt_homo(self, other)
-=======
         // Measure Euclidean distance between the represented 3D points so rational curves with
         // varying weights produce translation-invariant parameters; fall back to homogeneous
         // distance only for degenerate zero-weight inputs.
@@ -154,7 +138,6 @@ impl FitPoint for CPoint {
         } else {
             dist_cpt_cpt_homo(self, other)
         }
->>>>>>> nguyenhien
     }
     fn to_cpoint(self) -> CPoint {
         self
@@ -173,8 +156,6 @@ impl FitPoint for CPoint {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A control point measured by the distance between its homogeneous coordinates, as every
 /// [`CPoint`] was before #33625: for the parameters of a loft that keeps the shape it was made
 /// with then ([`crate::sweep::skin_ends::SkinStarts::homogeneous_spacing`]).
@@ -203,7 +184,6 @@ impl FitPoint for Homogeneous {
     }
 }
 
->>>>>>> nguyenhien
 /// Parametrisation of data points for global interpolation (upstream `par` flag).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParamMethod {
@@ -1323,8 +1303,6 @@ mod tests {
         let cm = RealMatrix::new(4, 4, MatrixType::Full, 0).unwrap();
         assert!(derivs_matrix(&a, big, &knt, a[0], a[1], &cm).is_err());
     }
-<<<<<<< HEAD
-=======
 
     /// Chord-length and centripetal parameters of rational `CPoint`s must be invariant under
     /// rigid translations and positive weight rescaling, and stay finite on degenerate w = 0
@@ -1376,5 +1354,4 @@ mod tests {
         let u = param_values(&degen, ParamMethod::ChordLength).unwrap();
         assert!(u.iter().all(|v| v.is_finite()), "{u:?}");
     }
->>>>>>> nguyenhien
 }

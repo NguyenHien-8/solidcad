@@ -1,11 +1,7 @@
 //! A one-face sheet on a surface's whole natural box ([`sheet_on`]), the kernel's one
 //! arena-notify `CreateFaceFromSurface` wrapper, a face on a box of a surface's parameters
-<<<<<<< HEAD
-//! ([`face_on`]), a sheet with its faces merged where they are one face ([`merged_faces`]),
-=======
 //! ([`face_on`]), an analytic surface made whole where it closes ([`closed_whole`]), a sheet
 //! with its faces merged where they are one face ([`merged_faces`]),
->>>>>>> nguyenhien
 //! a sheet turned over ([`turn_over_shell`], [`turn_over_sheet`]), a sheet of several faces
 //! taken as the pieces of one surface and made again from it ([`one_surface`], [`sheet_of`]),
 //! a planar face rebuilt as the Coons spline of its edges ([`face_spline_sheet`]), and any face
@@ -33,11 +29,7 @@ use crate::geom::extent2d::Extent2d;
 use crate::geom::tol::USE_DEFAULT;
 use crate::geom::tol::{context_zone_tol_3d, SmallTopoType};
 use crate::kernel::Kernel;
-<<<<<<< HEAD
-use crate::math::Point3;
-=======
 use crate::math::{det, Point3};
->>>>>>> nguyenhien
 use crate::nurbs::b_spline_curve::{BSplineCurve, BSplineCurveForm, CanonicalData, KnotType};
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
 use crate::nurbs::b_spline_surface::BSplineSurface;
@@ -47,11 +39,8 @@ use crate::nurbs::math::CPoint;
 use crate::nurbs::srf_basic::{Direction, Surface as NurbSurface};
 use crate::nurbs::srf_tool::p3::join;
 use crate::primitive::api_curve_ops::make_curves_compatible;
-<<<<<<< HEAD
-=======
 use crate::surface::cylinder_circle::Cylinder;
 use crate::surface::relief_field::CylinderPatch;
->>>>>>> nguyenhien
 use crate::surface::side::BoxSide;
 use crate::surface::surface::Surface;
 use crate::surface::surface::SurfaceKind;
@@ -108,8 +97,6 @@ pub fn face_on(k: &mut Kernel, b: &mut Brep, surface: Surface, bx: &Extent2d) ->
     create_face_from_surface(k, b, Some(surface), bx, &mut fenv)
 }
 
-<<<<<<< HEAD
-=======
 /// `surface`, of which a face spans the box `span` of its NURBS parameters, made whole in each
 /// direction in which it closes, for Untrim's full outer boundary (tangency-labs/solidcraft#34053).
 /// Only a cylinder, cone, sphere or torus (an analytic surface of revolution, whose analytic
@@ -222,7 +209,6 @@ fn with_interval(bx: &Extent2d, u: bool, from: f64, to: f64) -> Extent2d {
     }
 }
 
->>>>>>> nguyenhien
 const OP_SIDE: &str = "topology::brep::sheet::first_side";
 
 /// [`sheet_on`] with its face's loop starting at the side `first` of the box
@@ -623,8 +609,6 @@ pub fn coons_patch_of_loop(sides: Vec<BSplineCurve>, tol: f64) -> Result<BSpline
 /// read for a fold ([`face_spline_sheet`]).
 const CORNER_IN: f64 = 1e-4;
 
-<<<<<<< HEAD
-=======
 /// The edges round the first loop of face `f` of `b` as its upward use runs it, each as a B-spline
 /// copy of its curve over its interval (`CreateTrimmedNURBSCurve`), end to end.
 fn loop_sides(k: &mut Kernel, b: &Brep, f: FaceId) -> Result<Vec<BSplineCurve>> {
@@ -742,7 +726,6 @@ pub fn cylinder_patch(
     }))
 }
 
->>>>>>> nguyenhien
 /// Face `f` of `b`, when its surface is a plane, rebuilt as a one-face sheet on the bilinear
 /// Coons patch of its edges: a spline surface whose whole box is the face. The edges are taken
 /// round the face's one loop as its upward use runs it, each as a B-spline copy of its curve
@@ -772,32 +755,7 @@ pub fn face_spline_sheet(k: &mut Kernel, b: &Brep, f: FaceId) -> Result<Option<B
     if loops(b, f, false, None)?.len() != 1 {
         return Err(not_rebuilt("a planar face with holes"));
     }
-<<<<<<< HEAD
-    let fu = fp2::upward_faceuse(b, f)?
-        .ok_or_else(|| SolidError::invalid_input(OP_SPLINE, "a face without its upward use"))?;
-    let lu = eu1::faceuse_loopuses(b, fu, false, None)?
-        .first()
-        .copied()
-        .ok_or_else(|| SolidError::invalid_input(OP_SPLINE, "a face without its loop"))?;
-    let mut sides = Vec::new();
-    for eu in loopuse::edgeuses(b, lu, None, None)? {
-        let e = eu1::edge(b, eu)?
-            .ok_or_else(|| SolidError::invalid_input(OP_SPLINE, "an edge use without its edge"))?;
-        let c = create_trimmed_nurbs_curve(k, b, e)?
-            .ok_or_else(|| not_rebuilt("an edge with no B-spline form"))?;
-        let CurveKind::BSpline(c) = c.into_kind() else {
-            return Err(not_rebuilt("an edge with no B-spline form"));
-        };
-        // as the loop runs
-        sides.push(if eu1::orientation(b, eu)? == OrientType::Same {
-            c
-        } else {
-            reversed(c)?
-        });
-    }
-=======
     let sides = loop_sides(k, b, f)?;
->>>>>>> nguyenhien
     if !(3..=4).contains(&sides.len()) {
         return Err(not_rebuilt(
             "a planar face of other than three or four edges",
@@ -1392,8 +1350,6 @@ mod tests {
         assert_eq!(mapped(&m, tiny_top), Some(top));
         assert_eq!(mapped(&m, seam), None);
     }
-<<<<<<< HEAD
-=======
 
     /// solidcraft#13619: a least-squares fit of a smooth grid (`lst_sq_approx` of
     /// z = 3 sin(x/12) cos(y/9) on 30 × 20 points 2 mm apart, a 7 × 6 bicubic net) makes a sheet
@@ -1448,5 +1404,4 @@ mod tests {
             other => panic!("{other:?}"),
         }
     }
->>>>>>> nguyenhien
 }

@@ -1119,8 +1119,6 @@ fn reach_works_when_design_has_more_than_max_loops_in_unrelated_groups() {
     assert!(place(&s, "Fore", tip).dist(to) < 1e-6, "{:?}", place(&s, "Fore", tip));
 }
 
-<<<<<<< HEAD
-=======
 /// A two-link arm about +Z (Shoulder at the origin, Elbow at x 60) whose fore link is a plate 0.2
 /// thick (x 60..100, z 4..8), in a contact set with a grounded post out of its reach. Spaced evenly at a
 /// quarter of the thinnest part, a reach across half a turn would take some 12000 positions; spaced by
@@ -1267,7 +1265,6 @@ fn a_frame_a_contact_stops_within_its_checks_says_so_and_fewer_checks_come_to_th
     assert!((10.0 - 1e-6..10.0 + 1e-3).contains(&at) && (at - x).abs() < 1e-3, "B's face at x = {at}, one reach's at {x}");
 }
 
->>>>>>> nguyenhien
 /// The arm of [`arm`] with a hand, its Fore and Hand inside a `Forearm` sub-assembly: the Wrist
 /// joins two parts inside it, the Elbow joins it to the Upper arm outside.
 fn arm_with_forearm_subassembly() -> Session {

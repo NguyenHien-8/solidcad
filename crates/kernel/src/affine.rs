@@ -419,8 +419,6 @@ pub fn region_extent_along(region: &Region2, d: Vec2, eps: f64) -> Option<(f64, 
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How far `region` reaches behind the point `p` against the unit `d` (`d · p` less its least
 /// coordinate along `d`, within `eps`): `None` for a malformed region, direction or point.
 pub fn region_reach_behind(region: &Region2, p: Vec2, d: Vec2, eps: f64) -> Option<f64> {
@@ -432,7 +430,6 @@ pub fn region_reach_behind(region: &Region2, p: Vec2, d: Vec2, eps: f64) -> Opti
     }
 }
 
->>>>>>> nguyenhien
 /// The signed area of the closed loop `lp` with the bound the kernel proves on its rounding. A
 /// malformed segment is refused, in the kernel's words.
 pub fn loop_signed_area(lp: &Loop2) -> Result<SignedArea, AffineRefused> {

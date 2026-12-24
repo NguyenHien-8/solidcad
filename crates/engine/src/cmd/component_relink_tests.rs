@@ -40,8 +40,6 @@ fn remove_first_hole_point(plate: &mut Session) {
     run(plate, "sketch.finish", json!({}));
 }
 
-<<<<<<< HEAD
-=======
 /// A component linked already is not replaced with another link: the refusal names Relink
 /// Source, which changes the file a link reads. Extract to File, which takes no link, does not.
 #[test]
@@ -69,7 +67,6 @@ fn replace_with_link_on_a_linked_component_names_relink() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn deleting_a_hole_point_keeps_surviving_linked_joints() {
     let dir = folder("hole-point-deletion");
@@ -390,8 +387,6 @@ fn linked_designs_bring_their_canvases_and_decals() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A square image stretched to twice its width (`canvas.edit` `height`) and then anchored to a
 /// frame sketch drawn round it comes in through Insert Design from the frame's bottom-left
 /// corner at its picture's own shape, square, as an anchored image does (told as stretched):
@@ -435,7 +430,6 @@ fn a_stretched_image_anchored_to_a_frame_comes_in_at_its_own_shape() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
->>>>>>> nguyenhien
 /// #29582: Update Links follows the linked design's canvases and decals, as Insert Design brings
 /// them: one the design no longer has leaves the assembly with it, one the design gained arrives,
 /// and a canvas added to the linked component by hand stays, since the link never brought it. A
@@ -761,9 +755,6 @@ fn properties_part(path: &Path, material: &str, density: Option<f64>, color: [u8
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Cube"}));
     if let Some(density) = density {
-<<<<<<< HEAD
-        s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial { name: material.into(), density, appearance: None, physical_card: None });
-=======
         s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
             name: material.into(),
             origin: None,
@@ -771,7 +762,6 @@ fn properties_part(path: &Path, material: &str, density: Option<f64>, color: [u8
             appearance: None,
             physical_card: None,
         });
->>>>>>> nguyenhien
     }
     run(&mut s, "material.assign", json!({"bodies": ["Cube"], "material": material}));
     s.doc_mut().appearances.bodies.insert("Cube".into(), solidcraft_doc::appearance::Look::custom(color, 0.4));
@@ -845,10 +835,7 @@ fn linked_design_properties_do_not_replace_conflicting_custom_materials() {
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -873,10 +860,7 @@ fn linked_bodies_with_one_conflicting_material_share_its_copy() {
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -908,10 +892,7 @@ fn legacy_duplicate_linked_materials_consolidate_on_insert_and_keep_tracking_upd
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -969,10 +950,7 @@ fn update_links_consolidates_pinned_duplicates_and_remaps_configuration_cells() 
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -1012,10 +990,7 @@ fn orphaned_linked_materials_are_pruned_on_update_and_component_delete() {
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -1056,30 +1031,21 @@ fn user_created_material_with_linked_suffix_is_never_pruned_or_consolidated() {
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "LocalBox"}));
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Workshop alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 4.2,
         appearance: None,
         physical_card: None,
     });
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Workshop alloy (linked 1)".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 4.2,
         appearance: None,
         physical_card: None,
     });
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Unused authored (linked 1)".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 2.5,
         appearance: None,
         physical_card: None,
@@ -1116,10 +1082,6 @@ fn truncated_64_char_prefix_does_not_consolidate_unrelated_long_material_names()
     properties_part(&file, &name_pb, Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
-<<<<<<< HEAD
-    s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial { name: name_pa.clone(), density: 4.2, appearance: None, physical_card: None });
-    s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial { name: name_pb.clone(), density: 9.0, appearance: None, physical_card: None });
-=======
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: name_pa.clone(),
         origin: None,
@@ -1134,7 +1096,6 @@ fn truncated_64_char_prefix_does_not_consolidate_unrelated_long_material_names()
         appearance: None,
         physical_card: None,
     });
->>>>>>> nguyenhien
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     let p = run(&mut s, "component.properties", json!({"component": c}));
     let assigned = p["bodies"][0]["material"].as_str().unwrap().to_string();
@@ -1162,10 +1123,7 @@ fn deleting_subcomponent_of_surviving_import_clears_its_material_and_prunes_link
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [20, 0, 0], "body_name": "Second"}));
     part.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 4.2,
         appearance: None,
         physical_card: None,
@@ -1177,10 +1135,7 @@ fn deleting_subcomponent_of_surviving_import_clears_its_material_and_prunes_link
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Custom alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 9.0,
         appearance: None,
         physical_card: None,
@@ -1212,10 +1167,7 @@ fn linked_design_properties_keep_distinct_names_for_equal_material_properties() 
     let mut s = Session::default();
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Different alloy".into(),
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         density: 4.2,
         appearance: None,
         physical_card: None,
@@ -1834,8 +1786,6 @@ fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() 
     let _ = std::fs::remove_dir_all(dir);
 }
 
-<<<<<<< HEAD
-=======
 /// What a PDM keeps in a design goes with it (#35307). Its key under `document.metadata` reaches
 /// the component that links the design, follows the design through Update Links, and stays
 /// through Save As and through Package with and without history. Its `storage@0.1` files stay with
@@ -1893,7 +1843,6 @@ fn pdm_keys_and_plugin_files_go_with_the_design_through_insert_save_as_and_packa
     let _ = std::fs::remove_dir_all(dir);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn relink_repairs_a_moved_source_for_every_instance_in_one_undo_step() {
     let dir = folder("moved");
@@ -5692,8 +5641,6 @@ fn update_links_keeps_references_off_the_body_that_took_a_deleted_bodys_number()
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A later Remove takes the link's bodies out of the model (as a frozen saved copy does): Relink
 /// and Update Links read the new source but show none of it, and each says so.
 #[test]
@@ -5746,7 +5693,6 @@ fn relink_and_update_links_warn_when_a_later_feature_removes_the_linked_bodies()
     let _ = std::fs::remove_dir_all(dir);
 }
 
->>>>>>> nguyenhien
 /// A STEP or IGES file given to Insert Design is not read as a design, whose reader answered
 /// only "HDR resource admission: expected value at line 1 column 1": the refusal names
 /// file.insert_step, which inserts it, and leaves the design as it was. A file of another kind

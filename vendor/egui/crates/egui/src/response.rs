@@ -411,8 +411,6 @@ impl Response {
         self.ctx.memory(|mem| mem.gained_focus(self.id))
     }
 
-<<<<<<< HEAD
-=======
     /// How the keyboard focus got to this widget.
     ///
     /// Returns `None` if this widget doesn't have the focus.
@@ -435,7 +433,6 @@ impl Response {
         })
     }
 
->>>>>>> nguyenhien
     /// The widget had keyboard focus and lost it,
     /// either because the user pressed tab or clicked somewhere else,
     /// or (in case of a [`crate::TextEdit`]) because the user pressed enter.
@@ -620,9 +617,6 @@ impl Response {
         }
     }
 
-<<<<<<< HEAD
-    /// Where the pointer (mouse/touch) were when this widget was clicked or dragged.
-=======
     /// The latest position of the pointer (mouse/touch) during an interaction with this widget.
     ///
     /// This follows the pointer as it moves during a drag; it is not necessarily where the
@@ -631,7 +625,6 @@ impl Response {
     ///
     /// Unlike [`crate::PointerState::hover_pos`], this also returns the position of a touch
     /// when it is released.
->>>>>>> nguyenhien
     ///
     /// `None` if the widget is not being interacted with.
     #[inline]

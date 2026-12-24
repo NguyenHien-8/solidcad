@@ -7,11 +7,7 @@ the wrapper styles were removed (width 100 %, aspect ratio, corner radius), the 
 `width` and `height` were set to the `viewBox` size.
 
 The figures are original artwork made for SolidCraft; the Orientation pair is copied from the app.
-<<<<<<< HEAD
-Their ATTRIBUTION row is in `attribution/pending/preferences-v2.md`.
-=======
 Their rows are in `ATTRIBUTION.md`.
->>>>>>> nguyenhien
 
 Not here: the 24x24 line icons on the boards (page-list icons, section icons, the (i) help icon, the
 chevrons and checks). They are stand-ins for the app's own icon set, drawn with

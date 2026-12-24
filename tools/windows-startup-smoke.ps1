@@ -3,17 +3,12 @@
 # D3D12 alone on Windows (no Vulkan or OpenGL driver is loaded), so the default cases run on WARP
 # like the D3D12 ones. The cases run on our own window runner (the default) unless they name eframe's.
 #
-<<<<<<< HEAD
-# Usage: tools/windows-startup-smoke.ps1 -Exe target\ci\solidcraft.exe
-param([Parameter(Mandatory = $true)][string]$Exe)
-=======
 # It also fails when the app is slow to show its first frame: when the median over the cases is above
 # -MaxFirstFrameMs. On this runner the median was 7 to 13 seconds until the weld bead shaders of
 # #35311 made it 42 to 51, and every case still passed. One slow case does not fail it.
 #
 # Usage: tools/windows-startup-smoke.ps1 -Exe target\ci\solidcraft.exe
 param([Parameter(Mandatory = $true)][string]$Exe, [int]$MaxFirstFrameMs = 25000)
->>>>>>> nguyenhien
 $ErrorActionPreference = 'Stop'
 
 $cases = @(
@@ -37,10 +32,7 @@ $cases = @(
 )
 
 $failed = @()
-<<<<<<< HEAD
-=======
 $firstFrames = @()
->>>>>>> nguyenhien
 $port = 47811
 foreach ($case in $cases) {
     $port += 1
@@ -94,13 +86,9 @@ foreach ($case in $cases) {
         Write-Host "screenshot: $reply"
         if (-not ($reply -like '*"ok":true*') -or -not (Test-Path $shot)) { throw "no frame drawn: $reply" }
         # Start to the first frame on screen, for comparing startups (control channel up, then a screenshot).
-<<<<<<< HEAD
-        Write-Host ("startup to first frame: {0} ms" -f $clock.ElapsedMilliseconds)
-=======
         $firstFrame = $clock.ElapsedMilliseconds
         $firstFrames += $firstFrame
         Write-Host ("startup to first frame: {0} ms" -f $firstFrame)
->>>>>>> nguyenhien
         if ($case.Lose) {
             $script:next = 10
             $call = {
@@ -249,8 +237,6 @@ $reports = @(Get-ChildItem -Recurse -Filter report.json $crashes -ErrorAction Si
 if ($ok -and $reports.Count -ne 1) { $ok = $false; $why = "expected the crash's one report, found $($reports.Count)" }
 if ($ok) { Write-Host "PASS: $name" } else { Write-Host "FAIL: $name`: $why"; $failed += $name }
 
-<<<<<<< HEAD
-=======
 if ($firstFrames.Count -gt 0) {
     $sorted = @($firstFrames | Sort-Object)
     $median = $sorted[[int][math]::Floor(($sorted.Count - 1) / 2)]
@@ -263,5 +249,4 @@ if ($firstFrames.Count -gt 0) {
     }
 }
 
->>>>>>> nguyenhien
 if ($failed.Count -gt 0) { Write-Error ("failed: " + ($failed -join ', ')) }

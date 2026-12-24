@@ -23,13 +23,9 @@ use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::mass::integrator::properties::{brep_volume, PropertyAttributes};
 use solidcore::math::det;
 use solidcore::math::{Point3, PI};
-<<<<<<< HEAD
-use solidcore::primitive::api_primitives::{create_box, create_cylinder, create_sphere};
-=======
 use solidcore::primitive::api_primitives::{
     create_box, create_cone, create_cylinder, create_sphere,
 };
->>>>>>> nguyenhien
 use solidcore::primitive::api_surface_ops::create_offset_surface;
 use solidcore::surface::procedural_blend::convert::{exact_rebuild, exact_to_record};
 use solidcore::surface::procedural_blend::exact::ExactClass;
@@ -886,8 +882,6 @@ fn an_analytic_round_offsets_when_its_support_collapses() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 // ---- Tickets #8049: a round about a circle is stored as the torus it is ----
 
@@ -1054,4 +1048,3 @@ fn a_cone_foot_round_is_a_torus_with_its_closed_form_area() {
     let want = tube_area(major, 1.0, PI + alpha, 1.5 * PI);
     assert!((area - want).abs() < 1e-9 * want, "{area} != {want}");
 }
->>>>>>> nguyenhien

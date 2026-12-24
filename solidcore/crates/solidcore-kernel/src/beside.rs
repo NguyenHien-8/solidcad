@@ -14,13 +14,6 @@
 
 use crate::kernel::{Counted, Kernel};
 
-<<<<<<< HEAD
-/// The most threads [`on_threads_started_now`] starts for one call (the cap the kept pool had
-/// before it took every core): a call from a mesher's Rayon thread starts its threads anew,
-/// and each of that pool's threads (one per core) may make such a call at once, so a cap per
-/// call keeps the threads in flight to a few per core, where every core per call would start
-/// cores x cores short-lived threads for items of tens of microseconds.
-=======
 /// The most threads one call shares its items over (the caller and the kept workers):
 /// keeps desktop cores busy up to 32 threads while avoiding the Rayon steal-loop spin and
 /// cross-socket contention that slow down calls and multiply CPU time on many-core servers
@@ -32,7 +25,6 @@ const MOST_WORKERS: usize = 32;
 /// threads anew, and each of that pool's threads (one per core) may make such a call at once,
 /// so a cap per call keeps the threads in flight to a few per core, where every core per call
 /// would start cores x cores short-lived threads for items of tens of microseconds.
->>>>>>> nguyenhien
 const MOST_STARTED: usize = 8;
 
 /// A kept worker's stack, as `solidcore_par`'s threads take.
@@ -70,22 +62,6 @@ fn nesting_item() -> bool {
     cfg!(not(target_arch = "wasm32")) && NESTING_ITEM.with(core::cell::Cell::get)
 }
 
-<<<<<<< HEAD
-/// The threads a call may share its items over ([`solidcore_par::threads`]: the cores on the
-/// desktop, the worker pool's in the browser build with threads, else 1): the caller and the
-/// pool's workers. Every core, not a fixed few: a call's answers are taken in item order
-/// whatever the threads, so how many work them out changes only how soon they are ready (a
-/// G^n section certificate's spans worked out ahead, a body's trim pieces' integrals).
-fn cores() -> usize {
-    solidcore_par::threads()
-}
-
-/// The items a caller that works its items out a round at a time hands over at once: one for
-/// each thread a call shares them over (the caller and the kept workers), and never fewer
-/// than 8, the most threads a call took before it took every core.
-pub(crate) fn one_round() -> usize {
-    cores().max(8)
-=======
 /// How many threads a call shares its items over when the machine offers `available`: every
 /// core up to [`MOST_WORKERS`].
 const fn workers_for(available: usize) -> usize {
@@ -121,7 +97,6 @@ fn cores() -> usize {
 /// most [`MOST_WORKERS`].
 pub(crate) fn one_round() -> usize {
     one_round_for(solidcore_par::threads())
->>>>>>> nguyenhien
 }
 
 /// Whether [`work_beside`] works nothing out beside each other for `k`, whatever the items:
@@ -558,9 +533,6 @@ mod tests {
         assert!(threads.len() > 1, "{} threads", threads.len());
     }
 
-<<<<<<< HEAD
-    /// The kept workers and the caller are every core: none left idle by a fixed cap.
-=======
     /// The kept pool and the work-ahead batch stay within [`MOST_WORKERS`] even on many-core
     /// machines, so short calls do not spin up a server-wide Rayon pool.
     #[test]
@@ -591,7 +563,6 @@ mod tests {
     }
 
     /// The kept workers and the caller are every core up to [`MOST_WORKERS`].
->>>>>>> nguyenhien
     #[test]
     fn the_pool_keeps_a_worker_for_every_core_but_the_callers() {
         if cores() < 2 {

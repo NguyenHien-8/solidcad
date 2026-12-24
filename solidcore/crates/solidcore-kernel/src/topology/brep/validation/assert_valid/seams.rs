@@ -106,27 +106,6 @@ pub(super) fn surface_assert_valid(
     level: u8,
     key: ObjectKey,
 ) -> Result<bool> {
-<<<<<<< HEAD
-    // an evaluation copy (keeping its owner), so the solves can hold the B-rep
-    // mutably through the face services: upstream's solves on the face's surface reach
-    // the face through it (smsurf_GetSurfaceCache, GetFace())
-    let surface = b
-        .face(f)?
-        .surface
-        .as_ref()
-        .ok_or_else(|| {
-            crate::error::Failure::new(
-                "topology::brep::validation::assert_valid",
-                crate::error::topology::TopologyFailure::Defect {
-                    why: "the face has no surface, though the assert calls this only for a face \
-                          with one",
-                },
-            )
-            .with_status(crate::error::SM_ERR_NULL_POINTER)
-            .into_error()
-        })?
-        .clone_for_evaluation()?;
-=======
     let surface = b.face(f)?.surface.as_ref().ok_or_else(|| {
         crate::error::Failure::new(
             "topology::brep::validation::assert_valid",
@@ -149,7 +128,6 @@ pub(super) fn surface_assert_valid(
         });
     }
     let surface = surface.clone_for_evaluation()?;
->>>>>>> nguyenhien
     let mut services = BrepFaceServices::new(&mut *b);
     surface.assert_valid_with_face_context(
         k,
@@ -238,14 +216,11 @@ pub(super) fn assert_test_vertex1_certified(
                 }
                 continue;
             }
-<<<<<<< HEAD
-=======
             if let Some(&upper) = net_gaps.certified_vertex_face.get(&vu) {
                 if upper <= tolerance {
                     continue;
                 }
             }
->>>>>>> nguyenhien
             let face = match crate::topology::vertexuse::faceuse(b, vu)? {
                 Some(fu) => b.faceuse(fu)?.face,
                 None => None,
@@ -328,8 +303,6 @@ mod tests {
         assert!((gap - offset).abs() < 1e-12, "face gap {gap}");
         assert_eq!(b.vertex(v).unwrap().tolerance, radius);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn certified_vertex1_checks_each_vertexuse_own_cached_gap() {
@@ -382,5 +355,4 @@ mod tests {
         assert_eq!(cert_ok, ref_ok);
         assert_eq!(cert_gap.to_bits(), ref_gap.to_bits());
     }
->>>>>>> nguyenhien
 }

@@ -615,8 +615,6 @@ fn a_linked_assembly_counts_only_the_parts_its_configuration_leaves_on() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// #33720: suppressing a linked subassembly takes it and every part in it out of each list and the
 /// weight, by hand or by a configuration row; a part this design put into it still counts.
 #[test]
@@ -669,7 +667,6 @@ fn a_suppressed_linked_subassembly_leaves_the_bill_of_materials_with_its_parts()
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 /// #32620: a parent saved before links recorded suppressions has the placements but cannot
 /// tell which parts the source switched off until Update Links reads it, even with no file change.
 #[test]
@@ -1996,9 +1993,6 @@ fn a_row_names_the_material_its_mass_is_worked_out_with() {
     assert_eq!(row(&mut s, "Spacer"), Some(weight("Spacer", "Walnut", Some(0.65))));
     s.doc_mut().materials.insert("Spacer".into(), "Unobtainium".into());
     assert_eq!(row(&mut s, "Spacer"), Some(weight("Spacer", "Default", Some(1.29))), "a material the design doesn't have");
-<<<<<<< HEAD
-    s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial { name: "Broken".into(), density: -3.0, appearance: None, physical_card: None });
-=======
     s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
         name: "Broken".into(),
         origin: None,
@@ -2006,7 +2000,6 @@ fn a_row_names_the_material_its_mass_is_worked_out_with() {
         appearance: None,
         physical_card: None,
     });
->>>>>>> nguyenhien
     s.doc_mut().materials.insert("Spacer".into(), "Broken".into());
     assert_eq!(row(&mut s, "Spacer"), Some(weight("Spacer", "Default", Some(1.29))), "a design material with an unusable density");
     // The bracket's plate stored as "steel" beside its cube in "Steel": one material, and both

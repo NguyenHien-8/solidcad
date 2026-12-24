@@ -32,10 +32,7 @@ use crate::nurbs::b_spline_surface::p1::{NurbCell, SurfParamType};
 use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 pub use crate::nurbs::curve_enclosure::{ders_basis_flat, knot, span, Mat};
-<<<<<<< HEAD
-=======
 pub(crate) use crate::nurbs::curve_enclosure::{ders_basis_into, MAX_STACK_DEG};
->>>>>>> nguyenhien
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::NOW;
 use crate::nurbs::nurbs_crv::MAX_DERIV;
@@ -374,156 +371,6 @@ pub fn sided_span(u: &[f64], p: usize, n: usize, x: f64, side: i32) -> usize {
     k
 }
 
-<<<<<<< HEAD
-/// Maximum B-spline degree handled with stack buffers in [`ders_basis_into`].
-pub(crate) const MAX_STACK_DEG: usize = 8;
-const MAX_STACK_DIM: usize = MAX_STACK_DEG + 1;
-
-/// Small-degree (`p <= 3`) stack specialization of [`ders_basis_into`]: avoids zeroing
-/// 81-element stack arrays on cubic and lower-degree NURBS curves and surfaces.
-/// Shared B-spline basis-derivative recurrence operating on caller-provided scratch slices
-/// (`ndu` of length `(p + 1)^2`, `left`/`right` of length `p + 1`, `a` of length `2 * (p + 1)`).
-#[inline]
-#[allow(clippy::too_many_arguments)]
-fn ders_basis_with_scratch<T: GnScalar>(
-    u: &[f64],
-    k: usize,
-    p: usize,
-    x: T,
-    d: usize,
-    ndu: &mut [T],
-    left: &mut [T],
-    right: &mut [T],
-    a: &mut [T],
-    out: &mut [T],
-) {
-    let stride = p + 1;
-    let zero = T::of(0.0);
-    let ki = k as isize;
-    let at = |s: &[T], idx: usize| s.get(idx).copied().unwrap_or(zero);
-    let set = |s: &mut [T], idx: usize, v: T| {
-        if let Some(slot) = s.get_mut(idx) {
-            *slot = v;
-        }
-    };
-    set(ndu, 0, T::of(1.0));
-    for j in 1..=p {
-        let ji = j as isize;
-        set(left, j, x - T::of(knot(u, ki + 1 - ji)));
-        set(right, j, T::of(knot(u, ki + ji)) - x);
-        let mut saved = zero;
-        for r in 0..j {
-            let ri = r as isize;
-            // the knots are exact: their difference is rounded in T (outward for an
-            // interval), never as a double first (#2559)
-            let denom = T::of(knot(u, ki + ri + 1)) - T::of(knot(u, ki + 1 - ji + ri));
-            set(ndu, j * stride + r, denom);
-            let temp = at(ndu, r * stride + (j - 1)) / denom;
-            set(ndu, r * stride + j, saved + at(right, r + 1) * temp);
-            saved = at(left, j - r) * temp;
-        }
-        set(ndu, j * stride + j, saved);
-    }
-    for j in 0..=p {
-        set(out, j, at(ndu, j * stride + p));
-    }
-    let du = d.min(p);
-    for r in 0..=p {
-        let (mut s1, mut s2) = (0usize, 1usize);
-        set(a, 0, T::of(1.0));
-        for kk in 1..=du {
-            let mut dd = zero;
-            let rk = r as isize - kk as isize;
-            let pk = p - kk;
-            if r >= kk {
-                let rku = rk as usize;
-                let v = at(a, s1 * stride) / at(ndu, (pk + 1) * stride + rku);
-                set(a, s2 * stride, v);
-                dd = v * at(ndu, rku * stride + pk);
-            }
-            let j1 = if rk >= -1 { 1usize } else { (-rk) as usize };
-            let j2 = if (r as isize) - 1 <= pk as isize {
-                kk - 1
-            } else {
-                p - r
-            };
-            for j in j1..=j2 {
-                let rkj = (rk + j as isize) as usize;
-                let v = (at(a, s1 * stride + j) - at(a, s1 * stride + (j - 1)))
-                    / at(ndu, (pk + 1) * stride + rkj);
-                set(a, s2 * stride + j, v);
-                dd = dd + v * at(ndu, rkj * stride + pk);
-            }
-            if r <= pk {
-                let v = (zero - at(a, s1 * stride + (kk - 1))) / at(ndu, (pk + 1) * stride + r);
-                set(a, s2 * stride + kk, v);
-                dd = dd + v * at(ndu, r * stride + pk);
-            }
-            set(out, kk * stride + r, dd);
-            core::mem::swap(&mut s1, &mut s2);
-        }
-    }
-    let mut f = p as f64;
-    for kk in 1..=du {
-        let tf = T::of(f);
-        let row = kk * stride;
-        for j in 0..=p {
-            let v = at(out, row + j) * tf;
-            set(out, row + j, v);
-        }
-        f *= (p - kk) as f64;
-    }
-}
-
-/// Fast path of [`ders_basis_into`] for `p <= 3` (compact 4-element scratch buffers).
-fn ders_basis_into_deg3<T: GnScalar>(u: &[f64], k: usize, p: usize, x: T, d: usize, out: &mut [T]) {
-    const DIM: usize = 4;
-    let zero = T::of(0.0);
-    let mut ndu = [zero; DIM * DIM];
-    let mut left = [zero; DIM];
-    let mut right = [zero; DIM];
-    let mut a = [zero; 2 * DIM];
-    ders_basis_with_scratch(u, k, p, x, d, &mut ndu, &mut left, &mut right, &mut a, out);
-}
-
-/// Computes `ders[r * (p + 1) + j]` for `0 <= r <= d`, `0 <= j <= p` into `out` (which must
-/// have length at least `(d + 1) * (p + 1)`), using stack buffers for `p <= MAX_STACK_DEG`.
-pub(crate) fn ders_basis_into<T: GnScalar>(
-    u: &[f64],
-    k: usize,
-    p: usize,
-    x: T,
-    d: usize,
-    out: &mut [T],
-) {
-    let stride = p + 1;
-    let total = (d + 1) * stride;
-    let zero = T::of(0.0);
-    if let Some(slice) = out.get_mut(..total) {
-        slice.fill(zero);
-    } else {
-        out.fill(zero);
-    }
-    if p <= 3 {
-        ders_basis_into_deg3(u, k, p, x, d, out);
-        return;
-    }
-    if p > MAX_STACK_DEG {
-        let m = ders_basis_flat(u, k, p, x, d);
-        for (dst, &src) in out.iter_mut().zip(&m.data) {
-            *dst = src;
-        }
-        return;
-    }
-    let mut ndu = [zero; MAX_STACK_DIM * MAX_STACK_DIM];
-    let mut left = [zero; MAX_STACK_DIM];
-    let mut right = [zero; MAX_STACK_DIM];
-    let mut a = [zero; 2 * MAX_STACK_DIM];
-    ders_basis_with_scratch(u, k, p, x, d, &mut ndu, &mut left, &mut right, &mut a, out);
-}
-
-=======
->>>>>>> nguyenhien
 /// `sm_DersBasis`: the non-zero basis functions `N_{k-p..k}` and their derivatives up to
 /// `d` at `x` in span `k`, `ders[d][j]` (the NURBS book's A2.3, its knot differences taken
 /// from the knots directly, in `T`: for an interval `T` every result holds the exact one).
@@ -535,43 +382,17 @@ pub fn ders_basis<T: GnScalar>(u: &[f64], k: usize, p: usize, x: T, d: usize) ->
         .collect()
 }
 
-<<<<<<< HEAD
-/// `sm_NurbsPartials`: the partials `P[a][b]`, `a + b <= lk`, of the NURBS at `(u, v)` in
-/// the spans `(ku, kv)` (the NURBS book's A4.4).
-#[must_use]
-pub fn nurbs_partials<T: GnScalar>(
-=======
 /// Shared body of [`nurbs_partials`] operating on caller-supplied scratch slices (`nu` of
 /// length `>= (lk + 1) * (p + 1)`, `nv` `>= (lk + 1) * (q + 1)`, and `ax`/`ay`/`az`/`w`
 /// `>= (lk + 1)^2`).
 #[allow(clippy::too_many_arguments)]
 fn nurbs_partials_with_scratch<T: GnScalar>(
->>>>>>> nguyenhien
     n: &Nurbs,
     ku: usize,
     kv: usize,
     u: T,
     v: T,
     lk: usize,
-<<<<<<< HEAD
-) -> Partials<T> {
-    let mut out = Partials::with_order(lk);
-    let nu = ders_basis_flat(&n.u, ku, n.p, u, lk);
-    let nv = ders_basis_flat(&n.v, kv, n.q, v, lk);
-    // the homogeneous partials A (x, y, z) and w
-    let mut ax = Mat::zeros(lk + 1, lk + 1);
-    let mut ay = Mat::zeros(lk + 1, lk + 1);
-    let mut az = Mat::zeros(lk + 1, lk + 1);
-    let mut w = Mat::zeros(lk + 1, lk + 1);
-    for a in 0..=lk {
-        for b in 0..=(lk - a) {
-            let (mut sx, mut sy, mut sz, mut sw) = (T::of(0.0), T::of(0.0), T::of(0.0), T::of(0.0));
-            for i in 0..=n.p {
-                for j in 0..=n.q {
-                    // ku >= p and kv >= q (sm_Span)
-                    let li = 4 * ((ku + i - n.p) * n.nv + (kv + j - n.q));
-                    let c = nu.at(a as isize, i as isize) * nv.at(b as isize, j as isize);
-=======
     nu: &mut [T],
     nv: &mut [T],
     ax: &mut [T],
@@ -605,29 +426,12 @@ fn nurbs_partials_with_scratch<T: GnScalar>(
                     // ku >= p and kv >= q (sm_Span)
                     let li = 4 * (u_base + (kv + j - n.q));
                     let c = nui * at(nv, nv_row + j);
->>>>>>> nguyenhien
                     sx = sx + c * T::of(n.pw_at(li));
                     sy = sy + c * T::of(n.pw_at(li + 1));
                     sz = sz + c * T::of(n.pw_at(li + 2));
                     sw = sw + c * T::of(n.pw_at(li + 3));
                 }
             }
-<<<<<<< HEAD
-            let (ia, ib) = (a as isize, b as isize);
-            ax.set(ia, ib, sx);
-            ay.set(ia, ib, sy);
-            az.set(ia, ib, sz);
-            w.set(ia, ib, sw);
-        }
-    }
-    for a in 0..=lk {
-        for b in 0..=(lk - a) {
-            let (ia, ib) = (a as isize, b as isize);
-            let mut v3 = V3 {
-                x: ax.at(ia, ib),
-                y: ay.at(ia, ib),
-                z: az.at(ia, ib),
-=======
             let idx = m_row + b;
             set(ax, idx, sx);
             set(ay, idx, sy);
@@ -644,7 +448,6 @@ fn nurbs_partials_with_scratch<T: GnScalar>(
                 x: at(ax, idx),
                 y: at(ay, idx),
                 z: at(az, idx),
->>>>>>> nguyenhien
             };
             let mut cka = 1.0_f64;
             for i in 0..=a {
@@ -659,21 +462,13 @@ fn nurbs_partials_with_scratch<T: GnScalar>(
                     if i == 0 && j == 0 {
                         continue;
                     }
-<<<<<<< HEAD
-                    let c = T::of(cka * cbj) * w.at(i as isize, j as isize);
-=======
                     let c = T::of(cka * cbj) * at(w, i * m_stride + j);
->>>>>>> nguyenhien
                     let pij = out.at(a - i, b - j);
                     v3.x = v3.x - c * pij.x;
                     v3.y = v3.y - c * pij.y;
                     v3.z = v3.z - c * pij.z;
                 }
             }
-<<<<<<< HEAD
-            let w00 = w.at(0, 0);
-=======
->>>>>>> nguyenhien
             out.set(
                 a,
                 b,
@@ -688,8 +483,6 @@ fn nurbs_partials_with_scratch<T: GnScalar>(
     out
 }
 
-<<<<<<< HEAD
-=======
 /// `sm_NurbsPartials`: the partials `P[a][b]`, `a + b <= lk`, of the NURBS at `(u, v)` in
 /// the spans `(ku, kv)` (the NURBS book's A4.4).
 #[must_use]
@@ -749,7 +542,6 @@ pub fn nurbs_partials<T: GnScalar>(
     )
 }
 
->>>>>>> nguyenhien
 /// The `SmBSplineSurface` a surface is (an analytic surface is one: a plane, a cone or
 /// cylinder, a sphere, a torus, a surface of revolution or of extrusion), with its NURB;
 /// `None` for any other kind (`IsKindOf(SmBSplineSurface_TYPE)` false).

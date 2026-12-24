@@ -2278,8 +2278,6 @@ fn the_first_dimension_scales_a_profile_symmetric_about_the_sketch_axis() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #29994: a value placed in its stored form (`text_offset`, as the Dimension tool's automatic
 /// placement sends it) keeps that form when the first dimension scales the sketch, so it lands
 /// where the scaled preview showed it. The same spot sent only as a sketch point is converted
@@ -2303,7 +2301,6 @@ fn a_first_dimension_that_scales_the_sketch_keeps_its_text_offset() {
     assert!(stored(None).dist(v(0.0, -7.0)) > 1.0, "a sketch point alone is converted against the scaled sketch");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn the_first_dimension_leaves_another_profile_on_the_same_sketch_axis_alone() {
     let mut s = new_sketch();
@@ -3028,10 +3025,6 @@ fn cancel_refuses_once_undo_has_gone_back_past_where_the_sketch_was_opened() {
     assert!(s.active_sketch.is_some());
     let before = s.doc.to_json();
     let e = s.execute("sketch.cancel", &json!({})).unwrap_err().to_string();
-<<<<<<< HEAD
-    assert!(e.contains("Undo"), "{e}");
-    assert_eq!(s.doc.to_json(), before, "nothing changed");
-=======
     // What it names leaves the sketch from here; Undo, which led here, doesn't (#35188).
     assert!(e.contains("Finish Sketch") && !e.contains("use Undo"), "{e}");
     assert_eq!(s.doc.to_json(), before, "nothing changed");
@@ -3067,7 +3060,6 @@ fn a_refused_cancel_says_when_finish_sketch_removes_the_emptied_sketch() {
         assert_eq!(s.active_sketch, None);
         assert_eq!(s.doc.feature(id).is_none(), goes, "Finish Sketch does what the message says");
     }
->>>>>>> nguyenhien
 }
 
 /// A line tangent to a free circle, one end dragged off the line: the other end stays where it

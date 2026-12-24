@@ -1807,8 +1807,6 @@ fn translated_collapsed_side_has_a_bounded_native_preimage_cover() {
     assert_eq!(bounds[1][0], 0.);
     assert!(bounds[1][1] >= r && bounds[1][1] < 2. * r, "{bounds:?}");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn close_nurbs_native_uv_rejects_non_finite_and_inverted_natural_bounds() {
@@ -1894,4 +1892,3 @@ fn close_nurbs_native_uv_rejects_non_finite_and_inverted_natural_bounds() {
     )
     .unwrap();
 }
->>>>>>> nguyenhien

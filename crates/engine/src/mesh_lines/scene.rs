@@ -107,11 +107,7 @@ impl Shared {
     /// The heap it holds: its mesh's buffers, its tree and its edges' triangles.
     fn heap_bytes(&self) -> usize {
         use std::mem::size_of;
-<<<<<<< HEAD
-        super::meshes::buffer_bytes(&self.mesh)
-=======
         super::meshes::kept_buffer_bytes(&self.mesh)
->>>>>>> nguyenhien
             + self.tree.nodes.capacity() * size_of::<Node>()
             + self.tree.ids.capacity() * size_of::<usize>()
             + self.edges.capacity() * size_of::<Edge>()
@@ -441,8 +437,6 @@ impl<'a> Budget<'a> {
     }
 }
 
-<<<<<<< HEAD
-=======
 // Reservations are shared by body chunks and sketch runs. Only completed tests count.
 // A chunk can end with up to 4095 tests still reserved, even on the early return paths.
 impl Drop for Budget<'_> {
@@ -453,7 +447,6 @@ impl Drop for Budget<'_> {
     }
 }
 
->>>>>>> nguyenhien
 struct Query<'a, 'b> {
     shared: &'a [Arc<Shared>],
     scene: &'a Scene,
@@ -644,11 +637,7 @@ pub(crate) fn index_kept(scene: &Scene, sketch: &[Part], kept: &mut KeptIndex) -
     if count.is_none_or(|n| n > MAX_VIEW_NODES) {
         return Err(Refused::ViewNodes(VIEW_NODES_MIB));
     }
-<<<<<<< HEAD
-    let bytes = scene.meshes.iter().map(|m| super::meshes::buffer_bytes(m)).fold(0usize, usize::saturating_add);
-=======
     let bytes = scene.meshes.iter().map(|m| super::meshes::kept_buffer_bytes(m)).fold(0usize, usize::saturating_add);
->>>>>>> nguyenhien
     kept.kept = if bytes <= KEPT_INDEX_BYTES { shared.iter().map(|s| (eps.to_bits(), s.clone())).collect() } else { Vec::new() };
     Ok(Index { eps, shared })
 }
@@ -845,8 +834,6 @@ mod tests {
     use cad_geom::det::DetMath;
     use solidcraft_viewport::Camera;
     #[test]
-<<<<<<< HEAD
-=======
     fn occlusion_reservations_only_charge_work_actually_done() {
         let global = AtomicUsize::new(4099);
         let progress = Stage::new("dxf_occlusion", 2);
@@ -873,7 +860,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn coverage_handles_disjoint_spans_and_early_complete_coverage() {
         let mut c = Coverage::default();
         c.add(0.4, 0.6).unwrap();

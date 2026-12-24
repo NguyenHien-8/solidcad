@@ -1474,8 +1474,6 @@ pub fn read_dxf(text: &str) -> Result<Vec<Geom2>> {
     read_dxf_file_with_profile(text, DxfReadProfile::SketchImport)?.sketch_geometry()
 }
 
-<<<<<<< HEAD
-=======
 /// [`read_dxf`], and the entities it left out: their DXF type names (`HATCH`, `SOLID`,
 /// `DIMENSION`, ...) with how many of each, sorted by name. Entities in paper space, and ones whose
 /// fields the reader needs and lacks, are left out too. Only those at the top of the drawing are
@@ -1505,7 +1503,6 @@ fn left_out(file: &DxfFile<DxfShape>) -> Vec<(String, usize)> {
     left_out.into_iter().collect()
 }
 
->>>>>>> nguyenhien
 /// The DXF file's bytes as text for [`read_dxf`] and [`read_dxf_file`]: a binary DXF read into
 /// its ASCII groups, any other file as text.
 pub use binary::dxf_text_from_bytes;

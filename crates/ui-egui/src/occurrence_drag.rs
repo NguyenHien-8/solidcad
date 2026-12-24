@@ -226,8 +226,6 @@ pub fn active(app: &SolveApp) -> bool {
     app.viewport.occurrence_drag.is_some()
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a drag has moved something and its undo step is still on top of the history: every
 /// change since the drag began is then a frame of this drag, which only places components (#35177).
 pub(crate) fn owns_design(app: &SolveApp) -> bool {
@@ -238,7 +236,6 @@ pub(crate) fn owns_design(app: &SolveApp) -> bool {
         .is_some_and(|step| app.session.undo.last().is_some_and(|top| Arc::ptr_eq(&top.doc, step)))
 }
 
->>>>>>> nguyenhien
 /// Bring the grabbed point to the pointer at `p`.
 pub fn to(app: &mut SolveApp, proj: &Proj, p: Pos2) {
     let Some(d) = app.viewport.occurrence_drag.clone() else { return };

@@ -191,8 +191,6 @@ fn up(x: f64, n: usize) -> f64 {
     x * (1.0 + gamma(n))
 }
 
-<<<<<<< HEAD
-=======
 /// At least `num / (den den)`, for a non-negative `num` and a positive `den`: the square, the
 /// quotient and the multiplication in [`up`] are three roundings. The denominator is never
 /// rounded up on its own, as that would shrink the quotient below the exact one (#35678).
@@ -200,7 +198,6 @@ fn over_square(num: f64, den: f64) -> f64 {
     up(num / (den * den), 3)
 }
 
->>>>>>> nguyenhien
 /// At least the curvature of a rail offset `reach` in the plane from an edge whose
 /// curvature is at most `curvature`: `curvature / (1 - reach curvature)`, rounded up. `None`
 /// where `reach curvature >= 1` (the offset may fold: no bound), or for a non-finite or
@@ -418,11 +415,7 @@ fn spline_curvature(
         most = most.max(up(r.length(), 5) + e);
     }
     let far = if at_start { hi } else { lo };
-<<<<<<< HEAD
-    Ok(Some((up(most / up(lead * lead, 1), 1), far)))
-=======
     Ok(Some((over_square(most, lead), far)))
->>>>>>> nguyenhien
 }
 
 /// The edge `curve`'s [`EdgeBend`] next to its end at `param` (`at_start`: its interval's
@@ -444,11 +437,7 @@ fn edge_bend(
             if !above(small, EFF_ZERO) {
                 return Ok(None);
             }
-<<<<<<< HEAD
-            (up(big / up(small * small, 1), 1), other)
-=======
             (over_square(big, small), other)
->>>>>>> nguyenhien
         }
         CurveKind::BSpline(c) => {
             let Some((curvature, end)) = spline_curvature(c, param, at_start, tangent)? else {
@@ -871,8 +860,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_curvature_over_a_square_is_bounded_from_above() {
         // `fma` rounds once, so its sign is the sign of the exact `r den^2 - num`: with `den^2`
         // exact (an integer below 2^26), it proves `r >= num / den^2` exactly.
@@ -894,7 +881,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn the_sagitta_exceeds_the_quadratic_term() {
         // k x^2 / (1 + sqrt(1 - k^2 x^2)) > k x^2 / 2, by 7% near k x = 1/2
         let sag = sagitta(1.0, 0.499).unwrap();

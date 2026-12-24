@@ -591,8 +591,6 @@ fn issue_32347_shell_chamfered_cylinder_far_from_origin() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#32235: a block with all twelve edges rounded and hollowed closed builds far from
 /// the origin `(100000, -200000, 50000)` as it does at the origin. The shell extends each
 /// face's surface by its neighbours' reach and one wall more. Far out, a corner ball's
@@ -742,7 +740,6 @@ fn issue_32235_shell_rounded_oblong_block_far_from_origin() {
     }
 }
 
->>>>>>> nguyenhien
 /// A wall just below the chamfer's collapse leaves a narrow conical band: its radial
 /// width is (6000 - 5999.99) / 2 = 0.005 mm. Moving the part far from the origin must keep
 /// that face (seven faces, as at the origin), a valid body, and the volume of the outer
@@ -1836,8 +1833,6 @@ fn issue_32412_offset_face_ball_pocket_and_cavity_breakthrough() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #33018: a 60000 x 40000 x 25000 block with a radius-5000 through-hole drafted inward by
 /// atan(0.2) about its bottom face so the drafted end face cuts shallowly (<= 0.02 mm) into
 /// the hole at the top must build identically regardless of translation along Y (and at the
@@ -2015,7 +2010,6 @@ fn issue_33018_draft_cutting_shallowly_into_hole_shifted_along_y() {
     );
 }
 
->>>>>>> nguyenhien
 /// `n` equal rational quadratic arcs of the unit circle from angle `a0` to `a1`: the
 /// `2n + 1` homogeneous-free points `(cos, sin)` with their weights (1 at the arcs' ends,
 /// `cos(h/2)` at each middle, which sits at `1 / cos(h/2)`), and the knots, doubled between
@@ -2375,8 +2369,6 @@ fn a_fuselage_loft_whose_offset_net_is_past_the_old_cap_thickens_inward_by_its_e
     fuselage_thickens_inward_by_its_exact_offset(300, 240);
 }
 
-<<<<<<< HEAD
-=======
 /// #34632: a block with its four upright edges rounded `d = 0.0001` larger than the shell wall
 /// must shell to 19 faces (keeping the four `d`-radius inner rounds) at large scale (60 m at the
 /// origin) and far from the origin (60 mm at `(100000, -200000, 50000)`), just as it does at
@@ -2469,7 +2461,6 @@ fn a_block_with_upright_rounds_just_over_wall_shells_at_large_scale_and_far_from
     }
 }
 
->>>>>>> nguyenhien
 /// A loft through five elliptical sections, as an imported fuselage skin is often held: one
 /// face of degree 12 round the section and 4 along the length, on 13 × 5 points (one span each
 /// way), the half ellipse from its keel to its crown, 1.2 m long, its sections swelling and

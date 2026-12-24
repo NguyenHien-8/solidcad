@@ -41,14 +41,11 @@
 //! trimmed to the side. The split's loop passes over a face the rebuild of an earlier one removed
 //! (the fork's list would hold a deleted face there). With `Kernel::blend_face_log` on, a
 //! dip's zone is marked as a corner ball's patch (#2489; not the fork's). Not the fork's
-<<<<<<< HEAD
-=======
 //! (not #16651's either): a round whose rails turn at a station of its net
 //! ([`crate::surface::procedural_blend::ProceduralBlend::rail_creases`]) is noted too, but
 //! split only in a body the solid check refuses for kinks alone, and only where the split makes
 //! it pass (`split_at_rail_creases`): a round it takes whole stays whole, as does one the split
 //! cannot take. Not the fork's
->>>>>>> nguyenhien
 //! (#22021): a dip's zone is made through its circles' points taken onto the corner ball's
 //! sphere, so that it lies on the sphere its definition names. No recursion.
 
@@ -75,17 +72,11 @@ use crate::surface::procedural_blend::corner::CornerDefinition;
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::topology::brep::p1::faces as brep_faces;
 use crate::topology::brep::p2::OldSurface;
-<<<<<<< HEAD
-use crate::topology::brep::p3::{self, orient_trimmed_surfaces};
-use crate::topology::brep::p4::stitch_faces;
-use crate::topology::brep::p7::{make_face_with_curves, unstitch, FaceCurvesInput};
-=======
 use crate::topology::brep::p3::brep_copy;
 use crate::topology::brep::p3::{self, orient_trimmed_surfaces};
 use crate::topology::brep::p4::stitch_faces;
 use crate::topology::brep::p7::{make_face_with_curves, unstitch, FaceCurvesInput};
 use crate::topology::brep::{outward_solid_failure, solid_allowing_kinks_failure, SolidTest};
->>>>>>> nguyenhien
 use crate::topology::edge::{self, NotificationStores};
 use crate::topology::face::p1::{calculate_uv_domain_from_uv_trim_curves, shrink_geometry};
 use crate::topology::topology_traverser::Marks;
@@ -120,13 +111,6 @@ pub(super) struct RadiusCornerSurface {
     surface: Surface,
     /// Its kept pieces where a law corner dips or peaks: the faces are rebuilt there.
     pieces: Option<LawCornerPieces>,
-<<<<<<< HEAD
-    /// The knots `(u, v)` it turns at: a round's law corners (#22141) or (#16651) a
-    /// chamfer's creases.
-    knots: (Vec<f64>, Vec<f64>),
-    /// A chamfer noted at its creases (#16651), found again by its definition too.
-    chord_creases: bool,
-=======
     /// The knots `(u, v)` it turns at: a round's law corners (#22141), (#16651) a chamfer's
     /// creases, or a round's rail creases at a C0 station of a tangent chain.
     knots: (Vec<f64>, Vec<f64>),
@@ -144,7 +128,6 @@ enum NotedFor {
     /// A round's rail creases: found again by its definition too, and split only where the body
     /// is refused for them ([`FilletSession::split_at_rail_creases`]).
     RailCreases,
->>>>>>> nguyenhien
 }
 
 impl FilletSession<'_> {
@@ -201,11 +184,7 @@ impl FilletSession<'_> {
                     knots: (kept.corner_knots(), Vec::new()),
                     // the exact round where a law corner dips or peaks
                     pieces: kept.has_dip_or_peak().then(|| kept.clone()),
-<<<<<<< HEAD
-                    chord_creases: false,
-=======
                     noted_for: NotedFor::LawCorners,
->>>>>>> nguyenhien
                 });
             }
         }
@@ -225,9 +204,6 @@ impl FilletSession<'_> {
                 let SurfaceKind::ProceduralBlend(pb) = surface.kind() else {
                     continue;
                 };
-<<<<<<< HEAD
-                let creases = pb.chord_creases()?;
-=======
                 // a chamfer at its chord's creases; a round where a rail turns at a station
                 // of its net (a tangent chain's vertex where its edges meet at a small angle)
                 let (creases, noted_for) = if pb.chamfer().is_some() {
@@ -240,7 +216,6 @@ impl FilletSession<'_> {
                         Err(_) => continue,
                     }
                 };
->>>>>>> nguyenhien
                 if creases.0.is_empty() && creases.1.is_empty() {
                     continue;
                 }
@@ -248,11 +223,7 @@ impl FilletSession<'_> {
                     surface: surface.clone(),
                     pieces: None,
                     knots: creases,
-<<<<<<< HEAD
-                    chord_creases: true,
-=======
                     noted_for,
->>>>>>> nguyenhien
                 });
             }
         }
@@ -282,16 +253,12 @@ impl FilletSession<'_> {
         // the merge's are, and rebound to the target's naming after it (as `merge_fillet`
         // does, tangency-labs/solidcore#423), also after an error
         let recorded = self.objects.target.geometry_owner_keys().clone();
-<<<<<<< HEAD
-        let result = self.split_noted_faces(k, &noted);
-=======
         let (rails, noted): (Vec<_>, Vec<_>) = noted
             .into_iter()
             .partition(|n| n.noted_for == NotedFor::RailCreases);
         let result = self
             .split_noted_faces(k, &noted)
             .and_then(|()| self.split_at_rail_creases(k, &rails));
->>>>>>> nguyenhien
         let naming = self.objects.target.naming();
         let serial = self.objects.target_serial;
         let session_owner = |e| p3::topology_ref(serial, e);
@@ -303,8 +270,6 @@ impl FilletSession<'_> {
         result.and(restored)
     }
 
-<<<<<<< HEAD
-=======
     /// Splits the rounds noted at their rail creases (`rails`), where the target is a solid
     /// but for kinks (its check refuses it for them alone, [`solid_but_for_kinks`]) and the
     /// split makes it pass. A kink is no fault of a round's shape, only of one edge or face
@@ -337,7 +302,6 @@ impl FilletSession<'_> {
         }
     }
 
->>>>>>> nguyenhien
     /// The body of [`Self::split_fillet_faces_at_radius_corners`] on the noted surfaces.
     fn split_noted_faces(&mut self, k: &mut Kernel, noted: &[RadiusCornerSurface]) -> Result<()> {
         let serial = self.objects.target_serial;
@@ -355,18 +319,11 @@ impl FilletSession<'_> {
             };
             let mut fillet = None;
             for (index, entry) in noted.iter().enumerate() {
-<<<<<<< HEAD
-                // (a chamfer noted at its creases, #16651, by its net and definition: only
-                // those, a round by its definition is matched as before)
-                if entry.surface.approx_eq(k, surface)?
-                    || (entry.chord_creases && same_procedural_blend(k, &entry.surface, surface)?)
-=======
                 // (one noted at its creases, #16651, by its net and definition too: only
                 // those, a round noted at its law's corners is matched as before)
                 if entry.surface.approx_eq(k, surface)?
                     || (entry.noted_for != NotedFor::LawCorners
                         && same_procedural_blend(k, &entry.surface, surface)?)
->>>>>>> nguyenhien
                 {
                     fillet = Some(index);
                     break;
@@ -474,11 +431,7 @@ impl FilletSession<'_> {
         // its crease inside one face: the split stage failed (a typed cause), not left for
         // the check to find
         for (entry, found) in noted.iter().zip(&found) {
-<<<<<<< HEAD
-            if entry.chord_creases && !found {
-=======
             if entry.noted_for == NotedFor::ChordCreases && !found {
->>>>>>> nguyenhien
                 return Err(defect(
                     "a chamfer noted at its creases is not found again after the merge, so \
                      the split would leave its crease inside one face: the merge gives the \
@@ -909,8 +862,6 @@ fn same_procedural_blend(k: &Kernel, a: &Surface, b: &Surface) -> Result<bool> {
     Ok(a.net().approx_eq(b.net()) && a.same_definition(k, b)?)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `target` is a closed solid facing out but for kinks: the solid check refuses it, and
 /// takes it with a curve or a surface turning at an interior knot allowed
 /// ([`solid_allowing_kinks_failure`]). `false` where the check cannot tell. Asked of a copy: the
@@ -945,7 +896,6 @@ fn passes_solid_check(k: &mut Kernel, target: &Brep) -> Result<bool> {
     Ok(outward_solid_failure(k, &mut copy)?.is_none())
 }
 
->>>>>>> nguyenhien
 /// The edges of face `f`, in the face's order (`SmFace::GetEdges`).
 fn face_edges(b: &Brep, f: FaceId) -> Result<Vec<EdgeId>> {
     crate::topology::face::p4::edges(b, f, None, false, None)

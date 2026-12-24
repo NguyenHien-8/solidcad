@@ -175,10 +175,6 @@ impl crate::View for TessellationTest {
 
             egui::Grid::new("TessellationOptions")
                 .num_columns(2)
-<<<<<<< HEAD
-                .spacing([12.0, 8.0])
-=======
->>>>>>> nguyenhien
                 .striped(true)
                 .show(ui, |ui| {
                     let label = ui.label("Magnification");
@@ -228,11 +224,7 @@ impl crate::View for TessellationTest {
                 let mut tessellator = epaint::Tessellator::new(
                     1.0,
                     *tessellation_options,
-<<<<<<< HEAD
-                    ui.fonts(|f| f.font_image_size()),
-=======
                     ui.fonts(|f| f.font_image_resolution()),
->>>>>>> nguyenhien
                     vec![],
                 );
                 tessellator.tessellate_rect(&shape, &mut mesh);
@@ -316,10 +308,6 @@ fn rect_shape_ui(ui: &mut egui::Ui, shape: &mut RectShape) {
 
     egui::Grid::new("RectShape")
         .num_columns(2)
-<<<<<<< HEAD
-        .spacing([12.0, 8.0])
-=======
->>>>>>> nguyenhien
         .striped(true)
         .show(ui, |ui| {
             ui.label("Size");

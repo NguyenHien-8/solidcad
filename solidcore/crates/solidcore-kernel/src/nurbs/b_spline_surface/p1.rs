@@ -129,10 +129,7 @@
 use crate::error::nurbs::BSplineFailure;
 use crate::surface::surface_point_solve::cell_index::CellIndex;
 use core::sync::atomic::{AtomicBool, Ordering};
-<<<<<<< HEAD
-=======
 use std::borrow::Cow;
->>>>>>> nguyenhien
 use std::sync::{Arc, OnceLock};
 
 use crate::error::{Result, SolidError, SM_ERR_NULL_POINTER};
@@ -600,14 +597,6 @@ impl NurbSlot {
             return false;
         };
         *self.0.copies_as_is.get_or_init(|| {
-<<<<<<< HEAD
-            let fixed = |knots: &[f64]| {
-                let mut k = knots.to_vec();
-                fixup_knot_vector_observed(&mut k, EFF_ZERO_PARAM)
-                    && k.iter().zip(knots).all(|(a, b)| a.to_bits() == b.to_bits())
-            };
-            nurb.is_compact() && fixed(nurb.u_knots()) && fixed(nurb.v_knots())
-=======
             let fixed = |knots: &[f64], degree: usize| {
                 let mut k = knots.to_vec();
                 (fixup_knot_vector_observed(&mut k, EFF_ZERO_PARAM)
@@ -616,7 +605,6 @@ impl NurbSlot {
             };
             let (p, q) = nurb.degrees();
             nurb.is_compact() && fixed(nurb.u_knots(), p) && fixed(nurb.v_knots(), q)
->>>>>>> nguyenhien
         })
     }
 }
@@ -632,8 +620,6 @@ impl From<Option<Surface>> for NurbSlot {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the clean-up that made `fixed` of `knots` moved or merged a full break: a knot
 /// repeated `degree` times or more, where the control points of two pieces meet. The points
 /// belong to the breaks they were made for, so such a net keeps its own knots.
@@ -664,7 +650,6 @@ fn fixup_net_knots(knots: &mut [f64], degree: usize) {
     }
 }
 
->>>>>>> nguyenhien
 impl Clone for BSplineSurface {
     /// The copy constructor (see [`BSplineSurface::copy`]).
     fn clone(&self) -> Self {
@@ -894,12 +879,9 @@ fn is_closed(
     Ok(crate::surface::surface::p7::base_is_closed(k, srf, domain, dir, None, false)?.0)
 }
 
-<<<<<<< HEAD
-=======
 /// A control net read in place: its counts in u and v, and one row of points per `u`.
 type ControlRows<'a> = (usize, usize, Cow<'a, [Vec<CPoint>]>);
 
->>>>>>> nguyenhien
 impl BSplineSurface {
     /// `SmBSplineSurface_TYPE` (`SURF_BASE_TYPE + 2`).
     pub const TYPE: i64 = SURF_BASE_TYPE + 2;
@@ -1003,8 +985,6 @@ impl BSplineSurface {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The surface over a compact copy of `gw_nurb` on its own knots, none merged or moved:
     /// for a net whose control points were made for exactly those breaks.
     #[must_use]
@@ -1015,7 +995,6 @@ impl BSplineSurface {
         }
     }
 
->>>>>>> nguyenhien
     /// Whether the copy constructor leaves all inputs to the geometric queries unchanged.
     pub(crate) fn copies_as_is_for_queries(&self) -> bool {
         self.nurb.copies_as_is() && !self.continues_past_domain()
@@ -1037,14 +1016,9 @@ impl BSplineSurface {
                 .as_ref()
                 .map(|src| {
                     let mut nurb = copy_nurb_surface(src);
-<<<<<<< HEAD
-                    fixup_knot_vector(nurb.u_knots_mut(), EFF_ZERO_PARAM);
-                    fixup_knot_vector(nurb.v_knots_mut(), EFF_ZERO_PARAM);
-=======
                     let (p, q) = nurb.degrees();
                     fixup_net_knots(nurb.u_knots_mut(), p);
                     fixup_net_knots(nurb.v_knots_mut(), q);
->>>>>>> nguyenhien
                     nurb
                 })
                 .into()
@@ -1465,8 +1439,6 @@ impl BSplineSurface {
         Ok((sur.n() + 1, sur.m() + 1, pts))
     }
 
-<<<<<<< HEAD
-=======
     /// The control point counts in u and v and the control points as stored, one row per
     /// `u`, as [`BSplineSurface::control_points`] gives them but read in place: nothing is
     /// copied unless a stored row holds more points than are in use.
@@ -1479,7 +1451,6 @@ impl BSplineSurface {
         Ok((sur.n() + 1, sur.m() + 1, sur.cpts_borrowed()))
     }
 
->>>>>>> nguyenhien
     /// Whether the surface degenerates to a curve (`IsDegenerateCurve`): passed to
     /// `SmSurface::IsDegenerateCurve`.
     ///
@@ -1922,13 +1893,9 @@ impl BSplineSurface {
     /// `InvalidInput` for a degree outside 1..=32, a weight count other than the point
     /// count, a point count other than the product of the counts the knots and degrees
     /// give, fewer multiplicities than knots or no control points; `SM_ERR` when NLib
-<<<<<<< HEAD
-    /// fails.
-=======
     /// fails, with NLib's failure as the cause:
     /// [`NurbsFailure::Weight`](crate::error::nurbs::NurbsFailure::Weight) for a weight
     /// outside `[WEIGHT_MIN, WEIGHT_MAX]` or NaN, among others.
->>>>>>> nguyenhien
     pub fn create_canonical(data: &CanonicalSurfaceData<'_>) -> Result<Self> {
         let u_degree = data.u_degree;
         let v_degree = data.v_degree;
@@ -1979,12 +1946,6 @@ impl BSplineSurface {
         }
 
         // when weights are all 1.0 within tolerance, make BSpline non-rational.
-<<<<<<< HEAD
-        let mut non1_weight = false;
-        if let Some(w) = data.weights {
-            for &wi in w {
-                if (wi - 1.0).abs() > EFF_ZERO {
-=======
         // A NaN weight counts as not 1.0 (upstream's `> EFF_ZERO` test alone is false
         // for NaN and swapped NaN weights for 1.0): the weights then reach
         // `iges_128_surface`, which refuses them.
@@ -1992,7 +1953,6 @@ impl BSplineSurface {
         if let Some(w) = data.weights {
             for &wi in w {
                 if wi.is_nan() || (wi - 1.0).abs() > EFF_ZERO {
->>>>>>> nguyenhien
                     non1_weight = true;
                 }
             }
@@ -2061,13 +2021,6 @@ impl BSplineSurface {
         })
         .map_err(SolidError::nurbs_routine(OP_CANON))?;
 
-<<<<<<< HEAD
-        // build NMTlib SmBSpline from Nlib Nurb
-        let mut srf = Self::from_gw_nurb(&sur);
-        srf.form = data.form;
-        srf.knot_type = data.knot_type;
-        Ok(srf)
-=======
         // Canonical knots and control points define one basis together. The legacy
         // from_gw_nurb fixup moves close knots without transforming that net; for
         // refined Hermite spans it can even merge two triple knots into six.
@@ -2078,7 +2031,6 @@ impl BSplineSurface {
             knot_type: data.knot_type,
             ..Self::new()
         })
->>>>>>> nguyenhien
     }
 
     /// `sm_CreateConePatch`: the cone (or cylinder) patch of [`create_cone_patch`]
@@ -2989,8 +2941,6 @@ mod tests {
         assert!(s.approx_eq(&BSplineSurface::new()));
     }
 
-<<<<<<< HEAD
-=======
     /// Two distinct cubic breakpoints must not be snapped into a sixfold knot.
     /// Greville control coordinates reproduce the plane (u, v, 0) exactly by
     /// linear precision, regardless of the widths of its parameter spans.
@@ -3044,7 +2994,6 @@ mod tests {
         assert_eq!(copied.control_points, canonical.control_points);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn canonical_round_trip() {
         let pts: Vec<Point3> = (0..6)
@@ -3082,8 +3031,6 @@ mod tests {
         ));
     }
 
-<<<<<<< HEAD
-=======
     /// NaN weights are refused, not replaced by 1.0 (#35667). The all-ones test
     /// `(w - 1).abs() > EFF_ZERO` is false for NaN, so weights of 1.0 and NaN used to
     /// build a non-rational surface as if every weight were 1.0. The refusal is the
@@ -3124,7 +3071,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn greville_and_knots() {
         let s = bilinear();

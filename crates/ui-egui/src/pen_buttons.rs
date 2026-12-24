@@ -14,18 +14,12 @@
 //! - Nothing does nothing, not even what the platform makes of the button;
 //! - any 3D mouse job (a view, a key, a command such as Undo) runs once on the press.
 //!
-<<<<<<< HEAD
-//! The eraser counts as pressed while it touches the surface. Buttons are named by what they are
-//! on the pen, never by device; the platform's reader decides which bit is which
-//! (`docs/input-sources.md`).
-=======
 //! The eraser counts as pressed while it touches the surface. A pen with no buttons still has one:
 //! the tip held still for Select Other's hold, then moved on ([`PenButton::Hold`]). With no job
 //! that draws a selection box, as before; with one, Select Other hands the hold over
 //! ([`hold_moved`]) and the job runs from where the tip was held until the tip lifts. Held still
 //! and lifted, it still opens Select Other. Buttons are named by what they are on the pen, never
 //! by device; the platform's reader decides which bit is which (`docs/input-sources.md`).
->>>>>>> nguyenhien
 //!
 //! A hold always ends: when the pen reports its button up, on any pen `pointerup`, cancel or leave,
 //! on a mouse's `pointerup` or cancel (a pen some systems report as a mouse), and when the frame
@@ -55,19 +49,12 @@ pub enum PenButton {
     Side,
     /// The eraser end, or the button that turns the tip into one, touching the surface.
     Eraser,
-<<<<<<< HEAD
-}
-
-impl PenButton {
-    pub const ALL: [PenButton; 3] = [PenButton::Barrel, PenButton::Side, PenButton::Eraser];
-=======
     /// The tip held still, then moved on: every pen has it.
     Hold,
 }
 
 impl PenButton {
     pub const ALL: [PenButton; 4] = [PenButton::Barrel, PenButton::Side, PenButton::Eraser, PenButton::Hold];
->>>>>>> nguyenhien
 
     /// Whether this button is held after `e`.
     fn held(self, e: &PointerEvent) -> bool {
@@ -79,11 +66,8 @@ impl PenButton {
             PenButton::Barrel => e.buttons & 2 != 0,
             PenButton::Side => e.buttons & 4 != 0,
             PenButton::Eraser => e.source == Source::Eraser && e.buttons & (1 | 32) != 0,
-<<<<<<< HEAD
-=======
             // Only [`hold_moved`] starts it; the tip touching keeps it.
             PenButton::Hold => e.buttons & 1 != 0,
->>>>>>> nguyenhien
         }
     }
 
@@ -93,10 +77,7 @@ impl PenButton {
             PenButton::Barrel => "ui.pen_barrel_button",
             PenButton::Side => "ui.pen_side_button",
             PenButton::Eraser => "ui.pen_eraser",
-<<<<<<< HEAD
-=======
             PenButton::Hold => "ui.pen_hold_move",
->>>>>>> nguyenhien
         }
     }
 }
@@ -146,16 +127,12 @@ struct Held {
 /// What the pen's jobs keep between frames, and what they say about this one.
 #[derive(Debug, Default)]
 pub struct State {
-<<<<<<< HEAD
-    held: [Option<Held>; 3],
-=======
     held: [Option<Held>; 4],
     /// Where Select Other's hold moved on with a Hold job set: the job starts there next frame.
     hold_at: Option<Pos2>,
     /// The Hold's Right-click was pressed last frame: if no pen wheel took the press, it is let go
     /// at once, so it is a click (the menu, a tool's finish) and not a drag.
     hold_fresh: bool,
->>>>>>> nguyenhien
     /// How many held buttons press the synthetic right button: it goes down with the first and
     /// up with the last, so two buttons on Right-click make one press.
     right: u8,
@@ -179,8 +156,6 @@ impl State {
         std::mem::take(&mut self.orbit)
     }
 
-<<<<<<< HEAD
-=======
     /// Press the button in `slot` at `pos`: hold it, and do its job's press.
     fn start(&mut self, slot: usize, job: &PenJob, pos: Pos2, out: &mut Vec<Event>, run: &mut Vec<ButtonJob>) {
         if let Some(entry) = self.held.get_mut(slot) {
@@ -198,7 +173,6 @@ impl State {
         }
     }
 
->>>>>>> nguyenhien
     /// Let go of the hold in `slot`, releasing its part of the synthetic right button at `at`.
     fn end(&mut self, slot: usize, at: Option<Pos2>, out: &mut Vec<Event>) {
         let Some(h) = self.held.get_mut(slot).and_then(Option::take) else { return };
@@ -219,8 +193,6 @@ impl State {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A pen's tip, held still for Select Other's hold, moved on from `at`. With a Hold job, the job
 /// takes the press from the next frame and this returns true (no selection box); without one,
 /// false.
@@ -232,16 +204,12 @@ pub(crate) fn hold_moved(app: &mut SolveApp, at: Pos2) -> bool {
     has_job
 }
 
->>>>>>> nguyenhien
 /// Before the frame: do the jobs of this frame's pen buttons, and take out the mouse buttons the
 /// platform made of a button with a job. Nothing at all without a job.
 pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
     let jobs: Vec<(usize, PenButton, PenJob)> =
         PenButton::ALL.iter().enumerate().filter_map(|(slot, &button)| Some((slot, button, job(app, button)?))).collect();
-<<<<<<< HEAD
-=======
     let wheel_open = crate::pen_wheel::is_open(app);
->>>>>>> nguyenhien
     let state = &mut app.pen_buttons;
     state.take_orbit();
     if let Some(m) = raw.events.iter().rev().find_map(|e| if let Event::ModifiersChanged(m) = e { Some(*m) } else { None }) {
@@ -257,10 +225,7 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
         }
     }
     if jobs.is_empty() {
-<<<<<<< HEAD
-=======
         state.hold_at = None;
->>>>>>> nguyenhien
         ended.append(&mut raw.events);
         raw.events = ended;
         return;
@@ -273,8 +238,6 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
     let mut heard = state.held.iter().any(Option::is_some);
     let mut eraser = state.held.get(2).is_some_and(Option::is_some);
     let mut run = Vec::new();
-<<<<<<< HEAD
-=======
     let hold_slot = PenButton::ALL.iter().position(|&b| b == PenButton::Hold).unwrap_or(3);
     // The tip has moved on since the press, so egui would never call its release a click.
     if std::mem::take(&mut state.hold_fresh)
@@ -291,7 +254,6 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
         state.hold_fresh = true;
         state.start(hold_slot, job, at, &mut out, &mut run);
     }
->>>>>>> nguyenhien
     for e in &events {
         let pos = e.sample.pos;
         if !e.is_pen() {
@@ -307,29 +269,10 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
         for (slot, button, job) in &jobs {
             let held = state.held.get(*slot).is_some_and(Option::is_some);
             match (held, button.held(e)) {
-<<<<<<< HEAD
-                (false, true) => {
-                    if let Some(entry) = state.held.get_mut(*slot) {
-                        *entry = Some(Held { job: job.clone(), from: pos, at: pos, moved: false });
-                    }
-                    heard = true;
-                    eraser |= *button == PenButton::Eraser;
-                    match job {
-                        PenJob::RightClick => {
-                            state.right = state.right.saturating_add(1);
-                            if state.right == 1 {
-                                out.extend([Event::PointerMoved(pos), secondary(pos, true)]);
-                            }
-                        }
-                        PenJob::Run(job) => run.push(job.clone()),
-                        PenJob::Orbit | PenJob::Nothing => {}
-                    }
-=======
                 (false, true) if *button != PenButton::Hold => {
                     heard = true;
                     eraser |= *button == PenButton::Eraser;
                     state.start(*slot, job, pos, &mut out, &mut run);
->>>>>>> nguyenhien
                 }
                 (true, true) => {
                     if let Some(h) = state.held.get_mut(*slot).and_then(Option::as_mut) {
@@ -341,11 +284,7 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
                     }
                 }
                 (true, false) => state.end(*slot, Some(pos), &mut out),
-<<<<<<< HEAD
-                (false, false) => {}
-=======
                 (false, _) => {}
->>>>>>> nguyenhien
             }
         }
         if let Some((from, delta)) = orbit {

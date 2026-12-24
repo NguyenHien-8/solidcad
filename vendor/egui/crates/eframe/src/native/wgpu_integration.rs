@@ -348,10 +348,7 @@ impl<'app> WgpuWinitApp<'app> {
             window: Some(Arc::clone(&window)),
             raw_display_handle: window.display_handle().map(|h| h.as_raw()),
             raw_window_handle: window.window_handle().map(|h| h.as_raw()),
-<<<<<<< HEAD
-=======
             embedded_views: integration.frame.embedded_views().clone(),
->>>>>>> nguyenhien
         };
         let app = {
             profiling::scope!("user_app_creator");
@@ -820,8 +817,6 @@ impl WgpuWinitRunning<'_> {
             painter.set_surface_config(surface_config);
         }
 
-<<<<<<< HEAD
-=======
         // A view below egui's surface shows through it, so the surface has to keep its alpha.
         // It stays that way once it is: a view that was shown is likely shown again, and each
         // switch reconfigures the surface.
@@ -835,7 +830,6 @@ impl WgpuWinitRunning<'_> {
         // Switching is cheap, so turn it off again to avoid the added latency.
         painter.set_present_with_transaction(viewport_id, shows_views_below);
 
->>>>>>> nguyenhien
         let Some(viewport) = viewports.get_mut(&viewport_id) else {
             return Ok(EventResult::Wait);
         };
@@ -1036,13 +1030,9 @@ impl WgpuWinitRunning<'_> {
                 let physical_size = viewport_id
                     .and_then(|id| shared.viewports.get(&id))
                     .and_then(|viewport| viewport.window.as_ref())
-<<<<<<< HEAD
-                    .map_or(*physical_size, |window| window.inner_size());
-=======
                     .map_or(*physical_size, |window| {
                         egui_wgpu::winit::surface_size(window)
                     });
->>>>>>> nguyenhien
 
                 // Resize with 0 width and height is used by winit to signal a minimize event on Windows.
                 // See: https://github.com/rust-windowing/winit/issues/208
@@ -1374,8 +1364,6 @@ fn render_immediate_viewport(
     }
 
     let clipped_primitives = egui_ctx.tessellate(shapes, pixels_per_point);
-<<<<<<< HEAD
-=======
 
     let mut screenshot_commands = vec![];
     viewport.actions_requested.retain(|cmd| {
@@ -1386,18 +1374,13 @@ fn render_immediate_viewport(
             true
         }
     });
->>>>>>> nguyenhien
     painter.paint_and_update_textures(
         ids.this,
         pixels_per_point,
         [0.0, 0.0, 0.0, 0.0],
         &clipped_primitives,
         &mut viewport.pending_delta,
-<<<<<<< HEAD
-        vec![],
-=======
         screenshot_commands,
->>>>>>> nguyenhien
         window,
     );
 
@@ -1494,11 +1477,6 @@ fn initialize_or_update_viewport<'a>(
             .and_then(|vp| vp.builder.icon.clone());
     }
 
-<<<<<<< HEAD
-    match viewports.entry(ids.this) {
-        Entry::Vacant(entry) => {
-            // New viewport:
-=======
     let root_transparent = viewports
         .get(&ViewportId::ROOT)
         .and_then(|viewport| viewport.builder.transparent);
@@ -1510,7 +1488,6 @@ fn initialize_or_update_viewport<'a>(
                 // Child viewports inherit the root setting unless they explicitly override it.
                 builder.transparent = root_transparent;
             }
->>>>>>> nguyenhien
             log::debug!("Creating new viewport {:?} ({:?})", ids.this, builder.title);
             entry.insert(Viewport {
                 ids,

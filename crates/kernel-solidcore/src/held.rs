@@ -551,8 +551,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A held body's probe is its kernel's: a kernel that gives no probe session refuses it as
     /// not supported, naming itself, without reading the body back as a record (no solidcore
     /// form is made to answer for it) and without running the caller's session.
@@ -634,7 +632,6 @@ mod tests {
         assert_eq!(held.held_record_reads(), Some((false, 0)), "the probe read the record: {:?}", record_reads().sites);
     }
 
->>>>>>> nguyenhien
     fn held_box() -> (Body, Body) {
         let solid = crate::box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(10.0, 20.0, 30.0)).unwrap();
         let held = Body::held(Arc::new(Loopback(solid.record().clone())));
@@ -688,8 +685,6 @@ mod tests {
         let (a, b) = (crate::measure_mass(&solid).unwrap(), crate::measure_mass(&held).unwrap());
         assert_eq!(a.volume.to_bits(), b.volume.to_bits());
         assert!(held.held_record_reads().is_some_and(|(made, _)| made));
-<<<<<<< HEAD
-=======
         let expected = solid.faces(0.01).unwrap();
         let received = held.faces(0.01).unwrap();
         assert_eq!((received.len(), held.edge_count(), held.vertex_count()), (6, 12, 8));
@@ -699,7 +694,6 @@ mod tests {
             assert!(got.centroid.dist(want.centroid) < 1e-8, "{got:?} vs {want:?}");
             assert_eq!(got.plane_normal, want.plane_normal, "face {index}");
         }
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -728,11 +722,8 @@ mod tests {
             }
         }
         let held = Body::held(Arc::new(Refuses));
-<<<<<<< HEAD
-=======
         let faces = held.faces(0.01);
         assert!(faces.as_ref().is_err_and(|e| e.to_string().contains("gives no record")), "{faces:?}");
->>>>>>> nguyenhien
         // Deriving the contact reach needs a size. An unavailable record must
         // be reported on the first attempt as well as on later calls.
         for _ in 0..2 {

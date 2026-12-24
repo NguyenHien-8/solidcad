@@ -41,10 +41,7 @@
 //! |---------------------------|------------------------------------------------------------|
 //! | [`TurnedSeam`]            | a face's surface before and after its seam was turned     |
 //! | [`seam_turns_off_chain`]  | the turns the faces beside a chain take: which faces, to which surfaces |
-<<<<<<< HEAD
-=======
 //! | [`sphere_seam_turns_off_corners`] | a sphere whose seam ends at a corner of the chain, turned about its axis so the seam leaves it (T-7759) |
->>>>>>> nguyenhien
 //! | [`turn_seams`]            | those turns made ([`turn_seam`])                           |
 //! | [`seams_back`]            | the turned seams put back once the blend has built         |
 //! | [`analytic_seam_in_gap`]  | a cylinder, cone, sphere, torus or other surface of revolution turned so its seam lies in the middle of the widest gap the chain's edges leave ([`seam_into_widest_gap`]) |
@@ -92,17 +89,10 @@ use crate::surface::spline_seam::spline_seam_at;
 use crate::surface::step_seam::seam_into_widest_gap;
 use crate::surface::step_window::{has_exact_nurb, BoundaryEdge};
 use crate::surface::surface::{Surface, SurfaceKind};
-<<<<<<< HEAD
-use crate::topology::brep::seam_turn::turn_seam;
-use crate::topology::edgeuse::p1 as eu1;
-use crate::topology::face::p4 as face4;
-use crate::topology::{edge, Brep, EdgeId, FaceId};
-=======
 use crate::topology::brep::seam_turn::{angle_about, turn_seam, turned_by, widest_gap};
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::face::p4 as face4;
 use crate::topology::{edge, vertex, Brep, EdgeId, FaceId};
->>>>>>> nguyenhien
 
 const OP: &str = "blend::chain_seams";
 
@@ -153,8 +143,6 @@ pub fn sphere_seam_turns_off_chain(
     chain_seam_turns(k, b, chain, false, true)
 }
 
-<<<<<<< HEAD
-=======
 /// (T-7759) The turns the spheres beside the chain `chain` take where the sphere's seam ends at
 /// a corner of the chain: a vertex of three or more edges besides the seam, one of them the
 /// chain's (a box set into a sphere with a corner on the seam's meridian). The seam is one more
@@ -265,7 +253,6 @@ pub fn sphere_seam_turns_off_corners(
 /// axis ([`sphere_seam_turns_off_corners`]); a turn that keeps less is not made.
 pub const SEAM_CLEARANCE_DEG: f64 = 10.0;
 
->>>>>>> nguyenhien
 /// The same turns for a single open round, allowing unselected boundaries to
 /// meet its ends. End closure can extend its contact curves past the input
 /// boundaries, so move the chart cut into the widest gap before constructing
@@ -568,21 +555,6 @@ fn widest_gap_middle(k: &Kernel, b: &Brep, f: FaceId, edges: &[EdgeId]) -> Resul
         };
         spans.push(bounds);
     }
-<<<<<<< HEAD
-    spans.sort_by(|a, z| a.0.total_cmp(&z.0));
-    let mut best: Option<(f64, f64)> = None;
-    let mut reached = u0;
-    for (lo, hi) in spans {
-        if lo > reached && best.is_none_or(|(a, z)| lo - reached > z - a) {
-            best = Some((reached, lo));
-        }
-        reached = reached.max(hi);
-    }
-    // the gaps at the domain's ends are one gap across the seam, where the seam already is
-    Ok(best
-        .filter(|&(a, z)| a > u0 && z < u1 && z > a)
-        .map(|(a, z)| a + (z - a) / 2.0))
-=======
     Ok(widest_free_span_middle(spans, u0, u1))
 }
 
@@ -623,7 +595,6 @@ fn widest_free_span_middle(mut spans: Vec<(f64, f64)>, u0: f64, u1: f64) -> Opti
         (true, true) => {}
     }
     best.map(|(a, z)| a + (z - a) / 2.0)
->>>>>>> nguyenhien
 }
 
 /// The u extent of a trim curve, from its certified box over its whole interval.
@@ -649,8 +620,6 @@ fn step_arc(k: &Kernel, b: &Brep, arc: EdgeId, tol: f64) -> Result<(Curve, Exten
     let at = edge_interval(k, &curve, vertices, true, tol)?;
     Ok((curve, at.interval()))
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod widest_free_span_middle_tests {
@@ -707,4 +676,3 @@ mod widest_free_span_middle_tests {
         assert_eq!(widest_free_span_middle(Vec::new(), 0.0, 10.0), None);
     }
 }
->>>>>>> nguyenhien

@@ -60,11 +60,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solidcraft_geom::Aabb2;
 use solidcraft_geom::cell::Projection;
-<<<<<<< HEAD
-use solidcraft_geom::drawing_sheet::{self, DrawingBorderProfile};
-=======
 use solidcraft_geom::drawing_sheet::{self, DrawingBorderProfile, Margins, SheetLayout};
->>>>>>> nguyenhien
 use solidcraft_geom::drawing_view::Scale;
 use solidcraft_geom::paper::annotate::EndStyle;
 use solidcraft_geom::paper::line::LineGroup;
@@ -121,11 +117,7 @@ use by_id::ById;
 use centre_circle::CentreCircle;
 use centre_line::CentreLine;
 use centre_mark::CentreMark;
-<<<<<<< HEAD
-use dimension::Dimension;
-=======
 use dimension::{Dimension, DimensionSpacing};
->>>>>>> nguyenhien
 use image::{ImageFile, SheetImage};
 use length_format::LengthFormat;
 use note::{Anchor, Note};
@@ -224,14 +216,11 @@ pub struct Drawing {
     /// every drawing made from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tangent_edges: Option<crate::drawing_view::TangentEdges>,
-<<<<<<< HEAD
-=======
     /// How far a new dimension sits from what it measures ([`Drawing::dimension_spacing`]). None: the
     /// default, the 10 mm every new dimension has always taken. Saved only when set, so a drawing with
     /// none saves as before, and a template can carry a spacing into every drawing made from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dimension_spacing: Option<DimensionSpacing>,
->>>>>>> nguyenhien
     /// How its views' letters are given ([`Drawing::give_letter`]). Saved only when it isn't the default.
     #[serde(default, skip_serializing_if = "ViewLetters::is_default")]
     pub view_letters: ViewLetters,
@@ -272,12 +261,8 @@ pub struct Drawing {
     /// Where its symbols sit: each on a sheet, a view or a view's model, as a note is.
     #[serde(default, skip_serializing_if = "ById::is_empty")]
     pub placed_symbols: ById<PlacedSymbol>,
-<<<<<<< HEAD
-    /// ISO or ASME for its GD&T, once chosen ([`Drawing::gdt_standard_in_use`]).
-=======
     /// ISO or ASME for its dimensions and GD&T, once chosen, or kept when its paper changed
     /// ([`Drawing::gdt_standard_in_use`], [`Drawing::keep_standard`]).
->>>>>>> nguyenhien
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gdt_standard: Option<solidcraft_geom::gdt::Standard>,
     /// Its feature control frames, by id ([`gdt`]).
@@ -324,10 +309,7 @@ const RECORD_FIELDS: &[&str] = &[
     "line_group",
     "text_height",
     "tangent_edges",
-<<<<<<< HEAD
-=======
     "dimension_spacing",
->>>>>>> nguyenhien
     "view_letters",
     "sheets",
     "views",
@@ -425,13 +407,10 @@ pub struct Sheet {
     /// none is a filled arrow, as every drawing had before end styles.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub terminator: Option<EndStyle>,
-<<<<<<< HEAD
-=======
     /// It was laid out before ASME's border had 6 mm zone labels, so it keeps its border as saved,
     /// whatever zones the drawing's profile gives, until a standard or profile is set again.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub saved_zones: bool,
->>>>>>> nguyenhien
 }
 
 /// A component of one of the drawing's designs.
@@ -480,12 +459,6 @@ impl Sheet {
 
     /// Its title block laid out on its drawing border (none without a block): each cell's place.
     pub fn title_block_layout(&self) -> Result<Option<TitleBlockLayout>> {
-<<<<<<< HEAD
-        let border = self.border.as_ref().map(|border| border.layout(&self.sheet)).transpose().map_err(from_sheet)?;
-        let Some(block) = &self.title_block else { return Ok(None) };
-        let border = border.ok_or_else(|| DocError::Invalid("its title block sits on a drawing border, and it has none".into()))?;
-        Ok(Some(block.layout(&border).map_err(|e| DocError::Invalid(e.to_string()))?))
-=======
         self.title_block_on(self.border_layout()?.as_ref())
     }
 
@@ -499,7 +472,6 @@ impl Sheet {
         let Some(block) = &self.title_block else { return Ok(None) };
         let border = border.ok_or_else(|| DocError::Invalid("its title block sits on a drawing border, and it has none".into()))?;
         Ok(Some(block.layout(border).map_err(|e| DocError::Invalid(e.to_string()))?))
->>>>>>> nguyenhien
     }
 
     /// Gives the sheet `block` (`None`: no title block). Text typed over a cell stays while `block`
@@ -634,10 +606,7 @@ impl Drawing {
             excluded: Excluded::default(),
             line_group: None,
             terminator: None,
-<<<<<<< HEAD
-=======
             saved_zones: false,
->>>>>>> nguyenhien
         };
         let drawing = Drawing {
             format: DRAWING.format_string(DRAWING.current()),
@@ -656,10 +625,7 @@ impl Drawing {
             line_group: LineGroup::DEFAULT,
             text_height: DEFAULT_TEXT_MM,
             tangent_edges: None,
-<<<<<<< HEAD
-=======
             dimension_spacing: None,
->>>>>>> nguyenhien
             view_letters: ViewLetters::default(),
             sheets: vec![Arc::new(first)],
             views: Vec::new(),
@@ -1189,10 +1155,7 @@ impl Drawing {
             "a revision tag is on one of the drawing's sheets".into()
         })?;
         self.check_views()?;
-<<<<<<< HEAD
-=======
         self.check_dimension_spacing()?;
->>>>>>> nguyenhien
         self.check_dimensions()?;
         self.check_tables()?;
         self.check_balloons()?;
@@ -1224,8 +1187,6 @@ impl Drawing {
         self.sources.iter().find(|s| s.path.is_none()).map(|s| s.id)
     }
 
-<<<<<<< HEAD
-=======
     /// The zone dimensions supplied by the selected drafting profile, if any.
     fn sheet_border_zones(&self) -> Option<crate::drafting_profile::BorderZones> {
         use solidcraft_geom::gdt::Standard;
@@ -1313,16 +1274,11 @@ impl Drawing {
         self.resolved_sheet(sheet)?.title_block_layout()
     }
 
->>>>>>> nguyenhien
     /// A sheet's own rules, and that the source it documents is one of the drawing's.
     fn check_sheet(&self, sheet: &Sheet) -> Result<()> {
         check_name(&sheet.name, "its")?;
         sheet.sheet.size_mm().map_err(from_sheet)?;
-<<<<<<< HEAD
-        sheet.title_block_outline()?;
-=======
         self.sheet_title_block_layout(sheet)?;
->>>>>>> nguyenhien
         if let Some(block) = &sheet.title_block {
             fields::check_block(block)?;
         }
@@ -1583,11 +1539,8 @@ struct DrawingWire<'a> {
     #[serde(default)]
     tangent_edges: Option<crate::drawing_view::TangentEdges>,
     #[serde(default)]
-<<<<<<< HEAD
-=======
     dimension_spacing: Option<DimensionSpacing>,
     #[serde(default)]
->>>>>>> nguyenhien
     view_letters: ViewLetters,
     sheets: Vec<Arc<Sheet>>,
     #[serde(default)]
@@ -1655,10 +1608,7 @@ impl DrawingWire<'_> {
             line_group: self.line_group,
             text_height: self.text_height,
             tangent_edges: self.tangent_edges,
-<<<<<<< HEAD
-=======
             dimension_spacing: self.dimension_spacing,
->>>>>>> nguyenhien
             view_letters: self.view_letters,
             sheets: self.sheets,
             views: self.views,

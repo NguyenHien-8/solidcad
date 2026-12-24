@@ -20,10 +20,6 @@
 //! seam checks, vertex-sector checks, edge-face gaps, trim jumps, and loop nesting/disjointness,
 //! and only then committed to the target B-rep.
 
-<<<<<<< HEAD
-use std::cmp::Ordering;
-=======
->>>>>>> nguyenhien
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
 
@@ -1635,44 +1631,29 @@ fn gaps_in_period(spans: &[[f64; 2]], a: f64, b: f64) -> Vec<(f64, f64)> {
             continue;
         }
         let width = (hi - lo).max(0.0);
-<<<<<<< HEAD
-        if width >= period {
-=======
         if !width.is_finite() || width >= period {
->>>>>>> nguyenhien
             return Vec::new();
         }
         let s = a + (lo.min(hi) - a).rem_euclid(period);
         let e = s + width;
-<<<<<<< HEAD
-=======
         if !(s.is_finite() && e.is_finite()) {
             return Vec::new();
         }
->>>>>>> nguyenhien
         if e <= b {
             on.push([s, e]);
         } else {
             on.push([s, b]);
-<<<<<<< HEAD
-            on.push([a, e - period]);
-=======
             let wrapped_e = e - period;
             if !wrapped_e.is_finite() {
                 return Vec::new();
             }
             on.push([a, wrapped_e]);
->>>>>>> nguyenhien
         }
     }
     if on.is_empty() {
         return Vec::new();
     }
-<<<<<<< HEAD
-    on.sort_by(|x, y| x[0].partial_cmp(&y[0]).unwrap_or(Ordering::Equal));
-=======
     on.sort_by(|x, y| x[0].total_cmp(&y[0]));
->>>>>>> nguyenhien
 
     let mut merged: Vec<[f64; 2]> = Vec::new();
     for x in on {
@@ -1687,10 +1668,6 @@ fn gaps_in_period(spans: &[[f64; 2]], a: f64, b: f64) -> Vec<(f64, f64)> {
 
     let mut gaps = Vec::new();
     let wrap_w = first[0] + period - last[1];
-<<<<<<< HEAD
-    if wrap_w > 1e-9 * period {
-        let mid = a + (last[1] + 0.5 * wrap_w - a).rem_euclid(period);
-=======
     if !wrap_w.is_finite() {
         return Vec::new();
     }
@@ -1699,16 +1676,11 @@ fn gaps_in_period(spans: &[[f64; 2]], a: f64, b: f64) -> Vec<(f64, f64)> {
         if !mid.is_finite() {
             return Vec::new();
         }
->>>>>>> nguyenhien
         gaps.push((wrap_w, mid));
     }
     for w in merged.windows(2) {
         if let [x, y] = w {
             let width = y[0] - x[1];
-<<<<<<< HEAD
-            if width > 1e-9 * period {
-                let mid = a + (x[1] + 0.5 * width - a).rem_euclid(period);
-=======
             if !width.is_finite() {
                 return Vec::new();
             }
@@ -1717,16 +1689,11 @@ fn gaps_in_period(spans: &[[f64; 2]], a: f64, b: f64) -> Vec<(f64, f64)> {
                 if !mid.is_finite() {
                     return Vec::new();
                 }
->>>>>>> nguyenhien
                 gaps.push((width, mid));
             }
         }
     }
-<<<<<<< HEAD
-    gaps.sort_by(|x, y| y.0.partial_cmp(&x.0).unwrap_or(Ordering::Equal));
-=======
     gaps.sort_by(|x, y| y.0.total_cmp(&x.0));
->>>>>>> nguyenhien
     gaps
 }
 
@@ -2099,19 +2066,12 @@ impl UnitizeFallback for Vec3 {
 #[cfg(test)]
 mod tests {
     use super::*;
-<<<<<<< HEAD
-    use crate::primitive::api_primitives::{
-        create_box, create_cylinder, create_partial_cone, create_partial_cylinder,
-        create_partial_sphere, create_partial_torus, create_torus,
-    };
-=======
     use crate::mass::integrator::properties::face_area;
     use crate::primitive::api_primitives::{
         create_box, create_cylinder, create_partial_cone, create_partial_cylinder,
         create_partial_sphere, create_partial_torus, create_torus, create_torus_surface,
     };
     use crate::primitive::api_trim_ops::trim_surface_with_3d_curves;
->>>>>>> nguyenhien
     use crate::topology::brep::p3::edit_brep;
     use crate::topology::brep::validation::{check_brep, CheckLevel};
 
@@ -2535,16 +2495,6 @@ mod tests {
         assert!(carried.procedural_definition().is_none());
     }
 
-<<<<<<< HEAD
-    #[test]
-    fn refused_v_repair_rolls_back_u_edit_and_heals_other_face() {
-        let mut k = Kernel::default();
-        let mut torus = create_partial_torus(&mut k, Point3::ZERO, 20.0, 5.0, 30.0, 210.0).unwrap();
-        // Shift U seam to 30 deg - 0.0004 rad so U needs healing, and shift V tube seam by
-        // 0.0005 rad too so both U and V need seam repair.
-        introduce_near_miss_seam(
-            &mut k,
-=======
     /// Half a torus (R 20, r 5) whose U and V seam edges both lie just off its surface's seams,
     /// on a B-spline whose tube ends `gap` mm past its start; its torus face.
     fn torus_with_a_tube_gap(k: &mut Kernel, gap: f64) -> (Brep, FaceId) {
@@ -2553,22 +2503,14 @@ mod tests {
         // 0.0005 rad too so both U and V need seam repair.
         introduce_near_miss_seam(
             k,
->>>>>>> nguyenhien
             &mut torus,
             SurfParamType::U,
             30.0_f64.to_radians() - 0.0004,
             0.02,
         );
-<<<<<<< HEAD
-        introduce_near_miss_seam(&mut k, &mut torus, SurfParamType::V, 0.0005, 0.02);
-        // Replace the torus surface with a BSpline whose V seam rows differ by 1e-11 (within
-        // is_periodic closure tolerance so V still flags as periodic, but rejected by exact V
-        // reseam), keeping U exact.
-=======
         introduce_near_miss_seam(k, &mut torus, SurfParamType::V, 0.0005, 0.02);
         // Replace the torus surface with a BSpline whose V seam rows differ by `gap` (V still
         // flags as periodic, but an exact V reseam refuses it), keeping U exact.
->>>>>>> nguyenhien
         let tf = torus
             .face_list()
             .iter()
@@ -2584,43 +2526,26 @@ mod tests {
         let SurfaceKind::Torus(mut tor) = surf.into_kind() else {
             panic!("expected torus");
         };
-<<<<<<< HEAD
-        tor.make_nurb(&k).unwrap();
-=======
         tor.make_nurb(k).unwrap();
->>>>>>> nguyenhien
         let mut bs = tor.base.base().clone();
         bs.make_nurb().unwrap();
         if let Ok(nurb) = bs.get_or_create_gw_nurb() {
             let m = nurb.m();
             for i in 0..=nurb.n() {
                 if let Ok(pt) = nurb.cpt_mut(i, m) {
-<<<<<<< HEAD
-                    pt.z += 1e-11;
-=======
                     pt.z += gap;
->>>>>>> nguyenhien
                 }
             }
         }
         assert!(bs.closes_within(SurfParamType::U, 0.0).unwrap());
-<<<<<<< HEAD
-        assert!(!bs.closes_within(SurfParamType::V, 0.0).unwrap());
-        edit_brep(&mut k, &mut torus, |k, b, scope| {
-=======
         assert_eq!(bs.closes_within(SurfParamType::V, 0.0).unwrap(), gap == 0.0);
         edit_brep(k, &mut torus, |k, b, scope| {
->>>>>>> nguyenhien
             replace_surface_and_trims(k, b, scope.env, tf, Surface::from(bs))
         })
         .unwrap();
         assert_eq!(
             face_seam_problem_dirs(
-<<<<<<< HEAD
-                &k,
-=======
                 k,
->>>>>>> nguyenhien
                 &torus,
                 tf,
                 &mut CurveOnClassifyCache::default(),
@@ -2629,8 +2554,6 @@ mod tests {
             .unwrap(),
             Some(SurfParamType::Both)
         );
-<<<<<<< HEAD
-=======
         (torus, tf)
     }
 
@@ -2734,7 +2657,6 @@ mod tests {
         let u = heal_face_direction(&mut k, &mut alone, af, SurfParamType::U, Plans::All).unwrap();
         assert_eq!(u, Ok((SeamHealKind::MovedSeam, Vec::new())));
         assert_eq!(problem_dirs(&k, &alone, af), Some(SurfParamType::V));
->>>>>>> nguyenhien
 
         let mut cyl = create_partial_cylinder(
             &mut k,
@@ -2749,23 +2671,16 @@ mod tests {
         introduce_near_miss_seam(&mut k, &mut cyl, SurfParamType::U, seam_angle, 0.02);
 
         let mut combined =
-<<<<<<< HEAD
-            crate::boolean::api_brep::combine_disjoint_breps(&mut k, vec![torus, cyl]).unwrap();
-=======
             crate::boolean::api_brep::combine_disjoint_breps(&mut k, vec![patch, cyl]).unwrap();
->>>>>>> nguyenhien
         let faces_before = combined.face_list().len();
         let healed = heal_periodic_seams(&mut k, &mut combined).unwrap();
         assert_eq!(healed.refused_faces.len(), 1);
         assert_eq!(healed.healed_faces.len(), 1);
         let refused_face = healed.refused_faces[0].0;
-<<<<<<< HEAD
-=======
         assert_eq!(
             problem_dirs(&k, &combined, refused_face),
             Some(SurfParamType::Both)
         );
->>>>>>> nguyenhien
         assert!(healed
             .created_faces
             .iter()
@@ -2775,8 +2690,6 @@ mod tests {
             faces_before + healed.created_faces.len()
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn gaps_in_period_handles_large_wrapped_spans_and_overflow_safely() {
@@ -2810,5 +2723,4 @@ mod tests {
         let gaps = gaps_in_period(&spans, -PI, PI);
         assert_eq!(gaps[0].1, -0.5235987755982991);
     }
->>>>>>> nguyenhien
 }

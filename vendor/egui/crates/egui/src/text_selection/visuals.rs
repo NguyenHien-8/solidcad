@@ -15,11 +15,7 @@ use crate::{
 
 use super::CCursorRange;
 
-<<<<<<< HEAD
-#[derive(Clone, Debug)]
-=======
 #[derive(Clone, Copy, Debug)]
->>>>>>> nguyenhien
 pub struct RowVertexIndices {
     pub row: usize,
     pub vertex_indices: [u32; 6],

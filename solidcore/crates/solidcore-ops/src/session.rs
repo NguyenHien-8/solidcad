@@ -16,16 +16,10 @@
 //!   them, so any kernel takes any body.
 //! - **Configuration:** the kernel runs with the opt-in fixes the application names
 //!   ([`set_fixes`], by `UpstreamFixes` flag name); which ones is the application's choice, never
-<<<<<<< HEAD
-//!   ops'. Everything else about the kernel (its tolerances, context, caches) is the kernel's
-//!   default: ops offers no way to change it, so every kernel the session makes is configured
-//!   alike ([`fresh`]). Each call takes them as it starts. A thread may name its own
-=======
 //!   ops'. One that names none runs with none, or in a build with the feature `all-fixes` with
 //!   every one from its first call on. Everything else about the kernel (its tolerances,
 //!   context, caches) is the kernel's default: ops offers no way to change it, so every kernel
 //!   the session makes is configured alike ([`fresh`]). Each call takes them as it starts. A thread may name its own
->>>>>>> nguyenhien
 //!   ([`set_thread_fixes`]), so tests with different fixes run side by side without racing
 //!   (#2983).
 //! - **Panics:** a panic inside a call is caught; the call's kernel, which it may have left
@@ -54,13 +48,9 @@ use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use solidcore::blend::fillet_section::definition::StationMemo;
-<<<<<<< HEAD
-use solidcore::kernel::{CancelToken, Kernel, KernelOptions, UpstreamFixes};
-=======
 use solidcore::kernel::{
     CancelToken, ContactReading, ContactReadings, Kernel, KernelOptions, NodeEnds, UpstreamFixes,
 };
->>>>>>> nguyenhien
 use solidcore::topology::brep::p3::{brep_copy, brep_copy_mapped};
 use solidcore::topology::proto_topology::p1::CopyBrepMap;
 use solidcore::topology::BrepEdit;
@@ -233,8 +223,6 @@ pub fn certifies() -> bool {
     CERTIFY.with(Cell::get)
 }
 
-<<<<<<< HEAD
-=======
 /// Runs `f` with this thread's calls reading contacts by `readings` ([`ContactReadings`]),
 /// putting back the thread's own after it, also when `f` panics.
 fn reading_contacts<R>(readings: ContactReadings, f: impl FnOnce() -> R) -> R {
@@ -355,7 +343,6 @@ pub(crate) fn latitude_from_axis() -> bool {
     LATITUDE_FROM_AXIS.with(Cell::get)
 }
 
->>>>>>> nguyenhien
 /// The names of the fixes the kernel runs with now.
 #[must_use]
 pub fn fixes() -> Vec<&'static str> {
@@ -366,20 +353,13 @@ pub fn fixes() -> Vec<&'static str> {
         .collect()
 }
 
-<<<<<<< HEAD
-fn current_fixes() -> UpstreamFixes {
-=======
 pub(crate) fn current_fixes() -> UpstreamFixes {
->>>>>>> nguyenhien
     if let Some(fixes) = THREAD_FIXES.with(Cell::get) {
         return fixes;
     }
     FIXES
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
-<<<<<<< HEAD
-        .unwrap_or_default()
-=======
         .unwrap_or_else(unnamed_fixes)
 }
 
@@ -394,7 +374,6 @@ fn unnamed_fixes() -> UpstreamFixes {
     } else {
         UpstreamFixes::default()
     }
->>>>>>> nguyenhien
 }
 
 /// Installs the failure callback (`None` removes it). It runs with no lock held; a call to ops
@@ -463,10 +442,7 @@ where
     let force_serial = PROFILES.with(|p| p.borrow().is_some());
     #[cfg(not(feature = "profile"))]
     let force_serial = false;
-<<<<<<< HEAD
-=======
     let force_serial = force_serial || crate::fuel::is_counting();
->>>>>>> nguyenhien
     // a panic in `work` is the item's Error::Internal here as on the workers
     let guarded = |item: T| {
         catch_unwind(AssertUnwindSafe(|| work(item))).unwrap_or_else(|p| {
@@ -484,10 +460,7 @@ where
     let next = AtomicUsize::new(0);
     let stop = AtomicBool::new(false);
     let (fixes, certify) = (current_fixes(), certifies());
-<<<<<<< HEAD
-=======
     let contacts = CONTACTS.with(|c| c.borrow().clone());
->>>>>>> nguyenhien
     let (fuel, token) = (crate::fuel::current(), crate::cancel::current());
     let run_loop = || loop {
         if stop.load(Ordering::Acquire) {
@@ -511,17 +484,11 @@ where
     let as_caller = || {
         with_thread_fixes(fixes, || {
             certifying(certify, || {
-<<<<<<< HEAD
-                crate::fuel::within(fuel, || match &token {
-                    Some(t) => crate::cancel::within(t, run_loop),
-                    None => run_loop(),
-=======
                 reading_contacts(contacts.clone(), || {
                     crate::fuel::within(fuel, || match &token {
                         Some(t) => crate::cancel::within(t, run_loop),
                         None => run_loop(),
                     });
->>>>>>> nguyenhien
                 });
             });
         });
@@ -655,10 +622,7 @@ where
         let cancel = k.cancel.clone();
         let memoize = k.memoize_curve_caches;
         let certify = k.certify_geometry;
-<<<<<<< HEAD
-=======
         let contacts = k.contact_readings().clone();
->>>>>>> nguyenhien
         // the caller's memos, which a pooled kernel may hold another thread's in place of
         let memos = k.shared_memos();
         let call = CURRENT.with(Cell::get);
@@ -694,10 +658,7 @@ where
                 let stop = &stop;
                 let memos = &memos;
                 let cancel = cancel.clone();
-<<<<<<< HEAD
-=======
                 let contacts = contacts.clone();
->>>>>>> nguyenhien
                 handles.push(scope.spawn(move || {
                     CURRENT.with(|c| c.set(call));
                     IN_CALL.with(|d| d.set(1));
@@ -709,10 +670,7 @@ where
                     wk.cancel.clone_from(&cancel);
                     wk.memoize_curve_caches = memoize;
                     wk.certify_geometry = certify;
-<<<<<<< HEAD
-=======
                     wk.set_contact_readings(contacts);
->>>>>>> nguyenhien
                     #[cfg(test)]
                     let w_start = counter_fn.map(|counter| counter(&wk.work_counters));
                     run_loop(&mut wk);
@@ -797,14 +755,11 @@ thread_local! {
     static THREAD_FIXES: Cell<Option<UpstreamFixes>> = const { Cell::new(None) };
     /// This thread's "Certify geometry" ([`certifying`]).
     static CERTIFY: Cell<bool> = const { Cell::new(true) };
-<<<<<<< HEAD
-=======
     /// Whether this thread's booleans are a second try ([`settling_latitudes`]).
     static LATITUDE_FROM_AXIS: Cell<bool> = const { Cell::new(false) };
     /// How this thread's calls read contacts ([`settling_contacts`]).
     static CONTACTS: std::cell::RefCell<ContactReadings> =
         std::cell::RefCell::new(ContactReadings::default());
->>>>>>> nguyenhien
     /// How many kernel calls this thread is inside: a panic now is caught ([`run_on`]).
     static IN_CALL: Cell<u32> = const { Cell::new(0) };
     /// Whether this thread is running the failure callback.
@@ -889,8 +844,6 @@ pub(crate) fn note() -> Note {
     NOTED.try_with(Cell::get).ok().flatten()
 }
 
-<<<<<<< HEAD
-=======
 /// The failure code this thread holds for [`take_failure_code`], kept: an attempt that may
 /// fail on calls of its own takes it before, and puts it back with [`code_back`] where it gives
 /// up, so the code stays the failure the caller is answered with.
@@ -903,7 +856,6 @@ pub(crate) fn code_back(c: Option<FailureCode>) {
     CODE.with(|cell| cell.set(c));
 }
 
->>>>>>> nguyenhien
 /// Puts back a note taken with [`note`], forgetting what was noted since.
 pub(crate) fn note_back(n: Note) {
     let _ = NOTED.try_with(|c| c.set(n));
@@ -1165,8 +1117,6 @@ fn run_with<T: Answer>(
     before: bool,
     f: impl FnOnce(&mut Kernel) -> solidcore::Result<T>,
 ) -> Result<T> {
-<<<<<<< HEAD
-=======
     let mut work = Once {
         f: Some(f),
         answer: None,
@@ -1217,7 +1167,6 @@ fn run_work(
     before: bool,
     work: &mut dyn Work,
 ) -> Result<()> {
->>>>>>> nguyenhien
     /// The call ends on this thread, by its return or a panic.
     struct Depth;
     impl Drop for Depth {
@@ -1238,15 +1187,11 @@ fn run_work(
     // its own change no result, only the work, so what they hold, which depends on the calls that
     // ran on it before (other threads' among them), would change the count. The memos kernels
     // share it shares as every call does: the application's, or this thread's.
-<<<<<<< HEAD
-    let counted = token.as_ref().is_some_and(|c| c.polls().is_some());
-=======
     let counting_fuel = crate::fuel::is_counting();
     let fuel_limit = crate::fuel::limit(call);
     let counted = counting_fuel
         || fuel_limit.is_some()
         || token.as_ref().is_some_and(|c| c.polls().is_some());
->>>>>>> nguyenhien
     let mut k = if counted { fresh() } else { take() };
     if let Some(memos) = thread_memos() {
         k.share_memos(&memos);
@@ -1254,11 +1199,6 @@ fn run_work(
     start_clean(&mut k);
     k.fixes = current_fixes();
     k.certify_geometry = certifies();
-<<<<<<< HEAD
-    // The call's fuel: a tank the kernel's checks spend, joined with the application's token
-    // so that either stops it. Counting changes nothing the kernel computes.
-    let tank = crate::fuel::limit(call).map(CancelToken::with_fuel);
-=======
     k.set_contact_readings(CONTACTS.with(|c| c.borrow().clone()));
     // The call's fuel: a tank the kernel's checks spend, joined with the application's token
     // so that either stops it. Counting changes nothing the kernel computes.
@@ -1267,7 +1207,6 @@ fn run_work(
         None if counting_fuel => Some(CancelToken::after_polls(u64::MAX)),
         None => None,
     };
->>>>>>> nguyenhien
     k.cancel = match (&tank, &token) {
         (Some(t), Some(c)) => Some(t.either(c)),
         (Some(t), None) => Some(t.clone()),
@@ -1301,11 +1240,7 @@ fn run_work(
     let caught = catch_unwind(AssertUnwindSafe(|| {
         #[cfg(feature = "profile")]
         let _scope = profiling.then(|| k.profiler.scope(call));
-<<<<<<< HEAD
-        f(&mut k)
-=======
         work.run(&mut k)
->>>>>>> nguyenhien
     }));
     // (its scope closed with the closure, a panic's unwinding included)
     #[cfg(feature = "profile")]
@@ -1328,14 +1263,11 @@ fn run_work(
     let empty = EMPTY
         .with(Cell::take)
         .map_or_else(|| tank.as_ref().and_then(CancelToken::out_of_fuel), |e| e.0);
-<<<<<<< HEAD
-=======
     if counting_fuel {
         if let Some(spent) = tank.as_ref().and_then(CancelToken::polls) {
             crate::fuel::add_spent(spent);
         }
     }
->>>>>>> nguyenhien
     TANK.with(|t| t.replace(None));
     let noted = NOTED.with(Cell::take);
     let words = WORDS.with(std::cell::RefCell::take);
@@ -1352,11 +1284,8 @@ fn run_work(
                 Err(e) if e.is_out_of_fuel() => e.operation(),
                 _ => "OutOfFuel",
             };
-<<<<<<< HEAD
-=======
             // it may hold a body the report reads
             work.discard();
->>>>>>> nguyenhien
             let e = Error::OutOfFuel {
                 op: call,
                 spent,
@@ -1371,11 +1300,7 @@ fn run_work(
             });
             (Err(e), false)
         }
-<<<<<<< HEAD
-        Ok(Ok(v)) => (Ok(v), true),
-=======
         Ok(Ok(())) => (Ok(()), true),
->>>>>>> nguyenhien
         Ok(Err(e)) => {
             DETAIL.with(|d| d.replace(Some(e.to_string())));
             kernel_code = Some(e.failure_code(call));
@@ -1395,11 +1320,7 @@ fn run_work(
     // A cancellation is the application's own: no failure to report.
     let failed = match &r {
         Err(Error::Cancelled) => None,
-<<<<<<< HEAD
-        Ok(v) => v.refusal(),
-=======
         Ok(()) => work.refusal(),
->>>>>>> nguyenhien
         Err(e) => Some(e.clone()),
     };
     // a bare status the call typed from a kernel error itself: the kernel's words it kept, as a
@@ -1665,25 +1586,18 @@ pub(crate) fn with_body_rays<T: Answer>(
 /// call not cancelled part way and not out of fuel (such a call returns no result
 /// ([`run_with`]): its edit goes too).
 fn kept<T: Answer>(r: &solidcore::Result<T>) -> bool {
-<<<<<<< HEAD
-=======
     let finished = finished();
     r.as_ref().is_ok_and(|v| v.refusal().is_none()) && finished
 }
 
 /// Whether the running call is neither cancelled nor out of fuel, noted for its end ([`run_work`]).
 fn finished() -> bool {
->>>>>>> nguyenhien
     let stopped = crate::cancel::is_cancelled();
     STOPPED.with(|d| d.set(Some(stopped)));
     // out of fuel part way: no result either, so the edit goes
     let empty = TANK.with(|t| t.borrow().as_ref().and_then(CancelToken::out_of_fuel));
     EMPTY.with(|d| d.set(Some(Empty(empty))));
-<<<<<<< HEAD
-    r.as_ref().is_ok_and(|v| v.refusal().is_none()) && !stopped && empty.is_none()
-=======
     !stopped && empty.is_none()
->>>>>>> nguyenhien
 }
 
 /// Runs a measure with a read-only form on the kernel, under one lock of `body`: `read`

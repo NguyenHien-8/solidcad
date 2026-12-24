@@ -1263,8 +1263,6 @@ fn grouped_thread_dialog_preserves_coincident_body_identities_and_missing_slots(
     assert!(apply_commands(&app, &d).is_err());
 }
 
-<<<<<<< HEAD
-=======
 /// End can be chosen with or without an offset, and stays End when both ends become free.
 #[test]
 fn thread_end_chamfer_is_available_with_and_without_offset() {
@@ -1281,7 +1279,6 @@ fn thread_end_chamfer_is_available_with_and_without_offset() {
     assert_eq!(params(&h)["tip"], "end");
 }
 
->>>>>>> nguyenhien
 /// A stud is chamfered at both ends: the Chamfer row's Both sends the command's `tip: both`, and
 /// its Start goes back to the start alone (#20629). Both is a choice of the row, not a check box.
 #[test]
@@ -1326,13 +1323,8 @@ fn an_offset_is_sent_only_when_typed_and_asks_for_the_start_end() {
 }
 
 /// Review of #23145: with an offset the start lies inside the face, which no chamfer reaches, so
-<<<<<<< HEAD
-/// the Chamfer row offers no Start, and its Both is the command's `tip: both`, the far end, as the
-/// refusal of `tip: start` advises. The stud it makes builds, the far end its free one. An offset
-=======
 /// the Chamfer row offers no Start. Both still sends `tip: both`, which chamfers the free
 /// far end on this stud. An offset
->>>>>>> nguyenhien
 /// of 0 is none: the start-end pick stays away and Start chamfers the start again.
 #[test]
 fn a_chamfer_with_an_offset_is_the_far_ends_and_a_zero_offset_is_none() {
@@ -1346,11 +1338,7 @@ fn a_chamfer_with_an_offset_is_the_far_ends_and_a_zero_offset_is_none() {
     type_in(&mut h, "Offset", "2 mm");
     assert_eq!(inputs(&h), ["Cylindrical face", START_END], "an offset starts at an end");
     click(&mut h, &["dialog:Chamfer"]);
-<<<<<<< HEAD
-    for (choice, offered) in [("None", true), ("Start", false), ("Both", true)] {
-=======
     for (choice, offered) in [("None", true), ("Start", false), ("End", true), ("Both", true)] {
->>>>>>> nguyenhien
         assert_eq!(scenario::handle_at(&format!("dialog:Chamfer:{choice}")).is_some(), offered, "{choice} with an offset");
     }
     click(&mut h, &["dialog:Chamfer:Both"]);
@@ -1520,8 +1508,6 @@ fn the_thread_dialog_offers_a_bsw_size_and_its_classes() {
     assert!(params(&h).get("class").is_none());
 }
 
-<<<<<<< HEAD
-=======
 /// A class chosen for a size is not sent when the size goes back to automatic: the command takes a
 /// class only with its designation. The Class row then shows none, and choosing one keeps the size
 /// (#35314).
@@ -1545,7 +1531,6 @@ fn a_class_is_not_sent_once_the_size_is_automatic_again() {
     assert!(p["designation"].is_string(), "choosing a class keeps the size: {p}");
 }
 
->>>>>>> nguyenhien
 /// The Hole dialog offers the Pg series for a tapped hole and its sizes: Pg 9 (DIN 40430, 15.2 mm,
 /// 18 threads per inch, an 80° rounded thread) is drilled with the Pg rule's drill, its minor
 /// diameter 13.86 mm rounded half up to 0.1 mm: 13.9 mm. A pipe and sealing thread's size names no
@@ -2070,8 +2055,6 @@ fn the_thread_and_hole_dialogs_offer_camera_filter() {
     assert_eq!(hp["thread"], "M52x0.75");
     assert!(hole.widget("51.2 mm").is_some(), "ISO 2306 drill 51.2 mm for M52x0.75");
 }
-<<<<<<< HEAD
-=======
 
 /// Picking the saved thread size already picked brings its rows back after a failed row edit
 /// (#6134 review): with `Ten` picked, the Diameter row is given an unknown parameter, which leaves
@@ -2267,4 +2250,3 @@ fn a_collapsed_saved_sizes_section_still_takes_a_size_changed_elsewhere() {
     h.frames(2);
     assert_eq!(params(&h)["thread"], "Custom 12x1.75x60");
 }
->>>>>>> nguyenhien

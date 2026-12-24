@@ -179,8 +179,6 @@ fn an_open_record_marked_closed_is_still_open() {
     assert_eq!(imp.report.solids, 0);
 }
 
-<<<<<<< HEAD
-=======
 /// The washer's record with a loose square beside it, in one body: a closed region and an open
 /// shell, as a reader leaves a solid whose other faces it could not read.
 fn washer_and_loose_square() -> ImportRecords {
@@ -300,7 +298,6 @@ fn records_from_bodies_keep_why_a_body_came_in_as_surfaces() {
     assert_eq!(refused(&read), refused(&made));
 }
 
->>>>>>> nguyenhien
 /// A copy of a record body is that body's part placed again: the same faces and volume where its
 /// own placement puts it, and the same file item and face sources, so the design knows both as one
 /// part, and the import's report counts it once. The copy carries no record of its own.
@@ -466,11 +463,7 @@ fn coarse_accuracy_import(record: &Brep, accuracy: f64, spline_top: Option<usize
             v_knots: vec![-0.016, -0.016, 1.0, 1.0],
             points: [(0.0, 0.0), (0.5, 0.008), (1.0, 0.0)].into_iter().map(|(x, bump)| vec![[x, -0.016 + bump, 1.0], [x, 1.0 + bump, 1.0]]).collect(),
         };
-<<<<<<< HEAD
-        let (surface, _) = topology::surface(&surface).unwrap();
-=======
         let (surface, _) = topology::surface(&surface, 0.0).unwrap();
->>>>>>> nguyenhien
         GeomWriter::new(&mut w).surface(&surface)
     });
     let empty = || Param::Str(String::new());

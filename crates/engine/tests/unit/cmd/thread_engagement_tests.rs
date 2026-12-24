@@ -311,8 +311,6 @@ fn a_mirrored_hole_tapped_right_hand_again_engages_the_screw() {
     assert_eq!((len(&c, "overlaps"), len(&c, "thread_engagements")), (1, 1), "{c}");
     assert!(c.get("thread_hand_mismatches").is_none(), "{c}");
 }
-<<<<<<< HEAD
-=======
 
 /// A plate from z = -10 up to `top`, with a plain `diameter` hole from `base` up `height` at the
 /// origin, and an M6 library screw inserted there (its head under side at z = 0, its shank going
@@ -395,4 +393,3 @@ fn thread_from_drill_ignores_a_thread_declared_elsewhere_on_the_plate() {
     assert_eq!(len(&i, "assumed_thread_engagements"), 1, "{i}");
     assert_eq!(i["count"], 0, "{i}");
 }
->>>>>>> nguyenhien

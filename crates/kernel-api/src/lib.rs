@@ -138,19 +138,11 @@ pub use lines::Lines;
 pub use measure::{BodyMeasure, MassMeasure, Measures, TopoCounts};
 pub use mesh_fit::{MeshFit, MeshFitError};
 pub use modelling::{
-<<<<<<< HEAD
-    Axis2, BoolOp, ChamferSide, DraftCorner, EndChamfer, ExtrudeSides, FilletOverflow, FilletTurn, Modelling, OffsetCorners, OffsetKeptApart,
-    OneCurve, Primitive, RevolveSides, SpaceSeg, SplitTool, SweptCurve, Taper, TrimKeep, UntrimHoles,
-};
-pub use nets::{ControlNets, FaceNet, NetCheck, NetRefused};
-pub use picks::{CylinderFace, EdgeCircle, FacePicks};
-=======
     Axis2, BoolOp, ChamferCorner, ChamferSide, DraftCorner, EndChamfer, ExtrudeSides, FilletOverflow, FilletTurn, Modelling, OffsetCorners,
     OffsetKeptApart, OneCurve, Primitive, RevolveSides, SpaceSeg, SplitTool, SweptCurve, Taper, ThickWall, TrimKeep, UntrimHoles,
 };
 pub use nets::{ControlNets, FaceNet, NetCheck, NetRefused};
 pub use picks::{CylinderFace, EdgeCircle, EndOpening, FacePicks};
->>>>>>> nguyenhien
 pub use planar::{Planar, PlanarRefused};
 pub use points::{ClassifiedPoint, Distance, PointNormalFace, PointSetSummary, Points, PointsRefused, UnitNormal};
 pub use probe::{BodyProbe, PointMaterial, ProbeHit, Probes, SplineNet, WallQuery, WallRun, WallScan, WallVerdict};

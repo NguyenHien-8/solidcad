@@ -1180,17 +1180,12 @@ fn a_controls_panel_is_a_bounded_tree_whose_events_name_declared_entries() {
         json!({"control": "label", "id": "a", "text": {"bind": "relative"}}),
         json!({"control": "label", "id": "a", "Text": "x"}),
         json!({"control": "label", "id": "a", "text": ["no", "lists"]}),
-<<<<<<< HEAD
-=======
         json!({"control": "label", "id": "a", "text": "x", "role": null}),
         json!({"control": "label", "id": "a", "text": "x", "style": {"error": "x"}}),
->>>>>>> nguyenhien
         json!("not a node"),
     ] {
         assert!(parse(&root(refused.clone())).is_err(), "{refused}");
     }
-<<<<<<< HEAD
-=======
     // A control this app doesn't know installs, as before: only its panel says so.
     assert!(parse(&root(json!({"control": "color-wheel", "id": "a"}))).is_ok());
     // Version 3's kit calls take any JSON and snake_case names; version 2 has neither.
@@ -1205,7 +1200,6 @@ fn a_controls_panel_is_a_bounded_tree_whose_events_name_declared_entries() {
         value["runtime"]["ui"]["ui_version"] = json!(3);
         assert_eq!(parse(&value).is_ok(), version_3, "{value}");
     }
->>>>>>> nguyenhien
     let mut deep = json!({"control": "label", "id": "leaf", "text": "x"});
     for level in 0..ui::CONTROLS_MAX_DEPTH {
         deep = json!({"control": "column", "id": format!("c{level}"), "children": [deep]});
@@ -2844,8 +2838,6 @@ fn panel_icons_collect_svg_paths_and_allow_up_to_package_path_limit() {
         ]
     );
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn entry_review_metadata_is_optional_bounded_and_round_trips() {
@@ -2885,4 +2877,3 @@ fn entry_review_metadata_is_optional_bounded_and_round_trips() {
     assert!(declared.get("title").is_some());
     assert!(declared.get("description").is_some());
 }
->>>>>>> nguyenhien

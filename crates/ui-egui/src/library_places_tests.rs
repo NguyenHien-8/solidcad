@@ -203,8 +203,6 @@ fn the_harness_app_has_no_my_library_after_a_restart() {
         assert_eq!(h.app.preferences.my_library_folder, "", "{how}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A copy of a library entry goes first in the recent entries, once, at most 32. A material's star
 /// goes into the user's library favourites and an appearance's into the Render library's, by its
@@ -250,4 +248,3 @@ fn copies_and_stars_of_library_entries_are_kept_in_the_preferences() {
     run(&mut h, "appearance.favorite", json!({"look": starred["look"], "favorite": true}));
     assert_eq!(h.app.preferences.render_library_favorites, with_star, "the Appearance panel's star is the same one");
 }
->>>>>>> nguyenhien

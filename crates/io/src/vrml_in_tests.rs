@@ -117,8 +117,6 @@ fn nested_definitions_reuse_the_same_nodes() {
     assert!(std::ptr::eq(shape.node("geometry").unwrap(), children[0].node("geometry").unwrap()));
     assert!(std::ptr::eq(group.field("children").unwrap(), reused.field("children").unwrap()));
 }
-<<<<<<< HEAD
-=======
 
 /// A one-quad shape, 2 wide and 1 tall, inside the given `Transform` fields.
 fn quad_in(fields: &str) -> VrmlMesh {
@@ -162,4 +160,3 @@ fn a_switch_draws_the_choice_that_which_choice_names() {
         assert!(triangles(huge).is_err(), "{huge}: a choice far past the last draws nothing, not the first");
     }
 }
->>>>>>> nguyenhien

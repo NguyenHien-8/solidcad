@@ -1003,15 +1003,9 @@ fn checked_plane(p: &PlaneRef, depth: usize) -> crate::Result<()> {
             checked_geo(b, depth + 1)?;
             checked_geo(c, depth + 1)?;
         }
-<<<<<<< HEAD
-        PlaneRef::Tangent { face, reference, .. } => {
-            checked_geo(face, depth + 1)?;
-            if let Some(r) = reference {
-=======
         PlaneRef::Tangent { face, reference, point, .. } => {
             checked_geo(face, depth + 1)?;
             for r in [reference, point].into_iter().flatten() {
->>>>>>> nguyenhien
                 checked_geo(r, depth + 1)?;
             }
         }

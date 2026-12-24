@@ -52,29 +52,20 @@
 use crate::curve::curve::Curve;
 use crate::error::sweep::SweepFailure;
 use crate::error::{EntityRef, Failure, Result, SolidError};
-<<<<<<< HEAD
-=======
 use crate::geom::extent2d::Extent2d;
->>>>>>> nguyenhien
 use crate::geom::vector3d::{Point3, Vec3};
 use crate::kernel::Kernel;
 use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::b_spline_surface::{BSplineSurface, SurfParamType};
 use crate::nurbs::b_spline_surface_n_lib::p2::SkinnedSurfaceOptions;
 use crate::nurbs::knots::MAX_DEGREE;
-<<<<<<< HEAD
-=======
 use crate::nurbs::nurbs_srf::split_srf;
 use crate::nurbs::srf_basic::Direction;
->>>>>>> nguyenhien
 use crate::primitive::primitive_creation::model::PrimitiveModel;
 use crate::primitive::primitive_creation::p3::skin_sources::SkinTrace;
 pub use crate::primitive::primitive_creation::p3::skin_sources::{NotTraced, SkinSources};
 use crate::primitive::primitive_creation::p3::RepeatedSweepOptions;
-<<<<<<< HEAD
-=======
 use crate::surface::surface::p2::SurfaceKind;
->>>>>>> nguyenhien
 use crate::surface::surface::Surface;
 use crate::sweep::skin_ends::{SkinEnd, SkinStarts};
 use crate::topology::{Brep, FaceId};
@@ -211,16 +202,10 @@ pub fn create_skin_primitive(
 ///
 /// # Errors
 ///
-<<<<<<< HEAD
-/// Those of [`create_skin_primitive`]; for a square end, `InvalidInput` for profiles that
-/// are not closed planar loops, a weight that is not a number above 0, and an end whose
-/// neighbouring profile's centre lies in its plane (no side to leave to).
-=======
 /// Those of [`create_skin_primitive`]; for a square end, `InvalidInput` for an end profile or
 /// its neighbour that does not span a unique plane (non-planar curves or straight lines), a
 /// weight that is not a number above 0, and an end whose neighbouring profile's centre lies in
 /// its plane (no side to leave to).
->>>>>>> nguyenhien
 ///
 /// `starts` says where each closed profile starts ([`SkinStarts`]). With `starts.matched` the
 /// profiles come matched and started alike
@@ -250,8 +235,6 @@ pub fn create_skin_primitive_with_ends(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Build a Loft skin and refuse one whose walls pass through each other where a straight wall
 /// between them reverses. General skin constructors retain their geometry and acceptance rules.
 ///
@@ -481,7 +464,6 @@ fn refuse_crossing_walls(
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// [`create_skin_primitive`], also returning which of `curves_3d` each side face was
 /// swept from (not upstream: tangency-labs/solidcore#3139). The skin is the one
 /// [`create_skin_primitive`] makes, bit for bit.
@@ -563,8 +545,6 @@ fn skin_primitive(
     starts: SkinStarts,
     trace: Option<&mut SkinTrace>,
 ) -> Result<SkinPrimitive> {
-<<<<<<< HEAD
-=======
     let mut skin = spline_skin_primitive(
         k,
         curves_in_each_profile,
@@ -591,7 +571,6 @@ fn spline_skin_primitive(
     starts: SkinStarts,
     trace: Option<&mut SkinTrace>,
 ) -> Result<SkinPrimitive> {
->>>>>>> nguyenhien
     validate_skin_primitive_inputs(curves_in_each_profile, curves_3d, degree)?;
 
     let curve_copies = copy_skin_primitive_curves(k, curves_3d)?;
@@ -666,12 +645,6 @@ fn spline_skin_primitive(
             Ok((start, side, end))
         },
     )?;
-<<<<<<< HEAD
-    // Not upstream: the flat side walls are their planes (WR-782).
-    let mut brep = brep;
-    crate::sweep::skin_flat_walls::flat_walls_as_planes(k, &mut brep, &side_faces)?;
-=======
->>>>>>> nguyenhien
     Ok(SkinPrimitive {
         brep,
         start_faces,
@@ -851,10 +824,7 @@ pub fn create_skin(k: &Kernel, profiles: &[BSplineCurve]) -> Result<BSplineSurfa
             deriv_surfs: Some([None, None]), // derivative surfaces
             degree: 3,
             section_params: None,
-<<<<<<< HEAD
-=======
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         },
     )
 }

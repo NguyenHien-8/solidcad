@@ -136,8 +136,6 @@ fn a_field_follows_the_surface_after_its_net_changes_upstream() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A field added to the same surface on other knots, by hand. The surface is degree 2 along u
 /// with the points (0, ·, 0), (5, ·, 4), (10, ·, 0), so x = 10u and z = 8u(1 - u), and linear
 /// along v with y = 20v. The field moves the first row by -1 in x, so D = (-(1 - u)^2, 0, 0).
@@ -179,7 +177,6 @@ fn a_field_and_a_surface_on_other_knots_add_point_by_point() {
     }
 }
 
->>>>>>> nguyenhien
 /// Locked sides keep the surface's boundary curves and its continuity with the faces beyond
 /// them: with every side held to G2, the edges, the cross-boundary tangents and the second
 /// cross-boundary derivatives are unchanged along all four sides, while the inside moved.

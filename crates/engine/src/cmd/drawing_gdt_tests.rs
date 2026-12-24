@@ -1316,8 +1316,6 @@ fn a_turned_views_frames_and_datums_turn_with_it() {
         assert_eq!(places(&s), want, "{rotation}");
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_plane_dimensions_text_reads_in_the_designs_unit_as_the_window_does() {
@@ -1338,4 +1336,3 @@ fn a_plane_dimensions_text_reads_in_the_designs_unit_as_the_window_does() {
     assert_eq!(text("mm").as_deref(), Some("Ø12 ±0.05"));
     assert_eq!(text("in").as_deref(), Some("Ø0.4724 ±0.05"));
 }
->>>>>>> nguyenhien

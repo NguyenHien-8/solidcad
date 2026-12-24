@@ -76,8 +76,6 @@ pub fn facing_planes(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Two points on the side edges of a prismatic end, and the radius tangent
 /// to the two opposite walls. The end may slope across the wall spacing.
 pub struct FullRoundSection {
@@ -138,7 +136,6 @@ impl crate::Body {
     }
 }
 
->>>>>>> nguyenhien
 /// Two planes whose outward normals point apart, leaning apart past the kernel's zone tolerance
 /// over the faces' reach: a drafted wall's two sides, and the plane halfway between them (their bisector).
 #[derive(Clone, Copy, Debug, PartialEq)]

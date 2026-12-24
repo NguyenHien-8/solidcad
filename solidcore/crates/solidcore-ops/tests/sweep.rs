@@ -29,11 +29,7 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use solidcore_ops::sweep::{
     arcs_on_one_circle, curve_sweep, curves_meet, extrude, face_section, join_arcs,
-<<<<<<< HEAD
-    join_profile_arcs, loft, loft_sheet, loft_to_point, loft_to_point_tangent,
-=======
     join_profile_arcs, loft, loft_row_params, loft_sheet, loft_to_point, loft_to_point_tangent,
->>>>>>> nguyenhien
     loft_to_point_through, planar_faces, project_curves, revolve, screw_sweep, sweep_placed,
     sweep_stations, Affine, CornerRefusal, Curve, DraftCorner, Ends, Join, PathCheck, SweepFrame,
     SweepRoute, Verdict,
@@ -763,8 +759,6 @@ fn screw_sweep_meets_a_coaxial_cylinder_along_exact_helices() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A coil whose section is one closed cubic spline with its first span straight along the
 /// wall of a rod of radius 11 (#37418), coiled about the rod's axis at pitch 4 and bulging
 /// 1.5 into the rod (`s = -1`) or out of it (`s = 1`), at radius 11 + s x and height z: the
@@ -1023,7 +1017,6 @@ fn a_coil_with_a_straight_side_along_the_rod_is_no_single_touch() {
     }
 }
 
->>>>>>> nguyenhien
 /// A fine thread's tooth cut from an annulus whose bore its flanks start on. The tooth is
 /// brep-bench's fine thread with sharp crests (a bar 0.9 wide screwed past a rod at pitch 1)
 /// seen in one half-plane: past radius 4.5 it is |ζ| ≤ 0.05 - acos(4.5 / ρ) / 2π about its
@@ -1299,8 +1292,6 @@ fn screw_sweep_of_turns_that_overlap_cuts_their_union() {
     assert!((got - want).abs() <= 1e-9 * want, "{got} vs {want}");
 }
 
-<<<<<<< HEAD
-=======
 /// Regression for #34613: a 3 x H rectangular section (r in [6, 9], z in [0, H]) coiled
 /// 3 turns about Z must build as a single valid manifold solid with the exact volume whether
 /// the pitch sits just under or just over the section's height (including within 2e-5 of H
@@ -1392,7 +1383,6 @@ fn screw_sweep_pitch_within_tolerance_of_section_height_builds() {
     }
 }
 
->>>>>>> nguyenhien
 macro_rules! cases {
     ($($m:ident),* $(,)?) => {$(
         #[test]
@@ -2660,10 +2650,7 @@ fn a_ruled_loft_between_circles_a_quarter_turn_apart_keeps_its_twist_when_asked(
     };
     let as_drawn = LoftOptions {
         align_circle_seams: false,
-<<<<<<< HEAD
-=======
         ..LoftOptions::default()
->>>>>>> nguyenhien
     };
     let hyperboloid = 500.0 * PI / 3.0;
     let b = loft_with(&[lower(), upper()], 1, true, as_drawn).unwrap();
@@ -2843,11 +2830,7 @@ fn square_end(weight: f64) -> LoftEnd {
 /// The valid solid `loft_with_ends` makes of `sections`.
 fn lofted(sections: &[Vec<Curve>], ends: [LoftEnd; 2]) -> Body {
     rig_fixes();
-<<<<<<< HEAD
-    let b = loft_with_ends(sections, true, ends).unwrap();
-=======
     let b = loft_with_ends(sections, true, ends, false).unwrap();
->>>>>>> nguyenhien
     assert!(b.check(CheckLevel::All).unwrap().is_valid());
     b
 }
@@ -3121,8 +3104,6 @@ fn a_loft_square_at_one_end_through_three_stacked_circles_is_the_cylinder() {
     assert!(rel(b.volume(1e-8).unwrap(), 25.0 * PI * 12.0) < 1e-9);
 }
 
-<<<<<<< HEAD
-=======
 /// A loft square at both ends between circles of two radii has a crease of a few degrees along
 /// each of its circles' quarter points: the points between them leave faster. A plate across it is
 /// cut by it and joined to it all the same, and the join is larger than the cut by the loft.
@@ -3153,7 +3134,6 @@ fn a_loft_square_at_both_ends_between_two_circles_cuts_and_joins_a_plate() {
     }
 }
 
->>>>>>> nguyenhien
 /// Sections with a hole: the outline and the hole leave square to the plane alike, so two
 /// equal stacked frames make the box with its passage.
 #[test]
@@ -3279,11 +3259,7 @@ fn a_loft_sheet_with_square_ends_is_the_loft_s_skin() {
         [order(1.0, 2), order(1.0, 2)],
         [LoftEnd::Free, order(0.5, 3)],
     ] {
-<<<<<<< HEAD
-        let (b, sources) = loft_sheet_with_ends(&stacked, ends).unwrap();
-=======
         let (b, sources) = loft_sheet_with_ends(&stacked, ends, false).unwrap();
->>>>>>> nguyenhien
         assert!(b.check(CheckLevel::All).unwrap().is_valid(), "{ends:?}");
         assert!(rel(b.area(1e-8).unwrap(), 280.0) < 1e-9, "{ends:?}");
         let mut sides: Vec<Vec<usize>> = sources.expect("traced");
@@ -3298,11 +3274,7 @@ fn a_loft_sheet_with_square_ends_is_the_loft_s_skin() {
     let flare = [centred(5.0, 0.0), centred(10.0, 12.0)];
     let mut areas = Vec::new();
     for o in 1..=3 {
-<<<<<<< HEAD
-        let (sheet, _) = loft_sheet_with_ends(&flare, [order(1.0, o); 2]).unwrap();
-=======
         let (sheet, _) = loft_sheet_with_ends(&flare, [order(1.0, o); 2], false).unwrap();
->>>>>>> nguyenhien
         let solid = lofted(&flare, [order(1.0, o); 2]);
         let caps = 10.0 * 10.0 + 20.0 * 20.0;
         let area = sheet.area(1e-9).unwrap();
@@ -3317,11 +3289,7 @@ fn a_loft_sheet_with_square_ends_is_the_loft_s_skin() {
         "{areas:?}"
     );
     assert!(matches!(
-<<<<<<< HEAD
-        loft_sheet_with_ends(&stacked, [LoftEnd::Free; 2]),
-=======
         loft_sheet_with_ends(&stacked, [LoftEnd::Free; 2], false),
->>>>>>> nguyenhien
         Err(Error::Argument)
     ));
     for bad in [
@@ -3331,18 +3299,12 @@ fn a_loft_sheet_with_square_ends_is_the_loft_s_skin() {
         order(1.0, 4),
     ] {
         assert!(matches!(
-<<<<<<< HEAD
-            loft_sheet_with_ends(&stacked, [bad, LoftEnd::Free]),
-=======
             loft_sheet_with_ends(&stacked, [bad, LoftEnd::Free], false),
->>>>>>> nguyenhien
             Err(Error::Argument)
         ));
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Square ends on open planar curved sections (tangency-labs/solidcore#3738):
 /// - two stacked quarter-circle arcs keep the exact quarter-cylinder area `(pi / 2) * r * h` and
 ///   exact sheet topology (1 shell, 1 face, 4 edges, 4 vertices) at orders 1 to 3;
@@ -3632,32 +3594,21 @@ fn an_open_planar_loft_sheet_with_square_ends_leaves_square_to_its_planes() {
     );
 }
 
->>>>>>> nguyenhien
 /// What `loft_with_ends` refuses: no square end, a weight that is not a number above 0, and an
 /// end with no side to leave to (the next section in the end section's own plane).
 #[test]
 fn a_loft_s_hostile_ends_are_refused() {
     rig_fixes();
     let stacked = [square(0.0, 0.0, 10.0, 0.0), square(0.0, 0.0, 10.0, 7.0)];
-<<<<<<< HEAD
-    let refused = |sections: &[Vec<Curve>], ends| loft_with_ends(sections, true, ends).is_err();
-    assert!(matches!(
-        loft_with_ends(&stacked, true, [LoftEnd::Free; 2]),
-=======
     let refused =
         |sections: &[Vec<Curve>], ends| loft_with_ends(sections, true, ends, false).is_err();
     assert!(matches!(
         loft_with_ends(&stacked, true, [LoftEnd::Free; 2], false),
->>>>>>> nguyenhien
         Err(Error::Argument)
     ));
     for weight in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         assert!(matches!(
-<<<<<<< HEAD
-            loft_with_ends(&stacked, true, [square_end(weight), LoftEnd::Free]),
-=======
             loft_with_ends(&stacked, true, [square_end(weight), LoftEnd::Free], false),
->>>>>>> nguyenhien
             Err(Error::Argument)
         ));
         assert!(refused(&stacked, [LoftEnd::Free, square_end(weight)]));
@@ -3669,12 +3620,8 @@ fn a_loft_s_hostile_ends_are_refused() {
             loft_with_ends(
                 &stacked,
                 true,
-<<<<<<< HEAD
-                [LoftEnd::Square { weight: 1.0, order }, LoftEnd::Free]
-=======
                 [LoftEnd::Square { weight: 1.0, order }, LoftEnd::Free],
                 false
->>>>>>> nguyenhien
             ),
             Err(Error::Argument)
         ));
@@ -3761,8 +3708,6 @@ fn loft_to_point_through_a_bulge_and_its_refusals() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #15860: the rows of a loft to a point are placed by the distances between their centres and
 /// the apex. Two squares centred on the z axis at heights 0 and 10 (their corners' mean), apex at
 /// z 30: the lengths 10 and 20 give 0, 1/3, 1. A row centred off the axis counts its slanted
@@ -3844,7 +3789,6 @@ fn loft_rows_are_spaced_by_the_distances_between_their_centres() {
     );
 }
 
->>>>>>> nguyenhien
 /// A square whose corners take different weights from the two lines that meet there (each line
 /// weight 1 at its start and 2 at its end), through the same square halved at half height, to
 /// the apex: neighbouring walls meet on the same curves because each corner keeps one ratio of
@@ -4362,8 +4306,6 @@ fn sharp_leg() -> [f64; 2] {
     [30.0 + 0.05 * det::cos(ang), 15.0 + 0.05 * det::sin(ang)]
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#33619 (found by SCX's truth catalogue, brett19): the 10 x 4 rectangle with a V
 /// notch from its top edge down to (5, 1), extruded 1 with a 45 degree draft inward and
 /// curvature-keeping corners. Each section at height z is the profile with every edge moved in
@@ -4485,7 +4427,6 @@ fn two_equal_drafted_notches_split_the_section_into_three_parts() {
     }
 }
 
->>>>>>> nguyenhien
 /// A profile whose cubic Bézier turns sharply at its end (#22184), extruded 10 mm: a closed
 /// solid of the profile's area times 10. By Green's theorem the area is 1559.6287689399
 /// mm^2 (the Bézier's part of the integral exactly, by five-point Gauss on its degree-5
@@ -5502,11 +5443,7 @@ fn loft_end_frames_read_the_free_skin_at_its_ends() {
         curve: 0,
         fraction: 0.5,
     };
-<<<<<<< HEAD
-    let [bottom, top] = loft_end_frames(&[square, circle], 1, true, [middle; 2]).unwrap();
-=======
     let [bottom, top] = loft_end_frames(&[square, circle], 1, true, [middle; 2], false).unwrap();
->>>>>>> nguyenhien
     let near = |a: [f64; 3], b: [f64; 3]| (0..3).all(|i| (a[i] - b[i]).abs() < 1e-9);
     let chord = (20.0f64 * 20.0 + 80.0 * 80.0).sqrt();
     let up = [-20.0 / chord, 0.0, 80.0 / chord];
@@ -5552,11 +5489,7 @@ fn a_loft_whose_end_angle_and_strength_fold_its_walls_is_refused() {
         angle: -deg.to_radians(),
         strength,
     };
-<<<<<<< HEAD
-    let folded = loft_leaving(&sections, 1, true, [leave(80.0, 2.9); 2]);
-=======
     let folded = loft_leaving(&sections, 1, true, [leave(80.0, 2.9); 2], false);
->>>>>>> nguyenhien
     let reason = match folded {
         Err(Error::Refused { reason, .. }) => reason,
         other => panic!("{:?}", other.err()),
@@ -5565,11 +5498,7 @@ fn a_loft_whose_end_angle_and_strength_fold_its_walls_is_refused() {
         reason.contains("fold") && reason.contains("both"),
         "{reason}"
     );
-<<<<<<< HEAD
-    let mild = loft_leaving(&sections, 1, true, [leave(20.0, 1.2); 2]).unwrap();
-=======
     let mild = loft_leaving(&sections, 1, true, [leave(20.0, 1.2); 2], false).unwrap();
->>>>>>> nguyenhien
     assert!(mild.check(CheckLevel::All).unwrap().is_valid());
 }
 
@@ -5604,10 +5533,7 @@ fn matched_sections_on_turned_planes_keep_their_starts_through_the_skin() {
             1,
             true,
             [LoftLeave::default(); 2],
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
         )
         .unwrap();
         assert!(
@@ -6073,8 +5999,6 @@ fn near_full_turn_revolve_builds_valid_solid_with_expected_volume() {
     assert!((closed_vol - full_want).abs() <= 1e-7 * full_want);
 }
 
-<<<<<<< HEAD
-=======
 /// #23886: the horizontal disc has area pi and normal travel pitch * turns.
 /// Rotation stays in its plane, so the Jacobian is pitch/TAU; the lift, not
 /// the centroid helix length, supplies the volume (pi * 0.5 * 280/360).
@@ -6106,7 +6030,6 @@ fn issue_23886_square_disc_screw_is_a_valid_solid() {
     }
 }
 
->>>>>>> nguyenhien
 /// Regression for #30032: revolving a half-disc of radius 15000 mm whose straight side runs along
 /// Z from Z = 0 to Z = 30000 (lowest point at the origin) must build a valid closed solid matching
 /// `4/3 pi r^3`, just as `solid.sphere` does.
@@ -6855,8 +6778,6 @@ fn open_arc_and_circle_extrude_walls_follow_tangent_cross_sweep_direction() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #31048. The tangents at the join point in different directions for both a right
 /// angle and a turn of atan(1/10). The same corner can be inside one degree-one spline.
 #[test]
@@ -6893,7 +6814,6 @@ fn a_sweep_turning_with_a_bent_linear_path_is_refused_by_name() {
     }
 }
 
->>>>>>> nguyenhien
 /// #31048: the calls of the issue reach ops with the kernel's refusal still on them, so each is
 /// refused by name and not as a bare status.
 #[test]
@@ -7076,8 +6996,6 @@ fn planar_faces_single_loop_off_origin_sliver_with_sub_tolerance_gap() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Moving all sections of a loft together by any rigid translation must produce the exact same
 /// solid (same volume and surface area), including mixed non-rational (square) and rational
 /// (circle) sections (#33625).
@@ -7180,7 +7098,6 @@ fn issue_33625_loft_volume_is_invariant_under_translation() {
     }
 }
 
->>>>>>> nguyenhien
 use solidcore_ops::sweep::loft_strip_without_area;
 
 /// A sheet loft's strip has no area where a curve and the matched curve of the next section lie
@@ -7539,8 +7456,6 @@ fn loft_piece_parts_of_different_degrees_join_into_one_curve() {
     breaks.dedup();
     assert_eq!(breaks.len(), 4, "{knots:?}");
 }
-<<<<<<< HEAD
-=======
 
 /// #36318: a side of a closed profile that is a cubic spline of 200 control points along a
 /// straight line, one of them raised `h`: extruded, the wall follows the narrow bump. It came
@@ -7591,4 +7506,3 @@ fn a_narrow_bump_in_a_straight_spline_side_is_extruded() {
         assert!((got - want).abs() < 1e-7, "{h}: {got}, not {want}");
     }
 }
->>>>>>> nguyenhien

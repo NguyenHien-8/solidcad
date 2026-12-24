@@ -195,11 +195,6 @@ fn strings_are_utf8(version: &str) -> bool {
 }
 
 /// The DXF file `bytes` as text for the reader: a binary DXF read into ASCII groups, any other
-<<<<<<< HEAD
-/// file as text (bytes that are not UTF-8 replaced, as before).
-pub fn dxf_text_from_bytes(bytes: &[u8]) -> Result<String> {
-    if is_binary_dxf(bytes) { binary_to_text(bytes) } else { Ok(String::from_utf8_lossy(bytes).into_owned()) }
-=======
 /// file as text (see [`ascii_to_text`]).
 pub fn dxf_text_from_bytes(bytes: &[u8]) -> Result<String> {
     if is_binary_dxf(bytes) { binary_to_text(bytes) } else { Ok(ascii_to_text(bytes)) }
@@ -251,7 +246,6 @@ fn declared_code_page(bytes: &[u8]) -> Option<&'static encoding_rs::Encoding> {
         }
     }
     page.filter(|_| !utf8_version)
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -405,8 +399,6 @@ pub(crate) mod tests {
         assert!(drawing("DOS437", b"M\xfcller").contains("\n1\nM\u{fffd}ller\n"));
     }
 
-<<<<<<< HEAD
-=======
     /// An ASCII DXF reads its text in the declared code page too: AutoCAD writes a release 2004 or
     /// older drawing's `Müller` as the Windows-1252 byte `FC`, which is not UTF-8.
     #[test]
@@ -440,7 +432,6 @@ pub(crate) mod tests {
         assert!(drawing(&padded("AC1021", "ANSI_1252"), b"M\xfcller").contains("M\u{fffd}ller"), "padded codes, UTF-8 version");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_damaged_binary_dxf_is_an_error_not_a_crash() {
         let whole = sample(true);

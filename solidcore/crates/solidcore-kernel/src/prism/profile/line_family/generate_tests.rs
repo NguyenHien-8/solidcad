@@ -360,8 +360,6 @@ fn a_stroke_retains_boundary_endpoints_without_becoming_a_dot() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_dotted_line_is_not_refused_for_a_contact_it_does_not_paint() {
     // The line through x0 = -65536 - 3 * 2^-36 meets the region's right side at t = 165536 +
     // 3 * 2^-36, which rounds to 165536 + 2^-34. Its point x0 + t = 10^5 + 2^-36 is over the
@@ -373,7 +371,6 @@ fn a_dotted_line_is_not_refused_for_a_contact_it_does_not_paint() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn independent_families_keep_their_own_origins_and_phase() {
     let p = [
         family([0.0, -0.25], 0.0, 10.0, &[1.0, -1.0]),
@@ -586,11 +583,6 @@ fn unresolvable_far_phase_indices_are_not_saturated_into_a_success() {
         10.0,
         &[det::powi(2.0_f64, -40), -det::powi(2.0_f64, -40)],
     )];
-<<<<<<< HEAD
-    let r = region(-det::powi(2.0_f64, -50), -0.5, det::powi(2.0_f64, -50), 0.5);
-    assert!(p[0].validate().is_ok());
-    assert!(clip(&p, &r).is_err());
-=======
     assert!(p[0].validate().is_ok());
     // The cycles that meet the region have indices near 10^5 * 2^39 = 5.5 * 10^16, over the
     // 2^52 that a double can count to with neighbours to spare.
@@ -601,7 +593,6 @@ fn unresolvable_far_phase_indices_are_not_saturated_into_a_success() {
     // of a chord across it are one point there: it has no dash to look up and nothing to draw.
     let r = region(-half(-50), -0.5, half(-50), 0.5);
     assert!(clip(&p, &r).unwrap().is_empty());
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -1418,11 +1409,6 @@ fn decimal_spacing_strokes_keep_their_phase_across_hole_fragments() {
 
 #[test]
 fn decimal_spacing_circle_contact_is_not_invented_by_nearest_rounding() {
-<<<<<<< HEAD
-    // The third exact offset is between adjacent floats. Treating nearest()
-    // as the exact offset could guess a miss or tangency at these radii.
-    for radius in [0.3, tenth_member(3)] {
-=======
     // The third exact offset is 3 * 0.1 = (2 m + 1) / 2^55 with m = 5_404_319_552_844_595, between
     // the adjacent floats 2 m / 2^55 (written 0.3) and (2 m + 2) / 2^55. Treating nearest() as the
     // exact offset would guess a tangency. The first disk ends 2^-55 short of the line. The second
@@ -1431,18 +1417,10 @@ fn decimal_spacing_circle_contact_is_not_invented_by_nearest_rounding() {
     let half = (4 * m + 3) as f64;
     let half = half.sqrt() / 36_028_797_018_963_968.0;
     for (radius, reach) in [(0.3, None), (tenth_member(3), Some(half))] {
->>>>>>> nguyenhien
         let r = Region2 {
             outer: Loop2::circle(Vec2::ZERO, radius),
             holes: vec![],
         };
-<<<<<<< HEAD
-        let p = [family([0.0, 0.0], 0.0, 0.1, &[])];
-        assert!(
-            clip(&p, &r).is_err(),
-            "uncertain contact at radius {radius}"
-        );
-=======
         let mut lines: Vec<[f64; 4]> = (-2..=2)
             .map(|k| {
                 let y = tenth_member(k);
@@ -1455,7 +1433,6 @@ fn decimal_spacing_circle_contact_is_not_invented_by_nearest_rounding() {
         }
         let p = [family([0.0, 0.0], 0.0, 0.1, &[])];
         assert_marks(&clip(&p, &r).unwrap(), &lines, &[], 1e-15);
->>>>>>> nguyenhien
     }
 }
 

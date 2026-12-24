@@ -95,13 +95,8 @@ pub(super) fn show(ui: &mut egui::Ui, id: &str, control: Accessory<'_>, control_
             return kit::row(ui, label, |ui| if expression { kit::focused_field(ui, text) } else { kit::focused_text_field(ui, text, "") });
         }
         Accessory::GeometryPick(pick, outcome) => super::geometry_pick::show(ui, id, pick, outcome),
-<<<<<<< HEAD
-        Accessory::Readouts { namespace, secondary_label, rows, chosen, hovered } => {
-            super::readouts::show(ui, id, namespace, secondary_label, &rows, chosen, hovered)
-=======
         Accessory::Readouts { namespace, secondary_label, wrapped, rows, chosen, hovered } => {
             super::readouts::show(ui, id, namespace, secondary_label, wrapped, &rows, chosen, hovered)
->>>>>>> nguyenhien
         }
         Accessory::ValidatedExpression { label, value, placeholder, warning, focused } => {
             let (entered, response) = kit::checked_row(ui, label, value, placeholder, warning);
@@ -226,8 +221,6 @@ pub(super) fn show(ui: &mut egui::Ui, id: &str, control: Accessory<'_>, control_
             *activated = response.clicked();
             *control_rect = Some(response.rect);
         }
-<<<<<<< HEAD
-=======
         Accessory::ColorWheelToggle { label, caption, rgb, automatic, activated } => {
             let size = egui::Vec2::splat(solidcraft_theme::Tokens::get().control_height);
 
@@ -241,7 +234,6 @@ pub(super) fn show(ui: &mut egui::Ui, id: &str, control: Accessory<'_>, control_
                 kit::checkbox(ui, caption, automatic);
             });
         }
->>>>>>> nguyenhien
         Accessory::Paint { rgb, alpha, label, caption } => {
             kit::row(ui, label, |ui| {
                 if let Some(alpha) = alpha {

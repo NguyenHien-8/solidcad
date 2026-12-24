@@ -303,10 +303,7 @@ fn describe_adapters(adapters: &[wgpu::Adapter]) -> String {
 }
 
 /// Specifies which action should be taken as consequence of a surface error.
-<<<<<<< HEAD
-=======
 #[derive(Clone, Copy)]
->>>>>>> nguyenhien
 pub enum SurfaceErrorAction {
     /// Do nothing and skip the current frame.
     SkipFrame,
@@ -334,8 +331,6 @@ pub struct WgpuConfiguration {
     /// How to create the wgpu adapter & device
     pub wgpu_setup: WgpuSetup,
 
-<<<<<<< HEAD
-=======
     /// On Windows, present egui above the child windows of its windows.
     ///
     /// A child window, such as a web view, normally covers everything egui paints. With this,
@@ -362,7 +357,6 @@ pub struct WgpuConfiguration {
     #[cfg(feature = "windows-present-above-child-windows")]
     pub present_above_child_windows: bool,
 
->>>>>>> nguyenhien
     /// Callback for surface status changes.
     ///
     /// Called with the [`wgpu::CurrentSurfaceTexture`] result whenever acquiring a frame
@@ -395,14 +389,6 @@ impl core::fmt::Debug for WgpuConfiguration {
         let Self {
             surface,
             wgpu_setup,
-<<<<<<< HEAD
-            on_surface_status: _,
-        } = self;
-        f.debug_struct("WgpuConfiguration")
-            .field("surface", &surface)
-            .field("wgpu_setup", &wgpu_setup)
-            .finish_non_exhaustive()
-=======
             #[cfg(feature = "windows-present-above-child-windows")]
             present_above_child_windows,
             on_surface_status: _,
@@ -413,7 +399,6 @@ impl core::fmt::Debug for WgpuConfiguration {
         #[cfg(feature = "windows-present-above-child-windows")]
         f.field("present_above_child_windows", &present_above_child_windows);
         f.finish_non_exhaustive()
->>>>>>> nguyenhien
     }
 }
 
@@ -433,11 +418,8 @@ impl Default for WgpuConfiguration {
             // No display handle available at this point — callers should replace this with
             // `WgpuSetup::from_display_handle(...)` before creating the instance if one is available.
             wgpu_setup: WgpuSetup::without_display_handle(),
-<<<<<<< HEAD
-=======
             #[cfg(feature = "windows-present-above-child-windows")]
             present_above_child_windows: false,
->>>>>>> nguyenhien
             on_surface_status: Arc::new(|status| match status {
                 wgpu::CurrentSurfaceTexture::Outdated => {
                     // The compositor changed the surface (resize, scale, output, …). wgpu

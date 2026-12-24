@@ -49,11 +49,7 @@ use super::{NetSurface, CLOSE_ABSOLUTE, CLOSE_RELATIVE, MAX_DEPTH, MAX_PIECES, O
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::blend::fillet_section::interval::Ivl;
 use crate::blend::fillet_section::series::V3;
-<<<<<<< HEAD
-use crate::blend::fillet_section::station::{ders_basis, knot, span, Nurbs};
-=======
 use crate::blend::fillet_section::station::{ders_basis_into, knot, span, Nurbs, MAX_STACK_DEG};
->>>>>>> nguyenhien
 use crate::kernel::Kernel;
 use crate::math::Point2;
 use crate::nurbs::b_spline_curve::BSplineCurve;
@@ -64,10 +60,6 @@ use crate::Result;
 /// is bisected instead.
 const MAX_CELLS: usize = 4;
 
-<<<<<<< HEAD
-/// A polynomial in `δ`, its coefficients enclosed (`c[j]` of `δ^j`).
-pub(super) type Poly = Vec<Ivl>;
-=======
 /// Maximum polynomial length kept inline on the stack in [`Poly`] (degree <= 15).
 const POLY_INLINE: usize = 16;
 
@@ -200,7 +192,6 @@ pub(super) fn with_ders_basis<T: crate::blend::fillet_section::series::GnScalar,
     ders_basis_into(u, k, p, x, d, &mut buf);
     visit(&buf, stride)
 }
->>>>>>> nguyenhien
 
 pub(super) fn zero() -> Ivl {
     Ivl::from(0.0)
@@ -208,13 +199,6 @@ pub(super) fn zero() -> Ivl {
 
 /// `a b`.
 pub(super) fn mul(a: &[Ivl], b: &[Ivl]) -> Poly {
-<<<<<<< HEAD
-    let mut out = vec![zero(); (a.len() + b.len()).saturating_sub(1)];
-    for (i, &x) in a.iter().enumerate() {
-        for (j, &y) in b.iter().enumerate() {
-            if let Some(o) = out.get_mut(i + j) {
-                *o = *o + x * y;
-=======
     let mut out = Poly::zeros((a.len() + b.len()).saturating_sub(1));
     let z = zero();
     for (i, &x) in a.iter().enumerate() {
@@ -264,7 +248,6 @@ pub(super) fn square_poly(a: &[Ivl]) -> Poly {
                 } else {
                     *o + two_p
                 };
->>>>>>> nguyenhien
             }
         }
     }
@@ -273,13 +256,6 @@ pub(super) fn square_poly(a: &[Ivl]) -> Poly {
 
 /// `acc += s a`.
 pub(super) fn add_scaled(acc: &mut Poly, a: &[Ivl], s: Ivl) {
-<<<<<<< HEAD
-    if acc.len() < a.len() {
-        acc.resize(a.len(), zero());
-    }
-    for (o, &x) in acc.iter_mut().zip(a) {
-        *o = *o + x * s;
-=======
     let z = zero();
     if s == z && a.iter().all(|x| x.is_finite()) {
         return;
@@ -324,17 +300,12 @@ pub(super) fn add_scaled(acc: &mut Poly, a: &[Ivl], s: Ivl) {
         } else {
             *o + prod
         };
->>>>>>> nguyenhien
     }
 }
 
 /// `a − b`.
 fn sub(a: &[Ivl], b: &[Ivl]) -> Poly {
-<<<<<<< HEAD
-    let mut out = a.to_vec();
-=======
     let mut out = Poly::from_slice(a);
->>>>>>> nguyenhien
     add_scaled(&mut out, b, Ivl::from(-1.0));
     out
 }
@@ -404,11 +375,7 @@ fn at(c: &[Ivl], x: Ivl) -> Ivl {
 /// `c(x + s)`'s coefficients, enclosed (repeated synthetic division).
 fn shifted(c: &[Ivl], s: f64) -> Poly {
     let s = Ivl::from(s);
-<<<<<<< HEAD
-    let mut c = c.to_vec();
-=======
     let mut c = Poly::from_slice(c);
->>>>>>> nguyenhien
     let n = c.len();
     for k in 0..n.saturating_sub(1) {
         for j in (k..n - 1).rev() {
@@ -475,18 +442,6 @@ pub(super) fn inverse_factorial(j: usize) -> Ivl {
 /// knot span `k` of `cn` (exact: the span's polynomial has degree `cn.p`).
 pub(super) fn curve_taylor(cn: &NurbsCurve, k: usize, m: f64) -> [Poly; 4] {
     let p = cn.p;
-<<<<<<< HEAD
-    let ders = ders_basis(&cn.u, k, p, Ivl::from(m), p);
-    let mut out: [Poly; 4] = std::array::from_fn(|_| vec![zero(); p + 1]);
-    for j in 0..=p {
-        let f = inverse_factorial(j);
-        for i in 0..=p {
-            let n = ders
-                .get(j)
-                .and_then(|r| r.get(i))
-                .copied()
-                .unwrap_or_else(zero);
-=======
     with_ders_basis(&cn.u, k, p, Ivl::from(m), p, |ders, stride| {
         curve_taylor_with_ders(cn, k, ders, stride)
     })
@@ -508,17 +463,12 @@ pub(super) fn curve_taylor_with_ders(
         let row = j * stride;
         for i in 0..=p {
             let n = ders.get(row + i).copied().unwrap_or(z);
->>>>>>> nguyenhien
             let base = (k + i).checked_sub(p).map(|c| 4 * c);
             for (comp, o) in out.iter_mut().enumerate() {
                 let w = base
                     .and_then(|b| cn.pw.get(b + comp))
                     .copied()
                     .unwrap_or(f64::NAN);
-<<<<<<< HEAD
-                if let Some(c) = o.get_mut(j) {
-                    *c = *c + n * Ivl::from(w) * f;
-=======
                 if w == 0.0 && n.is_finite() {
                     continue;
                 }
@@ -532,7 +482,6 @@ pub(super) fn curve_taylor_with_ders(
                     } else {
                         *c + term
                     };
->>>>>>> nguyenhien
                 }
             }
         }
@@ -638,70 +587,6 @@ fn cell_quotient(
     w: &[Poly; 4],
 ) -> CellQuotient {
     let (p, q) = (net.p, net.q);
-<<<<<<< HEAD
-    let nu = ders_basis(&net.u, ku, p, Ivl::from(u0), p);
-    let nv = ders_basis(&net.v, kv, q, Ivl::from(v0), q);
-    let [wu, wv, _, ww] = w;
-    let uu = sub(wu, &mul(&[Ivl::from(u0)], ww));
-    let vv = sub(wv, &mul(&[Ivl::from(v0)], ww));
-    let powers = |base: &[Ivl], top: usize| {
-        let mut out: Vec<Poly> = vec![vec![Ivl::from(1.0)]];
-        for i in 1..=top {
-            let next = out.get(i - 1).map_or_else(Vec::new, |prev| mul(prev, base));
-            out.push(next);
-        }
-        out
-    };
-    let (up, vp, wp) = (powers(&uu, p), powers(&vv, q), powers(ww, p + q));
-    let mut h: [Poly; 4] = std::array::from_fn(|_| Vec::new());
-    for a in 0..=p {
-        for b in 0..=q {
-            let f = inverse_factorial(a) * inverse_factorial(b);
-            let mut s = [zero(); 4];
-            for i in 0..=p {
-                for j in 0..=q {
-                    let na = nu
-                        .get(a)
-                        .and_then(|r| r.get(i))
-                        .copied()
-                        .unwrap_or_else(zero);
-                    let nb = nv
-                        .get(b)
-                        .and_then(|r| r.get(j))
-                        .copied()
-                        .unwrap_or_else(zero);
-                    let li = (ku + i)
-                        .checked_sub(p)
-                        .zip((kv + j).checked_sub(q))
-                        .map(|(ci, cj)| 4 * (ci * net.nv + cj));
-                    for (comp, sc) in s.iter_mut().enumerate() {
-                        let x = li
-                            .and_then(|l| net.pw.get(l + comp))
-                            .copied()
-                            .unwrap_or(f64::NAN);
-                        *sc = *sc + na * nb * Ivl::from(x);
-                    }
-                }
-            }
-            let (Some(ua), Some(vb), Some(wc)) = (up.get(a), vp.get(b), wp.get(p + q - a - b))
-            else {
-                continue;
-            };
-            let term = mul(&mul(ua, vb), wc);
-            for (hc, sc) in h.iter_mut().zip(s) {
-                add_scaled(hc, &term, sc * f);
-            }
-        }
-    }
-    let [cx, cy, cz, cw] = c;
-    let [hx, hy, hz, hw] = &h;
-    let n = [
-        sub(&mul(cx, hw), &mul(hx, cw)),
-        sub(&mul(cy, hw), &mul(hy, cw)),
-        sub(&mul(cz, hw), &mul(hz, cw)),
-    ];
-    CellQuotient { n, d: mul(cw, hw) }
-=======
     with_ders_basis(&net.u, ku, p, Ivl::from(u0), p, |nu, nu_stride| {
         with_ders_basis(&net.v, kv, q, Ivl::from(v0), q, |nv, nv_stride| {
             let [wu, wv, _, ww] = w;
@@ -763,7 +648,6 @@ fn cell_quotient(
             CellQuotient { n, d: mul(cw, hw) }
         })
     })
->>>>>>> nguyenhien
 }
 
 /// The bound of one piece `[a, b]` from its cells' quotients: `(end values, bound)`, or
@@ -956,19 +840,6 @@ struct Reparam {
 /// where a weight vanishes.
 fn point_and_tangent(cn: &NurbsCurve, t: f64) -> Option<([f64; 3], [f64; 3])> {
     let k = span(&cn.u, cn.p, cn.n, t);
-<<<<<<< HEAD
-    let ders = ders_basis(&cn.u, k, cn.p, t, 1);
-    let mut a = [[0.0_f64; 4]; 2];
-    for (d, row) in a.iter_mut().enumerate() {
-        for i in 0..=cn.p {
-            let n = ders.get(d).and_then(|r| r.get(i)).copied()?;
-            let base = 4 * (k + i).checked_sub(cn.p)?;
-            for (comp, x) in row.iter_mut().enumerate() {
-                *x += n * cn.pw.get(base + comp).copied()?;
-            }
-        }
-    }
-=======
     let a = with_ders_basis(&cn.u, k, cn.p, t, 1, |ders, stride| {
         let mut a = [[0.0_f64; 4]; 2];
         for (d, row) in a.iter_mut().enumerate() {
@@ -983,7 +854,6 @@ fn point_and_tangent(cn: &NurbsCurve, t: f64) -> Option<([f64; 3], [f64; 3])> {
         }
         Some(a)
     })?;
->>>>>>> nguyenhien
     let [a0, a1] = a;
     if !(a0[3] != 0.0 && a0[3].is_finite()) {
         return None;
@@ -1727,8 +1597,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn poly_inline_and_heap_spill_match_reference_arithmetic() {
@@ -1801,5 +1669,4 @@ mod tests {
         add_scaled(&mut acc, &[Ivl::from(3.0)], Ivl::from(1.0));
         assert!(acc[0].lo <= 0.0 && 0.0 <= acc[0].hi);
     }
->>>>>>> nguyenhien
 }

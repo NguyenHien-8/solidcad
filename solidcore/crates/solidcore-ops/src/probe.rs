@@ -12,10 +12,7 @@ use solidcore::eval::{EvalSurface, SurfaceEval};
 use solidcore::geom::tol::{brep_zone_tol_3d, size_estimate_to_zone_tol_3d, SmallTopoType};
 use solidcore::geom::vector3d::Point3;
 use solidcore::kernel::Kernel;
-<<<<<<< HEAD
-=======
 use solidcore::line_layers;
->>>>>>> nguyenhien
 use solidcore::mass::integrator::properties::region_material;
 use solidcore::query::brep::{face_hits_kept, BrepClassifier, KeptRays, Ray};
 use solidcore::query::face::p1 as face_p1;
@@ -101,8 +98,6 @@ impl Probe<'_> {
         )
     }
 
-<<<<<<< HEAD
-=======
     /// The least and the most layers of material the line through `through` along `direction`
     /// runs in: from `reach` before `through`, which the caller puts outside the body, a face
     /// met against its outward normal starts a layer and one met along it ends one. A body
@@ -131,7 +126,6 @@ impl Probe<'_> {
         line_layers::layers(line.direction, &met, self.zone_tolerance())
     }
 
->>>>>>> nguyenhien
     /// The normal of record face `face` at `p`, out of the material, as the face is used by
     /// the side that faces out: `p` taken onto the face within the face's own band of the body's
     /// zone tolerance. Not scaled to length one. `None` for a face past the record's, a point
@@ -313,11 +307,7 @@ impl SurfaceEvaluator {
     /// The point and its first derivatives along u and v at `(u, v)`.
     #[must_use]
     pub fn derivs(&self, u: f64, v: f64) -> Option<([f64; 3], [f64; 3], [f64; 3])> {
-<<<<<<< HEAD
-        let a = |v: solidcore::math::Vec3| [v.x, v.y, v.z];
-=======
         let a = |v: solidcore::Vec3| [v.x, v.y, v.z];
->>>>>>> nguyenhien
         self.0.derivs(u, v).map(|(p, du, dv)| (a(p), a(du), a(dv)))
     }
 

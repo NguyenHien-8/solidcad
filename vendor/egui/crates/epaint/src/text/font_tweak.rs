@@ -1,13 +1,5 @@
 use crate::text::VariationCoords;
 
-<<<<<<< HEAD
-/// Extra scale and vertical tweak to apply to all text of a certain font.
-#[derive(Clone, Debug, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
-pub struct FontTweak {
-    /// Scale the font's glyphs by this much.
-    /// this is only a visual effect and does not affect the text layout.
-=======
 /// Tweaks to how one font face is laid out and rendered.
 ///
 /// A tweak belongs to a single font face ([`FontData`](crate::text::FontData)),
@@ -36,24 +28,17 @@ pub struct FontTweak {
     ///
     /// This is the same as the CSS `@font-face` descriptor
     /// [`size-adjust`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/size-adjust).
->>>>>>> nguyenhien
     ///
     /// Default: `1.0` (no scaling).
     pub scale: f32,
 
     /// Shift font's glyphs downwards by this fraction of the font size (in points).
-<<<<<<< HEAD
-    /// this is only a visual effect and does not affect the text layout.
-    ///
-    /// Affects larger font sizes more.
-=======
     ///
     /// This is only a visual effect and does not affect the text layout:
     /// the row height and the baseline of other fonts stay the same.
     /// It is like the CSS `position: relative; top: 0.2em`.
     ///
     /// The font size here includes [`Self::scale`], so this affects larger font sizes more.
->>>>>>> nguyenhien
     ///
     /// A positive value shifts the text downwards.
     /// A negative value shifts it upwards.
@@ -62,14 +47,10 @@ pub struct FontTweak {
     pub y_offset_factor: f32,
 
     /// Shift font's glyphs downwards by this amount of logical points.
-<<<<<<< HEAD
-    /// this is only a visual effect and does not affect the text layout.
-=======
     ///
     /// This is only a visual effect and does not affect the text layout:
     /// the row height and the baseline of other fonts stay the same.
     /// It is like the CSS `position: relative; top: 2px`.
->>>>>>> nguyenhien
     ///
     /// Affects all font sizes equally.
     ///
@@ -92,14 +73,11 @@ pub struct FontTweak {
     pub subpixel_binning: Option<bool>,
 
     /// Override the font's default variation coordinates for its axes ("wght", etc.).
-<<<<<<< HEAD
-=======
     ///
     /// The coordinates of a [`TextFormat`](crate::text::TextFormat) take precedence over these.
     ///
     /// This is like the CSS property
     /// [`font-variation-settings`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variation-settings).
->>>>>>> nguyenhien
     pub coords: VariationCoords,
 
     /// Width of a thin space (`\u{2009}`) and narrow no-break space (`\u{202F}`),
@@ -112,13 +90,10 @@ pub struct FontTweak {
 
     /// Width of a tab character (`\t`), measured in number of space widths.
     ///
-<<<<<<< HEAD
-=======
     /// This is like the CSS property
     /// [`tab-size`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/tab-size),
     /// except that every tab has this width: there are no tab stops.
     ///
->>>>>>> nguyenhien
     /// Default: `4.0`.
     pub tab_size: f32,
 }

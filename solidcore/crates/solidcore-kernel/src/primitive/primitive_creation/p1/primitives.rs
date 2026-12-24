@@ -76,19 +76,12 @@ use crate::geom::axis2_placement::Axis2Placement;
 use crate::geom::extent2d::Extent2d;
 use crate::kernel::Kernel;
 use crate::math::det;
-<<<<<<< HEAD
-use crate::math::Vec3;
-=======
 use crate::math::{Point3, Vec3};
->>>>>>> nguyenhien
 use crate::math::{EFF_ZERO, EFF_ZERO_DEG};
 use crate::nurbs::b_spline_curve::p1::{BSplineCurve, NurbCircleParam};
 use crate::nurbs::b_spline_surface::p1::BSplineSurface;
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
-<<<<<<< HEAD
-=======
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
->>>>>>> nguyenhien
 use crate::surface::cone::p1::Cone;
 use crate::surface::plane::p1::Plane;
 use crate::surface::sphere::Sphere;
@@ -223,14 +216,9 @@ fn stitch_with_keys(
 /// - the solid is convex, so every point of it off a face's plane is on that face's inner
 ///   side, and the side of the face away from such a point is outside.
 ///
-<<<<<<< HEAD
-/// The stitch's end searches as ever. Without `outside` the solid is stitched as every
-/// stitch is, and so is every cone.
-=======
 /// The stitch's end reads the infinite region off `outside` too, where the shell closed
 /// (no ray either). Without `outside` the solid is stitched as every stitch is, and so is
 /// every cone.
->>>>>>> nguyenhien
 fn stitch_solid(k: &mut Kernel, b: &mut Brep, outside: Option<FaceuseId>) -> Result<()> {
     stitch_faces_of(k, b, &crate::topology::loopuse::notify_ref, outside)
 }
@@ -326,10 +314,6 @@ fn side_away_from(
     (face, at): (FaceId, [f64; 2]),
     (inside_face, inside): (FaceId, [f64; 2]),
 ) -> Option<FaceuseId> {
-<<<<<<< HEAD
-    use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-=======
->>>>>>> nguyenhien
     use crate::nurbs::knots::Side;
     let record = b.face(face).ok()?;
     let surface = record.surface.as_ref()?;
@@ -468,10 +452,6 @@ fn trimmed_face(
     domain: Extent2d,
     notifications: &mut NotifyEnv<'_>,
 ) -> Result<FaceId> {
-<<<<<<< HEAD
-    use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-=======
->>>>>>> nguyenhien
     detailed_face(
         k,
         b,
@@ -488,8 +468,6 @@ fn trimmed_face(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// [`create_face_id`] of a whole sphere or torus made alone in an empty B-rep
 /// ([`is_empty`]), whose face closes the solid by itself: `outside` is the orientation of
 /// the face use outside that solid ([`outward_orientation`]), and the face's split of the
@@ -549,7 +527,6 @@ fn outward_orientation(
     }
 }
 
->>>>>>> nguyenhien
 fn create_face_id(
     k: &mut Kernel,
     b: &mut Brep,
@@ -615,10 +592,6 @@ pub(super) fn detailed_face_with_owners(
     notifications: &mut NotifyEnv<'_>,
     owners: &mut Vec<Option<crate::topology::EdgeId>>,
 ) -> Result<FaceId> {
-<<<<<<< HEAD
-    use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-=======
->>>>>>> nguyenhien
     use crate::topology::brep::p7::{make_face_with_curve_owners, FaceCurvesInput};
     let loops = boundary
         .curve_loops
@@ -1009,11 +982,7 @@ impl PrimitiveCreation {
             Err(e) => {
                 return Err(Failure::new(OP, PrimitiveFailure::CylinderDomainNotSet)
                     .caused_by(e)
-<<<<<<< HEAD
-                    .into_error())
-=======
                     .into_error());
->>>>>>> nguyenhien
             }
         }
 
@@ -1093,11 +1062,6 @@ impl PrimitiveCreation {
         let editing = brep.editing_enabled();
         brep.set_editing_enabled(true);
         let result = (|| {
-<<<<<<< HEAD
-            let surface = sphere_surface(k, frame, radius)?;
-            let domain = surface.base().base().natural_uv_domain();
-            sphere_face(k, brep, &surface, domain).map(|_| ())
-=======
             // (not upstream) alone in the B-rep, the sphere's outside is the side its
             // normal points away from its centre
             let alone = is_empty(brep);
@@ -1109,7 +1073,6 @@ impl PrimitiveCreation {
                 .then(|| outward_orientation(k, &surface, &domain, |_| centre))
                 .flatten();
             closed_face(k, brep, surface, domain, outside).map(|_| ())
->>>>>>> nguyenhien
         })();
         brep.set_editing_enabled(editing);
         result
@@ -1135,10 +1098,7 @@ impl PrimitiveCreation {
         let editing = brep.editing_enabled();
         brep.set_editing_enabled(true);
         let result = (|| {
-<<<<<<< HEAD
-=======
             let alone = is_empty(brep);
->>>>>>> nguyenhien
             let horn = (minor == major).then(|| Extent2d::from_bounds(0.0, -180.0, 360.0, 180.0));
             let torus = Torus::create_canonical(
                 k,
@@ -1149,9 +1109,6 @@ impl PrimitiveCreation {
                 horn.as_ref(),
             )?;
             let domain = torus.base().base().natural_uv_domain();
-<<<<<<< HEAD
-            torus_face(k, brep, &torus, domain).map(|_| ())
-=======
             // (not upstream) a ring torus alone in the B-rep: its outside is the side its
             // normal points away from the middle of its tube
             let ring = alone && minor > 0.0 && minor < major;
@@ -1169,7 +1126,6 @@ impl PrimitiveCreation {
                 .then(|| outward_orientation(k, &surface, &domain, tube_middle))
                 .flatten();
             closed_face(k, brep, surface, domain, outside).map(|_| ())
->>>>>>> nguyenhien
         })();
         brep.set_editing_enabled(editing);
         result
@@ -1711,8 +1667,6 @@ impl PrimitiveCreation {
         distance: f64,
         cap_ends: bool,
     ) -> Result<()> {
-<<<<<<< HEAD
-=======
         self.linear_sweep_with_cap(k, brep, curves, direction, distance, (cap_ends, None))
     }
 
@@ -1749,7 +1703,6 @@ impl PrimitiveCreation {
         distance: f64,
         (cap_ends, end_profile): (bool, Option<Vec<Curve>>),
     ) -> Result<()> {
->>>>>>> nguyenhien
         use crate::geom::vector2d::Vec2;
         use crate::surface::surf_of_extrusion::p1::SurfOfExtrusion;
         // fork c8f6a31 (WR-662): CreateLinearSweep's dropped statuses are SER.
@@ -1896,16 +1849,6 @@ impl PrimitiveCreation {
             }
             if cap_ends {
                 planar_faces(k, brep, self.region(), &curves, brep.tolerance())?;
-<<<<<<< HEAD
-                let mut translation = Axis2Placement::IDENTITY;
-                translation.translate(sweep_dir * distance);
-                let mut end_curves = Vec::new();
-                for curve in &curves {
-                    let mut copy = curve.copy(k)?;
-                    copy.transform(k, &translation, None)?;
-                    end_curves.push(copy);
-                }
-=======
                 let end_curves = if let Some(profile) = end_profile {
                     profile
                 } else {
@@ -1919,7 +1862,6 @@ impl PrimitiveCreation {
                     }
                     translated
                 };
->>>>>>> nguyenhien
                 planar_faces(k, brep, self.region(), &end_curves, brep.tolerance())?;
                 let outside = if brep.face_list().len() == 3 {
                     single_cylinder.and_then(|side| {
@@ -1956,10 +1898,6 @@ impl PrimitiveCreation {
         tolerance: f64,
         notifications: &mut NotifyEnv<'_>,
     ) -> Result<()> {
-<<<<<<< HEAD
-        use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-=======
->>>>>>> nguyenhien
         use crate::nurbs::crv_basic::ConicType;
         use crate::nurbs::crv_common::{circ_arc, Arc};
         use crate::nurbs::srf_common::revolved_srf;
@@ -2143,17 +2081,10 @@ impl PrimitiveCreation {
 /// of a quadratic in the axial coordinate, not linear in it (WR-776).
 #[must_use]
 pub(crate) fn coplanar_with_axis(
-<<<<<<< HEAD
-    axis_base: crate::math::Point3,
-    axis: Vec3,
-    start: crate::math::Point3,
-    end: crate::math::Point3,
-=======
     axis_base: Point3,
     axis: Vec3,
     start: Point3,
     end: Point3,
->>>>>>> nguyenhien
     tol: f64,
 ) -> bool {
     let line = end - start;
@@ -2175,11 +2106,7 @@ pub fn analytic_rotational_sweep(
     k: &mut Kernel,
     brep: &mut Brep,
     curve: &Curve,
-<<<<<<< HEAD
-    axis_base: crate::math::Point3,
-=======
     axis_base: Point3,
->>>>>>> nguyenhien
     axis: Vec3,
 ) -> Result<()> {
     use crate::curve::curve::Curve;

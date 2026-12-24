@@ -19,11 +19,7 @@ import tempfile
 import time
 import zlib
 
-<<<<<<< HEAD
-APP_ID = "io.github.cirnetlab.solidcad"
-=======
 APP_ID = "io.tangencylabs.solidcraft"
->>>>>>> nguyenhien
 MAX_PIXELS = 16_000_000
 MAX_PNG_BYTES = 70_000_000
 SANDBOX_PROBE = r'''

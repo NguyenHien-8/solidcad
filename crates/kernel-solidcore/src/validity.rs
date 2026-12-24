@@ -31,8 +31,6 @@ pub fn largest_gap(body: &Body) -> Result<Option<f64>, String> {
     solidcore_ops::record_check::largest_gap(&record).map(|g| g.map(|g| g.gap)).map_err(|e| e.to_string())
 }
 
-<<<<<<< HEAD
-=======
 /// The first edge of `body` that runs through the inside of one of its faces
 /// ([`solidcore_ops::Body::first_crossing`] on the body's record as SMLib imports it), with the
 /// record's indices.
@@ -50,7 +48,6 @@ pub fn crossing(body: &Body) -> Result<Option<solidcraft_kernel_api::validation:
     Ok(found.map(|c| solidcraft_kernel_api::validation::Crossing { edge: c.edge, face: c.face, at: c.at }))
 }
 
->>>>>>> nguyenhien
 fn smlib_validity(body: &Body) -> Option<SmlibCheck> {
     let b = match crate::smlib_body(body) {
         Ok(b) => b,

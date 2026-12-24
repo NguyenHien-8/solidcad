@@ -66,11 +66,7 @@
 //! | [`skin_with_end_tangents`]  | (none; builds the `der`, `ts` of `N_CreateSkinSrfBoundaryContinuity`) |
 //! | [`skin_through_hermite`], [`hermite_knots`], [`SQUARE_MOST_ORDER`] | (none) |
 //! | [`skinned_surface_with_end_tangents`] | (none; the conversions of `CreateSkinnedSurface`) |
-<<<<<<< HEAD
-//! | [`SkinEnd`], [`end_tangents_of`] | (none) |
-=======
 //! | [`SkinEnd`], [`end_tangents_of`], [`open_end_tangents`] | (none) |
->>>>>>> nguyenhien
 //! | [`Leave`], [`skin_leaving`], [`skinned_surface_leaving`] | (none) |
 //! | [`AngleFrame`], [`smooth`], [`GAUSS_8`], [`span_swept`] | (none) |
 
@@ -88,19 +84,12 @@ use crate::nurbs::crv_tool::p2::{
 };
 use crate::nurbs::geom::dist_pt_pt;
 use crate::nurbs::knots::{KnotVector, Side};
-<<<<<<< HEAD
-use crate::nurbs::math::{CPoint, MatrixType, RealMatrix, MODEL_TOL, NOW};
-=======
 use crate::nurbs::math::{gamma, CPoint, MatrixType, RealMatrix, MODEL_TOL, NOW, NOZ};
->>>>>>> nguyenhien
 use crate::nurbs::srf_adv::p5::{matrix_ends, skin_column, skin_knots};
 use crate::nurbs::srf_basic::{Direction, Surface};
 use crate::nurbs::srf_fit::interp_params;
 use crate::nurbs::srf_tool::p4::remove_knots_constrained;
-<<<<<<< HEAD
-=======
 use cad_geom::interval::{round_up, Ivl};
->>>>>>> nguyenhien
 
 const OP: &str = "sweep::skin_ends::skin_with_end_tangents";
 
@@ -214,14 +203,11 @@ pub struct SkinStarts {
     /// from angles a quarter turn apart joins the point at angle θ on one to θ + 90° on the
     /// other: a hyperboloid of one sheet, not a cylinder.
     pub align_circle_seams: bool,
-<<<<<<< HEAD
-=======
     /// The sections are spaced as before #33625, by the distances between their homogeneous
     /// control points, which moves a skin through arcs or conics with where it lies: for a
     /// caller that keeps the shape of a loft it made then. No effect where the sections are
     /// spaced by their planes, nor through sections of plain (not rational) curves.
     pub homogeneous_spacing: bool,
->>>>>>> nguyenhien
 }
 
 impl SkinStarts {
@@ -229,10 +215,7 @@ impl SkinStarts {
     pub const MATCHED: Self = Self {
         matched: true,
         align_circle_seams: true,
-<<<<<<< HEAD
-=======
         homogeneous_spacing: false,
->>>>>>> nguyenhien
     };
 }
 
@@ -241,10 +224,7 @@ impl Default for SkinStarts {
         Self {
             matched: false,
             align_circle_seams: true,
-<<<<<<< HEAD
-=======
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         }
     }
 }
@@ -360,8 +340,6 @@ pub(crate) fn end_tangents_of(
     ])
 }
 
-<<<<<<< HEAD
-=======
 /// Certified plane and control-hull diameter of a B-spline section curve within `tol`, or `None`
 /// when the curve is not planar or spans no unique plane (a straight line or a point).
 ///
@@ -623,7 +601,6 @@ pub(crate) fn open_end_tangents(
     ])
 }
 
->>>>>>> nguyenhien
 /// The leaves `ends` ask for: `None` where no end is a [`SkinEnd::Leave`] other than the
 /// default (the skin is then the one without them), otherwise both ends' leaves (a free end
 /// the default).
@@ -668,10 +645,7 @@ pub(crate) fn skinned_surface_with_end_tangents(
     degree: usize,
     approx_tol: f64,
     section_params: Option<&[f64]>,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
     want_maps: bool,
 ) -> Result<(BSplineSurface, Option<Vec<Option<KnotMap>>>)> {
     let mut curves: Vec<Curve> = cross_sections
@@ -691,10 +665,7 @@ pub(crate) fn skinned_surface_with_end_tangents(
         approx_tol,
         Direction::U,
         section_params,
-<<<<<<< HEAD
-=======
         homogeneous_spacing,
->>>>>>> nguyenhien
         maps.as_deref_mut(),
     )?;
     Ok((BSplineSurface::from_gw_nurb(&skin), maps))
@@ -715,10 +686,7 @@ pub(crate) fn skinned_surface_leaving(
     leaves: [Leave; 2],
     approx_tol: f64,
     section_params: Option<&[f64]>,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
     want_maps: bool,
 ) -> Result<(BSplineSurface, Option<Vec<Option<KnotMap>>>)> {
     let today = natural.gw_nurb().ok_or(SolidError::PortInvariant {
@@ -741,10 +709,7 @@ pub(crate) fn skinned_surface_leaving(
         leaves,
         approx_tol,
         section_params,
-<<<<<<< HEAD
-=======
         homogeneous_spacing,
->>>>>>> nguyenhien
         maps.as_deref_mut(),
     )?;
     Ok((BSplineSurface::from_gw_nurb(&skin), maps))
@@ -774,10 +739,7 @@ fn prepared(
     maps: Option<&mut [Option<KnotMap>]>,
     riders: &mut Vec<Curve>,
     exact: bool,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
 ) -> Result<Vec<f64>> {
     let compatible = |all: &mut [Curve], maps: Option<&mut [Option<KnotMap>]>| {
         if exact {
@@ -831,11 +793,6 @@ fn prepared(
     let ts: Vec<f64> = match params {
         Some(p) if p.len() == cur.len() => p.to_vec(),
         Some(_) => return Err(bad("one skinning parameter for each section")),
-<<<<<<< HEAD
-        None => {
-            let net: Vec<Vec<CPoint>> = cur.iter().map(|c| c.cpts().to_vec()).collect();
-            interp_params(&net, ParamMethod::ChordLength, DataDir::U)?
-=======
         None if homogeneous_spacing => crate::nurbs::srf_adv::p4::homogeneous_params(cur)?,
         None => {
             if let Some(pts) = crate::nurbs::srf_adv::p4::skin_sample_grid(cur)? {
@@ -844,7 +801,6 @@ fn prepared(
                 let net: Vec<Vec<CPoint>> = cur.iter().map(|c| c.cpts().to_vec()).collect();
                 interp_params(&net, ParamMethod::ChordLength, DataDir::U)?
             }
->>>>>>> nguyenhien
         }
     };
     if ts.len() != cur.len() {
@@ -863,12 +819,8 @@ fn prepared(
 /// wrapped on the sections' knots it was made on (no two distinct ones closer than that
 /// resolution, which the wrap's knot fix-up would move), and the maps say where they are. At `section_params`
 /// or, with `None`, the chord-length
-<<<<<<< HEAD
-/// parameters; `degree`, `approx_tol` and `want_maps` as
-=======
 /// parameters (as before #33625 with `homogeneous_spacing`); `degree`, `approx_tol` and
 /// `want_maps` as
->>>>>>> nguyenhien
 /// [`skinned_surface_with_end_tangents`] takes them.
 ///
 /// The free skin's ends follow its interpolant, which on sections that step far sideways for a
@@ -890,10 +842,7 @@ pub(crate) fn skinned_surface_with_chord_ends(
     degree: usize,
     approx_tol: f64,
     section_params: Option<&[f64]>,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
     want_maps: bool,
 ) -> Result<(BSplineSurface, Option<Vec<Option<KnotMap>>>)> {
     let sections = cross_sections.len();
@@ -919,10 +868,7 @@ pub(crate) fn skinned_surface_with_chord_ends(
         maps.as_deref_mut(),
         &mut Vec::new(),
         true,
-<<<<<<< HEAD
-=======
         homogeneous_spacing,
->>>>>>> nguyenhien
     )?;
     // (two sections or more, checked above; [`prepared`] keeps one curve per section)
     let k = sections.saturating_sub(1);
@@ -1094,12 +1040,8 @@ fn fields_net(
 /// The sections are made compatible in place (and `maps`, one per section when given, composed
 /// with where each section's knots went). `params` are the sections' skinning parameters,
 /// increasing from 0 to 1; `None` takes the chord-length parameters of the compatible control
-<<<<<<< HEAD
-/// points, as the skin without end conditions does. With [`Direction::U`] the sections are
-=======
 /// points, as the skin without end conditions does (as before #33625 with
 /// `homogeneous_spacing`). With [`Direction::U`] the sections are
->>>>>>> nguyenhien
 /// v-curves (skinning in u), with [`Direction::V`] u-curves.
 ///
 /// # Errors
@@ -1115,10 +1057,7 @@ pub(crate) fn skin_with_end_tangents(
     es: f64,
     dir: Direction,
     params: Option<&[f64]>,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
     maps: Option<&mut [Option<KnotMap>]>,
 ) -> Result<Surface> {
     let bad = |reason: &'static str| SolidError::invalid_input(OP, reason);
@@ -1169,11 +1108,7 @@ pub(crate) fn skin_with_end_tangents(
             riders.push(drafted_rider(section, unit, angle * toward)?);
         }
     }
-<<<<<<< HEAD
-    let ts = prepared(cur, params, maps, &mut riders, false)?;
-=======
     let ts = prepared(cur, params, maps, &mut riders, false, homogeneous_spacing)?;
->>>>>>> nguyenhien
 
     // The derivative field of an end: each control point's own derivative, homogeneous (the
     // section's point moved by it, less the point: the weight does not change across the end).
@@ -1527,10 +1462,7 @@ pub(crate) fn skin_leaving(
     leaves: [Leave; 2],
     es: f64,
     params: Option<&[f64]>,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
     maps: Option<&mut [Option<KnotMap>]>,
 ) -> Result<Surface> {
     for (end, l) in leaves.iter().enumerate() {
@@ -1559,9 +1491,6 @@ pub(crate) fn skin_leaving(
         .checked_sub(1)
         .filter(|k| *k >= 1)
         .ok_or_else(|| SolidError::invalid_input(OP_LEAVE, "a loft end needs two sections"))?;
-<<<<<<< HEAD
-    let ts = prepared(cur, params, maps, &mut Vec::new(), false)?;
-=======
     let ts = prepared(
         cur,
         params,
@@ -1570,7 +1499,6 @@ pub(crate) fn skin_leaving(
         false,
         homogeneous_spacing,
     )?;
->>>>>>> nguyenhien
     let not_today = || SolidError::PortInvariant {
         operation: OP_LEAVE,
         reason: "today's skin is a skin through the compatible sections, in u",
@@ -2186,12 +2114,8 @@ mod tests {
         let far = 0.5 + 2.0 * res;
         let sections = [bowed(0.0, 0.5), bowed(1.0, 0.5 + 1e-9), bowed(3.0, far)];
         let (s, maps) =
-<<<<<<< HEAD
-            skinned_surface_with_chord_ends(&sections, [true, false], 2, 0.0, None, true).unwrap();
-=======
             skinned_surface_with_chord_ends(&sections, [true, false], 2, 0.0, None, false, true)
                 .unwrap();
->>>>>>> nguyenhien
         let (u, _) = s.knots(SurfParamType::U, None).unwrap();
         let (v, _) = s.knots(SurfParamType::V, None).unwrap();
         let along = [0.0, 0.5, far, 1.0];
@@ -2207,11 +2131,6 @@ mod tests {
     /// The chord end condition's checks of its sections name their cause.
     #[test]
     fn chord_ends_refuse_one_section_and_coincident_sections_by_name() {
-<<<<<<< HEAD
-        let one =
-            skinned_surface_with_chord_ends(&[bowed(0.0, 0.5)], [true, false], 2, 0.0, None, false)
-                .unwrap_err();
-=======
         let one = skinned_surface_with_chord_ends(
             &[bowed(0.0, 0.5)],
             [true, false],
@@ -2222,19 +2141,13 @@ mod tests {
             false,
         )
         .unwrap_err();
->>>>>>> nguyenhien
         assert_eq!(
             one.sweep_failure(),
             Some(&SweepFailure::LoftChordEndSections { sections: 1 })
         );
         let same = [bowed(0.0, 0.5), bowed(1.0, 0.5), bowed(1.0, 0.5)];
-<<<<<<< HEAD
-        let e =
-            skinned_surface_with_chord_ends(&same, [false, true], 2, 0.0, None, false).unwrap_err();
-=======
         let e = skinned_surface_with_chord_ends(&same, [false, true], 2, 0.0, None, false, false)
             .unwrap_err();
->>>>>>> nguyenhien
         assert_eq!(e.kind(), crate::error::ErrorKind::InvalidInput, "{e}");
         assert_eq!(
             e.sweep_failure(),
@@ -2264,10 +2177,7 @@ mod tests {
             0.0,
             Direction::U,
             None,
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2300,10 +2210,7 @@ mod tests {
             0.0,
             Direction::U,
             None,
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2328,12 +2235,8 @@ mod tests {
         .unwrap();
         let mut cs = vec![line(0.0, 0.0), far];
         let ends = [Some(tangent(1.5)), None];
-<<<<<<< HEAD
-        let s = skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, None, None).unwrap();
-=======
         let s =
             skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, None, false, None).unwrap();
->>>>>>> nguyenhien
         // One end condition and two sections: three conditions, a quadratic.
         assert_eq!(s.degrees(), (2, 1));
         for (j, x) in [0.0, 1.0, 2.0, 3.0].into_iter().enumerate() {
@@ -2358,10 +2261,7 @@ mod tests {
             0.0,
             Direction::U,
             Some(&ts),
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2446,10 +2346,7 @@ mod tests {
             0.0,
             Direction::U,
             Some(&ts),
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2498,10 +2395,7 @@ mod tests {
             0.0,
             Direction::U,
             None,
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2521,12 +2415,8 @@ mod tests {
             let mut cs = vec![line(0.0, 0.0), line(4.0, 0.0)];
             let ends = [Some(square(1.0, order)), None];
             assert!(
-<<<<<<< HEAD
-                skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, None, None).is_err(),
-=======
                 skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, None, false, None)
                     .is_err(),
->>>>>>> nguyenhien
                 "{order}"
             );
         }
@@ -2544,11 +2434,7 @@ mod tests {
         let build = |dir| {
             let mut cs = vec![line(0.0, 0.0), line(4.0, 3.0), line(9.0, 1.0)];
             let ends = [Some(tangent(1.1)), Some(tangent(0.6))];
-<<<<<<< HEAD
-            skin_with_end_tangents(&mut cs, ends, 3, 0.0, dir, None, None).unwrap()
-=======
             skin_with_end_tangents(&mut cs, ends, 3, 0.0, dir, None, false, None).unwrap()
->>>>>>> nguyenhien
         };
         let (a, b) = (build(Direction::U), build(Direction::V));
         for (u, v) in [(0.0, 0.0), (0.2, 0.9), (0.5, 0.5), (1.0, 0.1)] {
@@ -2570,10 +2456,7 @@ mod tests {
             0.0,
             Direction::U,
             Some(&ts),
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -2635,8 +2518,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn curve_section_plane_finds_planar_curved_sections_and_refuses_others() {
         let k = Kernel::default();
         // Quarter circle of radius 2 in z = 3: normal along ±z, exact arc-length centroid at
@@ -2922,7 +2803,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_strip_point_that_overflows_is_refused() {
         // The derivative is finite, the moved point is not: sections near the lowest z, each
         // row 1e150 long along x over the parameter step 1e-155 (speed 1e305), weight 10
@@ -2939,11 +2819,7 @@ mod tests {
             }),
             None,
         ];
-<<<<<<< HEAD
-        let e = skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, Some(&ts), None)
-=======
         let e = skin_with_end_tangents(&mut cs, ends, 3, 0.0, Direction::U, Some(&ts), false, None)
->>>>>>> nguyenhien
             .unwrap_err();
         assert!(
             matches!(e, SolidError::InvalidInput { reason, .. }
@@ -2956,11 +2832,7 @@ mod tests {
     fn hostile_end_conditions_are_refused() {
         let cs = || vec![line(0.0, 0.0), line(4.0, 0.0)];
         let run = |ends, dir, params: Option<&[f64]>| {
-<<<<<<< HEAD
-            skin_with_end_tangents(&mut cs(), ends, 3, 0.0, dir, params, None)
-=======
             skin_with_end_tangents(&mut cs(), ends, 3, 0.0, dir, params, false, None)
->>>>>>> nguyenhien
         };
         let t = |direction, weight| {
             Some(EndTangent {
@@ -2999,13 +2871,9 @@ mod tests {
         .is_err());
         let one = &mut [line(0.0, 0.0)];
         let ends = [Some(tangent(1.0)), None];
-<<<<<<< HEAD
-        assert!(skin_with_end_tangents(one, ends, 3, 0.0, Direction::U, None, None).is_err());
-=======
         assert!(
             skin_with_end_tangents(one, ends, 3, 0.0, Direction::U, None, false, None).is_err()
         );
->>>>>>> nguyenhien
     }
 
     /// Today's skin through `cs` (no end condition, degree as the loft takes it).
@@ -3047,11 +2915,6 @@ mod tests {
                 },
             )
             .unwrap();
-<<<<<<< HEAD
-            let (s, _) =
-                skinned_surface_leaving(&cs, &today, [Leave::default(); 2], 0.0, None, false)
-                    .unwrap();
-=======
             let (s, _) = skinned_surface_leaving(
                 &cs,
                 &today,
@@ -3062,7 +2925,6 @@ mod tests {
                 false,
             )
             .unwrap();
->>>>>>> nguyenhien
             let (s, today) = (s.gw_nurb().unwrap(), today.gw_nurb().unwrap());
             assert_eq!(s.degrees().0, 3);
             for i in 0..=10 {
@@ -3130,11 +2992,7 @@ mod tests {
             },
             Leave::default(),
         ];
-<<<<<<< HEAD
-        let s = skin_leaving(&mut cs.clone(), &today, leaves, 0.0, None, None).unwrap();
-=======
         let s = skin_leaving(&mut cs.clone(), &today, leaves, 0.0, None, false, None).unwrap();
->>>>>>> nguyenhien
         let across = |surface: &Surface, v: f64, side: Side| {
             surface
                 .derivs(0.0, v, Side::Left, side, false, 1, 1)
@@ -3223,11 +3081,7 @@ mod tests {
                 strength: 1.5,
             },
         ];
-<<<<<<< HEAD
-        let s = skin_leaving(&mut cs.clone(), &today, leaves, 0.0, None, None).unwrap();
-=======
         let s = skin_leaving(&mut cs.clone(), &today, leaves, 0.0, None, false, None).unwrap();
->>>>>>> nguyenhien
         // Into the loft at the last section: down, against the derivative across.
         let into = |surface: &Surface| {
             -surface
@@ -3341,10 +3195,7 @@ mod tests {
                 0.0,
                 Direction::U,
                 None,
-<<<<<<< HEAD
-=======
                 false,
->>>>>>> nguyenhien
                 None,
             )
             .unwrap();
@@ -3410,10 +3261,7 @@ mod tests {
             0.0,
             Direction::U,
             None,
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None,
         )
         .unwrap();
@@ -3458,14 +3306,10 @@ mod tests {
         // An open section, a spline piece that is no circle, and a corner on a circle arc.
         let ends = [Some(drafted(5.0, 1)), None];
         let mut open = vec![line(0.0, 0.0), line(4.0, 3.0)];
-<<<<<<< HEAD
-        assert!(skin_with_end_tangents(&mut open, ends, 3, 0.0, Direction::U, None, None).is_err());
-=======
         assert!(
             skin_with_end_tangents(&mut open, ends, 3, 0.0, Direction::U, None, false, None)
                 .is_err()
         );
->>>>>>> nguyenhien
         let wobbly = |z: f64| {
             let pts = [
                 (0.0, 0.0),
@@ -3487,12 +3331,8 @@ mod tests {
         };
         let mut spline = vec![wobbly(0.0), wobbly(5.0)];
         assert!(
-<<<<<<< HEAD
-            skin_with_end_tangents(&mut spline, ends, 3, 0.0, Direction::U, None, None).is_err()
-=======
             skin_with_end_tangents(&mut spline, ends, 3, 0.0, Direction::U, None, false, None)
                 .is_err()
->>>>>>> nguyenhien
         );
         // Half a circle closed by its diameter: corners where the arc meets the line.
         let half = |z: f64| {
@@ -3514,12 +3354,8 @@ mod tests {
             .unwrap()
         };
         let mut d = vec![half(0.0), half(5.0)];
-<<<<<<< HEAD
-        let e = skin_with_end_tangents(&mut d, ends, 3, 0.0, Direction::U, None, None).unwrap_err();
-=======
         let e = skin_with_end_tangents(&mut d, ends, 3, 0.0, Direction::U, None, false, None)
             .unwrap_err();
->>>>>>> nguyenhien
         assert!(e.to_string().contains("corner"), "{e}");
         // The same half disc square to its plane is lofted.
         let mut d = vec![half(0.0), half(5.0)];
@@ -3530,10 +3366,7 @@ mod tests {
             0.0,
             Direction::U,
             None,
-<<<<<<< HEAD
-=======
             false,
->>>>>>> nguyenhien
             None
         )
         .is_ok());
@@ -3547,10 +3380,7 @@ mod tests {
                 0.0,
                 Direction::U,
                 None,
-<<<<<<< HEAD
-=======
                 false,
->>>>>>> nguyenhien
                 None
             )
             .is_err());

@@ -135,11 +135,7 @@ note's `fields`; `drawing.check` reports `empty_field` for title block cells onl
 ## The segment contract
 
 `segments` splits one picked edge's bend into stretches. Each is
-<<<<<<< HEAD
-`{from, to, angle?, height?, flip?}`; no other key. `from` and `to` are unit-less fractions of the
-=======
 `{from, to, angle?, height?, flip?, relief?}`; no other key. `from` and `to` are unit-less fractions of the
->>>>>>> nguyenhien
 stretch the sheet still has there after cut-outs, `0` one end and `1` the other. A value left out
 falls back to the edge's own value, then the feature's.
 
@@ -167,13 +163,6 @@ falls back to the edge's own value, then the feature's.
   the outline's own direction (counter-clockwise in the flat pattern's coordinates). An
   asymmetric partition therefore depends on it: check `sheet.export_bend_table`'s flat centre
   lines, or keep the partition symmetric, and swap the fractions if the bends land mirrored.
-<<<<<<< HEAD
-- **Junctions:** no bend relief is cut where two segments meet and no corner is closed there; the
-  two bends butt along the junction line. Only the outermost segments take part in corner closing
-  and end relief. Where the two stretches bend to opposite sides the blank is cut along their
-  junction, from the inner bend line out to the nearer stretch's far edge, in the flat pattern and
-  the DXF: a blank joined there cannot fold, one stretch up and the next down. Stretches at
-=======
 - **Junctions:** no corner is closed where two segments meet, and by default no bend relief is cut
   there: the two bends butt along the junction line. A segment may ask for one at the junction
   after it with `relief`: `{"shape":"straight"|"rectangular"|"obround"|"tear"|"notch",
@@ -194,7 +183,6 @@ falls back to the edge's own value, then the feature's.
   the DXF: a blank joined there cannot fold, one stretch up and the next down. Same-side stretches
   stay joined unless the segment before the junction asks for a `tear`, which cuts the junction's
   slit there too. Stretches at
->>>>>>> nguyenhien
   different angles can have different setbacks, depending on the rule's position (`inside` sets
   the bend line back, `outside` does not), so their bend lines can be offset; the cut starts at the
   inner of the two and so covers the strip between them, over which the folded part separates, and
@@ -232,15 +220,9 @@ The refusals are the contract; quote them when a call fails:
 |---|---|
 | `segments` on a base or contour flange | `segments is only for edge flanges (a base or contour flange has no edge to divide)` |
 | `segments` beside `edges` | `` `segments` belongs inside an `edges` item: edges [{point, segments}] `` |
-<<<<<<< HEAD
-| not a list | `edges[i].segments must list segments {from, to, angle?, height?, flip?}` |
-| count | `edges[i].segments must list 1…64 segments` |
-| unknown key | `edges[i].segments[j]: unknown key k (a segment takes from, to, angle, height and flip)` |
-=======
 | not a list | `edges[i].segments must list segments {from, to, angle?, height?, flip?, relief?}` |
 | count | `edges[i].segments must list 1…64 segments` |
 | unknown key | `edges[i].segments[j]: unknown key k (a segment takes from, to, angle, height, flip and relief)` |
->>>>>>> nguyenhien
 | fraction missing or out of 0…1 | `edges[i].segments[j].from must be a fraction from 0 to 1` |
 | `to` not above `from` | `edges[i].segments[j].to must be more than its from` |
 | first `from` not 0 | `edges[i].segments[0].from must be 0: the segments cover the whole edge` |
@@ -252,8 +234,6 @@ The refusals are the contract; quote them when a call fails:
 | `then` with `segments` | `not supported yet: then on a segmented edge (bend each segment's far edge in its own feature)` |
 | the Flange dialog's `then` with a split edge | `edge N is split into segments: a split edge takes no `then`; bend each segment's far edge in its own feature` |
 | a split curved edge | `not supported yet: segments on a curved edge (pick a straight edge of the sheet)` |
-<<<<<<< HEAD
-=======
 | `relief` without a shape | `edges[i].segments[j].relief needs a shape (straight, rectangular, obround, tear or notch)` |
 | unknown relief shape | `edges[i].segments[j].relief.shape must be straight, rectangular, obround, tear or notch` |
 | `round` relief | `edges[i].segments[j].relief.shape: a round relief is a closed hole and does not part the junction; use obround with a depth of half its width` |
@@ -266,7 +246,6 @@ The refusals are the contract; quote them when a call fails:
 | width wider than the narrower stretch | `edges[i].segments[j].relief is W mm wide, wider than segment n (L mm); make the segment wider or the relief narrower` |
 | the notch splits the blank | `edges[i].segments[j].relief would cut the sheet apart; reduce its depth` |
 | a tear that parts the blank | `edges[i].segments[j].relief: a depth of D mm runs the tear from one edge of the blank to another, together with the junction cuts already there; it would part the blank` |
->>>>>>> nguyenhien
 
 ## Bend arithmetic
 
@@ -353,14 +332,10 @@ Before handing a part to a shop, check:
 1. `sheet.flat_pattern`: the flat size fits the stock; the outline and cut-outs are what you
    planned; each bend's length, angle and direction match the plan.
 2. `sheet.export_bend_table {"format":"json"}`: one row per bend, with its flat centre line; the
-<<<<<<< HEAD
-   allowances follow from the rule.
-=======
    allowances follow from the rule. A junction relief that removes material (`straight`,
    `rectangular`, `obround`) shortens both bends of that junction by half its width; `tear` cuts
    nothing in the flat plane and `notch` is no relief, so neither shortens a bend, and angle,
    radius and allowance do not change.
->>>>>>> nguyenhien
 3. `inspect.interference` and `inspect.clearance` against the mating bodies: zero overlap, the
    rule's gap or more.
 4. `sheet.export_dxf`: layers and bend notes; `bend_lines: false` when the cutter would cut them.

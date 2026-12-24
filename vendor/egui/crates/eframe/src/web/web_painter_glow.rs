@@ -1,8 +1,4 @@
 use egui::ScreenshotCallback;
-<<<<<<< HEAD
-use egui_glow::glow;
-=======
->>>>>>> nguyenhien
 use std::sync::Arc;
 use wasm_bindgen::JsCast as _;
 use wasm_bindgen::JsValue;

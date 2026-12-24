@@ -1,9 +1,5 @@
 use crate::{
-<<<<<<< HEAD
-    CursorIcon, Label, Response, Role, Sense, Stroke, Ui, Widget, WidgetInfo, WidgetText, epaint,
-=======
     CursorIcon, Label, Response, Role, Sense, Stroke, Ui, Widget, WidgetInfo, WidgetText,
->>>>>>> nguyenhien
     text_selection,
 };
 

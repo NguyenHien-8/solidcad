@@ -407,10 +407,6 @@ fn offset_curve_reads_and_round_trips() {
 /// The `closed_curve` and `self_intersect` a record spline is written with (the last two logicals
 /// of its B_SPLINE_CURVE_WITH_KNOTS).
 fn written_flags(c: &solidcore_record::brep::Curve) -> String {
-<<<<<<< HEAD
-    let mut w = Writer::new();
-    let curve = crate::write::topology::curve(c).unwrap_or_else(|e| panic!("{e}"));
-=======
     written_flags_at(c, 0.0)
 }
 
@@ -418,7 +414,6 @@ fn written_flags(c: &solidcore_record::brep::Curve) -> String {
 fn written_flags_at(c: &solidcore_record::brep::Curve, tolerance: f64) -> String {
     let mut w = Writer::new();
     let curve = crate::write::topology::curve(c, tolerance).unwrap_or_else(|e| panic!("{e}"));
->>>>>>> nguyenhien
     GeomWriter::new(&mut w).curve(&curve);
     let text = w.data();
     // The two logicals after the form (`.UNSPECIFIED.` for every curve written here).
@@ -451,8 +446,6 @@ fn exported_spline_curves_say_when_they_are_closed() {
     assert_eq!(written_flags(&open), ".F.,.U.");
 }
 
-<<<<<<< HEAD
-=======
 /// The full unit circle about z as a quadratic rational B-spline: its knots and its nine
 /// homogeneous control points `[x w, y w, z w, w]` (the corners `(±1, ±1)` weigh `1/√2`).
 fn unit_circle() -> (Vec<f64>, Vec<[f64; 4]>) {
@@ -698,17 +691,12 @@ fn a_short_pcurve_far_from_the_origin_is_written_open() {
     assert_eq!(pcurve_flags(&line([0.0, 5.0], [2.0 * PI, 5.0])), ".F.,.F.");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn topology_curve_normalizes_minor_major_ellipse() {
     use solidcore_record::brep::{Curve as BCurve, Frame, Surface as BSurface};
     let frame = Frame { origin: [1.0, 2.0, 3.0], x_axis: [0.0, 1.0, 0.0], y_axis: [0.0, 0.0, 1.0] };
     let record = BCurve::Ellipse { frame, radii: [5.0, 8.0] };
-<<<<<<< HEAD
-    let step_curve = crate::write::topology::curve(&record).unwrap_or_else(|e| panic!("{e}"));
-=======
     let step_curve = crate::write::topology::curve(&record, 0.0).unwrap_or_else(|e| panic!("{e}"));
->>>>>>> nguyenhien
     let Curve::Ellipse { position, semi_axis_1, semi_axis_2 } = step_curve else { panic!("{step_curve:?}") };
     assert_eq!((semi_axis_1, semi_axis_2), (8.0, 5.0));
     assert!(close(position.origin, [1.0, 2.0, 3.0]));
@@ -724,11 +712,7 @@ fn topology_curve_normalizes_minor_major_ellipse() {
     let profile = BCurve::Ellipse { frame: pf, radii: [2.0, 4.0] };
     let identity = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
     let rev = BSurface::PlacedRevolution { profile: Box::new(profile), origin: [0.0; 3], axis: [0.0, 0.0, 1.0], matrix: identity, forward: true };
-<<<<<<< HEAD
-    let (step_surf, map) = crate::write::topology::surface(&rev).unwrap_or_else(|e| panic!("{e}"));
-=======
     let (step_surf, map) = crate::write::topology::surface(&rev, 0.0).unwrap_or_else(|e| panic!("{e}"));
->>>>>>> nguyenhien
     let Surface::Revolution { profile: rev_profile, .. } = &step_surf else { panic!("{step_surf:?}") };
     assert!(matches!(**rev_profile, Curve::Ellipse { semi_axis_1, semi_axis_2, .. } if semi_axis_1 == 4.0 && semi_axis_2 == 2.0));
     for (t, ang) in [(0.0_f64, 0.3_f64), (FRAC_PI_4, 1.1), (FRAC_PI_2, 2.0)] {

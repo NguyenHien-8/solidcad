@@ -652,17 +652,10 @@ pub fn map_plane_ref(m: &Mat, p: &mut PlaneRef) {
         // Named origin planes, construction planes and placement datums are the component's own.
         // A sketch's plane is found where the sketch is.
         PlaneRef::Origin { .. } | PlaneRef::Datum { .. } | PlaneRef::Construction { .. } | PlaneRef::Sketch { .. } => {}
-<<<<<<< HEAD
-        PlaneRef::Tangent { face, at, reference, .. } => {
-            *at = apply_point(m, *at);
-            map_geo_ref(m, face);
-            if let Some(r) = reference {
-=======
         PlaneRef::Tangent { face, at, reference, point, .. } => {
             *at = apply_point(m, *at);
             map_geo_ref(m, face);
             for r in [reference, point].into_iter().flatten() {
->>>>>>> nguyenhien
                 map_geo_ref(m, r);
             }
         }
@@ -815,8 +808,6 @@ impl FeatureKind {
             // An Emboss cylinder is picked in its component's frame (`EmbossFace`).
             Geo::Pinned(_) | Geo::Profiles(..) => {}
         });
-<<<<<<< HEAD
-=======
         // A given net's control points move with the frame, its weights stay: a B-spline surface
         // is invariant under an affine map of its points, so the face is the net's surface moved.
         if let FeatureKind::SurfaceFromNet { net } = self
@@ -827,7 +818,6 @@ impl FeatureKind {
                 *p = apply_point(m, *p);
             }
         }
->>>>>>> nguyenhien
         // An Edit Face's displacements are vectors in its body's frame: they turn with the
         // frame, as its face pick moves with it, and never shift.
         if let FeatureKind::EditFace { field, .. } = self {
@@ -1035,26 +1025,17 @@ impl Document {
         self.validate_component_pattern(feature_id).unwrap_or(false)
     }
 
-<<<<<<< HEAD
-    /// The occurrences of inactive component patterns. They remain in the design so their
-    /// identity and assembly references survive suppression and history rollback.
-=======
     /// The occurrences that place nothing now: the copies of inactive component patterns, the
     /// placements the active configuration suppresses ([`crate::config::Column::SuppressOccurrence`]),
     /// and what only those placements reach. They remain in the design so their identity and
     /// assembly references survive suppression and history rollback.
->>>>>>> nguyenhien
     pub fn inactive_pattern_occurrences(&self) -> std::collections::BTreeSet<u64> {
         if self.occurrences.is_empty() {
             return std::collections::BTreeSet::new();
         }
         let marker = self.marker.unwrap_or(self.features.len());
-<<<<<<< HEAD
-        self.features
-=======
         let mut inactive: std::collections::BTreeSet<_> = self
             .features
->>>>>>> nguyenhien
             .iter()
             .enumerate()
             .filter(|(index, feature)| *index >= marker || feature.suppressed)
@@ -1064,9 +1045,6 @@ impl Document {
             })
             .flatten()
             .copied()
-<<<<<<< HEAD
-            .collect()
-=======
             .collect();
         if self.configs.suppressed_occurrences.is_empty() {
             return inactive;
@@ -1101,7 +1079,6 @@ impl Document {
             inactive.extend(self.occurrences.iter().filter(|o| !reached.contains(&o.parent)).map(|o| o.id));
         }
         inactive
->>>>>>> nguyenhien
     }
 
     /// The placement a pattern of components copies `component` from: the one of its `seeds`
@@ -1112,8 +1089,6 @@ impl Document {
         seeded.or_else(|| self.occurrence_of(component))
     }
 
-<<<<<<< HEAD
-=======
     /// The placement a pattern of `components` copies its `index`th listed component from. A
     /// component listed once is copied from [`Document::pattern_seed`]'s. One listed more than once
     /// (two placements of it picked for one pattern, #34451) has every picked placement in `seeds`,
@@ -1138,7 +1113,6 @@ impl Document {
         components.iter().enumerate().any(|(i, c)| components.iter().skip(i.saturating_add(1)).any(|d| d == c))
     }
 
->>>>>>> nguyenhien
     /// The placement a chained pattern (a pattern of the component patterns `features`) copies
     /// `component` from, when the first of those patterns that places it names one in its
     /// `seeds`: the lineage its copies' origin is read through. `None` when that pattern copies
@@ -1169,14 +1143,9 @@ impl Document {
     /// Active component-pattern copies mapped to their seed occurrence id.
     /// Each copy's placement is owned by its active `FeatureKind::Pattern` feature relative to
     /// its seed (`reconcile_component_patterns`): the placement its `seeds` name for its
-<<<<<<< HEAD
-    /// component; for a chained pattern (no `components`, so no `seeds`), the one the component
-    /// pattern it copies names; else the first placement of its component.
-=======
     /// component; for a chained pattern (no `components`, so no `seeds`), the one the placement it
     /// copies follows (else the one the component pattern it copies names); else the first
     /// placement of its component.
->>>>>>> nguyenhien
     pub fn pattern_occurrence_seeds(&self) -> std::collections::BTreeMap<u64, u64> {
         if self.occurrences.is_empty() {
             return std::collections::BTreeMap::new();
@@ -1189,12 +1158,9 @@ impl Document {
             first_of.entry(o.component).or_insert(o.id);
         }
         let mut out = std::collections::BTreeMap::new();
-<<<<<<< HEAD
-=======
         // Each component pattern's placements, its seeds and its copies, in the order
         // `reconcile_component_patterns` gathers them: a chained pattern copies them in this order.
         let mut placed_by: std::collections::HashMap<u64, Vec<u64>> = std::collections::HashMap::new();
->>>>>>> nguyenhien
         for (index, feature) in self.features.iter().enumerate() {
             if index >= marker || feature.suppressed {
                 continue;
@@ -1205,8 +1171,6 @@ impl Document {
             if !self.is_component_pattern(feature.id) {
                 continue;
             }
-<<<<<<< HEAD
-=======
             let per = occurrences.len().checked_div(components.len()).unwrap_or(0);
             let mut placed = Vec::new();
             let mut seen = std::collections::HashSet::new();
@@ -1279,7 +1243,6 @@ impl Document {
                 }
                 continue;
             }
->>>>>>> nguyenhien
             // A chained pattern's lineage is walked once per component, not once per copy.
             let mut chained = std::collections::HashMap::new();
             for &copy_id in occurrences {
@@ -1629,8 +1592,6 @@ impl Document {
         path
     }
 
-<<<<<<< HEAD
-=======
     /// The occurrence path of the first placement of a component that is placed now: the one
     /// the world shows its sketches and construction geometry at ([`crate::world_state`]). The
     /// active configuration can suppress a component's first placement and leave a later one
@@ -1655,7 +1616,6 @@ impl Document {
         self.first_path(component)
     }
 
->>>>>>> nguyenhien
     /// Is `a` inside `b` (or `b` itself)?
     pub fn component_within(&self, a: u64, b: u64) -> bool {
         created_within(a, b, |c| self.components.iter().find(|x| x.id == c).map(|x| x.parent))

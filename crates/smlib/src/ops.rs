@@ -113,8 +113,6 @@ pub fn overflow() -> Overflow {
     OVERFLOW.with(std::cell::Cell::get)
 }
 
-<<<<<<< HEAD
-=======
 /// How equal chamfers close a corner where every edge meeting it is chamfered (#14244), for every
 /// chamfer made on this thread while a [`ChamferCornerScope`] is held: with none held,
 /// [`ChamferCorner::Mitre`], as chamfers were built before the choice
@@ -161,7 +159,6 @@ pub fn chamfer_corner() -> ChamferCorner {
     CHAMFER_CORNER.with(std::cell::Cell::get)
 }
 
->>>>>>> nguyenhien
 /// How two rounds turn where they meet at a sharp side edge on a face they share (the rounds along
 /// a boss's base, at its upright edges): the turn of [`Brep::blend_dropping`]'s rounds.
 /// [`Turn::Swept`] is for [`Blend::Round`] only.
@@ -454,8 +451,6 @@ impl Brep {
         r
     }
 
-<<<<<<< HEAD
-=======
     /// [`Brep::blend_dropping`] as a caller's last try (solidcore#3466): a blend refused as running
     /// into an open run of walls square to its face, that its edge runs into at its end, built
     /// cut off by those walls carried on (`solidcore_ops::BlendOptions::square_wall_runs`).
@@ -501,7 +496,6 @@ impl Brep {
         r
     }
 
->>>>>>> nguyenhien
     /// [`Brep::blend_dropping`] taking edge indices directly in SMLib's edge order instead of
     /// picking them by 3D proximity.
     pub fn blend_dropping_edges(&self, kind: Blend, turn: Turn, edges: &[usize], sizes: &[f64]) -> Result<(Brep, Vec<bool>)> {
@@ -847,11 +841,6 @@ impl Brep {
     /// Hollow the solid as in [`Brep::shell`], opening the faces at the given indices in this
     /// body's face order. An empty selection gives a closed hollow body.
     pub fn shell_faces(&self, open: &[usize], thickness: f64) -> Result<Brep> {
-<<<<<<< HEAD
-        let r = core::offset::shell_faces(self.core(), open, thickness).map(Brep::made_core);
-        trace::made("shell", &[self], &r, || json!({"open_faces": traced_face_indices(open), "thickness": thickness}));
-        r
-=======
         self.shell_faces_with_walls(open, thickness).map(|(made, _)| made)
     }
 
@@ -865,7 +854,6 @@ impl Brep {
         });
         trace::made("shell", &[self], &r, || json!({"open_faces": traced_face_indices(open), "thickness": thickness}));
         r.map(|made| (made, walls))
->>>>>>> nguyenhien
     }
 
     /// The solid with the faces nearest to `faces` (each within `tolerance`) moved `distance`

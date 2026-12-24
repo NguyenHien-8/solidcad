@@ -389,23 +389,6 @@ impl crate::blend::fillet_solver::p5::RailClassificationContext for Context<'_> 
     ) -> crate::error::Result<
         Vec<crate::intersect::curve_class::p1::CurveInterval<FilletClassObject>>,
     > {
-<<<<<<< HEAD
-        let mut cc = crate::intersect::curve_class::p1::CurveClassification::new(k);
-        cc.reset(
-            k,
-            &crate::intersect::curve_class::p2::ResetOptions {
-                curve: Some(FilletClassObject::FreeCurve(0)),
-                interval: Some(interval),
-                uv_curve: uv_curve.map(|_| FilletClassObject::FreeCurve(1)),
-                zone_tol_3d,
-                ..crate::intersect::curve_class::p2::ResetOptions::default()
-            },
-        )?;
-        let mut objects = ObjectsMut::new(target, pseudo);
-        objects.free = [Some(curve), uv_curve];
-        curve_on_classify_mut(k, face, &mut objects, true, &mut cc, true, false, true)?;
-        Ok(cc.intervals().to_vec())
-=======
         classify_free_curve_on_face(
             k,
             target,
@@ -416,7 +399,6 @@ impl crate::blend::fillet_solver::p5::RailClassificationContext for Context<'_> 
             uv_curve,
             zone_tol_3d,
         )
->>>>>>> nguyenhien
     }
     fn corner_type(
         &self,
@@ -441,8 +423,6 @@ impl crate::blend::fillet_solver::p5::RailClassificationContext for Context<'_> 
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Classifies a free 3D curve (and optional face UV curve) against `face` of `target`.
 ///
 /// # Errors
@@ -476,7 +456,6 @@ pub(crate) fn classify_free_curve_on_face(
     Ok(cc.intervals().to_vec())
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -770,38 +770,13 @@ fn max_zone_tol(b: &Brep) -> Result<f64> {
 /// coarser fit (the record caps it at the body's), so a fit outside it would be a record whose
 /// face is not where it says.
 ///
-<<<<<<< HEAD
-/// A certified net with a full-multiplicity interior knot ([`has_interior_c0_knot`]) is not
-/// written either: it is fitted instead. There the base is only `C0` in its parameter (a
-=======
 /// A certified net with a full-multiplicity interior knot ([`has_interior_c0_knot`]) not proved
 /// smooth is written only where that fit fails. There the base is only `C0` in its parameter (a
->>>>>>> nguyenhien
 /// revolution's circle at its quarter knots) though tangent continuous, and the net keeps the
 /// knot `C0`. Its certificate bounds the net's distance from the offset, not its normal, so the
 /// net can turn its normal at that knot. An offset of the written face (a thicken of an offset
 /// sheet: an emboss's slab) then meets a knot it cannot prove tangent continuous and refuses the
 /// face as creased, though the face is smooth. `zone` is the face's tolerance in the record,
-<<<<<<< HEAD
-/// which that gate proves the net's joints within ([`net_is_tangent_continuous`]).
-fn approximate_face_surface(k: &Kernel, surface: &Surface, tol: f64, zone: f64) -> Result<Surface> {
-    match solidcore_ops::offset::certified_offset_net(k, surface, tol) {
-        Ok(Some((net, bound)))
-            if bound <= tol
-                && (!has_interior_c0_knot(k, &net)?
-                    || (base_is_tangent_continuous(k, surface)? && net_is_tangent_continuous(k, surface, &net, zone)?)) =>
-        {
-            return Ok(net);
-        }
-        Err(e) if e.is_unported_or_cancelled() => return Err(sc("certified_offset_net")(e)),
-        Ok(_) | Err(_) => {}
-    }
-    surface
-        .approximate_surface(k, approx_tol3d(k, tol), 5, true)
-        .map_err(sc("SmSurface::ApproximateSurface"))?
-        .surface
-        .ok_or_else(|| bad("a face surface SMLib could not convert to a B-spline"))
-=======
 /// which that gate proves the net's joints within ([`net_is_tangent_continuous`]). A net that is
 /// its base's circles turned (#28775: the offset of a surface of revolution, built as one) is
 /// written: its every such knot is one of the base's circles or a profile knot where the net holds
@@ -829,7 +804,6 @@ fn approximate_face_surface(k: &Kernel, surface: &Surface, tol: f64, zone: f64) 
         (fitted, _) => fitted,
     };
     fitted.map_err(sc("SmSurface::ApproximateSurface"))?.surface.ok_or_else(|| bad("a face surface SMLib could not convert to a B-spline"))
->>>>>>> nguyenhien
 }
 
 /// Whether `surface` is an implicit offset whose base has no knot of multiplicity its degree
@@ -2308,8 +2282,6 @@ fn cylinder_on_written_form(k: &Kernel, f: &In<'_>, j: usize, form: &BSplineSurf
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A cylinder SMLib's test ([`analytic_of_nurbs`]) found in a face's NURBS `form`, as the one the
 /// arrays wrote (surface `j`: its frame and radius) where the two part by more than the kernel's
 /// zero over the form's height (`Cone::is_cylinder_over`) and the kernel proves the written
@@ -2340,7 +2312,6 @@ fn written_cylinder_unless_found_is_it(k: &Kernel, f: &In<'_>, j: usize, form: &
     }
 }
 
->>>>>>> nguyenhien
 /// `Placement`: X the reference direction, Y the axis cross it (`SetCanonical`).
 fn placement(origin: Point3, z: Vec3, x: Vec3) -> Result<Axis2Placement> {
     let mut p = Axis2Placement::default();
@@ -2655,12 +2626,9 @@ fn flat_to_brep_data(k: &Kernel, f: &In<'_>, s: &Shape) -> Result<BrepData> {
                     Some((cone, false)) => Some(surface_of_arrays(k, f, ty, j_cone, &nurbs, None)?.unwrap_or(cone)),
                     found => found.map(|(cone, _)| cone),
                 }
-<<<<<<< HEAD
-=======
             } else if ty == SURFACE_CYLINDER_I && !f.0.preserve_thread_cylinders {
                 // a cylinder the test found off its written one by rounding: the written one (#29904)
                 found.map(|cylinder| written_cylinder_unless_found_is_it(k, f, j_cyl, &nurbs, cylinder)).transpose()?
->>>>>>> nguyenhien
             } else {
                 found
             };

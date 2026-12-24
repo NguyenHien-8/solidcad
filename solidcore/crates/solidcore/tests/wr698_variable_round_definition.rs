@@ -20,14 +20,10 @@ use solidcore::blend::fillet_executive::p1::FilletLaw;
 use solidcore::blend::fillet_section::section::{ArcSection, GnLawRound, GnSectionFsg};
 use solidcore::blend::fillet_solver::p1::{FilletSolverType, FilletSurfaceGenerator};
 use solidcore::blend::fillet_standard_solver::p2::{law_in_parameter, CircleBall, LawBall};
-<<<<<<< HEAD
-use solidcore::error::{blend::BlendFailure, Reason, Result};
-=======
 use solidcore::error::{
     blend::{BlendFailure, SectionDegeneracy},
     Reason, Result,
 };
->>>>>>> nguyenhien
 use solidcore::geom::extent1d::Extent1d;
 use solidcore::geom::vector3d::Point3;
 use solidcore::intersect::surface_intersector::p1::TsectPnt;
@@ -239,8 +235,6 @@ fn a_radius_law_reaching_zero_at_the_last_station_reports_its_radius() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_variable_round_rejects_non_finite_station_parameters() {
     let k = kernel();
     let law = law_curve();
@@ -266,7 +260,6 @@ fn a_variable_round_rejects_non_finite_station_parameters() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_variable_round_is_its_definition_on_the_touch_circles() {
     let k = kernel();
     let round = build(&k);
@@ -339,10 +332,7 @@ fn generator_round(k: &Kernel, has_edgeuse: bool) -> Surface {
             reverse: false,
             span: None,
         }),
-<<<<<<< HEAD
-=======
         keeps_own_offset: false,
->>>>>>> nguyenhien
     };
     let mut g = FilletSurfaceGenerator::circular(false, 0.05, false, false);
     g.create_surface_replacing_uv(

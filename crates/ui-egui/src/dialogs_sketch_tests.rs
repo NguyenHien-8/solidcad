@@ -1531,8 +1531,6 @@ fn project_tangent_chain_projects_the_smooth_outline() {
     assert!(!error && text.contains("8 curves"), "{text}");
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn project_tangent_chain_stops_at_a_corner_in_the_source_sketch() {
     let mut h = Harness::new();
@@ -1557,7 +1555,6 @@ fn project_tangent_chain_stops_at_a_corner_in_the_source_sketch() {
     assert_eq!(h.app.session.doc.sketch(target).unwrap().curves.len(), 3);
 }
 
->>>>>>> nguyenhien
 /// When the Sketch Palette is in Construction mode, Project starts with Construction ticked.
 /// Unticking it projects normal geometry without changing the palette's Construction mode.
 #[test]

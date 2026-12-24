@@ -1048,8 +1048,6 @@ impl ProceduralBlend {
         Ok(out)
     }
 
-<<<<<<< HEAD
-=======
     /// Not the fork's: the knots of a round's net (order 1 and up, not a chamfer) at which
     /// one of its rails turns, as `(u, v)`, the one of them along its rails holding them.
     /// A Hermite net's stations are knots of full multiplicity, so the net is only C0
@@ -1150,7 +1148,6 @@ impl ProceduralBlend {
         Ok(out)
     }
 
->>>>>>> nguyenhien
     /// `GetSupport(i)`: the surface S1 (0) or S2 (1) the ball rolls on.
     #[must_use]
     pub fn support(&self, i: usize) -> Option<&Surface> {
@@ -1809,14 +1806,11 @@ impl ProceduralBlend {
         answers
     }
 
-<<<<<<< HEAD
-=======
     /// The net when it answers the current [`NetScope`] (counted as an evaluation).
     pub(crate) fn net_if_answers(&self, k: &Kernel) -> Option<&BSplineSurface> {
         self.evaluated_by_net(k).then_some(&self.net)
     }
 
->>>>>>> nguyenhien
     /// Not upstream (#29960): the domain [`ProceduralBlend::evaluate`] clamps `uv` into:
     /// the net's ([`BSplineSurface::evaluation_domain`]) where the net answers the
     /// [`NetScope`], else the definition's ([`ProceduralBlend::definition_evaluation_domain`]).
@@ -2109,15 +2103,6 @@ impl ProceduralBlend {
     ///
     /// Those of the supports', the leader's and the net's transforms.
     pub(crate) fn translated(&self, k: &Kernel, by: Vec3) -> Result<Self> {
-<<<<<<< HEAD
-        let place = Axis2Placement::from_stored(by, Vec3::X, Vec3::Y);
-        let mut moved = self.clone();
-        for support in &mut moved.def.supports {
-            support.transform_at_depth(k, &place, None, 1)?;
-        }
-        moved.def.leader.transform(&place, None)?;
-        moved.net.transform(&place, None)?;
-=======
         self.placed_by(k, &Axis2Placement::from_stored(by, Vec3::X, Vec3::Y))
     }
 
@@ -2133,7 +2118,6 @@ impl ProceduralBlend {
         }
         moved.def.leader.transform(place, None)?;
         moved.net.transform(place, None)?;
->>>>>>> nguyenhien
         moved.def.shared = moved.def.shared_again(k)?;
         moved.renew();
         Ok(moved)
@@ -3513,8 +3497,6 @@ mod tests {
             assert!(low <= d && low > d * (1.0 - 1e-14), "{p:?} {q:?} {low} {d}");
         }
     }
-<<<<<<< HEAD
-=======
 
     /// A round's net bent at a station, its rails turning there: degree 1 along the rails,
     /// so each interior knot is a C0 station. The knot is listed where the rails turn by
@@ -3566,5 +3548,4 @@ mod tests {
         assert_eq!(creases(0.0), Vec::<f64>::new());
         assert_eq!(creases(0.1), Vec::<f64>::new());
     }
->>>>>>> nguyenhien
 }

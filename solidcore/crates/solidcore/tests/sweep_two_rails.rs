@@ -17,15 +17,10 @@ use solidcore::math::Point3;
 use solidcore::nurbs::b_spline_curve::{BSplineCurve, BSplineCurveForm, CanonicalData, KnotType};
 use solidcore::primitive::api_curves::create_line_segment;
 use solidcore::query::api_queries::curve_closest_point;
-<<<<<<< HEAD
-use solidcore::sweep::loft_rails::{sweep_two_rails, RailLoftOptions};
-use solidcore::sweep::stations::RailFit;
-=======
 use solidcore::query::api_queries::surface_closest_point;
 use solidcore::sweep::loft_rails::{sweep_two_rails, RailLoftOptions};
 use solidcore::sweep::stations::RailFit;
 use solidcore::topology::FaceId;
->>>>>>> nguyenhien
 use solidcore::topology::{Brep, EdgeId};
 use solidcore::{Kernel, SolidError};
 
@@ -186,8 +181,6 @@ fn a_curved_pair_keeps_the_profile_on_the_rails_within_the_bound() {
     edge_between(b, p(0.0, 20.0, 0.0), p(12.0, 20.0, 0.0));
 }
 
-<<<<<<< HEAD
-=======
 /// How far `q` is from edge `e`'s curve.
 fn off(k: &Kernel, b: &Brep, e: EdgeId, q: Point3) -> f64 {
     let c = b.edge(e).expect("edge").curve.as_ref().expect("curve");
@@ -352,7 +345,6 @@ fn a_rail_with_a_corner_on_a_station_sweeps_the_same_drawn_either_way() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_closed_profile_is_refused() {
     let mut k = Kernel::default();

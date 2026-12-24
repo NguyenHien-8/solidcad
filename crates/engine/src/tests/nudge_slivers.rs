@@ -75,8 +75,6 @@ fn rounds_that_overlap_are_still_refused() {
     let r = s.execute("solid.fillet", &json!({"body": "Wall", "edges": [[-40, 0, 95], [-40, 3.5, 95]], "radius": 2}));
     assert!(r.is_err(), "{r:?}");
 }
-<<<<<<< HEAD
-=======
 
 /// `join-hairline-step-round-0.69.0.sc` was saved by SolidCraft 0.69.0 from a 40 x 30 x 20 block
 /// with a 16 x 15 x 20 boss joined 0.000015 mm behind its front face, and a 1 mm round of the
@@ -108,4 +106,3 @@ fn a_join_behind_a_hairline_step_saved_by_0_69_0_says_it_came_out_differently() 
     let (_, volume) = part(&opened);
     assert!((volume - rounded(24.0)).abs() < 1e-3, "{volume}");
 }
->>>>>>> nguyenhien

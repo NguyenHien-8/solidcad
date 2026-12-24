@@ -144,13 +144,6 @@ fn closest_tool<'a>(defs: &'a [Value], name: &str) -> Option<&'a str> {
     if name.len() > 64 {
         return None;
     }
-<<<<<<< HEAD
-    defs.iter()
-        .filter_map(|d| d["name"].as_str())
-        .filter_map(|t| {
-            let d = edit_distance(name, t);
-            (d <= 2).then_some((d, t))
-=======
     let lower = name.to_ascii_lowercase();
     defs.iter()
         .filter_map(|d| d["name"].as_str())
@@ -158,7 +151,6 @@ fn closest_tool<'a>(defs: &'a [Value], name: &str) -> Option<&'a str> {
             let max_d = (t.chars().count() / 3).clamp(1, 2);
             let d = edit_distance(&lower, &t.to_ascii_lowercase());
             (d <= max_d).then_some((d, t))
->>>>>>> nguyenhien
         })
         .min_by_key(|&(d, _)| d)
         .map(|(_, t)| t)
@@ -173,11 +165,8 @@ pub fn check_arguments(defs: &[Value], name: &str, args: &Value) -> Result<(), S
         {
             return format!("unknown tool `{name}` (did you mean `{closest}`?)");
         }
-<<<<<<< HEAD
-=======
         let has_execute = defs.iter().any(|d| d["name"] == "execute");
         let has_call_command = defs.iter().any(|d| d["name"] == "call_command");
->>>>>>> nguyenhien
         if name.contains('.') || name.contains(':') || name.contains('_') {
             let dotted = if name.contains('.') {
                 name.to_string()
@@ -186,14 +175,6 @@ pub fn check_arguments(defs: &[Value], name: &str, args: &Value) -> Result<(), S
             } else {
                 name.replacen('_', ".", 1)
             };
-<<<<<<< HEAD
-            format!(
-                "unknown tool `{name}`: engine commands are not MCP tools — call `execute` with {{\"command\": \"{dotted}\", \"params\": {{...}}}} (or `call_command` with {{\"id\": \"{dotted}\", \"params\": {{...}}}})"
-            )
-        } else {
-            format!("unknown tool `{name}`")
-        }
-=======
             let via = match (has_execute, has_call_command) {
                 (true, true) => Some(format!(
                     "call `execute` with {{\"command\": \"{dotted}\", \"params\": {{...}}}} (or `call_command` with {{\"id\": \"{dotted}\", \"params\": {{...}}}})"
@@ -207,7 +188,6 @@ pub fn check_arguments(defs: &[Value], name: &str, args: &Value) -> Result<(), S
             }
         }
         format!("unknown tool `{name}`")
->>>>>>> nguyenhien
     })?;
     let schema = &def["inputSchema"];
     let Some(a) = args.as_object() else { return Err(format!("{name}: arguments must be an object")) };

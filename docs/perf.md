@@ -84,8 +84,6 @@ threads against 3:36 at 8, and the measurements at 8 and 16 threads are identica
 Every file imports the same bodies and triangles, and the measurements of the saved designs are
 identical, each read by the build that saved it.
 
-<<<<<<< HEAD
-=======
 ## STEP import: the trim-curve check stops halving at rounding (2026-12-15)
 
 After the change below, the Sherpa Mini extruder STEP still spent 3 minutes in one solid's
@@ -121,7 +119,6 @@ build of the change below:
 Every file imports the same bodies and triangles, and each build's saved designs measure the
 same, body for body (volume, area, bounds and mass).
 
->>>>>>> nguyenhien
 ## STEP import: the trim-curve check of a body's repair reads each spline once (2026-12-14)
 
 A body's tolerance repair checks each trim curve it cleans against the original

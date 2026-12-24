@@ -269,8 +269,6 @@ impl EdgeLines {
         EdgeLines(lines)
     }
 
-<<<<<<< HEAD
-=======
     /// The bytes these polylines hold on the heap, by capacity: for a cache with a byte budget,
     /// as a mesh's `heap_bytes` is.
     #[must_use]
@@ -281,7 +279,6 @@ impl EdgeLines {
         })
     }
 
->>>>>>> nguyenhien
     /// The edge nearest `p` (the first of equally near ones), or `None` when there is none or
     /// `p` is not a finite point.
     #[must_use]
@@ -367,8 +364,6 @@ pub struct RimCircle {
     /// The circle's radius (mm).
     pub radius: f64,
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -382,4 +377,3 @@ mod tests {
         assert_eq!(EdgeLines::default().heap_bytes(), 0);
     }
 }
->>>>>>> nguyenhien

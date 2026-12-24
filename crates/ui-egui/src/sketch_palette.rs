@@ -547,8 +547,6 @@ pub(crate) fn shared_presentation(app: &SolveApp) -> Option<crate::panel_runtime
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Only offer individual geometric constraints. Delete expands a shared midpoint glyph,
 /// and removing a pattern relation breaks the whole pattern. Dimensions own parameters.
 fn redundant_constraints(ss: &solidcraft_engine::doc::SolvedSketch) -> Vec<Sel> {
@@ -581,7 +579,6 @@ fn redundant_constraints(ss: &solidcraft_engine::doc::SolvedSketch) -> Vec<Sel> 
         .collect()
 }
 
->>>>>>> nguyenhien
 pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
     let _language = solidcraft_ui_text::scope(&app.preferences.language);
@@ -609,11 +606,7 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         }
         return;
     }
-<<<<<<< HEAD
-    let (opts, remaining, solved, total, geometry, open_ends, untied_ends) = {
-=======
     let (opts, remaining, solved, total, geometry, open_ends, untied_ends, redundant) = {
->>>>>>> nguyenhien
         let Some(active) = app.session.active_sketch else { return };
         let st = crate::open_meshing::session_world(&app.session);
         let Some(ss) = st.sketch(active) else { return };
@@ -625,10 +618,7 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             has_geometry(&ss.sketch),
             ss.ends.open.len(),
             ss.ends.untied.len(),
-<<<<<<< HEAD
-=======
             if app.tool.is_none() && app.dialog.is_none() && !ss.sketch.view.hide_constraints { redundant_constraints(ss) } else { Vec::new() },
->>>>>>> nguyenhien
         )
     };
     let is_fully_constrained = remaining == 0 && solved && geometry;
@@ -682,10 +672,7 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     let mut cancel = false;
     let mut slice_changed = false;
     let mut tie = false;
-<<<<<<< HEAD
-=======
     let mut select_redundant = false;
->>>>>>> nguyenhien
     let mut start = None;
     // A group open for editing its contents: its name, and Close Group.
     let open_group = crate::sketch_group_tree::open_group(app);
@@ -701,13 +688,10 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     let mut blend_level = app.ui.blend_curve_continuity;
     let dim_orientation = app.tool.as_ref().filter(|t| crate::dim_view::supports_orientation(app, t)).map(|t| t.dimension_orientation);
     let mut chosen_dim_orientation = None;
-<<<<<<< HEAD
-=======
     // Automatic placement of new dimension values (#29994): the first row under More, with or
     // without the Dimension tool, so it never moves and can be set before the tool starts.
     let dim_auto = crate::dim_view::auto_place();
     let mut dim_auto_clicked = false;
->>>>>>> nguyenhien
     // Project to Surface's direction (#6994): along this sketch's normal or along that of the
     // sketch each curve is drawn in. A mode of the tool, kept for the next time it runs.
     let surface_along = app.tool.as_ref().filter(|t| t.cmd == "sketch.project_to_surface").map(|_| crate::sketch_tools::surface_along_curves());
@@ -738,11 +722,8 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         Some(kind) => std::array::from_fn(|i| i == usize::from(kind)),
         None => selected_types,
     };
-<<<<<<< HEAD
-=======
     let mut plane_hovered = false;
     let mut plane_clicked = false;
->>>>>>> nguyenhien
     let draw_body = |ui: &mut egui::Ui| {
         let t = Tokens::get();
         if let Some((name, _)) = &open_group {
@@ -765,8 +746,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         crate::scenario::publish_target("sketch_palette:status_header", status_label.rect.union(meter.rect).intersect(ui.clip_rect()));
         crate::scenario::publish_rect("sketch_palette:meter", meter.rect);
         crate::scenario::publish_count("sketch_palette:constrained_fraction", f64::from(fraction));
-<<<<<<< HEAD
-=======
         if !redundant.is_empty() {
             let label = tr!("sketch.select_redundant", count = &redundant.len().to_string());
             let button = crate::ui_kit::button(ui, label, crate::ui_kit::Button::Normal).backing_on_hover_text(tr!("sketch.select_redundant_tip"));
@@ -787,7 +766,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             plane_hovered = button.hovered();
             plane_clicked = button.clicked();
         }
->>>>>>> nguyenhien
         if open_ends > 0 {
             let text = tr!("sketch.open_ends", count = &open_ends.to_string());
             ui.label(egui::RichText::new(text).size(t.font_small).color(t.warning)).backing_on_hover_text(tr!(app, "ui.open_ends_tip"));
@@ -922,13 +900,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         if let Some((choice, _)) = orientation_row {
             chosen_dim_orientation = choice;
         }
-<<<<<<< HEAD
-        crate::dim_view::set_palette_orientation_rect(orientation_row.map(|(_, area)| area));
-        construction =
-            crate::ui_kit::checkbox_row(ui, "construction_mode", tr!("ui.palette_construction_mode"), row_types.get(1).copied().unwrap_or(false));
-        crate::ui_kit::section(ui, "more", more, false, |ui| {
-            // Keep the normal palette height and canvas click area unchanged.
-=======
         let dim_controls = orientation_row.map(|(_, area)| area);
         let mut auto_row = None;
         construction =
@@ -950,7 +921,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             // only its visible part: the palette scrolls, and a row scrolled out of view must not
             // take canvas clicks below a short palette (#29994 review)
             auto_row = Some(egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), top..=ui.min_rect().bottom()).intersect(ui.clip_rect()));
->>>>>>> nguyenhien
             toggle_selected_only =
                 crate::ui_kit::checkbox_row(ui, "constraint_glyphs_selected_only", tr!("ui.palette_constraint_glyphs_selected_only"), selected_only);
             picks_inside_clicked = crate::ui_kit::checkbox_row_with_help(
@@ -987,8 +957,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             });
         });
         section_alias("sketch_palette:options_fold", more);
-<<<<<<< HEAD
-=======
         // More's own header, folded or open: the click that opens it leaves a value being typed
         // open too, so Automatic placement under it is reached with the value kept (#29994
         // review). Its width is the palette's rows' (`min_rect`), not the window's, and only its
@@ -1002,7 +970,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             dim_controls.filter(|r| r.is_positive()),
             [auto_row, Some(fold)].into_iter().flatten().filter(|r| r.is_positive()).collect(),
         );
->>>>>>> nguyenhien
     };
     let mut draw_footer = |ui: &mut egui::Ui| {
         // A detected pen gets a way out of the tool without a keyboard. Mouse-only sessions
@@ -1074,8 +1041,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     if toggle_selected_only {
         app.ui.constraint_glyphs_selected_only = !selected_only;
     }
-<<<<<<< HEAD
-=======
     if let Some(sketch) = app.session.active_sketch {
         let owner = (app.session.uid, sketch);
         let hover = plane_hovered.then_some(owner);
@@ -1088,7 +1053,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             return;
         }
     }
->>>>>>> nguyenhien
     if let Some(choice) = chosen_open_view {
         app.ui.sketch_open_view = choice;
     }
@@ -1152,13 +1116,10 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         }
         app.ui.spline_degree = degree_text;
     }
-<<<<<<< HEAD
-=======
     if dim_auto_clicked {
         crate::dim_view::set_auto_place(!dim_auto);
         crate::dim_view::restore_edit_focus(&ctx);
     }
->>>>>>> nguyenhien
     if let Some(choice) = chosen_dim_orientation {
         crate::dim_view::set_dimension_orientation(app, choice);
         crate::dim_view::restore_edit_focus(&ctx);
@@ -1172,8 +1133,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     if tie && let Err(error) = app.run("sketch.loose_ends.tie", json!({})) {
         app.set_status(error, true);
     }
-<<<<<<< HEAD
-=======
     if select_redundant {
         match app.run("select.set", json!({ "items": redundant })) {
             Ok(_) => {
@@ -1189,7 +1148,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
             Err(error) => app.set_status(error, true),
         }
     }
->>>>>>> nguyenhien
     if close_group && let Some((_, group)) = &open_group {
         crate::sketch_group_tree::close_contents(app, group);
     }
@@ -1210,8 +1168,6 @@ pub(crate) fn shared_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Choosing a new support needs the model picker. Make finishing the current edit explicit
 /// and let the normal Redefine Sketch Plane panel preview the change before applying it.
 fn change_plane_confirmed(ctx: &egui::Context, owner: (u64, u64), clicked: bool) -> bool {
@@ -1228,7 +1184,6 @@ fn change_plane_confirmed(ctx: &egui::Context, owner: (u64, u64), clicked: bool)
     action == Action::Ok
 }
 
->>>>>>> nguyenhien
 /// The inner margin of the options panel's body, between the panel's edge and its rows: the
 /// sketch palette's and Assemble mode's snap bar's.
 pub(crate) fn body_inset() -> egui::Margin {

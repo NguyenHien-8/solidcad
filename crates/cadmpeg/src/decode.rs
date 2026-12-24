@@ -226,10 +226,7 @@ pub(crate) fn validated(name: &str, format: &str, ir: &mut CadIr, bytes: &[u8], 
         ctx.finish_session().map_err(|e| e.to_string())?;
         Ok(validation)
     };
-<<<<<<< HEAD
-=======
     relink_unread_entries(ir);
->>>>>>> nguyenhien
     let left_out = drop_loose_shells(ir);
     if !left_out.is_empty() {
         let shells: std::collections::HashSet<&str> = ir.geometry.shells.iter().map(|s| s.id.as_str()).collect();
@@ -258,8 +255,6 @@ pub(crate) fn validated(name: &str, format: &str, ir: &mut CadIr, bytes: &[u8], 
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Link each archive entry of a FreeCAD file that could not be read to the document. cadmpeg 0.7.12
 /// links such an entry to its span of the archive, which it lists at `DecodeDepth::Design` only, so
 /// at `DecodeDepth::Geometry` the check would refuse the whole file for a damaged preview picture.
@@ -281,7 +276,6 @@ fn relink_unread_entries(ir: &mut CadIr) {
     }
 }
 
->>>>>>> nguyenhien
 /// cadmpeg's loss for an edge of a wire shell that a face's boundary owns as well.
 const WIRE_OWNERSHIP: &str = "fcstd/topology.wire-ownership-retained";
 

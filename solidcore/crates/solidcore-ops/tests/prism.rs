@@ -3946,8 +3946,6 @@ fn loop_distance_is_the_gap_between_loops_and_zero_where_they_touch() {
     assert_eq!(loop_distance(&square(0.0), &square(3.0), f64::NAN), None);
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn round_planar_offsets_match_parallel_body_area_and_erosion() {
     use solidcore_ops::prism::offset_planar_regions;
@@ -4113,7 +4111,6 @@ fn grouped_planar_openings_stop_when_fuel_runs_out() {
     panic!("the cut never fit its fuel");
 }
 
->>>>>>> nguyenhien
 /// tangency-labs/solidcore#3751: a planar union whose second operand contains a gently curving
 /// polyline (as a skewed sheet-metal bend zone's side does) runs `boolean_2d` cleanup before
 /// copying that face into the primary operand. When `Line::join_with` merges `(-2e-5, 3) -> (0, 2)`

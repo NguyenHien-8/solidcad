@@ -162,12 +162,7 @@ use crate::nurbs::b_spline_surface_n_lib::p2::{EvaluateFlags, OrientType};
 use crate::nurbs::math::gamma;
 use crate::surface::implicit::AnalyticSupport;
 use crate::surface::normal_cone::intersection_reach;
-<<<<<<< HEAD
-use crate::surface::surface::p1::map_to_2d_on_curve;
-use crate::surface::surface::p2::surface_cache;
-=======
 use crate::surface::surface::p1::{cache_tolerances, make_surface_cache, map_to_2d_on_curve};
->>>>>>> nguyenhien
 use crate::surface::surface::Surface;
 use crate::surface::surface_point_solve::p2::with_out_of_bounds_enabled;
 use crate::EntityRef;
@@ -1672,8 +1667,6 @@ impl<O: ClassObject> CurveClassification<O> {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// Every non-null object referenced by any interval start, mid, or end point
     /// classification, collected once so repeated membership queries avoid scanning `data`.
     #[must_use]
@@ -1693,7 +1686,6 @@ impl<O: ClassObject> CurveClassification<O> {
         out
     }
 
->>>>>>> nguyenhien
     /// The curve geometry, or an error for no curve.
     pub(super) fn curve_geometry<'g>(
         &self,
@@ -2342,10 +2334,6 @@ pub fn get_cci_surface_gaps<S: Copy>(
             let guess = ignored(uv_curve.evaluate_point(k, t_param))?.unwrap_or(Vec3::UNDEF);
             surface_local_point_solve(k, surface, point, Point2::new(guess.x, guess.y))?
         } else {
-<<<<<<< HEAD
-            // get classCurvePoint/surf dist without checking trim boundaries
-            let _cache = surface_cache::<()>(k, surface, None)?;
-=======
             // get classCurvePoint/surf dist without checking trim boundaries;
             // during a Boolean operation match the deferred tree build instead of
             // building and discarding a subdivision tree before the point solve
@@ -2354,7 +2342,6 @@ pub fn get_cci_surface_gaps<S: Copy>(
             } else {
                 let _cache = make_surface_cache::<()>(k, surface, None)?;
             }
->>>>>>> nguyenhien
             let size = surface_approximate_size(k, surface)?;
             match surface_global_point_solve(k, surface, size, point)? {
                 Some(s) => Some(s),
@@ -3660,8 +3647,6 @@ mod tests {
         // A retained point supplies its distance; its mere existence is not a hit.
         assert!(gaps.curve_surface_gap > 1.0);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn get_cci_surface_gaps_accepts_face_owned_surface() {
@@ -3698,5 +3683,4 @@ mod tests {
             assert!((gaps.curve_surface_gap - 0.5).abs() < 1e-12);
         }
     }
->>>>>>> nguyenhien
 }

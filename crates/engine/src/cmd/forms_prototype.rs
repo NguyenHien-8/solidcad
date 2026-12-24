@@ -9,10 +9,7 @@ use serde_json::{Value, json};
 use solidcraft_geom::prelude::*;
 
 mod blend;
-<<<<<<< HEAD
-=======
 mod extrude;
->>>>>>> nguyenhien
 #[cfg(test)]
 mod freeze_tests;
 mod pipe;
@@ -52,10 +49,7 @@ const REMOVE_REFINED_WELD: TypedContract<params::RemoveRefinedWeld> = TypedContr
 const MATCH: TypedContract<params::Match> = TypedContract::new();
 const SURFACE: TypedContract<params::Surface> = TypedContract::new();
 const PIPE: TypedContract<params::Pipe> = TypedContract::new();
-<<<<<<< HEAD
-=======
 const EXTRUDE: TypedContract<params::Extrude> = TypedContract::new();
->>>>>>> nguyenhien
 const BLEND_IMPORT: TypedContract<params::BlendImport> = TypedContract::new();
 const BLEND_EXPORT: TypedContract<params::BlendExport> = TypedContract::new();
 
@@ -65,11 +59,7 @@ macro_rules! form_state_doc {
     () => {
         " → the Form editor's state: active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm, faces, parameters, \
          editing_feature, finish_options, parts, consumed_features, imported, hierarchy, pipe, pipe_segments, profile, matching, match_report, \
-<<<<<<< HEAD
-         edge_creases, vertex_creases, symmetry, symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step through), revision"
-=======
          edge_creases, vertex_creases, symmetry, symmetry_plane, result (solid|surface|null), levels, triangles, undo and redo (how many Form edits each can step through), revision"
->>>>>>> nguyenhien
     };
 }
 
@@ -83,12 +73,9 @@ pub static COMMANDS: &[CommandSpec] = &[
     CommandSpec::new("form.pipe","Form Pipe",crate::checked!("form.pipe",pipe::create)).begins_edit().icon("edit").at("SURFACE","FORMS")
         .noundo().doc_only().contract(&PIPE).output(output_schema_for::<params::Reply>)
         .params("sketch and optional curves, or body and optional edges: source path; diameter?, section_density?:1..12, path_samples?:1..20. Overrides replace the segment list; zero diameter/samples inherit globals. regenerate?: false, required to replace a sculpted pipe cage."),
-<<<<<<< HEAD
-=======
     CommandSpec::new("form.extrude","Form Extrude",crate::checked!("form.extrude",extrude::create)).begins_edit().icon("edit").at("SURFACE","FORMS")
         .noundo().doc_only().contract(&EXTRUDE).output(output_schema_for::<params::Reply>)
         .params("sketch and optional curves, or body and optional edges: one closed, flat profile of at most 128 curves that does not cross itself; distance?: mm along the normal of the profile's plane, either way (20); symmetric?: false; segments?: 3..256 around the profile (16); layers?: 1..64 along the distance (2), at most 1875 cage faces in all; corner_angle?: degrees, 1..180 (30), a sharper turn of the profile stays a sharp edge; caps?: true, close both ends. regenerate?: false, required to replace a sculpted cage."),
->>>>>>> nguyenhien
     CommandSpec::new("form.surface","Form Surface",crate::checked!("form.surface",surface)).begins_edit().icon("edit").at("SURFACE","FORMS")
         .noundo().doc_only().contract(&SURFACE).output(output_schema_for::<params::Reply>)
         .params("body, face: existing CAD source; segments?: [U,V] (2,2); continuity?:0|1. Edit interior guide points while retaining the source rim; Finish replaces that face in its solid. A retained-repair tool preview requires reattach:{swap,reverse_u,reverse_v} and unchanged guide counts."),
@@ -179,11 +166,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params("tolerance?: active/saved Finish tolerance, 0.05 mm by default (the app's Forms CAD tolerance). Read-only checks of the active fitted Form before Finish booleans; staged Forms are counted but not checked. Reports sampled-fit metrics, conversion stage, shape kind, and separate record/SMLib passed, failed, not-supported or not-run coverage. Does not change Finish acceptance policy."),
     CommandSpec::new("form.prototype.finish_options","Form Finish Options",crate::checked!("form.prototype.finish_options",finish_options)).icon("edit")
         .noundo().doc_only().contract(&FINISH_OPTIONS).output(output_schema_for::<params::FinishOptions>)
-<<<<<<< HEAD
-        .params("tolerance?: CAD fitting expression in mm; operation?: new|join|cut|intersect|new_component. Stages output settings in the active Form without committing it."),
-=======
         .params("tolerance?: CAD fitting expression in mm; operation?: new|join|cut|intersect|new_component; result?: solid|surface, what Finish makes. Stages output settings in the active Form without committing it."),
->>>>>>> nguyenhien
     CommandSpec::new("form.repair","Repair Form Support",crate::checked!("form.repair",repair)).icon("edit").noundo().doc_only().contract(&EDIT).output(output_schema_for::<params::RepairReply>)
         .params("feature: saved associated Form id. Explicitly open structurally valid retained source after support resolution fails; ordinary edit stays strict. Reattach through a qualified tool preview and Apply, or Cancel; unresolved source cannot Finish."),
     CommandSpec::new("form.edit","Edit Form",crate::checked!("form.edit",edit)).icon("edit").noundo().doc_only().contract(&EDIT).output(output_schema_for::<params::Reply>)
@@ -203,11 +186,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&CREATE)
         .output(output_schema_for::<params::Reply>)
         .params(
-<<<<<<< HEAD
-            "primitive?: box|cylinder|quadball|sphere|pipe|face|torus|tube; dimensions?: [x,y,z] mm; segments?: [x,y,z]; radii?: [major,minor]; path?: [[x,y,z]]; size?: 40 mm; spans?: 2; levels?: 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable source.",
-=======
             "result?: solid|surface, what Finish makes (the Model tab's button starts solid, the Surface tab's surface; omitted, a closed cage makes a solid and an open one a surface; solid refuses an open cage at Finish); primitive?: box|cylinder|quadball|sphere|pipe|face|torus|tube; dimensions?: [x,y,z] mm; segments?: [x,y,z]; radii?: [major,minor]; path?: [[x,y,z]]; size?: 40 mm; spans?: 2; levels?: 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable source.",
->>>>>>> nguyenhien
         ),
     CommandSpec::new("form.prototype.set_vertices", "Pull Form Vertices", crate::checked!("form.prototype.set_vertices", set)).icon("move")
         .noundo()
@@ -268,15 +247,10 @@ fn keeps_net(s: &Session) -> Result<()> {
     }
     Ok(())
 }
-<<<<<<< HEAD
-fn parse<T: serde::de::DeserializeOwned>(p: &Value) -> Result<T> {
-    serde_json::from_value(p.clone()).map_err(|e| EngineError::Other(e.to_string()))
-=======
 /// The command's parameters as `T`, refused in the contract's words with the parameter named. The
 /// command's own name is left empty: `Session::execute` puts it in.
 fn parse<T: serde::de::DeserializeOwned>(p: &Value) -> Result<T> {
     crate::schema::read("", p)
->>>>>>> nguyenhien
 }
 fn form(s: &mut Session) -> Result<&mut crate::forms_prototype::Form> {
     let f = raw_form(s)?;
@@ -307,12 +281,8 @@ fn tool_preview(s: &mut Session, p: &Value) -> Result<Value> {
     let mut scratch = s.scratch();
     scratch.forms_prototype = Some(Box::new(source.as_ref().clone()));
     type Preview = (&'static str, bool, fn(&mut Session, &Value) -> Result<Value>);
-<<<<<<< HEAD
-    let operations: [Preview; 11] = [
-=======
     let operations: [Preview; 12] = [
         ("extrude", args.extrude.is_some(), extrude::create),
->>>>>>> nguyenhien
         ("pipe", args.pipe.is_some(), pipe::create),
         ("surface", args.surface.is_some(), if repairing_surface { surface_repair } else { surface }),
         ("matching", args.matching.is_some(), if repairing_match { matching_repair } else { matching }),
@@ -400,16 +370,9 @@ fn create(s: &mut Session, p: &Value) -> Result<Value> {
     if s.forms_prototype.as_ref().is_some_and(|f| f.tool_original.is_some()) {
         return Err(EngineError::Other("apply or cancel the active Form tool first".into()));
     }
-<<<<<<< HEAD
-    if s.forms_prototype.as_ref().and_then(|form| form.editing_feature).is_some_and(|id| refined_weld::attached(&s.doc, id)) {
-        return Err(EngineError::Other("remove the refined Weld before replacing its Form source".into()));
-    }
-    let p: params::Create = parse(p)?;
-=======
     refined_weld::check_replace(s)?;
     let p: params::Create = parse(p)?;
     let result = p.result.map(crate::doc::forms::FormResult::from);
->>>>>>> nguyenhien
     if s.active_sketch.is_some() {
         return Err(EngineError::Other("finish the active sketch before starting a Form".into()));
     }
@@ -428,12 +391,9 @@ fn create(s: &mut Session, p: &Value) -> Result<Value> {
     } else {
         s.forms_prototype = Some(Box::new(f));
     }
-<<<<<<< HEAD
-=======
     if let Some(form) = s.forms_prototype.as_mut().filter(|_| result.is_some()) {
         form.set_result(result);
     }
->>>>>>> nguyenhien
     Ok(s.forms_prototype.as_ref().map_or_else(|| json!({"active":false}), |f| f.inspect()))
 }
 fn match_state(s: &Session) -> Result<crate::doc::ModelState> {
@@ -503,10 +463,7 @@ fn surface_with_mode(s: &mut Session, p: &Value, retained: bool) -> Result<Value
         hierarchy: None,
         symmetry: None,
         frozen: Default::default(),
-<<<<<<< HEAD
-=======
         result: None,
->>>>>>> nguyenhien
     };
     if let Some(current) = &s.forms_prototype
         && let (Some(old), Some(next)) = (&current.profile, &definition.profile)
@@ -859,11 +816,7 @@ fn finish_options(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let active = form(s)?;
     active.update_finish_options(update);
-<<<<<<< HEAD
-    Ok(json!(active.finish_options))
-=======
     Ok(json!(active.finish_options_reply()))
->>>>>>> nguyenhien
 }
 // Named support identity is authoritative. Its original point can legitimately
 // be stale after a source edit or a component move; recapturing that hint on every
@@ -919,12 +872,9 @@ fn commit(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let f = s.forms_prototype.as_ref().ok_or_else(|| EngineError::Other("no Form is being edited".into()))?;
     let component = f.authoring_component;
-<<<<<<< HEAD
-=======
     if component != 0 && !s.doc.components.iter().any(|c| c.id == component) {
         return Err(EngineError::Other("the component this Form was started in was deleted: Cancel the Form".into()));
     }
->>>>>>> nguyenhien
     let path = f.authoring_path.clone();
     let before = (s.active_component, std::mem::replace(&mut s.active_occurrence_path, path));
     s.active_component = component;
@@ -993,11 +943,8 @@ fn commit_in_author(s: &mut Session, p: &Value, ownership: &super::extrude_compo
         definition.profile = Some(Box::new(profile));
         definition.cage = cage;
     }
-<<<<<<< HEAD
-=======
     // A solid Form's cage is closed by Finish; the edits before it may leave openings.
     crate::doc::forms::check_result(&definition)?;
->>>>>>> nguyenhien
     if let Some(feature) = form.editing_feature.and_then(|id| s.doc.feature(id)) {
         let frame = if feature.component == s.active_component { s.active_component_frame() } else { s.doc.component_transform(feature.component) };
         let inverse = crate::doc::mat_inverse(&frame).ok_or_else(|| EngineError::Other("the Form component frame is not invertible".into()))?;
@@ -1721,8 +1668,6 @@ mod tests {
         assert!(crate::schema::tests::conforms(schema, schema, &reply), "{reply}");
     }
 
-<<<<<<< HEAD
-=======
     /// A Form started in a component that is deleted before it is finished is refused on Finish
     /// and stays open to cancel: it had made a feature in a component the design no longer has.
     #[test]
@@ -1886,7 +1831,6 @@ mod tests {
         assert!(old.model.state().bodies.iter().find(|b| b.feature == id).unwrap().body.is_surface());
     }
 
->>>>>>> nguyenhien
     /// Pull's reply and its preview's carry `pull`: the points moved and left, and how the Form
     /// stands against the target. The output schema names it and describes all of it, so a
     /// reply matches the schema and one with a verdict of no kind does not (`pull` was in
@@ -4260,10 +4204,7 @@ mod tests {
             imported: None,
             symmetry: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         }
     }
     #[test]
@@ -4464,10 +4405,7 @@ mod tests {
                 profile: None,
                 matching: None,
                 frozen: Default::default(),
-<<<<<<< HEAD
-=======
                 result: None,
->>>>>>> nguyenhien
             };
             s.forms_prototype = Some(Box::new(crate::forms_prototype::Form::from_definition(definition, 2, None).unwrap()));
             s.execute("form.prototype.commit", &json!({"name": if lower {"Lower"} else {"Upper"}, "tolerance": 0.05})).unwrap()["feature"]
@@ -4591,8 +4529,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn form_extrude_and_pipe_refuse_to_replace_the_source_of_a_refined_weld_before_they_edit() {
         let (mut s, [a, b]) = refined_weld_fixture(0.0);
         // A profile before both Forms on the timeline, where the edited Form may follow it.
@@ -4617,7 +4553,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn saved_object_weld_cancel_preserves_incoming_links_and_finish_is_one_document_action() {
         let mut s = Session::default();
         s.execute("form.prototype.create", &json!({"size":10,"segments":[1,1,1],"levels":1})).unwrap();
@@ -5059,10 +4994,7 @@ mod tests {
             profile: None,
             matching: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         let mut s = Session {
             forms_prototype: Some(Box::new(crate::forms_prototype::Form::from_definition(definition.clone(), 1, None).unwrap())),
@@ -6074,10 +6006,7 @@ mod tests {
             profile: None,
             symmetry: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         let mut s = Session {
             forms_prototype: Some(Box::new(crate::forms_prototype::Form::from_definition(before.clone(), 1, None).unwrap())),
@@ -7248,10 +7177,7 @@ mod tests {
             hierarchy: None,
             placement: Default::default(),
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         s.forms_prototype = Some(Box::new(crate::forms_prototype::Form::from_definition(definition, 0, None).unwrap()));
         s.execute("form.prototype.match", &json!({"body":"RoundSupport","face":top,"edge":[ring[0],ring[1]],"order":order})).unwrap();
@@ -8582,8 +8508,6 @@ mod tests {
         assert!(message.starts_with("select at most256 matching hierarchical targets; ") && message.ends_with(" points would move"), "{message}");
     }
     #[test]
-<<<<<<< HEAD
-=======
     fn a_form_command_refuses_a_wrong_or_missing_parameter_naming_the_command_and_the_parameter() {
         // Each call is refused before anything else is looked at. The refusal named neither the
         // command nor the parameter: it was serde's own text ("invalid type: string \"x\", expected f64").
@@ -8610,7 +8534,6 @@ mod tests {
         assert!(wrong.is_empty(), "refusals that do not name the command and the parameter:\n{}", wrong.join("\n"));
     }
     #[test]
->>>>>>> nguyenhien
     fn smooth_leaves_the_rim_of_a_trim_wall_to_the_form() {
         // A refined sheet with one small face deleted and a wall drawn up from a side of the hole.
         let mut s = Session::default();

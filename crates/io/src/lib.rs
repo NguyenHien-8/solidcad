@@ -36,10 +36,7 @@ pub use design::DesignFile;
 pub use design::DesignStampFacts;
 pub use design::FileKind;
 pub use design::ImportCache;
-<<<<<<< HEAD
-=======
 pub use design::KeptLink;
->>>>>>> nguyenhien
 pub use design::MAX_FORM_DRAFT_BYTES;
 pub use design::OpenPgpSignature;
 pub use design::OpenPgpSigner;
@@ -63,29 +60,19 @@ pub use design::design_text;
 pub use design::file_kind;
 pub use design::has_design_provenance;
 pub use design::has_form_recovery_draft;
-<<<<<<< HEAD
-pub use design::inspect_design_links_and_content_sha256;
-pub use design::is_design_container;
-pub use design::large_file_text;
-=======
 pub use design::import_store_identity;
 pub use design::inspect_design_links_and_content_sha256;
 pub use design::is_design_container;
 pub use design::large_file_text;
 pub use design::max_model_records;
->>>>>>> nguyenhien
 pub use design::read_container_bytes;
 pub use design::read_design_file;
 pub use design::read_design_file_once;
 pub use design::read_design_file_to_open;
 pub use design::read_design_file_to_show;
-<<<<<<< HEAD
-pub use design::read_design_geometry;
-=======
 pub use design::read_design_for_rebuild;
 pub use design::read_design_geometry;
 pub use design::read_design_kept_links_bytes;
->>>>>>> nguyenhien
 pub use design::read_design_link_paths;
 pub use design::read_design_link_paths_bytes;
 pub use design::read_design_link_paths_file;
@@ -120,10 +107,7 @@ pub use design::write_recovery_container;
 pub use design::write_recovery_container_reusing;
 pub use design::written_design_provenance_chain;
 pub use design::{DesignPreview, PreviewInstance};
-<<<<<<< HEAD
-=======
 pub use formats::Format;
->>>>>>> nguyenhien
 pub use glb::DEFAULT_COLOR as GLB_DEFAULT_COLOR;
 pub use glb::GlbOptions;
 pub use glb::MAX_GLB_BYTES;
@@ -147,12 +131,6 @@ pub use native_cad::RecordsRead;
 pub use native_cad::SurfaceMap;
 pub use native_cad::SurfacePlan;
 pub use native_cad::USD_EXTS;
-<<<<<<< HEAD
-pub use native_cad::cadmpeg_export;
-pub use native_cad::cadmpeg_iges_records;
-pub use native_cad::cadmpeg_step_records;
-pub use native_cad::detects_freecad;
-=======
 pub use native_cad::cad_extension;
 pub use native_cad::cadmpeg_export;
 pub use native_cad::cadmpeg_iges_records;
@@ -160,7 +138,6 @@ pub use native_cad::cadmpeg_step_records;
 pub use native_cad::creo_unversioned;
 pub use native_cad::detects_freecad;
 pub use native_cad::is_creo_path;
->>>>>>> nguyenhien
 pub use native_cad::is_freecad_path;
 pub use native_cad::is_native_cad_path;
 pub use native_cad::is_usd_path;
@@ -172,10 +149,7 @@ pub use native_cad::native_cad_to_step;
 pub use native_cad::read_usd;
 pub use native_cad::usd_from_design;
 pub use native_cad::usd_records;
-<<<<<<< HEAD
-=======
 pub use native_cad::{dialog_extensions, dialog_last_extensions, dialog_patterns};
->>>>>>> nguyenhien
 pub mod paper;
 mod pat;
 mod pcd;
@@ -218,15 +192,10 @@ pub use dxf::DxfReadProfile;
 pub use dxf::DxfWriteOptions;
 pub use dxf::dxf_text_from_bytes;
 pub use dxf::read_dxf;
-<<<<<<< HEAD
-pub use dxf::read_dxf_file;
-pub use dxf::read_dxf_file_with_profile;
-=======
 pub use dxf::read_dxf_counting;
 pub use dxf::read_dxf_file;
 pub use dxf::read_dxf_file_with_profile;
 pub use dxf::read_dxf_thinned;
->>>>>>> nguyenhien
 pub use dxf::write_dxf;
 pub use dxf::write_dxf_entities;
 pub use dxf::write_dxf_opts;
@@ -263,11 +232,7 @@ pub use dxf_out::write_dxf_drawing_units;
 pub use dxf_out::write_dxf_file;
 pub use dxf_out::write_dxf_file_as;
 pub use dxf_out::write_dxf_file_with_text_bounds;
-<<<<<<< HEAD
-pub use dxf3d::{Entity3, Geom3, flatten_closed_loops, layers_3d, place_entities, read_dxf_3d, read_dxf_3d_counting, spans_z, xy_bounds_3d};
-=======
 pub use dxf3d::{Entity3, Geom3, bounds_3d, flatten_closed_loops, layers_3d, place_entities, read_dxf_3d, read_dxf_3d_counting, spans_z};
->>>>>>> nguyenhien
 pub use excellon::DrillArc;
 pub use excellon::DrillHit;
 pub use excellon::DrillSlot;
@@ -325,10 +290,7 @@ pub use gltf_in::read_gltf;
 mod kicad_in;
 pub use kicad_in::DEFAULT_BOARD_COLOR;
 pub use kicad_in::KicadBoard;
-<<<<<<< HEAD
-=======
 pub use kicad_in::KicadComponentBodies;
->>>>>>> nguyenhien
 pub use kicad_in::KicadCopper;
 pub use kicad_in::KicadDrill;
 pub use kicad_in::KicadFootprint;
@@ -340,10 +302,7 @@ pub use kicad_in::KicadModelFile;
 pub use kicad_in::KicadOptions;
 pub use kicad_in::KicadPad;
 pub use kicad_in::KicadRepresentation;
-<<<<<<< HEAD
-=======
 pub use kicad_in::KicadSolderMask;
->>>>>>> nguyenhien
 pub use kicad_in::KicadStroke;
 pub use kicad_in::KicadText;
 pub use kicad_in::KicadVia;
@@ -410,11 +369,7 @@ pub fn source_commit() -> &'static str {
 }
 
 /// The commit [`set_source_commit`] recorded, if the program set one.
-<<<<<<< HEAD
-pub(crate) fn source_commit_set() -> Option<&'static str> {
-=======
 pub fn source_commit_set() -> Option<&'static str> {
->>>>>>> nguyenhien
     SOURCE_COMMIT.get().copied()
 }
 
@@ -500,15 +455,7 @@ pub const MAX_STEP_BYTES: usize = 512 << 20;
 /// Is this a CAD file read as an Import base feature: STEP (`.step` / `.stp`), IGES
 /// (`.igs` / `.iges`) or a format read through cadmpeg ([`is_native_cad_path`]), any case?
 pub fn is_step_path(path: &str) -> bool {
-<<<<<<< HEAD
-    std::path::Path::new(path)
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| ["step", "stp", "igs", "iges"].iter().any(|x| e.eq_ignore_ascii_case(x)))
-        || is_native_cad_path(path)
-=======
     formats::target_of(path) == Some(formats::ImportTarget::Brep)
->>>>>>> nguyenhien
 }
 
 /// Is this an IGES file name (`.igs` / `.iges`, any case)?
@@ -749,11 +696,7 @@ fn iges_encoding(bytes: &[u8]) -> &'static encoding_rs::Encoding {
     detector.guess(None, true)
 }
 
-<<<<<<< HEAD
-fn iges_decoder(bytes: &[u8]) -> impl Fn(&[u8]) -> String {
-=======
 pub(crate) fn iges_decoder(bytes: &[u8]) -> impl Fn(&[u8]) -> String {
->>>>>>> nguyenhien
     let encoding = iges_encoding(bytes);
     move |value| encoding.decode_without_bom_handling(value).0.into_owned()
 }
@@ -850,27 +793,6 @@ pub fn step_import_feature_selection(
         return Err(IoError::Invalid("`body_index` requires a STEP file and the SolidCraft reader".into()));
     }
     let _span = solidcraft_profile::span("import", "step_import_feature_named");
-<<<<<<< HEAD
-    limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
-    if reader == StepReader::Cadmpeg && is_iges_path(file) {
-        return records_import_feature(cadmpeg_iges_records(bytes, file).map_err(IoError::Invalid)?, file, names);
-    }
-    if reader == StepReader::Cadmpeg && is_step_path(file) && !is_native_cad_path(file) {
-        return records_import_feature(cadmpeg_step_records(bytes, file).map_err(IoError::Invalid)?, file, names);
-    }
-    if reader == StepReader::Cadmpeg && is_native_cad_path(file) {
-        return records_import_feature(native_cad_records(bytes, file).map_err(IoError::Invalid)?, file, names);
-    }
-    // STEP is 7-bit text with escapes; tolerate stray 8-bit bytes. IGES and the cadmpeg formats
-    // are restated as STEP (the feature keeps that STEP text).
-    let (text, iges_warnings) = if is_native_cad_path(file) {
-        native_cad_to_step(bytes, file).map_err(IoError::Invalid)?
-    } else if is_iges_path(file) {
-        solidcraft_kernel::iges_to_step_bytes(bytes, &iges_decoder(bytes)).map_err(IoError::Invalid)?
-    } else {
-        (step_text(bytes), Vec::new())
-    };
-=======
     // A name of no CAD format holds STEP text (a link keeps the name of the file it came from).
     if !is_step_path(file) {
         limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
@@ -896,7 +818,6 @@ pub(crate) fn restated_import_feature(
     names: StepNames,
     body_index: Option<usize>,
 ) -> Result<StepFeature> {
->>>>>>> nguyenhien
     // The limit of a file being imported is the limit of its format, not the design file's
     // (#2721): the restated text is checked against the import limit, and the design file
     // limit applies to the design that is saved, which refuses it there.
@@ -942,11 +863,7 @@ pub(crate) fn restated_import_feature(
             records: None,
             body_index,
         },
-<<<<<<< HEAD
-        warnings: iges_warnings.into_iter().chain(imp.warnings.iter().cloned()).collect(),
-=======
         warnings: restated.into_iter().chain(imp.warnings.iter().cloned()).collect(),
->>>>>>> nguyenhien
         import: imp,
     })
 }
@@ -992,11 +909,7 @@ pub fn usd_import_feature(bytes: &[u8], file: &str, names: StepNames) -> Result<
 /// shows only through its body's own shape) are not built, unless nothing else is; a Rhino file's
 /// hidden objects are its user's own choice, so they are built and start hidden. The format is
 /// the one cadmpeg detects in the contents, not the file's name.
-<<<<<<< HEAD
-fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Result<StepFeature> {
-=======
 pub(crate) fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Result<StepFeature> {
->>>>>>> nguyenhien
     let RecordsRead { records, warnings: decode_warnings, freecad, preprocessor, description } = read;
     design::check_step_importable_bytes(solidcraft_kernel::records_digest(&records)?.bytes)?;
     let mut imp = solidcraft_kernel::records_import_shared(&records)?;
@@ -1029,8 +942,6 @@ pub(crate) fn records_import_feature(read: RecordsRead, file: &str, names: StepN
         _ => stem,
     };
     let file_name = std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
-<<<<<<< HEAD
-=======
     // A part that came in as surfaces and an assumed unit come before what the decoder says, which
     // can be hundreds of notes: a caller that shows only the first warning shows one that matters.
     let main = |w: &String| {
@@ -1039,7 +950,6 @@ pub(crate) fn records_import_feature(read: RecordsRead, file: &str, names: StepN
     };
     let (first, rest): (Vec<String>, Vec<String>) = imp.warnings.iter().cloned().partition(main);
     let warnings = first.into_iter().chain(decode_warnings).chain(rest).collect();
->>>>>>> nguyenhien
     Ok(StepFeature {
         name,
         body_names,
@@ -1052,11 +962,7 @@ pub(crate) fn records_import_feature(read: RecordsRead, file: &str, names: StepN
             records: Some(solidcraft_kernel::SharedRecords::new(records)),
             body_index: None,
         },
-<<<<<<< HEAD
-        warnings: decode_warnings.into_iter().chain(imp.warnings.iter().cloned()).collect(),
-=======
         warnings,
->>>>>>> nguyenhien
         import: imp,
     })
 }
@@ -1104,15 +1010,7 @@ pub fn native_records_import_feature(design_name: &str, bodies: &[solidcraft_ker
 /// Is this a mesh file we import (`.3mf`, `.stl`, `.obj`, `.glb`, `.gltf`, or OpenUSD's `.usd`,
 /// `.usda`, `.usdc` and `.usdz`, any case)?
 pub fn is_mesh_path(path: &str) -> bool {
-<<<<<<< HEAD
-    std::path::Path::new(path)
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| ["3mf", "stl", "obj", "glb", "gltf"].iter().any(|x| e.eq_ignore_ascii_case(x)))
-        || is_usd_path(path)
-=======
     formats::target_of(path) == Some(formats::ImportTarget::Mesh)
->>>>>>> nguyenhien
 }
 
 /// A 3MF, STL, OBJ, glTF or OpenUSD file read as a mesh import feature.
@@ -1139,8 +1037,6 @@ pub fn mesh_import_feature_in(bytes: &[u8], file: &str, mm_per_unit: f64) -> Res
     mesh_import_feature_in_prepared(bytes, file, mm_per_unit).map(|(feature, _)| feature)
 }
 
-<<<<<<< HEAD
-=======
 /// Why the object `o`, in a unit of `mm_per_unit` millimetres and not yet scaled, can't be
 /// imported at that unit: a coordinate that isn't finite, or one past the limit of a coordinate
 /// ([`solidcraft_doc::point_cloud::MAX_COORD`]) once scaled. The message names the limit, how
@@ -1184,7 +1080,6 @@ fn mesh_out_of_range(o: &MeshObject, mm_per_unit: f64) -> Option<String> {
     ))
 }
 
->>>>>>> nguyenhien
 /// Read a mesh import and return the already validated mesh bodies, when the reader builds
 /// them to validate the source. The command can reuse them on its first evaluation.
 pub fn mesh_import_feature_in_prepared(
@@ -1193,62 +1088,6 @@ pub fn mesh_import_feature_in_prepared(
     mm_per_unit: f64,
 ) -> Result<(MeshFeature, Option<solidcraft_doc::PreparedMeshImport>)> {
     let _span = solidcraft_profile::span("import", "mesh_import_feature");
-<<<<<<< HEAD
-    if !mm_per_unit.is_finite() || mm_per_unit <= 0.0 {
-        return Err(IoError::Invalid("the unit must be a positive number of millimetres".into()));
-    }
-    let own_units = |what: &str| {
-        if mm_per_unit == 1.0 {
-            Ok(())
-        } else {
-            Err(IoError::Invalid(format!("a {what} file states its own units; a unit applies to STL, OBJ and PLY files")))
-        }
-    };
-    if is_gltf_path(file) {
-        own_units("glTF")?;
-        let mut no_files = |name: &str| Err(format!("`{name}` can't be read here"));
-        let mut g = read_gltf(bytes, file, &mut no_files)?;
-        g.flatten();
-        return Ok((g.feature, None));
-    }
-    if is_usd_path(file) {
-        own_units("OpenUSD")?;
-        let (mut g, _) = read_usd(bytes, file)?;
-        g.flatten();
-        return Ok((g.feature, None));
-    }
-    // A mesh file is read up to the limit for STEP and import files, which Preferences raise
-    // (#17446, #14548).
-    limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
-    let path = std::path::Path::new(file);
-    let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).filter(|s| !s.trim().is_empty()).unwrap_or_else(|| "Mesh".into());
-    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
-    let (mut objects, warnings) = if ext == "obj" {
-        obj::read_obj(bytes, &stem)?
-    } else if ext == "ply" {
-        ply::read_ply_mesh(bytes, &stem)?
-    } else if ext == "stl" {
-        let tris = read_stl(bytes)?;
-        if tris.is_empty() {
-            return Err(IoError::Invalid("STL has no triangles".into()));
-        }
-        let positions: Vec<Vec3> = tris.iter().flatten().map(|v| Vec3::new(v[0] as f64, v[1] as f64, v[2] as f64)).collect();
-        let n = u32::try_from(tris.len()).map_err(|_| IoError::Invalid("STL too large".into()))?;
-        let triangles = (0..n).map(|i| [i * 3, i * 3 + 1, i * 3 + 2]).collect();
-        (vec![MeshObject { name: stem.clone(), positions, triangles, ..Default::default() }], Vec::new())
-    } else {
-        own_units("3MF")?;
-        read_3mf(bytes)?
-    };
-    if mm_per_unit != 1.0 {
-        let limit = solidcraft_doc::point_cloud::MAX_COORD;
-        for o in &mut objects {
-            for p in &mut o.positions {
-                *p = *p * mm_per_unit;
-                if ![p.x, p.y, p.z].iter().all(|v| v.is_finite() && v.abs() <= limit) {
-                    return Err(IoError::Invalid(format!("mesh `{}` is out of range at this unit", o.name)));
-                }
-=======
     let options = formats::ReadOptions { mm_per_unit, ..Default::default() };
     let mut no_files = |name: &str| Err(format!("`{name}` can't be read here"));
     let mut read = formats::read_mesh(bytes, file, &options, &mut no_files)?;
@@ -1278,17 +1117,12 @@ pub(crate) fn mesh_objects_read(
             }
             for p in &mut o.positions {
                 *p = *p * mm_per_unit;
->>>>>>> nguyenhien
             }
         }
     }
     let name = match objects.as_slice() {
         [only] if !only.name.trim().is_empty() => only.name.clone(),
-<<<<<<< HEAD
-        _ => stem,
-=======
         _ => mesh_stem(file),
->>>>>>> nguyenhien
     };
     // Drop the decoded arrays before building a body from the packed arrays.
     let mut meshes: Vec<_> = objects
@@ -1304,95 +1138,19 @@ pub(crate) fn mesh_objects_read(
         .collect();
     // Check every mesh now, so the command fails rather than the timeline.
     let prepared = match meshes.as_mut_slice() {
-<<<<<<< HEAD
-        [mesh] if ext == "stl" => solidcraft_doc::PreparedMeshImport::build_indexed_flat(mesh),
-        meshes => solidcraft_doc::PreparedMeshImport::build(meshes),
-    }
-    .map_err(|e| IoError::Invalid(e.to_string()))?;
-    let file_name = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
-=======
         [mesh] if flat => solidcraft_doc::PreparedMeshImport::build_indexed_flat(mesh),
         meshes => solidcraft_doc::PreparedMeshImport::build(meshes),
     }
     .map_err(|e| IoError::Invalid(e.to_string()))?;
     let file_name = std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
->>>>>>> nguyenhien
     let feature = MeshFeature {
         name,
         body_names: meshes.iter().map(|m| m.name.clone()).collect(),
         kind: solidcraft_doc::FeatureKind::MeshImport { file: file_name, meshes },
         warnings,
     };
-<<<<<<< HEAD
-    Ok((feature, Some(prepared)))
-}
-
-/// Export formats.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Format {
-    StlBinary,
-    StlAscii,
-    Obj,
-    Step,
-    Iges,
-    ThreeMf,
-    /// 3MF whose triangles carry their B-rep face, at full precision, for meshing and analysis
-    /// tools (docs/formats/3mf-face-tags.md). Chosen by name only; a
-    /// `.3mf` path alone means [`Format::ThreeMf`].
-    ThreeMfTagged,
-    Design,
-    /// A robot description of the assembly with its mesh files ([`urdf()`]); written by the
-    /// engine, since it is several files.
-    Urdf,
-    /// Binary glTF with the bodies' looks ([`export_glb`]); written from the document, which
-    /// holds the looks.
-    Glb,
-    /// A Gazebo model folder of the design ([`sdf_model`]): `model.config`, `model.sdf`, meshes
-    /// and decal images; written by the engine, since it is several files.
-    Sdf,
-    /// A MuJoCo model of the assembly with its mesh files ([`mjcf()`]); written by the engine,
-    /// since it is several files.
-    Mjcf,
-    /// OpenUSD: `.usda` text, `.usdc` (or `.usd`) binary, or a `.usdz` package, chosen by the
-    /// file's extension ([`usd_from_design`]); written from the design, which holds the
-    /// components and looks.
-    Usd,
-    /// Rhino `.3dm`, written by cadmpeg from the design ([`cadmpeg_export`]): each body's exact
-    /// shape where cadmpeg's Rhino writer can write it, else its mesh.
-    Rhino,
-    /// FreeCAD `.FCStd`: named so that `file.export` can say why it is not written yet (cadmpeg
-    /// cannot write a new FreeCAD file; [`cadmpeg_export`] refuses it).
-    FreeCad,
-}
-
-impl Format {
-    /// From a file name or extension (`part.stl`, `step`, `stp`…).
-    pub fn from_name(name: &str) -> Result<Format> {
-        let ext = name.rsplit('.').next().unwrap_or(name).to_ascii_lowercase();
-        Ok(match ext.as_str() {
-            "stl" => Format::StlBinary,
-            "stla" | "stl-ascii" => Format::StlAscii,
-            "obj" => Format::Obj,
-            "step" | "stp" => Format::Step,
-            "igs" | "iges" => Format::Iges,
-            "3mf" => Format::ThreeMf,
-            "3mf-tagged" => Format::ThreeMfTagged,
-            "urdf" => Format::Urdf,
-            "glb" => Format::Glb,
-            "sdf" => Format::Sdf,
-            // By name only: `.xml` is any XML, which an exporter plugin may claim.
-            "mjcf" => Format::Mjcf,
-            "usd" | "usda" | "usdc" | "usdz" => Format::Usd,
-            "3dm" => Format::Rhino,
-            "fcstd" => Format::FreeCad,
-            e if e == "json" || is_design_ext(e) => Format::Design,
-            _ => return Err(IoError::Format(ext)),
-        })
-    }
-=======
     let import = GltfImport { feature, plan: MeshPlan::default(), looks: Vec::new() };
     Ok(formats::Imported::Mesh(Box::new(formats::MeshRead { import, y_up: None, prepared: Some(prepared) })))
->>>>>>> nguyenhien
 }
 
 /// How closely an exported mesh follows curved faces: its chord tolerance as a share of each
@@ -2266,11 +2024,8 @@ fn exact_bodies<'a>(sel: &[&'a solidcraft_doc::ModelBody], format: &str) -> Resu
 pub fn export_step_products(state: &ModelState, bodies: &[String], name: &str, meta: &Metadata) -> Result<(Vec<u8>, Vec<String>)> {
     use solidcraft_kernel::{ExportBody, ExportProduct};
     let (bodies, notes) = exact_bodies(&selected(state, bodies)?, "STEP")?;
-<<<<<<< HEAD
-=======
     let exchange: Vec<std::borrow::Cow<'_, solidcraft_kernel::Body>> =
         bodies.iter().map(|b| b.exchange_body()).collect::<std::result::Result<_, _>>()?;
->>>>>>> nguyenhien
     let mut products = vec![ExportProduct {
         part_number: meta.part_number().unwrap_or_default().into(),
         revision: meta.revision().unwrap_or_default().into(),
@@ -2278,19 +2033,11 @@ pub fn export_step_products(state: &ModelState, bodies: &[String], name: &str, m
         bodies: Vec::new(),
         children: bodies.iter().enumerate().map(|(i, b)| (i + 1, solidcraft_doc::IDENTITY, b.name.clone())).collect(),
     }];
-<<<<<<< HEAD
-    products.extend(bodies.into_iter().map(|b| ExportProduct {
-        part_number: String::new(),
-        revision: String::new(),
-        name: b.name.clone(),
-        bodies: vec![ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }],
-=======
     products.extend(bodies.iter().zip(&exchange).map(|(b, body)| ExportProduct {
         part_number: String::new(),
         revision: String::new(),
         name: b.name.clone(),
         bodies: vec![ExportBody { name: b.name.clone(), body: body.as_ref(), color: b.body.color() }],
->>>>>>> nguyenhien
         children: Vec::new(),
     }));
     let header = step_header(format!("{name}.step"), meta);
@@ -2348,10 +2095,6 @@ fn export_step_bodies(
 ) -> Result<(Vec<u8>, Vec<String>, Option<PmiReport>)> {
     let (bodies, notes) = exact_bodies(selected, "STEP")?;
     let header = step_header(format!("{name}.step"), meta);
-<<<<<<< HEAD
-    let exported: Vec<_> =
-        bodies.iter().map(|b| solidcraft_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
-=======
     let exchange: Vec<std::borrow::Cow<'_, solidcraft_kernel::Body>> =
         bodies.iter().map(|b| b.exchange_body()).collect::<std::result::Result<_, _>>()?;
     let exported: Vec<_> = bodies
@@ -2359,7 +2102,6 @@ fn export_step_bodies(
         .zip(&exchange)
         .map(|(b, body)| solidcraft_kernel::ExportBody { name: b.name.clone(), body: body.as_ref(), color: b.body.color() })
         .collect();
->>>>>>> nguyenhien
     if names.is_none() && pmi.is_none() {
         return Ok((solidcraft_kernel::step_export_bodies(&exported, &header)?.into_bytes(), notes, None));
     }
@@ -2990,88 +2732,7 @@ pub fn export_with_parts_as_noted(
     thumbnail: Option<&[u8]>,
 ) -> Result<(Vec<u8>, Vec<String>)> {
     let quality = quality.into();
-<<<<<<< HEAD
-    // STEP and IGES write exact geometry, not a mesh: a compact flat-face mesh or a chord-only
-    // curved one is refused there, not dropped without a word (#24520, #25950). Every other
-    // format either writes it or is refused below.
-    if quality.planar == solidcraft_kernel::PlanarFaces::Compact && matches!(format, Format::Step | Format::Iges) {
-        return Err(IoError::Invalid("`flat_faces: compact` is for STL, 3MF and OBJ: STEP and IGES write exact geometry, not this mesh".into()));
-    }
-    if quality.curved == solidcraft_kernel::CurvedFaces::Chord && matches!(format, Format::Step | Format::Iges) {
-        return Err(IoError::Invalid("`curved_faces: chord` is for STL, 3MF and OBJ: STEP and IGES write exact geometry, not this mesh".into()));
-    }
-    let sel = selected(state, bodies)?;
-    let (bytes, notes) = match format {
-        Format::StlBinary | Format::StlAscii => {
-            // Each body welded on its own (as for 3MF), so shared vertices are written identically
-            // and the file is closed where faces meet.
-            let as_f32 = format == Format::StlBinary;
-            let (items, notes) = per_placed_body(&sel, MeshFailures::KeepSuccessfulBodies, |b, body| {
-                let (m, mut n) = body_mesh(b, body, quality)?;
-                let (positions, triangles, note) = weld_body_mesh(&b.body, &m.positions, &m.triangles, as_f32);
-                if let Some(note) = note {
-                    n.push(format!("{}: {note}", b.name));
-                } else if as_f32 && !has_surviving_facets(&positions, &triangles, true) {
-                    n.push(format!("{}: every triangle collapsed at 32-bit float precision; no facets written", b.name));
-                }
-                Ok((Mesh { positions, triangles, ..Mesh::default() }, n))
-            })?;
-            let meshes: Vec<Mesh> = items.into_iter().map(|(_, m)| m).collect();
-            let bytes = if as_f32 {
-                let bytes = stl_binary(&meshes, name);
-                if stl_binary_facet_count(&bytes) == 0 {
-                    return Err(IoError::Invalid("STL export produced no triangles at 32-bit float precision".into()));
-                }
-                bytes
-            } else {
-                stl_ascii(&meshes, name).into_bytes()
-            };
-            (bytes, notes)
-        }
-        Format::Obj => {
-            // One file, so no material library: a mesh file that names a library nobody wrote
-            // would come out in the reader's default grey.
-            let (items, mut notes) = per_placed_body(&sel, MeshFailures::KeepSuccessfulBodies, |b, body| body_mesh(b, body, quality))?;
-            let bodies: Vec<ObjBody<'_>> = items.iter().map(|(b, mesh)| ObjBody { name: b.name.as_str(), mesh, color: None }).collect();
-            let checks: Vec<Option<bool>> = items.iter().map(|(b, _)| topology_check(&b.body)).collect();
-            let files = obj_files_checked(&bodies, &checks, "");
-            notes.extend(files.warnings);
-            (files.obj.into_bytes(), notes)
-        }
-        Format::Step => {
-            let (bytes, notes, _) = export_step_bodies(&sel, name, meta, None, None)?;
-            (bytes, notes)
-        }
-        Format::Iges => {
-            let (exact, notes) = exact_bodies(&sel, "IGES")?;
-            let bs: Vec<solidcraft_kernel::ExportBody> =
-                exact.iter().map(|b| solidcraft_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
-            (solidcraft_kernel::iges_export_bodies(&bs, &step_header(format!("{name}.igs"), meta))?.into_bytes(), notes)
-        }
-        Format::ThreeMf | Format::ThreeMfTagged => {
-            // The Save As Mesh dialog passes every body the user selected, including
-            // Select All. Reject an incomplete selection before a caller writes the file.
-            let failures = if bodies.is_empty() { MeshFailures::KeepSuccessfulBodies } else { MeshFailures::RequireAllSelected };
-            let (items, notes) = per_placed_body(&sel, failures, |b, body| mesh_object(b, body, format == Format::ThreeMfTagged, quality))?;
-            let (kept_bodies, objs): (Vec<_>, Vec<_>) = items.into_iter().unzip();
-            let index = |n: &String| kept_bodies.iter().position(|b| &b.name == n);
-            let parts: Vec<(String, Vec<usize>)> = parts.iter().map(|(p, names)| (p.clone(), names.iter().filter_map(index).collect())).collect();
-            let bytes = write_3mf_parts_as(&objs, &parts, &threemf_metadata(meta), thumbnail, parts_as)?;
-            (bytes, notes)
-        }
-        Format::Design => return Err(IoError::Format("sc (save the document instead)".into())),
-        Format::Urdf => return Err(IoError::Format("urdf (an assembly package; use file.export)".into())),
-        Format::Glb => return Err(IoError::Format("glb (its looks come from the design; use file.export)".into())),
-        Format::Sdf => return Err(IoError::Format("sdf (a model folder; use file.export)".into())),
-        Format::Mjcf => return Err(IoError::Format("mjcf (an assembly package; use file.export)".into())),
-        Format::Usd => return Err(IoError::Format("usd (the file's extension picks its encoding; use file.export)".into())),
-        Format::Rhino => return Err(IoError::Format("3dm (written from the design by cadmpeg; use file.export)".into())),
-        Format::FreeCad => return Err(IoError::Invalid(native_cad::FREECAD_REFUSED.into())),
-    };
-    Ok((bytes, notes))
-=======
     format.write(&formats::WriteRequest { state, bodies, parts, parts_as, name, meta, quality, thumbnail })
->>>>>>> nguyenhien
 }
 
 /// Most threads an export meshes its bodies on, as many as the model cache encodes them on.
@@ -3175,8 +2836,6 @@ fn mesh_object(b: &solidcraft_doc::ModelBody, body: &Placed, tagged: bool, quali
     Ok((object, notes))
 }
 
-<<<<<<< HEAD
-=======
 /// Which product heads the STEP assembly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepAssemblyRoot {
@@ -3186,7 +2845,6 @@ pub enum StepAssemblyRoot {
     Component,
 }
 
->>>>>>> nguyenhien
 /// Options for writing a STEP assembly ([`step_assembly_with_options`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StepAssemblyOptions {
@@ -3236,8 +2894,6 @@ pub fn step_assembly(doc: &Document, local: &ModelState, name: &str) -> Result<(
 
 /// [`step_assembly`] with explicit export options.
 pub fn step_assembly_with_options(doc: &Document, local: &ModelState, name: &str, options: StepAssemblyOptions) -> Result<(Vec<u8>, Vec<String>)> {
-<<<<<<< HEAD
-=======
     step_assembly_from(doc, local, name, StepAssemblyRoot::Design, options)
 }
 
@@ -3251,7 +2907,6 @@ pub fn step_assembly_from(
     root: StepAssemblyRoot,
     options: StepAssemblyOptions,
 ) -> Result<(Vec<u8>, Vec<String>)> {
->>>>>>> nguyenhien
     let _span = solidcraft_profile::span("io", "step_assembly");
     use solidcraft_kernel::{ExportBody, ExportProduct};
     let mut index: std::collections::HashMap<u64, usize> = std::collections::HashMap::new();
@@ -3276,14 +2931,6 @@ pub fn step_assembly_from(
     let framed: Vec<Option<solidcraft_kernel::Body>> = local
         .bodies
         .iter()
-<<<<<<< HEAD
-        .map(|b| match doc.model_body_offset(b) {
-            Some(offset) if !solidcraft_doc::is_identity(offset) => solidcraft_kernel::transform_matrix(&b.body, *offset).map(Some),
-            _ => Ok(None),
-        })
-        .collect::<std::result::Result<_, _>>()?;
-    let owners = doc.model_body_components(local);
-=======
         .map(|b| {
             if b.body.is_mesh() {
                 return Ok(None);
@@ -3303,7 +2950,6 @@ pub fn step_assembly_from(
     if root == StepAssemblyRoot::Component && owners.contains(&0) {
         return Err(IoError::Invalid("`structure: component` needs a design with no bodies at the root".into()));
     }
->>>>>>> nguyenhien
     let all: Vec<&solidcraft_doc::ModelBody> = local.bodies.iter().collect();
     let (_, notes) = exact_bodies(&all, "STEP")?;
     for ((b, framed), comp) in local.bodies.iter().zip(&framed).zip(owners) {
@@ -3319,21 +2965,15 @@ pub fn step_assembly_from(
     // children: such an occurrence gets products of its own.
     let mut posed = Posed::of(doc, &index, options.instance_suffix);
     for o in doc.active_occurrences() {
-<<<<<<< HEAD
-=======
         if root == StepAssemblyRoot::Component && o.parent == 0 && o.transform != solidcraft_doc::IDENTITY {
             return Err(IoError::Invalid("`structure: component` needs a top-level occurrence without translation or rotation".into()));
         }
->>>>>>> nguyenhien
         let (Some(&parent), Some(&child)) = (index.get(&o.parent), index.get(&o.component)) else { continue };
         let child = if posed.poses.contains_key(&o.id) { posed.product(&mut products, o.component, &[o.id], 0)? } else { child };
         if let Some(p) = products.get_mut(parent) {
             p.children.push((child, step_placement(&o.transform), step_occurrence_name(doc, o, options.instance_suffix)));
         }
     }
-<<<<<<< HEAD
-    Ok((solidcraft_kernel::step_export_products(&products, 0, &step_header(format!("{name}.step"), &doc.metadata))?.into_bytes(), notes))
-=======
     // Count placements, not component definitions. The resolved child also carries any
     // occurrence-specific poses. The writer emits only products reachable from this root.
     let start = match root {
@@ -3344,7 +2984,6 @@ pub fn step_assembly_from(
         },
     };
     Ok((solidcraft_kernel::step_export_products(&products, start, &step_header(format!("{name}.step"), &doc.metadata))?.into_bytes(), notes))
->>>>>>> nguyenhien
 }
 
 /// An occurrence's placement as the STEP writer takes it: its rotation made exact
@@ -3483,14 +3122,11 @@ pub(crate) fn is_dwg(bytes: &[u8]) -> bool {
     bytes.starts_with(b"AC1")
 }
 
-<<<<<<< HEAD
-=======
 /// The bytes of a UTF-8 text file without the byte order mark an editor may have put in front.
 pub(crate) fn without_byte_order_mark(bytes: &[u8]) -> &[u8] {
     bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)
 }
 
->>>>>>> nguyenhien
 /// Read a design file's bytes.
 pub fn read_design(bytes: &[u8]) -> Result<Document> {
     let _span = solidcraft_profile::span("io", "read_design");
@@ -3503,12 +3139,6 @@ pub fn read_design(bytes: &[u8]) -> Result<Document> {
             "this is a DWG file, which SolidCraft can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
         ));
     }
-<<<<<<< HEAD
-    let s = std::str::from_utf8(bytes).map_err(|_| IoError::NotADesign("design file is not UTF-8 JSON".into()))?;
-    // Only a file that isn't a design pays for asking whether it is a drawing.
-    Document::from_json(s).map_err(|e| match file_kind(bytes) {
-        Ok(FileKind::Drawing) => IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()),
-=======
     // A .json design saved by an editor that writes a byte order mark (Windows Notepad) opens as it
     // would without it; the mark is not part of the JSON.
     let bytes = without_byte_order_mark(bytes);
@@ -3516,7 +3146,6 @@ pub fn read_design(bytes: &[u8]) -> Result<Document> {
     // Only a file that isn't a design pays for asking whether it is a drawing.
     Document::from_json(s).map_err(|e| match file_kind(bytes) {
         Ok(FileKind::Drawing) => IoError::Invalid(crate::design::DRAWING_NOT_A_DESIGN.into()),
->>>>>>> nguyenhien
         _ if !starts_as_json_object(s) => IoError::NotADesign(e.to_string()),
         _ => e.into(),
     })
@@ -3561,8 +3190,6 @@ pub fn read_stl(bytes: &[u8]) -> Result<Vec<[[f32; 3]; 3]>> {
     // with "solid" too); ASCII when the text has facets.
     let count = bytes.get(80..84).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
     let binary_size = count.is_some_and(|n| bytes.len() == 84 + n.saturating_mul(50));
-<<<<<<< HEAD
-=======
     // A text file saved as UTF-16 (Notepad's "Unicode", a PowerShell redirect) starts with its byte
     // order mark: read it as the text it is.
     if !binary_size && (bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF])) {
@@ -3575,18 +3202,13 @@ pub fn read_stl(bytes: &[u8]) -> Result<Vec<[[f32; 3]; 3]>> {
             return read_stl(text.as_bytes());
         }
     }
->>>>>>> nguyenhien
     // A text file saved as "UTF-8 with BOM" (Windows Notepad) starts with the byte order mark,
     // which is not whitespace (#33776). The binary test above reads the file as it is.
     let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     let head = String::from_utf8_lossy(text.get(..text.len().min(512)).unwrap_or_default()).to_string();
-<<<<<<< HEAD
-    let ascii = !binary_size && head.trim_start().starts_with("solid") && String::from_utf8_lossy(text).contains("facet");
-=======
     // Keywords are lower case in the format and some writers use capitals (`SOLID`, `FACET NORMAL`).
     // A line that starts with `facet` is what makes it text: a binary header may say `solid facet`.
     let ascii = !binary_size && head.trim_start().get(..5).is_some_and(|word| word.eq_ignore_ascii_case("solid")) && has_facet_line(text);
->>>>>>> nguyenhien
     let mut tris = Vec::new();
     let ok = |v: &[f32; 3]| v.iter().all(|x| x.is_finite() && x.abs() < 1e9);
     if ascii {
@@ -3594,11 +3216,7 @@ pub fn read_stl(bytes: &[u8]) -> Result<Vec<[[f32; 3]; 3]>> {
         let mut cur: Vec<[f32; 3]> = Vec::new();
         for l in s.lines() {
             let mut it = l.split_whitespace();
-<<<<<<< HEAD
-            match it.next() {
-=======
             match it.next().map(stl_keyword) {
->>>>>>> nguyenhien
                 Some("vertex") => {
                     let v: Vec<f32> = it.filter_map(|x| x.parse().ok()).collect();
                     if let [x, y, z] = v[..] {
@@ -3622,16 +3240,12 @@ pub fn read_stl(bytes: &[u8]) -> Result<Vec<[[f32; 3]; 3]>> {
         }
         return Ok(tris);
     }
-<<<<<<< HEAD
-    let n = count.ok_or_else(|| IoError::Invalid("short STL".into()))?;
-=======
     let n = count.ok_or_else(|| {
         IoError::Invalid(format!(
             "the file is {} byte(s), too short for an STL: a binary STL has an 84 byte header, and an ASCII one starts with `solid` and holds `facet` lines",
             bytes.len()
         ))
     })?;
->>>>>>> nguyenhien
     // A wrong count in the header (some writers leave 0): use the triangles that are there.
     let room = bytes.len().saturating_sub(84) / 50;
     let n = if n == 0 || n > room { room } else { n };
@@ -3655,8 +3269,6 @@ pub fn read_stl(bytes: &[u8]) -> Result<Vec<[[f32; 3]; 3]>> {
     Ok(tris)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether some line of `text` starts with the word `facet`, in any case.
 fn has_facet_line(text: &[u8]) -> bool {
     text.split(|b| matches!(b, b'\n' | b'\r')).any(|line| {
@@ -3670,7 +3282,6 @@ fn stl_keyword(word: &str) -> &str {
     ["vertex", "endfacet"].into_iter().find(|keyword| word.eq_ignore_ascii_case(keyword)).unwrap_or(word)
 }
 
->>>>>>> nguyenhien
 /// Most triangles we read from one STL file.
 pub const MAX_STL_TRIANGLES: usize = 20_000_000;
 
@@ -3889,8 +3500,6 @@ mod tests {
         assert!(mesh_import_feature_in(&stl, "x.glb", 25.4).is_err());
     }
 
-<<<<<<< HEAD
-=======
     /// A mesh past the coordinate limit at its unit is refused with the limit, how far the file
     /// reaches (in its own numbers and in millimetres) and the units that fit, not only "out of
     /// range" (#34250). The same file imports in millimetres.
@@ -3916,7 +3525,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// An STL holding `triangles` as a binary file.
     fn stl_of(triangles: &[[[f32; 3]; 3]]) -> Vec<u8> {
         let mut bytes = vec![0u8; 80];
@@ -4011,12 +3619,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-    #[test]
-    fn stl_round_trip_volume() {
-        let (_, m) = model();
-        let bytes = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-=======
     /// An ASCII STL is read whatever case its keywords are in and whether it is saved as UTF-8 or
     /// as UTF-16 (with its byte order mark), and a file too short to be an STL says how long it is.
     #[test]
@@ -4077,7 +3679,6 @@ mod tests {
     fn stl_round_trip_volume() {
         let (_, m) = model();
         let bytes = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         let tris = read_stl(&bytes).unwrap();
         let v: f64 = tris
             .iter()
@@ -4087,15 +3688,9 @@ mod tests {
             })
             .sum();
         assert!((v - 6000.0).abs() < 1e-2, "{v}");
-<<<<<<< HEAD
-        let a = export(&m.state(), &[], Format::StlAscii, "t").unwrap();
-        assert_eq!(read_stl(&a).unwrap().len(), tris.len());
-        let o = String::from_utf8(export(&m.state(), &[], Format::Obj, "t").unwrap()).unwrap();
-=======
         let a = export(&m.state(), &[], Format::STL_ASCII, "t").unwrap();
         assert_eq!(read_stl(&a).unwrap().len(), tris.len());
         let o = String::from_utf8(export(&m.state(), &[], Format::OBJ, "t").unwrap()).unwrap();
->>>>>>> nguyenhien
         assert!(o.contains("o Body1") && o.contains("\nf "));
     }
 
@@ -4113,11 +3708,7 @@ mod tests {
         for b in &mut st.bodies {
             b.name = "Red Block".into();
         }
-<<<<<<< HEAD
-        let o = String::from_utf8(export(&st, &[], Format::Obj, "t").unwrap()).unwrap();
-=======
         let o = String::from_utf8(export(&st, &[], Format::OBJ, "t").unwrap()).unwrap();
->>>>>>> nguyenhien
         let count = |p: &str| o.lines().filter(|l| l.starts_with(p)).count();
         assert!(o.contains("\no Red Block\n"), "{o}");
         let (v, f) = (count("v "), count("f "));
@@ -4190,11 +3781,7 @@ mod tests {
         assert!(files.mtl.contains("\nnewmtl Body1\n"), "{}", files.mtl);
         assert!(files.mtl.contains("Kd 0.816 0.188 0.188"), "{}", files.mtl);
         // The export that writes one file names no material library it cannot write.
-<<<<<<< HEAD
-        let o = String::from_utf8(export(&st, &[], Format::Obj, "part").unwrap()).unwrap();
-=======
         let o = String::from_utf8(export(&st, &[], Format::OBJ, "part").unwrap()).unwrap();
->>>>>>> nguyenhien
         assert!(!o.contains("mtllib"), "{o}");
     }
 
@@ -4208,19 +3795,11 @@ mod tests {
             "description": "Vented Gehäuse\nfor a Pi", "revision": 7, "com.acme.secret": {"token": "SECRET-VALUE"},
         }))
         .unwrap();
-<<<<<<< HEAD
-        let step = String::from_utf8(export_with_metadata(&m.state(), &[], Format::Step, "t", &meta).unwrap()).unwrap();
-        assert!(step.contains("FILE_DESCRIPTION(('Vented Geh\\X2\\00E4\\X0\\use for a Pi'),'2;1');"), "{}", &step[..300]);
-        assert!(step.contains("FILE_NAME('t.step','',('Jane O''Brien'),('ACME'),"), "{}", &step[..300]);
-        assert_eq!(step_import_feature(step.as_bytes(), "t.step").unwrap().body_names, ["t"], "still reads back");
-        let iges = String::from_utf8(export_with_metadata(&m.state(), &[], Format::Iges, "t", &meta).unwrap()).unwrap();
-=======
         let step = String::from_utf8(export_with_metadata(&m.state(), &[], Format::STEP, "t", &meta).unwrap()).unwrap();
         assert!(step.contains("FILE_DESCRIPTION(('Vented Geh\\X2\\00E4\\X0\\use for a Pi'),'2;1');"), "{}", &step[..300]);
         assert!(step.contains("FILE_NAME('t.step','',('Jane O''Brien'),('ACME'),"), "{}", &step[..300]);
         assert_eq!(step_import_feature(step.as_bytes(), "t.step").unwrap().body_names, ["t"], "still reads back");
         let iges = String::from_utf8(export_with_metadata(&m.state(), &[], Format::IGES, "t", &meta).unwrap()).unwrap();
->>>>>>> nguyenhien
         assert!(iges.contains("12HJane O'Brien") && iges.contains("4HACME"));
         let model_xml = |bytes: Vec<u8>| {
             use std::io::Read as _;
@@ -4229,11 +3808,7 @@ mod tests {
             zip.by_name("3D/3dmodel.model").unwrap().read_to_string(&mut x).unwrap();
             x
         };
-<<<<<<< HEAD
-        let x = model_xml(export_with_metadata(&m.state(), &[], Format::ThreeMf, "t", &meta).unwrap());
-=======
         let x = model_xml(export_with_metadata(&m.state(), &[], Format::THREE_MF, "t", &meta).unwrap());
->>>>>>> nguyenhien
         for want in [
             "<metadata name=\"Application\">SolidCraft</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
             "<metadata name=\"Designer\">Jane O&apos;Brien</metadata>",
@@ -4247,15 +3822,9 @@ mod tests {
             assert!(!out.contains("SECRET-VALUE") && !out.contains("com.acme"));
         }
         // Without properties the files are as they always were.
-<<<<<<< HEAD
-        let plain = String::from_utf8(export(&m.state(), &[], Format::Step, "t").unwrap()).unwrap();
-        assert!(plain.contains("FILE_DESCRIPTION(('SolidCraft model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
-        assert!(!model_xml(export(&m.state(), &[], Format::ThreeMf, "t").unwrap()).contains("Title"));
-=======
         let plain = String::from_utf8(export(&m.state(), &[], Format::STEP, "t").unwrap()).unwrap();
         assert!(plain.contains("FILE_DESCRIPTION(('SolidCraft model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
         assert!(!model_xml(export(&m.state(), &[], Format::THREE_MF, "t").unwrap()).contains("Title"));
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -4364,26 +3933,16 @@ mod tests {
         let mut broken = state.bodies[0].clone();
         broken.name = "BrokenSliver".into();
         state.bodies.push(broken);
-<<<<<<< HEAD
-        let alone = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-        test_unmeshable::set(Some("BrokenSliver"));
-        for format in [Format::StlBinary, Format::StlAscii, Format::Obj, Format::ThreeMf, Format::ThreeMfTagged] {
-=======
         let alone = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
         test_unmeshable::set(Some("BrokenSliver"));
         for format in [Format::STL_BINARY, Format::STL_ASCII, Format::OBJ, Format::THREE_MF, Format::THREE_MF_TAGGED] {
->>>>>>> nguyenhien
             let (bytes, notes) = export_with_parts_noted(&state, &[], &[], format, "t", &Metadata::default(), MeshQuality::default(), None)
                 .unwrap_or_else(|e| panic!("{format:?}: {e}"));
             assert!(!bytes.is_empty(), "{format:?}");
             assert!(notes.iter().any(|n| n.starts_with("BrokenSliver: skipped: meshing failed") && n.contains("face 7")), "{format:?}: {notes:?}");
         }
-<<<<<<< HEAD
-        let (stl, _) = export_with_parts_noted(&state, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::default(), None).unwrap();
-=======
         let (stl, _) =
             export_with_parts_noted(&state, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::default(), None).unwrap();
->>>>>>> nguyenhien
         assert_eq!(read_stl(&stl).unwrap().len(), read_stl(&alone).unwrap().len(), "only the body that meshed is in the file");
         test_unmeshable::set(None);
     }
@@ -4395,20 +3954,12 @@ mod tests {
     fn exact_formats_refuse_a_compact_mesh_option() {
         let (_, m) = model();
         let compact = MeshOptions { planar: solidcraft_kernel::PlanarFaces::Compact, ..MeshOptions::default() };
-<<<<<<< HEAD
-        for format in [Format::Step, Format::Iges] {
-=======
         for format in [Format::STEP, Format::IGES] {
->>>>>>> nguyenhien
             let e = export_with_quality(&m.state(), &[], format, "t", &Metadata::default(), compact).map(|_| ()).unwrap_err().to_string();
             assert!(e.contains("`flat_faces: compact` is for STL, 3MF and OBJ"), "{format:?}: {e}");
             assert!(export_with_quality(&m.state(), &[], format, "t", &Metadata::default(), MeshOptions::default()).is_ok(), "{format:?}");
         }
-<<<<<<< HEAD
-        for format in [Format::StlBinary, Format::Obj, Format::ThreeMf] {
-=======
         for format in [Format::STL_BINARY, Format::OBJ, Format::THREE_MF] {
->>>>>>> nguyenhien
             assert!(export_with_quality(&m.state(), &[], format, "t", &Metadata::default(), compact).is_ok(), "{format:?}");
         }
     }
@@ -4417,11 +3968,7 @@ mod tests {
     fn step_names_in_a_legacy_encoding() {
         // Exporters that write names in the system encoding instead of Part 21 escapes (#2344).
         let (_, m) = model();
-<<<<<<< HEAD
-        let step = export(&m.state(), &[], Format::Step, "t").unwrap();
-=======
         let step = export(&m.state(), &[], Format::STEP, "t").unwrap();
->>>>>>> nguyenhien
         let at = step.windows(7).position(|w| w == b"'Body1'").unwrap();
         for (encoding, name) in [(encoding_rs::GBK, "圆角20"), (encoding_rs::SHIFT_JIS, "ネジ穴の面取り"), (encoding_rs::WINDOWS_1252, "Gehäuse")]
         {
@@ -4444,11 +3991,7 @@ mod tests {
         // the same file, sometimes cut off inside a character (#19750). Each string is read in its
         // own encoding.
         let (_, m) = model();
-<<<<<<< HEAD
-        let step = export(&m.state(), &[], Format::Step, "t").unwrap();
-=======
         let step = export(&m.state(), &[], Format::STEP, "t").unwrap();
->>>>>>> nguyenhien
         // `step` with the first string of the first `entity` replaced by `with`.
         let with_name = |step: &[u8], entity: &str, with: &[u8]| {
             let open = format!("{entity}('");
@@ -4504,21 +4047,13 @@ mod tests {
     #[test]
     fn step_and_iges_leave_out_mesh_bodies_and_name_them() {
         let (mut doc, mut m) = model();
-<<<<<<< HEAD
-        let stl = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-=======
         let stl = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         doc.add_feature(mesh_import_feature(&stl, "scan.stl").unwrap().kind, None).unwrap();
         m.evaluate(&doc);
         let st = m.state();
         let mesh = st.bodies.iter().find(|b| b.body.is_mesh()).map(|b| b.name.clone()).unwrap();
         let solid = st.bodies.iter().find(|b| !b.body.is_mesh()).map(|b| b.name.clone()).unwrap();
-<<<<<<< HEAD
-        for (format, label) in [(Format::Step, "STEP"), (Format::Iges, "IGES")] {
-=======
         for (format, label) in [(Format::STEP, "STEP"), (Format::IGES, "IGES")] {
->>>>>>> nguyenhien
             let (bytes, notes) = export_with_parts_noted(&st, &[], &[], format, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
             assert!(!bytes.is_empty());
             assert_eq!(notes.len(), 1, "{notes:?}");
@@ -4526,11 +4061,7 @@ mod tests {
             let only = export(&st, std::slice::from_ref(&mesh), format, "t").unwrap_err().to_string();
             assert!(only.contains(&format!("`{mesh}`")) && only.contains("Convert Mesh"), "{only}");
         }
-<<<<<<< HEAD
-        let text = String::from_utf8(export(&st, &[], Format::Step, "t").unwrap()).unwrap();
-=======
         let text = String::from_utf8(export(&st, &[], Format::STEP, "t").unwrap()).unwrap();
->>>>>>> nguyenhien
         assert!(text.contains("CLOSED_SHELL") && text.contains(&solid), "{solid}");
 
         let solid_body = st.bodies.iter().find(|b| b.name == solid).unwrap();
@@ -4548,11 +4079,7 @@ mod tests {
     #[test]
     fn an_all_mesh_refusal_names_three_meshes_and_counts_the_rest() {
         let (mut doc, mut m) = model();
-<<<<<<< HEAD
-        let stl = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-=======
         let stl = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         for i in 0..5 {
             doc.add_feature(mesh_import_feature(&stl, &format!("scan{i}.stl")).unwrap().kind, None).unwrap();
         }
@@ -4560,11 +4087,7 @@ mod tests {
         let st = m.state();
         let meshes: Vec<String> = st.bodies.iter().filter(|b| b.body.is_mesh()).map(|b| b.name.clone()).collect();
         assert_eq!(meshes.len(), 5, "{meshes:?}");
-<<<<<<< HEAD
-        for format in [Format::Step, Format::Iges] {
-=======
         for format in [Format::STEP, Format::IGES] {
->>>>>>> nguyenhien
             let five = export(&st, &meshes, format, "t").unwrap_err().to_string();
             assert!(five.contains("the 5 bodies to export are all meshes") && five.contains("and 2 more)"), "{five}");
             for (i, name) in meshes.iter().enumerate() {
@@ -4579,24 +4102,15 @@ mod tests {
     #[test]
     fn step_and_design() {
         let (doc, m) = model();
-<<<<<<< HEAD
-        let s = String::from_utf8(export(&m.state(), &[], Format::Step, "t").unwrap()).unwrap();
-=======
         let s = String::from_utf8(export(&m.state(), &[], Format::STEP, "t").unwrap()).unwrap();
->>>>>>> nguyenhien
         assert!(s.starts_with("ISO-10303-21;") && s.contains("CLOSED_SHELL"));
         let back = read_design(&write_design(&doc).unwrap()).unwrap();
         assert_eq!(back, doc);
         assert!(read_design(b"\xff\xfe").is_err());
         let dwg = read_design(b"AC1032\0\0\0\0\0\xff\xfe").unwrap_err().to_string();
         assert!(dwg.contains("this is a DWG file") && dwg.contains("STEP") && dwg.contains("DXF"), "{dwg}");
-<<<<<<< HEAD
-        assert!(matches!(export(&m.state(), &["nope".into()], Format::Step, "t"), Err(IoError::Empty)));
-        assert_eq!(Format::from_name("a.STP").unwrap(), Format::Step);
-=======
         assert!(matches!(export(&m.state(), &["nope".into()], Format::STEP, "t"), Err(IoError::Empty)));
         assert_eq!(Format::from_name("a.STP").unwrap(), Format::STEP);
->>>>>>> nguyenhien
         assert!(is_step_path("/x/Part.STEP") && is_step_path("a.stp") && !is_step_path("a.step.json") && !is_step_path("step"));
         let f = step_import_feature(s.as_bytes(), "/tmp/My Part.step").unwrap();
         // Named after the exported product (the export was called `t`).
@@ -4619,26 +4133,16 @@ mod tests {
         assert!(Format::from_name("a.dwg").is_err());
         // Compatibility shim: the legacy design extensions are still designs.
         assert!(Format::from_name("old.solvecraft").is_err(), "the pre-rename extension is no longer a name we know; its files open by content");
-<<<<<<< HEAD
-        assert_eq!(Format::from_name("older.solidcraft").unwrap(), Format::Design);
-        assert_eq!(Format::from_name("new.sc").unwrap(), Format::Design);
-        assert_eq!(Format::from_name("NEW.SC").unwrap(), Format::Design);
-=======
         assert_eq!(Format::from_name("older.solidcraft").unwrap(), Format::DESIGN);
         assert_eq!(Format::from_name("new.sc").unwrap(), Format::DESIGN);
         assert_eq!(Format::from_name("NEW.SC").unwrap(), Format::DESIGN);
->>>>>>> nguyenhien
         assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.solidcraft") && is_design_path("new.sc") && !is_design_path("a.step"));
         assert_eq!(DESIGN_EXT, "sc");
         assert_eq!(DESIGN_EXTS, ["sc", "scprt", "scasm", "solidcraft"], "the extensions saved today first, then every older one");
         // A part and an assembly file are design files under another name.
         for name in ["bracket.scprt", "FRAME.SCASM"] {
             assert!(is_design_path(name) && is_design_container_path(std::path::Path::new(name)), "{name}");
-<<<<<<< HEAD
-            assert_eq!(Format::from_name(name).unwrap(), Format::Design, "{name}");
-=======
             assert_eq!(Format::from_name(name).unwrap(), Format::DESIGN, "{name}");
->>>>>>> nguyenhien
         }
         assert!(!is_design_path("bracket.scdwg") && is_drawing_path("bracket.scdwg"), "a drawing file is no design");
         assert!(read_stl(&[0u8; 10]).is_err());
@@ -4647,8 +4151,6 @@ mod tests {
         assert!(read_stl(&fake).is_err());
     }
 
-<<<<<<< HEAD
-=======
     /// #35269: a full-turn Surface Revolve (`stays_surface: true`, `ModelBody.sheet == true`)
     /// exports to STEP (flat, per-product, and assembly) as a `SHELL_BASED_SURFACE_MODEL` over a
     /// `CLOSED_SHELL` (never `MANIFOLD_SOLID_BREP`), reads back as a closed surface body with
@@ -4727,7 +4229,6 @@ mod tests {
         assert!(iges.contains("514,"), "IGES must write 514 shell:\n{iges}");
     }
 
->>>>>>> nguyenhien
     /// A frame holding a plate and two posts, whose solids carry the names of the last feature
     /// that made them, as some CAD systems write them; as STEP text.
     fn frame_step() -> String {
@@ -4805,11 +4306,7 @@ mod tests {
         assert_eq!(names(&unnamed, StepNames::Product), ["Cut-Extrude3", "Post", "Post"]);
         // A part file has no occurrence: the instance choice gives the product's name.
         let (_, m) = model();
-<<<<<<< HEAD
-        let part = String::from_utf8(export(&m.state(), &[], Format::Step, "Bracket").unwrap()).unwrap();
-=======
         let part = String::from_utf8(export(&m.state(), &[], Format::STEP, "Bracket").unwrap()).unwrap();
->>>>>>> nguyenhien
         assert_eq!(names(&part, StepNames::Solid), ["Body1"]);
         assert_eq!(names(&part, StepNames::Product), ["Bracket"]);
         assert_eq!(names(&part, StepNames::Instance), ["Bracket"]);
@@ -4861,10 +4358,7 @@ mod tests {
                 tangent_chain: true,
                 edge_radii: Vec::new(),
                 overflow: solidcraft_doc::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -5033,11 +4527,7 @@ mod tests {
         let mut m = Model::new();
         m.evaluate(&doc);
         assert_eq!(m.state().bodies.len(), 3);
-<<<<<<< HEAD
-        for format in [Format::StlBinary, Format::ThreeMf, Format::ThreeMfTagged] {
-=======
         for format in [Format::STL_BINARY, Format::THREE_MF, Format::THREE_MF_TAGGED] {
->>>>>>> nguyenhien
             let (_, notes) = export_with_parts_noted(&m.state(), &[], &[], format, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
             assert!(notes.iter().all(|n| !n.contains("clean closed surface")), "{format:?}: {notes:?}");
         }
@@ -5050,11 +4540,7 @@ mod tests {
     #[test]
     fn a_box_exported_as_stl_has_no_triangle_under_the_smallest_angle() {
         let (_, m) = model();
-<<<<<<< HEAD
-        let bytes = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-=======
         let bytes = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         let angles = stl_smallest_angles(&bytes);
         let smallest = angles.iter().copied().fold(f64::INFINITY, f64::min);
         let under = angles.iter().filter(|a| **a < EXPORT_MIN_ANGLE - F32_ANGLE_SLACK).count();
@@ -5082,11 +4568,7 @@ mod tests {
         .unwrap();
         let mut m = Model::new();
         m.evaluate(&doc);
-<<<<<<< HEAD
-        let bytes = export(&m.state(), &[], Format::StlBinary, "t").unwrap();
-=======
         let bytes = export(&m.state(), &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         let angles = stl_smallest_angles(&bytes);
         let smallest = angles.iter().copied().fold(f64::INFINITY, f64::min);
         let under = angles.iter().filter(|a| **a < EXPORT_MIN_ANGLE - F32_ANGLE_SLACK).count();
@@ -5101,11 +4583,7 @@ mod tests {
     fn obj_round_trip_of_curved_bodies_is_closed() {
         let m = curved_bodies();
         let st = m.state();
-<<<<<<< HEAD
-        let bytes = export(&st, &[], Format::Obj, "t").unwrap();
-=======
         let bytes = export(&st, &[], Format::OBJ, "t").unwrap();
->>>>>>> nguyenhien
         let text = String::from_utf8(bytes.clone()).unwrap();
         assert!(text.lines().filter(|l| l.starts_with("f ")).all(|l| l.matches("//").count() == 3), "every corner has a normal");
         let f = mesh_import_feature(&bytes, "parts.obj").unwrap();
@@ -5118,11 +4596,7 @@ mod tests {
         assert_eq!(st2.bodies.len(), 3);
         for (a, b) in st.bodies.iter().zip(&st2.bodies) {
             assert!(b.body.is_mesh() && b.body.is_closed_mesh(), "{} is not watertight", a.name);
-<<<<<<< HEAD
-            let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::StlBinary, "t").unwrap());
-=======
             let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::STL_BINARY, "t").unwrap());
->>>>>>> nguyenhien
             let v = solidcraft_kernel::measure(&b.body).unwrap().volume;
             assert!((v - v_stl).abs() <= 1e-6 * v_stl.abs(), "{}: {v} vs {v_stl}", a.name);
         }
@@ -5134,11 +4608,7 @@ mod tests {
         let m = curved_bodies();
         let st = m.state();
         assert_eq!(st.bodies.len(), 3);
-<<<<<<< HEAD
-        let bytes = export(&st, &[], Format::ThreeMf, "t").unwrap();
-=======
         let bytes = export(&st, &[], Format::THREE_MF, "t").unwrap();
->>>>>>> nguyenhien
         let f = mesh_import_feature(&bytes, "/tmp/parts.3MF").unwrap();
         assert_eq!(f.body_names, st.bodies.iter().map(|b| b.name.clone()).collect::<Vec<_>>());
         let mut d2 = Document::new("m");
@@ -5151,30 +4621,17 @@ mod tests {
         for (a, b) in st.bodies.iter().zip(&st2.bodies) {
             assert_eq!(a.name, b.name);
             assert!(b.body.is_mesh() && b.body.is_closed_mesh(), "{} is not watertight", b.name);
-<<<<<<< HEAD
-            let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::StlBinary, "t").unwrap());
-=======
             let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::STL_BINARY, "t").unwrap());
->>>>>>> nguyenhien
             let v = solidcraft_kernel::measure(&b.body).unwrap().volume;
             assert!((v - v_stl).abs() <= 1e-6 * v_stl.abs(), "{}: {v} vs {v_stl}", a.name);
         }
         // Mesh bodies export again (3MF, STL, OBJ) but not as STEP.
-<<<<<<< HEAD
-        assert!(export(&st2, &[], Format::ThreeMf, "t").is_ok());
-        assert!(export(&st2, &[], Format::StlAscii, "t").is_ok());
-        assert!(export(&st2, &[], Format::Obj, "t").is_ok());
-        assert!(export(&st2, &[], Format::Step, "t").is_err());
-        // STL imports the same way.
-        let stl = export(&st, &[], Format::StlBinary, "t").unwrap();
-=======
         assert!(export(&st2, &[], Format::THREE_MF, "t").is_ok());
         assert!(export(&st2, &[], Format::STL_ASCII, "t").is_ok());
         assert!(export(&st2, &[], Format::OBJ, "t").is_ok());
         assert!(export(&st2, &[], Format::STEP, "t").is_err());
         // STL imports the same way.
         let stl = export(&st, &[], Format::STL_BINARY, "t").unwrap();
->>>>>>> nguyenhien
         let fs = mesh_import_feature(&stl, "all.stl").unwrap();
         assert_eq!(fs.name, "all");
         assert!(mesh_import_feature(b"PK", "x.3mf").is_err());
@@ -5215,10 +4672,7 @@ mod tests {
                 tangent_chain: true,
                 edge_radii: Vec::new(),
                 overflow: solidcraft_doc::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -5229,17 +4683,10 @@ mod tests {
         let body = &st.bodies[0].body;
         let faces = body.face_count();
         assert_eq!(faces, 7);
-<<<<<<< HEAD
-        let bytes = export(&st, &[], Format::ThreeMfTagged, "t").unwrap();
-        assert_eq!(bytes, export(&st, &[], Format::ThreeMfTagged, "t").unwrap(), "deterministic bytes");
-        assert_eq!(Format::from_name("3mf-tagged").unwrap(), Format::ThreeMfTagged);
-        assert_eq!(Format::from_name("part.3mf").unwrap(), Format::ThreeMf);
-=======
         let bytes = export(&st, &[], Format::THREE_MF_TAGGED, "t").unwrap();
         assert_eq!(bytes, export(&st, &[], Format::THREE_MF_TAGGED, "t").unwrap(), "deterministic bytes");
         assert_eq!(Format::from_name("3mf-tagged").unwrap(), Format::THREE_MF_TAGGED);
         assert_eq!(Format::from_name("part.3mf").unwrap(), Format::THREE_MF);
->>>>>>> nguyenhien
 
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes.as_slice())).unwrap();
         let mut xml = String::new();
@@ -5271,11 +4718,7 @@ mod tests {
         assert!(m2.result(id).unwrap().error.is_none());
         assert!(m2.state().bodies[0].body.is_closed_mesh());
         // The plain export is unchanged: no tags.
-<<<<<<< HEAD
-        let plain = export(&st, &[], Format::ThreeMf, "t").unwrap();
-=======
         let plain = export(&st, &[], Format::THREE_MF, "t").unwrap();
->>>>>>> nguyenhien
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(plain.as_slice())).unwrap();
         let mut xml = String::new();
         zip.by_name("3D/3dmodel.model").unwrap().read_to_string(&mut xml).unwrap();
@@ -5417,19 +4860,11 @@ mod tests {
         assert!(imp_model.result(imp_id).unwrap().error.is_none());
         let imp_state = imp_model.state();
         assert!(matches!(
-<<<<<<< HEAD
-            export_with_parts_noted(&imp_state, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None),
-            Err(IoError::Invalid(_))
-        ));
-        let (ascii_stl, _) =
-            export_with_parts_noted(&imp_state, &[], &[], Format::StlAscii, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
-=======
             export_with_parts_noted(&imp_state, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None),
             Err(IoError::Invalid(_))
         ));
         let (ascii_stl, _) =
             export_with_parts_noted(&imp_state, &[], &[], Format::STL_ASCII, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
->>>>>>> nguyenhien
         assert_eq!(read_stl(&ascii_stl).unwrap().len(), 4);
 
         // (f) Unresolved solid topology defects are reported by both OBJ export routes.
@@ -5518,12 +4953,8 @@ mod tests {
         let mut st = (*model().1.state()).clone();
         st.bodies[0].body = solid.clone();
 
-<<<<<<< HEAD
-        let (stl, notes) = export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
-=======
         let (stl, notes) =
             export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
->>>>>>> nguyenhien
         assert_no_defect_notes(&notes, "standard-stl");
         assert_stl_closed(&stl, "standard-stl");
         assert!(inertia_properties(&solid).unwrap().is_some());
@@ -5538,12 +4969,8 @@ mod tests {
         let mut st = (*model().1.state()).clone();
         st.bodies[0].body = solid;
 
-<<<<<<< HEAD
-        let (bytes, notes) = export_with_parts_noted(&st, &[], &[], Format::ThreeMf, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
-=======
         let (bytes, notes) =
             export_with_parts_noted(&st, &[], &[], Format::THREE_MF, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
->>>>>>> nguyenhien
         assert_no_defect_notes(&notes, "standard-3mf");
         let (raw_objs, raw_notes) = read_3mf(&bytes).unwrap();
         assert!(raw_notes.is_empty(), "{raw_notes:?}");
@@ -5566,11 +4993,7 @@ mod tests {
         let mut st = (*model().1.state()).clone();
         st.bodies[0].body = solid;
 
-<<<<<<< HEAD
-        let (obj_bytes, notes) = export_with_parts_noted(&st, &[], &[], Format::Obj, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
-=======
         let (obj_bytes, notes) = export_with_parts_noted(&st, &[], &[], Format::OBJ, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap();
->>>>>>> nguyenhien
         assert_no_defect_notes(&notes, "standard-obj");
         let (raw_objs, raw_notes) = read_obj(&obj_bytes, "t").unwrap();
         assert!(raw_notes.is_empty(), "{raw_notes:?}");
@@ -5596,20 +5019,12 @@ mod tests {
 
         for (chord, label) in [(0.0061, "chord-0.0061"), (0.012, "chord-0.012")] {
             let (stl, notes) =
-<<<<<<< HEAD
-                export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Chord(chord), None).unwrap();
-=======
                 export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Chord(chord), None).unwrap();
->>>>>>> nguyenhien
             assert_no_defect_notes(&notes, &format!("{label}-stl"));
             assert_stl_closed(&stl, &format!("{label}-stl"));
 
             let (tmf, notes) =
-<<<<<<< HEAD
-                export_with_parts_noted(&st, &[], &[], Format::ThreeMf, "t", &Metadata::default(), MeshQuality::Chord(chord), None).unwrap();
-=======
                 export_with_parts_noted(&st, &[], &[], Format::THREE_MF, "t", &Metadata::default(), MeshQuality::Chord(chord), None).unwrap();
->>>>>>> nguyenhien
             assert_no_defect_notes(&notes, &format!("{label}-3mf"));
             let (raw_objs, raw_notes) = read_3mf(&tmf).unwrap();
             assert!(raw_notes.is_empty(), "{label}: {raw_notes:?}");
@@ -5703,11 +5118,7 @@ mod tests {
         let direct_stl = stl_binary(&[Mesh { positions: direct_pos, triangles: direct_tris, ..Mesh::default() }], "t");
 
         let ((solo_stl, solo_notes), solo_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&solo_st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&solo_st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(solo_meshes, 1);
         assert_no_defect_notes(&solo_notes, "solo");
@@ -5716,11 +5127,7 @@ mod tests {
         assert_stl_closed(&solo_stl, "solo");
 
         let ((only_origin_stl, _), only_origin_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &["Plate".into()], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &["Plate".into()], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(only_origin_meshes, 1);
         assert_eq!(only_origin_stl, direct_stl, "origin alone must be byte-identical to direct meshing");
@@ -5728,11 +5135,7 @@ mod tests {
         // Full 6-body export: 1 mesh total, closed, 6x facets, and the origin's facets in the
         // multi-body STL match `direct_stl` byte-for-byte.
         let ((stl, notes), stl_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(stl_meshes, 1, "rectangular body pattern shares one mesh across all 6 bodies");
         assert_no_defect_notes(&notes, "pat-6-stl");
@@ -5741,11 +5144,7 @@ mod tests {
         assert_stl_closed(&stl, "pat-6-stl");
 
         let ((stla, stla_notes), stla_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &[], &[], Format::StlAscii, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &[], &[], Format::STL_ASCII, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(stla_meshes, 1);
         assert_no_defect_notes(&stla_notes, "pat-6-stla");
@@ -5759,32 +5158,20 @@ mod tests {
         // Selection excluding the origin: first selected copy becomes leader -> still 1 mesh.
         let subset = vec!["Plate (2)".to_string(), "Plate (3)".to_string(), "Plate (4)".to_string()];
         let ((sub_stl, sub_notes), sub_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &subset, &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &subset, &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(sub_meshes, 1, "selecting only copies (origin excluded) still meshes once");
         assert_no_defect_notes(&sub_notes, "pat-subset");
         // The leader is meshed where it stands, so its triangles are its own, not the origin's.
         let ((leader_stl, _), _) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &subset[..1], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &subset[..1], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(stl_binary_facet_count(&sub_stl), 3 * stl_binary_facet_count(&leader_stl));
         assert_stl_closed(&sub_stl, "pat-subset");
 
         // OBJ & 3MF (plain and tagged) also share 1 mesh via `per_placed_body`.
         let ((obj_bytes, obj_notes), obj_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &[], &[], Format::Obj, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &[], &[], Format::OBJ, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(obj_meshes, 1);
         assert_no_defect_notes(&obj_notes, "pat-6-obj");
@@ -5795,11 +5182,7 @@ mod tests {
             assert_mesh_closed(&o.positions, &o.triangles, false, &o.name);
         }
 
-<<<<<<< HEAD
-        for fmt in [Format::ThreeMf, Format::ThreeMfTagged] {
-=======
         for fmt in [Format::THREE_MF, Format::THREE_MF_TAGGED] {
->>>>>>> nguyenhien
             let ((tmf, tmf_notes), tmf_meshes) = export_mesh_counter::count(|| {
                 export_with_parts_noted(&st, &[], &[], fmt, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
             });
@@ -5887,11 +5270,7 @@ mod tests {
         assert_eq!(world.bodies.len(), 2);
 
         let ((stl, notes), meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&world, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&world, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(meshes, 1);
         assert_no_defect_notes(&notes, "comp-asm");
@@ -5983,11 +5362,7 @@ mod tests {
             st.bodies[0].body = prism(0.0, false);
             st.bodies[1].body = prism(50.0, bowed);
             export_mesh_counter::count(|| {
-<<<<<<< HEAD
-                export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
                 export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
             })
         };
         let ((straight_stl, _), straight_meshes) = export(false);
@@ -6034,11 +5409,7 @@ mod tests {
             st.bodies[0].body = spline_prism(0.0, 14.0);
             st.bodies[1].body = spline_prism(50.0, copy_ctrl_y);
             export_mesh_counter::count(|| {
-<<<<<<< HEAD
-                export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
                 export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
             })
         };
         let (_, same_meshes) = export(14.0);
@@ -6089,11 +5460,7 @@ mod tests {
             st.bodies[0].body = arc_prism(0.0, false);
             st.bodies[1].body = arc_prism(50.0, outward);
             export_mesh_counter::count(|| {
-<<<<<<< HEAD
-                export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
                 export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
             })
         };
         let (_, same_meshes) = export(false);
@@ -6136,11 +5503,7 @@ mod tests {
         let st = model.state();
         assert_eq!(st.bodies.len(), 3);
         let ((stl, notes), meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(meshes, 3, "edited origin, moved copy, and untouched copy each mesh separately");
         assert_no_defect_notes(&notes, "edited");
@@ -6153,11 +5516,7 @@ mod tests {
         let mut st_stale = (*m3.state()).clone();
         st_stale.bodies[1].body = solidcraft_kernel::box_solid(Vec3::new(0.0, 80.0, 0.0), Vec3::new(5.0, 85.0, 5.0)).unwrap();
         let ((stale_stl, _), stale_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&st_stale, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&st_stale, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(stale_meshes, 2, "origin + Plate (3) share 1 mesh; replaced Plate (2) fails vertex check");
         assert_stl_closed(&stale_stl, "stale");
@@ -6169,11 +5528,7 @@ mod tests {
         let jst = jm.state();
         assert_eq!(jst.bodies.len(), 1);
         let ((_, _), jmeshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&jst, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&jst, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(jmeshes, 1);
 
@@ -6191,11 +5546,7 @@ mod tests {
         mm.evaluate(&mdoc);
         assert!(mm.results.iter().all(|r| r.error.is_none()), "{:?}", mm.results);
         let ((mir_stl, _), mir_meshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&mm.state(), &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&mm.state(), &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(mir_meshes, 2, "mirror copy never shares with source");
         assert_stl_closed(&mir_stl, "mirror");
@@ -6203,17 +5554,10 @@ mod tests {
         // 4. Two distinct MeshOptions specifications never reuse across specs.
         let full_st = m3.state();
         let ((stl_std, _), m_std) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&full_st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-        });
-        let ((stl_fine, _), m_fine) = export_mesh_counter::count(|| {
-            export_with_parts_noted(&full_st, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Fine, None).unwrap()
-=======
             export_with_parts_noted(&full_st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
         });
         let ((stl_fine, _), m_fine) = export_mesh_counter::count(|| {
             export_with_parts_noted(&full_st, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Fine, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!((m_std, m_fine), (1, 1));
         assert!(stl_binary_facet_count(&stl_fine) > stl_binary_facet_count(&stl_std));
@@ -6273,11 +5617,7 @@ mod tests {
         let rworld = solidcraft_doc::world_state(&rdoc, &rm.state()).unwrap();
         assert_eq!(rworld.bodies.len(), 40);
         let ((rstl, _), rmeshes) = export_mesh_counter::count(|| {
-<<<<<<< HEAD
-            export_with_parts_noted(&rworld, &[], &[], Format::StlBinary, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
-=======
             export_with_parts_noted(&rworld, &[], &[], Format::STL_BINARY, "t", &Metadata::default(), MeshQuality::Standard, None).unwrap()
->>>>>>> nguyenhien
         });
         assert_eq!(rmeshes, 10, "component pattern occurrences share per definition just like main");
         assert_stl_closed(&rstl, "rack-40");

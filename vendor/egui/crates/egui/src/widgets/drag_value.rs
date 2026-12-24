@@ -2,11 +2,7 @@ use crate::{
     Atom, AtomExt as _, Atoms, Button, CursorIcon, Id, IdSalt, IntoAtoms, Key, Modifiers,
     NumExt as _, Response, RichText, Sense, TextEdit, TextWrapMode, Ui, Widget, WidgetInfo,
     class::{ClassName, Classes, HasClasses},
-<<<<<<< HEAD
-    emath, text,
-=======
     text,
->>>>>>> nguyenhien
 };
 use core::{cmp::Ordering, ops::RangeInclusive};
 use emath::Vec2;
@@ -533,15 +529,6 @@ impl Widget for DragValue<'_> {
 
         let text_style = ui.style().drag_value_text_style.clone();
 
-<<<<<<< HEAD
-        if ui.memory(|mem| mem.lost_focus(id)) && !ui.input(|i| i.key_pressed(Key::Escape)) {
-            let edit_state = ui.data_mut(|data| data.remove_temp::<EditState>(id));
-            // Ignore the text if the value was changed by something else while we were editing it,
-            // or we would revert that change.
-            if let Some(value_text) = edit_state
-                .filter(|edit_state| edit_state.value == old_value)
-                .map(|edit_state| edit_state.text)
-=======
         if ui.memory(|mem| mem.lost_focus(id)) {
             // Forget the text even when the edit was cancelled: `lost_focus` holds for
             // one more frame, in which Escape is no longer pressed.
@@ -553,7 +540,6 @@ impl Widget for DragValue<'_> {
                 && let Some(value_text) = edit_state
                     .filter(|edit_state| edit_state.value == old_value)
                     .map(|edit_state| edit_state.text)
->>>>>>> nguyenhien
             {
                 // We were editing the value as text last frame, but lost focus.
                 // Make sure we applied the last text value:

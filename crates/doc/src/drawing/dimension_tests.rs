@@ -26,11 +26,8 @@ fn body_corner(edges: &[&str]) -> BodyPoint {
         edges: edges.iter().map(|e| e.to_string()).collect(),
         centre: false,
         end_of_first: None,
-<<<<<<< HEAD
-=======
         extreme: None,
         extreme_along: None,
->>>>>>> nguyenhien
         path: Vec::new(),
     }
 }
@@ -103,10 +100,7 @@ fn measured() -> (Drawing, [u64; 3]) {
             length_format: None,
             first_end: None,
             second_end: None,
-<<<<<<< HEAD
-=======
             extension_from_point: false,
->>>>>>> nguyenhien
         })]);
     }
     d.validate().unwrap();
@@ -293,8 +287,6 @@ fn end_styles_save_by_name_and_older_drawings_keep_filled_arrows() {
     assert_ne!(unknown, "read");
 }
 
-<<<<<<< HEAD
-=======
 /// A dimension placed now saves no `extension_from_point` mark, so its extension lines start past a
 /// visible edge in line with them (#32542). A drawing saved before then (format 32 without this change
 /// in its `format_pending`) marks its linear and length dimensions as it opens, but not its angle, so each draws
@@ -316,7 +308,6 @@ fn an_older_drawings_extension_lines_keep_starting_from_their_points() {
     assert_eq!(Drawing::from_json(&saved).unwrap(), older, "and keeps it");
 }
 
->>>>>>> nguyenhien
 /// What reading refuses, each rule by name, on both sides of every cap: the view a dimension is
 /// on, the names, the feature and the path of its references, a corner's edges, its direction and
 /// reading, its offset and text place, its decimals and its text, its id, how many there are, and
@@ -368,8 +359,6 @@ fn the_dimensions_rules_are_kept_on_reading() {
     let one = rule(&linear_id, "the end no other edge reaches is of a corner of one named edge");
     let of_two = rule(&linear_id, "the end of the first edge is of a corner of two edges");
     assert_eq!([alone(0, false), alone(1, false), alone(2, false), alone(1, true)], [one.clone(), "read".into(), one, of_two]);
-<<<<<<< HEAD
-=======
     // One named circle or arc with `extreme`: its outermost point along the dimension's own
     // direction (#28247), never with a centre, an end or another edge, nor on an aligned dimension.
     let outermost = |n: usize, also: &str, direction: &str| {
@@ -408,7 +397,6 @@ fn the_dimensions_rules_are_kept_on_reading() {
         [read(), read(), one.clone(), one.clone()]
     );
     assert_eq!([outermost(1, "centre", "horizontal"), outermost(1, "end", "horizontal"), outermost(1, "", "aligned")], [one.clone(), one, aligned]);
->>>>>>> nguyenhien
     // A centre is of one named circle or arc, and saves as `centre`.
     let centred = |n: usize| {
         let mut v = file(&d);
@@ -524,10 +512,7 @@ fn a_radial_dimension_saves_its_edge_and_whether_it_is_a_diameter() {
         length_format: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     })]);
     d.validate().unwrap();
     let radial_id = ids::encode(id);
@@ -574,10 +559,7 @@ fn a_chain_saves_its_points_in_order_and_keeps_its_rules() {
         length_format: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     })]);
     d.validate().unwrap();
     let chain_id = ids::encode(id);
@@ -640,10 +622,7 @@ fn a_baseline_set_saves_its_origin_and_targets_and_keeps_its_rules() {
         length_format: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     };
     d.add_dimensions([Arc::new(dimension)]);
     d.validate().unwrap();
@@ -709,10 +688,7 @@ fn an_ordinate_set_saves_its_origin_and_targets_and_keeps_its_rules() {
         length_format: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     };
     d.add_dimensions([Arc::new(dimension)]);
     d.validate().unwrap();
@@ -769,10 +745,7 @@ fn a_cylinder_sphere_or_cone_dimension_saves_its_face() {
             length_format: None,
             first_end: None,
             second_end: None,
-<<<<<<< HEAD
-=======
             extension_from_point: false,
->>>>>>> nguyenhien
         })]);
         d.validate().unwrap();
         let encoded = ids::encode(id);
@@ -839,8 +812,6 @@ fn a_half_way_value_rounds_to_even_whatever_its_conversion_left() {
     assert_eq!(reading_label(LabelKind::Length, 1e13, "mm", 1), "10000000000000.0");
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn a_profile_formats_half_way_dimensions_on_their_decimal_digits() {
     use crate::display_units::DecimalMarker;
@@ -853,7 +824,6 @@ fn a_profile_formats_half_way_dimensions_on_their_decimal_digits() {
     assert_eq!(label(LabelKind::Angle, 22.5_f64.to_radians(), 2), "22,50°");
 }
 
->>>>>>> nguyenhien
 /// Fractional inches change a length only where the unit is the inch. The decimal format, and
 /// every other unit and an angle under the fractional one, read exactly as `reading_label` does.
 #[test]
@@ -935,10 +905,7 @@ fn a_silhouettes_dimension_saves_each_face_and_side() {
         length_format: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     })]);
     d.validate().unwrap();
     let silhouettes = ids::encode(id);
@@ -1627,8 +1594,6 @@ fn a_corner_reads_its_saved_end_of_first_old_or_new() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A midpoint (#32542) is a corner of one named straight edge saved with `end_of_first: midpoint`:
 /// it saves and reads back as it was, and a midpoint of two edges, or of a centre, is refused. It is
 /// a drawing-format change, so a release that reads up to format 26 knows a drawing with one is newer,
@@ -1710,7 +1675,6 @@ fn a_dimension_spacing_saves_only_when_set_and_a_newer_field_is_kept() {
     assert_eq!(file(&opened)["future_spacing"], future["future_spacing"], "a save keeps it as it was");
 }
 
->>>>>>> nguyenhien
 /// A dimension's tolerance or fit code saves only when set, roundtrips across save/reopen,
 /// leaves older drawings without `tolerance` unchanged, and enforces its validation rules.
 #[test]
@@ -1804,8 +1768,6 @@ fn a_newer_dimension_role_is_set_aside_and_kept() {
     assert_eq!(file(&opened)["dimensions"], future["dimensions"], "the dimension goes back as it was");
 }
 
-<<<<<<< HEAD
-=======
 /// A newer drawing (one naming a change this build doesn't know) from before extension lines started
 /// past an edge: the extension step marks a dimension it sets aside, so that record keeps no
 /// original text; saved and reopened, it holds the saved text and the step doesn't run again. Both
@@ -1830,7 +1792,6 @@ fn a_set_aside_dimension_the_extension_step_marked_reads_back_the_same() {
     noted.format = 32;
     assert_eq!(again, opened);
 }
->>>>>>> nguyenhien
 /// A line-intersection point (`ModelPoint::Intersection`) saves as `{"intersection": {"a", "b"}}`,
 /// round-trips cleanly alongside existing body points, exposes both underlying references/paths,
 /// and enforces validation and unknown-field rules on both lines.
@@ -1861,10 +1822,7 @@ fn a_line_intersection_point_saves_validates_and_exposes_both_references() {
         text_height: None,
         first_end: None,
         second_end: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
         length_format: None,
     })]);
     d.validate().unwrap();

@@ -8,11 +8,7 @@ impl EncodedPng {
     /// # Errors
     /// When the encoder fails.
     pub fn from_color_image(image: &egui::ColorImage) -> Result<Self, image::ImageError> {
-<<<<<<< HEAD
-        let size = [image.size[0] as u32, image.size[1] as u32];
-=======
         let size = [image.width() as u32, image.height() as u32];
->>>>>>> nguyenhien
         Self::from_rgba(size, image.as_raw())
     }
 
@@ -26,11 +22,7 @@ impl EncodedPng {
         image: &egui::ColorImage,
         scale: f32,
     ) -> Result<Self, image::ImageError> {
-<<<<<<< HEAD
-        let [w, h] = [image.size[0] as u32, image.size[1] as u32];
-=======
         let [w, h] = [image.width() as u32, image.height() as u32];
->>>>>>> nguyenhien
         if scale >= 1.0 || w == 0 || h == 0 {
             return Self::from_rgba([w, h], image.as_raw());
         }

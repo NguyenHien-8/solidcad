@@ -537,8 +537,6 @@ impl Document {
         self.appearances.components.retain(|id, _| !ids.contains(id));
     }
 
-<<<<<<< HEAD
-=======
     /// Removing a placement also removes its suppression column, that column's cells and the
     /// suppression the active row applied to it.
     pub fn remove_configuration_occurrences(&mut self, ids: &std::collections::BTreeSet<u64>) {
@@ -547,7 +545,6 @@ impl Document {
         self.retain_configuration_columns(&keep);
     }
 
->>>>>>> nguyenhien
     fn retain_configuration_columns(&mut self, keep: &[bool]) {
         // Rows another snapshot shares are copied only when a column actually goes.
         if keep.contains(&false) {

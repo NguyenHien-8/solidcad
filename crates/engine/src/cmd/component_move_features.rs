@@ -38,12 +38,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(cmd, "already in that component"));
     }
     let moved: Vec<Feature> = s.doc.features.iter().filter(|f| moving.contains(&f.id)).cloned().collect();
-<<<<<<< HEAD
-    // One placement each: a component placed twice has no single frame to keep the geometry in.
-    let placements = |c: u64| s.doc.occurrences.iter().filter(|o| o.component == c).count();
-    let sources: BTreeSet<u64> = moved.iter().map(|f| f.component).collect();
-    if sources.iter().chain([&dest]).any(|c| *c != 0 && placements(*c) > 1) {
-=======
     // One frame: inside the lowest component that holds both, the source and the target are each
     // placed once, so every placement of that component shows them together. Two parts of a
     // subassembly placed twice move between each other; a component shown twice where the
@@ -55,7 +49,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
         [source, dest].into_iter().all(|c| placements_inside(&s.doc, c, shared).is_some_and(|n| n <= 1))
     };
     if !sources.iter().all(|c| one_frame(*c)) {
->>>>>>> nguyenhien
         return Err(bad(cmd, "a component placed more than once can't take part in this move"));
     }
     if moved.iter().any(|f| matches!(f.kind, FeatureKind::BodyTransfer { .. })) {
@@ -108,13 +101,10 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
         } else if picks_on_bodies(&f.kind) {
             f.kind.transform_geometry_with_bodies(&solidcraft_doc::IDENTITY, &body_delta);
         }
-<<<<<<< HEAD
-=======
         // A Boundary Fill's cells are in its first tool's frame: they move with the tool, below.
         if let (FeatureKind::BoundaryFill { cells, .. }, FeatureKind::BoundaryFill { cells: kept, .. }) = (&mut f.kind, &old.kind) {
             cells.clone_from(kept);
         }
->>>>>>> nguyenhien
         if let Some(m) = f.profile_frame
             && let Some(sketch_id) = f.kind.constructor_profile_sketch()
             && let Some(old_o) = s.doc.feature(sketch_id).map(|g| g.component)
@@ -161,10 +151,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
             f.profile_frame = if dest == f.component && is_identity(&updated) { None } else { Some(updated) };
         }
     }
-<<<<<<< HEAD
-    // Attached sketches and embossed faces carry the placement of the body they sit on and of
-    // the component they were authored in: those that moved are rewritten, nothing else changes.
-=======
     // A Boundary Fill made of another component's tools or planes keeps its place by the components
     // its inputs end up in.
     let mut fill_frames = Vec::new();
@@ -212,7 +198,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
         }
         carried
     };
->>>>>>> nguyenhien
     for f in &mut doc.features {
         let authored_here = moving.contains(&f.id);
         let rewrite = |body: &str, path: &mut Vec<u64>, author_path: &mut Vec<u64>| {
@@ -264,8 +249,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
                     }
                 }
             }
-<<<<<<< HEAD
-=======
             // A body pattern or mirror copies each body where the placement it was picked at
             // shows it. A moved body is shown by the target component's placement now (the move
             // keeps it in place in the world), so the copies stay the same (#33878). A body picked
@@ -290,7 +273,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
             FeatureKind::Mirror { bodies, placements, .. } => {
                 carry_picked_placements(bodies, placements);
             }
->>>>>>> nguyenhien
             FeatureKind::Emboss { face: Some(face), .. } => {
                 let body = face.body.as_ref().to_string();
                 rewrite(&body, &mut face.path, &mut face.author_path);
@@ -336,8 +318,6 @@ pub(super) fn move_features(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"moved": names, "component": dest, "bodies": moved_bodies}))
 }
 
-<<<<<<< HEAD
-=======
 /// How many placements show `component` inside `ancestor` (`1` for the ancestor itself). `None`
 /// when one of them does not go through `ancestor` (the world shows the component elsewhere too)
 /// or the assembly is too deep or too large to walk.
@@ -380,7 +360,6 @@ fn carried_path(doc: &solidcraft_doc::Document, path: &[u64], from: u64, dest: u
     Some([above, dest_below].concat())
 }
 
->>>>>>> nguyenhien
 impl Session {
     /// The feature each body depends on first, by body name: the earliest feature whose own result
     /// holds a body of that name (a converted mesh keeps its import), else the creator the body

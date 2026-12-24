@@ -982,11 +982,8 @@ impl BSplineSurface {
     /// loop (not upstream, WR-502): the whole
     /// sphere, a half-meridian revolved a turn about an axis square to the way the four arcs
     /// face, its seam on the far side, so the poles and the seam stay clear of the loop.
-<<<<<<< HEAD
-=======
     /// The arcs come back as one loop ([`Self::four_arc_loop`]), counter-clockwise about the
     /// direction from the centre out to them.
->>>>>>> nguyenhien
     fn sphere_from_four_arcs(k: &Kernel, arcs: &[SmCurve], tol_3d: f64) -> Result<SphereFromArcs> {
         let mut centre = Point3::ZERO;
         let mut radius = 0.0;
@@ -1073,22 +1070,14 @@ impl BSplineSurface {
         )?;
         let sphere =
             Self::create_surf_of_revolution(k, &meridian, centre, axis, 360.0, false, None)?;
-<<<<<<< HEAD
-        Ok(SphereFromArcs {
-            ccw_arcs: (0..4).collect(),
-            orients: vec![OrientType::Same; 4],
-=======
         let (ccw_arcs, orients) = Self::four_arc_loop(&ends, centre, m, tol_3d)?;
         Ok(SphereFromArcs {
             ccw_arcs,
             orients,
->>>>>>> nguyenhien
             sphere,
         })
     }
 
-<<<<<<< HEAD
-=======
     /// The four arcs of [`Self::sphere_from_four_arcs`] as one loop (#33152): `ends` are each
     /// arc's start and end, `m` the unit direction from the centre out to the loop. The loop
     /// starts at arc 0; each next arc is the unused one with an end at the loop's end
@@ -1153,7 +1142,6 @@ impl BSplineSurface {
         Ok((order, orients))
     }
 
->>>>>>> nguyenhien
     /// The surface of revolution of `gen_curve` about the axis through `origin` along
     /// `axis_dir` by `angle_span_deg` (0 to 360) degrees (`CreateSurfOfRevolution`):
     /// each control point sweeps a quadratic circle segment (all equal for points on
@@ -2527,8 +2515,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Arc `i` of four of radius 2 about the origin, between the points at the polar angle
     /// 40 degrees and the azimuths 90 `i` and 90 (`i` + 1) degrees; `reversed` runs it from
     /// the second to the first.
@@ -2609,7 +2595,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A biquadratic 3 x 3 patch over `[0, 2] x [0, 1]`.
     fn patch(rational: bool) -> BSplineSurface {
         let net = (0..3)

@@ -1382,8 +1382,6 @@ fn alt_click_on_the_bodies_folders_eye_shows_or_hides_every_body() {
     assert!(h.app.session.folder_hidden("c0/bodies") && h.app.session.visibility.hidden_bodies.is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// Alt-click on the Canvases folder's eye shows every canvas in it, and hides them all when all of
 /// them show; the folder's menu, opened by a right-click, names the same action (#29121).
 #[test]
@@ -1448,7 +1446,6 @@ fn alt_click_on_the_canvases_folders_eye_shows_or_hides_every_canvas() {
     assert!(context_menu::check_target(&h.app, &folder).is_err());
 }
 
->>>>>>> nguyenhien
 /// In a placed copy of a component, Alt-click on the Bodies folder's eye (and its menu entry)
 /// goes by that copy's bodies (`KB (K:2)`): hiding or showing the copy's Bodies folder leaves the
 /// first placement's bodies alone (#29120).
@@ -3611,8 +3608,6 @@ fn a_body_named_with_a_sketchs_id_hides_from_its_own_eye() {
     assert!(h.app.session.visibility.hidden_bodies.is_empty(), "the body is not what the sketch's eye hid");
 }
 
-<<<<<<< HEAD
-=======
 /// #28059: component groups (`folder: "components"`) render in the Browser, accept dragged
 /// sibling placements, support right-click Group Selected & Isolate, and toggle visibility.
 #[test]
@@ -3679,7 +3674,6 @@ fn component_groups_render_drag_hide_and_group_selected() {
     assert!(h.app.session.body_visible("BoltA_Body") && h.app.session.body_visible("Bracket_Body"));
 }
 
->>>>>>> nguyenhien
 /// #26898: the Exploded Views folder lists the design's exploded views under an Assembled row. A
 /// click on a row's mark shows that view and marks it; Assembled, or Collapse on the folder's
 /// menu, puts the parts back. A view deleted while shown leaves its placements shown (#30315):

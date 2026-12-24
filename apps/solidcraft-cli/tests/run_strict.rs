@@ -259,8 +259,6 @@ fn fail_on_import_warnings_stops_on_a_part_the_import_check_fails() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Without the font next to the design, changing the text parameter changes the outlines.
 #[test]
 fn missing_sketch_font_warns_and_can_stop_an_export() {
@@ -335,7 +333,6 @@ fn missing_sketch_font_check_ignores_a_missing_glyph_in_an_available_font() {
     assert!(report["timeline"][0]["warning"].as_str().unwrap().contains("no glyph"), "{report}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_failing_feature_fails_the_run_and_writes_nothing() {
     let dir = Scratch::new();

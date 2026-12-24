@@ -156,10 +156,7 @@ pub(super) fn command(kind: &Kind) -> Option<&'static str> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Sections sized by hand on one or more edges.
->>>>>>> nguyenhien
 const FILLET_TYPES: [(&str, &str); 6] = [
     ("Constant radius", "constant"),
     ("Chord length", "chord"),
@@ -169,8 +166,6 @@ const FILLET_TYPES: [(&str, &str); 6] = [
     ("ui.fillet_two_distance", "two_distance"),
 ];
 
-<<<<<<< HEAD
-=======
 /// The additional three-face type has no size input or edge options.
 const FULL_ROUND: usize = FILLET_TYPES.len();
 fn fillet_choices() -> impl Iterator<Item = (&'static str, &'static str)> {
@@ -192,21 +187,14 @@ pub(super) fn fillet_input(inputs: &mut [SelInput], picked: &mut Vec<Sel>, full:
     }
 }
 
->>>>>>> nguyenhien
 /// The index in [`FILLET_TYPES`] of the constant (circular) round and of the curvature continuous
 /// one: the same round at Tangent (G1) and at Curvature (G2) in the Continuity row.
 const FILLET_CONSTANT: usize = 0;
 const FILLET_CURVATURE: usize = 3;
 
-<<<<<<< HEAD
-/// The types the Type row lists, as indices into [`FILLET_TYPES`]: every section type but the
-/// curvature continuous round, which is Constant radius at Curvature (G2).
-const FILLET_SHOWN_TYPES: [usize; 5] = [0, 1, 2, 4, 5];
-=======
 /// The types the Type row lists, as indices into [`fillet_choices`]: every section type but the
 /// curvature continuous round, which is Constant radius at Curvature (G2).
 const FILLET_SHOWN_TYPES: [usize; 6] = [0, 1, 2, 4, 5, FULL_ROUND];
->>>>>>> nguyenhien
 
 /// The continuity levels of a constant round, as the active kernel builds them
 /// (`Construction::Fillet`): Tangent (G1), the circular round (the default, not sent), and
@@ -261,12 +249,9 @@ fn fillet_corner_tip(levels: solidcraft_ui_intent::continuity::Levels) -> String
 /// radius and narrow it only where the faces run out.
 const FILLET_FITS: [(&str, &str); 3] = [("ui.fillet_fit_exact", "exact"), ("ui.fillet_fit_reduce", "reduce"), ("ui.fillet_fit_taper", "taper")];
 
-<<<<<<< HEAD
-=======
 /// A chamfer's Corners choices, the default first: (label, `solid.chamfer`'s `corner`).
 const CHAMFER_CORNERS: [(&str, &str); 2] = [("ui.chamfer_corner_mitre", "mitre"), ("ui.chamfer_corner_chamfer", "chamfer")];
 
->>>>>>> nguyenhien
 /// How two rounds turn where they meet at a sharp corner edge (`turn`): mitred, swept round the
 /// edge only where the mitre is not built (the default, `auto`, not sent), in a mitre, or swept
 /// round the edge where the rolling ball can pass it and mitred elsewhere.
@@ -286,35 +271,21 @@ const FILLET_TURNS: [(&str, &str); 3] = [("ui.fillet_turn_auto", "auto"), ("ui.f
 pub(super) fn fillet_option_applies(extra: &serde_json::Map<String, Value>, key: &str) -> bool {
     let constant = extra.get("type").and_then(Value::as_str).is_none_or(|t| t == "constant");
     let exact = extra.get("fit").and_then(Value::as_str).is_none_or(|fit| fit == "exact");
-<<<<<<< HEAD
-=======
     let between = extra.contains_key("between_faces");
     let curvature_corner = !between && exact && extra.get("corner").and_then(Value::as_str) == Some("g2");
     if between && matches!(key, "corner" | "setbacks" | "tangent_chain") {
         return false;
     }
->>>>>>> nguyenhien
     match key {
         "radius2" | "mid" | "smooth" => extra.get("type").and_then(Value::as_str) == Some("variable"),
         "radii" | "knots" => extra.get("type").and_then(Value::as_str) == Some("spline"),
         "swap_ends" => matches!(extra.get("type").and_then(Value::as_str), Some("variable" | "spline")),
-<<<<<<< HEAD
-=======
         "tangent_chain" | "overflow" => extra.get("type").and_then(Value::as_str) != Some("full_round"),
->>>>>>> nguyenhien
         "fit" => constant,
         "corner" => constant && exact,
         "setbacks" => constant && exact && extra.get("corner").and_then(Value::as_str) == Some("g2"),
         // A swept turn takes an exact or reduced radius and rolling-ball corners.
-<<<<<<< HEAD
-        "turn" => {
-            constant
-                && extra.get("fit").and_then(Value::as_str) != Some("taper")
-                && !(exact && extra.get("corner").and_then(Value::as_str) == Some("g2"))
-        }
-=======
         "turn" => constant && extra.get("fit").and_then(Value::as_str) != Some("taper") && !curvature_corner,
->>>>>>> nguyenhien
         _ => true,
     }
 }
@@ -329,8 +300,6 @@ pub(super) fn keep_edges_applies(extra: &serde_json::Map<String, Value>) -> bool
         && extra.get("fit").and_then(Value::as_str).is_none_or(|fit| fit == "exact")
 }
 
-<<<<<<< HEAD
-=======
 fn lone_fillet_edge(s: &Session, items: &[Sel], between: bool) -> bool {
     if !between {
         return items.len() <= 1;
@@ -339,7 +308,6 @@ fn lone_fillet_edge(s: &Session, items: &[Sel], between: bool) -> bool {
     body == other && a != b && crate::open_meshing::session_world(s).body(body).is_some_and(|bdy| bdy.shared_edges(*a, *b).len() == 1)
 }
 
->>>>>>> nguyenhien
 /// A fillet's Corners row (`corner`) and, with a smooth patch, its Setback (`setbacks`, one
 /// distance for every corner), for a Constant radius fillet. Shown only while the edges have a
 /// corner where three or more rounded edges meet, or the fillet already has a smooth patch.
@@ -455,8 +423,6 @@ fn fillet_choice(
     selected
 }
 
-<<<<<<< HEAD
-=======
 /// A chamfer's Corners row (`corner`, #14244): how the chamfers close a corner where every edge
 /// meeting it is chamfered, the default Mitre or a chamfered corner. Shown, as a fillet's Corners
 /// row is, only while the edges have a corner where three or more chamfered edges meet, or the
@@ -498,7 +464,6 @@ pub(super) fn chamfer_corner_param(extra: &serde_json::Map<String, Value>, equal
     CHAMFER_CORNERS.iter().skip(1).find(|(_, k)| *k == word).map(|(_, k)| *k).filter(|_| equal)
 }
 
->>>>>>> nguyenhien
 /// A Constant radius fillet's Turns row (`turn`): how two rounds turn where they meet at a sharp
 /// corner edge.
 fn fillet_turn_row(host: &mut impl ToolBody, extra: &mut serde_json::Map<String, Value>) {
@@ -544,14 +509,9 @@ fn finger_joint_count_row(host: &mut impl ToolBody, app: &SolveApp, value: &mut 
 
 /// One rectangular pattern direction (`index` 0 or 1) as its own titled group: the direction's
 /// pick, its Distance Type, the values that type takes (Quantity, Pitch, Extent, Spacing List,
-<<<<<<< HEAD
-/// Copy at the end) and (for features) Alignment, in the same order for both directions, so a direction's
-/// settings sit together (#9634, #8523).
-=======
 /// Copy at the end) and Alignment, in the same order for both directions, so a direction's
 /// settings sit together (#9634, #8523). Alignment's Flip direction is the only way back for a
 /// type that takes no negative length, whatever the pattern copies (#36068).
->>>>>>> nguyenhien
 fn pattern_direction_group(app: &SolveApp, d: &mut Dialog, host: &mut impl ToolBody, index: usize) -> bool {
     let (key, title, quantity_label, spacing_label) = if index == 0 {
         ("pattern_direction1", "Direction 1", "Quantity", "ui.pattern_pitch")
@@ -564,10 +524,6 @@ fn pattern_direction_group(app: &SolveApp, d: &mut Dialog, host: &mut impl ToolB
         ("ui.pattern_distance_type_2", "ui.pattern_extent_2", "ui.pattern_copy_at_end_2", "distance2", "copy_at_end2")
     };
     let list_label = if index == 0 { "ui.pattern_spacing_list" } else { "ui.pattern_spacing_list_2" };
-<<<<<<< HEAD
-    let features = d.inputs.first().is_some_and(|i| i.accept == selection::FEATURES);
-=======
->>>>>>> nguyenhien
     let Some(&reference_label) = PATTERN_REFERENCE_LABELS.get(index) else { return false };
     if !host.expanded(key, title, true) {
         // A closed group keeps its reference out of sight with it.
@@ -578,11 +534,7 @@ fn pattern_direction_group(app: &SolveApp, d: &mut Dialog, host: &mut impl ToolB
         let mut enter = false;
         picks_range(host, d, &app.session, index + 1..index + 2, PickLayout::Inline);
         let distance = pattern_distance(&d.extra, index);
-<<<<<<< HEAD
-        let references = !d.pattern_uses_components();
-=======
         let references = !d.pattern_uses_components() && !d.pattern_uses_faces();
->>>>>>> nguyenhien
         let had_reference = d.pattern_reference_input(index).is_some();
         let reference_choice = SOLID_PATTERN_DISTANCES.len();
         let mut chosen = if references && had_reference {
@@ -674,13 +626,7 @@ fn pattern_direction_group(app: &SolveApp, d: &mut Dialog, host: &mut impl ToolB
         {
             *slot = value.as_bool();
         }
-<<<<<<< HEAD
-        if features {
-            solid_pattern_alignment_row(host, &mut d.extra, index);
-        }
-=======
         solid_pattern_alignment_row(host, &mut d.extra, index);
->>>>>>> nguyenhien
         enter
     }
 }
@@ -739,11 +685,7 @@ fn pattern_skip_group(app: &SolveApp, d: &mut Dialog, host: &mut impl ToolBody) 
 
 fn fillet_type(extra: &serde_json::Map<String, Value>) -> usize {
     let value = extra.get("type").and_then(Value::as_str).unwrap_or("constant");
-<<<<<<< HEAD
-    if value == "g2" { 3 } else { FILLET_TYPES.iter().position(|(_, key)| *key == value).unwrap_or(0) }
-=======
     if value == "g2" { 3 } else { fillet_choices().position(|(_, key)| key == value).unwrap_or(0) }
->>>>>>> nguyenhien
 }
 
 /// Switch the fillet to type `index`. The size the person typed stays in the field whatever the
@@ -751,11 +693,7 @@ fn fillet_type(extra: &serde_json::Map<String, Value>) -> usize {
 /// size the round from it, and a type switch never resets or converts it (owner, 2026-12-17).
 /// Defaults are introduced only for an explicit new type choice, never for a no-op edit.
 fn choose_fillet_type(extra: &mut serde_json::Map<String, Value>, index: usize, radius: &str) {
-<<<<<<< HEAD
-    let Some((_, key)) = FILLET_TYPES.get(index) else {
-=======
     let Some((_, key)) = fillet_choices().nth(index) else {
->>>>>>> nguyenhien
         return;
     };
     let prior = fillet_type(extra);
@@ -1103,11 +1041,8 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
         }
         crate::command_sketch::offer_row(app, d, host);
     }
-<<<<<<< HEAD
-=======
     // A loft's sections, as its picks make them, to move about or reverse (#34781).
     crate::loft_sections::rows(app, d, host);
->>>>>>> nguyenhien
     host.advance_focus(d);
     split_trim::piece_row(app, d, host);
     d.sync_material(&app.session);
@@ -1329,12 +1264,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             }
             // Join, Cut and Intersect take their bodies in Target Bodies. A body picked there is a
             // choice by hand, so Extrude's automatic operation stops changing it.
-<<<<<<< HEAD
-            super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, *operation);
-            if super::targets::picked_by_hand(&d.inputs, &d.auto_targets) {
-                *auto_op = false;
-            }
-=======
             super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, *operation, true);
             if super::targets::picked_by_hand(&d.inputs, &d.auto_targets) {
                 *auto_op = false;
@@ -1342,7 +1271,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             if let Some(note) = super::targets::hidden_joined_note(app, *operation) {
                 render(host, [Field::warning("targets_hidden_joined", &note)]);
             }
->>>>>>> nguyenhien
             enter |= crate::dialogs_new_component::name_row(d, host);
             let cuts = crate::dialogs::keep_removed_offered(&d.kind);
             // Reborrow the draft after the host has presented the pick role. The shared
@@ -1453,8 +1381,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             if *chamfer {
                 render(host, [Field::choice("ch_type", "Chamfer Type", ctype, &CHAMFER_TYPES)]);
             }
-<<<<<<< HEAD
-=======
             let mut between = d.extra.contains_key("between_faces");
             let two_faces = matches!(selection::items(&d.inputs, 0), [Sel::Face { .. }, Sel::Face { .. }]);
             if !*chamfer && fillet_type(&d.extra) != FULL_ROUND && (between || two_faces) {
@@ -1465,17 +1391,12 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                     d.extra.remove("between_faces");
                 }
             }
->>>>>>> nguyenhien
             let mut rtype = fillet_type(&d.extra);
             if !*chamfer {
                 let previous = rtype;
                 // The Type row lists the section types; how a constant round meets its faces,
                 // tangent (the circular round) or curvature continuous, is the Continuity row's.
-<<<<<<< HEAD
-                let labels = FILLET_SHOWN_TYPES.map(|k| FILLET_TYPES[k].0);
-=======
                 let labels = FILLET_SHOWN_TYPES.map(|k| fillet_choices().nth(k).map_or("Constant radius", |(label, _)| label));
->>>>>>> nguyenhien
                 let mut shown = shown_fillet_type(rtype);
                 render(host, [Field::choice("fi_type", "Type", &mut shown, &labels).with_help(tr!("ui.fillet_types_tip"))]);
                 let picked = FILLET_SHOWN_TYPES.get(shown).copied().unwrap_or(FILLET_CONSTANT);
@@ -1492,10 +1413,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                 }
                 if previous != rtype {
                     choose_fillet_type(&mut d.extra, rtype, radius);
-<<<<<<< HEAD
-                }
-            }
-=======
                     if previous == FULL_ROUND || rtype == FULL_ROUND {
                         fillet_input(&mut d.inputs, &mut d.picked_edges, rtype == FULL_ROUND);
                         // a full round takes its own three faces, not the edges two of them share
@@ -1505,7 +1422,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                 }
             }
             let full_round = !*chamfer && rtype == FULL_ROUND;
->>>>>>> nguyenhien
             let two_distance_fillet = !*chamfer && rtype == 5;
             let (size_key, size_label) = if *chamfer {
                 ("chamfer_distance", if *ctype == 0 { "Distance" } else { "Distance 1" })
@@ -1519,27 +1435,19 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                     _ => ("radius", "Radius"),
                 }
             };
-<<<<<<< HEAD
-            enter |= render(host, [Field::positive(size_key, size_label, radius, "")]);
-=======
             if full_round {
                 render(host, [Field::hint("full_round_order", tr!("ui.fillet_full_round_tip"))]);
             } else {
                 enter |= render(host, [Field::positive(size_key, size_label, radius, "")]);
             }
->>>>>>> nguyenhien
             // A chamfer of two distances: the row the keyboard is in is the distance its arrow and
             // the canvas box follow.
             let mut editing = host.value_has_focus().then_some(0usize);
             if !*chamfer && rtype == 0 {
                 fillet_fit_rows(app, host, &mut d.extra);
-<<<<<<< HEAD
-                enter |= fillet_corner_rows(host, &app.session, &mut d.extra, &d.inputs, radius, setback);
-=======
                 if !between {
                     enter |= fillet_corner_rows(host, &app.session, &mut d.extra, &d.inputs, radius, setback);
                 }
->>>>>>> nguyenhien
                 fillet_turn_row(host, &mut d.extra);
             }
             if *chamfer && *ctype == 1 {
@@ -1559,21 +1467,14 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             if *chamfer && *ctype > 0 {
                 render(host, [Field::toggle("flip", "Flip", flip)]);
             }
-<<<<<<< HEAD
-=======
             if *chamfer {
                 chamfer_corner_row(host, &app.session, &mut d.extra, &d.inputs, *ctype == 0);
             }
->>>>>>> nguyenhien
             // A round bigger than a face beside its edge keeps that face's far edge (#30466), the
             // default for a new fillet; off, it rolls past it, as a fillet saved before the
             // option does. Kept in `extra` as solid.fillet's `overflow`.
             let kept_edges = d.extra.get("overflow").and_then(Value::as_str) != Some("roll_past");
             let mut keep_edges = kept_edges;
-<<<<<<< HEAD
-            let mut options = vec![Field::toggle("tangent_chain", "Tangent Chain", chain).with_help(tr!("ui.fillet_options_tip"))];
-            if !*chamfer {
-=======
             let mut sheet_corners = d.sheet_corners && !full_round && !between;
             let mut options = Vec::new();
             if !full_round && !between {
@@ -1585,17 +1486,12 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                 }
             }
             if !*chamfer && !full_round {
->>>>>>> nguyenhien
                 // Greyed where it has no effect yet: a fillet other than a constant round of the
                 // radius asked, or several edges picked at once, rolls past (#30612, #30568). It
                 // still saves `keep_edges`, so the fillet keeps the edge once those land.
                 // (not an option `fillet_option_applies` drops: a fillet's saved `overflow` is
                 // always sent, so editing it never changes its choice)
-<<<<<<< HEAD
-                let lone = d.inputs.first().is_none_or(|i| i.items.len() <= 1);
-=======
                 let lone = lone_fillet_edge(&app.session, selection::items(&d.inputs, 0), between);
->>>>>>> nguyenhien
                 let applies = keep_edges_applies(&d.extra) && lone;
                 let help = if applies { tr!("ui.fillet_keep_edges_tip") } else { tr!("ui.fillet_keep_edges_not_yet") };
                 options.push(Field::toggle("keep_edges", "Keep Edges", &mut keep_edges).enabled(applies).with_help(help));
@@ -1612,10 +1508,7 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             if !*chamfer && matches!(rtype, 2 | 4) {
                 enter |= variable_fillet_rows(host, &app.session, &mut d.extra, rtype, radius, &mut d.mode_drafts.fillet_stations);
             }
-<<<<<<< HEAD
-=======
             d.set_sheet_corners(&app.session, sheet_corners);
->>>>>>> nguyenhien
         }
         Kind::PatternRect { .. } => {
             enter |= pattern_direction_group(app, d, host, 0);
@@ -1709,8 +1602,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
             }
             if opts.tapped {
                 enter |= crate::dialogs_thread::hole_rows(host, &app.session.doc, opts);
-<<<<<<< HEAD
-=======
                 // A recalled size takes its own drill, as a size typed in the rows does.
                 let before = opts.thread.clone();
                 if let Some(r) = opts.custom_rows.as_deref_mut()
@@ -1718,7 +1609,6 @@ pub(super) fn describe(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolB
                 {
                     crate::dialogs_thread::switch_drill(opts, before);
                 }
->>>>>>> nguyenhien
                 crate::dialogs_thread::hole_hand_row(host, &mut opts.hand);
                 render(
                     host,
@@ -1910,11 +1800,7 @@ fn extra_segments(host: &mut impl ToolBody, label: &str, extra: &mut serde_json:
 /// A pattern of bodies or features: Join bodies if possible, which joins the copies with what they
 /// copy where they touch (#21625). A pattern of components places occurrences, which never join.
 fn pattern_join_option(host: &mut impl ToolBody, d: &mut Dialog) {
-<<<<<<< HEAD
-    if d.inputs.first().is_some_and(|i| i.items.iter().any(|x| matches!(x, Sel::Occurrence { .. }))) {
-=======
     if d.pattern_uses_faces() || d.inputs.first().is_some_and(|i| i.items.iter().any(|x| matches!(x, Sel::Occurrence { .. }))) {
->>>>>>> nguyenhien
         d.extra.remove("join");
         return;
     }
@@ -2242,14 +2128,11 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
         return false;
     }
     let mut enter = false;
-<<<<<<< HEAD
-=======
     if super::shows_other_side(app, d)
         && let Kind::Construct { other_side: Some(other_side), .. } = &mut d.kind
     {
         return render(host, [Field::toggle("other_side", "Other side", other_side)]);
     }
->>>>>>> nguyenhien
     let scale_was_per_axis = matches!(d.kind, Kind::Scale { per_axis: true, .. });
     if let Some(fields) = super::tool_definitions::fields(d) {
         let mut enter = render(host, fields);
@@ -2273,11 +2156,8 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
     // Move/Copy of a component without Create Copy moves its placement (`dialogs_move::placements`).
     let placing = !crate::dialogs_move::placements(d).is_empty();
     let move_constraint = if placing { crate::dialogs_move::constraint(app, d) } else { crate::dialogs_move::MoveConstraint::Free };
-<<<<<<< HEAD
-=======
     let offers_handles = crate::dialogs_move::offers_handles(d, &move_constraint);
     let mut handles = false;
->>>>>>> nguyenhien
     let shared = placing && crate::dialogs_move::moves_shared(app, d);
     // A component just pasted is placed, not copied.
     let pasted = crate::dialogs_move::pasted(d);
@@ -2374,14 +2254,11 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
                     d.extra.insert("combine".into(), json!(selected == 1));
                     crate::preview::mirror_operation_picked(app, d);
                 }
-<<<<<<< HEAD
-=======
                 // OK set the operation the row now shows (#34433): say why before the next OK, in
                 // view even when the form scrolls in a short window.
                 if let Some(note) = crate::preview::mirror_ok_note(app, d) {
                     host.note([Field::hint("mirror_operation_set", note).target("dialog:mirror_operation_set")]);
                 }
->>>>>>> nguyenhien
             }
         }
         Kind::AnglePlane { angle, direction_only, through_axis } => {
@@ -2552,14 +2429,11 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
             let mut modeled = d.extra.get("modeled").and_then(Value::as_bool).unwrap_or(false);
             let before = modeled;
             let (submitted, reset) = crate::dialogs_thread::rows(host, &app.session.doc, designation, suggested, length, options, &mut modeled, side);
-<<<<<<< HEAD
-=======
             if let Some(r) = options.custom.as_deref_mut()
                 && crate::thread_sizes::rows(host, &app.session.doc, &mut app.preferences.thread_sizes, r, designation)
             {
                 *suggested = None;
             }
->>>>>>> nguyenhien
             if modeled != before {
                 d.extra.insert("modeled".into(), json!(modeled));
             }
@@ -2597,15 +2471,11 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
             }
         }
         k @ Kind::Move { .. } => {
-<<<<<<< HEAD
-            enter |= crate::dialogs_move::rows(host, k, &move_constraint);
-=======
             enter |= crate::dialogs_move::rows(host, k, &move_constraint, offers_handles.then_some(&mut handles));
             if handles {
                 crate::dialogs_move::ask_handles(d);
             }
             enter |= crate::dialogs_move::pivot_rows(host, &d.kind, &d.inputs, &mut d.extra);
->>>>>>> nguyenhien
             crate::dialogs_move::kept_axis_note(host, &d.inputs, &d.extra);
             crate::dialogs_move::welded_note(host, app, d);
             if shared {
@@ -2827,8 +2697,6 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
         Kind::FramePlate(k) => enter |= crate::dialogs_frame_plate::rows(app, host, k),
         Kind::Assembly(k) => enter |= crate::dialogs_assembly::rows(app, host, k, &mut d.inputs, &mut d.active),
         Kind::Measure { result, show, dual_units, spacing, labels, .. } => {
-<<<<<<< HEAD
-=======
             let mut quick = app.preferences.quick_measure;
             render(
                 host,
@@ -2839,7 +2707,6 @@ fn additional_rows(app: &mut SolveApp, d: &mut Dialog, host: &mut impl ToolBody)
             if quick != app.preferences.quick_measure {
                 let _ = app.run("view.quick_measure", json!({"on":quick}));
             }
->>>>>>> nguyenhien
             let drawn = labels.hovered_axis;
             measure_rows(app, host, result.as_ref(), show, dual_units, spacing, &mut labels.hovered_axis);
             // The view was painted before these rows: paint it again for the new hover.
@@ -3184,10 +3051,7 @@ fn measure_rows(
             copy_text: copy_text.clone(),
             selected: choice.map(|candidate| Some(candidate) == current),
             copy: *copy,
-<<<<<<< HEAD
-=======
             flagged: false,
->>>>>>> nguyenhien
         })
         .collect();
     let (mut chosen, mut hovered) = (None, None);
@@ -3198,10 +3062,7 @@ fn measure_rows(
             crate::tool_form::Accessory::Readouts {
                 namespace: "measure",
                 secondary_label,
-<<<<<<< HEAD
-=======
                 wrapped: false,
->>>>>>> nguyenhien
                 rows: readouts,
                 chosen: &mut chosen,
                 hovered: &mut hovered,
@@ -3839,8 +3700,6 @@ mod tests {
         h
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn between_faces_ignores_but_keeps_the_corner_draft() {
         let mut extra = serde_json::Map::new();
@@ -3885,7 +3744,6 @@ mod tests {
         assert!(matches!(&f.kind, FeatureKind::Fillet { edges, faces, .. } if edges.len() == 1 && faces.is_empty()));
     }
 
->>>>>>> nguyenhien
     /// #10863: a round's joins are smooth and Fillet refuses them, so picking the top face of a
     /// plate whose outer top edges are rounded rounds the hole's rim alone.
     #[test]
@@ -4099,8 +3957,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn full_round_uses_three_named_faces_and_no_radius_even_on_edit() {
         let mut h = fillet_harness();
         choose_type(&mut h, "ui.fillet_full_round");
@@ -4131,7 +3987,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn every_type_choice_produces_its_supported_command_without_changing_defaults() {
         for (label, key) in FILLET_TYPES {
             let mut h = fillet_harness();
@@ -4452,8 +4307,6 @@ mod tests {
         h.frames(3);
     }
 
-<<<<<<< HEAD
-=======
     /// #35866: a Chamfer whose picks stand for more edges than one feature takes (two faces of a
     /// plate with many slots, 1368 edges) says so before OK, the count and the limit in the words,
     /// and OK waits; 1001 points along one edge reach the same refusal cheaply.
@@ -4484,7 +4337,6 @@ mod tests {
         assert!(!h.app.viewport.corner_ok, "OK waits for fewer edges");
     }
 
->>>>>>> nguyenhien
     /// Corners shows only once three rounded edges meet at a corner; Curvature (a smooth patch) writes
     /// `corner: g2`, its Setback (untouched: the command's 1.5 × radius) goes to that corner as
     /// `setbacks`, and Tangent (a rolling ball) writes neither.
@@ -4523,8 +4375,6 @@ mod tests {
         assert!(scenario::handle_at("dialog:ui.corners").is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// #14244: a chamfer's Corners row shows once three chamfered edges meet at a corner. Chamfer
     /// sends `corner: chamfer` and Mitre, the default, nothing; a chamfer of two distances greys
     /// the row and sends none, keeping the choice for when it is equal again; editing a chamfer
@@ -4618,7 +4468,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// Setback shows the command's default as an editable length that follows the radius until
     /// one is typed (and sends none), keeps a typed one through radius changes, and flags one at
     /// or below the least setback the kernel takes there (the radius, at this square corner)
@@ -4698,11 +4547,7 @@ mod tests {
     #[test]
     fn fillet_continuity_rows_name_the_level_then_its_code() {
         crate::i18n::install();
-<<<<<<< HEAD
-        let shown_types: Vec<&str> = FILLET_SHOWN_TYPES.iter().map(|k| FILLET_TYPES[*k].0).collect();
-=======
         let shown_types: Vec<&str> = FILLET_SHOWN_TYPES.iter().map(|k| fillet_choices().nth(*k).unwrap().0).collect();
->>>>>>> nguyenhien
         assert!(!shown_types.contains(&FILLET_TYPES[FILLET_CURVATURE].0), "{shown_types:?}");
         // solidcore's levels (the default kernel): the round's and the corners' alike.
         assert_eq!(fillet_levels(1).labels(), &["Tangent (G1)", "Curvature (G2)"]);

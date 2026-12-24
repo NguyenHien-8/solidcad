@@ -550,8 +550,6 @@ fn a_chamfer_of_setbacks_is_a_record_kind_refused_when_read() {
         "setbacks by a distance and an angle"
     );
 }
-<<<<<<< HEAD
-=======
 
 // ---- a chamfer on an arc into an earlier chamfer that ends where the arc does -------------
 
@@ -617,4 +615,3 @@ fn a_chamfer_on_an_arc_runs_into_a_chamfer_ending_at_its_tangent_point() {
     let got = volume(&k, &mut b);
     assert!((got - want).abs() < 1e-4, "volume {got}, want {want}");
 }
->>>>>>> nguyenhien

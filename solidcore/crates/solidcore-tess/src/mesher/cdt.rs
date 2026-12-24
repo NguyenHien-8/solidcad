@@ -63,10 +63,6 @@ pub(crate) struct Sag<'a> {
     pub turn: Option<Turn>,
     /// Scale of u and v in the triangulation (the surface's mean |S_u|, |S_v|).
     pub scale: [f64; 2],
-<<<<<<< HEAD
-}
-
-=======
     /// Where on a side between two parameter points, given with its ends in 3D, the surface lies
     /// off it by more than the tolerance though its middle does not ([`super::knots`]), on the mesh
     /// path.
@@ -77,7 +73,6 @@ pub(crate) struct Sag<'a> {
 /// parameters of the surface's farthest point.
 pub(crate) type Strays<'a> = &'a dyn Fn([[f64; 2]; 2], [Vec3; 2]) -> Option<[f64; 2]>;
 
->>>>>>> nguyenhien
 /// How to fill the inside of the loops.
 pub(crate) struct Fill<'a> {
     /// Interior points (already inside the loops).
@@ -219,13 +214,8 @@ pub(crate) struct Meshed {
 /// [`triangulate`]): constrained Delaunay of the boundary with the lattice `seeds`, refined where
 /// a triangle sags off the surface, has a side longer than [`LONG`] times the side asked at its
 /// middle (`sag.h`, or less where `size_at` asks for less) or turns more than the facet angle,
-<<<<<<< HEAD
-/// adding at most `budget` points. Constraint edges are never split, so the boundary stays the
-/// shared edge nodes; the triangles are shaped after, in 3D ([`super::shape`]). `None` when a loop
-=======
 /// adding at most `budget` points (`None`: not refined here, the seeds as they are). Constraint
 /// edges are never split, so the boundary stays the shared edge nodes; the triangles are shaped after, in 3D ([`super::shape`]). `None` when a loop
->>>>>>> nguyenhien
 /// cannot be kept as constraints. Nothing is filled leniently.
 pub(crate) fn mesh(
     boundary: &[[f64; 2]],
@@ -233,11 +223,7 @@ pub(crate) fn mesh(
     seeds: &[[f64; 2]],
     sag: &Sag,
     size_at: Option<SizeAt<'_>>,
-<<<<<<< HEAD
-    budget: usize,
-=======
     budget: Option<usize>,
->>>>>>> nguyenhien
 ) -> Option<Meshed> {
     if boundary.iter().flatten().any(|x| !x.is_finite()) {
         return None;
@@ -265,11 +251,7 @@ pub(crate) fn mesh(
         }
     }
     let constraints = cdt.num_constraints();
-<<<<<<< HEAD
-    let (_, settled) = refine_sag(&mut cdt, sag, size_at, budget, &from, &slits);
-=======
     let settled = budget.is_none_or(|most| refine_sag(&mut cdt, sag, size_at, most, &from, &slits).1);
->>>>>>> nguyenhien
     // A split constraint would put a point on the boundary the neighbour does not have.
     if cdt.num_constraints() != constraints {
         return None;
@@ -313,27 +295,15 @@ fn bounded(
     lenient: bool,
     clipped: bool,
 ) -> Option<Bounded> {
-<<<<<<< HEAD
-    let mut cdt = Cdt::new();
-    let mut index: Vec<Option<u32>> = Vec::with_capacity(boundary.len());
-    let mut handles: Vec<FixedVertexHandle> = Vec::with_capacity(boundary.len());
-    for (i, p) in boundary.iter().enumerate() {
-        let h = cdt.insert(to(p, scale)).ok()?;
-=======
     let (mut cdt, handles) = vertices(boundary.iter().map(|p| to(p, scale)).collect())?;
     let mut index: Vec<Option<u32>> = Vec::with_capacity(boundary.len());
     for (i, h) in handles.iter().enumerate() {
->>>>>>> nguyenhien
         if index.len() <= h.index() {
             index.resize(h.index() + 1, None);
         }
         if let Some(slot @ None) = index.get_mut(h.index()) {
             *slot = Some(u32::try_from(i).ok()?);
         }
-<<<<<<< HEAD
-        handles.push(h);
-=======
->>>>>>> nguyenhien
     }
     // A side the loops run along both ways (a slit, where a face's boundary goes out along a
     // line its two sides share and back) bounds the face on neither.
@@ -382,8 +352,6 @@ fn bounded(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Point lists this long or longer are inserted in a biased randomized order ([`brio_order`]);
 /// shorter ones keep their order along the loop, and with it the triangles they had.
 const SPREAD_ORDER: usize = 1024;
@@ -477,7 +445,6 @@ fn hilbert_key(mut x: u32, mut y: u32) -> u64 {
     key
 }
 
->>>>>>> nguyenhien
 /// The triangles of `cdt` inside the region its constraints bound (see [`region`]), with the
 /// points added after `boundary`'s in the order the triangles first use them, each back in
 /// (u, v) by `from`. `index`: each boundary vertex's index, by its handle's. A `clipped`
@@ -1332,29 +1299,8 @@ pub(crate) fn band(
 ) -> Option<Vec<[u32; 3]>> {
     let to =
         |p: &[f64; 2]| spade::mitigate_underflow(Point2::new(p[0] * scale[0], p[1] * scale[1]));
-<<<<<<< HEAD
-    let mut cdt = Cdt::new();
-    let mut index: HashMap<FixedVertexHandle, u32> = HashMap::new();
-    let mut handle: HashMap<u32, FixedVertexHandle> = HashMap::new();
-    let mut add = |cdt: &mut Cdt, i: u32| -> Option<FixedVertexHandle> {
-        if let Some(h) = handle.get(&i) {
-            return Some(*h);
-        }
-        let p = points.get(i as usize)?;
-        if !p.iter().all(|x| x.is_finite()) {
-            return None;
-        }
-        let h = cdt.insert(to(p)).ok()?;
-        // Two points at one place (pole copies) share a vertex: the first index names it.
-        index.entry(h).or_insert(i);
-        handle.insert(i, h);
-        Some(h)
-    };
-    let mut sides: Vec<(FixedVertexHandle, FixedVertexHandle)> = Vec::new();
-=======
     // The points the band's sides join, each once, in the order the sides first reach them.
     let mut loop_sides: Vec<(u32, u32)> = Vec::new();
->>>>>>> nguyenhien
     for r in loops {
         let len = r.len();
         for k in 0..len {
@@ -1365,15 +1311,6 @@ pub(crate) fn band(
             if (a as usize) >= n || (b as usize) >= n {
                 return None;
             }
-<<<<<<< HEAD
-            sides.push((add(&mut cdt, a)?, add(&mut cdt, b)?));
-        }
-    }
-    // The band runs along both sides of a slit (see `triangulate`): its sides bound it on neither.
-    let slits = slits(&sides);
-    for &(a, b) in stairs {
-        sides.push((add(&mut cdt, a)?, add(&mut cdt, b)?));
-=======
             loop_sides.push((a, b));
         }
     }
@@ -1410,7 +1347,6 @@ pub(crate) fn band(
     let slits = slits(&sides);
     for &(a, b) in stairs {
         sides.push((vertex(a)?, vertex(b)?));
->>>>>>> nguyenhien
     }
     for (a, b) in sides {
         if a == b || cdt.exists_constraint(a, b) {
@@ -1440,12 +1376,8 @@ pub(crate) fn band(
 /// the tolerance from the triangle or whose corner normals turn more than the facet angle, and
 /// under the middle of every non-constraint side that sags more than the tolerance or is
 /// longer than [`LONG`] times `h` (or than the size function `size_at` asks at its middle, where
-<<<<<<< HEAD
-/// it asks for less), until none does or `budget` points were added. Returns the points added,
-=======
 /// it asks for less), and under the farthest point of one that strays elsewhere ([`Sag::strays`]),
 /// until none does or `budget` points were added. Returns the points added,
->>>>>>> nguyenhien
 /// and whether it settled: a round found nothing to add (not stopped by its budget or rounds).
 /// `slits`: constraint sides the loops run along both ways, inside the region on both sides.
 fn refine_sag(
@@ -1462,17 +1394,6 @@ fn refine_sag(
     // Triangles that already passed all sag/turn/length checks in an earlier round need not be
     // re-evaluated while unchanged (spade keeps vertex handles and constraint edges fixed).
     let mut passed: crate::hash::BitsSet<[usize; 3]> = crate::hash::BitsSet::default();
-<<<<<<< HEAD
-    // Non-constraint edge midpoint split decisions cached by sorted vertex handle pair, so each
-    // shared interior edge is evaluated once across both adjacent triangles and across rounds.
-    let mut edge_split: crate::hash::BitsMap<(usize, usize), bool> =
-        crate::hash::BitsMap::default();
-    // The widest turn between two corner normals.
-    let spread = |n: [Option<Vec3>; 3]| match n {
-        [Some(a), Some(b), Some(c)] => [(a, b), (b, c), (c, a)]
-            .iter()
-            .map(|(x, y)| det::acos(x.dot(*y).clamp(-1.0, 1.0)))
-=======
     // Non-constraint edge split decisions (where to split it, if anywhere) cached by sorted vertex handle pair, so each
     // shared interior edge is evaluated once across both adjacent triangles and across rounds.
     let mut edge_split: crate::hash::BitsMap<(usize, usize), Option<Point2<f64>>> =
@@ -1489,7 +1410,6 @@ fn refine_sag(
             .zip(boundary)
             .filter(|(_, on)| !on)
             .map(|((x, y), _)| det::acos(x.dot(*y).clamp(-1.0, 1.0)))
->>>>>>> nguyenhien
             .fold(0.0, f64::max),
         _ => 0.0,
     };
@@ -1557,11 +1477,7 @@ fn refine_sag(
                 || folds
                 || sag
                     .turn
-<<<<<<< HEAD
-                    .is_some_and(|t| t.exceeds(spread([na, nb, nd]), middle))
-=======
                     .is_some_and(|t| t.exceeds(spread([na, nb, nd], face.adjacent_edges().map(|e| e.is_constraint_edge())), middle))
->>>>>>> nguyenhien
             {
                 // A triangle's centroid is inside it, but for a sliver whose corners lie on one line
                 // to rounding: an ear on consecutive boundary nodes of a nearly straight stretch. Its
@@ -1601,14 +1517,6 @@ fn refine_sag(
                 let ekey = (u.min(v), u.max(v));
                 let [p, q] = e.positions();
                 let m = Point2::new(0.5 * (p.x + q.x), 0.5 * (p.y + q.y));
-<<<<<<< HEAD
-                let needs = *edge_split.entry(ekey).or_insert_with(|| {
-                    pa.dist(pb) > LONG * super::size::local(sag.h, size_at, (pa + pb) * 0.5)
-                        || off(m, (pa + pb) * 0.5)
-                });
-                if needs {
-                    todo.push((spade::mitigate_underflow(m), false));
-=======
                 let split = *edge_split.entry(ekey).or_insert_with(|| {
                     if pa.dist(pb) > LONG * super::size::local(sag.h, size_at, (pa + pb) * 0.5)
                         || off(m, (pa + pb) * 0.5)
@@ -1620,7 +1528,6 @@ fn refine_sag(
                 });
                 if let Some(at) = split {
                     todo.push((spade::mitigate_underflow(at), false));
->>>>>>> nguyenhien
                     any_edge_split = true;
                 }
             }
@@ -1962,8 +1869,6 @@ fn dist_to_segment(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// The triangles of `cdt` by their points' indices, `of` naming each vertex's point.
     fn triangles_of(cdt: &Cdt, of: &HashMap<FixedVertexHandle, usize>) -> std::collections::BTreeSet<[usize; 3]> {
         cdt.inner_faces()
@@ -2010,7 +1915,6 @@ mod tests {
         assert!(a == b, "{} triangles differ", a.symmetric_difference(&b).count());
     }
 
->>>>>>> nguyenhien
     fn area(uv: &[[f64; 2]], tris: &[[u32; 3]]) -> f64 {
         tris.iter()
             .map(|t| {
@@ -2034,10 +1938,7 @@ mod tests {
                     h: 0.1,
                     turn: None,
                     scale: [2.0, 1.0],
-<<<<<<< HEAD
-=======
                     strays: None,
->>>>>>> nguyenhien
                 },
                 2000,
             ));
@@ -2353,10 +2254,7 @@ mod tests {
             h: 10.0,
             turn: None,
             scale: [1.0, 1.0],
-<<<<<<< HEAD
-=======
             strays: None,
->>>>>>> nguyenhien
         };
         let Some((extra, tris)) = triangulate(
             &b,

@@ -16,12 +16,8 @@ use std::sync::mpsc::{Receiver, Sender};
 use js_sys::{Array, Function, Object, Reflect, Uint8Array};
 use solidcraft_engine::io::vfs;
 
-<<<<<<< HEAD
-use crate::{disk, keep};
-=======
 use crate::disk::{self, LEGACY_RECOVERY, RECOVERY, RECOVERY_META};
 use crate::keep;
->>>>>>> nguyenhien
 use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{
@@ -34,18 +30,6 @@ pub const OPFS: &str = disk::OPFS_PREFIX;
 pub const DOWNLOADS: &str = disk::DOWNLOADS_PREFIX;
 /// Files brought in from the computer.
 pub const UPLOAD: &str = "/upload/";
-<<<<<<< HEAD
-/// The autosave of unsaved work (in OPFS: `recovery.sc` and `recovery.json`), named with
-/// `solidcraft_engine::io::DESIGN_EXT`.
-const RECOVERY: &str = "recovery.sc";
-/// The autosaves earlier releases kept, newest first, one per entry of
-/// `solidcraft_engine::io::LEGACY_DESIGN_EXTS` (compatibility shim, docs/compatibility.md): the
-/// newest is recovered when there is no current one.
-const LEGACY_RECOVERY: [&str; 1] = ["recovery.solidcraft"];
-const RECOVERY_META: &str = "recovery.json";
-
-=======
->>>>>>> nguyenhien
 /// A kept copy includes both the document and its unfinished Form revision.
 pub type KeptRevision = (u64, Option<solidcraft_engine::recovery::FormRevision>);
 
@@ -58,11 +42,8 @@ pub enum Intent {
     Insert,
     /// Import it as a theme: it was dropped on Preferences' Import tile (#8226).
     Theme,
-<<<<<<< HEAD
-=======
     /// Open a design from the computer under the storage path it was given ([`keep_arrival`]).
     Kept,
->>>>>>> nguyenhien
 }
 
 /// A stored design, as the file panel lists it.
@@ -121,11 +102,8 @@ pub struct Files {
     /// Only one browser write at a time. Each prepared save retains its own acknowledgment.
     writes: RefCell<VecDeque<Write>>,
     writing: Cell<bool>,
-<<<<<<< HEAD
-=======
     /// The paths of the writes queued or under way.
     pending: RefCell<Vec<String>>,
->>>>>>> nguyenhien
 }
 
 pub type SaveOutcome = Result<(), String>;
@@ -150,15 +128,12 @@ impl Files {
         self.say(format!("Not saved to your computer: {error}"), true);
     }
 
-<<<<<<< HEAD
-=======
     /// Whether a file is stored at `path`, or is about to be: a save reaches the engine's files
     /// only once the browser has it.
     pub fn taken(&self, path: &str) -> bool {
         vfs::exists(path) || self.pending.borrow().iter().any(|p| p == path)
     }
 
->>>>>>> nguyenhien
     /// A file arrived from the computer.
     fn arrive(&self, name: String, bytes: Vec<u8>, intent: Intent) {
         self.incoming.borrow_mut().push((name, bytes, intent));
@@ -476,8 +451,6 @@ pub fn start(files: &Rc<Files>, suppress_recovery_after_leave: bool) {
     });
 }
 
-<<<<<<< HEAD
-=======
 /// Does the browser's storage itself hold a file at `path` now? Another tab's saves are in it,
 /// but not in this tab's files.
 async fn stored(path: String) -> Result<bool, String> {
@@ -519,7 +492,6 @@ pub fn keep_arrival(files: &Rc<Files>, name: String, bytes: Vec<u8>) {
     });
 }
 
->>>>>>> nguyenhien
 /// Store what commands wrote: OPFS paths into OPFS, download paths as downloads.
 pub fn flush(files: &Rc<Files>) {
     for (path, bytes) in vfs::take_writes() {
@@ -556,10 +528,7 @@ pub fn persist_design(files: &Rc<Files>, path: String, bytes: Vec<u8>) -> Receiv
 }
 
 fn enqueue(files: &Rc<Files>, write: Write) {
-<<<<<<< HEAD
-=======
     files.pending.borrow_mut().push(write.path.clone());
->>>>>>> nguyenhien
     files.writes.borrow_mut().push_back(write);
     if files.writing.replace(true) {
         return;
@@ -606,13 +575,10 @@ fn enqueue(files: &Rc<Files>, write: Write) {
                     files.say(format_write_error(shown, &e), true);
                 }
             }
-<<<<<<< HEAD
-=======
             let written = files.pending.borrow().iter().position(|p| *p == path);
             if let Some(i) = written {
                 files.pending.borrow_mut().remove(i);
             }
->>>>>>> nguyenhien
             files.wake();
         }
         files.writing.set(false);
@@ -848,22 +814,6 @@ fn reloaded() -> bool {
     Reflect::get(&entry, &"type".into()).ok().and_then(|t| t.as_string()).is_some_and(|t| t == "reload")
 }
 
-<<<<<<< HEAD
-/// A stored path for `name` that no stored file has: `name`, else `name (2)`, `name (3)`…
-pub fn free_name(name: &str) -> String {
-    let (stem, ext) = name.rsplit_once('.').map(|(s, e)| (s.to_string(), format!(".{e}"))).unwrap_or((name.to_string(), String::new()));
-    for i in 1..1000 {
-        let n = if i == 1 { name.to_string() } else { format!("{stem} ({i}){ext}") };
-        let p = format!("{OPFS}{n}");
-        if !vfs::exists(&p) {
-            return p;
-        }
-    }
-    format!("{OPFS}{stem} ({}){ext}", js_sys::Date::now() as u64)
-}
-
-=======
->>>>>>> nguyenhien
 pub enum RecoveredCopy {
     /// A plain design enters the normal staged Open path with progress and Cancel.
     Design(String),

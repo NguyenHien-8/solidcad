@@ -709,14 +709,11 @@ fn is_zero(v: &f64) -> bool {
 }
 
 impl View {
-<<<<<<< HEAD
-=======
     /// The saved name used by the Browser, when the view has one.
     pub fn saved_name(&self) -> Option<&str> {
         (!self.name.is_empty()).then_some(self.name.as_str())
     }
 
->>>>>>> nguyenhien
     /// Its own break map at the resolved scale. Children keep their independent projections.
     pub fn break_map(&self, scale: Scale) -> Result<Option<BreakMap>> {
         let Some(breaks) = &self.breaks else { return Ok(None) };
@@ -1256,8 +1253,6 @@ impl Drawing {
         Ok(std::iter::once(id).chain(went).collect())
     }
 
-<<<<<<< HEAD
-=======
     /// The view `object` sits on, which a move of the view takes it along with: a dimension's, a
     /// balloon's, a centre mark's, line's or circle's, a GD&T frame's or datum feature's, a note's or
     /// placed symbol's anchored to a view, and a view's sketch. None for a view and for what is placed
@@ -1287,7 +1282,6 @@ impl Drawing {
             || self.fills.iter().any(|fill| fill.id == object)
     }
 
->>>>>>> nguyenhien
     /// View `id` placed apart at `to`, and the views lined up with it where they keep their places
     /// beside it, each moved along its free axis as `id` moved: it first, then them in id order. The
     /// places for a view and its line-up put on another sheet, or copied there.

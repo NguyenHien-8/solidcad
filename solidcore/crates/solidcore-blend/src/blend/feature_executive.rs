@@ -92,11 +92,8 @@
 //!   (`SM_NO_COPY`), as upstream's live on the objects.
 //! - No recursion.
 
-<<<<<<< HEAD
-=======
 use std::collections::BTreeMap;
 
->>>>>>> nguyenhien
 use crate::boolean::merge::p3::BooleanDriver;
 use crate::curve::curve::Curve;
 use crate::error::blend::BlendFailure;
@@ -2934,28 +2931,16 @@ pub fn fix_edge_chain_list(
     };
     // SER_MSG(SM_ERR, "Edge chains cannot intersect (e.g., no figure-8 allowed)")
     let figure8 = |vertex| SolidError::blend(OP, BlendFailure::LoopEdgesBranch { vertex });
-<<<<<<< HEAD
-    let common = |unused: &[EdgeId], local: &[EdgeId]| -> Vec<EdgeId> {
-        local
-            .iter()
-            .copied()
-            .filter(|e| unused.contains(e))
-=======
     let common = |unused: &UnusedEdges, local: &[EdgeId]| -> Vec<EdgeId> {
         local
             .iter()
             .copied()
             .filter(|&e| unused.contains(e))
->>>>>>> nguyenhien
             .collect()
     };
 
     let mut chain_start_count = 0usize;
-<<<<<<< HEAD
-    let mut unused = edges.clone();
-=======
     let mut unused = UnusedEdges::new(edges.clone());
->>>>>>> nguyenhien
     let mut e = first; // Arbitrary starting edge
     let (start_vertex, mut v) = edge_vertices(b, e)?;
 
@@ -2989,14 +2974,7 @@ pub fn fix_edge_chain_list(
         }
 
         // Remove Edge from list sUnusedEdges
-<<<<<<< HEAD
-        let id = unused.iter().position(|&x| x == e).unwrap_or(0);
-        if id < unused.len() {
-            unused.remove(id);
-        }
-=======
         unused.take(e);
->>>>>>> nguyenhien
 
         // Add to output
         edges.push(e);
@@ -3014,11 +2992,7 @@ pub fn fix_edge_chain_list(
         }
 
         // Start a new chain if needed
-<<<<<<< HEAD
-        if let Some(&first) = unused.first() {
-=======
         if let Some(first) = unused.first() {
->>>>>>> nguyenhien
             e = first;
             let (sv, nv) = edge_vertices(b, e)?;
             v = nv;
@@ -3034,8 +3008,6 @@ pub fn fix_edge_chain_list(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// The edges `fix_edge_chain_list` has not chained yet, in their input order. Asking for
 /// an edge, taking one and finding the first one left cost a map lookup each, not a walk
 /// of the list, so ordering E edges is no longer quadratic in E (#35835). An id given
@@ -3115,7 +3087,6 @@ impl UnusedEdges {
     }
 }
 
->>>>>>> nguyenhien
 /// `SmEdge::GetEdgeNumberInBrep` (CO-PORTED): the index of `e` in its B-rep's
 /// `GetEdges`, 0 when it is not there.
 ///
@@ -3451,8 +3422,6 @@ mod tests {
         assert_eq!(starts, vec![0, 1]);
     }
 
-<<<<<<< HEAD
-=======
     /// `fix_edge_chain_list` as it was before #35835, walking a list of the unused edges.
     fn fix_edge_chain_list_by_list(
         b: &Brep,
@@ -3567,7 +3536,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn fix_edge_chain_list_empty() {
         let mut k = Kernel::default();

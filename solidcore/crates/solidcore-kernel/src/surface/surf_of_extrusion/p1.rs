@@ -116,13 +116,9 @@
 //!   [`SolidError::Unported`].
 //! - **`sm_IntersectGenerators`** reads `pOpt3DCurves->GetSize()` before checking the
 //!   pointer and compares offset curves it may not have set; here a missing curve list
-<<<<<<< HEAD
-//!   has size 0 and unset offsets compare unequal.
-=======
 //!   has size 0 and unset offsets compare unequal. A certified isolated
 //!   tangent endpoint of the projected generators gives a single tangent
 //!   ruling over the sweeps’ overlap (#32311).
->>>>>>> nguyenhien
 
 use std::borrow::Cow;
 
@@ -1833,10 +1829,6 @@ impl SurfOfExtrusion {
                     };
                 }
 
-<<<<<<< HEAD
-                // CurrentHeight equals negative Line Param solution
-                let Some(&p) = params.first() else {
-=======
                 // CurrentHeight equals negative Line Param solution. Not upstream: of
                 // several solutions (a generator that passes the line more than once, as a
                 // helix swept along its own axis does once a turn), the first whose height
@@ -1848,7 +1840,6 @@ impl SurfOfExtrusion {
                     .copied()
                     .find(|&p| sweep.contains_value(-p, tol));
                 let Some(p) = on_sweep.or_else(|| params.first().copied()) else {
->>>>>>> nguyenhien
                     let mut failure = Failure::new(OP_DIRECTRIX, SurfaceFailure::DirectrixNotFound);
                     if let Some(e) = caught {
                         failure = failure.caused_by(e);
@@ -2119,18 +2110,6 @@ pub fn intersect_generators(
 
     // Intersect 2 genCurves along a projection of the of sExtrusionVec (Unitize status
     // ignored)
-<<<<<<< HEAD
-    let unit_extrusion_vec = extrusion_vec.unitize_or_z();
-    let solutions = global_curve_solve_projected(
-        k,
-        ext_gen,
-        &ext_gen_ivl,
-        other_gen,
-        &other_gen.natural_interval(),
-        tol,
-        unit_extrusion_vec,
-    )?;
-=======
     let contact = crate::surface::bspline_coincide::extrusion::tangent_end(
         ext_gen,
         extrusion_vec,
@@ -2158,7 +2137,6 @@ pub fn intersect_generators(
             extrusion_vec.unitize_or_z(),
         )?
     };
->>>>>>> nguyenhien
 
     // all done - no solutions
     if solutions.is_empty() {
@@ -2277,13 +2255,9 @@ pub fn intersect_generators(
                         ep + xsect_ivl.min() * extrusion_vec,
                         ep + xsect_ivl.max() * extrusion_vec,
                     )?,
-<<<<<<< HEAD
-                    if sol.solution_type == SolutionType::SingleValue {
-=======
                     if contact.is_some() {
                         TsectCurveType::Tangent
                     } else if sol.solution_type == SolutionType::SingleValue {
->>>>>>> nguyenhien
                         TsectCurveType::Crossing
                     } else {
                         TsectCurveType::RegionBoundary
@@ -2633,8 +2607,6 @@ mod tests {
         Curve::from(BSplineCurve::from_nurb(cur, 3, false))
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn tangent_extrusions_share_only_the_common_ruling() {
         use crate::surface::bspline_coincide::extrusion::tangent_end;
@@ -2687,7 +2659,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// check-once: a face whose surface is an extrusion (a plane or cylinder fillet's round
     /// among them) has a content digest, so the incremental body check keeps it clean: the same
     /// for its copy, another for another extrusion.

@@ -80,8 +80,6 @@ fn shelled_thin_wide_tube_keeps_its_volume() {
         assert!((a.area - b.area).abs() < 1e-3 * a.area, "{turn} deg area {} -> {}", a.area, b.area);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// `step-closed-surface-model-0.69.0.sc`, saved by SolidCraft 0.69.0 (`solidcraft-cli run --in
 /// closed_surface_box.step --save`): imports a STEP `MANIFOLD_SURFACE_SHAPE_REPRESENTATION`
@@ -198,4 +196,3 @@ fn a_loose_step_part_saved_by_an_older_version_can_be_measured() {
         }
     });
 }
->>>>>>> nguyenhien

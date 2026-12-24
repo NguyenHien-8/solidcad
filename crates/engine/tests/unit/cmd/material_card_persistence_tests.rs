@@ -239,8 +239,6 @@ fn card_number_admission_preserves_metadata_without_exempting_other_material_fie
     saved["user_materials"][0]["density"] = json!(12.25e9);
     assert!(Document::from_json(&saved.to_string()).unwrap_err().to_string().contains("number"));
 }
-<<<<<<< HEAD
-=======
 
 /// A schema 2 card: a description, other designations, two tensile values by direction, a hardness
 /// and a heat deflection temperature at its load. Invented values.
@@ -286,4 +284,3 @@ fn a_version_2_card_survives_create_edit_undo_save_and_reopen() {
     let missing = &inspected["physical_validation"]["missing_condition_fields"];
     assert_eq!(missing["tensile_strength:z:minimum"], json!(["temperature_k", "state", "strain_rate_per_s"]), "{missing}");
 }
->>>>>>> nguyenhien

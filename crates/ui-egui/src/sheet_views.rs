@@ -172,10 +172,6 @@ fn open_local(app: &mut SolveApp, drawing: u64, sheet: u64, new: bool, beside: b
     Ok(id)
 }
 
-<<<<<<< HEAD
-/// Window effects of public drawing commands. Headless Session execution has no UI effects.
-pub(crate) fn command_opened(app: &mut SolveApp, id: &str, reply: &serde_json::Value) {
-=======
 /// Window effects of `drawing.close` (#31548): the drawing's Sheet views go with the close, so
 /// its focused tab cannot bind the closed drawing open again (`bind`) and leave Drawing's undo
 /// refusing the model's steps. New drawing… keeps them: it sets `return_to` to show its setup
@@ -215,7 +211,6 @@ pub(crate) fn command_opened(app: &mut SolveApp, id: &str, reply: &serde_json::V
     if matches!(id, "drawing.open" | "drawing.create") {
         app.drawing_workspace.return_to = None;
     }
->>>>>>> nguyenhien
     if !app.preferences.design_sub_tab_sheets || !matches!(id, "drawing.open" | "drawing.create" | "drawing.sheet.add") {
         return;
     }

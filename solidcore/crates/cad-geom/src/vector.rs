@@ -1,7 +1,5 @@
 //! Points and directions as `[x, y, z]`.
 
-<<<<<<< HEAD
-=======
 /// Matching two independently constructed edge loci includes both bodies' geometric
 /// uncertainty and floating point error in a rigid transform. The absolute floor is
 /// in mm; 64 epsilons covers the transform and inverse at the coordinate scale.
@@ -206,7 +204,6 @@ mod edge_carrier_tests {
     }
 }
 
->>>>>>> nguyenhien
 /// `a - b`, component by component.
 #[must_use]
 #[inline]
@@ -295,8 +292,6 @@ pub fn non_negative_sqrt(x: f64) -> f64 {
     if x <= 0.0 { 0.0 } else { crate::det::sqrt(x) }
 }
 
-<<<<<<< HEAD
-=======
 /// How far `p` is from the axis-aligned box `lo`..`hi` (0 inside or on it), less `margin` for the
 /// box's own rounding and never below 0: a lower bound on the distance from `p` to anything the box
 /// encloses, for skipping what cannot be nearer than a candidate found so far.
@@ -339,7 +334,6 @@ mod box_distance_tests {
     }
 }
 
->>>>>>> nguyenhien
 /// `v` divided by `sqrt(len_sq)`, its squared length; `v` itself when that is already 1 to within
 /// [`EFF_ZERO_SQ`].
 #[inline]
@@ -624,8 +618,6 @@ pub fn with_sense_of(v: [f64; 3], like: [f64; 3], zero_sq: f64) -> Option<[f64; 
     Some(if anti { [-v[0], -v[1], -v[2]] } else { v })
 }
 
-<<<<<<< HEAD
-=======
 /// Reusable conservative spatial index of exact enclosing boxes. Missing or invalid
 /// boxes are always candidates. Indices refer to the original input order.
 #[derive(Debug)]
@@ -794,7 +786,6 @@ mod box_index_tests {
     }
 }
 
->>>>>>> nguyenhien
 /// The unit direction from `from` to `to`; `None` when they are one point (as [`unit`]) or a
 /// coordinate is not finite.
 #[must_use]

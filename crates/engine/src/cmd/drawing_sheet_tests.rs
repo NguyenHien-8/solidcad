@@ -65,8 +65,6 @@ fn a_new_sheet_takes_the_paper_of_the_sheet_it_follows() {
     assert!(added.documents.is_some() && added.excluded.print && !added.excluded.count);
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn sheet_border_margins_keep_other_sides_and_the_saved_filing_width() {
     let mut s = drawing_session();
@@ -149,7 +147,6 @@ fn sheet_border_margins_report_views_outside_without_moving_them() {
     assert_eq!(s.drawing("test").unwrap().views, views);
 }
 
->>>>>>> nguyenhien
 /// A sheet sets a line group of its own for its views, or `null` follows the drawing's again, each
 /// one undo step; anything but a name of ISO 128's series is refused.
 #[test]
@@ -613,8 +610,6 @@ fn a_title_blocks_cells_read_the_model() {
     let reply = run(&mut s, "drawing.sheet.set", json!({"sheet": "Sheet 1", "title_block": block()}));
     assert!(reply.get("lost").is_none(), "nothing typed, nothing lost: {reply}");
 }
-<<<<<<< HEAD
-=======
 
 /// A drawing takes ISO or ASME from its first sheet's paper until it has a dimension: from then a
 /// change of paper, or of which sheet is first, leaves how its dimensions are written alone, both
@@ -658,4 +653,3 @@ fn a_change_of_paper_keeps_how_existing_dimensions_are_written() {
         assert_ne!(reads(&mut s), text, "a standard chosen still rewrites it");
     }
 }
->>>>>>> nguyenhien

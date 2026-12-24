@@ -16,11 +16,7 @@ pub const MAX_POINT_CLOUD_BYTES: usize = 1 << 30;
 pub const DEFAULT_MAX_POINTS: usize = 5_000_000;
 /// Is this a point cloud file we read (`.ply`, `.pcd`, `.e57`, `.xyz`, `.pts`, `.asc`, any case)?
 pub fn is_point_cloud_path(path: &str) -> bool {
-<<<<<<< HEAD
-    has_extension(path, &["ply", "pcd", "e57", "xyz", "pts", "asc"])
-=======
     crate::formats::target_of(path) == Some(crate::formats::ImportTarget::PointCloud)
->>>>>>> nguyenhien
 }
 
 /// Is this a PLY file (`.ply`, any case)?
@@ -87,25 +83,6 @@ impl Keep {
 /// whatever its name) whose lengths are `scale` millimetres each, keeping at most `max_points`
 /// points.
 pub fn read_point_cloud(bytes: &[u8], file: &str, scale: f64, max_points: usize) -> Result<CloudFile> {
-<<<<<<< HEAD
-    crate::limits::check(crate::limits::Kind::PointCloud, bytes.len() as u64).map_err(IoError::Invalid)?;
-    if !(scale.is_finite() && scale > 0.0 && scale <= 1e6) {
-        return Err(IoError::Invalid("the point cloud's scale must be positive".into()));
-    }
-    let max = max_points.clamp(1, MAX_POINTS);
-    let mut keep = Keep { scale, origin: None, out: CloudFile::default(), colored: false, bad: 0, max };
-    let ply = crate::ply::is_ply(bytes) || (is_ply_path(file) && !bytes.is_empty());
-    // A PLY, PCD or E57 file gives its points with their properties beside them.
-    let table = if ply {
-        Some(crate::ply_complex::read_ply_cloud(bytes, max)?)
-    } else if has_extension(file, &["pcd"]) {
-        Some(crate::pcd::read_pcd_cloud(bytes, max)?)
-    } else if has_extension(file, &["e57"]) {
-        Some(crate::e57::read_e57_cloud(bytes, max)?)
-    } else {
-        None
-    };
-=======
     crate::formats::read_cloud(bytes, file, &crate::formats::ReadOptions { mm_per_unit: scale, max_points, ..Default::default() })
 }
 
@@ -118,7 +95,6 @@ pub(crate) fn read_with(bytes: &[u8], scale: f64, max_points: usize, table: Opti
     let max = max_points.clamp(1, MAX_POINTS);
     let mut keep = Keep { scale, origin: None, out: CloudFile::default(), colored: false, bad: 0, max };
     let table = table.map(|read| read(bytes, max)).transpose()?;
->>>>>>> nguyenhien
     let stride;
     if let Some(r) = table {
         // Points without a position were left out before thinning: they count as unread.

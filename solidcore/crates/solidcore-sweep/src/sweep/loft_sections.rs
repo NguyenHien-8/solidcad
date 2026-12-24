@@ -19,10 +19,7 @@
 //! | [`open`]                   | (none; SolidCraft's open sections) |
 //! | [`points`]                 | (none) |
 //! | [`runs`]                   | (none) |
-<<<<<<< HEAD
-=======
 //! | [`loft_row_params`]        | (none) |
->>>>>>> nguyenhien
 //!
 //! **Winding.** Each section winds the way the section before it does about the normal they
 //! share (its plane's normal, turned over where it faces back from the one before, as
@@ -160,8 +157,6 @@ pub struct LoftSection {
     pub segs: Vec<Seg2>,
 }
 
-<<<<<<< HEAD
-=======
 /// Where each row of a loft to a point lies along it (#15860): `rows` are the rows, each given
 /// by points on it (its pieces' starts), and `apex` the point past the last. Each row is placed
 /// at its centre (the mean of its points), and the rows and the apex are spaced by the straight
@@ -211,7 +206,6 @@ pub fn loft_row_params(rows: &[Vec<Vec3>], apex: Vec3) -> Option<Vec<f64>> {
     Some(params)
 }
 
->>>>>>> nguyenhien
 /// Whether the last segment closes an already ordered chain at its first segment,
 /// in sketch coordinates. This does not check the interior joins.
 #[must_use]

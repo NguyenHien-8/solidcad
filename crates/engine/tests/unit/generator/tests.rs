@@ -379,8 +379,6 @@ fn a_raw_fallback_preserves_the_scripts_own_refusal_message() {
         assert_eq!(refusal.message, "Please check the catalog code.");
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn library_generator_roots_are_sorted_and_use_the_newest_release() {
@@ -408,4 +406,3 @@ fn library_generator_roots_are_sorted_and_use_the_newest_release() {
         ]
     );
 }
->>>>>>> nguyenhien

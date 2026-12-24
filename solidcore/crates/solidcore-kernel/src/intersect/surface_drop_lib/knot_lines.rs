@@ -385,16 +385,6 @@ impl KnotLines {
     /// it from the other side, so departing steps from a knot line are not clipped back onto it.
     #[must_use]
     pub fn crossed_sorted(&self, a: Point2, b: Point2) -> Vec<(f64, KnotLine)> {
-<<<<<<< HEAD
-        let mut out: Vec<_> = self
-            .crossed_lines(a, b, false)
-            .filter(|line| !self.is_within_zero(*line, a))
-            .filter_map(|line| {
-                let fraction = line.fraction(a, b);
-                fraction.is_finite().then_some((fraction, line))
-            })
-            .collect();
-=======
         let mut out = Vec::new();
         for (direction, knots, from, to, zero) in [
             (SurfParamType::U, &self.u, a.x, b.x, self.zero[0]),
@@ -412,7 +402,6 @@ impl KnotLines {
                 }
             }
         }
->>>>>>> nguyenhien
         out.sort_by(|(fa, _), (fb, _)| fa.total_cmp(fb));
         out
     }

@@ -337,13 +337,9 @@ pub fn copy_nurb_curve(from: &Curve) -> Curve {
 /// Makes knots closer than the scaled zero of the end knots equal and spreads
 /// distinct knots closer than `tol2d` to `1.01 * tol2d` apart, about their midpoint
 /// (the end knots stay put) (`sm_FixupKnotVector`; upstream default
-<<<<<<< HEAD
-/// `tol2d = SM_EFF_ZERO_PARAM`).
-=======
 /// `tol2d = SM_EFF_ZERO_PARAM`). Where the spread would put a knot at or past the next one
 /// (not upstream: several breaks, or one near an end, closer than the spread is wide), no
 /// knot is spread: the distinct knots keep their own values, so the knots never decrease.
->>>>>>> nguyenhien
 pub fn fixup_knot_vector(knots: &mut [f64], tol2d: f64) {
     fixup_knot_vector_impl(knots, tol2d, false);
 }
@@ -428,12 +424,8 @@ fn knots_already_fixed(knots: &[f64], tol2d: f64, scaled_zero: f64) -> bool {
 /// change (merge into one knot, or spread apart), or `None` when it leaves every knot bit for
 /// bit as it is (not upstream). The rule is [`knots_already_fixed`]'s, pair by pair, so a caller
 /// that must keep knots exactly (a surface made from a given net) refuses what the fix-up
-<<<<<<< HEAD
-/// would move instead of building on other knots.
-=======
 /// would move instead of building on other knots. A pair the fix-up leaves because it cannot
 /// spread the vector in order is still reported.
->>>>>>> nguyenhien
 #[must_use]
 pub fn knots_fixup_would_move(knots: &[f64], tol2d: f64) -> Option<[f64; 2]> {
     let (Some(&u0), Some(&u1)) = (knots.first(), knots.last()) else {
@@ -516,10 +508,7 @@ fn fixup_knot_vector_full(knots: &mut [f64], tol2d: f64, collect_source: bool) -
     kts.push(knots.last().copied().unwrap_or(u1));
 
     // Run the algorithm on the distinct knots.
-<<<<<<< HEAD
-=======
     let given = kts.clone();
->>>>>>> nguyenhien
     let num_distinct = kts.len();
     for i in 0..num_distinct.saturating_sub(1) {
         let (Some(&a), Some(&b)) = (kts.get(i), kts.get(i + 1)) else {
@@ -549,15 +538,12 @@ fn fixup_knot_vector_full(knots: &mut [f64], tol2d: f64, collect_source: bool) -
         }
     }
 
-<<<<<<< HEAD
-=======
     // A spread wider than the room between the breaks moves a knot past its neighbour, or past
     // the end: such knots stay as they were given.
     if kts.windows(2).any(|w| w.first() >= w.get(1)) {
         kts = given;
     }
 
->>>>>>> nguyenhien
     // Dump back into the knot vector.
     let mut slots = knots.iter_mut();
     for (&k, &mult) in kts.iter().zip(&mults) {
@@ -3111,8 +3097,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// Breaks closer together than the spread is wide: spreading them a pair at a time moves
     /// a knot past the next one or past the end, so they stay as they are.
     #[test]
@@ -3136,7 +3120,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn fixup_spreads_close_knots() {
         let mut k = vec![0.0, 0.0, 0.5, 0.5 + 1e-13, 0.5 + 1e-9, 1.0, 1.0];

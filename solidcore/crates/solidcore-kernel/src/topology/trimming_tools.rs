@@ -1356,8 +1356,6 @@ fn move_loopuse_first(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// (not upstream) Makes `l` its face's first loop: its two loop uses go to the head of their
 /// face uses' lists, as [`fix_trim_loop_order`] moves the outer loop, and the face's loop list
 /// follows. Nothing else changes.
@@ -1387,7 +1385,6 @@ pub(crate) fn put_loop_first(b: &mut Brep, l: LoopId) -> Result<()> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// Why a loop use of a face's loop has no face use.
 const LU_NO_FU: &str = "a loop use of the face's loop has no face use, though a face's loop \
                         uses sit in its face uses";
@@ -1582,8 +1579,6 @@ fn curve_within(k: &Kernel, c: &Curve, p: Point3, tol: f64) -> Result<bool> {
     Ok(sphere.center.distance(p) + sphere.radius <= tol)
 }
 
-<<<<<<< HEAD
-=======
 /// Minimum curve count at which [`order_curves_into_loops`] builds a call-local 3D
 /// [`SpatialIndex`](crate::topology::brep::validation::spatial::SpatialIndex) over curve
 /// endpoints to avoid O(N²) endpoint scans on perforated plates and dense loop sets.
@@ -1652,7 +1647,6 @@ fn find_first_point_within_tol_indexed(
     Ok((closest < tolerance).then_some(found_idx))
 }
 
->>>>>>> nguyenhien
 /// Not upstream (WR-591, the fork's `sm_NextRoundTheVertex`, tangency-labs/smlib
 /// 9209e76): the curve end a loop goes on from at a vertex where several curve ends
 /// meet. `arrive` is the end the loop arrives by (`2i` the start of curve `i`, `2i + 1`
@@ -1676,10 +1670,7 @@ fn find_first_point_within_tol_indexed(
 /// # Errors
 ///
 /// `SM_ERR` for a zero tangent at an end there; those of the curve evaluations.
-<<<<<<< HEAD
-=======
 #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
 fn next_round_the_vertex(
     k: &Kernel,
     curves: &[Curve],
@@ -1690,10 +1681,7 @@ fn next_round_the_vertex(
     close: usize,
     tol_3d: f64,
     found: usize,
-<<<<<<< HEAD
-=======
     point_index: Option<&crate::topology::brep::validation::spatial::SpatialIndex>,
->>>>>>> nguyenhien
 ) -> Result<usize> {
     // the ends there the loop can go on from
     let arrive_pt = at(ends, arrive)?;
@@ -1702,15 +1690,6 @@ fn next_round_the_vertex(
     // Each unseen collapsed curve at this vertex records `(curve_index, near_pt, far_pt)` when
     // its nearer end to `arrive_pt` is strictly closer to `arrive_pt` than its farther end.
     let mut collapsed_ahead: Vec<(usize, Point3, Point3)> = Vec::new();
-<<<<<<< HEAD
-    for (ii, end) in ends.iter().enumerate() {
-        if ii == arrive || end.distance(found_pt) > tol_3d {
-            continue;
-        }
-        let curve_idx = ii / 2;
-        if at(seen, curve_idx)? && ii != close {
-            continue;
-=======
     let mut visit_candidate = |ii: usize| -> Result<()> {
         let end = at(ends, ii)?;
         if ii == arrive || end.distance(found_pt) > tol_3d {
@@ -1719,7 +1698,6 @@ fn next_round_the_vertex(
         let curve_idx = ii / 2;
         if at(seen, curve_idx)? && ii != close {
             return Ok(());
->>>>>>> nguyenhien
         }
         // A curve collapsed to this vertex (all of it within `tol_3d` of `found_pt`) offers
         // only the end nearer to `arrive_pt` (tie-breaking to its start, #17033), so it runs
@@ -1744,15 +1722,6 @@ fn next_round_the_vertex(
                 d_mate < d_this
             };
             if is_far_end {
-<<<<<<< HEAD
-                continue;
-            }
-            if d_this < d_mate {
-                collapsed_ahead.push((curve_idx, *end, mate_pt));
-            }
-        }
-        candidates.push(ii);
-=======
                 return Ok(());
             }
             if d_this < d_mate {
@@ -1770,7 +1739,6 @@ fn next_round_the_vertex(
         for ii in 0..ends.len() {
             visit_candidate(ii)?;
         }
->>>>>>> nguyenhien
     }
     if candidates.len() >= 2 {
         // Do not jump past an unseen collapsed curve onto an end sitting at its far side:
@@ -2033,14 +2001,11 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
     // Not upstream (WR-591; tangency-labs/smlib b0ee3f9): the normal the loops turn
     // about where several curve ends meet, one for the whole call
     let turn_normal = loops_turn_normal(k, curves, out.curves_box.sphere_bound().center)?;
-<<<<<<< HEAD
-=======
     let point_index = (n_curves >= ORDER_CURVES_SPATIAL_THRESHOLD).then(|| {
         crate::topology::brep::validation::spatial::SpatialIndex::new(
             vertex_points.iter().map(|&p| Some(Extent3d::from_point(p))),
         )
     });
->>>>>>> nguyenhien
 
     let mut plane_base_count: usize = 0;
     // Not upstream (solidcore#3659): the loops' area vectors summed, and the sum of
@@ -2110,11 +2075,7 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
             } else {
                 2 * curve_index
             };
-<<<<<<< HEAD
-            let m = find_first_point_within_tol_to_pnt(
-=======
             let Some(matched_index) = find_first_point_within_tol_indexed(
->>>>>>> nguyenhien
                 &vertex_points,
                 target,
                 if tol_3d > feature_size {
@@ -2122,16 +2083,6 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
                 } else {
                     feature_size
                 },
-<<<<<<< HEAD
-            )?;
-
-            // abnormal exit: open loop (no matches) or compound loop
-            if !m.found {
-                out.closed = false;
-                loop_closed = false;
-                break;
-            }
-=======
                 point_index.as_ref(),
             )?
             else {
@@ -2140,7 +2091,6 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
                 loop_closed = false;
                 break;
             };
->>>>>>> nguyenhien
 
             // Not upstream (WR-591): where more curve ends meet at this vertex (loops
             // touching there), the loop goes on along the curve next round the vertex
@@ -2154,12 +2104,8 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
                 target,
                 2 * first_curve_index,
                 tol_3d,
-<<<<<<< HEAD
-                m.index,
-=======
                 matched_index,
                 point_index.as_ref(),
->>>>>>> nguyenhien
             )?;
 
             // Matching Curve index and seen status
@@ -4919,8 +4865,6 @@ mod tests {
             Some(crate::error::SM_ERR)
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn order_curves_spatial_index_matches_linear_scan_with_ties_and_non_finite() {
@@ -5043,5 +4987,4 @@ mod tests {
             assert_eq!(indexed_next, naive_next, "arrive={arrive}");
         }
     }
->>>>>>> nguyenhien
 }

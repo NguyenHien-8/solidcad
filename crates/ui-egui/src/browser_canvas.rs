@@ -23,10 +23,7 @@ use std::sync::{Arc, Mutex, mpsc};
 pub(crate) struct TraceState {
     pub tolerances: Vec<f64>,
     pub active: Option<usize>,
-<<<<<<< HEAD
-=======
     independent_tolerances: bool,
->>>>>>> nguyenhien
     confirmed: Vec<[f64; 2]>,
     picks: Vec<TracePick>,
     next_pick: u64,
@@ -42,10 +39,7 @@ impl Default for TraceState {
         Self {
             tolerances: Vec::new(),
             active: None,
-<<<<<<< HEAD
-=======
             independent_tolerances: false,
->>>>>>> nguyenhien
             confirmed: Vec::new(),
             picks: Vec::new(),
             next_pick: 0,
@@ -86,12 +80,8 @@ struct SelectionRequest {
     picks: Vec<TracePick>,
     active: Option<usize>,
     resolution: u32,
-<<<<<<< HEAD
-    shared_tolerance: f64,
-=======
     added_tolerance: f64,
     independent_tolerances: bool,
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Debug)]
@@ -250,11 +240,8 @@ fn selection_key(panel: &crate::browser::CanvasPanel, c: &Canvas, frame: Option<
     }
     let mut hash = std::collections::hash_map::DefaultHasher::new();
     base.hash(&mut hash);
-<<<<<<< HEAD
-=======
     added_tolerance(panel).to_bits().hash(&mut hash);
     panel.trace_state.independent_tolerances.hash(&mut hash);
->>>>>>> nguyenhien
     for pick in &panel.trace_state.picks {
         pick.serial.hash(&mut hash);
         pick.toggle.hash(&mut hash);
@@ -268,12 +255,8 @@ fn selection_key(panel: &crate::browser::CanvasPanel, c: &Canvas, frame: Option<
 
 fn compute_selection(request: SelectionRequest) -> TraceResult {
     let started = web_time::Instant::now();
-<<<<<<< HEAD
-    let SelectionRequest { canvas, frame, regions, prepared, old, picks, mut active, resolution, shared_tolerance } = request;
-=======
     let SelectionRequest { canvas, frame, regions, prepared, old, picks, mut active, resolution, added_tolerance, independent_tolerances } = request;
     let mut next_tolerance = added_tolerance;
->>>>>>> nguyenhien
     // Accepted regions retain their identity even if later tolerance changes make masks overlap.
     let confirmed = regions.iter().map(|region| region.0).collect();
     let mut result = compute_trace(canvas.clone(), frame, regions.clone(), prepared, old, confirmed, resolution);
@@ -327,14 +310,10 @@ fn compute_selection(request: SelectionRequest) -> TraceResult {
                 active = Some(index);
             }
         } else if selected.len() < MAX_TRACE_POINTS {
-<<<<<<< HEAD
-            selected.push((pick.point, shared_tolerance, mask, None));
-=======
             selected.push((pick.point, next_tolerance, mask, None));
             if independent_tolerances {
                 next_tolerance = 20.0;
             }
->>>>>>> nguyenhien
             active = Some(selected.len() - 1);
         } else {
             result.limit_reached = true;
@@ -352,11 +331,7 @@ fn compute_selection(request: SelectionRequest) -> TraceResult {
             if mask.tolerance == tolerance {
                 mask
             } else {
-<<<<<<< HEAD
-                // Pick identity uses the reference tolerance; the preview uses the shared setting.
-=======
                 // Pick identity uses the reference tolerance, the preview uses the region's value.
->>>>>>> nguyenhien
                 RegionMask {
                     seed: mask.seed,
                     tolerance,
@@ -388,10 +363,7 @@ fn apply_selection(
     panel.points = selection.regions.iter().map(|region| region.0).collect();
     panel.trace_state.tolerances = selection.regions.iter().map(|region| region.1).collect();
     panel.trace_state.active = active;
-<<<<<<< HEAD
-=======
     load_active_tolerance(panel);
->>>>>>> nguyenhien
 
     panel.picked_both = !panel.points.is_empty();
     panel.trace_state.picks.clear();
@@ -529,12 +501,8 @@ fn update_trace(app: &SolveApp, ctx: &egui::Context, panel: &mut crate::browser:
         picks: panel.trace_state.picks.clone(),
         active: panel.trace_state.active,
         resolution,
-<<<<<<< HEAD
-        shared_tolerance: finite_tolerance(panel.tolerance),
-=======
         added_tolerance: added_tolerance(panel),
         independent_tolerances: panel.trace_state.independent_tolerances,
->>>>>>> nguyenhien
     };
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -722,11 +690,8 @@ fn overlay_image(app: &SolveApp, c: &Canvas, overlay: &TraceOverlay) -> Option<c
         corners,
         opacity: 1.0,
         region: None,
-<<<<<<< HEAD
-=======
         moved_by: Vec::new(),
         tiled: false,
->>>>>>> nguyenhien
     })
 }
 
@@ -834,13 +799,10 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
         ("", tr!("ui.close"))
     };
     let trace_height = crate::shell::content_rect(app, app.viewport.rect.unwrap_or_else(|| ctx.content_rect())).height();
-<<<<<<< HEAD
-=======
     if app.esc_handled {
         // This frame's Esc already cancelled a drag of the image (`cancel_drag`): the card stays.
         ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
     }
->>>>>>> nguyenhien
     let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_canvas_panel"), "canvas", &title)
         .placed(pivot, at)
         .fields()
@@ -849,21 +811,13 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
             if m.trace {
                 ui.add_enabled_ui(!busy, |ui| {
                     sync_trace_regions(&mut m);
-<<<<<<< HEAD
-                    store_shared_tolerance(&mut m);
-=======
                     store_tolerance(&mut m);
->>>>>>> nguyenhien
                     trace_rows(ui, &mut m, trace_height);
                     let wheel_enabled = app.preferences.trace_tolerance_wheel;
                     if ui_kit::checkbox_row(ui, "trace_tolerance_wheel", tr!("browser.trace_tolerance_wheel_option"), wheel_enabled) {
                         app.preferences.trace_tolerance_wheel = !wheel_enabled;
                         reset_wheel(&mut m);
                     }
-<<<<<<< HEAD
-                    ui_kit::row(ui, tr!("browser.trace_tolerance"), |ui| ui_kit::slider(ui, &mut m.tolerance, 0.0..=100.0, Default::default()));
-                    store_shared_tolerance(&mut m);
-=======
                     if ui_kit::checkbox_row(ui, "trace_independent", tr!("browser.trace_independent"), m.trace_state.independent_tolerances) {
                         m.trace_state.independent_tolerances = !m.trace_state.independent_tolerances;
                         reset_wheel(&mut m);
@@ -876,7 +830,6 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
                     };
                     ui_kit::row(ui, &label, |ui| ui_kit::slider(ui, &mut m.tolerance, 0.0..=100.0, Default::default()));
                     store_tolerance(&mut m);
->>>>>>> nguyenhien
                 });
             } else if picks {
                 ui_kit::text(ui, solidcraft_ui_text::tr_by_id(hint(&m)), ui_kit::Text::Note("calibrate_hint"));
@@ -1108,18 +1061,12 @@ pub(crate) fn owns_pointer(app: &SolveApp, proj: &Proj, screen: Pos2) -> bool {
             .into_iter()
             .any(|point| proj.to_screen(plane.to_world(Vec2::new(point[0], point[1]))).is_some_and(|p| (p - screen).length_sq() <= 144.0))
     } else if !panel.trace {
-<<<<<<< HEAD
-        !c.locked && c.anchor.is_none() && edit_handles(c, &plane, proj).into_iter().any(|(_, p)| (p - screen).length_sq() <= 144.0)
-=======
         grip_at(c, &plane, proj, screen).is_some()
->>>>>>> nguyenhien
     } else {
         false
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A ray this close to the canvas plane (|cos| of its angle to the normal, about 3°) meets it
 /// far from where the pointer seems to be, so a drag ignores that move rather than jump.
 const GRAZING: f64 = 0.05;
@@ -1193,7 +1140,6 @@ pub(crate) fn cancel_drag(app: &mut SolveApp) -> bool {
     true
 }
 
->>>>>>> nguyenhien
 /// Start or continue dragging a calibration marker or direct-edit grip.
 pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, pressed: bool, down: bool) -> bool {
     if app.tool.is_some() {
@@ -1204,15 +1150,12 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
         return false;
     }
     if !down {
-<<<<<<< HEAD
-=======
         // A move and the release in one frame: the image ends where the button was let go.
         if panel.dragging.is_none() && panel.edit_drag.is_some() && screen.is_some() {
             drag(app, proj, screen, false, true);
             let Some(after) = app.tree.canvas_panel.clone() else { return true };
             panel = after;
         }
->>>>>>> nguyenhien
         let owned = panel.dragging.take().is_some() || panel.edit_drag.take().is_some();
         if owned {
             panel.depth = app.session.undo.len();
@@ -1243,11 +1186,7 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
         let (origin, direction) = proj.ray(screen);
         if let Some(world) = plane.intersect_ray(origin, direction) {
             let local = plane.to_local(world);
-<<<<<<< HEAD
-            if on_image(c.corners(), local) {
-=======
             if on_image(c.corners(), local, PICK_MARGIN) {
->>>>>>> nguyenhien
                 let point = [local.x, local.y];
                 if index == 0 {
                     panel.a = point;
@@ -1269,25 +1208,10 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
     }
 
     use crate::browser::CanvasGripKind;
-<<<<<<< HEAD
-    let (origin, direction) = proj.ray(screen);
-    let Some(world) = plane.intersect_ray(origin, direction) else { return panel.edit_drag.is_some() };
-    let local = plane.to_local(world);
-    if pressed && panel.edit_drag.is_none() {
-        let kind = edit_handles(&c, &plane, proj)
-            .into_iter()
-            .filter_map(|(kind, marker)| {
-                let d2 = (marker - screen).length_sq();
-                (d2 <= 144.0).then_some((d2, kind))
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, kind)| kind);
-=======
     // A plane seen (nearly) edge-on ignores this move instead of jumping far away.
     let Some(local) = plane_point(&plane, proj, screen) else { return panel.edit_drag.is_some() };
     if pressed && panel.edit_drag.is_none() {
         let kind = grip_at(&c, &plane, proj, screen);
->>>>>>> nguyenhien
         if let Some(kind) = kind {
             if matches!(kind, CanvasGripKind::FlipH | CanvasGripKind::FlipV) {
                 let mut params = json!({"canvas": c.id, "flip": !c.flip});
@@ -1296,13 +1220,9 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
                 }
                 panel.edit_drag = Some(crate::browser::CanvasEditDrag {
                     kind,
-<<<<<<< HEAD
-                    depth: app.session.undo.len(),
-=======
                     start: app.session.doc.clone(),
                     step: None,
                     redo: app.session.redo.clone(),
->>>>>>> nguyenhien
                     pointer: [local.x, local.y],
                     center: [c.center.x, c.center.y],
                     width: c.width,
@@ -1310,23 +1230,15 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
                     angle: c.angle,
                 });
                 app.tree.canvas_panel = Some(panel);
-<<<<<<< HEAD
-                let _ = app.run("canvas.edit", params);
-=======
                 let ok = app.run("canvas.edit", params).is_ok();
                 mark_stepped(app, ok);
->>>>>>> nguyenhien
                 return true;
             }
             panel.edit_drag = Some(crate::browser::CanvasEditDrag {
                 kind,
-<<<<<<< HEAD
-                depth: app.session.undo.len(),
-=======
                 start: app.session.doc.clone(),
                 step: None,
                 redo: app.session.redo.clone(),
->>>>>>> nguyenhien
                 pointer: [local.x, local.y],
                 center: [c.center.x, c.center.y],
                 width: c.width,
@@ -1336,8 +1248,6 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
         }
     }
     let Some(drag) = panel.edit_drag.as_ref() else { return false };
-<<<<<<< HEAD
-=======
     if drag.step.is_some() && !drag_step_on_top(&app.session.undo, drag) {
         // The drag's step is gone from the top (an Undo during the drag took it back): the drag
         // ends, so the rest of it never edits inside the step of the edit made before it.
@@ -1346,7 +1256,6 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
         app.tree.canvas_panel = Some(panel);
         return true;
     }
->>>>>>> nguyenhien
     let start = Vec2::new(drag.pointer[0], drag.pointer[1]);
     let centre = Vec2::new(drag.center[0], drag.center[1]);
     let mut params = json!({"canvas": c.id});
@@ -1406,14 +1315,6 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
             }
         }
     }
-<<<<<<< HEAD
-    let depth = drag.depth;
-    app.tree.canvas_panel = Some(panel);
-    if app.run("canvas.edit", params).is_ok() && app.session.undo.len() > depth + 1 {
-        let keep = app.session.undo.get(depth).cloned();
-        app.session.undo.truncate(depth);
-        app.session.undo.extend(keep);
-=======
     // The drag's own step comes off before this frame's edit and replaces the step the edit
     // makes, so the whole drag stays one undo step. A full history keeps its length, and a long
     // drag evicts none of the older steps: only its first edit does, like any new step.
@@ -1429,13 +1330,10 @@ pub(crate) fn drag(app: &mut SolveApp, proj: &Proj, screen: Option<Pos2>, presse
             app.session.undo.push(step);
         }
         None => mark_stepped(app, ok),
->>>>>>> nguyenhien
     }
     true
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the newest undo step holds `doc`.
 fn newest_step_holds(undo: &[solidcraft_engine::Snapshot], doc: &Arc<solidcraft_engine::doc::Document>) -> bool {
     undo.last().is_some_and(|step| Arc::ptr_eq(&step.doc, doc))
@@ -1457,7 +1355,6 @@ fn mark_stepped(app: &mut SolveApp, ok: bool) {
     }
 }
 
->>>>>>> nguyenhien
 /// The most regions one trace takes: the most points `canvas.to_sketch` accepts in `at`.
 const MAX_TRACE_POINTS: usize = 64;
 
@@ -1476,11 +1373,6 @@ fn store_shared_tolerance(panel: &mut crate::browser::CanvasPanel) {
     panel.trace_state.tolerances.fill(panel.tolerance);
 }
 
-<<<<<<< HEAD
-fn trace_params(panel: &mut crate::browser::CanvasPanel, canvas: ObjectId) -> Value {
-    sync_trace_regions(panel);
-    store_shared_tolerance(panel);
-=======
 fn added_tolerance(panel: &crate::browser::CanvasPanel) -> f64 {
     if panel.trace_state.independent_tolerances && !panel.points.is_empty() { 20.0 } else { finite_tolerance(panel.tolerance) }
 }
@@ -1507,18 +1399,13 @@ fn store_tolerance(panel: &mut crate::browser::CanvasPanel) {
 fn trace_params(panel: &mut crate::browser::CanvasPanel, canvas: ObjectId) -> Value {
     sync_trace_regions(panel);
     store_tolerance(panel);
->>>>>>> nguyenhien
     let regions: Vec<_> =
         panel.points.iter().zip(&panel.trace_state.tolerances).map(|(at, tolerance)| json!({ "at": at, "tolerance": tolerance })).collect();
     json!({ "canvas": canvas, "regions": regions, "resolution": panel.trace_state.resolution })
 }
 
 fn activate_region(panel: &mut crate::browser::CanvasPanel, index: usize) {
-<<<<<<< HEAD
-    store_shared_tolerance(panel);
-=======
     store_tolerance(panel);
->>>>>>> nguyenhien
     if panel.trace_state.tolerances.get(index).is_some() {
         activate(panel, index);
     }
@@ -1529,20 +1416,13 @@ fn activate(panel: &mut crate::browser::CanvasPanel, i: usize) {
     if i < panel.points.len() {
         panel.trace_state.focus_revision = panel.trace_state.focus_revision.wrapping_add(1);
         panel.trace_state.active = Some(i);
-<<<<<<< HEAD
-=======
         load_active_tolerance(panel);
->>>>>>> nguyenhien
     }
 }
 
 fn remove_region(panel: &mut crate::browser::CanvasPanel, i: usize) {
     sync_trace_regions(panel);
-<<<<<<< HEAD
-    store_shared_tolerance(panel);
-=======
     store_tolerance(panel);
->>>>>>> nguyenhien
     if i >= panel.points.len() {
         return;
     }
@@ -1554,10 +1434,7 @@ fn remove_region(panel: &mut crate::browser::CanvasPanel, i: usize) {
     panel.picked_both = !panel.points.is_empty();
     if panel.points.is_empty() {
         panel.trace_state.active = None;
-<<<<<<< HEAD
-=======
         load_active_tolerance(panel);
->>>>>>> nguyenhien
     } else {
         let active = panel.trace_state.active.unwrap_or(0);
         activate(panel, if active > i { active - 1 } else { active.min(panel.points.len() - 1) });
@@ -1642,11 +1519,7 @@ fn trace_rows(ui: &mut egui::Ui, panel: &mut crate::browser::CanvasPanel, availa
                 + t.space_4 * 2.0
         })
         .fold(0.0_f32, f32::max);
-<<<<<<< HEAD
-    // The list gets the workspace height left after the fixed chrome, hint, status and slider.
-=======
     // Reserve room for both options and the slider.
->>>>>>> nguyenhien
     let reserved = t.form_header_height
         + t.form_footer_height
         + t.space_24 * 2.0
@@ -1654,13 +1527,8 @@ fn trace_rows(ui: &mut egui::Ui, panel: &mut crate::browser::CanvasPanel, availa
         + status_height
         + performance_height
         + warning.rect.height()
-<<<<<<< HEAD
-        + t.control_height * 2.0
-        + t.form_gap_y * 6.0;
-=======
         + t.control_height * 4.0
         + t.form_gap_y * 8.0;
->>>>>>> nguyenhien
     let list_height = (available_height.min(ui.ctx().content_rect().height()) - reserved).max(t.control_height);
     let colors = region_colors(panel.points.len(), panel.trace_state.active);
     let mut selected = None;
@@ -1785,11 +1653,7 @@ fn canvas_point(app: &SolveApp, c: &Canvas, proj: &Proj, screen: Pos2, trace: bo
     let on_canvas = if trace {
         TracePlacement::new(c, trace_frame(app, c), c.shown_pixels().map(|v| v as usize)).pixel(local).is_some()
     } else {
-<<<<<<< HEAD
-        on_image(corners, local)
-=======
         on_image(corners, local, PICK_MARGIN)
->>>>>>> nguyenhien
     };
     if !on_canvas {
         return None;
@@ -1917,11 +1781,7 @@ fn step_tolerance(panel: &mut crate::browser::CanvasPanel, notches: f64) {
         let base = finite_tolerance(panel.tolerance);
         *tolerance = (base + steps / 100.0).clamp(0.0, 100.0);
         panel.tolerance = *tolerance;
-<<<<<<< HEAD
-        store_shared_tolerance(panel);
-=======
         store_tolerance(panel);
->>>>>>> nguyenhien
     }
 }
 
@@ -1946,11 +1806,7 @@ pub(crate) fn click(app: &mut SolveApp, proj: &Proj, screen: Pos2, add: bool, al
     let Some((plane, point)) = canvas_point(app, &c, proj, screen, panel.trace) else { return false };
     if panel.trace {
         sync_trace_regions(&mut panel);
-<<<<<<< HEAD
-        store_shared_tolerance(&mut panel);
-=======
         store_tolerance(&mut panel);
->>>>>>> nguyenhien
         if add {
             if panel.trace_state.picks.len() >= MAX_TRACE_POINTS {
                 app.set_status(tr!("browser.trace_preview_loading"), false);
@@ -2127,16 +1983,12 @@ pub(crate) fn paint_marks(app: &SolveApp, painter: &egui::Painter, proj: &Proj) 
     }
 }
 
-<<<<<<< HEAD
-fn on_image([bl, br, _, tl]: [Vec2; 4], p: Vec2) -> bool {
-=======
 /// How far past the image's edges a calibration or trace pick still counts as on it, as a
 /// fraction of each side. Grabbing the image to move it takes its exact bounds.
 const PICK_MARGIN: f64 = 0.05;
 
 /// Whether `p` lies on the image, or within `margin` (a fraction of each side) past its edges.
 fn on_image([bl, br, _, tl]: [Vec2; 4], p: Vec2, margin: f64) -> bool {
->>>>>>> nguyenhien
     let (u, v) = (br - bl, tl - bl);
     let (uu, vv) = (u.dot(u), v.dot(v));
     if !(uu > 1e-18 && vv > 1e-18) {
@@ -2144,12 +1996,8 @@ fn on_image([bl, br, _, tl]: [Vec2; 4], p: Vec2, margin: f64) -> bool {
     }
     let w = p - bl;
     let (s, t) = (w.dot(u) / uu, w.dot(v) / vv);
-<<<<<<< HEAD
-    (-0.05..=1.05).contains(&s) && (-0.05..=1.05).contains(&t)
-=======
     let range = -margin..=1.0 + margin;
     range.contains(&s) && range.contains(&t)
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -2577,8 +2425,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn trace_wheel_changes_only_the_active_region_and_restarts_at_a_fine_step() {
         let h = crate::scenario::Harness::new();
         let mut panel = crate::browser::CanvasPanel::trace(&h.app, ObjectId::numbered(1));
@@ -2703,7 +2549,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn trace_region_shared_tolerance_survives_row_selection_and_removal() {
         let h = crate::scenario::Harness::new();
         let mut panel = crate::browser::CanvasPanel::trace(&h.app, ObjectId::numbered(7));
@@ -3077,8 +2922,6 @@ mod tests {
         assert!(h.app.tree.canvas_panel.as_ref().unwrap().edit_drag.is_none(), "drag cleared on release");
     }
 
-<<<<<<< HEAD
-=======
     fn button(at: egui::Pos2, pressed: bool) -> egui::Event {
         egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE }
     }
@@ -3482,7 +3325,6 @@ mod tests {
         assert!(super::plane_point(&tilted, &proj, a).is_some());
     }
 
->>>>>>> nguyenhien
     /// Dragging move, scale, side stretch, bottom stretch, rotate and opacity grips, plus hiding
     /// grips on locked and anchored canvases.
     #[test]
@@ -3612,12 +3454,8 @@ mod tests {
             picks: panel.trace_state.picks.clone(),
             active: panel.trace_state.active,
             resolution: panel.trace_state.resolution,
-<<<<<<< HEAD
-            shared_tolerance: super::finite_tolerance(panel.tolerance),
-=======
             added_tolerance: super::added_tolerance(&panel),
             independent_tolerances: panel.trace_state.independent_tolerances,
->>>>>>> nguyenhien
         });
         assert!(!result.error);
         let (tx, rx) = std::sync::mpsc::channel();
@@ -3744,18 +3582,12 @@ mod tests {
             picks: panel.trace_state.picks.clone(),
             active: panel.trace_state.active,
             resolution: panel.trace_state.resolution,
-<<<<<<< HEAD
-            shared_tolerance: super::finite_tolerance(panel.tolerance),
-=======
             added_tolerance: super::added_tolerance(panel),
             independent_tolerances: panel.trace_state.independent_tolerances,
->>>>>>> nguyenhien
         })
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn trace_queued_additions_from_empty_use_the_initial_tolerance_only_for_the_first_independent_region() {
         let mut h = crate::scenario::Harness::new();
         let c = colored_canvas(&mut h);
@@ -3773,7 +3605,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn rapid_shaded_region_toggles_follow_click_order_and_keep_other_tolerances() {
         let mut h = crate::scenario::Harness::new();
         let c = shaded_canvas(&mut h);

@@ -273,8 +273,6 @@ fn physical_material_panel_reviews_saved_si_card_without_changing_the_design() {
     assert_eq!(h.app.run("component.properties", json!({})).unwrap(), mass);
 }
 
-<<<<<<< HEAD
-=======
 /// A schema 2 card, which the panel can't draft yet, shows every value and is kept whole: a
 /// density edit and Duplicate save it as it is.
 #[test]
@@ -330,7 +328,6 @@ fn physical_material_panel_keeps_a_version_2_card_whole() {
     assert_eq!(h.app.session.doc.user_material("Printed copy").unwrap().physical_card, saved);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn appearance_is_dense_and_preserves_color_opacity_and_targets() {
     form("appearance.assign", &["Bodies", "Apply To", "Colour", "Opacity", "Library", "Search"]);
@@ -714,8 +711,6 @@ fn configuration_add_column_menu_filters_as_typed_and_resets_on_close() {
     assert!(h.app.dialog.is_some(), "menu Escape leaves the card open");
 }
 
-<<<<<<< HEAD
-=======
 /// The name the design gave a feature's or a sketch dimension's parameter (`d7`), by its value in mm.
 fn parameter_with_value(h: &Harness, mm: &str) -> String {
     let named: Vec<_> = h.app.session.doc.all_param_exprs().into_iter().filter(|(_, e, _)| e.trim_end_matches(" mm") == mm).collect();
@@ -777,7 +772,6 @@ fn configuration_columns_say_which_feature_and_input_a_parameter_sets() {
     assert!(scenario::rect_of(&format!("dialog:cell:{line}")).is_some());
 }
 
->>>>>>> nguyenhien
 #[test]
 fn configuration_add_column_menu_offers_each_of_two_features_with_one_name() {
     // Two features named Peg: each is offered with its id, and each picked gets a column of its own.
@@ -1811,8 +1805,6 @@ fn configuration_joint_suppression_columns_add_toggle_activate_and_remove() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn configuration_occurrence_suppression_targets_the_picked_copy() {
     use solidcraft_engine::doc::config::Column;
     let mut h = Harness::new();
@@ -1915,7 +1907,6 @@ fn configuration_suppressed_placement_is_not_the_one_a_sketch_projection_names()
 }
 
 #[test]
->>>>>>> nguyenhien
 fn configuration_folder_suppression_columns_add_toggle_activate_and_remove() {
     let mut h = fixture();
     h.app.run("solid.box", json!({"corner":[20,0,0],"length":10,"width":10,"height":10,"name":"ExtraBox"})).unwrap();

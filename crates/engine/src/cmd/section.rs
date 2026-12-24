@@ -126,13 +126,9 @@ fn set_shown(s: &mut Session, ids: &[u64], shown: bool) {
 /// The change `p` asks for; the plane made, or null.
 fn change(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "inspect.section";
-<<<<<<< HEAD
-    if bool_(p, "clear").unwrap_or(false) {
-=======
     // Every flag is read before the first return, so a flag that cannot be read is refused whatever else is asked.
     let (clear, add, flip, hatch) = (flag(p, "clear", cmd)?, flag(p, "add", cmd)?.unwrap_or(false), flag(p, "flip", cmd)?, flag(p, "hatch", cmd)?);
     if clear.unwrap_or(false) {
->>>>>>> nguyenhien
         s.section.clear();
         s.section_hidden.clear();
         s.section_slices.clear();
@@ -140,13 +136,6 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
         return Ok(Value::Null);
     }
     let given = |key: &str| p.get(key).is_some_and(|v| !v.is_null());
-<<<<<<< HEAD
-    let add = match p.get("add") {
-        None | Some(Value::Null) => false,
-        Some(v) => v.as_bool().ok_or_else(|| bad(cmd, "`add` must be true or false"))?,
-    };
-=======
->>>>>>> nguyenhien
     if given("folder") {
         if ["plane", "replace", "remove", "hide", "show"].iter().any(|k| given(k)) || add {
             return Err(bad(cmd, "`folder` is given alone, without `plane`, `add`, `replace`, `remove`, `hide` or `show`"));
@@ -230,11 +219,7 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
         (offset, None, _) => offset.unwrap_or(0.0),
     };
     let origin = origin - normal * offset;
-<<<<<<< HEAD
-    let normal = if bool_(p, "flip").unwrap_or(false) { -normal } else { normal };
-=======
     let normal = if flip.unwrap_or(false) { -normal } else { normal };
->>>>>>> nguyenhien
     // `+ 0.0` turns a negative zero (a flipped axis, a plane's own cross product) into a plain zero in the reply.
     let normal = Vec3::new(normal.x + 0.0, normal.y + 0.0, normal.z + 0.0);
     let slice = length("slice")?;
@@ -244,11 +229,7 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
     if !origin.is_finite() || !normal.is_finite() || (normal.len() - 1.0).abs() > 1e-6 {
         return Err(bad(cmd, "the plane must be finite"));
     }
-<<<<<<< HEAD
-    let hatch = match bool_(p, "hatch") {
-=======
     let hatch = match hatch {
->>>>>>> nguyenhien
         Some(h) => h,
         None if add || replace.is_some() => s.section_hatch,
         None => true,
@@ -264,11 +245,7 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
         set_shown(s, &[twin.id], true);
         s.section_hatch = hatch;
         s.refresh_display();
-<<<<<<< HEAD
-        let mut made = json!({"id": twin.id, "origin": twin.origin, "normal": twin.normal, "hatch": hatch});
-=======
         let mut made = json!({"id": twin.id, "origin": twin.origin, "normal": arr(twin.normal), "hatch": hatch});
->>>>>>> nguyenhien
         if let Some(t) = s.section_slices.get(&twin.id) {
             made["slice"] = json!(t);
         }
@@ -342,8 +319,6 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(made)
 }
 
-<<<<<<< HEAD
-=======
 /// A true-or-false parameter: left out or null is `None`; anything but a boolean is refused, not
 /// read as left out.
 fn flag(p: &Value, key: &str, cmd: &str) -> Result<Option<bool>> {
@@ -353,7 +328,6 @@ fn flag(p: &Value, key: &str, cmd: &str) -> Result<Option<bool>> {
     }
 }
 
->>>>>>> nguyenhien
 /// Forget the slices of planes the section no longer has.
 fn prune_slices(s: &mut Session) {
     let known: Vec<u64> = s.section.iter().chain(&s.section_hidden).map(|c| c.id).collect();
@@ -388,11 +362,7 @@ fn reply(s: &Session, made: Value) -> Value {
     let planes: Vec<Value> = all
         .iter()
         .map(|(c, hidden)| {
-<<<<<<< HEAD
-            let mut v = json!({"id": c.id, "origin": c.origin, "normal": c.normal, "hidden": hidden});
-=======
             let mut v = json!({"id": c.id, "origin": c.origin, "normal": arr(c.normal), "hidden": hidden});
->>>>>>> nguyenhien
             if let Some(t) = s.section_slices.get(&c.id) {
                 v["slice"] = json!(t);
             }
@@ -403,14 +373,11 @@ fn reply(s: &Session, made: Value) -> Value {
     json!({"section": made, "planes": planes, "folder": s.section_folder})
 }
 
-<<<<<<< HEAD
-=======
 /// What an `{origin, normal}` plane's `origin` and `normal` may be: three numbers, each below 1e9
 /// in size, as every other place and direction (`params::vec3`).
 const PLANE_ORIGIN: &str = "the plane's `origin` must be a point [x, y, z] of numbers (each below 1e9 in size)";
 const PLANE_NORMAL: &str = "the plane's `normal` must be a direction [x, y, z] of numbers (each below 1e9 in size)";
 
->>>>>>> nguyenhien
 /// The `plane` parameter: a point on it, its unit normal and, for a named plane, the world axis
 /// along its normal.
 fn plane(s: &Session, p: &Value, cmd: &str) -> Result<(Vec3, Vec3, Option<usize>)> {
@@ -442,21 +409,11 @@ fn plane(s: &Session, p: &Value, cmd: &str) -> Result<(Vec3, Vec3, Option<usize>
         Some(o @ Value::Object(_)) => {
             let origin = match o.get("origin") {
                 None => Vec3::ZERO,
-<<<<<<< HEAD
-                Some(v) => crate::params::vec3(v).ok_or_else(|| bad(cmd, "the plane's `origin` must be [x, y, z]"))?,
-            };
-            let n = o
-                .get("normal")
-                .and_then(crate::params::vec3)
-                .and_then(|n| n.normalized())
-                .ok_or_else(|| bad(cmd, "the plane needs a non-zero `normal`"))?;
-=======
                 Some(v) => crate::params::vec3(v).ok_or_else(|| bad(cmd, PLANE_ORIGIN))?,
             };
             // A normal that is not three numbers within the limit is not called zero.
             let given = o.get("normal").and_then(crate::params::vec3).ok_or_else(|| bad(cmd, PLANE_NORMAL))?;
             let n = given.normalized().ok_or_else(|| bad(cmd, "the plane needs a non-zero `normal`"))?;
->>>>>>> nguyenhien
             (origin, n, None)
         }
         _ => return Err(bad(cmd, "`plane` must be XY, XZ, YZ, a construction plane name or id, or {origin, normal}")),
@@ -471,15 +428,10 @@ fn axis_component(v: Vec3, i: usize) -> f64 {
     }
 }
 
-<<<<<<< HEAD
-fn arr(v: Vec3) -> [f64; 3] {
-    [v.x, v.y, v.z]
-=======
 /// A vector as the replies give it, with plain zeros: `+ 0.0` turns a negative zero (one a plane
 /// of an older version kept) into 0.
 fn arr(v: Vec3) -> [f64; 3] {
     [v.x + 0.0, v.y + 0.0, v.z + 0.0]
->>>>>>> nguyenhien
 }
 
 /// Every plane of the section by id, hidden ones included.
@@ -603,11 +555,7 @@ fn show(s: &mut Session, p: &Value) -> Result<Value> {
     let i = saved_index(s, p, cmd)?;
     let saved = s.doc.saved_sections.get(i).cloned().ok_or_else(|| bad(cmd, "no such saved section"))?;
     let state = state_of(&saved).map_err(|m| bad(cmd, m))?;
-<<<<<<< HEAD
-    if bool_(p, "add").unwrap_or(false) {
-=======
     if flag(p, "add", cmd)?.unwrap_or(false) {
->>>>>>> nguyenhien
         add_planes(s, &state, cmd)?;
         s.section_hatch = saved.hatch;
         s.refresh_display();

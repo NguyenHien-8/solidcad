@@ -22,11 +22,7 @@ advanced rendering. The result reports `analysis_solver_available: false` and
 | `material.list` | Retains the 14 built-in density rows and includes engineering details for design-owned materials that have a card. Read-only. |
 | `material.properties.validate` | Reviews a supplied candidate without saving or assigning it. |
 
-<<<<<<< HEAD
-The `physical_card` value is the schema-1 card object described below. Its typed
-=======
 The `physical_card` value is the schema 1, 2 or 3 card object described below. Its typed
->>>>>>> nguyenhien
 wrapper revalidates input during commands and deserialization. Invalid data refuses
 before changes to the material name, body/configuration references, assigned
 density, appearance or undo history. Renaming, optical edits and density-only
@@ -43,13 +39,8 @@ does not supply optical properties or mechanical axes for a body.
 
 New files declare the `physical-material-cards` pending format change. Older
 designs without a card need no data migration and retain unspecified engineering
-<<<<<<< HEAD
-properties. The last released reader refuses the newer format; a pending build
-without this descriptor refuses the unknown change. No historical format number
-=======
 properties. The last release opens a newer design with a warning and keeps what
 it can't read (`crates/doc/src/newer_file.rs`). No historical format number
->>>>>>> nguyenhien
 or previous migration is repurposed.
 
 Engineering constants such as elastic moduli can exceed the geometry coordinate
@@ -65,21 +56,13 @@ supported; explicit v1 export refuses any card or PBR loss before writing, inclu
 empty cards whose designation/source information matters. See [local material
 libraries](book/src/dev/local-libraries.md) for copy, collision, file and size contracts.
 
-<<<<<<< HEAD
-## Contract (standalone card schema 1)
-=======
 ## Contract (standalone card schemas 1 and 2)
->>>>>>> nguyenhien
 
 ### Candidate review window
 
 Search for **Validate Physical Material Data** in the command palette (or use
 `ui.start` with `material.properties.validate`) to open the candidate reviewer.
-<<<<<<< HEAD
-Paste a schema-1 card object and choose **Review card**. The existing engine
-=======
 Paste a card object and choose **Review card**. The existing engine
->>>>>>> nguyenhien
 validator checks it; the window shows known properties in SI units, unknown
 properties, per-property conditions and source claims as inert text. Material-local
 axes do not assign a frame to a body. Isotropic G/K come from the engine report.
@@ -109,13 +92,10 @@ Source IDs remain stable in the form; source titles, type, license and reference
 are editable. Sources still in use cannot be removed. Changing elasticity model
 clears its numeric draft fields and requires explicit values for the new model.
 
-<<<<<<< HEAD
-=======
 The draft edits schema 1 cards only. A schema 2 or 3 card shows every value in the panel,
 with a note that the card is kept as it is. Name and density stay editable, and
 Save and Duplicate keep the card unchanged.
 
->>>>>>> nguyenhien
 **Save** runs one `material.create` or `material.edit` command and keeps that change
 with normal undo/redo, without assigning the material to any selected body.
 **Cancel** closes the panel and discards only an unsaved draft; it never rolls back
@@ -138,11 +118,7 @@ that a numerical card is engineering certification.
 Local file import remains a separate operation. No dataset or rendering capability
 is supplied by reviewing or saving a card.
 
-<<<<<<< HEAD
-A card has `schema_version: 1`, `designation`, `family` (`wood`, `polymer`, `glass`,
-=======
 A card has `schema_version` (1, or 2 or 3 as described below), `designation`, `family` (`wood`, `polymer`, `glass`,
->>>>>>> nguyenhien
 `metal`, `other`), `sources` and `properties`. Source IDs are exact, case-sensitive
 local references. Each source has `id`, `title`, `kind` (`user_supplied`,
 `measurement`, `public_reference`, `illustrative`), optional `license` and
@@ -188,11 +164,7 @@ Moisture is kg water / kg dry material and can exceed one. It is not a wet-mass
 fraction. Unspecified temperature/state, wood moisture or polymer strain rate are
 reported in `unspecified_conditions`; they are not guessed or replaced by zero.
 The validation report also returns `missing_condition_fields`, a map from each
-<<<<<<< HEAD
-incomplete property kind to its exact absent field names. Temperature and state
-=======
 incomplete property label to its exact absent field names. Temperature and state
->>>>>>> nguyenhien
 apply to every family; wood additionally checks dry-basis moisture and polymers
 strain rate, following the same reporting policy as `unspecified_conditions`.
 For example, a wood density with temperature and state but no moisture reports
@@ -203,16 +175,6 @@ Older serialized validation reports without the map deserialize with an empty
 map; regenerate validation from the card to obtain the missing-field detail.
 The family label does not certify that a chosen constitutive model fits a material.
 Scalar strengths are individual measurements, not a three-dimensional failure
-<<<<<<< HEAD
-envelope. Typed strength directions and test methods remain a separate extension.
-
-## Admission limits
-
-Before cloning/deserializing JSON: at most 2,048 nodes, depth 12, 32 array entries
-or object fields and a 256 KiB conservative accounting budget (32 bytes per node
-plus string/key bytes). The typed record allows 32 sources and 16 properties;
-duplicate source IDs or property kinds and unknown fields are rejected.
-=======
 envelope. Schema 2 adds a direction and a test method to each value.
 
 ## Card schema 2
@@ -324,7 +286,6 @@ Before cloning/deserializing JSON: at most 2,048 nodes, depth 12, 64 array entri
 plus string/key bytes). The typed record allows 32 sources and 64 properties (32 in schemas 1 and 2);
 duplicate source IDs, repeats that schemas 2 and 3 do not allow and unknown fields are
 rejected.
->>>>>>> nguyenhien
 
 Text limits in UTF-8 bytes: designation/title 256, source ID 128, license 512,
 reference 2,048 and state 1,024; controls and blank text are rejected. All numeric
@@ -369,13 +330,8 @@ still required. No assigned mass, saved material or appearance changes.
 ## Next phases and references
 
 Portable engineering-card catalog v2 copies the validated records above. Scalar v1
-<<<<<<< HEAD
-remains a strict compatibility format. Curves,
-uncertainty, hardness scales, viscoelasticity and failure criteria remain later work.
-=======
 remains a strict compatibility format. Curves, temperature tables, value ranges,
 uncertainty, viscoelasticity and failure criteria remain later work.
->>>>>>> nguyenhien
 Visual PBR/texture/environment consumption uses the renderer contract requested
 in #813, with #909/#837 input utilities; accepting physical data advertises none
 of those capabilities.
@@ -437,14 +393,9 @@ claims are preserved, not certified, and this does not add an analysis solver.
 
 The single pending descriptor is `material-engineering-cards.rs`. The build
 assigns the pending format automatically; no released number, history or migration
-<<<<<<< HEAD
-is edited. Older designs keep absent cards as unknown. Older readers refuse the
-newer saved format rather than silently losing engineering records.
-=======
 is edited. Older designs keep absent cards as unknown. The last release opens a
 newer design with a warning and keeps the engineering records it can't read.
 Schema 2 cards add `material-card-v2.rs`, and schema 3 cards `material-card-v3.rs`.
->>>>>>> nguyenhien
 
 Only `user_materials[].physical_card` receives the typed SI admission needed for
 elastic moduli above coordinate limits. Other numeric/depth limits, including the

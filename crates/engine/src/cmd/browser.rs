@@ -23,18 +23,11 @@ use crate::schema::browser::{
     BrowserMoveParams, BrowserMoved, BrowserOpacityParams, BrowserOpacityResult, BrowserOrderParams, BrowserOrdered, BrowserRenameGroupParams,
     BrowserUngroupParams, BrowserUngrouped, BrowserVisibilityParams, BrowserVisibilityResult, DocumentCertifyGeometryParams,
     DocumentCertifyGeometryResult, DocumentUnitsParams, DocumentUnitsResult, FindParams, FindResult, FlipAxis, FrameFaceParam, HiddenByFolder,
-<<<<<<< HEAD
-    Isolated, OccurrenceEnableParams, OccurrenceEnableResult, OpacityState, PlaneFrame, PlaneSizeParams, PlaneSized, RedefineAttachment,
-    RedefineSketchParams, RedefineSketchResult, RenamedBody, RepairDone, RepairFace, RepairHole, RepairParams, RepairResult, RepairSewn,
-    ShowHiddenAtParams, ShownHiddenBody, ViewApplyParams, ViewDeleteParams, ViewDeleted, ViewFrameParams, ViewFrameResult, ViewHome, ViewListParams,
-    ViewListResult, ViewRenameParams, ViewRenamed, ViewResetHomeParams, ViewSaveParams, ViewSaved, ViewSetHomeParams, VisibilityState,
-=======
     Isolated, MAX_FOLD_KEY_BYTES, MAX_FOLD_KEYS, OccurrenceEnableParams, OccurrenceEnableResult, OpacityState, PlaneFrame, PlaneSizeParams,
     PlaneSized, RedefineAttachment, RedefineSketchParams, RedefineSketchResult, RenamedBody, RepairDone, RepairFace, RepairHole, RepairParams,
     RepairResult, RepairSewn, ShowHiddenAtParams, ShownHiddenBody, ViewApplyParams, ViewDeleteParams, ViewDeleted, ViewFrameParams, ViewFrameResult,
     ViewHome, ViewListParams, ViewListResult, ViewRenameParams, ViewRenamed, ViewResetHomeParams, ViewSaveParams, ViewSaved, ViewSetHomeParams,
     VisibilityState,
->>>>>>> nguyenhien
 };
 use crate::schema::view_navigation::CameraReply;
 use crate::schema::{TypedContract, output_schema_for};
@@ -99,11 +92,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .icon("folder")
         .contract(&GROUP_CONTRACT)
         .output(output_schema_for::<BrowserGroupMade>)
-<<<<<<< HEAD
-        .params("folder?: bodies|sketches|construction|welds|weld_symbols (welds and weld_symbols: items are weld ids, component 0); component?: id (default 0); parent?: group id (the new group nests in it, taking its component and folder; at most 8 levels); name?; items?: [keys] (they leave other groups)"),
-=======
         .params("folder?: bodies|sketches|construction|welds|weld_symbols|components (welds and weld_symbols: items are weld ids, component 0); component?: id (default 0); parent?: group id (the new group nests in it, taking its component and folder; at most 8 levels); name?; items?: [keys] (they leave other groups; for `components`, the ids of the components placed in it)"),
->>>>>>> nguyenhien
     CommandSpec::new("browser.ungroup", "Ungroup", crate::checked!("browser.ungroup", ungroup))
         .icon("folder")
         .contract(&UNGROUP_CONTRACT)
@@ -178,11 +167,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&VIEW_APPLY_CONTRACT)
         .output(output_schema_for::<CameraReply>)
         .params(
-<<<<<<< HEAD
-        "view?: front|back|top|bottom|left|right|iso|home (frames the model; these names come first, in any letter case, so a saved view of the same name is not reached) | a named view's name; or camera?: {target: [x,y,z], yaw, pitch, distance, fov?, roll?} (radians, mm, about the frame the camera is in: the design's own FRONT and TOP when it has them, else its up axis; yaw: heading of the line of sight, 0 along +Y (Front), π/2 along +X (Left), π (Back), −π/2 (Right); pitch: the eye's elevation, within ±π/2, π/2 = Top; roll defaults to 0, turns the picture clockwise, must be finite and is clamped to ±π; frame? is the design frame the angles are in, {front, top} or null for none (ui.camera and the view commands always give it, so a camera given back shows the view it was captured at; missing: the design's current frame; anything else is refused); the View angles readout shows these in degrees; up is refused: the up axis comes from the design settings) → camera. The viewport (and the MCP screenshot) moves there. View state: not saved, not an undo step",
-=======
         "view?: front|back|top|bottom|left|right|iso|home (frames the model; these names come first, in any letter case, so a saved view of the same name is not reached) | a named view's name; or camera?: {target: [x,y,z], yaw, pitch, distance, fov?, roll?} (radians, mm, about the frame the camera is in: the design's own FRONT and TOP when it has them, else its up axis; yaw: heading of the line of sight, 0 along +Y (Front), π/2 along +X (Left), π (Back), −π/2 (Right); pitch: the eye's elevation, within ±π/2, π/2 = Top; roll defaults to 0, turns the picture clockwise, must be finite and is clamped to ±π; frame? is the design frame the angles are in, {front, top} or null for none (ui.camera and the view commands always give it, so a camera given back shows the view it was captured at; missing: the design's current frame; anything else is refused); the View angles readout shows these in degrees; up is refused here: the up axis comes from the design settings) | camera?: {eye: [x,y,z], target: [x,y,z], up?: [x,y,z], fov?, roll?} (world mm: looks from eye at target, the screen's up leaning to the world direction up, default +Z; not with yaw, pitch, distance or frame; the reply gives the angles) → camera. The viewport (and the MCP screenshot) moves there. View state: not saved, not an undo step",
->>>>>>> nguyenhien
     ),
     CommandSpec::new("view.frame", "Set View Orientation", crate::checked!("view.frame", view_frame))
         .icon("camera")
@@ -214,12 +199,6 @@ pub static COMMANDS: &[CommandSpec] = &[
          or features?: [feature id or name] (the bodies they made; path?: [occurrence ids] for only that placement's); \
          or folder?: bodies|sketches|construction|origin|joints|all (all of it; showing also shows its browser folders and groups, and `all` takes in the occurrence hides too); \
          or tree_folders?: [browser folder or group key: c0/bodies, o:4/sketches, o:4/origin, c0/g7, c0/joints, c0/canvases, c0/point_clouds, c0/annotations, or one kind in it: c0/annotations/dimensions|frames|datums|notes|welds, or one weld's symbol: c0/annotations/welds/<weld id>] (the folder or group itself: its items keep their own state; component origin items use o:4/origin/XY etc. in items), \
-<<<<<<< HEAD
-         contents?: bool (with tree_folders of groups, Bodies folders or Sketches folders only, such as c0/g7, c0/bodies or o:4/sketches: also the groups inside them and every item in them, in one step); \
-         or paths?: [[occurrence ids]] (exact placements and descendants), isolate?: bool (with paths or items of bodies, and visible:true: everything else is hidden, other placements as placements); \
-         or unisolate?: bool (with visible:true and no target: put back what the isolates since the last unisolate hid, or with none in effect show every body and placement, as folder:bodies does; sketches, construction items and joints stay as they are). Saved with the design and undone like any other change (the camera is not). \
-         → changed: how many hide or show settings really changed (a body, placement, sketch, construction or origin item, joint, joint origin, folder or group already as asked is not counted; not given by an isolate); hidden_by_folder?: [{body, folder}] (bodies asked to show that a hidden browser folder or group still hides; show it with tree_folders)",
-=======
          contents?: bool (with tree_folders of groups, Bodies folders, Sketches folders or the Canvases folder only, such as c0/g7, c0/bodies, o:4/sketches or c0/canvases: also the groups inside them and every item in them, in one step); \
          or paths?: [[occurrence ids]] (exact placements and descendants), isolate?: bool (with paths or items of bodies, and visible:true: everything else is hidden, other placements as placements); \
          or unisolate?: bool (with visible:true and no target: put back what the isolates since the last unisolate hid, or with none in effect show every body and placement, as folder:bodies does; sketches, construction items and joints stay as they are). \
@@ -230,7 +209,6 @@ pub static COMMANDS: &[CommandSpec] = &[
          Showing a used sketch with items keeps it drawn until it is hidden. \
          Saved with the design and undone like any other change (the camera is not). \
          → changed: how many hide or show settings really changed (a body, placement, sketch, construction or origin item, joint, joint origin, canvas, folder or group already as asked is not counted; not given by an isolate); hidden_by_folder?: [{body, folder}] (bodies asked to show that a hidden browser folder or group still hides; show it with tree_folders)",
->>>>>>> nguyenhien
     ),
     CommandSpec::new("browser.opacity", "Opacity", crate::checked!("browser.opacity", opacity))
         .icon("style_translucent")
@@ -349,16 +327,6 @@ pub static COMMANDS: &[CommandSpec] = &[
 ];
 
 const FOLDERS: [&str; 5] = ["bodies", "sketches", "construction", "welds", "weld_symbols"];
-<<<<<<< HEAD
-
-fn folder_of(p: &Value, cmd: &str) -> Result<String> {
-    match str_(p, "folder") {
-        Some(f) if FOLDERS.contains(&f) => Ok(f.to_string()),
-        _ => Err(bad(cmd, "`folder` must be bodies, sketches, construction, welds or weld_symbols")),
-    }
-}
-
-=======
 const GROUP_FOLDERS: [&str; 6] = ["bodies", "sketches", "construction", "welds", "weld_symbols", "components"];
 
 fn folder_of(p: &Value, cmd: &str) -> Result<String> {
@@ -381,7 +349,6 @@ fn check_component_items(s: &Session, component: u64, items: &[BrowserEntry], cm
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// `, not 1.5` for a number given, nothing for any other kind of value (a text may be long).
 fn given(v: &Value) -> String {
     if v.is_number() { format!(", not {v}") } else { String::new() }
@@ -497,12 +464,9 @@ fn take_out(d: &mut solidcraft_doc::Document, component: u64, folder: &str, gone
 /// Refuse a key that names nothing in a component's folder: stored, it would show nowhere while
 /// the command reports success (#28547). A key the folder's lists already hold stays movable.
 fn known_items(s: &Session, component: u64, folder: &str, items: &[BrowserEntry], cmd: &str) -> Result<()> {
-<<<<<<< HEAD
-=======
     if folder == "components" {
         return check_component_items(s, component, items, cmd);
     }
->>>>>>> nguyenhien
     let mut known: std::collections::HashSet<String> = match folder {
         "bodies" => s.model.state().bodies.iter().filter(|b| s.doc.model_body_component(b) == component).map(|b| b.name.clone()).collect(),
         // the design's welds, by id: they belong to no component
@@ -625,12 +589,9 @@ fn move_items(s: &mut Session, p: &Value) -> Result<Value> {
     if items.is_empty() {
         return Err(bad(cmd, "`items` must list item keys or group ids"));
     }
-<<<<<<< HEAD
-=======
     if folder == "components" {
         check_component_items(s, component, &items, cmd)?;
     }
->>>>>>> nguyenhien
     let to = optional_group(s, p, "group", cmd)?;
     if let Some(g) = to
         && !s.doc.browser_groups.iter().any(|x| x.id == g && x.component == component && x.folder == folder)
@@ -692,14 +653,10 @@ fn order(s: &mut Session, p: &Value) -> Result<Value> {
         match e {
             // Sub-components, by placement id, all of them placed in this component.
             BrowserEntry::Item(k) if components => {
-<<<<<<< HEAD
-                let placed = k.parse::<u64>().ok().is_some_and(|o| s.doc.occurrences.iter().any(|x| x.id == o && x.parent == component));
-=======
                 let placed = k
                     .parse::<u64>()
                     .ok()
                     .is_some_and(|o| o.to_string() == *k && s.doc.occurrences.iter().any(|x| x.id == o && x.parent == component));
->>>>>>> nguyenhien
                 if !placed {
                     return Err(bad(cmd, "the `components` folder is ordered by the ids of the components placed in it"));
                 }
@@ -707,11 +664,7 @@ fn order(s: &mut Session, p: &Value) -> Result<Value> {
             BrowserEntry::Item(_) => {}
             BrowserEntry::Group(id) => match s.doc.browser_group(*id) {
                 None => return Err(no_group(cmd, *id)),
-<<<<<<< HEAD
-                Some(g) if components || g.component != component || g.folder != folder || g.parent.is_some() => {
-=======
                 Some(g) if g.component != component || g.folder != folder || g.parent.is_some() => {
->>>>>>> nguyenhien
                     return Err(bad(cmd, format!("group {id} is not a top-level group of this folder")));
                 }
                 Some(_) => {}
@@ -738,17 +691,12 @@ enum Shown {
     Origin(String),
     /// An assembly joint's glyph, by joint id.
     Joint(u64),
-<<<<<<< HEAD
-    /// The triad of a named joint origin.
-    JointOrigin(String),
-=======
     /// A component placement, by occurrence path.
     Occurrence(Vec<u64>),
     /// The triad of a named joint origin.
     JointOrigin(String),
     /// A canvas, by id: its eye is kept in the design, not in `Visibility`.
     Canvas(ObjectId),
->>>>>>> nguyenhien
 }
 
 /// One key of `items`: a number is a feature id, as the Browser sends a sketch's eye; text is a
@@ -1007,10 +955,6 @@ fn isolate_bodies(s: &mut Session, p: &Value, visible: bool) -> Result<Value> {
     )
 }
 
-<<<<<<< HEAD
-/// The tree keys of the Bodies folders and groups (with the groups they are in) that hold the
-/// bodies named `world` in some placement.
-=======
 /// Tree keys of every `"components"` browser group (and its ancestor groups) holding any
 /// occurrence along `path`.
 fn component_groups_holding_path(s: &Session, path: &[u64], keys: &mut BTreeSet<String>) {
@@ -1034,7 +978,6 @@ fn component_groups_holding_path(s: &Session, path: &[u64], keys: &mut BTreeSet<
 
 /// The tree keys of the Bodies folders and groups (and any component groups along the placement's
 /// path, with the groups they are in) that hold the bodies named `world` in some placement.
->>>>>>> nguyenhien
 fn folders_holding(s: &Session, world: &[String]) -> std::collections::BTreeSet<String> {
     let mut keys = std::collections::BTreeSet::new();
     if s.visibility.hidden_folders.is_empty() {
@@ -1058,10 +1001,7 @@ fn folders_holding(s: &Session, world: &[String]) -> std::collections::BTreeSet<
                     keys.insert(format!("{scope}/g{id}"));
                 }
             }
-<<<<<<< HEAD
-=======
             component_groups_holding_path(s, &path, &mut keys);
->>>>>>> nguyenhien
         }
     }
     keys
@@ -1129,11 +1069,7 @@ fn enable_occurrences(s: &mut Session, p: &Value) -> Result<Value> {
 /// `browser.isolate`: Isolate on the selection, for its key (#3504): placements when components
 /// are selected, else the bodies the selection names.
 fn isolate_selection(s: &mut Session, p: &Value) -> Result<Value> {
-<<<<<<< HEAD
-    if bool_(p, "clear").unwrap_or(false) {
-=======
     if flag(p, "clear", "browser.isolate")? {
->>>>>>> nguyenhien
         return unisolate_all(s, &json!({}));
     }
     // Select All's whole-body scope counts as its bodies.
@@ -1429,8 +1365,6 @@ fn show_hidden_at(s: &mut Session, p: &Value) -> Result<Value> {
     serde_json::to_value(ShownHiddenBody { body, point }).map_err(|e| crate::EngineError::Other(e.to_string()))
 }
 
-<<<<<<< HEAD
-=======
 /// The yes or no parameter `key`, off when it is left out. Anything else is refused, so a flag
 /// written as `"true"` or `1` is not read as off and left out of what the call does.
 fn flag(p: &Value, key: &str, cmd: &str) -> Result<bool> {
@@ -1441,7 +1375,6 @@ fn flag(p: &Value, key: &str, cmd: &str) -> Result<bool> {
     }
 }
 
->>>>>>> nguyenhien
 fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "browser.visibility";
     let visible = bool_(p, "visible").ok_or_else(|| bad(cmd, "`visible` must be true or false"))?;
@@ -1451,16 +1384,10 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
         Some(_) => return Err(bad(cmd, "`contents` must be true or false")),
     };
     if contents && p.get("tree_folders").is_none() {
-<<<<<<< HEAD
-        return Err(bad(cmd, "`contents` goes with `tree_folders` of groups, Bodies folders or Sketches folders"));
-    }
-    if bool_(p, "unisolate").unwrap_or(false) {
-=======
         return Err(bad(cmd, "`contents` goes with `tree_folders` of groups, Bodies folders, Sketches folders or the Canvases folder"));
     }
     let isolate = flag(p, "isolate", cmd)?;
     if flag(p, "unisolate", cmd)? {
->>>>>>> nguyenhien
         return unisolate(s, p, visible);
     }
     // `changed` counts the settings the call really changes, not the targets it names.
@@ -1515,12 +1442,8 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
             }
         }
         set_items_visible(s, &items, visible);
-<<<<<<< HEAD
-        let changed = Some(before.changed(&s.visibility));
-=======
         let canvases = set_canvases_visible(s, &items, visible);
         let changed = Some(before.changed(&s.visibility) + canvases);
->>>>>>> nguyenhien
         s.refresh_display();
         // A group around the shown one can still be hidden.
         let hidden_by_folder = if visible { still_hidden_by_folder(s, &items) } else { Vec::new() };
@@ -1532,11 +1455,7 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
             return Err(bad(cmd, "give `paths`, `items`, `folder`, `features` or `joints`, not several"));
         }
         let paths = placement_paths(s, value, cmd)?;
-<<<<<<< HEAD
-        if bool_(p, "isolate").unwrap_or(false) {
-=======
         if isolate {
->>>>>>> nguyenhien
             if !visible {
                 return Err(bad(cmd, "isolate requires visible:true"));
             }
@@ -1561,21 +1480,15 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
                     }
                 }
             }
-<<<<<<< HEAD
-=======
             let mut shown_folders = BTreeSet::new();
             for path in &paths {
                 component_groups_holding_path(s, path, &mut shown_folders);
             }
->>>>>>> nguyenhien
             let mut root_bodies: Vec<String> =
                 s.model.state().bodies.iter().filter(|b| s.doc.model_body_component(b) == 0).map(|b| b.name.clone()).collect();
             root_bodies.extend(ancestor_bodies);
             remember_before_isolate(s);
-<<<<<<< HEAD
-=======
             s.visibility.hidden_folders.retain(|k| !shown_folders.contains(k));
->>>>>>> nguyenhien
             s.visibility.hidden_occurrences = hidden;
             s.visibility.hidden_bodies = root_bodies;
             s.refresh_display();
@@ -1621,11 +1534,7 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
             BrowserVisibilityResult { visible, changed, isolated: None, hidden_by_folder: Vec::new(), visibility, param_warnings: Vec::new() },
         );
     }
-<<<<<<< HEAD
-    if bool_(p, "isolate").unwrap_or(false) {
-=======
     if isolate {
->>>>>>> nguyenhien
         return isolate_bodies(s, p, visible);
     }
     let items: Vec<Shown> = match (str_(p, "folder"), p.get("items")) {
@@ -1685,9 +1594,6 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
             s.visibility.hidden_weld_symbols.clear();
             s.visibility.before_isolate = None;
         } else {
-<<<<<<< HEAD
-            let groups: Vec<String> = s.doc.browser_groups.iter().filter(|g| g.folder == f).map(|g| format!("/g{}", g.id)).collect();
-=======
             let groups: Vec<String> = s
                 .doc
                 .browser_groups
@@ -1695,7 +1601,6 @@ fn visibility(s: &mut Session, p: &Value) -> Result<Value> {
                 .filter(|g| g.folder == f || (f == "bodies" && g.folder == "components"))
                 .map(|g| format!("/g{}", g.id))
                 .collect();
->>>>>>> nguyenhien
             let own = format!("/{f}");
             s.visibility.hidden_folders.retain(|k| !k.ends_with(&own) && !groups.iter().any(|g| k.ends_with(g.as_str())));
         }
@@ -1823,12 +1728,8 @@ fn set_items_visible(s: &mut Session, items: &[Shown], visible: bool) {
                     }
                 }
             }
-<<<<<<< HEAD
-            Shown::Body(_) | Shown::JointOrigin(_) => {}
-=======
             // Bodies and joint origins are set above, canvases by `set_canvases_visible`.
             Shown::Body(_) | Shown::JointOrigin(_) | Shown::Canvas(_) => {}
->>>>>>> nguyenhien
             Shown::Origin(n) => {
                 if visible {
                     v.hidden_origin.retain(|x| x != n);
@@ -1843,8 +1744,6 @@ fn set_items_visible(s: &mut Session, items: &[Shown], visible: bool) {
                     v.hidden_joints.push(*id);
                 }
             }
-<<<<<<< HEAD
-=======
             Shown::Occurrence(path) => {
                 if visible {
                     v.hidden_occurrences.retain(|p| p != path);
@@ -1852,13 +1751,10 @@ fn set_items_visible(s: &mut Session, items: &[Shown], visible: bool) {
                     v.hidden_occurrences.push(path.clone());
                 }
             }
->>>>>>> nguyenhien
         }
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Set each canvas among `items` to `visible`, a locked one too, and return how many changed. The
 /// design is touched only when one does, so a redundant call leaves no undo step.
 fn set_canvases_visible(s: &mut Session, items: &[Shown], visible: bool) -> usize {
@@ -1872,7 +1768,6 @@ fn set_canvases_visible(s: &mut Session, items: &[Shown], visible: bool) -> usiz
     changed
 }
 
->>>>>>> nguyenhien
 /// The bodies among `items`, just shown, that a hidden folder or group still keeps out of the view.
 /// A folder keeps its own state, so a body shown in a hidden one is still not drawn (#31170).
 fn still_hidden_by_folder(s: &Session, items: &[Shown]) -> Vec<HiddenByFolder> {
@@ -1887,14 +1782,9 @@ fn still_hidden_by_folder(s: &Session, items: &[Shown]) -> Vec<HiddenByFolder> {
 
 /// `contents` (#26012): the group keys given, each followed by the keys of the groups inside it, and
 /// the items in all of them. A Bodies (#29120) or Sketches (#29117) folder's key stands for the
-<<<<<<< HEAD
-/// folder, its groups and its component's bodies (placed names in `o:<ids>`) or sketches. Any other
-/// key is refused. An item the group still lists but the design no longer has is left out.
-=======
 /// folder, its groups and its component's bodies (placed names in `o:<ids>`) or sketches; the
 /// Canvases folder's key (#29121) for the folder and the design's canvases. Any other key is
 /// refused. An item the group still lists but the design no longer has is left out.
->>>>>>> nguyenhien
 fn group_contents(s: &Session, keys: &[String], cmd: &str) -> Result<(Vec<String>, Vec<Shown>)> {
     let world = s.world_state()?;
     let state = s.model.state();
@@ -1971,8 +1861,6 @@ fn group_contents(s: &Session, keys: &[String], cmd: &str) -> Result<(Vec<String
             }
             continue;
         }
-<<<<<<< HEAD
-=======
         // The Canvases folder (#29121): the folder and every canvas. Only the design has one, and it
         // has no groups.
         if let Some(scope) = key.strip_suffix("/canvases") {
@@ -1987,7 +1875,6 @@ fn group_contents(s: &Session, keys: &[String], cmd: &str) -> Result<(Vec<String
             }
             continue;
         }
->>>>>>> nguyenhien
         let group = key
             .rsplit_once('/')
             .and_then(|(scope, last)| Some((scope, ObjectId::numbered(last.strip_prefix('g')?.parse::<u64>().ok()?))))
@@ -1996,11 +1883,7 @@ fn group_contents(s: &Session, keys: &[String], cmd: &str) -> Result<(Vec<String
             return Err(bad(
                 cmd,
                 format!(
-<<<<<<< HEAD
-                    "`contents` takes the keys of existing groups, such as `c0/g7`, or of Bodies or Sketches folders, such as `c0/bodies` or `c0/sketches`; `{key}` is not one"
-=======
                     "`contents` takes the keys of existing groups, such as `c0/g7`, or of Bodies, Sketches or Canvases folders, such as `c0/bodies`, `c0/sketches` or `c0/canvases`; `{key}` is not one"
->>>>>>> nguyenhien
                 ),
             ));
         };
@@ -2038,14 +1921,11 @@ fn group_contents(s: &Session, keys: &[String], cmd: &str) -> Result<(Vec<String
                         .ok()
                         .filter(|id| s.doc.feature(*id).is_some_and(|f| matches!(f.kind, FeatureKind::Sketch { .. })))
                         .map(Shown::Sketch),
-<<<<<<< HEAD
-=======
                     "components" => item.parse::<u64>().ok().and_then(|occ_id| {
                         let mut child_path = path.clone();
                         child_path.push(occ_id);
                         s.occurrence_placement(&child_path).is_ok().then_some(Shown::Occurrence(child_path))
                     }),
->>>>>>> nguyenhien
                     _ => item
                         .parse::<u64>()
                         .ok()
@@ -2238,12 +2118,6 @@ fn category_folders(s: &Session, names: &[String], sketches: bool) -> (Vec<Strin
 
 /// Browser rows that start open (`c0`, Bodies, placements) vs closed (Origin, Features), plus
 /// any rows that `browser.expand_visible` explicitly closes.
-<<<<<<< HEAD
-struct FoldKeys {
-    open: BTreeSet<String>,
-    closed: BTreeSet<String>,
-    close: BTreeSet<String>,
-=======
 struct FoldKeys<'a> {
     cmd: &'a str,
     open: BTreeSet<String>,
@@ -2307,7 +2181,6 @@ impl<'a> FoldKeys<'a> {
         rows.insert(key);
         Ok(())
     }
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -2325,12 +2198,7 @@ enum FoldScope {
     Group { prefix: String, component: u64, id: ObjectId, path: Option<Vec<u64>> },
 }
 
-<<<<<<< HEAD
-const MAX_FOLD_KEYS: usize = 10_000;
-const MAX_FOLD_PLACEMENTS: usize = 100_000;
-=======
 const MAX_FOLD_PLACEMENTS: usize = solidcraft_doc::MAX_PLACEMENTS;
->>>>>>> nguyenhien
 
 fn occurrence_fold_key(path: &[u64]) -> String {
     format!("o:{}", path.iter().map(u64::to_string).collect::<Vec<_>>().join("/"))
@@ -2408,18 +2276,6 @@ fn fold_scope(s: &Session, p: &Value, cmd: &str) -> Result<FoldScope> {
     Ok(FoldScope::Tree)
 }
 
-<<<<<<< HEAD
-fn folder_has_items(s: &Session, component: u64, folder: &str) -> bool {
-    let has_groups = s.doc.browser_groups.iter().any(|g| g.component == component && g.folder == folder);
-    has_groups
-        || match folder {
-            "bodies" => s.model.state().bodies.iter().any(|b| s.doc.model_body_component(b) == component),
-            "sketches" => s.doc.features.iter().any(|f| f.component == component && matches!(f.kind, FeatureKind::Sketch { .. })),
-            "construction" => s.doc.features.iter().any(|f| f.component == component && f.kind.is_construction()),
-            // the Welds folder and the weld symbols fold under their own keys (`welds`, the Annotations folder's)
-            _ => false,
-        }
-=======
 /// The rows under each component, common to every placement of it. Read the
 /// timeline, groups and body owners once, even for thousands of copies.
 #[derive(Default)]
@@ -2458,7 +2314,6 @@ fn component_rows(s: &Session) -> BTreeMap<u64, ComponentRows<'_>> {
         }
     }
     rows
->>>>>>> nguyenhien
 }
 
 fn sketch_has_children(sketch: &solidcraft_sketch::Sketch) -> bool {
@@ -2483,9 +2338,6 @@ fn sketch_row_visible(s: &Session, prefix: &str, component: u64, path: Option<&[
             || !crate::view::sketch_consumed(s, id))
 }
 
-<<<<<<< HEAD
-fn collect_folder_keys(s: &Session, prefix: &str, component: u64, folder: &str, path: Option<&[u64]>, mode: FoldMode, keys: &mut FoldKeys) {
-=======
 fn collect_folder_keys(
     s: &Session,
     prefix: &str,
@@ -2495,30 +2347,14 @@ fn collect_folder_keys(
     mode: FoldMode,
     keys: &mut FoldKeys<'_>,
 ) -> Result<()> {
->>>>>>> nguyenhien
     let visible_only = mode == FoldMode::ExpandVisible;
     let placement_visible = !visible_only || path.is_none_or(|p| s.occurrence_visible(p));
     let folder_key = format!("{prefix}/{folder}");
     let folder_visible = placement_visible && (!visible_only || !s.folder_hidden(&folder_key));
-<<<<<<< HEAD
-    if folder_visible {
-        keys.open.insert(folder_key);
-    } else {
-        keys.close.insert(folder_key);
-    }
-    for g in s.doc.browser_groups.iter().filter(|g| g.component == component && g.folder == folder) {
-        let key = format!("{prefix}/g{}", g.id);
-        if folder_visible && (!visible_only || group_visible(s, prefix, g.id)) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-=======
     keys.add_open_or_close(folder_key, folder_visible)?;
     for g in s.doc.browser_groups.iter().filter(|g| g.component == component && g.folder == folder) {
         let open = folder_visible && (!visible_only || group_visible(s, prefix, g.id));
         keys.add_open_or_close(format!("{prefix}/g{}", g.id), open)?;
->>>>>>> nguyenhien
     }
     if folder == "sketches" {
         let occurrence = prefix.starts_with("o:");
@@ -2527,19 +2363,6 @@ fn collect_folder_keys(
                 && sketch_has_children(sketch)
             {
                 let key = if occurrence { format!("{prefix}/s:{}/patterns", f.id) } else { format!("s:{}/patterns", f.id) };
-<<<<<<< HEAD
-                if folder_visible && (!visible_only || sketch_row_visible(s, prefix, component, path, f.id)) {
-                    keys.open.insert(key);
-                } else {
-                    keys.close.insert(key);
-                }
-            }
-        }
-    }
-}
-
-fn collect_group_keys(s: &Session, prefix: &str, component: u64, id: ObjectId, path: Option<&[u64]>, mode: FoldMode, keys: &mut FoldKeys) {
-=======
                 let open = folder_visible && (!visible_only || sketch_row_visible(s, prefix, component, path, f.id));
                 keys.add_open_or_close(key, open)?;
             }
@@ -2557,40 +2380,26 @@ fn collect_group_keys(
     mode: FoldMode,
     keys: &mut FoldKeys<'_>,
 ) -> Result<()> {
->>>>>>> nguyenhien
     let visible_only = mode == FoldMode::ExpandVisible;
     let placement_visible = !visible_only || path.is_none_or(|p| s.occurrence_visible(p));
     let folder_visible = !visible_only || s.doc.browser_group(id).is_some_and(|g| !s.folder_hidden(&format!("{prefix}/{}", g.folder)));
     let mut sketch_ids = BTreeSet::new();
-<<<<<<< HEAD
-    for g in s.doc.browser_groups.iter().filter(|g| g.component == component && s.doc.group_within(g.id, id)) {
-        let key = format!("{prefix}/g{}", g.id);
-        if placement_visible && folder_visible && (!visible_only || group_visible(s, prefix, g.id)) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-=======
     let mut occurrence_ids = BTreeSet::new();
     for g in s.doc.browser_groups.iter().filter(|g| g.component == component && s.doc.group_within(g.id, id)) {
         let open = placement_visible && folder_visible && (!visible_only || group_visible(s, prefix, g.id));
         keys.add_open_or_close(format!("{prefix}/g{}", g.id), open)?;
->>>>>>> nguyenhien
         if g.folder == "sketches" {
             for key in g.item_keys() {
                 if let Ok(fid) = key.parse::<u64>() {
                     sketch_ids.insert(fid);
                 }
             }
-<<<<<<< HEAD
-=======
         } else if g.folder == "components" {
             for key in g.item_keys() {
                 if let Ok(oid) = key.parse::<u64>() {
                     occurrence_ids.insert(oid);
                 }
             }
->>>>>>> nguyenhien
         }
     }
     if !sketch_ids.is_empty() {
@@ -2600,12 +2409,6 @@ fn collect_group_keys(
                 && sketch_has_children(sketch)
             {
                 let key = if occurrence { format!("{prefix}/s:{}/patterns", f.id) } else { format!("s:{}/patterns", f.id) };
-<<<<<<< HEAD
-                if placement_visible && folder_visible && (!visible_only || sketch_row_visible(s, prefix, component, path, f.id)) {
-                    keys.open.insert(key);
-                } else {
-                    keys.close.insert(key);
-=======
                 let open = placement_visible && folder_visible && (!visible_only || sketch_row_visible(s, prefix, component, path, f.id));
                 keys.add_open_or_close(key, open)?;
             }
@@ -2628,25 +2431,14 @@ fn collect_group_keys(
                 child.push(oid);
                 if s.occurrence_placement(&child).is_ok() {
                     walk_fold_in(s, &tables, &child, false, mode, keys)?;
->>>>>>> nguyenhien
                 }
             }
         }
     }
-<<<<<<< HEAD
-}
-
-fn has_native_features(s: &Session, component: u64) -> bool {
-    s.doc.features.iter().any(|f| f.component == component && !matches!(f.kind, FeatureKind::Sketch { .. }))
-}
-
-fn collect_annotation_keys(s: &Session, component: u64, mode: FoldMode, keys: &mut FoldKeys) {
-=======
     Ok(())
 }
 
 fn collect_annotation_keys(s: &Session, component: u64, mode: FoldMode, keys: &mut FoldKeys<'_>) -> Result<()> {
->>>>>>> nguyenhien
     let planes: Vec<_> = s.doc.annotations.planes.iter().filter(|p| p.component == component).collect();
     let has_unattached_notes =
         s.doc.notes.iter().any(|n| {
@@ -2654,86 +2446,18 @@ fn collect_annotation_keys(s: &Session, component: u64, mode: FoldMode, keys: &m
         });
     let has_welds = component == 0 && s.doc.welds.iter().any(|r| r.symbol.is_some() || r.settings.symbol().is_ok());
     if planes.is_empty() && !has_unattached_notes && !has_welds {
-<<<<<<< HEAD
-        return;
-=======
         return Ok(());
->>>>>>> nguyenhien
     }
     let visible_only = mode == FoldMode::ExpandVisible;
     let folder_key = format!("c{component}/annotations");
     let folder_visible = !visible_only || !s.folder_hidden(&folder_key);
-<<<<<<< HEAD
-    if folder_visible {
-        keys.open.insert(folder_key);
-    } else {
-        keys.close.insert(folder_key);
-    }
-=======
     keys.add_open_or_close(folder_key, folder_visible)?;
->>>>>>> nguyenhien
     for plane in planes {
         let has_children =
             !plane.datums.is_empty() || !plane.frames.is_empty() || s.doc.notes.iter().any(|n| n.component == component && n.plane == Some(plane.id));
         if !has_children {
             continue;
         }
-<<<<<<< HEAD
-        let key = format!("annotation_plane:{}", plane.id);
-        if folder_visible && (!visible_only || !plane.hidden) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-    }
-    if has_unattached_notes {
-        let key = format!("c{component}/annotations/notes");
-        if folder_visible && (!visible_only || !s.folder_hidden(&key)) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-    }
-    if has_welds {
-        let key = "c0/annotations/welds".to_string();
-        if folder_visible && (!visible_only || !s.folder_hidden(&key)) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-    }
-}
-
-fn collect_component_keys(s: &Session, prefix: &str, component: u64, path: Option<&[u64]>, root_extras: bool, mode: FoldMode, keys: &mut FoldKeys) {
-    let visible_only = mode == FoldMode::ExpandVisible;
-    keys.open.insert(prefix.to_string());
-    for folder in FOLDERS {
-        if folder_has_items(s, component, folder) {
-            let key = format!("{prefix}/{folder}");
-            if !visible_only || !s.folder_hidden(&key) {
-                keys.open.insert(key);
-            } else {
-                keys.close.insert(key);
-            }
-        }
-    }
-    for g in s.doc.browser_groups.iter().filter(|g| g.component == component) {
-        let key = format!("{prefix}/g{}", g.id);
-        if !visible_only || (!s.folder_hidden(&format!("{prefix}/{}", g.folder)) && group_visible(s, prefix, g.id)) {
-            keys.open.insert(key);
-        } else {
-            keys.close.insert(key);
-        }
-    }
-    if has_native_features(s, component) {
-        let key = format!("{prefix}/features");
-        if visible_only {
-            keys.close.insert(key);
-        } else {
-            keys.closed.insert(key);
-        }
-    }
-=======
         keys.add_open_or_close(format!("annotation_plane:{}", plane.id), folder_visible && (!visible_only || !plane.hidden))?;
     }
     if has_unattached_notes {
@@ -2761,75 +2485,10 @@ fn collect_component_keys(
 ) -> Result<()> {
     let visible_only = mode == FoldMode::ExpandVisible;
     keys.add_open(prefix.to_string())?;
->>>>>>> nguyenhien
     let occurrence = prefix.starts_with("o:");
     if occurrence {
         let key = format!("{prefix}/origin");
         if visible_only && s.folder_hidden(&key) {
-<<<<<<< HEAD
-            keys.close.insert(key);
-        } else {
-            keys.closed.insert(key);
-        }
-    } else {
-        collect_annotation_keys(s, component, mode, keys);
-    }
-    for f in s.doc.features.iter().filter(|f| f.component == component) {
-        if let FeatureKind::Sketch { sketch, .. } = &f.kind
-            && sketch_has_children(sketch)
-        {
-            let key = if occurrence { format!("{prefix}/s:{}/patterns", f.id) } else { format!("s:{}/patterns", f.id) };
-            if !visible_only || sketch_row_visible(s, prefix, component, path, f.id) {
-                keys.open.insert(key);
-            } else {
-                keys.close.insert(key);
-            }
-        }
-    }
-    if root_extras {
-        if visible_only {
-            keys.close.insert("docsettings".into());
-            keys.close.insert("namedviews".into());
-            if s.visibility.origin_hidden == Some(true) {
-                keys.close.insert("origin".into());
-            } else {
-                keys.closed.insert("origin".into());
-            }
-        } else {
-            keys.closed.insert("docsettings".into());
-            keys.closed.insert("namedviews".into());
-            keys.closed.insert("origin".into());
-        }
-        if !s.doc.canvases.is_empty() {
-            if visible_only && s.folder_hidden("c0/canvases") {
-                keys.close.insert("canvases".into());
-            } else {
-                keys.open.insert("canvases".into());
-            }
-        }
-        if !s.doc.point_clouds.is_empty() {
-            if visible_only && s.folder_hidden(crate::view::POINT_CLOUDS_FOLDER) {
-                keys.close.insert("point_clouds".into());
-            } else {
-                keys.open.insert("point_clouds".into());
-            }
-        }
-        if !s.doc.assembly.joints.is_empty() {
-            if visible_only && s.folder_hidden("c0/joints") {
-                keys.close.insert("c0/joints".into());
-            } else {
-                keys.open.insert("c0/joints".into());
-            }
-        }
-        if !s.section.is_empty() || !s.section_hidden.is_empty() {
-            if visible_only && s.section_folder.is_some() {
-                keys.close.insert("analysis".into());
-            } else {
-                keys.open.insert("analysis".into());
-            }
-        }
-    }
-=======
             keys.add_close(key)?;
         } else {
             keys.add_closed(key)?;
@@ -2905,45 +2564,12 @@ impl<'a> FoldTables<'a> {
         }
         Self { children, rows: component_rows(s) }
     }
->>>>>>> nguyenhien
 }
 
 /// Every placement row from `start` down, at every level, as the browser lists them: a
 /// component's placements under each placement of it, an id already on the path left out. The
 /// walk reads the design's placements only, so one placement whose transform or component is
 /// broken neither stops the fold nor costs a world placement per row (#11866).
-<<<<<<< HEAD
-fn walk_fold(s: &Session, start: &[u64], root_extras: bool, mode: FoldMode, keys: &mut FoldKeys, cmd: &str) -> Result<()> {
-    let start_component = if start.is_empty() { 0 } else { s.occurrence_placement(start)?.component };
-    let mut children: BTreeMap<u64, Vec<(u64, u64)>> = BTreeMap::new();
-    for o in &s.doc.occurrences {
-        children.entry(o.parent).or_default().push((o.id, o.component));
-    }
-    let mut stack = vec![(start.to_vec(), start_component)];
-    let mut count = 0usize;
-    while let Some((path, component)) = stack.pop() {
-        count += 1;
-        if count > MAX_FOLD_PLACEMENTS {
-            return Err(bad(cmd, "expand/collapse exceeds 100000 placements"));
-        }
-        let prefix = if path.is_empty() { "c0".to_string() } else { occurrence_fold_key(&path) };
-        if mode == FoldMode::ExpandVisible && !path.is_empty() && !s.occurrence_visible(&path) {
-            keys.close.insert(prefix);
-            continue;
-        }
-        collect_component_keys(s, &prefix, component, (!path.is_empty()).then_some(path.as_slice()), root_extras && path.is_empty(), mode, keys);
-        if path.len() >= 64 {
-            continue;
-        }
-        for (id, child_component) in children.get(&component).into_iter().flatten() {
-            if path.contains(id) {
-                continue;
-            }
-            let mut child = Vec::with_capacity(path.len() + 1);
-            child.extend_from_slice(&path);
-            child.push(*id);
-            stack.push((child, *child_component));
-=======
 fn walk_fold(s: &Session, start: &[u64], root_extras: bool, mode: FoldMode, keys: &mut FoldKeys<'_>) -> Result<()> {
     walk_fold_in(s, &FoldTables::new(s), start, root_extras, mode, keys)
 }
@@ -2981,7 +2607,6 @@ fn walk_fold_in(s: &Session, tables: &FoldTables<'_>, start: &[u64], root_extras
         if !path.contains(&id) {
             path.push(id);
             stack.push((child, 0));
->>>>>>> nguyenhien
         }
     }
     Ok(())
@@ -2989,17 +2614,6 @@ fn walk_fold_in(s: &Session, tables: &FoldTables<'_>, start: &[u64], root_extras
 
 fn fold_tree(s: &mut Session, p: &Value, mode: FoldMode, cmd: &str) -> Result<Value> {
     let scope = fold_scope(s, p, cmd)?;
-<<<<<<< HEAD
-    let mut keys = FoldKeys { open: BTreeSet::new(), closed: BTreeSet::new(), close: BTreeSet::new() };
-    match &scope {
-        FoldScope::Component(id) => collect_component_keys(s, &format!("c{id}"), *id, None, false, mode, &mut keys),
-        FoldScope::Tree => walk_fold(s, &[], true, mode, &mut keys, cmd)?,
-        FoldScope::Occurrence(path) => walk_fold(s, path, false, mode, &mut keys, cmd)?,
-        FoldScope::Folder { prefix, component, folder, path } => {
-            collect_folder_keys(s, prefix, *component, folder, path.as_deref(), mode, &mut keys);
-        }
-        FoldScope::Group { prefix, component, id, path } => collect_group_keys(s, prefix, *component, *id, path.as_deref(), mode, &mut keys),
-=======
     let mut keys = FoldKeys::new(cmd);
     match &scope {
         FoldScope::Component(id) => collect_component_keys(s, &format!("c{id}"), *id, component_rows(s).get(id), None, false, mode, &mut keys)?,
@@ -3009,7 +2623,6 @@ fn fold_tree(s: &mut Session, p: &Value, mode: FoldMode, cmd: &str) -> Result<Va
             collect_folder_keys(s, prefix, *component, folder, path.as_deref(), mode, &mut keys)?;
         }
         FoldScope::Group { prefix, component, id, path } => collect_group_keys(s, prefix, *component, *id, path.as_deref(), mode, &mut keys)?,
->>>>>>> nguyenhien
     }
     let open = mode != FoldMode::CollapseAll;
     if !open {
@@ -3023,12 +2636,6 @@ fn fold_tree(s: &mut Session, p: &Value, mode: FoldMode, cmd: &str) -> Result<Va
         };
         keys.open.remove(&own);
     }
-<<<<<<< HEAD
-    if keys.open.len().saturating_add(keys.closed.len()).saturating_add(keys.close.len()) > MAX_FOLD_KEYS {
-        return Err(bad(cmd, "expand/collapse exceeds 10000 browser rows"));
-    }
-=======
->>>>>>> nguyenhien
     let (open_by_default, closed_by_default, close) =
         (keys.open.into_iter().collect(), keys.closed.into_iter().collect(), keys.close.into_iter().collect());
     reply(cmd, BrowserFoldResult { open, open_by_default, closed_by_default, close, param_warnings: Vec::new() })
@@ -3097,18 +2704,11 @@ fn feature_items(s: &Session, p: &Value, cmd: &str) -> Result<Vec<Shown>> {
 
 fn document_units(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "document.units";
-<<<<<<< HEAD
-    let u = str_(p, "units").ok_or_else(|| bad(cmd, "`units` is required"))?;
-    if !["mm", "cm", "m", "in", "ft"].contains(&u) {
-        return Err(bad(cmd, "`units` must be mm, cm, m, in or ft"));
-    }
-=======
     let u = match p.get("units") {
         None => return Err(bad(cmd, "`units` is required")),
         Some(Value::String(u)) if crate::schema::browser::DESIGN_UNITS.contains(&u.as_str()) => u.as_str(),
         Some(other) => return Err(bad(cmd, format!("`units` {}", crate::schema::browser::DesignUnits::refusal(other)))),
     };
->>>>>>> nguyenhien
     let old = s.doc.units.clone();
     let reply = |kept: Vec<String>| {
         serde_json::to_value(DocumentUnitsResult { units: u.to_string(), kept, param_warnings: Vec::new() }).map_err(|e| bad(cmd, e.to_string()))
@@ -3198,11 +2798,7 @@ pub(crate) fn frame_camera_form(c: &Value) -> std::result::Result<(solidcraft_vi
     solidcraft_viewport::stated_frame(c)?;
     let cam: solidcraft_viewport::Camera = serde_json::from_value(c.clone()).map_err(|e| format!("bad camera: {e}"))?;
     if !cam.is_valid() {
-<<<<<<< HEAD
-        return Err("the camera must be finite with a positive distance".into());
-=======
         return Err(camera_problem(&cam));
->>>>>>> nguyenhien
     }
     Ok((cam, has_frame(c)))
 }
@@ -3227,15 +2823,12 @@ pub(crate) fn saved_view_form(c: &Value) -> std::result::Result<solidcraft_doc::
 /// The camera `view.apply` turns to for a `camera` it is given, as the handler reads it (and
 /// `ApplyCamera`, its contract type), or the message the handler refuses it with.
 pub(crate) fn applied_camera_form(c: &Value) -> std::result::Result<solidcraft_viewport::Camera, String> {
-<<<<<<< HEAD
-=======
     if has_eye(c) {
         return eye_camera_form(c);
     }
     if c.get("position").is_some() && !has_orbit_angles(c) {
         return Err("camera `position` is not read: give the point the camera looks from as `eye`, with `target`".into());
     }
->>>>>>> nguyenhien
     if c.get("up").is_some() {
         return Err("camera `up` is not supported: the up axis comes from the design settings".into());
     }
@@ -3251,17 +2844,11 @@ pub(crate) fn applied_camera_form(c: &Value) -> std::result::Result<solidcraft_v
     }
     let cam = solidcraft_viewport::Camera { roll: roll.clamp(-std::f64::consts::PI, std::f64::consts::PI), ..camera_of(&v) };
     if !usable_camera(&cam) {
-<<<<<<< HEAD
-        return Err("the camera must be finite with a positive distance".into());
-=======
         return Err(camera_problem(&cam));
->>>>>>> nguyenhien
     }
     Ok(cam)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a camera is placed by the point it looks from ([`eye_camera_form`]).
 fn has_eye(c: &Value) -> bool {
     c.get("eye").is_some() && !has_orbit_angles(c)
@@ -3344,7 +2931,6 @@ pub(crate) fn camera_problem(cam: &solidcraft_viewport::Camera) -> String {
     }
 }
 
->>>>>>> nguyenhien
 /// A camera the viewport can be put at: finite, with a positive distance and a field of view of
 /// at least 0.
 fn usable_camera(cam: &solidcraft_viewport::Camera) -> bool {
@@ -3375,14 +2961,11 @@ fn view_save(s: &mut Session, p: &Value) -> Result<Value> {
     if !has_frame(c) {
         v.frame = s.doc.view_frame;
     }
-<<<<<<< HEAD
-=======
     // Saved for `view.apply` to go to, as Home is: a view it would refuse (a field of view outside
     // 0 up to π, say) is not kept.
     if !usable_camera(&camera_of(&v)) {
         return Err(bad(cmd, camera_problem(&camera_of(&v))));
     }
->>>>>>> nguyenhien
     let n = s.doc.named_views.len();
     v.name = match str_(p, "name").map(str::trim).filter(|n| !n.is_empty()) {
         Some(n) if n.chars().count() <= 128 => n.to_string(),
@@ -3407,17 +2990,10 @@ fn view_set_home(s: &mut Session, p: &Value) -> Result<Value> {
     if !has_frame(c) {
         v.frame = s.doc.view_frame;
     }
-<<<<<<< HEAD
-    // Home must be a camera `view.apply` can go to: a field of view below 0 is refused here,
-    // and the Home kept so far stays.
-    if !usable_camera(&camera_of(&v)) {
-        return Err(bad(cmd, "the camera's field of view must be 0 or more"));
-=======
     // Home must be a camera `view.apply` can go to: a field of view outside 0 up to π is refused
     // here, and the Home kept so far stays.
     if !usable_camera(&camera_of(&v)) {
         return Err(bad(cmd, camera_problem(&camera_of(&v))));
->>>>>>> nguyenhien
     }
     s.doc_mut().home_view = Some(solidcraft_doc::NamedView { name: String::new(), ..v });
     reply(cmd, ViewHome { home: s.doc.home_view.clone(), param_warnings: Vec::new() })
@@ -3523,12 +3099,6 @@ fn view_apply(s: &mut Session, p: &Value) -> Result<Value> {
         (Some(_), Some(_)) => return Err(bad(cmd, "give `view` or `camera`, not both")),
         (None, None) => return Err(bad(cmd, "`view` (a name) or `camera` is required")),
         // A camera given without a `frame` key is read in the design's own frame; one with a
-<<<<<<< HEAD
-        // `frame` (null: no design frame) is turned into it, keeping the view it shows.
-        (None, Some(c)) => {
-            let cam = applied_camera_form(c).map_err(|e| bad(cmd, e))?;
-            if has_frame(c) { cam.in_frame(s.doc.view_frame) } else { solidcraft_viewport::Camera { frame: s.doc.view_frame, ..cam } }
-=======
         // `frame` (null: no design frame) is turned into it, keeping the view it shows. So is one
         // given by its `eye`, whose angles are about the world's axes.
         (None, Some(c)) => {
@@ -3540,7 +3110,6 @@ fn view_apply(s: &mut Session, p: &Value) -> Result<Value> {
             } else {
                 solidcraft_viewport::Camera { frame: s.doc.view_frame, ..cam }
             }
->>>>>>> nguyenhien
         }
         (Some(name), None) => match crate::view::home_view(s).filter(|_| name.eq_ignore_ascii_case("home")) {
             // The design's own Home view, when it keeps one (#19972).
@@ -3564,11 +3133,7 @@ fn view_apply(s: &mut Session, p: &Value) -> Result<Value> {
         },
     };
     if !usable_camera(&cam) {
-<<<<<<< HEAD
-        return Err(bad(cmd, "the camera must be finite with a positive distance"));
-=======
         return Err(bad(cmd, camera_problem(&cam)));
->>>>>>> nguyenhien
     }
     s.camera = Some(cam);
     reply(cmd, CameraReply { camera: cam, param_warnings: Vec::new() })
@@ -3786,10 +3351,7 @@ fn repair_body(s: &mut Session, p: &Value) -> Result<Value> {
         gap_repaired: report.gap_repaired.as_ref().map(solidcraft_kernel::GapRepair::summary),
         cusp_healed: report.cusp_healed.as_ref().map(solidcraft_kernel::CurveCuspHeal::summary),
         seam_healed: report.seam_healed.as_ref().map(solidcraft_kernel::SeamHeal::summary),
-<<<<<<< HEAD
-=======
         loop_healed: report.loop_healed.as_ref().map(solidcraft_kernel::LoopHeal::summary),
->>>>>>> nguyenhien
         heal_failed: report.heal_failed.clone(),
         reoriented: report.reoriented,
     };
@@ -3946,11 +3508,7 @@ enum Aside {
 }
 
 /// The history marker at `marker`, and the model built to it.
-<<<<<<< HEAD
-fn set_marker(s: &mut Session, marker: Option<usize>) {
-=======
 pub(super) fn set_marker(s: &mut Session, marker: Option<usize>) {
->>>>>>> nguyenhien
     if s.doc.marker != marker {
         let before = s.doc.clone();
         s.doc_mut().marker = marker;
@@ -4876,10 +4434,7 @@ fn redefine_after(s: &mut Session, id: u64, plane: u64, p: &Value, cmd: &str) ->
     let mut out = redefine_in_place(&mut moved, id, p, cmd)?;
     s.doc = moved.doc;
     s.pending_moves = moved.pending_moves;
-<<<<<<< HEAD
-=======
     s.exploded = moved.exploded;
->>>>>>> nguyenhien
     let note = format!("{sketch} moved after {plane_name} in the timeline, because {later}");
     out.note = Some(match out.note.take() {
         Some(frame) => format!("{note}; {frame}"),
@@ -4968,15 +4523,10 @@ fn redefine_in_place(s: &mut Session, id: u64, p: &Value, cmd: &str) -> Result<R
             sketch.break_link(&link)?;
         }
     }
-<<<<<<< HEAD
-    if let Some(FeatureKind::Sketch { plane: slot, .. }) = trial.doc_mut().feature_mut(id).map(|feature| &mut feature.kind) {
-        *slot = plane;
-=======
     if let Some(FeatureKind::Sketch { plane: slot, sketch }) = trial.doc_mut().feature_mut(id).map(|feature| &mut feature.kind) {
         *slot = plane;
         // Somebody has picked this plane: a sketch started by 3D Sketch now draws on it.
         sketch.view.no_plane_chosen = false;
->>>>>>> nguyenhien
     }
     // An offset is an input of the sketch, named as when the sketch is made at one.
     trial.doc_mut().name_feature_inputs(id);
@@ -4991,11 +4541,8 @@ fn redefine_in_place(s: &mut Session, id: u64, p: &Value, cmd: &str) -> Result<R
     trial.refresh();
     s.doc = trial.doc;
     s.pending_moves = trial.pending_moves;
-<<<<<<< HEAD
-=======
     // The trial's joint solve moves a shown view's placements with the parts (`joints.rs`).
     s.exploded = trial.exploded;
->>>>>>> nguyenhien
     s.pending_move_records = trial.pending_move_records;
 
     let attachment = s.doc.feature(id).and_then(|feature| match &feature.kind {
@@ -5097,8 +4644,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A deleted construction's hide goes with it: the next one takes its default name and
     /// starts shown. Undo brings the deleted one back hidden.
     #[test]
@@ -5144,7 +4689,6 @@ mod tests {
         assert_eq!(s.visibility.hidden_origin, [key], "the placement's own X axis stays hidden");
     }
 
->>>>>>> nguyenhien
     fn names(s: &Session) -> Vec<String> {
         s.model.state().bodies.iter().map(|b| b.name.clone()).collect()
     }
@@ -5629,8 +5173,6 @@ mod tests {
         assert!(!s.body_visible("Stud"));
     }
 
-<<<<<<< HEAD
-=======
     /// The first edit after an undo raises the design's id counter past every id the session gave
     /// out, so the rename it makes is no longer the only difference from the design before it.
     /// What follows a body through a rename (hidden, see-through, locked) must still find it.
@@ -5656,7 +5198,6 @@ mod tests {
         assert_eq!(s.visibility.locked_bodies, ["Y"], "and still locked");
     }
 
->>>>>>> nguyenhien
     /// Two 5 mm boxes, `A` and `B`, as the #9737 repro script makes them.
     /// A body's hide and see-through go with it when it is deleted: the next body, which takes
     /// its name, starts shown and opaque. Undo brings them back with the body.
@@ -5715,8 +5256,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The same in a part's other placements for a body whose feature is suppressed at the delete:
     /// no placement shows the body then, and its name in each is still forgotten. Undo gives the
     /// hide back.
@@ -5741,7 +5280,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// Delete takes several components in one change: each one's body loses its hide, lock and
     /// see-through with it, and Undo brings them all back.
     #[test]
@@ -5858,8 +5396,6 @@ mod tests {
         assert_eq!(s.visibility.hidden_bodies, ["C"], "and nothing is shown");
     }
 
-<<<<<<< HEAD
-=======
     /// An `isolate`, `unisolate` or `clear` that is not true or false is refused with its name. It
     /// used to be read as off, so `isolate: "true"` showed the body without hiding the rest, and
     /// `clear: 1` on `browser.isolate` isolated the selection instead of ending the Isolate.
@@ -5895,7 +5431,6 @@ mod tests {
         assert!(s.visibility.hidden_bodies.is_empty());
     }
 
->>>>>>> nguyenhien
     /// #8120: a body hidden before the Isolate and renamed during it stays hidden after Unisolate,
     /// and a folder hidden during it stays hidden.
     #[test]
@@ -7379,8 +6914,6 @@ mod tests {
         assert_eq!(s.doc.units, "mm");
     }
 
-<<<<<<< HEAD
-=======
     /// A units value the command cannot use is refused with what is wrong with it and the units it
     /// takes: a number, a list or a flag is not text (it used to be called missing), and a unit
     /// in the wrong letter case or with a space is named back as it was typed.
@@ -7414,7 +6947,6 @@ mod tests {
         assert_eq!(s.doc.units, "in");
     }
 
->>>>>>> nguyenhien
     /// A sum or a parameter with no unit typed straight into a feature is a length in the
     /// design's units: sizes, positions and a sketch text's height stay when the units change.
     #[test]
@@ -7545,8 +7077,6 @@ mod tests {
         assert_eq!(serde_json::to_value(s.camera).unwrap(), before);
     }
 
-<<<<<<< HEAD
-=======
     /// A camera given by the point it looks from (`eye`, `target`, `up`) turns to that view: the
     /// standard views come out the same as by name, the reply's angles replay it, and in a design
     /// with its own frame it is the same world view. A refused one leaves the view alone.
@@ -7626,7 +7156,6 @@ mod tests {
         assert_eq!(run(&mut s, "view.apply", json!({"camera":camera})), plain);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn applying_a_camera_rejects_invalid_roll() {
         let mut s = Session::default();
@@ -7768,8 +7297,6 @@ mod tests {
     /// The design keeps its own Home view (#19972): set from a camera, saved with the design,
     /// taken by `view.apply` home, undone in one step and reset to the iso view framing the model.
     #[test]
-<<<<<<< HEAD
-=======
     fn a_named_view_the_camera_could_not_go_to_is_not_saved() {
         let fov_limit = "must be a number from 0 up to, but not including, π radians";
         // The same rule, naming the value and the limit, wherever a camera is saved, set as Home or applied.
@@ -7816,7 +7343,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn the_home_view_is_set_saved_applied_and_reset() {
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length": 10, "width": 20, "height": 30}));
@@ -8760,8 +8286,6 @@ mod tests {
         assert_eq!(s.visibility, before);
     }
 
-<<<<<<< HEAD
-=======
     /// `contents` of the Canvases folder (#29121): the folder and every canvas in it, a locked one
     /// too, in one undo step. Only the design has this folder, so a placement's key is refused.
     #[test]
@@ -8815,7 +8339,6 @@ mod tests {
         assert_eq!((shown(&s), &s.visibility), (vec![false, false, false], &before));
     }
 
->>>>>>> nguyenhien
     /// In a placed copy of a component (`o:<ids>`), a group's or Bodies folder's contents are that
     /// copy's bodies (`KB (K:2)`), not the first placement's (`KB`): each placement keeps its own
     /// state.
@@ -8922,8 +8445,6 @@ mod tests {
         assert!(!open.contains(&format!("o:{occ}")), "{open:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// #33144: 100 racks of 100 parts use just 200 occurrences. Both the placement rows
     /// and the Origin rows under them exceed 10,000, in different default-fold lists.
     #[test]
@@ -8989,7 +8510,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #11866: Collapse All on the whole tree rolls up every nested level, placements inside
     /// placements and their folders included, and one placement that cannot be placed doesn't
     /// stop it.
@@ -10156,10 +9676,7 @@ mod tests {
             assert_eq!(p["bodies"], json!(1), "{checked}");
             let looked = ["proved", "checked", "unchecked"].iter().map(|k| p[k].as_u64().unwrap()).sum::<u64>();
             assert_eq!(looked as usize, marked(&off), "each unchecked face is proved or reported: {checked}");
-<<<<<<< HEAD
-=======
             assert_eq!(checked["crossings"], json!([]), "no two faces of the round body cross: {checked}");
->>>>>>> nguyenhien
             let mut on = Session::default();
             run(&mut on, "document.certify_geometry", json!({"on": true}));
             build(&mut on);
@@ -10170,8 +9687,6 @@ mod tests {
         });
     }
 
-<<<<<<< HEAD
-=======
     /// #28059: `browser.group`, `browser.move`, `browser.order`, `browser.visibility`,
     /// `browser.expand_all`/`collapse_all`, and `browser.ungroup` support `folder: "components"`
     /// without altering occurrence paths, joints, or `assembly.bom`.
@@ -10333,7 +9848,6 @@ mod tests {
         assert!((10.0..12.0).contains(&at[0]) && (4.5..6.0).contains(&at[1]) && (22.0..29.0).contains(&at[2]), "{checked}");
     }
 
->>>>>>> nguyenhien
     /// The round of a straight spline-sided extrusion's open top edge is built in closed form on
     /// the profile, with its proof (the offset fit's certificate), in every rigor: built with
     /// Certify geometry off, nothing is marked unchecked, and a check on request has nothing left

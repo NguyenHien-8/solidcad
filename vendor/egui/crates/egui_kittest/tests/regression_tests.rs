@@ -719,8 +719,6 @@ fn window_fixed_size_is_outer_size() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// Regression test for <https://github.com/emilk/egui/issues/8833>:
 /// title bar buttons larger than the heading font must not grow the window past its `default_size`.
 #[test]
@@ -749,7 +747,6 @@ fn window_with_large_title_bar_icons_keeps_default_size() {
     assert_eq!(window_rect.width(), default_width, "{window_rect:?}");
 }
 
->>>>>>> nguyenhien
 /// Regression test for <https://github.com/emilk/egui/issues/8055>:
 /// when content overflows a `Panel`, the returned response (and the panel's
 /// stored size, resize handle, and separator) must stay clamped to the panel's
@@ -1082,8 +1079,6 @@ pub fn drag_value_should_report_changes_while_typing_with_update_while_editing()
     );
 }
 
-<<<<<<< HEAD
-=======
 /// With `update_while_editing(false)`, pressing Escape must discard the typed text,
 /// also on the frames after the one where Escape was pressed.
 #[test]
@@ -1115,7 +1110,6 @@ pub fn drag_value_should_discard_typed_text_on_escape_without_update_while_editi
     );
 }
 
->>>>>>> nguyenhien
 /// <https://github.com/emilk/egui/issues/8620>
 #[test]
 pub fn scene_with_zero_rect_and_unbounded_zoom_should_not_produce_nan() {

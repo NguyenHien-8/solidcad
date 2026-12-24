@@ -1166,11 +1166,7 @@ fn a_loft_through_joined_spans_is_the_body_its_spans_alone_give() {
         for count in 2..=4 {
             let what = format!("{family}, {count} sections");
             let sections: Vec<(Plane, Vec<Piece>)> = (0..count).map(at).collect();
-<<<<<<< HEAD
-            let joined = smlib_sweeps::loft_joined(&sections, 0, [Default::default(); 2], [Default::default(); 2], false).unwrap();
-=======
             let joined = smlib_sweeps::loft_joined(&sections, 0, [Default::default(); 2], [Default::default(); 2], false, false).unwrap();
->>>>>>> nguyenhien
             let alone = smlib_sweeps::loft_piece_by_piece(&sections, 0).unwrap();
             assert_eq!(joined.face_count(), alone.face_count(), "{what}");
             let (a, b) = (crate::measure(&joined).unwrap(), crate::measure(&alone).unwrap());
@@ -1181,8 +1177,6 @@ fn a_loft_through_joined_spans_is_the_body_its_spans_alone_give() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// (#34991 review) A loft through sections to a point places its rows by its drawn curves, not
 /// by how they are split. Three sections of the arch above (a cubic arch closed by a line, at
 /// 1, 0.8 and 0.6 of its size, 30 mm apart) lofted to the point (0, 5, 100), once with each arch
@@ -1224,7 +1218,6 @@ fn a_loft_to_a_point_places_its_rows_by_the_drawn_curves() {
     assert!(a.centroid.dist(b.centroid) < 1e-9 * 100.0, "{:?} against {:?}", a.centroid, b.centroid);
 }
 
->>>>>>> nguyenhien
 /// A piece that goes to SMLib in halves keeps them where its tangent joint is matched. Each
 /// section is a rectangle whose bottom steps up by 0.2 mm along an S cubic, (0, 0), (10, 0),
 /// (0, 0.2), (10, 0.2), after a line tangent to it, 10 mm long in the first section and 20 mm in
@@ -1250,11 +1243,7 @@ fn a_piece_in_halves_stays_in_halves_at_a_matched_tangent_joint() {
     };
     let sections = [section(0, 10.0), section(1, 20.0)];
     assert!(!smlib_sweeps::loft_joined_turns_back(&sections).unwrap(), "a curve for the skin turns back past 160°");
-<<<<<<< HEAD
-    let joined = smlib_sweeps::loft_joined(&sections, 0, [Default::default(); 2], [Default::default(); 2], false).unwrap();
-=======
     let joined = smlib_sweeps::loft_joined(&sections, 0, [Default::default(); 2], [Default::default(); 2], false, false).unwrap();
->>>>>>> nguyenhien
     let alone = smlib_sweeps::loft_piece_by_piece(&sections, 0).unwrap();
     assert!(joined.validity().is_empty(), "{:?}", joined.validity());
     assert_eq!(joined.face_count(), alone.face_count());

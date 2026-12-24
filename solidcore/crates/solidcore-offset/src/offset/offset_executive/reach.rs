@@ -38,10 +38,7 @@ use crate::blend::fillet_section::certificate::{
 };
 use crate::blend::fillet_section::interval::{box3, round_up, Ivl};
 use crate::blend::fillet_section::series::V3;
-<<<<<<< HEAD
-=======
 use crate::blend::fillet_section::station::as_b_spline;
->>>>>>> nguyenhien
 use crate::curve::curve::CurveKind;
 use crate::error::offset::OffsetFailure;
 use crate::error::Failure;
@@ -56,19 +53,12 @@ use crate::nurbs::b_spline_surface::p1::SurfParamType;
 use crate::nurbs::b_spline_surface::p2::IsoCurveOptions;
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use crate::nurbs::crv_basic::Curve as NlCurve;
-<<<<<<< HEAD
-use crate::nurbs::math::{CPoint, NOW, NOZ};
-use crate::nurbs::nurbs_crv::create_bez_segments;
-use crate::surface::extend::{ExtendedSides, SideExtension};
-use crate::surface::implicit::{self, AnalyticSupport, Implicit};
-=======
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::{CPoint, NOW, NOZ};
 use crate::nurbs::nurbs_crv::create_bez_segments;
 use crate::surface::extend::{round_the_axis, ExtendedSides, SideExtension};
 use crate::surface::implicit::{self, AnalyticSupport, Implicit};
 use crate::surface::recognise::analytic_of;
->>>>>>> nguyenhien
 use crate::surface::side::BoxSide;
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::topology::edgeuse::{p1 as eu, p3 as eu3};
@@ -80,11 +70,7 @@ mod opening;
 mod opening_sides;
 mod quadric;
 
-<<<<<<< HEAD
-pub(in crate::offset) use opening::{opening_crossing, Held};
-=======
 pub(in crate::offset) use opening::{opening_crossing, smooth_openings, Held};
->>>>>>> nguyenhien
 
 const OP: &str = "offset::offset_executive::reach::extension_reach";
 const LOCAL_OP: &str = "offset::offset_executive::reach::local_extension_reach";
@@ -297,8 +283,6 @@ pub(crate) fn extended_by_margin(k: &Kernel, base: &Surface, margin: f64) -> Res
     Ok(made.surface)
 }
 
-<<<<<<< HEAD
-=======
 /// How many reaches round a torus's tube are tried, each shorter than the last.
 const ROUND_TRIES: usize = 8;
 
@@ -525,7 +509,6 @@ fn as_torus<'a>(k: &Kernel, base: &'a Surface) -> Result<Option<std::borrow::Cow
     Ok(Some(Cow::Borrowed(base)))
 }
 
->>>>>>> nguyenhien
 /// A lower bound of the distance from each extended side of `base`'s B-spline to the same
 /// side of `extended`, over the side's stations on `base`'s box: `None` where `base` is no
 /// B-spline or the offset of one, a side's two rows differ in weights, or the bound is not positive. Each row is a
@@ -681,11 +664,7 @@ fn exact_class(k: &Kernel, surface: &Surface, tolerance: f64) -> Result<Option<E
         return Ok(net::Net::of(k, surface, tolerance)?.map(|n| Exact::Net(std::rc::Rc::new(n))));
     };
     let equation = support.implicit();
-<<<<<<< HEAD
-    let Some(form) = crate::blend::fillet_section::station::as_b_spline(k, surface)? else {
-=======
     let Some(form) = as_b_spline(k, surface)? else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     if !implicit::lies_on(&form, &equation)? {
@@ -1922,11 +1901,7 @@ fn line_of(
 }
 
 /// `F(x0 + τ u) = A τ² + B τ + C` for the quadric's implicit function `F` (a cone's
-<<<<<<< HEAD
-/// `|P v|² − (r + t z)²`, `v = x − origin`, `z = v·a`, `P` the projection off the axis; a
-=======
 /// `v.v − z² − (r + t z)²`, `v = x − origin`, `z = v·a`; a
->>>>>>> nguyenhien
 /// sphere's `|v|² − r²`), with the cone's radius `r0 + rd τ` along the line (a sphere has
 /// no nappe: `cone` false) and the discriminant `B² − 4 A C`; `None` for any other kind.
 #[derive(Debug, Clone, Copy)]
@@ -1994,26 +1969,13 @@ fn along_line(q: &Implicit, line: &Trace) -> Option<AlongLine> {
             radius,
             tan_angle,
         } => {
-<<<<<<< HEAD
-=======
             let defect = quadric::norm_defect(axis)?;
->>>>>>> nguyenhien
             let axis = Dv::constant(axis);
             let v = line.x0.sub(Dv::constant(origin));
             let (z0, zd) = (v.dot(axis), line.u.dot(axis));
             let (p0, pd) = (v.sub(axis.scale(z0)), line.u.sub(axis.scale(zd)));
             let t = Di::constant(tan_angle);
             let (r0, rd) = (Di::constant(radius) + t * z0, t * zd);
-<<<<<<< HEAD
-            Some(AlongLine::new(
-                pd.dot(pd) - rd * rd,
-                two * (p0.dot(pd) - r0 * rd),
-                p0.dot(p0) - r0 * r0,
-                r0,
-                rd,
-                true,
-            ))
-=======
             let (mut a, mut b, mut c) = (
                 pd.dot(pd) - rd * rd,
                 two * (p0.dot(pd) - r0 * rd),
@@ -2032,7 +1994,6 @@ fn along_line(q: &Implicit, line: &Trace) -> Option<AlongLine> {
                 c = c + defect * z0 * z0;
             }
             Some(AlongLine::new(a, b, c, r0, rd, true))
->>>>>>> nguyenhien
         }
         Implicit::Sphere { centre, radius } => {
             let v = line.x0.sub(Dv::constant(centre));
@@ -2870,15 +2831,7 @@ fn radical_piece(
 ) -> PieceBound {
     let mut found = PieceBound::Apart;
     for radical in planes {
-<<<<<<< HEAD
-        let trace = |p: Dv, t: Dv| {
-            let (nu, h) = radical.over(p);
-            section_trace(p, t, nu, h)
-        };
-        let piece = trace_quadric_piece(over, mid, dt, &trace, radical.quadric(), tolerance);
-=======
         let piece = radical_plane_piece(over, mid, dt, radical, tolerance);
->>>>>>> nguyenhien
         found = match (found, piece) {
             (PieceBound::Unknown, _) | (_, PieceBound::Unknown) => PieceBound::Unknown,
             (
@@ -2905,8 +2858,6 @@ fn radical_piece(
     found
 }
 
-<<<<<<< HEAD
-=======
 /// One radical plane's [`trace_quadric_piece`]. A skewed plane (two cylinders whose axes
 /// differ within rounding, [`quadric::Radical::is_skewed`]) holds the meeting only with an
 /// allowance near the edge: the bound found on the bare plane is found again with the plane
@@ -2953,7 +2904,6 @@ fn radical_plane_piece(
     }
 }
 
->>>>>>> nguyenhien
 /// (solidcore#3710) Whether two cylinders on parallel axes that met along the old edge through
 /// `at` (the faces' supports `before`) now cross (`after`) on two rulings proved to lie one on
 /// each side of that edge: farther than `tolerance` from it along `across`, a binormal at `at`
@@ -3036,14 +2986,11 @@ fn cylinder_section(
     let Some(radical) = quadric::Radical::of(first, second) else {
         return Ok(None);
     };
-<<<<<<< HEAD
-=======
     // a skewed plane holds the meeting only with an allowance, and the section is not the same
     // all along the edge
     if radical.is_skewed() {
         return Ok(None);
     }
->>>>>>> nguyenhien
     let axis = Dv::constant(*axis);
     let (normal, height) = radical.over(at);
     let Some(line) = section_trace(at, axis, normal, height) else {
@@ -3188,8 +3135,6 @@ fn quadric_net_piece(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// The certified upper bound of the reach over a piece of an edge that two nets join along,
 /// each running on into the other (`rows`, [`net::joined_rows`]): their new surfaces hold one
 /// row, the new edge, so every point `p(t)` of the piece is within
@@ -3240,7 +3185,6 @@ fn joined_nets_piece(
     }))
 }
 
->>>>>>> nguyenhien
 /// A piece's point and tangent with their rates, as the net certificates take them.
 fn moving_of((p, t): (Dv, Dv)) -> net::Moving {
     net::Moving {
@@ -4080,23 +4024,16 @@ fn corner_with_quadric(
 }
 
 /// Where the plane `a` and two cylinders on one axis direction, `q` and another (or a
-<<<<<<< HEAD
-/// cylinder `q` and a cone on its axis line), meet at a corner, from the vertex `p`: where
-=======
 /// cylinder `q` and a cone on its axis line, or equal-absolute-slope cones), meet at a
 /// corner, from the vertex `p`: where
->>>>>>> nguyenhien
 /// the line of `a` and their radical plane `radical` meets `q` ([`quadric::Radical`],
 /// [`corner_with_quadric`]). The radical plane is no face,
 /// so a plane a small angle off it still meets it on a line, however far from the vertex
 /// (the tangency tolerance does not apply); a line not established on the enclosures (the
 /// two planes' determinant not certified apart from zero) is not decided, never nowhere.
-<<<<<<< HEAD
-=======
 /// A skewed plane ([`quadric::Radical::is_skewed`]) is widened as [`radical_plane_piece`]
 /// widens it, its meeting kept only within that reach, and nowhere is not decided for it
 /// ([`corner_missed_near`] proves it within a ball).
->>>>>>> nguyenhien
 fn corner_with_cylinders(
     p: Vec3,
     a: Tangent,
@@ -4107,12 +4044,6 @@ fn corner_with_cylinders(
     let pv = Dv::constant(p);
     let na = Dv::constant(a.raw);
     let ha = Dv::constant(a.point).sub(pv).dot(na);
-<<<<<<< HEAD
-    match line_of(pv, (na, ha), radical.over(pv), None) {
-        Some(line) => line_with_quadric(Some(line), q, tolerance),
-        None => CornerMeeting::Uncertified,
-    }
-=======
     let meeting = |half: f64| match line_of(pv, (na, ha), radical.widened(pv, half), None) {
         Some(line) => line_with_quadric(Some(line), q, tolerance),
         None => CornerMeeting::Uncertified,
@@ -4184,7 +4115,6 @@ fn corner_missed_near(
     let widened = line_of(pv, (na, ha), radical.widened(pv, half), None)?;
     (line_with_quadric(Some(widened), q, tolerance) == CornerMeeting::Nowhere)
         .then_some(Horizon { pivot: p, radius })
->>>>>>> nguyenhien
 }
 
 /// [`corner_with_quadric`] on the line where two planes meet near the vertex, `None` where
@@ -4321,11 +4251,7 @@ fn kept_rail_corner(
     let Some(surface) = crate::topology::face::p2::surface(b, face)? else {
         return Ok(None);
     };
-<<<<<<< HEAD
-    let Some(form) = crate::blend::fillet_section::station::as_b_spline(k, surface)? else {
-=======
     let Some(form) = as_b_spline(k, surface)? else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     if !net.keeps_trim_parameters(&form) {
@@ -4676,8 +4602,6 @@ fn kept_straight_edge_corner(
 /// are one surface or parallel (a thread's root cylinder in half-turn pieces) meet a net
 /// in no one point, and the edges' meetings stand.
 ///
-<<<<<<< HEAD
-=======
 /// Two offset nets that run on into each other across an edge (a helical wall stored in
 /// half-turn pieces) store no row in common, and are tangent along it: where the normal
 /// sections prove nothing, both hold the row they are proved to join along, so where both
@@ -4685,7 +4609,6 @@ fn kept_straight_edge_corner(
 /// the edge's end a quadric meets them where the row, continued, crosses it
 /// ([`net::quadric_and_joined_nets_meet`]).
 ///
->>>>>>> nguyenhien
 /// A quadric and a net: the edge's normal section, the plane through `p` across the edge's
 /// tangent, meets both at a point proved by Krawczyk's operator for every section of a piece
 /// of the edge's parameters, on the quadric's own nappe and on the net as built
@@ -4742,22 +4665,15 @@ pub fn local_extension_reach(
         &[],
         tangency_tol_radians,
         bounds,
-<<<<<<< HEAD
-=======
         true,
->>>>>>> nguyenhien
     )
 }
 
 /// [`local_extension_reach`] where the move leaves out the faces `bands` (each with its two
 /// neighbours: a band the move closes, `set_eliminated_bands`): across an edge onto such a
 /// band, the surface met is the band's other neighbour's, which the face's new surface meets
-<<<<<<< HEAD
-/// directly once the band is gone (solidcraft#19904).
-=======
 /// directly once the band is gone (solidcraft#19904). `round`: whether the operation carries
 /// tori on round their tubes ([`carries_round`]).
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -4772,10 +4688,7 @@ pub fn local_extension_reach_across(
     bands: &[(FaceId, [FaceId; 2])],
     tangency_tol_radians: f64,
     bounds: &mut EdgeBounds,
-<<<<<<< HEAD
-=======
     round: bool,
->>>>>>> nguyenhien
 ) -> Result<Option<LocalReach>> {
     let tangent_sine = det::sin(tangency_tol_radians.abs().min(crate::math::PI / 2.0));
     let tolerance = b.tolerance();
@@ -4805,14 +4718,6 @@ pub fn local_extension_reach_across(
             .chain(kept)
             .find(|(f, _)| *f == face)
             .map(|(_, s)| *s);
-<<<<<<< HEAD
-        let c = match given {
-            Some(s) => exact_class(k, s, tolerance)?,
-            None => match crate::topology::face::p2::surface(b, face)? {
-                Some(s) => exact_class(k, s, tolerance)?,
-                None => None,
-            },
-=======
         let surface = match given {
             Some(s) => Some(s),
             None => crate::topology::face::p2::surface(b, face)?,
@@ -4826,7 +4731,6 @@ pub fn local_extension_reach_across(
                 found => found,
             },
             None => None,
->>>>>>> nguyenhien
         };
         classes.push((face, c.clone()));
         c.ok_or_else(uncertified)
@@ -5188,19 +5092,13 @@ pub fn local_extension_reach_across(
                     // own certified net): the meeting is bounded in the normal sections,
                     // along the row they share where they are tangent, in the pair's id order
                     let guess = std::cell::Cell::new(None);
-<<<<<<< HEAD
-=======
                     let rows = std::cell::Cell::new(None);
->>>>>>> nguyenhien
                     let (first, second) = if own_face <= other_face {
                         (a, c)
                     } else {
                         (c, a)
                     };
                     let piece = |over: (Dv, Dv), mid: (Dv, Dv), dt: Ivl| {
-<<<<<<< HEAD
-                        net_pair_piece(over, mid, dt, first, second, &guess)
-=======
                         let found = net_pair_piece(over, mid, dt, first, second, &guess)?;
                         // offset nets share no stored row (a helical wall in half-turn
                         // pieces, every piece moved): the row they are proved to join along
@@ -5212,7 +5110,6 @@ pub fn local_extension_reach_across(
                         let nets = (&**first, &**second);
                         let joined = joined_nets_piece(k, over, mid, dt, nets, &rows, tolerance)?;
                         Ok(joined.unwrap_or(found))
->>>>>>> nguyenhien
                     };
                     let pair =
                         EdgeQuantity::Meeting(own_face.min(other_face), own_face.max(other_face));
@@ -5308,14 +5205,6 @@ pub fn local_extension_reach_across(
                         // their two planes' meetings with the cylinder (one moves: a moved
                         // one tangent to a kept one is not decided there)
                         _ => {
-<<<<<<< HEAD
-                            if let Some(planes) = quadric::Radical::planes(q, r, false) {
-                                let piece = |over, mid, dt| {
-                                    Ok(radical_piece(over, mid, dt, &planes, tolerance))
-                                };
-                                let (reach, apart, crosses) =
-                                    pieces(&piece, bounds, pair, surfaces.as_deref())?;
-=======
                             // (solidcraft#18252) a moved quadric that passes the kept one
                             // beside it near an end of their edge: said so
                             let misses = |err: SolidError| -> Result<SolidError> {
@@ -5343,7 +5232,6 @@ pub fn local_extension_reach_across(
                                         }
                                         found => found?,
                                     };
->>>>>>> nguyenhien
                                 // a sphere and a cylinder: crossing at an angle where they
                                 // were tangent along their axis circle exactly (the old edge
                                 // on it, the new circles one on each side) and are met in
@@ -5361,19 +5249,8 @@ pub fn local_extension_reach_across(
                                 let piece =
                                     |over, mid, dt| quadric_pair_piece(k, over, mid, dt, a, c);
                                 match pieces(&piece, bounds, pair, surfaces.as_deref()) {
-<<<<<<< HEAD
-                                    // (solidcraft#18252) a moved quadric that passes the
-                                    // kept one beside it near an end of their edge: said so
-                                    Err(err) if reach_uncertified(&err) => {
-                                        let (start, end) = edge::start_end_vertices(b, e)?;
-                                        let sides = [(own_face, a), (other_face, c)];
-                                        let named =
-                                            side_misses_face(b, sides, &[start, end], &is_moved)?;
-                                        return Err(named.unwrap_or(err));
-=======
                                     Err(err) if reach_uncertified(&err) => {
                                         return Err(misses(err)?);
->>>>>>> nguyenhien
                                     }
                                     found => found?,
                                 }
@@ -5398,11 +5275,7 @@ pub fn local_extension_reach_across(
     if !horizons.is_empty() {
         let face = own_face.ok_or_else(uncertified)?;
         let given: Vec<(FaceId, &Surface)> = moved.iter().chain(kept).copied().collect();
-<<<<<<< HEAD
-        let within = extension_within(k, b, face, &given, &found, tolerance)?;
-=======
         let within = extension_within(k, b, face, &given, &found, tolerance, round)?;
->>>>>>> nguyenhien
         // a decision taken where the extension could leave its ball has no bound here
         if !horizons
             .iter()
@@ -5454,10 +5327,7 @@ fn extension_within(
     given: &[(FaceId, &Surface)],
     found: &LocalReach,
     tolerance: f64,
-<<<<<<< HEAD
-=======
     round: bool,
->>>>>>> nguyenhien
 ) -> Result<Option<impl Fn(Vec3) -> f64>> {
     let Some(surface) = crate::topology::face::p2::surface(b, face)? else {
         return Ok(None);
@@ -5468,12 +5338,8 @@ fn extension_within(
         .find(|(f, _)| *f == face)
         .map_or(surface, |(_, s)| *s);
     // the executive's margin for the face (`record_extension_reach`) and its extension
-<<<<<<< HEAD
-    let extension = extended_by_margin(k, new, (found.reach + found.shift).max(tolerance))?;
-=======
     let extension =
         carried_on_by_margin(k, new, (found.reach + found.shift).max(tolerance), round)?;
->>>>>>> nguyenhien
     let extended_domain = extension.natural_uv_domain_with_nurb(k)?;
     let net_box = |s: &Surface, d: &Extent2d| -> Result<Option<[f64; 6]>> {
         Ok(s.calculate_bounding_box(k, d, [true, false, false], false)?
@@ -5558,11 +5424,7 @@ fn form_gap_from(k: &Kernel, surface: &Surface, class: &Surface) -> Result<Optio
     let Some(support) = AnalyticSupport::of(class) else {
         return Ok(Some(0.0));
     };
-<<<<<<< HEAD
-    let Some(form) = crate::blend::fillet_section::station::as_b_spline(k, surface)? else {
-=======
     let Some(form) = as_b_spline(k, surface)? else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     let equation = support.implicit();
@@ -5919,12 +5781,8 @@ struct Corner {
 /// The reach and the move at a vertex of the face ([`local_extension_reach`]): where a face
 /// there moves, every face there must be of a class (`class_of`), and the meetings of the
 /// face's surface with every two others (three planes; two planes and a quadric or a net; a
-<<<<<<< HEAD
-/// plane, a quadric and a net; a plane and two nets; two quadrics and a net, nowhere for
-=======
 /// plane, a quadric and a net; a plane and two nets; a quadric and two nets that share a
 /// boundary row; two quadrics and a net, nowhere for
->>>>>>> nguyenhien
 /// one or parallel quadrics; a plane and two quadrics, on a kept
 /// straight edge where present and its third's new surface a plane, nowhere for parallel
 /// quadrics, on the radical plane of two
@@ -6195,8 +6053,6 @@ fn corner(
                     };
                     Some(meeting.ok_or_else(refuse)?)
                 }
-<<<<<<< HEAD
-=======
                 // a quadric and two nets that run on into each other (solidcraft#11377: a
                 // spring's helical walls, stored in half-turn pieces, at the seam between two
                 // of them): where the row the nets share crosses the quadric; nets that share
@@ -6205,7 +6061,6 @@ fn corner(
                     let meeting = net::quadric_and_joined_nets_meet(m, n, q, p, at.tolerance)?;
                     Some(meeting.ok_or_else(refuse)?)
                 }
->>>>>>> nguyenhien
                 // two quadrics and a net: where the net crosses the quadrics' meeting; one
                 // quadric surface (a cylinder in pieces, each its own copy) or two parallel
                 // ones meet the net in no one point, and the edges' meetings stand, as for a
@@ -6284,15 +6139,6 @@ fn corner(
                                     .iter()
                                     .zip(three)
                                     .all(|(&f, x)| !matches!(x, Exact::Quadric(_)) || !is_moved(f));
-<<<<<<< HEAD
-                                if let Some(planes) = quadric::Radical::planes(a, c, kept) {
-                                    // two cylinders on one axis direction, or a cone and a
-                                    // cylinder on one axis line: where the plane's line with
-                                    // their radical plane meets the (first) cylinder; a sphere
-                                    // and a cylinder whose axis holds its centre: the farther
-                                    // of their two planes' meetings
-                                    let meeting = planes
-=======
                                 // two cylinders on one axis direction, or a cone and a
                                 // cylinder on one axis line: where the plane's line with
                                 // their radical plane meets the (first) cylinder; a sphere
@@ -6304,7 +6150,6 @@ fn corner(
                                 });
                                 let decided = planes.as_ref().map(|planes| {
                                     planes
->>>>>>> nguyenhien
                                         .iter()
                                         .map(|radical| {
                                             let on = radical.quadric();
@@ -6316,15 +6161,6 @@ fn corner(
                                                 at.tolerance,
                                             )
                                         })
-<<<<<<< HEAD
-                                        .fold(CornerMeeting::Nowhere, CornerMeeting::either);
-                                    match meeting {
-                                        CornerMeeting::Within(reach) => Some(reach),
-                                        CornerMeeting::Nowhere => None,
-                                        CornerMeeting::Uncertified => return Err(refuse()),
-                                    }
-                                } else {
-=======
                                         .fold(CornerMeeting::Nowhere, CornerMeeting::either)
                                 });
                                 if let Some(CornerMeeting::Within(reach)) = decided {
@@ -6336,20 +6172,15 @@ fn corner(
                                 } else {
                                     // no plane, or a skewed plane's meeting not decided: the
                                     // certificate, as the pair would go without the plane
->>>>>>> nguyenhien
                                     let section =
                                         quadric::Section::corner(p, plane.point, plane.raw);
                                     let meeting =
                                         quadric::meet(k, a, c, section, section, Ivl::from(0.0))?;
                                     // (solidcraft#18252) none: the corner's own reason,
                                     // where one is proved
-<<<<<<< HEAD
-                                    let Some(meeting) = meeting else {
-=======
                                     if let Some(meeting) = meeting {
                                         Some(meeting.distance.hi)
                                     } else {
->>>>>>> nguyenhien
                                         let named =
                                             corner_refusal(b, at.vertex, faces, three, is_moved)?;
                                         // (solidcraft#29693) or the moved plane past where
@@ -6365,11 +6196,6 @@ fn corner(
                                                 at.tolerance,
                                             )?,
                                         };
-<<<<<<< HEAD
-                                        return Err(named.unwrap_or_else(refuse));
-                                    };
-                                    Some(meeting.distance.hi)
-=======
                                         if let Some(named) = named {
                                             return Err(named);
                                         }
@@ -6394,7 +6220,6 @@ fn corner(
                                         horizons.extend(near);
                                         None
                                     }
->>>>>>> nguyenhien
                                 }
                             }
                             _ => return Err(refuse()),
@@ -7748,20 +7573,10 @@ mod tests {
     /// The round's exact rational form with no analytic label: its bare net.
     fn bare_net(k: &Kernel, b: &Brep, round: FaceId) -> Surface {
         Surface::from(
-<<<<<<< HEAD
-            crate::blend::fillet_section::station::as_b_spline(
-                k,
-                b.face(round).unwrap().surface.as_ref().unwrap(),
-            )
-            .unwrap()
-            .unwrap()
-            .into_owned(),
-=======
             as_b_spline(k, b.face(round).unwrap().surface.as_ref().unwrap())
                 .unwrap()
                 .unwrap()
                 .into_owned(),
->>>>>>> nguyenhien
         )
     }
 
@@ -9108,8 +8923,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// Two rounds of radius 5 touching along x = 5, y = 0, the second moved 1 nearer: they cross
     /// on y = ±√(25 − 4.5²), one ruling on each side of the old edge. With the moved one's axis a
     /// rounding off the other's their radical plane is skewed
@@ -9250,7 +9063,6 @@ mod tests {
         assert_eq!(near(2.0), None, "it meets the bore at y = ±√5");
     }
 
->>>>>>> nguyenhien
     /// A round tangent to a bore, both moved out along their normals (a shell's outside
     /// wall, #17158), stays tangent to it along a line, where the three-equation
     /// certificate proves nothing (the two gradients are parallel). Their radical plane
@@ -9323,11 +9135,6 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-<<<<<<< HEAD
-        // a cone, or an axis a rounding off, is left to the certificate
-        let tilted = cylinder(15.5, Vec3::new(1.44e-13, 0.0, 1.0), 3.5);
-        assert!(quadric::Radical::of(&bore, &tilted).is_none());
-=======
         // a cone, or an axis tilted past the rounding of a unit vector (1.44e-13, 1e-9), is
         // left to the certificate
         for tilt in [1.44e-13, 1e-9] {
@@ -9356,7 +9163,6 @@ mod tests {
                 other => panic!("{axis:?}: {other:?}"),
             }
         }
->>>>>>> nguyenhien
         let cone = Implicit::Cone {
             origin: Vec3::new(15.5, 0.0, 0.0),
             axis: Vec3::Z,
@@ -9366,8 +9172,6 @@ mod tests {
         assert!(quadric::Radical::of(&bore, &cone).is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// Subtract the cone polynomials with dyadic inputs. Deliberately use a
     /// non-unit axis to distinguish v.v - (a.v)² from |v - a(a.v)|²:
     /// for a=(1/2,1/2,1/2), w=(2,0,0), r₁=3, r₂=4 and t=-s=1/4,
@@ -9501,7 +9305,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A pin of radius 5 on Z with a ball end of radius 5 at z = 10 (solidcore#3480): the ball
     /// is tangent to the pin's side along the circle r 5, z = 10. Moved out to 5.5 it meets the
     /// side on the two circles z = 10 ± h, h = √(5.5² − 25) = √5.25, which the three-equation
@@ -9637,10 +9440,6 @@ mod tests {
                 other => panic!("{other:?}"),
             }
         }
-<<<<<<< HEAD
-        let off = cylinder(Vec3::new(1e-3, 0.0, -5.0), Vec3::Z, 2.0);
-        assert!(quadric::Radical::of(&cone, &off).is_none());
-=======
         // the axis lines one only within rounding, as a boolean leaves them: the plane holds
         // the meeting with an allowance far below any tolerance
         let tilted = Vec3::new(0.0, 2.0 * f64::EPSILON, 1.0);
@@ -9686,7 +9485,6 @@ mod tests {
         ] {
             assert!(quadric::Radical::of(&cone, &off).is_none());
         }
->>>>>>> nguyenhien
         let line = cylinder(Vec3::new(0.0, 0.0, -5.0), Vec3::Z, 0.0);
         assert!(quadric::Radical::of(&cone, &line).is_none());
     }
@@ -10017,13 +9815,7 @@ mod tests {
         let bound = |base: f64, top: f64, delta: [f64; 2]| {
             let cone =
                 Surface::from(ap::create_cone_surface(&k, Point3::ZERO, base, top, 100.0).unwrap());
-<<<<<<< HEAD
-            let form = crate::blend::fillet_section::station::as_b_spline(&k, &cone)
-                .unwrap()
-                .unwrap();
-=======
             let form = as_b_spline(&k, &cone).unwrap().unwrap();
->>>>>>> nguyenhien
             let equation = AnalyticSupport::of(&cone).unwrap().implicit();
             implicit::distance_bound(&form, &equation, delta).unwrap()
         };
@@ -10128,11 +9920,7 @@ mod tests {
             reach: 1.0,
             ..LocalReach::default()
         };
-<<<<<<< HEAD
-        let within = extension_within(&k, &b, top, &[], &found, b.tolerance())
-=======
         let within = extension_within(&k, &b, top, &[], &found, b.tolerance(), true)
->>>>>>> nguyenhien
             .unwrap()
             .unwrap();
         let centre = Vec3::new(0.5, 1.0, 3.0);

@@ -1,11 +1,7 @@
 # Command-line reference
 
 `solidcraft-cli` runs the same commands as the app, without a window. [Getting started](getting-started.md#cli)
-<<<<<<< HEAD
-shows the basics; this page covers the options of `snapshot`, `run` and `eval`.
-=======
 shows the basics; this page covers the options of `snapshot`, `thumbnail`, `run` and `eval`.
->>>>>>> nguyenhien
 
 ## Pictures with `snapshot`
 
@@ -54,8 +50,6 @@ body's opacity.
 
 Windows PowerShell 5.1 drops the double quotes inside an argument it passes to a program: write them as `\"` there.
 
-<<<<<<< HEAD
-=======
 ## The picture saved in a design with `thumbnail`
 
 Saving a `.sc` design keeps a small preview picture in the file. `thumbnail` writes that picture to a
@@ -74,7 +68,6 @@ status 1 and writes nothing; `snapshot` draws a new picture. A saved picture tha
 whole counts as none. `--out` must be a `.png` file, and a link there is refused, so a link to a
 design never has its design replaced.
 
->>>>>>> nguyenhien
 ## Errors and exit status
 
 A command that fails stops the script. A feature can also fail later, when a parameter change

@@ -230,11 +230,7 @@ fn at(segments: &[(String, Vec3, Vec3)], id: &str) -> usize {
 }
 
 fn auto(members: &[&str], flip: bool) -> Override {
-<<<<<<< HEAD
-    Override { members: members.iter().map(|s| s.to_string()).collect(), corner: CornerType::Auto, flip, gap: 0.0 }
-=======
     Override { members: members.iter().map(|s| s.to_string()).collect(), corner: CornerType::Auto, flip, gap: 0.0, coped: None }
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -271,11 +267,7 @@ fn a_t_junction_is_a_fit_against_the_through_tube() {
     let segs = vec![seg("bar", (0.0, 0.0), (600.0, 0.0)), seg("stem", (300.0, 0.0), (300.0, 400.0))];
     let p = planned(&segs, &[]).unwrap();
     assert!(p.corners.is_empty());
-<<<<<<< HEAD
-    assert_eq!(p.fits, [Fit { member: 1, at_start: true, against: vec![0], gap: None }]);
-=======
     assert_eq!(p.fits, [Fit { member: 1, at_start: true, against: vec![0], gap: None, coped: None }]);
->>>>>>> nguyenhien
 }
 
 /// Three lines ending at the origin: a along x (600), b along y (400), c at 45° (283).
@@ -291,11 +283,7 @@ fn three_ends_make_one_corner_and_one_fit() {
     assert_eq!(p.corners.len(), 1);
     let corner = &p.corners[0];
     assert_eq!((corner.long, corner.short, corner.joint), ((a, true), (b, false), Joint::Butt));
-<<<<<<< HEAD
-    assert_eq!(p.fits, [Fit { member: c, at_start: true, against: vec![a, b], gap: None }]);
-=======
     assert_eq!(p.fits, [Fit { member: c, at_start: true, against: vec![a, b], gap: None, coped: None }]);
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -323,9 +311,6 @@ fn an_override_at_three_ends_flips_the_long_and_short() {
     let p = planned(&segs, &[auto(&["c", "a", "b"], false)]).unwrap();
     assert_eq!((p.corners[0].long, p.corners[0].short), ((a, true), (c, true)));
     // It stands off by the override's gap.
-<<<<<<< HEAD
-    assert_eq!(p.fits, [Fit { member: b, at_start: false, against: vec![a, c], gap: Some(0.0) }]);
-=======
     assert_eq!(p.fits, [Fit { member: b, at_start: false, against: vec![a, c], gap: Some(0.0), coped: None }]);
     // It is coped as the override says, but for a Mitre, which has no Coped.
     for (corner, coped, want) in [
@@ -339,7 +324,6 @@ fn an_override_at_three_ends_flips_the_long_and_short() {
         let p = planned(&segs, &[o]).unwrap();
         assert_eq!(p.fits, [Fit { member: b, at_start: false, against: vec![a, c], gap: Some(0.0), coped: want }], "{corner:?} {coped:?}");
     }
->>>>>>> nguyenhien
     // A Mitre override has nothing to flip.
     let mitre = Override { corner: CornerType::Mitre, ..auto(&["a", "b", "c"], true) };
     let corner = &planned(&segs, &[mitre]).unwrap().corners[0];
@@ -364,14 +348,10 @@ fn crossing_tubes_make_no_corner_and_the_later_is_cut() {
     assert!(p.corners.is_empty() && p.chained.is_empty(), "{p:?}");
     assert_eq!(
         p.fits,
-<<<<<<< HEAD
-        [Fit { member: 1, at_start: false, against: vec![0], gap: None }, Fit { member: 2, at_start: true, against: vec![0], gap: None }]
-=======
         [
             Fit { member: 1, at_start: false, against: vec![0], gap: None, coped: None },
             Fit { member: 2, at_start: true, against: vec![0], gap: None, coped: None }
         ]
->>>>>>> nguyenhien
     );
 }
 
@@ -387,12 +367,6 @@ fn tubes_in_no_plane_chain_and_mitre() {
     planes[5] = None;
     let p = plan(&segs, &planes, &in_order(&segs), &|_, _| true, &[]).unwrap();
     assert_eq!(p.corners.len(), 4, "the rectangle's corners only");
-<<<<<<< HEAD
-    assert_eq!(p.chained, [ChainCorner { a: (4, false), b: (5, true), kind: CornerType::Mitre, flip: false, overridden: false, gap: None }]);
-    assert_eq!(p.fits, [Fit { member: 4, at_start: true, against: vec![0], gap: None }]);
-    // An override at the chained corner is at a corner of the frame.
-    let o = Override { members: vec!["pair1".into(), "pair2".into()], corner: CornerType::Butt, flip: false, gap: 0.0 };
-=======
     assert_eq!(
         p.chained,
         [ChainCorner { a: (4, false), b: (5, true), kind: CornerType::Mitre, flip: false, overridden: false, gap: None, coped: None }]
@@ -400,7 +374,6 @@ fn tubes_in_no_plane_chain_and_mitre() {
     assert_eq!(p.fits, [Fit { member: 4, at_start: true, against: vec![0], gap: None, coped: None }]);
     // An override at the chained corner is at a corner of the frame.
     let o = Override { members: vec!["pair1".into(), "pair2".into()], corner: CornerType::Butt, flip: false, gap: 0.0, coped: None };
->>>>>>> nguyenhien
     assert!(plan(&segs, &planes, &in_order(&segs), &|_, _| true, &[o]).is_ok());
 }
 
@@ -411,11 +384,7 @@ fn an_override_on_a_chained_corner_reaches_the_plan() {
         vec![("pair1".to_string(), p3(0.0, 0.0, 0.0), p3(0.0, 0.0, 300.0)), ("pair2".to_string(), p3(0.0, 0.0, 300.0), p3(300.0, 300.0, 300.0))];
     let planes = vec![None; segs.len()];
     let chained = |corner: CornerType, flip: bool| {
-<<<<<<< HEAD
-        let o = Override { members: vec!["pair1".into(), "pair2".into()], corner, flip, gap: 0.0 };
-=======
         let o = Override { members: vec!["pair1".into(), "pair2".into()], corner, flip, gap: 0.0, coped: None };
->>>>>>> nguyenhien
         plan(&segs, &planes, &in_order(&segs), &|_, _| true, &[o]).unwrap().chained
     };
     let butt = chained(CornerType::Butt, true);
@@ -449,14 +418,10 @@ fn groups_sharing_a_point_fit_the_later_group() {
     assert_eq!(out.corners.len(), 7);
     assert_eq!(
         out.fits,
-<<<<<<< HEAD
-        [Fit { member: 0, at_start: true, against: vec![4, 7], gap: None }, Fit { member: 3, at_start: false, against: vec![4, 7, 0], gap: None }]
-=======
         [
             Fit { member: 0, at_start: true, against: vec![4, 7], gap: None, coped: None },
             Fit { member: 3, at_start: false, against: vec![4, 7, 0], gap: None, coped: None }
         ]
->>>>>>> nguyenhien
     );
 }
 
@@ -492,13 +457,8 @@ fn an_x_brace_cuts_the_later_diagonal() {
     assert_eq!(p.crossings.len(), 1);
     assert!(p.crossings[0].dist(Vec3::new(300.0, 200.0, 0.0)) < 1e-9, "{:?}", p.crossings);
     // Each crossing end fits the whole diagonal, and only it: never its sibling.
-<<<<<<< HEAD
-    assert!(p.fits.contains(&Fit { member: d2, at_start: false, against: vec![d1], gap: None }), "{:?}", p.fits);
-    assert!(p.fits.contains(&Fit { member: d2b, at_start: true, against: vec![d1], gap: None }), "{:?}", p.fits);
-=======
     assert!(p.fits.contains(&Fit { member: d2, at_start: false, against: vec![d1], gap: None, coped: None }), "{:?}", p.fits);
     assert!(p.fits.contains(&Fit { member: d2b, at_start: true, against: vec![d1], gap: None, coped: None }), "{:?}", p.fits);
->>>>>>> nguyenhien
     assert!(!p.fits.iter().any(|f| (f.member == d2 && f.against.contains(&d2b)) || (f.member == d2b && f.against.contains(&d2))), "{:?}", p.fits);
     // The pieces take their line's place in the laying order, in order along it.
     let order: Vec<&str> = p.ranks.iter().map(|r| p.pieces[r.member].id.as_str()).collect();
@@ -512,13 +472,8 @@ fn a_crossing_override_with_flip_keeps_the_other_whole() {
     let p = planned(&segs, &[auto(&["d1", "d2"], true)]).unwrap();
     assert_eq!(piece_ids(&p), ["bottom", "right", "top", "left", "d1", "d1>d2", "d2"]);
     let (d1, d1b, d2) = (piece(&p, "d1"), piece(&p, "d1>d2"), piece(&p, "d2"));
-<<<<<<< HEAD
-    assert!(p.fits.contains(&Fit { member: d1, at_start: false, against: vec![d2], gap: Some(0.0) }), "{:?}", p.fits);
-    assert!(p.fits.contains(&Fit { member: d1b, at_start: true, against: vec![d2], gap: Some(0.0) }), "{:?}", p.fits);
-=======
     assert!(p.fits.contains(&Fit { member: d1, at_start: false, against: vec![d2], gap: Some(0.0), coped: None }), "{:?}", p.fits);
     assert!(p.fits.contains(&Fit { member: d1b, at_start: true, against: vec![d2], gap: Some(0.0), coped: None }), "{:?}", p.fits);
->>>>>>> nguyenhien
     assert_eq!(p.crossing_overrides, [0]);
     // Without Flip it matches (a crossing's override) and changes nothing else: its pieces' ends there take its gap.
     let mut plain = planned(&segs, &[Override { gap: 3.0, ..auto(&["d2", "d1"], false) }]).unwrap();
@@ -547,19 +502,11 @@ fn three_lines_through_one_point_and_a_fourth_ending_there() {
     assert_eq!(p.crossings.len(), 1);
     let [d, c, c2, b, b2, a] = ["d", "c", "c>a", "b", "b>a", "a"].map(|id| piece(&p, id));
     let fits = [
-<<<<<<< HEAD
-        Fit { member: b, at_start: false, against: vec![a], gap: None },
-        Fit { member: b2, at_start: true, against: vec![a], gap: None },
-        Fit { member: c, at_start: false, against: vec![a, b, b2], gap: None },
-        Fit { member: c2, at_start: true, against: vec![a, b, b2], gap: None },
-        Fit { member: d, at_start: true, against: vec![a, b, b2, c, c2], gap: None },
-=======
         Fit { member: b, at_start: false, against: vec![a], gap: None, coped: None },
         Fit { member: b2, at_start: true, against: vec![a], gap: None, coped: None },
         Fit { member: c, at_start: false, against: vec![a, b, b2], gap: None, coped: None },
         Fit { member: c2, at_start: true, against: vec![a, b, b2], gap: None, coped: None },
         Fit { member: d, at_start: true, against: vec![a, b, b2, c, c2], gap: None, coped: None },
->>>>>>> nguyenhien
     ];
     assert_eq!(p.fits, fits);
     assert!(p.corners.is_empty() && p.chained.is_empty(), "{p:?}");
@@ -625,28 +572,20 @@ fn pair_ends_on_a_group_tube_are_fitted_not_chained() {
     assert!(p.chained.is_empty(), "{p:?}");
     assert_eq!(
         p.fits,
-<<<<<<< HEAD
-        [Fit { member: 5, at_start: true, against: vec![0], gap: None }, Fit { member: 4, at_start: true, against: vec![0, 5], gap: None }]
-=======
         [
             Fit { member: 5, at_start: true, against: vec![0], gap: None, coped: None },
             Fit { member: 4, at_start: true, against: vec![0, 5], gap: None, coped: None }
         ]
->>>>>>> nguyenhien
     );
     // At the rectangle's corner, where group ends meet.
     let p = pairs(p3(600.0, 0.0, 0.0));
     assert!(p.chained.is_empty(), "{p:?}");
     assert_eq!(
         p.fits,
-<<<<<<< HEAD
-        [Fit { member: 5, at_start: true, against: vec![0, 1], gap: None }, Fit { member: 4, at_start: true, against: vec![0, 1, 5], gap: None }]
-=======
         [
             Fit { member: 5, at_start: true, against: vec![0, 1], gap: None, coped: None },
             Fit { member: 4, at_start: true, against: vec![0, 1, 5], gap: None, coped: None }
         ]
->>>>>>> nguyenhien
     );
 }
 

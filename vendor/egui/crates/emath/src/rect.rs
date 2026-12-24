@@ -355,8 +355,6 @@ impl Rect {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The parts of this [`Rect`] outside all of `others`, as rects that don't overlap.
     ///
     /// It cuts the rect into horizontal bands at the top and bottom edges of `others`, and joins
@@ -419,7 +417,6 @@ impl Rect {
         parts
     }
 
->>>>>>> nguyenhien
     #[inline(always)]
     pub fn center(&self) -> Pos2 {
         Pos2 {
@@ -1025,8 +1022,6 @@ mod tests {
             "top-right corner ray"
         );
     }
-<<<<<<< HEAD
-=======
 
     fn assert_disjoint(parts: &[Rect]) {
         for (i, a) in parts.iter().enumerate() {
@@ -1102,5 +1097,4 @@ mod tests {
         let outside = Rect::from_min_size(pos2(200.0, 0.0), vec2(50.0, 50.0));
         assert_eq!(rect.subtract(&[outside]), vec![rect]);
     }
->>>>>>> nguyenhien
 }

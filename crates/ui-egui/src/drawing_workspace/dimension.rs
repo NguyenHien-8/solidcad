@@ -33,11 +33,7 @@ use super::close_panel;
 use super::edge_pick::{Of, Picked, RELAYOUT_PX, Shape, at_scale, hovered_with_flat, paint_pick, pick_with_flat, with_outline};
 use crate::{
     SolveApp,
-<<<<<<< HEAD
-    drawing_sheet_page::OnScreen,
-=======
     drawing_sheet_page::{OnScreen, text_snap::TextSnap},
->>>>>>> nguyenhien
     ui_kit::{self, Button},
 };
 
@@ -58,12 +54,9 @@ pub(super) struct Draft {
     /// included, not the edge's own length: set by a double-click on the edge or the panel's option.
     overall: bool,
     preview: Option<Preview>,
-<<<<<<< HEAD
-=======
     /// Where the new dimension's text snaps, asked for the kind the picks made then (its direction
     /// follows the pointer): none asked yet, or the kind and its snaps if it has any.
     snap: Option<(Value, Option<TextSnap>)>,
->>>>>>> nguyenhien
 }
 
 /// What the pointer did on the sheet this frame.
@@ -345,10 +338,7 @@ pub(super) fn panel(app: &mut SolveApp, ui: &mut egui::Ui) {
     let mut overall = app.drawing_workspace.dimension.as_ref().is_some_and(|draft| draft.overall);
     let close = super::inset(ui, |ui| {
         ui_kit::text(ui, &text, ui_kit::Text::Note(key));
-<<<<<<< HEAD
-=======
         ui_kit::checkbox(ui, tr!("ui.drawing_dimension_tool.prefer_hidden"), &mut app.drawing_workspace.prefer_hidden_dimension);
->>>>>>> nguyenhien
         if straight && ui_kit::checkbox(ui, tr!("ui.drawing_dimension_tool.overall"), &mut overall).changed() {
             set_overall(app, overall);
         }
@@ -425,8 +415,6 @@ fn params_for(app: &SolveApp, draft: &Draft, at: Vec2) -> Option<Value> {
     Some(params)
 }
 
-<<<<<<< HEAD
-=======
 impl Draft {
     /// Where the new dimension goes with the pointer at `point`: its line moved for its text to sit on
     /// the nearest snap within reach, as a placed one's drag moves it ([`TextSnap`]); `free` (Alt
@@ -447,7 +435,6 @@ impl Draft {
     }
 }
 
->>>>>>> nguyenhien
 /// The dimension the picks make with the pointer at `at`, drawn as the placed one will be: the same
 /// group from the same layout, at its paper size, so the preview is what the click places.
 fn preview(app: &mut SolveApp, draft: &Draft, at: Vec2) -> Option<Preview> {
@@ -489,10 +476,7 @@ pub(crate) fn place_preview(app: &mut SolveApp) -> bool {
 
 pub(crate) fn on_sheet(app: &mut SolveApp, painter: &egui::Painter, at: OnScreen, sheet: u64, point: Vec2, band: f64, clicks: Clicks) {
     let Clicks { clicked, .. } = clicks;
-<<<<<<< HEAD
-=======
     let free = painter.ctx().input(|input| input.modifiers.alt);
->>>>>>> nguyenhien
     let revision = app.session.revision;
     let mut draft = app.drawing_workspace.dimension.take().filter(|draft| draft.sheet == sheet && draft.revision == revision);
     // A double-click on the lone picked straight edge only offers the overall size, pointing to the
@@ -543,13 +527,9 @@ pub(crate) fn on_sheet(app: &mut SolveApp, painter: &egui::Painter, at: OnScreen
         match (&mut draft, hit) {
             _ if no_size => {}
             // A first pick, or another edge of the same view as the first.
-<<<<<<< HEAD
-            (None, Some((view, picked))) => draft = Some(Draft { sheet, revision, view, picks: vec![picked], overall: false, preview: None }),
-=======
             (None, Some((view, picked))) => {
                 draft = Some(Draft { sheet, revision, view, picks: vec![picked], overall: false, preview: None, snap: None })
             }
->>>>>>> nguyenhien
             (Some(d), Some((view, picked))) if view == d.view && !d.picks.iter().any(|p| p.same(&picked)) => {
                 // A second pick that makes no dimension with the first is refused with a reason,
                 // rather than taken and then a place on the sheet asked for in vain (#20181).
@@ -562,16 +542,10 @@ pub(crate) fn on_sheet(app: &mut SolveApp, painter: &egui::Painter, at: OnScreen
                     app.set_status(tr!("ui.drawing_dimension_tool.measures_nothing"), true);
                 }
             }
-<<<<<<< HEAD
-            // Anywhere else: the dimension the picks make goes where the pointer is.
-            (Some(d), _) => {
-                if place(app, d, point) {
-=======
             // Anywhere else: the dimension the picks make goes where the pointer is, or its snap.
             (Some(d), _) => {
                 let to = d.snapped(app, at, point, free);
                 if place(app, d, to) {
->>>>>>> nguyenhien
                     draft = None;
                 }
             }
@@ -587,16 +561,10 @@ pub(crate) fn on_sheet(app: &mut SolveApp, painter: &egui::Painter, at: OnScreen
         paint_pick(painter, at, edge.shape, &edge.stroke);
     }
     if let Some(d) = &mut draft {
-<<<<<<< HEAD
-        let stale = d.preview.as_ref().is_none_or(|p| p.at.dist(point) * at_scale(at) > RELAYOUT_PX);
-        if stale {
-            d.preview = preview(app, d, point);
-=======
         let to = d.snapped(app, at, point, free);
         let stale = d.preview.as_ref().is_none_or(|p| p.at.dist(to) * at_scale(at) > RELAYOUT_PX);
         if stale {
             d.preview = preview(app, d, to);
->>>>>>> nguyenhien
         }
         for picked in &d.picks {
             paint_pick(painter, at, picked.shape, &picked.stroke);
@@ -604,12 +572,9 @@ pub(crate) fn on_sheet(app: &mut SolveApp, painter: &egui::Painter, at: OnScreen
         // In the accent colour, as every preview on the sheet is; otherwise just as it will print.
         if let Some(marks) = d.preview.as_ref().and_then(|p| p.marks.as_ref()) {
             at.paint_preview(painter, marks, Vec2::ZERO, Tokens::get().accent);
-<<<<<<< HEAD
-=======
             if let Some((_, Some(snap))) = &d.snap {
                 snap.paint(painter, at, crate::drawing_sheet_page::sheet_colours(app).1, Tokens::get().accent);
             }
->>>>>>> nguyenhien
         }
         painter.ctx().request_repaint();
     }
@@ -655,8 +620,6 @@ mod tests {
         app.session.execute("drawing.dimension.add", &json!({"view": view, "kind": kind})).map_err(|e| e.to_string())
     }
 
-<<<<<<< HEAD
-=======
     /// The option changes the dimension hover without a mouse move. Other tools
     /// still pick the cover, and leaving Dimension restores its normal priority.
     #[test]
@@ -687,7 +650,6 @@ mod tests {
         assert_eq!(click(&mut app).body, "Cover");
     }
 
->>>>>>> nguyenhien
     /// An edge picked on a part inside a component is dimensioned.
     #[test]
     fn an_edge_of_a_part_in_a_component_can_be_dimensioned() {
@@ -966,11 +928,7 @@ mod tests {
                     .iter()
                     .map(|p| pick(&mut app, sheet, paper(*p), 1.0, true).unwrap().unwrap_or_else(|| panic!("{what}: nothing at {p:?}")).1)
                     .collect();
-<<<<<<< HEAD
-                let mut draft = Draft { sheet, revision: app.session.revision, view: id, picks, overall: false, preview: None };
-=======
                 let mut draft = Draft { sheet, revision: app.session.revision, view: id, picks, overall: false, preview: None, snap: None };
->>>>>>> nguyenhien
                 draft.set_overall(overall);
                 assert_eq!(draft.overall, overall, "{what}: the overall size is offered");
                 let params = params_for(&app, &draft, paper(pointer)).unwrap_or_else(|| panic!("{what}: no dimension"));
@@ -1012,11 +970,7 @@ mod tests {
             assert_eq!(kind_for(&app, std::slice::from_ref(corner), Vec2::new(200.0, 120.0)), None, "one corner alone measures nothing");
         }
         assert!(!boss.is_part_of_cylinder(), "the boss is a whole cylinder: {boss:?}");
-<<<<<<< HEAD
-        let draft = Draft { sheet, revision: 0, view: 0, picks: vec![left.clone()], overall: false, preview: None };
-=======
         let draft = Draft { sheet, revision: 0, view: 0, picks: vec![left.clone()], overall: false, preview: None, snap: None };
->>>>>>> nguyenhien
         assert!(draft.waits_for_second());
         assert!(!Draft { overall: true, ..draft }.waits_for_second(), "the overall size measures one corner's line");
 
@@ -1062,11 +1016,7 @@ mod tests {
         let past = kind_for(&app, std::slice::from_ref(&boss), Vec2::new(178.0, 175.0)).unwrap_or_else(|| panic!("no kind past the boss's end"));
         assert!(past.get("cylinder").is_some(), "past its end, the boss's Ø: {past}");
         // A lone corner's line waits for a second line only where it shows no length.
-<<<<<<< HEAD
-        let draft = Draft { sheet, revision: 0, view: 0, picks: vec![corner], overall: false, preview: None };
-=======
         let draft = Draft { sheet, revision: 0, view: 0, picks: vec![corner], overall: false, preview: None, snap: None };
->>>>>>> nguyenhien
         assert!(draft.waits_for_second());
         let beside = Preview { at: Vec2::new(150.0, 143.0), marks: None, refused: None };
         assert!(!Draft { preview: Some(beside), ..draft }.waits_for_second(), "beside it, its length shows");

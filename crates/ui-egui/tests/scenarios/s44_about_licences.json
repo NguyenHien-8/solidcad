@@ -1,9 +1,5 @@
 [
-<<<<<<< HEAD
-  {"note": "Help ▸ About ▸ Licenses shows SolidCraft's licenses and every third-party crate's, built into the program."},
-=======
   {"note": "Help ▸ About ▸ Licenses reads SolidCraft's and the third-party crates' licenses from the distribution documents."},
->>>>>>> nguyenhien
   {"call": "ui.prefs", "params": {"language": "en"}},
   {"call": "ui.help", "params": {"item": "about"}},
   {"widget": "Licenses"},

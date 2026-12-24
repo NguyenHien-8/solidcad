@@ -1762,8 +1762,6 @@ fn disjoint_coaxial_cylinder_intersection_uses_zero_ssi_starts() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The disc in #23886 has a regular screw wall, but at its radial extrema
 /// the profile and motion tangents meet at atan(0.5 / (TAU * 11)) < 0.5 degrees.
 /// A free circle seam must not put a surface corner on those iso lines.
@@ -1896,7 +1894,6 @@ fn screw_keeps_an_off_sample_quadratic_section_displacement() {
     }
 }
 
->>>>>>> nguyenhien
 /// A normal offset of an M20 thread and its lands has shallow cap intersections.
 /// A coarse cap–flank rail can miss the land's corner even when its fit passes
 /// the face tolerance, leaving the exact attempt to fall back to spline faces.
@@ -2069,8 +2066,6 @@ fn issue_30105_a_flank_on_a_tilted_rod_moves_as_on_a_z_rod() {
     // moved into the material by 0.05, the flank takes about 0.05 times its area
     assert!(after < before - 0.5 * 0.05 * area, "{before} -> {after}");
 }
-<<<<<<< HEAD
-=======
 
 /// ISO 68-1 external grooves, M3 to M20: the section inside the major radius.
 /// This keeps the geometric oracle in the kernel; command tests check the reply.
@@ -2169,4 +2164,3 @@ fn an_oblique_circle_screw_cut_keeps_the_circular_wall_exemption() {
     assert!(volumes[0] > 0.0);
     assert!((volumes[1] - volumes[0]).abs() <= 1e-3 * volumes[0]);
 }
->>>>>>> nguyenhien

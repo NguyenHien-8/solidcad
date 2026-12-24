@@ -173,8 +173,6 @@ fn a_corner_whose_other_edge_is_gone_asks_again() {
     let origin = solidcraft_doc::joints::JointOrigin::new(0, stale);
     assert!(solidcraft_doc::joints::resolve_origin(&s.doc, &st, &origin).is_err());
 }
-<<<<<<< HEAD
-=======
 
 /// An edge picked on the second copy of an assembly, the part given by its occurrence alone, is
 /// found as the same edge of the part as on the first copy (#31387).
@@ -214,4 +212,3 @@ fn an_edge_on_the_second_copy_of_an_assembly_is_found() {
         assert!(at.dist(cad_values::Vec3::new(105.0, dy, 50.0)) < 1e-6, "copy at y = {dy}: b at {at:?} ({:?})", joint.b);
     }
 }
->>>>>>> nguyenhien

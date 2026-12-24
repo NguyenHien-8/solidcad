@@ -43,8 +43,6 @@ pub fn str_<'a>(p: &'a Value, k: &str) -> Option<&'a str> {
     p.get(k).and_then(Value::as_str)
 }
 
-<<<<<<< HEAD
-=======
 /// The scale factors a sketch command accepts: more than 1e-9 and less than 1e6.
 pub fn scale_in_range(k: f64) -> bool {
     k > 1e-9 && k < 1e6
@@ -59,7 +57,6 @@ pub fn scale_problem(key: &str, v: Option<&Value>) -> String {
     }
 }
 
->>>>>>> nguyenhien
 pub fn bool_(p: &Value, k: &str) -> Option<bool> {
     p.get(k).and_then(Value::as_bool)
 }
@@ -108,11 +105,7 @@ pub fn opt_vec3(cmd: &str, p: &Value, k: &str) -> Result<Option<Vec3>> {
 }
 
 pub fn req_vec2(cmd: &str, p: &Value, k: &str) -> Result<Vec2> {
-<<<<<<< HEAD
-    p.get(k).and_then(vec2).ok_or_else(|| bad(cmd, format!("`{k}` must be a point [x, y]")))
-=======
     p.get(k).and_then(vec2).ok_or_else(|| bad(cmd, format!("`{k}` must be a point [x, y] of numbers (each below 1e9 in size)")))
->>>>>>> nguyenhien
 }
 
 pub fn req_vec3(cmd: &str, p: &Value, k: &str) -> Result<Vec3> {
@@ -131,11 +124,7 @@ pub fn move3(v: &Value) -> Option<Vec3> {
 
 /// A required move in mm, as [`move2`] reads it.
 pub fn req_move2(cmd: &str, p: &Value, k: &str) -> Result<Vec2> {
-<<<<<<< HEAD
-    p.get(k).and_then(move2).ok_or_else(|| bad(cmd, format!("`{k}` must be a move [x, y]")))
-=======
     p.get(k).and_then(move2).ok_or_else(|| bad(cmd, format!("`{k}` must be a move [x, y] of numbers (each below 1e9 in size)")))
->>>>>>> nguyenhien
 }
 
 /// A direction in a sketch: `[x, y]` or `{x, y}` of finite numbers. Only which way it points
@@ -173,8 +162,6 @@ pub fn expr(p: &Value, k: &str) -> Option<Expr> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What a message says of a number [`num`] refuses for its size.
 const NUMBER_RANGE: &str = "must be a number between -1e9 and 1e9";
 
@@ -190,16 +177,11 @@ pub fn number_problem(v: Option<&Value>) -> &'static str {
     if out_of_range(v) { NUMBER_RANGE } else { "must be a number" }
 }
 
->>>>>>> nguyenhien
 /// Why `v` isn't an expression parameter, for the message: a number out of range or a text too
 /// long says so, rather than that it isn't a number or an expression at all.
 pub fn expr_problem(v: Option<&Value>) -> &'static str {
     match v {
-<<<<<<< HEAD
-        Some(Value::Number(n)) if n.as_f64().is_some_and(f64::is_finite) => "must be a number between -1e9 and 1e9",
-=======
         Some(Value::Number(n)) if n.as_f64().is_some_and(f64::is_finite) => NUMBER_RANGE,
->>>>>>> nguyenhien
         Some(Value::String(s)) if s.len() > 4096 => "must be an expression of at most 4096 characters",
         _ => "must be a number or an expression",
     }
@@ -402,12 +384,8 @@ pub fn continuity(cmd: &str, v: Option<&Value>, what: &str, by: kernel::Construc
     kernel::built_by(g, by).map_err(|kernel::api::NotBuilt(why)| bad(cmd, format!("{what}: {why}")))
 }
 
-<<<<<<< HEAD
-/// Whether any text in `p` is shaped like a definition, `name = expression` (#4071), so the
-=======
 /// Whether any text in `p` is shaped like a definition, `name = expression` (#4071) or
 /// `(name = expression) / 2`, so the
->>>>>>> nguyenhien
 /// design may hold one to store once the command has run (`Document::define_inline`). Looks at
 /// most a bounded number of values deep into hostile input.
 pub fn has_definition(p: &Value) -> bool {
@@ -417,15 +395,11 @@ pub fn has_definition(p: &Value) -> bool {
         }
         *budget -= 1;
         match v {
-<<<<<<< HEAD
-            Value::String(s) => s.len() <= 4096 && s.contains('=') && solidcraft_doc::expr::definition(s).is_some(),
-=======
             Value::String(s) => {
                 use solidcraft_doc::expr::{definition, halved_definition};
                 // Also a radius typed as `(name = expression) / 2`, as a diameter is kept (#34233).
                 s.len() <= 4096 && s.contains('=') && (definition(s).is_some() || halved_definition(s).is_some())
             }
->>>>>>> nguyenhien
             Value::Array(a) => a.iter().any(|x| walk(x, budget)),
             Value::Object(o) => o.values().any(|x| walk(x, budget)),
             _ => false,
@@ -495,11 +469,7 @@ mod tests {
         // Both refuse unit text; the move's message calls it a move.
         let err = req_move2(CMD, &json!({"t": "1 mm"}), "t").expect_err("unit text is refused");
         assert!(req_vec2(CMD, &json!({"t": "1 mm"}), "t").is_err(), "unit text is refused as a point too");
-<<<<<<< HEAD
-        assert!(err.to_string().contains("`t` must be a move [x, y]"), "{err}");
-=======
         assert!(err.to_string().contains("`t` must be a move [x, y] of numbers (each below 1e9 in size)"), "{err}");
->>>>>>> nguyenhien
     }
 
     #[test]

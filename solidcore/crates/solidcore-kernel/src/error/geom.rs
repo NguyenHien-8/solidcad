@@ -340,26 +340,15 @@ impl GeomFailure {
             | Self::JacobiDidNotConverge { .. }
             | Self::StageFailed => ErrorKind::StageFailed,
             Self::CallFailed { class } => *class,
-<<<<<<< HEAD
-            Self::CoincidentPoints
-            | Self::Disjoint { .. }
-            | Self::Failed(_)
-            | Self::NearlySingular
-=======
             Self::Disjoint { .. }
             | Self::Failed(_)
->>>>>>> nguyenhien
             | Self::NoNodeToSubdivide { .. }
             | Self::PointOutsideExtent { .. }
             | Self::ToleranceGrowthPastBound { .. }
             | Self::ZeroDifferenceStep { .. } => ErrorKind::Failed,
-<<<<<<< HEAD
-            Self::CollinearPoints { .. }
-=======
             Self::CoincidentPoints
             | Self::CollinearPoints { .. }
             | Self::NearlySingular
->>>>>>> nguyenhien
             | Self::NoPerpendicular
             | Self::Parallel { .. }
             | Self::ShortChord { .. }
@@ -585,13 +574,6 @@ mod tests {
     /// recorded with (#21871).
     #[test]
     fn geom_causes_have_their_class_whatever_their_status() {
-<<<<<<< HEAD
-        crate::error::tests::assert_kind_of_cause(&[
-            (GeomFailure::CoincidentPoints, ErrorKind::Failed),
-            (GeomFailure::Failed("x"), ErrorKind::Failed),
-            (GeomFailure::Missing("x"), ErrorKind::Missing),
-            (GeomFailure::NearlySingular, ErrorKind::Failed),
-=======
         crate::error::tests::assert_reviewed_class(&[
             (GeomFailure::CoincidentPoints, ErrorKind::Degenerate),
             (GeomFailure::NearlySingular, ErrorKind::Degenerate),
@@ -599,7 +581,6 @@ mod tests {
         crate::error::tests::assert_kind_of_cause(&[
             (GeomFailure::Failed("x"), ErrorKind::Failed),
             (GeomFailure::Missing("x"), ErrorKind::Missing),
->>>>>>> nguyenhien
             (
                 GeomFailure::NoNodeToSubdivide { trees: 2 },
                 ErrorKind::Failed,
@@ -629,11 +610,7 @@ mod tests {
             assert_eq!(typed.sm_status(), before.sm_status(), "{failure:?}");
             assert_eq!(typed.upstream_status(), Some(code), "{failure:?}");
             assert_eq!(super::super::upstream_status(&typed), Some(code));
-<<<<<<< HEAD
-            assert_eq!(typed.kind(), before.kind(), "{failure:?}");
-=======
             assert_eq!(typed.kind(), failure.kind(), "{failure:?}");
->>>>>>> nguyenhien
             assert_eq!(typed.operation(), before.operation(), "{failure:?}");
             assert_eq!(typed.entity(), before.entity(), "{failure:?}");
             assert_eq!(typed.is_port_failure(), before.is_port_failure());

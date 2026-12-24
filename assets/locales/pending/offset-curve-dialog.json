@@ -86,8 +86,6 @@
     "ui.offset_curve_pick_face": "选择曲线所在的面",
     "ui.offset_curve_pick_from": "选择面的一条边，或位于面上的另一草图的曲线",
     "ui.offset_curve_tolerance_hint": "0.01 mm（默认）"
-<<<<<<< HEAD
-=======
   },
   "uk": {
     "ui.edit_offset_curve": "Редагувати зміщену криву",
@@ -99,6 +97,5 @@
     "ui.offset_curve_pick_face": "Виберіть грань, на якій лежить крива",
     "ui.offset_curve_pick_from": "Виберіть ребро грані або криву іншого ескізу, що лежить на ній",
     "ui.offset_curve_tolerance_hint": "0.01 мм (типово)"
->>>>>>> nguyenhien
   }
 }

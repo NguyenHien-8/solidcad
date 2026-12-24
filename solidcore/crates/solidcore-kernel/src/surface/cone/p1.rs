@@ -154,11 +154,7 @@ use crate::math::{
 };
 use crate::nurbs::b_spline_surface::p2::EditNotify;
 use crate::nurbs::b_spline_surface::{
-<<<<<<< HEAD
-    BSplineSurfaceForm, IsoCurveOptions, LocationType, SurfParamType,
-=======
     BSplineSurface, BSplineSurfaceForm, IsoCurveOptions, LocationType, SurfParamType,
->>>>>>> nguyenhien
 };
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::surface::surf_of_revolution::p1::gen_max_analytic_domain;
@@ -300,47 +296,16 @@ pub(crate) fn cone_convert_uv_from_nurbs_to_step_exact(
     k: &Kernel,
     nurbs_uv: Point2,
 ) -> Result<(Point2, bool)> {
-<<<<<<< HEAD
-    // swap NurbPoint when needed
-    let step_ivl = rev.anal_uv_domain.v_interval();
-    let nurb_domain = rev.base.natural_uv_domain();
-    let (nurb_uv, nurb_ivl) = if rev.swap_uv {
-        (
-            Point2::new(nurbs_uv.y, nurbs_uv.x),
-            nurb_domain.u_interval(),
-        )
-    } else {
-        (nurbs_uv, nurb_domain.v_interval())
-=======
     let (sweep, height) = if rev.swap_uv {
         (nurbs_uv.y, nurbs_uv.x)
     } else {
         (nurbs_uv.x, nurbs_uv.y)
->>>>>>> nguyenhien
     };
 
     // convert sweep coordinate
     let circle = rev
         .polar_curve()
         .ok_or_else(|| SolidError::surface(OP_TO_STEP, SurfaceFailure::NoPolarConverter))?;
-<<<<<<< HEAD
-    let (x, exact) = rev.polar.convert_to_polar_parameter(k, circle, nurb_uv.x)?;
-
-    // convert linear coordinate
-    // (WR-713: see `unbounded_maps_linearly`)
-    let y = if rev.is_bounded()? || unbounded_maps_linearly(inside_out, &step_ivl, &nurb_ivl) {
-        if inside_out {
-            step_ivl.min() + ((nurb_uv.y - nurb_ivl.max()) / -nurb_ivl.length() * step_ivl.length())
-        } else {
-            step_ivl.min() + ((nurb_uv.y - nurb_ivl.min()) / nurb_ivl.length() * step_ivl.length())
-        }
-    } else if inside_out {
-        -nurb_uv.y
-    } else {
-        nurb_uv.y
-    };
-    Ok((Point2::new(x, y), exact))
-=======
     let (x, exact) = rev.polar.convert_to_polar_parameter(k, circle, sweep)?;
     let y = cone_height_from_nurbs(rev, inside_out, height)?;
     Ok((Point2::new(x, y), exact))
@@ -370,7 +335,6 @@ fn cone_height_from_nurbs(rev: &SurfOfRevolution, inside_out: bool, height: f64)
         height
     };
     Ok(step_height)
->>>>>>> nguyenhien
 }
 
 /// The cone's `CreateIsoParametricCurve` on its base parts (the virtual the
@@ -1313,12 +1277,9 @@ impl Cone {
     /// The radius at the height `height` (`GetRadius`).
     #[must_use]
     pub fn radius(&self, height: f64) -> f64 {
-<<<<<<< HEAD
-=======
         if self.semi_angle_deg == 0.0 {
             return self.base_radius + self.semi_angle_deg * height;
         }
->>>>>>> nguyenhien
         self.base_radius + det::tan(deg2rad(self.semi_angle_deg)) * height
     }
 
@@ -1505,8 +1466,6 @@ impl Cone {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Whether this is the cylinder of `placement`'s z axis and `radius` to `EFF_ZERO` as far as
     /// `form` reaches: the radii's difference and the distance between the axes, at the height of
     /// either end of the form, together. Which way an axis points does not count. `false` for a
@@ -1535,7 +1494,6 @@ impl Cone {
         })
     }
 
->>>>>>> nguyenhien
     /// `SmCone_TYPE` or `SmCylinder_TYPE` (`GetType`).
     #[must_use]
     pub const fn type_code(&self) -> i64 {
@@ -1921,8 +1879,6 @@ impl Cone {
         cone_convert_uv_from_nurbs_to_step(&self.rev, self.inside_out, k, nurbs_uv)
     }
 
-<<<<<<< HEAD
-=======
     /// The STEP interval covered by a proposed trim along the generator's NURB axis.
     pub(crate) fn step_height_interval(&self, axial: &Extent1d) -> Result<Extent1d> {
         let mut step = Extent1d::new();
@@ -1939,7 +1895,6 @@ impl Cone {
         Ok(step)
     }
 
->>>>>>> nguyenhien
     /// [`Self::convert_uv_from_nurbs_to_step`] with the polar converter's exactness.
     ///
     /// # Errors
@@ -2024,8 +1979,6 @@ impl Cone {
         Ok(d)
     }
 
-<<<<<<< HEAD
-=======
     /// Zero-allocation upper-triangular evaluation (`D[i][j]` for `i + j <= order`,
     /// `order <= 3`, `flags.only_upper_half == true`), bit-for-bit identical to
     /// [`Cone::evaluate_rows`].
@@ -2058,7 +2011,6 @@ impl Cone {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// The point at the NURB parameters `uv` (`EvaluatePoint`): the STEP point of the
     /// converted parameters.
     ///
@@ -2134,16 +2086,11 @@ impl Cone {
         // evaluate expensive radius and trigonometric functions
         let v = uv.y;
         let r = self.radius(v);
-<<<<<<< HEAD
-        let rv =
-            (self.radius(linear_ivl.max()) - self.radius(linear_ivl.min())) / linear_ivl.length();
-=======
         let rv = if hv >= 1 {
             (self.radius(linear_ivl.max()) - self.radius(linear_ivl.min())) / linear_ivl.length()
         } else {
             0.0
         };
->>>>>>> nguyenhien
         let cos_u = det::cos(uv.x * PI / 180.0);
         let sin_u = det::sin(uv.x * PI / 180.0);
 
@@ -2200,13 +2147,9 @@ impl Cone {
         }
 
         // The formulas above are per radian; STEP U is in degrees.
-<<<<<<< HEAD
-        scale_step_angular_derivatives(d, hu, hv, true, false)?;
-=======
         if hu >= 1 {
             scale_step_angular_derivatives(d, hu, hv, true, false)?;
         }
->>>>>>> nguyenhien
         Ok(())
     }
 
@@ -2215,13 +2158,6 @@ impl Cone {
     /// # Errors
     ///
     /// None in practice (those of [`Self::evaluate_step`]).
-<<<<<<< HEAD
-    pub fn evaluate_step_point(&self, uv: Point2) -> Result<Point3> {
-        self.evaluate_step(uv, 0, 0)?
-            .first()
-            .copied()
-            .ok_or(SolidError::invalid_input(OP_EVAL_STEP, "empty evaluation"))
-=======
     pub fn evaluate_step_point(&self, mut uv: Point2) -> Result<Point3> {
         if !self.rev.is_out_of_bounds_enabled() && !self.rev.anal_uv_domain.contains_point(uv, 0.0)
         {
@@ -2236,7 +2172,6 @@ impl Cone {
         let cos_u = det::cos(uv.x * PI / 180.0);
         let sin_u = det::sin(uv.x * PI / 180.0);
         Ok(r_o + r * (cos_u * r_x + sin_u * r_y) + v * s_z)
->>>>>>> nguyenhien
     }
 
     // ---- points ---------------------------------------------------------------------
@@ -2512,14 +2447,6 @@ impl Cone {
                     gen_line.set_analytic_domain(v_ivl);
                 }
             } else {
-<<<<<<< HEAD
-                // (Not upstream, #3386: a rigid motion rebuilds the generator's step from
-                // its moved ends (`Line::transform`), which rounds by an ulp of the distance
-                // moved, so a cone moved 1e5 away kept a speed 1.8e-11 off 1/cos of its
-                // half angle and failed "Bad Cone Line Scale". A speed off by more than
-                // the check's own rounding term is the semi-angle's again; the domain
-                // already has the height domain's length.)
-=======
                 // (Not upstream, #3386: a rigid motion rebuilt the generator's step from
                 // its moved ends, which rounds by an ulp of the distance moved, so a cone
                 // moved 1e5 away kept a speed 1.8e-11 off 1/cos of its half angle and
@@ -2527,7 +2454,6 @@ impl Cone {
                 // used only between its steps 0 and 1 (tangency-labs/solidcraft#34135). A
                 // speed off by more than the check's own rounding term is the semi-angle's
                 // again; the domain already has the height domain's length.)
->>>>>>> nguyenhien
                 let speed = 1.0 / det::cos(deg2rad(semi_angle_deg));
                 let line_scale = gen_line.line_scale();
                 if !are_same_to_tol(line_scale, speed, EFF_ZERO * (1.0 + line_scale)) {
@@ -2782,8 +2708,6 @@ mod tests {
         a.distance(b) < 1e-12
     }
 
-<<<<<<< HEAD
-=======
     /// Cylinders of radius 3 about the z axis, their form 10 or 1000 high, against written ones
     /// off by hand-picked amounts either side of 1e-12: an axis tilted by 5e-14 is 5e-13 away at
     /// a height of 10 and 5e-11 at 1000. The same amounts count 100 m from the origin, where a
@@ -2826,7 +2750,6 @@ mod tests {
         assert!(!cone123().is_cylinder_over(&up, 1.0, cone123().rev().base()));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn canonical_cone_shape() {
         let c = cone123();
@@ -3135,11 +3058,7 @@ mod tests {
         assert_eq!(e.operation(), OP_TO_STEP);
         // the degenerate sweep iso curve left no polar converter after a successful make
         assert_eq!(e.surface_failure(), Some(&SurfaceFailure::NoPolarConverter));
-<<<<<<< HEAD
-        assert_eq!(e.kind(), crate::error::ErrorKind::Failed);
-=======
         assert_eq!(e.kind(), crate::error::ErrorKind::Unsupported);
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -3770,8 +3689,6 @@ mod tests {
             assert_eq!(kept.to_bits(), atan2.to_bits(), "{bot} to {top} over {h}");
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn evaluate_upper_into_and_step_point_match_evaluate_rows_bit_for_bit() {
@@ -3938,5 +3855,4 @@ mod tests {
                 .unwrap();
         assert_eq!(pos_zero.radius(1.0).to_bits(), 0.0_f64.to_bits());
     }
->>>>>>> nguyenhien
 }

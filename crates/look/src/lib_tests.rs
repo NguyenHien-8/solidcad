@@ -40,8 +40,6 @@ fn install_gives_the_kit_solidcrafts_icons_glyphs_fonts_and_themes() {
     assert_eq!(heading, type_face::semibold(1.0).family);
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn highlighting_a_menu_command_keeps_its_artwork_and_readable_text() {
     let ctx = egui::Context::default();
@@ -78,7 +76,6 @@ fn highlighting_a_menu_command_keeps_its_artwork_and_readable_text() {
     }
 }
 
->>>>>>> nguyenhien
 /// Under a host whose tab table has none of SolidCraft's tabs, every built-in theme loads, Onyx
 /// without the per-tab surfaces it keys by SolidCraft's tab names.
 #[test]

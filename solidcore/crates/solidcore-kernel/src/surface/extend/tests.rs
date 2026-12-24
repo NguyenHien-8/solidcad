@@ -3882,48 +3882,31 @@ fn a_ball_side_is_met_only_within_the_bisections_stop() {
         &across(goal * (1.0 + 1e-13), 5e-9),
         1e-9,
         goal,
-<<<<<<< HEAD
-=======
         0.0,
->>>>>>> nguyenhien
         false
     ));
     assert!(!solved_length_met(
         &across(goal * (1.0 - 1e-6), 5e-9),
         1e-9,
         goal,
-<<<<<<< HEAD
-        false
-    ));
-    assert!(
-        !solved_length_met(&across(goal, 1e-3), 1e-9, goal, false),
-=======
         0.0,
         false
     ));
     assert!(
         !solved_length_met(&across(goal, 1e-3), 1e-9, goal, 0.0, false),
->>>>>>> nguyenhien
         "measure too coarse"
     );
     assert!(solved_length_met(
         &across(goal * 1.01, 5e-9),
         1e-9,
         goal,
-<<<<<<< HEAD
-=======
         0.0,
->>>>>>> nguyenhien
         true
     ));
     assert!(!solved_length_met(
         &across(goal * 0.99, 5e-9),
         1e-9,
         goal,
-<<<<<<< HEAD
-        true
-    ));
-=======
         0.0,
         true
     ));
@@ -3962,7 +3945,6 @@ fn a_solved_parameter_is_settled_on_the_measured_length() {
         })
     };
     assert_eq!(settle(&ends, 2.0, 1.0, 1e-8).unwrap(), None);
->>>>>>> nguyenhien
 }
 
 /// The bilinear sheet of the goldens case `extend_bilinear_huge_scale`, its corners 1e9

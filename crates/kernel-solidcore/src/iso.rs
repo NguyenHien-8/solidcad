@@ -222,8 +222,6 @@ impl<'a> FaceTrims<'a> {
         false
     }
 
-<<<<<<< HEAD
-=======
     /// Whether no trim runs through or along the box `[[u0, u1], [v0, v1]]`, so that it is inside
     /// the face whole or outside it whole. A span turns in neither coordinate, so it stays in the box
     /// of its ends.
@@ -234,7 +232,6 @@ impl<'a> FaceTrims<'a> {
         })
     }
 
->>>>>>> nguyenhien
     /// The ranges of the running parameter where the iso line at `fixed` is inside the face.
     pub(crate) fn ranges(&self, along_u: bool, fixed: f64) -> Result<Vec<(f64, f64)>> {
         let held = usize::from(along_u);

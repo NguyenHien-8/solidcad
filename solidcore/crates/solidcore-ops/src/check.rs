@@ -81,8 +81,6 @@ impl std::fmt::Display for CheckReport {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// An edge of a body that runs through the inside of one of its faces ([`Body::first_crossing`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Crossing {
@@ -94,7 +92,6 @@ pub struct Crossing {
     pub at: [f64; 3],
 }
 
->>>>>>> nguyenhien
 /// Why [`Body::check`] could not run.
 enum Refusal {
     /// A test the kernel has not ported (its [`SolidError::Unported`]).
@@ -170,8 +167,6 @@ impl Body {
         report(checked, &owners)
     }
 
-<<<<<<< HEAD
-=======
     /// The first edge of the body that runs through the inside of one of its faces
     /// ([`solidcore::topology::brep::validation::crossing::first_crossing`]): two of its faces
     /// cross. Not part of [`Body::check`], which runs after every feature: this costs a
@@ -192,7 +187,6 @@ impl Body {
         })
     }
 
->>>>>>> nguyenhien
     /// [`Body::check_scoped`] of a body nobody else reads, which it takes: the check runs on the
     /// body's own B-rep rather than on a copy of it (the copy [`Body::check_scoped`] makes so
     /// that the body it was asked about keeps nothing of the check). For a caller that made

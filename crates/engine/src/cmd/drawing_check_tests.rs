@@ -224,8 +224,6 @@ fn a_held_sheets_sketch_and_fill_are_out_of_date_by_their_kinds() {
     run(&mut s, "drawing.set", json!({"updates": "deferred"}));
     run(&mut s, "drawing.update", json!({}));
     assert!(of_kind(&checked(&mut s, json!({})), "out_of_date").is_empty());
-<<<<<<< HEAD
-=======
     // The check beside the window runs on a copy: it too finds an unchanged sketch and fill up to date.
     let beside = checked(&mut s.scratch_as_shown(), json!({}));
     assert!(of_kind(&beside, "out_of_date").is_empty(), "{beside}");
@@ -238,7 +236,6 @@ fn a_held_sheets_sketch_and_fill_are_out_of_date_by_their_kinds() {
     let beside = checked(&mut s.scratch_as_shown(), json!({}));
     assert!(of_kind(&window, "out_of_date").contains(&named("view", &json!(ids::encode(view)))), "{window}");
     assert_eq!(of_kind(&beside, "out_of_date"), of_kind(&window, "out_of_date"), "{beside}");
->>>>>>> nguyenhien
     with_the_model(&mut s, |s| {
         run(s, "solid.box", json!({"length": 20, "width": 20, "height": 40, "corner": [40, 60, 0], "body_name": "Tower", "operation": "new"}));
     });
@@ -1107,11 +1104,7 @@ fn suppressed_and_rolled_back_features_are_not_applicable() {
 fn imported_and_aligned_faces_are_named_from_exact_history() {
     let mut source = Session::default();
     run(&mut source, "solid.box", json!({"length": 100, "width": 60, "height": 10, "body_name": "Plate"}));
-<<<<<<< HEAD
-    let step = solidcraft_io::export(&source.model.state(), &[], solidcraft_io::Format::Step, "Plate").unwrap();
-=======
     let step = solidcraft_io::export(&source.model.state(), &[], solidcraft_io::Format::STEP, "Plate").unwrap();
->>>>>>> nguyenhien
     let imported = solidcraft_io::step_import_feature(&step, "plate.step").unwrap();
     let mut doc = solidcraft_doc::Document::new("Imported plate");
     let import = doc.add_feature(imported.kind, None).unwrap();
@@ -1467,8 +1460,6 @@ fn a_note_is_checked_where_its_alignment_puts_it() {
     let reply = checked(&mut s, json!({}));
     assert_eq!(of_kind(&reply, "outside_sheet"), [named("note", &note)], "{reply}");
 }
-<<<<<<< HEAD
-=======
 
 /// A check made on a copy beside the window hands back what it drew: the next one draws nothing,
 /// a changed view is the only one drawn again, and a new dimension draws none. The counts are of
@@ -1504,4 +1495,3 @@ fn a_check_on_a_copy_draws_only_the_views_that_changed() {
     length(&mut s, front, [50.0, 0.0, 0.0]);
     assert_eq!(beside(&mut s).1, 0, "a dimension draws no view");
 }
->>>>>>> nguyenhien

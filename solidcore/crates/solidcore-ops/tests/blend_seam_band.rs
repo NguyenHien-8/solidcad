@@ -1322,8 +1322,6 @@ fn a_round_beside_a_seam_that_ends_on_its_edge_equals_its_twin() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#36895: a chamfer on an edge of the slanted flat holds its setback all along it
 /// wherever the cylinder's seam is. The wedge turns along the edge, so one offset for all of it
 /// is another size (0.02 % of the part on the issue's), which is what a seam gave in two places:
@@ -1373,7 +1371,6 @@ fn a_chamfer_on_a_slanted_flat_has_one_size_wherever_the_seam_is() {
     );
 }
 
->>>>>>> nguyenhien
 /// The socket of solidcraft#21939: a 10 x 5 x 10 block at (-5, 0, 0), a channel r 0.9 cut 6 up
 /// from (0, -`d`, 5), its seam at `seam` degrees from +X, and a sphere r 1 about (0, 0, 5) cut.
 /// The channel leaves the face y = 0 at x = +-sqrt(0.81 - d^2) and runs over the socket's top.

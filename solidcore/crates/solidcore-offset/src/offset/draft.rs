@@ -85,11 +85,7 @@ use crate::{Result, SolidError};
 pub(crate) use definition::net_sense;
 #[cfg(test)]
 use definition::proved_sign;
-<<<<<<< HEAD
-use definition::{cone_draft, plane_draft, wall_distance, wall_of, wall_target, OP};
-=======
 use definition::{cone_draft, plane_draft, wall_distance, wall_of, wall_target, Wall, OP};
->>>>>>> nguyenhien
 pub use definition::{Draft, DraftDefinition, DraftRefusal};
 pub use solidcore_kernel::offset::draft::definition;
 
@@ -259,29 +255,6 @@ fn smooth_joint(
     moved
 }
 
-<<<<<<< HEAD
-/// Not upstream (#22809): the drafted surface of a face on `source`, a surface swept
-/// straight along the pull (the side of an extruded outline), about a neutral plane across
-/// the pull. Each point C(u) of the section on the neutral plane moves along the section's
-/// outward normal n(u) by `-h tan(angle)` at height h along the pull, so every ruling turns
-/// by the draft angle about the section's tangent: S(u, h) = C(u) + h (p - tan(angle) n(u)).
-/// The offset of a spline section is no spline, so the net is certified, not exact: the
-/// ruled net between the wall's two rows, each the boundary row of the certified offset
-/// ([`certified_offset`]) of the source continued to the wall by that row's distance, their
-/// knots merged and made tangent continuous at the offsets' joints where the wall still
-/// certifies ([`smooth_joints`]), then certified as a whole ([`wall_distance`]) within
-/// [`wall_target`]. The net keeps the source's parameters (its straight direction stretched
-/// past the face by [`WALL_MARGIN`]), so the face's trims stay on it. Both rows' offsets
-/// must be proved regular ([`certify_regular`]): the offset distance is linear in the height
-/// and each point's regularity `1 - d k` linear in the distance, so the two rows prove the
-/// wall.
-///
-/// # Errors
-///
-/// Those of [`wall_of`], the offsets and the certificate. A source not swept along the pull,
-/// a wall that folds or one not certified is an `Ok(Err(refusal))`.
-fn drafted_extrusion(
-=======
 /// `b` in homogeneous coordinates with the weight of `a`, the two points of one row of a drafted
 /// wall, so that the wall between them is ruled linearly. The two rows' offsets of a circle's arc
 /// are turned on the same circles (#28777 review), so their weights agree to the rounding of the
@@ -300,16 +273,11 @@ fn on_weight_of(a: CPoint, b: CPoint) -> CPoint {
 /// [`Wall`] via [`wall_of`] and proves both boundary rows regular via [`certify_regular`],
 /// without yet fitting the certified offset nets.
 fn prepare_extrusion_wall(
->>>>>>> nguyenhien
     k: &Kernel,
     source: &Surface,
     outward: bool,
     draft: &Draft,
-<<<<<<< HEAD
-) -> Result<std::result::Result<Surface, DraftRefusal>> {
-=======
 ) -> Result<std::result::Result<Wall, DraftRefusal>> {
->>>>>>> nguyenhien
     let wall = match wall_of(k, source, outward, draft, None)? {
         Ok(w) => w,
         Err(refusal) => return Ok(Err(refusal)),
@@ -321,8 +289,6 @@ fn prepare_extrusion_wall(
             Regularity::NotCertified => return Ok(Err(DraftRefusal::WallNotCertified)),
         }
     }
-<<<<<<< HEAD
-=======
     Ok(Ok(wall))
 }
 
@@ -334,7 +300,6 @@ fn build_extrusion_wall(
     k: &Kernel,
     wall: &Wall,
 ) -> Result<std::result::Result<Surface, DraftRefusal>> {
->>>>>>> nguyenhien
     let target = wall_target(k);
     // each row's offset is built to a quarter of the wall's bound: the wall's certificate
     // bounds the row, swept along the pull, by its own Bernstein forms, which are looser
@@ -375,11 +340,7 @@ fn build_extrusion_wall(
                 "a drafted wall's offset has no row",
             ));
         };
-<<<<<<< HEAD
-        rows.push(vec![a, b]);
-=======
         rows.push(vec![a, on_weight_of(a, b)]);
->>>>>>> nguyenhien
     }
     // the rows made tangent continuous at their joints, each point moved no more than
     // a row's own bound, and kept where the wall still certifies; otherwise the rows as built
@@ -398,11 +359,7 @@ fn build_extrusion_wall(
             ga.u_knots().to_vec(),
             wall.net.v_knots().to_vec(),
         )?;
-<<<<<<< HEAD
-        let bound = wall_distance(k, &wall, &net)?;
-=======
         let bound = wall_distance(k, wall, &net)?;
->>>>>>> nguyenhien
         if matches!(
             bound.partial_cmp(&target),
             Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
@@ -420,8 +377,6 @@ fn build_extrusion_wall(
     Ok(Ok(Surface::from(BSplineSurface::from_nurb(net, false))))
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#22809): the drafted surface of a face on `source`, a surface swept
 /// straight along the pull (the side of an extruded outline), about a neutral plane across
 /// the pull. Each point C(u) of the section on the neutral plane moves along the section's
@@ -456,7 +411,6 @@ fn drafted_extrusion(
     };
     build_extrusion_wall(k, &wall)
 }
->>>>>>> nguyenhien
 /// The refusal of face `f` of the caller's body, which has no surface or no face use
 /// (`missing_surface`), with the capi's status for it, `SM_ERR_INVALID_INPUT`.
 fn invalid(f: FaceId, missing_surface: bool) -> SolidError {
@@ -470,20 +424,6 @@ fn invalid(f: FaceId, missing_surface: bool) -> SolidError {
         .into_error()
 }
 
-<<<<<<< HEAD
-/// The surface face `f` of a solid takes drafted by `draft`, with its definition
-/// ([`DraftDefinition`], re-certified before it is returned): a plane parallel to the pull
-/// turned about its hinge on the neutral plane, a cone or cylinder about the pull the cone
-/// [`Cone::drafted_about_plane`] gives. The face's outward sense is read off its outer
-/// faceuse ([`outer_faceuse`]).
-///
-/// # Errors
-///
-/// `SM_ERR_INVALID_INPUT` for a face without a surface or without an outer faceuse; those
-/// of the surface's kind, copy, transform and evaluations, and of the re-certification. A
-/// face that cannot be drafted is an `Ok(Err(refusal))`.
-pub fn draft_surface(
-=======
 enum PendingDraftFace {
     Ready(Box<Surface>),
     Wall {
@@ -507,27 +447,18 @@ fn finalize_draft_face(
 }
 
 fn prepare_draft_face(
->>>>>>> nguyenhien
     k: &Kernel,
     b: &Brep,
     f: FaceId,
     draft: &Draft,
-<<<<<<< HEAD
-) -> Result<std::result::Result<Surface, DraftRefusal>> {
-=======
 ) -> Result<std::result::Result<PendingDraftFace, DraftRefusal>> {
->>>>>>> nguyenhien
     let fu = outer_faceuse(b, f)?;
     let surf = b.face(f)?.surface.as_ref();
     let (Some(surf), Some(fu)) = (surf, fu) else {
         return Err(invalid(f, surf.is_none()));
     };
     let outward = b.faceuse(fu)?.orientation == OrientType::Same;
-<<<<<<< HEAD
-    let mut drafted = match surf.kind_with_nurb(k)? {
-=======
     let ready = match surf.kind_with_nurb(k)? {
->>>>>>> nguyenhien
         SurfaceKind::Cone(c) => match c.drafted_about_plane(k, outward, draft)? {
             Ok(cone) => Surface::from(cone),
             Err(refusal) => return Ok(Err(refusal)),
@@ -569,17 +500,6 @@ fn prepare_draft_face(
             tilted.transform(k, &turn, None)?;
             tilted
         }
-<<<<<<< HEAD
-        _ => match drafted_extrusion(k, surf, outward, draft)? {
-            Ok(wall) => wall,
-            Err(refusal) => return Ok(Err(refusal)),
-        },
-    };
-    let definition = DraftDefinition::create(k, surf, outward, *draft)?;
-    definition.recertify(k, &drafted)?;
-    drafted.set_draft_definition(definition);
-    Ok(Ok(drafted))
-=======
         _ => {
             let wall = match prepare_extrusion_wall(k, surf, outward, draft)? {
                 Ok(w) => w,
@@ -680,7 +600,6 @@ pub fn draft_surfaces(
         }
     }
     Ok(Ok(surfaces))
->>>>>>> nguyenhien
 }
 
 /// Not upstream (#20767): the largest draft angle at which face `f` of `b`, a cone or
@@ -926,12 +845,6 @@ pub fn drafted_through(
     faces: &[FaceId],
     surfaces: &[Surface],
 ) -> Result<Option<DraftedThrough>> {
-<<<<<<< HEAD
-    use crate::intersect::point_class::{PointClassType, PointClassification};
-    use crate::query::face::p1::{point_3d_classify_at, Point3dClassifyOptions};
-    use crate::topology::face::p4::{edges, vertices};
-=======
->>>>>>> nguyenhien
     // each drafted plane face: its plane's origin and outward normal, and its drafted plane's
     let mut bands = Vec::new();
     for (&f, drafted) in faces.iter().zip(surfaces) {
@@ -957,8 +870,6 @@ pub fn drafted_through(
             tilted_at.z_axis() * sense,
         ));
     }
-<<<<<<< HEAD
-=======
     drafted_through_bands(k, b, faces, &bands)
 }
 
@@ -1019,29 +930,19 @@ fn drafted_through_bands(
     use crate::intersect::point_class::{PointClassType, PointClassification};
     use crate::query::face::p1::{point_3d_classify_at, Point3dClassifyOptions};
     use crate::topology::face::p4::{edges, vertices};
->>>>>>> nguyenhien
     if bands.is_empty() {
         return Ok(None);
     }
     // what touches a drafted face: its edges' and vertices' other faces are trimmed or extended
-<<<<<<< HEAD
-    let mut near_edges = Vec::new();
-    let mut near_vertices = Vec::new();
-=======
     let face_set: std::collections::BTreeSet<FaceId> = faces.iter().copied().collect();
     let mut near_edges = std::collections::BTreeSet::new();
     let mut near_vertices = std::collections::BTreeSet::new();
->>>>>>> nguyenhien
     for &f in faces {
         near_edges.extend(edges(b, f, None, false, None)?);
         near_vertices.extend(vertices(b, f, None, false, None)?);
     }
     for g in crate::topology::brep::p1::faces(b, None)? {
-<<<<<<< HEAD
-        if faces.contains(&g) {
-=======
         if face_set.contains(&g) {
->>>>>>> nguyenhien
             continue;
         }
         let g_edges = edges(b, g, None, false, None)?;
@@ -1071,11 +972,7 @@ fn drafted_through_bands(
             }
         }
         let mut deepest: Option<DraftedThrough> = None;
-<<<<<<< HEAD
-        for &(f, origin, n, hinge, normal) in &bands {
-=======
         for &(f, origin, n, hinge, normal) in bands {
->>>>>>> nguyenhien
             for &(q, tol) in &points {
                 let (to_face, to_drafted) = (q - origin, q - hinge);
                 // the comparisons' rounding: a few units in the last place of the largest term
@@ -1122,10 +1019,7 @@ fn drafted_through_bands(
 #[cfg(test)]
 mod tests {
     use super::*;
-<<<<<<< HEAD
-=======
     use crate::math::Point2;
->>>>>>> nguyenhien
     use crate::primitive::api_primitives::{create_box, create_cylinder, create_sphere};
     use crate::query::api_queries::face_bounding_box;
     use crate::surface::procedural_blend::convert::{draft_rebuild, draft_to_record};
@@ -1224,8 +1118,6 @@ mod tests {
         assert_eq!(corner, net(1.0));
     }
 
-<<<<<<< HEAD
-=======
     /// #28777 (review): a wall whose section is a circle's arc, kept as a spline. Its offsets are
     /// the turned ones, rational, so the drafted wall is rational too: drafted 5 degrees about
     /// `z = 0`, the quarter cylinder of radius 10 is the cone of radius `10 - z tan 5 degrees`,
@@ -1275,7 +1167,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn hostile_directions_are_refused() {
         for (n, p) in [

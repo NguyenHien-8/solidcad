@@ -342,8 +342,6 @@ fn a_complete_sheet_splits_a_closed_sheet_into_open_regions() {
     assert_eq!(closed.counts().unwrap()[0], 6, "the target stays as it was");
 }
 
-<<<<<<< HEAD
-=======
 /// A closed sheet that holds nothing (the box [0, 10]^3 with its inside void) is trimmed as an
 /// open one: by the plane z = 4 it keeps its bottom and the four walls' lower 40 each, 260, or
 /// its top and the walls' upper 60 each, 340, five faces with an open rim. It cuts as a sheet
@@ -424,7 +422,6 @@ fn an_open_and_a_closed_sheet_in_one_body_trim_and_are_trimmed() {
     }
 }
 
->>>>>>> nguyenhien
 /// A split refuses what a whole-sheet trim refuses: a cutter that separates nothing, a solid
 /// cutter and the same sheet twice. A closed target the cutter misses separates nothing.
 #[test]

@@ -12,11 +12,7 @@
 //! Z direction; the UI routes the 3D tools through `tools::draw`, which asks `dimension_roles`.
 use cad_values::Vec3;
 use serde_json::{Map, Value, json};
-<<<<<<< HEAD
-use solidcraft_doc::expr::{Kind, definition};
-=======
 use solidcraft_doc::expr::{Kind, definition, without_formula_marker};
->>>>>>> nguyenhien
 
 use crate::{
     Result, Session,
@@ -217,9 +213,6 @@ pub(super) fn draw(s: &mut Session, p: &Value) -> Result<Value> {
         if let Some(sketch) = params.get("sketch") {
             dimension["sketch"] = sketch.clone();
         }
-<<<<<<< HEAD
-        match value {
-=======
         // A 3-Point Arc drawn clockwise is stored reversed, and a sweep dimension's sign is the
         // way the arc runs: the typed sweep, always positive, goes on it negated, or the solve
         // turns the arc over onto the other side of its chord (#33770). A typed `name =
@@ -250,7 +243,6 @@ pub(super) fn draw(s: &mut Session, p: &Value) -> Result<Value> {
             value => value.cloned(),
         };
         match value.as_ref() {
->>>>>>> nguyenhien
             // A typed size the sketch already has (a rectangle drawn onto another's side, the
             // same height) is placed as a driven (reference) dimension rather than refused. A
             // typed `name = expression` defines the parameter `name` (the reply's `defined`).
@@ -297,8 +289,6 @@ pub(super) fn draw(s: &mut Session, p: &Value) -> Result<Value> {
     serde_json::to_value(reply).map_err(|e| bad(cmd, e.to_string()))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the arc the creator drew (the one entity named) is stored reversed: drawn clockwise.
 fn drawn_reversed(scratch: &Session, params: &Value, entities: &[Value]) -> bool {
     let Ok(id) = super::sketch_store::target(scratch, params, "sketch.draw.dimensioned") else { return false };
@@ -307,7 +297,6 @@ fn drawn_reversed(scratch: &Session, params: &Value, entities: &[Value]) -> bool
     curve.as_str().and_then(|c| sketch.curve_index(c)).and_then(|c| sketch.curves.get(c)).is_some_and(|c| c.reversed)
 }
 
->>>>>>> nguyenhien
 /// The solve of the target sketch as it is now (what `sketch.dimension` reports after an edit), or
 /// None when the sketch cannot be read or solved.
 fn solve_now(scratch: &Session, params: &Value) -> Option<SketchSolve> {

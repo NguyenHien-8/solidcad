@@ -21,10 +21,7 @@
 //! leave a corner walk looping forever.
 //! No recursion.
 
-<<<<<<< HEAD
-=======
 mod chain;
->>>>>>> nguyenhien
 pub(in crate::blend::fillet_solver) mod planned;
 
 pub(super) use super::super::p1::rails::SupportIntersection;
@@ -1298,8 +1295,6 @@ impl Recovery<'_> {
             // Not upstream (#2406): a piece before a tangent rollover whose ball keeps both
             // its supports keeps its round by its definition, not traced again
             let keeps_round = self.keeps_round(current_geom, geom_type, last, &hits, &saved)?;
-<<<<<<< HEAD
-=======
             let mut carried_across = [false; 2];
             if (first ^ last) && geom_type == FilletGeomType::TangentRollover {
                 self.chain_tangent_rollover_to_end(
@@ -1315,7 +1310,6 @@ impl Recovery<'_> {
                     ops,
                 )?;
             }
->>>>>>> nguyenhien
             // the Ends at smooth vertices the geometry traced again below ends on
             let mut end_vertices = Vec::new();
             if !keeps_round && (hits.iter().any(|h| h.tangent) || last) {
@@ -1361,18 +1355,11 @@ impl Recovery<'_> {
                         // Not upstream (#15767): this rail rolled onto face X; its end on a
                         // side edge of the face it rolled off lies past that edge's end, on
                         // the edge between X and the end face beyond the rolled-over edge
-<<<<<<< HEAD
-                        let across = match *get(&adjacent, which)? {
-                            Some(x) => self.side_edge_across_rolled_edge(vertex, x)?,
-                            None => false,
-                        };
-=======
                         let across = *get(&carried_across, which)?
                             || match *get(&adjacent, which)? {
                                 Some(x) => self.side_edge_across_tangent_chain(vertex, x)?,
                                 None => false,
                             };
->>>>>>> nguyenhien
                         // Not upstream (#15767): the other rail's end at that corner is solved
                         // from the rolled end's ball, whose points lie on the geometry's new
                         // offsets; its own point's UVs are on the offset the roll-over replaced

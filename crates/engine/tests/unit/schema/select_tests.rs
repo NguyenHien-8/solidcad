@@ -18,11 +18,7 @@ fn schemas_and_the_key_check_agree() {
     assert_keys(input_schema_for::<EdgeLoopParams>(), &["add", "body", "edge", "face"]);
     assert_keys(input_schema_for::<SameLookParams>(), &["body", "face"]);
     assert_keys(input_schema_for::<ParallelEdgesParams>(), &["body", "edge"]);
-<<<<<<< HEAD
-    assert_keys(input_schema_for::<SharpEdgesParams>(), &["add", "angle_deg", "body"]);
-=======
     assert_keys(input_schema_for::<SharpEdgesParams>(), &["add", "angle_deg", "body", "convexity"]);
->>>>>>> nguyenhien
 }
 
 /// #16536: `select.filter` takes one of three words and answers it, and says so: the published
@@ -305,11 +301,8 @@ fn every_selection_kind_is_taken() {
         json!({"type": "sketch_curve", "id": "c1", "sketch": 2}),
         json!({"type": "sketch_curve", "id": "c1", "sketch": null}),
         json!({"type": "sketch_point", "id": "p1"}),
-<<<<<<< HEAD
-=======
         json!({"type": "sketch_point", "id": "p1", "sketch": 2}),
         json!({"type": "sketch_point", "id": "p1", "sketch": null}),
->>>>>>> nguyenhien
         json!({"type": "sketch_midpoint", "id": "l1"}),
         json!({"type": "external_sketch_curve", "sketch": 2, "id": "c1"}),
         json!({"type": "external_sketch_point", "sketch": 2, "id": "p1"}),

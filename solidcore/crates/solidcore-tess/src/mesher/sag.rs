@@ -128,8 +128,6 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
         // inside the face divides by four. A triangle whose middle is off splits its side inside
         // the face that sags most, while that side still contributes; what is left comes from
         // its boundary sides, which the edges' own sampling keeps within the tolerance.
-<<<<<<< HEAD
-=======
         // A triangle whose corners lie on one line in (u, v) bounds no part of the face: its
         // sides' middles lie on that line too, so its children would lie on it as well and stay
         // as far off the surface, split round after round, each round a node, until the bound of
@@ -139,7 +137,6 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
         if flat_in_uv(qa, qb, qc) {
             continue;
         }
->>>>>>> nguyenhien
         let worst = inner.iter().max_by(|x, y| x.0.total_cmp(&y.0)).copied();
         let split = match worst {
             Some((sag, _, e)) if sag > tol => e,
@@ -326,11 +323,7 @@ impl<'a> Poles<'a> {
 
     /// Whether each direction is collapsed at the node of parameters `q`.
     fn at(&self, q: [f64; 2]) -> [bool; 2] {
-<<<<<<< HEAD
-        let key = [q[0].to_bits(), q[1].to_bits()];
-=======
         let key = q.map(|x| if x == 0.0 { 0 } else { x.to_bits() });
->>>>>>> nguyenhien
         if let Some(f) = self.flags.borrow().get(&key) {
             return *f;
         }
@@ -366,8 +359,6 @@ impl<'a> Poles<'a> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How small a triangle's area in (u, v) may be, against the square of its longest side there,
 /// before its corners count as on one line ([`flat_in_uv`]): far above rounding, far below any
 /// triangle a layout makes.
@@ -382,7 +373,6 @@ fn flat_in_uv(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> bool {
     !(twice > 2.0 * FLAT_IN_UV * longest)
 }
 
->>>>>>> nguyenhien
 /// The longest side of triangle `t` when the angle opposite it is past `degrees` and the side lies
 /// inside the face (two triangles on it) and is long enough to split.
 fn flat_long_side(t: &[u32; 3], pos: &[Vec3], sides: &BitsMap<(u32, u32), Vec<u32>>, shortest: f64, degrees: f64) -> Option<(u32, u32)> {
@@ -560,16 +550,12 @@ pub(crate) fn flip_with_pos(s: &super::poles::Face, tol: f64, poles: &Poles, pos
             }
         };
         let (ma, mb) = (cached(t1, ta), cached(t2, tb));
-<<<<<<< HEAD
-        let worse = ma.dev.max(mb.dev);
-=======
         // A triangle facing against the surface (its corners on the surface, its facet turned
         // over: a sliver across a narrow band that the surface bends under) has folded onto its
         // neighbour, whatever its angle to the surface: any flip that turns both new triangles
         // the surface's way is better.
         let folded = |m: TriMetrics| m.dot_n.is_some_and(|v| v * sign < 0.0);
         let worse = if folded(ma) || folded(mb) { f64::INFINITY } else { ma.dev.max(mb.dev) };
->>>>>>> nguyenhien
         let degree = 1f64.to_radians();
         if worse < degree {
             continue;

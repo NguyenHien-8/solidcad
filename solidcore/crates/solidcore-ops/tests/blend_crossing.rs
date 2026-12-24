@@ -34,10 +34,7 @@ use solidcore::Vec3;
 
 use common::*;
 use solidcore::kernel::Kernel;
-<<<<<<< HEAD
-=======
 use solidcore_ops::affine::{rotation, translation};
->>>>>>> nguyenhien
 use solidcore_ops::boolean::boolean;
 use solidcore_ops::sweep::{extrude, Curve, DraftCorner};
 use solidcore_ops::*;
@@ -1448,8 +1445,6 @@ fn rounds_as_high_as_a_boss_wall_on_both_its_edges_are_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The volume of [`boss_on_disc`] with the boss's top edge rounded by `top`, then its foot by
 /// `foot`, whose ball touches the floor and the top's round (it is too high for the wall left,
 /// 1 - `top`, and the two contacts are on the round, not past it).
@@ -1541,7 +1536,6 @@ fn a_wide_low_boss_foot_round_rolls_onto_the_round_above_it() {
     assert!(rel(got, want) < 1e-7, "{got} {want}");
 }
 
->>>>>>> nguyenhien
 /// SolidCraft #19967's block, 5 tall: a tangent chain (the wall x = 4.5 and the arc r 4.5 on to
 /// `P`) and the V edge from `Q` to the origin, with a 0.687 wall `PQ` between them, and the
 /// mirror image on the left. Returns the part and the bottom edges of the chain and of the V.
@@ -1676,8 +1670,6 @@ fn chamfers_overlapping_near_free_ends_build_as_two_features_do() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A plate with a boss of radius `large` about (0, 0) and one of radius `small` about `at`, both
 /// 10 high, their seams 35 degrees from +X.
 #[allow(clippy::disallowed_methods)] // the test's input, not ops computing geometry
@@ -1759,7 +1751,6 @@ fn a_foot_round_that_just_reaches_the_far_side_of_the_boss_beside_it_builds() {
     assert!(failed.is_empty(), "{failed:#?}");
 }
 
->>>>>>> nguyenhien
 /// Four square spherical caps joined at their sides. The valleys meet at one vertex.
 /// Each arm is split at a meridian, so all eight edge pieces are picked.
 #[test]
@@ -1833,8 +1824,6 @@ fn a_round_builds_at_the_crossing_of_spherical_valleys() {
     }
     assert_eq!(corner_faces, 2);
 }
-<<<<<<< HEAD
-=======
 
 /// Two rounds that meet where the edge turns by a fraction of a degree, just where the flat top runs
 /// on into the round (radius 2) of the bar's end: the side wall turns there, to run
@@ -1917,4 +1906,3 @@ fn rounds_meet_at_a_slight_turn_where_the_top_bends_into_a_round() {
         }
     }
 }
->>>>>>> nguyenhien

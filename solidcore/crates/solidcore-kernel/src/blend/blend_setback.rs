@@ -2101,8 +2101,6 @@ impl GaussBases {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A net's energy rows ([`GX`] squared, as the G2 fill's `energy` lays them out: per point
 /// `R_uu`, `sqrt 2 R_uv`, `R_vv` of each coordinate, times the point's weight) as a linear map of
 /// its control points' coordinates, its weights held: with the weights fixed, the Euclidean
@@ -2214,7 +2212,6 @@ impl EnergyMap {
     }
 }
 
->>>>>>> nguyenhien
 /// The solutions of `A x = b` ([`affine_solutions`]): `x = x0 + Z y`, the columns of `Z`
 /// (`n - rank` of them).
 struct Affine {
@@ -2584,10 +2581,7 @@ pub fn fill_hole_to(
         tol,
         None,
         true,
-<<<<<<< HEAD
-=======
         &[],
->>>>>>> nguyenhien
         &mut FillStats::default(),
     )
 }
@@ -2606,8 +2600,6 @@ pub fn fill_hole_counted(
     certify_convexity: bool,
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
-<<<<<<< HEAD
-=======
     fill_hole_with_spring_lifts(
         kernel,
         faces,
@@ -2636,7 +2628,6 @@ pub fn fill_hole_with_spring_lifts(
     spring_lifts: &[f64],
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
->>>>>>> nguyenhien
     let orders = FillOrders {
         rounds: order,
         faces: order,
@@ -2649,10 +2640,7 @@ pub fn fill_hole_with_spring_lifts(
         tol,
         None,
         certify_convexity,
-<<<<<<< HEAD
-=======
         spring_lifts,
->>>>>>> nguyenhien
         stats,
     )
 }
@@ -2763,8 +2751,6 @@ pub fn fill_hole_probe(
     probe: &mut Probe,
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
-<<<<<<< HEAD
-=======
     fill_hole_probe_with_spring_lifts(kernel, faces, rounds, tol, probe, &[], stats)
 }
 
@@ -2781,14 +2767,10 @@ pub fn fill_hole_probe_with_spring_lifts(
     lifts: &[f64],
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
->>>>>>> nguyenhien
     let g1 = FillOrders {
         rounds: 1,
         faces: 1,
     };
-<<<<<<< HEAD
-    fill_hole_probe_orders(kernel, faces, rounds, g1, tol, probe, stats)
-=======
     fill_hole_with(
         kernel,
         faces,
@@ -2800,7 +2782,6 @@ pub fn fill_hole_probe_with_spring_lifts(
         lifts,
         stats,
     )
->>>>>>> nguyenhien
 }
 
 /// [`fill_hole_probe`] to `orders` (a corner's growth tries its own fill's order, not only
@@ -2814,12 +2795,6 @@ pub fn fill_hole_probe_orders(
     probe: &mut Probe,
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
-<<<<<<< HEAD
-    fill_hole_with(kernel, faces, rounds, orders, tol, Some(probe), true, stats)
-}
-
-/// `sm_SbFillHole`: [`fill_hole`] with the probe and the statistics.
-=======
     fill_hole_with(
         kernel,
         faces,
@@ -2843,7 +2818,6 @@ pub(crate) fn valid_spring_lifts(faces: &[Face], lifts: &[f64]) -> bool {
 
 /// `sm_SbFillHole`: [`fill_hole`] with the probe and the statistics.
 #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
 fn fill_hole_with(
     kernel: &Kernel,
     faces: &[Face],
@@ -2852,10 +2826,7 @@ fn fill_hole_with(
     tol: f64,
     probe: Option<&mut Probe>,
     certify_convexity: bool,
-<<<<<<< HEAD
-=======
     spring_lifts: &[f64],
->>>>>>> nguyenhien
     stats: &mut FillStats,
 ) -> core::result::Result<Fill, Refusal> {
     *stats = FillStats::default();
@@ -2875,14 +2846,11 @@ fn fill_hole_with(
             "SmBlendSetback: a setback fill needs three or more rounds, as many faces, and a positive tolerance",
         ));
     }
-<<<<<<< HEAD
-=======
     if !valid_spring_lifts(faces, spring_lifts) {
         return Err(Refusal::invalid(
             "a setback needs one finite spring lift per face, zero off cylinders",
         ));
     }
->>>>>>> nguyenhien
     let n = rounds.len();
     let k = order;
     let kf = orders.faces; // the order at the faces
@@ -2997,10 +2965,7 @@ fn fill_hole_with(
                 round: &cycle_round,
                 face: &cycle_face,
                 rev: &cycle_rev,
-<<<<<<< HEAD
-=======
                 spring_lifts,
->>>>>>> nguyenhien
                 tol,
                 margin,
             },
@@ -3420,10 +3385,7 @@ fn fill_hole_with(
         };
 
         // both affine in x: their matrices column by column
-<<<<<<< HEAD
-=======
         let mut bases = GaussBases::default();
->>>>>>> nguyenhien
         let x0 = vec![0.0; unknowns];
         let nets0 = nets(&x0)?;
         let c0 = conditions(&nets0)?;
@@ -3431,8 +3393,6 @@ fn fill_hole_with(
         let (lc, le) = (c0.len(), e0.len());
         let mut ac = vec![0.0; lc * unknowns];
         let mut ae = vec![0.0; le * unknowns];
-<<<<<<< HEAD
-=======
         // the energy's change per unknown by each net's map (EnergyMap: the unknowns move
         // only coordinates, never a weight), not the energy worked out again at every unknown
         let maps = nets0
@@ -3444,20 +3404,11 @@ fn fill_hole_with(
             return Err(past_table().into());
         }
         let mut col = vec![0.0; le];
->>>>>>> nguyenhien
         for u in 0..unknowns {
             let mut xs = vec![0.0; unknowns];
             *el_mut(&mut xs, u)? = 1.0;
             let nets_u = nets(&xs)?;
             let cu = conditions(&nets_u)?;
-<<<<<<< HEAD
-            let eu = energy(&nets_u)?;
-            for i in 0..lc {
-                *el_mut(&mut ac, i * unknowns + u)? = el(&cu, i)? - el(&c0, i)?;
-            }
-            for i in 0..le {
-                *el_mut(&mut ae, i * unknowns + u)? = el(&eu, i)? - el(&e0, i)?;
-=======
             for i in 0..lc {
                 *el_mut(&mut ac, i * unknowns + u)? = el(&cu, i)? - el(&c0, i)?;
             }
@@ -3478,7 +3429,6 @@ fn fill_hole_with(
             }
             for (i, &x) in col.iter().enumerate() {
                 *el_mut(&mut ae, i * unknowns + u)? = x;
->>>>>>> nguyenhien
             }
         }
         let mut rhs = vec![0.0; lc];
@@ -3882,8 +3832,6 @@ fn plane_bound(
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// The energy rows of a net as the G2 fill lays them out (its `energy`): per Gauss
     /// point, `R_uu`, `sqrt 2 R_uv`, `R_vv` of each coordinate times the point's weight.
     fn energy_rows(net: &Net) -> Vec<f64> {
@@ -3968,7 +3916,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     fn smoothstep(s: f64) -> f64 {
         10.0 * s * s * s - 15.0 * s * s * s * s + 6.0 * s * s * s * s * s
     }

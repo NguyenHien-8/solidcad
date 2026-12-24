@@ -975,8 +975,6 @@ fn a_copy_scanned_side_by_side_keeps_the_unchecked_faces_and_scans_the_same() {
     let scan = |b: &kernel::Body| kernel::probe::probe(b, "test", |p| p.wall_scan(&q)).unwrap().unwrap();
     assert_eq!(scan(&copy), scan(&marked));
 }
-<<<<<<< HEAD
-=======
 
 /// A mating body another kernel holds is scanned by that kernel or not at all: one whose kernel
 /// gives no probe session is never copied out as a record, and its refusal is passed on by the
@@ -1012,4 +1010,3 @@ fn a_held_mating_body_whose_kernel_refuses_the_scan_is_a_refusal_not_no_wall() {
     assert!(scan_wall(&src.body, &past, false).unwrap().is_none(), "a real miss reads as no wall");
     assert!(scan_wall(&src.body, &q, false).unwrap().is_some());
 }
->>>>>>> nguyenhien

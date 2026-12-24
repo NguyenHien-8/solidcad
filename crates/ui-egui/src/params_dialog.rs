@@ -16,10 +16,7 @@
 //! names come from `parameters.complete`, cached per document revision by [`publish`].
 
 use crate::ui_kit::BackingTooltipExt as _;
-<<<<<<< HEAD
-=======
 use std::collections::BTreeMap;
->>>>>>> nguyenhien
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -30,10 +27,7 @@ use crate::ui_kit;
 
 #[path = "params_named.rs"]
 mod redesign;
-<<<<<<< HEAD
-=======
 pub(crate) use redesign::auto_name;
->>>>>>> nguyenhien
 
 /// What Import reads. The picker must list them: on macOS, files of a type no filter names
 /// can't be picked (#3216).
@@ -218,22 +212,12 @@ fn rows(app: &mut SolveApp) -> Vec<Row> {
     read_rows(app, false).0
 }
 
-<<<<<<< HEAD
-fn read_rows(app: &mut SolveApp, include_groups: bool) -> (Vec<Row>, Vec<solidcraft_engine::doc::UserParameterGroup>) {
-    let mut list = app.session.execute("parameters.list", &json!({"include_user_groups": include_groups})).unwrap_or_default();
-    let groups = list.get_mut("user_groups").and_then(|value| serde_json::from_value(value.take()).ok()).unwrap_or_default();
-    // Sketch dimension parameters: the sketch that owns each.
-    let mut owner: std::collections::BTreeMap<String, String> = Default::default();
-    let mut measures = std::collections::BTreeMap::new();
-    for f in &app.session.doc.features {
-=======
 /// By parameter name: the sketch that owns each sketch dimension parameter, and what each dimension
 /// with a parameter measures.
 fn sketch_origins(doc: &solidcraft_engine::doc::Document) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
     let mut owner = BTreeMap::new();
     let mut measures = BTreeMap::new();
     for f in &doc.features {
->>>>>>> nguyenhien
         if let solidcraft_engine::doc::FeatureKind::Sketch { sketch, .. } = &f.kind {
             for c in &sketch.constraints {
                 if let Some(p) = &c.param {
@@ -248,8 +232,6 @@ fn sketch_origins(doc: &solidcraft_engine::doc::Document) -> (BTreeMap<String, S
             }
         }
     }
-<<<<<<< HEAD
-=======
     (owner, measures)
 }
 
@@ -283,7 +265,6 @@ fn read_rows(app: &mut SolveApp, include_groups: bool) -> (Vec<Row>, Vec<solidcr
     let mut list = app.session.execute("parameters.list", &json!({"include_user_groups": include_groups})).unwrap_or_default();
     let groups = list.get_mut("user_groups").and_then(|value| serde_json::from_value(value.take()).ok()).unwrap_or_default();
     let (owner, mut measures) = sketch_origins(&app.session.doc);
->>>>>>> nguyenhien
     // The component each sketch or feature belongs to, as the design records it.
     let doc = &app.session.doc;
     let mut component_of: std::collections::HashMap<&str, u64> = Default::default();
@@ -638,10 +619,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         ui_kit::Panel::feature_frame(ctx, app.ui.layout, side),
     )
     .wide()
-<<<<<<< HEAD
-=======
     .pinned_top()
->>>>>>> nguyenhien
     // A reset asked for while drawing (a view switch, a parameter chosen in a Used by list) is
     // kept for the next frame's panel; this frame's is used up here.
     .reset_scroll(std::mem::take(&mut d.reset_scroll));
@@ -685,11 +663,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                     ui_kit::text(ui, notice, ui_kit::Text::Hint("parameters_notice"));
                 }
                 let filter = d.filter.to_ascii_lowercase();
-<<<<<<< HEAD
-                let visible: Vec<_> = all.iter().filter(|r| r.matches(&filter)).collect();
-=======
                 let visible: Vec<_> = all.iter().filter(|r| d.lists(r, &filter)).collect();
->>>>>>> nguyenhien
                 // One Name-column floor for every table in this dialog so Favorites, User and
                 // Model sections stay lined up when only some lists hold a long name (#8551 review).
                 let name_floor = visible
@@ -790,11 +764,7 @@ fn sections<'a>(visible: &[&'a Row], sort: ui_kit::Sort) -> Sections<'a> {
     // every frame (#2733).
     let mut groups: Vec<(&str, Vec<&Row>)> = Vec::new();
     let mut indices = std::collections::HashMap::new();
-<<<<<<< HEAD
-    for r in visible.iter().copied().filter(|r| !redesign::named(r)) {
-=======
     for r in visible.iter().copied().filter(|r| redesign::in_dimensions(r)) {
->>>>>>> nguyenhien
         let index = *indices.entry(r.group.as_str()).or_insert_with(|| {
             groups.push((&r.group, Vec::new()));
             groups.len() - 1
@@ -1293,10 +1263,7 @@ fn table(app: &mut SolveApp, ui: &mut egui::Ui, d: &mut ParamsDialog, sections: 
     let manual: Vec<Option<f32>> = ui.ctx().data_mut(|m| m.get_persisted(column_state)).unwrap_or_default();
     let layout: Vec<_> = columns.iter().enumerate().map(|(i, c)| c.layout(manual.get(i).copied().flatten())).collect();
     ui_kit::table_custom(ui, "parameters", &layout, tr!("manage.empty"), |ui, table| {
-<<<<<<< HEAD
-=======
         table.reveal_below(redesign::bar_cover(ui));
->>>>>>> nguyenhien
         redesign::bulk(app, ui, d, all);
         table.headers_resizable(ui, column_state, |ui, index| {
             if cols.get(index) != Some(&NAME) {
@@ -1591,10 +1558,7 @@ fn apply_grid(app: &mut SolveApp, ctx: &egui::Context, d: &mut ParamsDialog, row
         d.error = held_error;
         return;
     }
-<<<<<<< HEAD
-=======
     let adds = all.iter().any(|(command, _)| *command == "parameters.add");
->>>>>>> nguyenhien
     let ran = match all.as_slice() {
         [("parameters.change", params)] => change(app, d, params.clone()),
         _ => app.run_as_one(&all),
@@ -1603,13 +1567,10 @@ fn apply_grid(app: &mut SolveApp, ctx: &egui::Context, d: &mut ParamsDialog, row
         Ok(()) => {
             redesign::renamed_batch(app, d, &renamed);
             d.error = held_error;
-<<<<<<< HEAD
-=======
             if adds {
                 // An export's hint that the design has no user parameters is out of date (#28815).
                 d.notice = None;
             }
->>>>>>> nguyenhien
             // Listed once, right after the edit, before anything else can change it (#15377).
             let listed = if applied.is_empty() { Vec::new() } else { self::rows(app) };
             for name in applied {
@@ -1833,11 +1794,8 @@ fn commit_pending(app: &mut SolveApp, d: &mut ParamsDialog, rows: &[Row], live: 
                 d.new_comment.clear();
                 d.new_expr.clear();
                 d.error = None;
-<<<<<<< HEAD
-=======
                 // An export's hint that the design has no user parameters is out of date (#28815).
                 d.notice = None;
->>>>>>> nguyenhien
                 d.new_refused = None;
             }
             Err(error) => {
@@ -2109,11 +2067,8 @@ fn add_row(app: &mut SolveApp, ui: &mut egui::Ui, table: &mut ui_kit::Table<'_>,
                 d.new_expr.clear();
                 d.error = None;
                 d.new_refused = None;
-<<<<<<< HEAD
-=======
                 // An export's hint that the design has no user parameters is out of date (#28815).
                 d.notice = None;
->>>>>>> nguyenhien
                 d.adding = true;
                 d.focus_new = submit;
             }
@@ -2352,13 +2307,10 @@ pub(crate) fn unit_token(_ctx: &egui::Context, word: &str) -> bool {
 /// Returns true when either changed the text; callers must not submit that frame.
 pub fn complete(ui: &mut egui::Ui, resp: &egui::Response, text: &mut String) -> bool {
     let changed = crate::expression_complete::complete(ui, resp, text) || crate::value_step::step(ui, resp, text);
-<<<<<<< HEAD
-=======
     // The arrows are drawn and answer every frame, also one where the keys or the completion
     // list changed the text, so a click right after another step is not lost (#6477).
     let clicked = crate::value_step::arrows(ui, resp, text);
     let changed = changed || clicked;
->>>>>>> nguyenhien
     ui_kit::note_numeric_edit(ui, resp, Some(text), resp.changed(), changed);
     changed
 }
@@ -2390,13 +2342,10 @@ impl ui_kit::Expressions for DocExpressions {
         complete(ui, response, text)
     }
 
-<<<<<<< HEAD
-=======
     fn step_column(&self, ctx: &egui::Context) -> f32 {
         if crate::value_step::enabled(ctx) { crate::value_step::column_width() } else { 0.0 }
     }
 
->>>>>>> nguyenhien
     fn numeric_step_delta(&self, ui: &egui::Ui, id: egui::Id, hovered: bool) -> f64 {
         crate::value_step::numeric_delta(ui, id, hovered)
     }
@@ -2497,8 +2446,6 @@ mod tests {
         assert!(h.app.params.as_ref().is_some_and(|d| d.notice.is_none() && d.error.is_none()));
     }
 
-<<<<<<< HEAD
-=======
     /// #28815: the export's hint that a design has no user parameters goes as soon as one is
     /// added in the window, before any export.
     #[test]
@@ -2539,7 +2486,6 @@ mod tests {
         assert!(d.notice.is_none(), "{:?}", d.notice);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn params_redesign_header_and_footer_match_the_reference_layout() {
         let mut h = redesign_model();
@@ -2773,8 +2719,6 @@ mod tests {
         assert!(h.app.params.as_ref().unwrap().error.is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// #28574: the filter and export bar stays put while the rows scroll under it.
     #[test]
     fn params_filter_bar_stays_at_the_top_while_the_rows_scroll() {
@@ -2829,7 +2773,6 @@ mod tests {
         assert!(crate::scenario::count_of("dialog:body:scroll_y").unwrap() < start, "the list scrolled");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn params_redesign_promote_and_star_are_one_undo_step() {
         let mut h = redesign_model();
@@ -2902,8 +2845,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn naming_a_sketch_dimension_keeps_it_in_its_sketch() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -2933,7 +2874,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn params_redesign_star_asks_for_a_name_and_escape_cancels_both() {
         let mut h = redesign_model();
         let row = rows(&mut h.app).into_iter().find(|r| r.source == "feature").unwrap();
@@ -2975,8 +2915,6 @@ mod tests {
         assert!(!counts.contains_key("height"));
     }
 
-<<<<<<< HEAD
-=======
     /// #34311: "Only unused parameters" lists the user parameters nothing reads, and the step
     /// beside it deletes them as one undo step; one another parameter reads stays.
     #[test]
@@ -3007,7 +2945,6 @@ mod tests {
         assert!(h.app.session.doc.param("spare").is_some() && h.app.session.doc.param("twice").is_some());
     }
 
->>>>>>> nguyenhien
     #[test]
     fn params_redesign_view_switch_is_remembered_across_openings() {
         let mut h = redesign_model();
@@ -3040,11 +2977,7 @@ mod tests {
         let shown = sections(&visible, ui_kit::Sort::Listed);
         assert_eq!(shown.favorites.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["width"]);
         assert_eq!(shown.users.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["hole_radius"]);
-<<<<<<< HEAD
-        assert_eq!(shown.groups[0].1.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["d1"]);
-=======
         assert_eq!(shown.groups[0].1.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["d1", "hole_radius"]);
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -4383,17 +4316,6 @@ mod tests {
             (vec!["d10", "Alpha", "s_d1"], vec!["width", "d2", "d1", "s_d3", "b_len", "b_h", "s_d2"]),
             "unsorted: the listed order"
         );
-<<<<<<< HEAD
-        assert!(groups.is_empty(), "renamed model dimensions belong in Named");
-        let (fav, users, groups) = shown(ui_kit::Sort::Ascending);
-        assert_eq!(fav, ["Alpha", "d10", "s_d1"]);
-        assert_eq!(users, ["b_h", "b_len", "d1", "d2", "s_d2", "s_d3", "width"]);
-        assert!(groups.is_empty());
-        let (fav, users, groups) = shown(ui_kit::Sort::Descending);
-        assert_eq!(fav, ["s_d1", "d10", "Alpha"]);
-        assert_eq!(users, ["width", "s_d3", "s_d2", "d2", "d1", "b_len", "b_h"]);
-        assert!(groups.is_empty());
-=======
         assert_eq!(groups, [("Sketch1".to_owned(), vec!["s_d3", "s_d1", "s_d2"])]);
         let (fav, users, groups) = shown(ui_kit::Sort::Ascending);
         assert_eq!(fav, ["Alpha", "d10", "s_d1"]);
@@ -4403,7 +4325,6 @@ mod tests {
         assert_eq!(fav, ["s_d1", "d10", "Alpha"]);
         assert_eq!(users, ["width", "s_d3", "s_d2", "d2", "d1", "b_len", "b_h"]);
         assert_eq!(groups, [("Sketch1".to_owned(), vec!["s_d3", "s_d2", "s_d1"])]);
->>>>>>> nguyenhien
     }
 
     /// #9706: the Filter box reads expressions too, so a parameter's name lists every parameter

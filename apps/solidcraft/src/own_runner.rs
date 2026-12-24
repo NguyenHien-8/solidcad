@@ -48,11 +48,7 @@ impl Settings {
     fn open(path: Option<PathBuf>) -> Self {
         let kv = path
             .as_deref()
-<<<<<<< HEAD
-            .and_then(|p| eframe::read_settings(p).ok())
-=======
             .and_then(|p| crate::settings_file::read(p).ok())
->>>>>>> nguyenhien
             .and_then(|text| ron::from_str::<HashMap<String, String>>(&text).ok())
             .unwrap_or_default();
         Self { path, kv }
@@ -76,11 +72,7 @@ impl eframe::Storage for Settings {
     }
     fn flush(&mut self) {
         if let Some(path) = &self.path {
-<<<<<<< HEAD
-            eframe::save_to_disk(path, &self.kv);
-=======
             crate::settings_file::save(path, &self.kv);
->>>>>>> nguyenhien
         }
     }
 }

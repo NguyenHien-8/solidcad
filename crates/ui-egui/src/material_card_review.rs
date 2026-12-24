@@ -1,10 +1,6 @@
 //! Candidate and saved-card review through the shared physical-material validator.
 use serde_json::{Value, json};
-<<<<<<< HEAD
-use solidcraft_engine::doc::physical_material::{Family, MaterialCard, PropertyData, admit_card};
-=======
 use solidcraft_engine::doc::physical_material::{Family, MaterialCard, Property, PropertyData, admit_card, schema_id};
->>>>>>> nguyenhien
 
 use crate::dialogs::tool_body::{ToolBody, desktop_fields};
 use crate::tool_form::{Content, Field, Report, render};
@@ -150,28 +146,20 @@ pub(crate) fn show_saved_material(ui: &mut egui::Ui, doc: &solidcraft_engine::do
 
 /// Read-only card preview shared by the saved-material panel and library picker.
 pub(crate) fn show_record(ui: &mut egui::Ui, record: &solidcraft_engine::doc::physical_material::ValidatedCard) {
-<<<<<<< HEAD
-    let make_rows = || record_rows(record);
-=======
     show_card_section(ui, record.card());
 }
 
 /// A card's read-only review, checked again, in a closed Properties section.
 pub(crate) fn show_card_section(ui: &mut egui::Ui, card: &MaterialCard) {
     let make_rows = || card_rows(card);
->>>>>>> nguyenhien
     render(ui, [Field::content("saved_physical_card", Content::ReportSection { label: tr!("ui.material_review.properties"), rows: &make_rows })]);
 }
 
 pub(crate) fn record_rows(record: &solidcraft_engine::doc::physical_material::ValidatedCard) -> Vec<Report> {
-<<<<<<< HEAD
-    let card = record.card();
-=======
     card_rows(record.card())
 }
 
 fn card_rows(card: &MaterialCard) -> Vec<Report> {
->>>>>>> nguyenhien
     match card.validate() {
         Ok(report) => card_report(card, &json!({"validation":report})),
         Err(error) => vec![Report::Error(error.to_string())],
@@ -183,52 +171,6 @@ fn card_report(card: &MaterialCard, report: &Value) -> Vec<Report> {
     // Schema identifiers are inert metadata, not translated source claims or assigned body axes.
     let family = serde_json::to_value(card.family).unwrap_or(Value::Null);
     value(&mut rows, "family", family.as_str().map(str::to_string), "");
-<<<<<<< HEAD
-    rows.push(Report::line("properties", tr!("ui.material_review.properties")));
-    for &kind in KINDS {
-        let label = format!("ui.material_review.{kind}");
-        let Some(property) = card.properties.iter().find(|p| p.data.kind() == kind) else {
-            rows.push(Report::line(kind, format!("{}: {}", tr_by_id(&label), tr!("ui.material_review.unknown"))));
-            continue;
-        };
-        {
-            let mut properties = Vec::new();
-            data_rows(&mut properties, &property.data);
-            if let Some(axes) = serde_json::to_value(&property.data)
-                .ok()
-                .and_then(|d| d.get("axes").or_else(|| d.get("model").and_then(|m| m.get("axes"))).and_then(Value::as_str).map(str::to_string))
-            {
-                let axes = if axes == "wood_lrt" { "wood_lrt (1=L, 2=R, 3=T)".to_string() } else { axes };
-                value(&mut properties, "axes", Some(axes), "");
-                properties.push(Report::line("axes", tr!("ui.material_review.axes")));
-            }
-            properties.push(Report::line("conditions", tr!("ui.material_review.conditions")));
-            let c = &property.conditions;
-            value(&mut properties, "temperature_k", c.temperature_k.map(|v| v.to_string()), "K");
-            value(&mut properties, "state", c.state.clone(), "");
-            if card.family == Family::Wood || c.moisture_dry_basis_kg_kg.is_some() {
-                value(
-                    &mut properties,
-                    "moisture_dry_basis_kg_kg",
-                    c.moisture_dry_basis_kg_kg.map(|v| v.to_string()),
-                    tr!("ui.material_review.moisture_unit"),
-                );
-            }
-            if card.family == Family::Polymer || c.strain_rate_per_s.is_some() {
-                value(&mut properties, "strain_rate_per_s", c.strain_rate_per_s.map(|v| v.to_string()), "s⁻¹");
-            }
-            properties.push(Report::line("source", tr!("ui.material_review.source")));
-            if let Some(source) = card.sources.iter().find(|s| s.id == property.source_id) {
-                properties.push(Report::line("source_title", &source.title));
-                value(&mut properties, "source_id", Some(source.id.clone()), "");
-                value(&mut properties, "kind", serde_json::to_value(source.kind).ok().and_then(|v| v.as_str().map(str::to_string)), "");
-                value(&mut properties, "license", source.license.clone(), "");
-                value(&mut properties, "reference", source.reference.clone(), "");
-            }
-            rows.push(Report::Section { id: kind.into(), label: tr_by_id(&label).into(), expanded: true, rows: properties });
-        }
-    }
-=======
     if let Some(description) = &card.description {
         rows.push(Report::line("description", format!("{}: {description}", tr!("ui.material_review.description"))));
     }
@@ -250,7 +192,6 @@ fn card_report(card: &MaterialCard, report: &Value) -> Vec<Report> {
     }
     // A schema 2 kind shows only when the card gives it.
     rows.extend(card.properties.iter().filter(|p| !KINDS.contains(&p.data.kind())).map(|property| property_section(card, property)));
->>>>>>> nguyenhien
     if let Some(moduli) = report.get("validation").and_then(|v| v.get("isotropic_moduli")).filter(|v| v.is_object()) {
         rows.push(Report::line("derived", tr!("ui.material_review.derived")));
         for field in ["shear_pa", "bulk_pa"] {
@@ -261,8 +202,6 @@ fn card_report(card: &MaterialCard, report: &Value) -> Vec<Report> {
     rows
 }
 
-<<<<<<< HEAD
-=======
 /// One property in its own section, titled with its kind and what tells its repeats apart, such
 /// as "Tensile strength (z, typical)".
 fn property_section(card: &MaterialCard, property: &Property) -> Report {
@@ -316,7 +255,6 @@ fn property_section(card: &MaterialCard, property: &Property) -> Report {
     Report::Section { id: label.clone(), label: title, expanded: true, rows }
 }
 
->>>>>>> nguyenhien
 fn data_rows(rows: &mut Vec<Report>, data: &PropertyData) {
     match data {
         PropertyData::Density { kg_m3 } => numbers(rows, "density", &[*kg_m3], "kg/m³"),
@@ -338,8 +276,6 @@ fn data_rows(rows: &mut Vec<Report>, data: &PropertyData) {
         PropertyData::ThermalConductivity { w_m_k, .. } => numbers(rows, "k1, k2, k3", w_m_k, "W/(m·K)"),
         PropertyData::ThermalExpansion { per_k, .. } => numbers(rows, "α1, α2, α3", per_k, "K⁻¹"),
         PropertyData::SpecificHeat { j_kg_k } => numbers(rows, "c", &[*j_kg_k], "J/(kg·K)"),
-<<<<<<< HEAD
-=======
         PropertyData::ElongationBreak { ratio } => numbers(rows, "A", &[*ratio], "1"),
         PropertyData::ProofStress { pa } | PropertyData::FlexuralStrength { pa } | PropertyData::CompressiveYieldStrength { pa } => {
             numbers(rows, "σ", &[*pa], "Pa");
@@ -357,7 +293,6 @@ fn data_rows(rows: &mut Vec<Report>, data: &PropertyData) {
             numbers(rows, "T", &[*k], "K");
             value(rows, "load_pa", load_pa.map(|load| format!("{load:e}")), "Pa");
         }
->>>>>>> nguyenhien
     }
 }
 

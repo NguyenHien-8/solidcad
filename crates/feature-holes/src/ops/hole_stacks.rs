@@ -27,14 +27,6 @@ pub use crate::hole_stacks_data::{Layer, Lone, Options, Slot, Stack, Stacks};
 /// body has too many faces to read, or there are too many nearly-coaxial holes to compare.
 /// Narrow the call with fewer bodies or diameter ranges.
 pub fn hole_stacks(records: &[&Brep], o: &Options) -> Result<Stacks, HoleStacksRefused> {
-<<<<<<< HEAD
-    let refused = |e: Refused| HoleStacksRefused(e.to_string());
-    let mut bodies: Vec<Vec<k::Bore>> = Vec::new();
-    let mut count = 0usize;
-    for r in records {
-        let mut bores = Vec::new();
-        for b in k::bores(r).map_err(refused)? {
-=======
     hole_stacks_with(records, &[], o)
 }
 
@@ -50,7 +42,6 @@ pub fn hole_stacks_with(records: &[&Brep], whole: &[Vec<k::Bore>], o: &Options) 
     for (i, r) in records.iter().enumerate() {
         let mut bores = Vec::new();
         for b in k::with_whole(k::bores(r).map_err(refused)?, whole.get(i).map_or(&[][..], Vec::as_slice)) {
->>>>>>> nguyenhien
             if !o.slots && b.slot.is_some() {
                 continue;
             }

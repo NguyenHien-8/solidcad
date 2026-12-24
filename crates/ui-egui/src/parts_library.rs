@@ -213,12 +213,9 @@ pub struct LibraryState {
 /// come back in name order with the folders first; the panel orders them again by the sort
 /// preference (#23334).
 pub fn list(dir: &Path) -> Result<Vec<Entry>, String> {
-<<<<<<< HEAD
-=======
     if dir.ancestors().any(|p| p.join("generator.toml").is_file()) {
         return Ok(Vec::new());
     }
->>>>>>> nguyenhien
     let read = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let mut out = Vec::new();
     for item in read.flatten().take(MAX_ENTRIES * 4) {
@@ -229,12 +226,9 @@ pub fn list(dir: &Path) -> Result<Vec<Entry>, String> {
         }
         // A linked folder (a symlink, a junction) is listed as the folder it points to.
         let is_dir = item.file_type().map(|t| if t.is_symlink() { path.is_dir() } else { t.is_dir() }).unwrap_or(false);
-<<<<<<< HEAD
-=======
         if is_dir && path.join("generator.toml").is_file() {
             continue;
         }
->>>>>>> nguyenhien
         let kind = if is_dir { Some(Kind::Folder) } else { Kind::of(&path) };
         if let Some(kind) = kind {
             let shown = if kind == Kind::Folder { name } else { path.file_stem().map_or(name.clone(), |s| s.to_string_lossy().to_string()) };
@@ -288,12 +282,9 @@ const COUNT_FOLDERS: usize = MAX_ENTRIES;
 /// of depth and folders opened cut the walk short, the parts beyond them are not counted.
 fn parts_in(dir: &Path) -> usize {
     fn walk(dir: &Path, depth: usize, reads: &mut usize, seen: &mut std::collections::HashSet<PathBuf>) -> usize {
-<<<<<<< HEAD
-=======
         if dir.join("generator.toml").is_file() {
             return 0;
         }
->>>>>>> nguyenhien
         // The same folder reached again, through a link: its parts are already counted.
         if !seen.insert(std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf())) {
             return 0;
@@ -1434,8 +1425,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn generator_packages_and_their_contents_are_not_static_parts() {
         let h = crate::scenario::Harness::new();
         let package = h.dir.join("Catalog parts/Generators/tiny");
@@ -1450,7 +1439,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_folder_lists_its_subfolders_then_its_designs_and_parts() {
         let h = crate::scenario::Harness::new();
         parts(&h.dir);

@@ -444,12 +444,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     // the ribbon goes under (Preferences, say); open, its sheet floats over everything. The
     // folded ribbon's panels, open over the view (#10112), keep it on top of them too.
     let floating = open || progress > 0.0 || app.ui.ribbon_open;
-<<<<<<< HEAD
-    let response = Container::new(ctx, Surface::Popup)
-        .area(egui::Id::unique("sc_sbox"))
-        .fixed_pos(pos)
-        .order(if floating { egui::Order::Foreground } else { egui::Order::Background })
-=======
     // A view window's ribbon is a layer over its view, so there the closed field goes on that
     // layer, directly above the ribbon, or the ribbon would cover it.
     let order = if floating {
@@ -465,7 +459,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         .area(egui::Id::unique("sc_sbox"))
         .fixed_pos(pos)
         .order(order)
->>>>>>> nguyenhien
         .fade_in(false)
         .constrain(false)
         .show(ctx, |ui| {

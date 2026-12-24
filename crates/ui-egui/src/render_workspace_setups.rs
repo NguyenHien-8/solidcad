@@ -515,10 +515,7 @@ pub(super) fn same_model_source(app: &SolveApp, document: &std::sync::Weak<solid
                 markup_images: _,
                 view_frame: _,
                 load_warnings: _,
-<<<<<<< HEAD
-=======
                 faces_renumbered: _,
->>>>>>> nguyenhien
                 weld_touches: _,
                 body_name_log: _,
                 container_generator: _,
@@ -586,10 +583,7 @@ pub(super) fn same_model_source(app: &SolveApp, document: &std::sync::Weak<solid
         notes,
         annotations,
         welds,
-<<<<<<< HEAD
-=======
         weld_standard,
->>>>>>> nguyenhien
         weld_bodies,
         weld_execution_class,
         bend_notes,

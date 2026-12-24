@@ -12,11 +12,7 @@ the known limitations. Designs from every earlier version open in this one.
 <details>
 <summary>Download and installation, compatibility and migration</summary>
 
-<<<<<<< HEAD
-**New app ID.** The app ID is now `io.github.cirnetlab.solidcad` (it was `ai.storyteller.solidcraft`): `flatpak update` offers to replace the old app, the
-=======
 **New app ID.** The app ID is now `io.tangencylabs.solidcraft` (it was `ai.storyteller.solidcraft`): `flatpak update` offers to replace the old app, the
->>>>>>> nguyenhien
 `.deb`, `.rpm` and AppImage remove the old menu entry, and settings stay. On macOS the bundle ID
 changed too, so macOS asks once more for the permissions it had granted.
 
@@ -52,24 +48,15 @@ installing SolidCraft; keep both remotes in the same user installation:
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak remote-add --user --if-not-exists solidcraft https://docs.solidcraft.io/flatpak/solidcraft.flatpakrepo
-<<<<<<< HEAD
-flatpak install --user solidcraft io.github.cirnetlab.solidcad
-flatpak run io.github.cirnetlab.solidcad
-=======
 flatpak install --user solidcraft io.tangencylabs.solidcraft
 flatpak run io.tangencylabs.solidcraft
->>>>>>> nguyenhien
 ```
 
 A remote added from the old `bherbruck.github.io` address no longer finds updates: run
 `flatpak remote-modify --user --url=https://docs.solidcraft.io/flatpak/repo/ solidcraft`, then
 `flatpak update --user`.
 
-<<<<<<< HEAD
-Flatpak installs under the old ID `ai.storyteller.solidcraft`: `flatpak update --user` offers to replace it with `io.github.cirnetlab.solidcad`, and settings move along.
-=======
 Flatpak installs under the old ID `ai.storyteller.solidcraft`: `flatpak update --user` offers to replace it with `io.tangencylabs.solidcraft`, and settings move along.
->>>>>>> nguyenhien
 
 Single-file `.flatpak` bundles include the runtime repository address; missing runtimes
 still need an internet connection. [Linux installation details](https://docs.solidcraft.io/guide/getting-started.html#linux-flatpak).
@@ -77,14 +64,9 @@ still need an internet connection. [Linux installation details](https://docs.sol
 The builds aren't signed yet. On macOS, right-click `SolidCraft.app` in Applications and choose
 **Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/SolidCraft.app`).
 On Windows, SmartScreen may say "Windows protected your PC": **More info**, then **Run anyway**.
-<<<<<<< HEAD
-Licences are built in (Help ▸ About ▸ Licences, `solidcraft-cli licences`); the packages also
-install `THIRD-PARTY-LICENSES.txt`.
-=======
 Packages include standalone licence, notice and attribution documents. Help ▸ About ▸ Licences
 and `solidcraft-cli licences` read the installed documents.
 On Windows, install the new MSI or extract the complete portable ZIP when upgrading from a
 version whose updater only replaced the executables.
->>>>>>> nguyenhien
 
 </details>

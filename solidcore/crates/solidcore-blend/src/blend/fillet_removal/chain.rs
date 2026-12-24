@@ -1,13 +1,9 @@
 //! Remove a chain of four-sided rounds as one local edit. The selected neighbours
-<<<<<<< HEAD
-//! identify the ends of each section even when all four of its edges are tangent.
-=======
 //! identify the ends of each section even when all four of its edges are tangent. A
 //! three-sided face of the chain whose edges all meet other chain faces tangentially is a
 //! corner where three rounds meet (a ball's patch): each round's sharp edge runs on to the
 //! third support, the plane where the three meet, and the corner's vertices close to that
 //! one point.
->>>>>>> nguyenhien
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -124,29 +120,11 @@ fn delete_group(k: &mut Kernel, b: &mut Brep, group: &BTreeSet<FaceId>, tol: f64
         return Err(defect("a group holds the face it was started from"));
     };
     if let Some((sections, junctions)) = lens_plan(k, b, group, tol)? {
-<<<<<<< HEAD
-        return remove_checked(k, b, &sections, &junctions, tol);
-=======
         return remove_checked(k, b, &sections, &junctions, &[], tol);
->>>>>>> nguyenhien
     }
     if group.len() == 1 {
         return delete_fillet_face(k, b, first, Some(tol));
     }
-<<<<<<< HEAD
-    let mut bands = BTreeMap::new();
-    for &id in group {
-        bands.insert(id, Band::read(k, b, id, group)?);
-    }
-    check_connected(first, &bands)?;
-    let mut sections = Vec::new();
-    let mut junctions = BTreeMap::new();
-    for (&id, band) in &bands {
-        sections.push(band.plan(k, b, id, tol, &mut junctions)?);
-    }
-    let junctions: Vec<_> = junctions.into_values().collect();
-    remove_checked(k, b, &sections, &junctions, tol)
-=======
     // A three-sided face whose edges all meet chain faces tangentially is a corner where three
     // rounds meet (a ball's patch); every other face is a four-sided band.
     let mut corners = BTreeMap::new();
@@ -247,7 +225,6 @@ impl Corner {
         }
         Ok(Some(Self { edges }))
     }
->>>>>>> nguyenhien
 }
 
 /// [`remove_chain`], checked against the B-rep as it stood before.
@@ -256,18 +233,11 @@ fn remove_checked(
     b: &mut Brep,
     sections: &[Section],
     junctions: &[Junction],
-<<<<<<< HEAD
-    tol: f64,
-) -> Result<()> {
-    let input = validation::standing(k, &mut b.clone_standing_for_self()?)?;
-    remove_chain(k, b, sections, junctions, tol)?;
-=======
     corners: &[FaceId],
     tol: f64,
 ) -> Result<()> {
     let input = validation::standing(k, &mut b.clone_standing_for_self()?)?;
     remove_chain(k, b, sections, junctions, corners, tol)?;
->>>>>>> nguyenhien
     b.refresh_cached_topology();
     let found = validation::standing(k, &mut b.clone_standing_for_self()?)?;
     validate_chain(&input, &found)
@@ -784,21 +754,15 @@ impl Band {
         })
     }
 
-<<<<<<< HEAD
-=======
     #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
     fn plan(
         &self,
         k: &Kernel,
         b: &Brep,
         id: FaceId,
         tol: f64,
-<<<<<<< HEAD
-=======
         corner_faces: &BTreeMap<FaceId, Corner>,
         third: &BTreeMap<(FaceId, FaceId), FaceId>,
->>>>>>> nguyenhien
         junctions: &mut BTreeMap<EdgeId, Junction>,
     ) -> Result<Section> {
         let rail = edge_curve(b, self.rails[0])?;
@@ -851,9 +815,6 @@ impl Band {
             }
             orientation = sense;
             let near = (vertex::point(b, vertices[0])? + vertex::point(b, vertices[1])?) * 0.5;
-<<<<<<< HEAD
-            let (origin, normal) = if next.is_some() {
-=======
             let corner = next.filter(|n| corner_faces.contains_key(n));
             let (origin, normal) = if let Some(c) = corner {
                 // At a corner the sharp edge runs on to the third support, where the three
@@ -867,7 +828,6 @@ impl Band {
                 }
                 (plane.point, plane.normal.unitize()?)
             } else if next.is_some() {
->>>>>>> nguyenhien
                 // A shared circular section lies in the rolling ball's normal plane.
                 let curve = edge_curve(b, eid)?;
                 let arc = Ellipse::is_nurb_curve_circle(k, curve, None)?
@@ -980,20 +940,6 @@ fn sharp_corner(spine: &ExactBlend, near: Point3, origin: Point3, normal: Vec3) 
     }
 }
 
-<<<<<<< HEAD
-fn check_connected(first: FaceId, bands: &BTreeMap<FaceId, Band>) -> Result<()> {
-    let mut visit = vec![first];
-    let mut seen = BTreeSet::new();
-    while let Some(f) = visit.pop() {
-        if seen.insert(f) {
-            let band = bands
-                .get(&f)
-                .ok_or_else(|| defect("a band's neighbours are drawn from the bands"))?;
-            visit.extend(band.adjacent.into_iter().flatten());
-        }
-    }
-    if seen.len() != bands.len() {
-=======
 fn check_connected(
     first: FaceId,
     bands: &BTreeMap<FaceId, Band>,
@@ -1019,7 +965,6 @@ fn check_connected(
         }
     }
     if seen.len() != bands.len() + corners.len() {
->>>>>>> nguyenhien
         return Err(refused(R::NotOneTangentChain));
     }
     Ok(())

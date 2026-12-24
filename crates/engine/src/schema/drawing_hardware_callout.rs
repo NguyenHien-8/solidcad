@@ -14,10 +14,7 @@ use super::hole_callout::HoleFeatureParam;
 #[schemars(deny_unknown_fields)]
 pub struct AddParams {
     /// The view to put the callout on: a view of the part, or its flat pattern view.
-<<<<<<< HEAD
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
->>>>>>> nguyenhien
     pub view: ViewIdParam,
     /// The feature whose hole carries the hardware: the Hole feature, or the pattern or mirror that copied it
     /// (`sheet.flat_pattern` lists each hardware hole's feature).

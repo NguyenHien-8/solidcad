@@ -37,11 +37,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&CONFIGURE_CONTRACT)
         .output(output_schema_for::<ConfigTableReply>)
         .params(
-<<<<<<< HEAD
-        "params?: [parameter names]; features?: [feature names or ids]; joints?: [joint ids or names]; materials?: [body names]; appearances?: [body names]; folders?: [folder ids or names] (columns to add; with no rows yet, a \"Default\" row takes the current values)",
-=======
         "params?: [parameter names]; features?: [feature names or ids]; joints?: [joint ids or names]; occurrences?: [placement ids]; materials?: [body names]; appearances?: [body names]; folders?: [folder ids or names]; welds?: [weld ids] (columns to add; with no rows yet, a \"Default\" row takes the current values)",
->>>>>>> nguyenhien
     ),
     CommandSpec::new("config.table", "Display Configuration Table", crate::checked!("config.table", show_table))
         .at("SOLID", "CONFIGURE")
@@ -54,11 +50,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .icon("configuration_table")
         .contract(&COLUMN_CONTRACT)
         .output(output_schema_for::<ConfigTableReply>)
-<<<<<<< HEAD
-        .params("param? | feature? | joint? | material? | appearance? | folder? (target name or id); delete?: bool"),
-=======
         .params("param? | feature? | joint? | occurrence? (id) | material? | appearance? | folder? (target name or id) | weld? (weld id); delete?: bool"),
->>>>>>> nguyenhien
     CommandSpec::new("config.row", "Configuration Row", crate::checked!("config.row", row))
         .icon("configuration_table")
         .contract(&ROW_EDIT_CONTRACT)
@@ -124,12 +116,8 @@ fn folder_id(s: &Session, value: &Value, cmd: &str) -> Result<ObjectId> {
 }
 
 fn column_of(s: &Session, p: &Value, cmd: &str) -> Result<Column> {
-<<<<<<< HEAD
-    const TARGETS: &[&str] = &["param", "feature", "joint", "material", "appearance", "component_appearance", "face_appearance", "folder"];
-=======
     const TARGETS: &[&str] =
         &["param", "feature", "joint", "occurrence", "material", "appearance", "component_appearance", "face_appearance", "folder", "weld"];
->>>>>>> nguyenhien
     if TARGETS.iter().filter(|k| p.get(**k).is_some()).count() != 1 {
         let named = TARGETS.iter().map(|k| format!("`{k}`")).collect::<Vec<_>>();
         let mut message = format!("give exactly one configuration target: {} or {}", named[..named.len() - 1].join(", "), named[named.len() - 1]);
@@ -212,8 +200,6 @@ fn column_of(s: &Session, p: &Value, cmd: &str) -> Result<Column> {
             return Ok(if appearance { Column::Appearance(body) } else { Column::Material(body) });
         }
     }
-<<<<<<< HEAD
-=======
     if let Some(value) = p.get("occurrence") {
         let id = value.as_u64().ok_or_else(|| bad(cmd, "`occurrence` must be a placement id"))?;
         if bool_(p, "delete") != Some(true) && !s.doc.occurrences.iter().any(|o| o.id == id) {
@@ -221,7 +207,6 @@ fn column_of(s: &Session, p: &Value, cmd: &str) -> Result<Column> {
         }
         return Ok(Column::SuppressOccurrence(id));
     }
->>>>>>> nguyenhien
     if let Some(value) = p.get("joint") {
         let key = value
             .as_str()
@@ -257,8 +242,6 @@ fn column_of(s: &Session, p: &Value, cmd: &str) -> Result<Column> {
     if let Some(id) = p.get("feature").and_then(Value::as_u64) {
         return s.doc.feature(id).map(|_| Column::Suppress(id)).ok_or_else(|| bad(cmd, format!("no feature {id}")));
     }
-<<<<<<< HEAD
-=======
     if let Some(value) = p.get("weld") {
         let id = value.as_u64().ok_or_else(|| bad(cmd, "`weld` must be a weld's id, as weld.create returned it"))?;
         if !s.doc.welds.iter().any(|w| w.id == id) {
@@ -266,7 +249,6 @@ fn column_of(s: &Session, p: &Value, cmd: &str) -> Result<Column> {
         }
         return Ok(Column::SuppressWeld(id));
     }
->>>>>>> nguyenhien
     let f = str_(p, "feature").ok_or_else(|| bad(cmd, "give `param` or `feature`"))?;
     feature_id(s, f, cmd).map(Column::Suppress)
 }
@@ -334,11 +316,6 @@ fn configure(s: &mut Session, p: &Value) -> Result<Value> {
             add_column(s, c, cmd)?;
         }
     }
-<<<<<<< HEAD
-    for (plural, singular) in
-        [("joints", "joint"), ("component_appearances", "component_appearance"), ("face_appearances", "face_appearance"), ("folders", "folder")]
-    {
-=======
     for (plural, singular) in [
         ("joints", "joint"),
         ("occurrences", "occurrence"),
@@ -347,7 +324,6 @@ fn configure(s: &mut Session, p: &Value) -> Result<Value> {
         ("folders", "folder"),
         ("welds", "weld"),
     ] {
->>>>>>> nguyenhien
         if let Some(values) = p.get(plural) {
             let values = values
                 .as_array()
@@ -429,15 +405,12 @@ fn table(s: &Session, cmd: &str) -> Result<ConfigTable> {
         .iter()
         .map(|column| {
             let label = match column {
-<<<<<<< HEAD
-=======
                 Column::SuppressOccurrence(id) => {
                     format!(
                         "Suppress Occurrence: {}",
                         s.doc.occurrences.iter().find(|o| o.id == *id).map(|o| o.name.clone()).unwrap_or_else(|| id.to_string())
                     )
                 }
->>>>>>> nguyenhien
                 Column::SuppressJoint(id) => {
                     format!("Suppress Joint: {}", s.doc.joint(*id).map(|j| j.name.clone()).unwrap_or_else(|| id.to_string()))
                 }
@@ -451,8 +424,6 @@ fn table(s: &Session, cmd: &str) -> Result<ConfigTable> {
                         solidcraft_doc::persistent_name::split_feature(&target.name).map(|(_, role)| role).unwrap_or(&target.name)
                     )
                 }
-<<<<<<< HEAD
-=======
                 Column::SuppressWeld(id) => format!(
                     "Suppress Weld: {}",
                     s.doc
@@ -461,7 +432,6 @@ fn table(s: &Session, cmd: &str) -> Result<ConfigTable> {
                         .find(|w| w.id == *id)
                         .map_or_else(|| id.to_string(), |w| w.label.clone().unwrap_or_else(|| format!("W{}", w.number)))
                 ),
->>>>>>> nguyenhien
                 Column::SuppressFolder(id) => {
                     format!("Suppress Folder: {}", s.doc.timeline_group(*id).map(|g| g.name.clone()).unwrap_or_else(|| id.to_string()))
                 }
@@ -497,8 +467,6 @@ fn column(s: &mut Session, p: &Value) -> Result<Value> {
                 r.cells.remove(i);
             }
         }
-<<<<<<< HEAD
-=======
         // Placements have no manual suppression switch. Removing the column releases this
         // override, while a suppressed pattern can still keep the same placement inactive.
         if let Column::SuppressOccurrence(id) = c
@@ -506,7 +474,6 @@ fn column(s: &mut Session, p: &Value) -> Result<Value> {
         {
             s.refresh();
         }
->>>>>>> nguyenhien
     } else {
         add_column(s, c, cmd)?;
     }
@@ -525,17 +492,12 @@ fn row(s: &mut Session, p: &Value) -> Result<Value> {
             (Some(i), s.doc.configs.rows.get(i).map(|r| r.name.clone()).unwrap_or_default())
         }
         _ => {
-<<<<<<< HEAD
-            let name =
-                str_(p, "name").map(str::trim).filter(|n| !n.is_empty() && n.len() <= 128).ok_or_else(|| bad(cmd, "`name` is required"))?.to_string();
-=======
             let given = str_(p, "name");
             let name = given
                 .map(str::trim)
                 .filter(|n| !n.is_empty() && n.len() <= 128)
                 .ok_or_else(|| bad(cmd, crate::schema::config::row_name_refusal(given)))?
                 .to_string();
->>>>>>> nguyenhien
             (s.doc.configs.rows.iter().position(|r| r.name == name), name)
         }
     };
@@ -624,23 +586,16 @@ fn row(s: &mut Session, p: &Value) -> Result<Value> {
                                     .is_some_and(|f| f.name == *k && s.doc.features.iter().filter(|other| other.name == f.name).count() == 1)
                         }
                         Column::SuppressJoint(id) => *k == format!("suppress_joint:{id}") || s.doc.joint(*id).is_some_and(|j| j.name == *k),
-<<<<<<< HEAD
-=======
                         Column::SuppressWeld(id) => *k == format!("suppress_weld:{id}"),
->>>>>>> nguyenhien
                         Column::SuppressFolder(id) => s
                             .doc
                             .timeline_group(*id)
                             .is_some_and(|g| g.name == *k && s.doc.timeline_groups.iter().filter(|other| other.name == g.name).count() == 1),
-<<<<<<< HEAD
-                        Column::Material(_) | Column::Appearance(_) | Column::ComponentAppearance(_) | Column::FaceAppearance(_) => false,
-=======
                         Column::SuppressOccurrence(_)
                         | Column::Material(_)
                         | Column::Appearance(_)
                         | Column::ComponentAppearance(_)
                         | Column::FaceAppearance(_) => false,
->>>>>>> nguyenhien
                     })
                 })
                 .ok_or_else(|| bad(cmd, format!("`{k}` is not a column (config.column adds one)")))?;
@@ -669,14 +624,10 @@ fn row(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(cmd, "configuration name already exists"));
     }
     for (column, value) in s.doc.configs.columns.iter().zip(&cells) {
-<<<<<<< HEAD
-        if matches!(column, Column::Suppress(_) | Column::SuppressJoint(_) | Column::SuppressFolder(_)) {
-=======
         if matches!(
             column,
             Column::Suppress(_) | Column::SuppressJoint(_) | Column::SuppressOccurrence(_) | Column::SuppressFolder(_) | Column::SuppressWeld(_)
         ) {
->>>>>>> nguyenhien
             solidcraft_doc::config::suppression_cell(value).map_err(|e| bad(cmd, e.to_string()))?;
         }
     }
@@ -1545,10 +1496,7 @@ mod tests {
             base_exprs: Vec::new(),
             starts_at: None,
             constraint: None,
-<<<<<<< HEAD
-=======
             center_faces: false,
->>>>>>> nguyenhien
             dynamics: Vec::new(),
         });
         s.refresh();
@@ -2300,8 +2248,6 @@ mod tests {
         assert!(id_of(&t, "Again").unwrap() > long, "{t}");
     }
 
-<<<<<<< HEAD
-=======
     /// A row's name is 1 to 128 bytes once spaces at either end are dropped. A name over that says
     /// how long it is and what the limit is.
     #[test]
@@ -2333,7 +2279,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A row put on a copy of the session ([`super::put_row`]) is what activating it makes: a row that
     /// sets a sketch pattern's count rewrites the pattern's copies in the design as `config.activate`
     /// does, and the model draws them, while the session it was copied from is left as it was.
@@ -3377,8 +3322,6 @@ mod tests {
         assert!(s.doc.configuration_matches());
     }
 
-<<<<<<< HEAD
-=======
     /// #24180 W36: a configuration can suppress a weld: its column is keyed by the weld's label or
     /// W-number, a row turns it off or on, the table says whether the design matches, the column is
     /// saved, and deleting the weld removes its column.
@@ -3419,7 +3362,6 @@ mod tests {
         assert!(s.doc.configs.rows.iter().all(|r| r.cells.len() == 1));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn suppress_joint_refuses_new_conflicts_and_errors_but_allows_existing_conflicts() {
         let mut s = Session::default();
@@ -3589,8 +3531,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn suppress_occurrence_changes_only_one_placement_of_a_linked_part() {
         let dir = tempfile::tempdir().unwrap();
         let source = dir.path().join("plate.sc");
@@ -3868,7 +3808,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn suppress_folder_toggles_nested_features_and_joints_per_row() {
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Base", "name": "Base"}));
@@ -3947,10 +3886,7 @@ mod tests {
             base_exprs: Vec::new(),
             starts_at: None,
             constraint: None,
-<<<<<<< HEAD
-=======
             center_faces: false,
->>>>>>> nguyenhien
             dynamics: Vec::new(),
         };
 

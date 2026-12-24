@@ -229,9 +229,6 @@ impl Piece {
                 b,
                 w1,
                 kappa,
-<<<<<<< HEAD
-            } => ok(a) && ok(p1) && ok(b) && *w1 > 0.0 && *kappa > 0.0 && kappa.is_finite(),
-=======
             } => {
                 ok(a)
                     && ok(p1)
@@ -241,7 +238,6 @@ impl Piece {
                     && *kappa > 0.0
                     && kappa.is_finite()
             }
->>>>>>> nguyenhien
         }
     }
 
@@ -607,8 +603,6 @@ mod tests {
             r2: 1.0,
         };
         assert!(fit_certified(&k, &planar(), r, 1e-9).is_err());
-<<<<<<< HEAD
-=======
         for (w1, kappa) in [
             (f64::INFINITY, 1.0),
             (f64::NAN, 1.0),
@@ -632,7 +626,6 @@ mod tests {
                 "w1={w1} kappa={kappa}"
             );
         }
->>>>>>> nguyenhien
     }
 
     #[test]

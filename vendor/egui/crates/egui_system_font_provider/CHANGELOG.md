@@ -6,8 +6,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 Nothing new
 
@@ -16,5 +14,4 @@ Nothing new
 Nothing new
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - Initial release

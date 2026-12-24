@@ -1635,8 +1635,6 @@ fn default_placed_parts_list_shifts_left_when_right_column_hits_title_block() {
     assert!((b1.max.y - b2.max.y).abs() < 1e-6, "second stays aligned with the top margin: {b1:?} vs {b2:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// #26831: on a sheet whose zones move the drawing border in (an explicit ASME standard), tables
 /// added with no `place` are kept clear of one another, of the title block and of the zone strip
 /// in the sheet as it is drawn, not in its stored border.
@@ -1670,7 +1668,6 @@ fn default_placed_tables_keep_clear_in_an_asme_sheets_drawing_space() {
     }
 }
 
->>>>>>> nguyenhien
 /// The ribbon's Revision Table puts the drawing's revision table on the sheet it names, at its
 /// bottom left, as `drawing.table.add` with kind `revision` does, in one undo step; a sheet the
 /// drawing hasn't got is refused and changes nothing.
@@ -1702,8 +1699,6 @@ fn the_ribbons_revision_table_goes_on_the_sheet() {
     assert_eq!(s.undo.len(), steps + 1);
     assert_eq!(s.drawing("test").unwrap().tables.len(), 1);
 }
-<<<<<<< HEAD
-=======
 
 /// A revision table placed with its first row clears the tables already on the sheet with that row
 /// in it: an empty revision table at the bottom left, then the ribbon's Revision Table with a first
@@ -1723,4 +1718,3 @@ fn a_revision_table_with_its_first_row_stacks_clear_of_the_others() {
     assert!(shared.x <= 1e-6 || shared.y <= 1e-6, "tables must not overlap: {a:?} vs {b:?}");
     assert!((b.min.y - a.max.y - TABLE_GAP_MM).abs() < 1e-6, "the second stacks a gap above the first: {a:?} vs {b:?}");
 }
->>>>>>> nguyenhien

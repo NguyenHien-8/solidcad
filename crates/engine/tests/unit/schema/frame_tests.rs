@@ -508,11 +508,7 @@ fn a_corner_entry_reads_both_shapes() {
 
 #[test]
 fn the_multi_trim_schema_takes_what_the_handler_reads() {
-<<<<<<< HEAD
-    assert_keys(input_schema_for::<MultiTrimParams>(), &["feature", "flip", "gap", "kind", "members", "remove"]);
-=======
     assert_keys(input_schema_for::<MultiTrimParams>(), &["coped", "feature", "flip", "gap", "kind", "members", "remove"]);
->>>>>>> nguyenhien
     let schema = input_schema_for::<MultiTrimParams>();
     let schema = schema.as_value();
     for (p, takes) in [
@@ -520,11 +516,8 @@ fn the_multi_trim_schema_takes_what_the_handler_reads() {
         (json!({"feature": 3, "members": ["l2", {"line": "l1"}], "kind": "butt", "flip": true}), true),
         (json!({"feature": "F", "members": [{"feature": "F", "line": "l1"}, "l2"], "remove": true}), true),
         (json!({"feature": "F", "members": ["l1", "l2"], "gap": 2}), true),
-<<<<<<< HEAD
-=======
         (json!({"feature": "F", "members": ["l1", "l2"], "kind": "butt", "coped": true}), true),
         (json!({"feature": "F", "members": ["l1", "l2"], "coped": "yes"}), false),
->>>>>>> nguyenhien
         (json!({"feature": "F", "members": ["l1"]}), false),
         (json!({"feature": "F", "members": ["l1", 2]}), false),
         (json!({"feature": "F", "members": ["l1", "l2"], "kind": "coped_butt"}), false),
@@ -953,8 +946,6 @@ fn cope_contracts_and_physical_dxf_reply_conform() {
     let err = s.execute("frame.export_cope_dxf", &json!({"member":"Rail", "end":"start", "typo":true})).unwrap_err();
     assert!(err.to_string().contains("typo"));
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_feature_key_of_the_wrong_kind_is_refused_by_its_name_not_as_a_bracketed_pair() {
@@ -989,4 +980,3 @@ fn a_feature_key_of_the_wrong_kind_is_refused_by_its_name_not_as_a_bracketed_pai
     let message = Session::default().execute("route.body", &json!({"route": null})).unwrap_err().to_string();
     assert_eq!(message, "invalid parameters for `route.body`: `route` must be an id or a name");
 }
->>>>>>> nguyenhien

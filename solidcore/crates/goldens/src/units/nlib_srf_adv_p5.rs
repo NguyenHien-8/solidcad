@@ -390,10 +390,7 @@ fn options(i: &Inputs) -> Result<adv::SkinBoundaryOptions, HarnessError> {
         dir: Direction::from_flag(i.dir).ok_or_else(|| harness("bad direction flag"))?,
         ts: i.ts.clone(),
         kns: i.kns.clone(),
-<<<<<<< HEAD
-=======
         homogeneous_spacing: false,
->>>>>>> nguyenhien
     })
 }
 

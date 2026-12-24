@@ -20,11 +20,8 @@ struct App {
     no_design: bool,
     fail_commit: bool,
     unchanged_at_commit: Option<PathBuf>,
-<<<<<<< HEAD
-=======
     /// Each path `hidden_beside_import` was asked about.
     hidden_asked: std::cell::RefCell<Vec<PathBuf>>,
->>>>>>> nguyenhien
     /// The sensitive group `app.write` is in, and the groups the user granted.
     write_group: Option<String>,
     groups: BTreeSet<String>,
@@ -52,13 +49,10 @@ struct App {
     reply_bytes: usize,
 }
 impl PluginHost for App {
-<<<<<<< HEAD
-=======
     fn hidden_beside_import(&self, _: &Path, relative: &Path) -> bool {
         self.hidden_asked.borrow_mut().push(relative.to_path_buf());
         relative.components().any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
     }
->>>>>>> nguyenhien
     fn time_limit_clock_stopped(&self) -> bool {
         !self.real_clock
     }
@@ -2764,10 +2758,7 @@ fn folder_reads_confine_paths_resolve_case_and_share_the_import_budgets() {
     let mut importing = make();
     importing.import = Some(ImportState {
         dir: Dir::open_ambient_dir(&root, cap_std::ambient_authority()).unwrap(),
-<<<<<<< HEAD
-=======
         folder: root.clone(),
->>>>>>> nguyenhien
         dialog: None,
         name: "Part.BIN".into(),
         input_folder: true,
@@ -2799,8 +2790,6 @@ fn folder_reads_confine_paths_resolve_case_and_share_the_import_budgets() {
     {
         std::os::unix::fs::symlink(root.join("Part.BIN"), root.join("linked")).unwrap();
         assert!(make().read("library".into(), "linked".into(), 0, 1).is_err());
-<<<<<<< HEAD
-=======
         // A link beside the import is refused before the host, which may follow it, sees the path.
         std::os::unix::fs::symlink(root.join("parts"), root.join("linked-parts")).unwrap();
         source::Host::size(&mut importing, "parts/sub.bin".into()).unwrap();
@@ -2812,7 +2801,6 @@ fn folder_reads_confine_paths_resolve_case_and_share_the_import_budgets() {
             assert!(format!("{refused:?}").contains("links are not followed"), "{path}: {refused:?}");
         }
         assert!(importing.host.hidden_asked.borrow().is_empty());
->>>>>>> nguyenhien
     }
     // Each state keeps the folder open, and Windows refuses to delete an open folder (os error 32).
     drop((allowed, edge, importing, exhausted, cancelled));

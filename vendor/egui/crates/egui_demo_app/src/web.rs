@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-use eframe::wasm_bindgen::{self, prelude::*};
-=======
 use eframe::wasm_bindgen::prelude::*;
->>>>>>> nguyenhien
 
 use crate::WrapApp;
 

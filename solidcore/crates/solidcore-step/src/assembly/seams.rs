@@ -17,11 +17,8 @@
 //! circles about it, a half torus bounded by its rims) gets a seam round the tube at a vertex's
 //! angle, on the face's side of the tube; one winding round its tube (an elbow's wall) a circle
 //! about the axis. A spline closed both ways is refused for now.
-<<<<<<< HEAD
-=======
 //! Two loops alone on a surface closed in the direction they wind in only, written winding the
 //! same way, bound the band between them: one is turned round ([`Assembly::band_rims`]).
->>>>>>> nguyenhien
 //!
 //! A face bounded by a slit alone (a loop out along edges and straight back, of no (u, v) area)
 //! on a closed surface is all of that surface less a cut of none: its slit is made its seams
@@ -36,15 +33,12 @@
 //! ball with holes that all miss its seam, as OpenCASCADE writes it) has no loop round its axis:
 //! it gets the sphere's own seam, the meridian from pole to pole out and back, as its outer
 //! bound, clear of its loops, which are its holes ([`Assembly::complete_outsides`]).
-<<<<<<< HEAD
-=======
 //!
 //! A face on a sphere, a torus or a revolution closed at both poles that is bounded by such loops
 //! alone (its file writes no seam) says which side of them it is only by the way they run, and a
 //! file may have that wrong. It is completed where the way they run is proved right: by a face
 //! beside it whose own loops are ([`Assembly::patch_beside`]), or on a sphere by the loops
 //! themselves, each having the others on its left ([`Assembly::complete_sphere_outside`]).
->>>>>>> nguyenhien
 
 use crate::vec::Vec3Geom as _;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -57,11 +51,7 @@ use solidcore_ops::pcurve;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Curve as BCurve, Curve2, Frame, Surface as BSurface, Vertex};
 
-<<<<<<< HEAD
-use super::{Assembly, Bound, EdgeB, R, index, unsupported};
-=======
 use super::{Assembly, Bound, EdgeB, MAX_NAMED_FAILURES, R, index, unsupported};
->>>>>>> nguyenhien
 use solidcore::math::det;
 
 /// Samples per edge when following a loop around the axis.
@@ -71,11 +61,8 @@ const SAMPLES: usize = 16;
 const MAX_HALVINGS: u32 = 4;
 /// Points along a face's slits tried to settle which side of its loops the face is.
 const MAX_SLIT_POINTS: usize = 12;
-<<<<<<< HEAD
-=======
 /// A sphere face's rims tried for the one its sphere's upper pole is put in.
 const MAX_SEATS: usize = 12;
->>>>>>> nguyenhien
 /// Edges split to place seams, per solid.
 const MAX_SPLITS: usize = 10_000;
 
@@ -92,8 +79,6 @@ fn wrap_by(x: f64, period: f64) -> f64 {
     x - (x / period).round() * period
 }
 
-<<<<<<< HEAD
-=======
 /// What a loop sweeps about an axis, followed once round ([`Assembly::sweep`]).
 struct Sweep {
     /// Whole turns about the axis, counter-clockwise.
@@ -104,7 +89,6 @@ struct Sweep {
     error: f64,
 }
 
->>>>>>> nguyenhien
 /// The turns a loop makes round a surface periodic in u, v or both, counted sample by sample.
 pub(crate) struct Turns {
     periods: [Option<f64>; 2],
@@ -199,8 +183,6 @@ fn widest_free(samples: &[[f64; 2]], k: usize, radius: f64, tol: f64) -> Option<
     (0.5 * gap * radius > 4.0 * tol).then(|| wrap(from + 0.5 * gap))
 }
 
-<<<<<<< HEAD
-=======
 /// An edge's interval in [`SAMPLES`] equal parts, whose pieces' hulls lie close to its curve.
 fn parts([lo, hi]: [f64; 2]) -> impl Iterator<Item = [f64; 2]> {
     let at = move |k: usize| lo + (hi - lo) * k as f64 / SAMPLES as f64;
@@ -217,7 +199,6 @@ fn rims(face: &super::FaceB) -> Option<Vec<Vec<(u32, bool)>>> {
     loops.collect::<Option<Vec<_>>>().filter(|l| !l.is_empty())
 }
 
->>>>>>> nguyenhien
 /// The path a slit runs out along: a loop that runs out along a chain of edges and straight back
 /// along it, each edge used once each way, started at one of its two turns; `None` for any
 /// other loop.
@@ -329,8 +310,6 @@ fn axis(s: &BSurface) -> Option<Axis> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `s` is a surface of revolution whose meridians run from a pole to a pole (a sphere, a
 /// revolution whose profile ends on its axis at both ends).
 fn closed_at_both_poles(s: &BSurface) -> R<bool> {
@@ -339,7 +318,6 @@ fn closed_at_both_poles(s: &BSurface) -> R<bool> {
     Ok(axis.is_some_and(|ax| ax.poles.iter().all(Option::is_some)))
 }
 
->>>>>>> nguyenhien
 /// The seam frame of a B-spline surface closed in one parameter only ([`Kind::Iso`]): its line at
 /// the start of that parameter's knots (the column at the first u knot for a surface closed
 /// around u, the row at the first v knot for one closed around v), and the points the other
@@ -636,9 +614,6 @@ impl Assembly<'_> {
     /// loops bound several disjoint bands (or bands and pole caps) on the same periodic surface
     /// is split into one face per band in `self.faces` and `shells` before each piece gets its
     /// seam. Returns `(seams_added, faces_split)`.
-<<<<<<< HEAD
-    pub(crate) fn add_seams(&mut self, shells: &mut [Vec<(u32, bool)>]) -> R<(usize, usize)> {
-=======
     ///
     /// A face with one bound around an open surface has no pole to close at and is refused. The
     /// refusal names every such face (up to [`MAX_NAMED_FAILURES`]), the first first, so a reader
@@ -658,7 +633,6 @@ impl Assembly<'_> {
     /// [`Self::add_seams`], going on past each face with one bound around an open surface: its
     /// file face is added to `unclosed`.
     fn seam_faces(&mut self, shells: &mut [Vec<(u32, bool)>], unclosed: &mut Vec<u64>) -> R<(usize, usize)> {
->>>>>>> nguyenhien
         let mut added = 0;
         let mut split_faces = 0;
         let mut splits = 0;
@@ -748,44 +722,28 @@ impl Assembly<'_> {
                 return Err(format!("face #{step}: {}", unsupported("a face winding around a surface with no seam frame")));
             };
             if let ([a, b], []) | ([], [a, b]) = (up.as_slice(), down.as_slice())
-<<<<<<< HEAD
-                && let Some([lower, upper]) = self.cone_band_rims(face, &ax, [*a, *b])
-            {
-                // The whole bounds each wind once. Between their disjoint height ranges the
-                // interior is above the lower rim and below the upper rim.
-                let reverse = if up.is_empty() { lower } else { upper };
-=======
                 && let Some([lower, upper]) = self.band_rims(face, &ax, [*a, *b], periods, &eval)?
             {
                 // The face is between the rims. It lies above a loop running +u and on the side
                 // of lower u of one running +v, so the rim that runs the other way is turned.
                 let (runs_up, runs_down) = if ax.kind.winds_in() == 1 { (upper, lower) } else { (lower, upper) };
                 let reverse = if up.is_empty() { runs_up } else { runs_down };
->>>>>>> nguyenhien
                 let Some(Bound::Edges(rim)) = self.faces.get_mut(fi).and_then(|f| f.loops.get_mut(reverse)) else {
                     return Err("loop reference".into());
                 };
                 super::reverse(rim);
                 self.inner_loops_turned += 1;
-<<<<<<< HEAD
-                up = vec![lower];
-                down = vec![upper];
-=======
                 up = vec![runs_up];
                 down = vec![runs_down];
->>>>>>> nguyenhien
             }
             // The face lies to the left of its loops in (u, v): above a loop running +u, and on
             // the side of lower u of a loop running +v.
             let (left_of_up, left_of_down) = if ax.kind.winds_in() == 1 { (ax.poles[0], ax.poles[1]) } else { (ax.poles[1], ax.poles[0]) };
-<<<<<<< HEAD
-=======
             if let ([_], [], None) | ([], [_], None) = (up.as_slice(), down.as_slice(), if down.is_empty() { left_of_up } else { left_of_down }) {
                 unclosed.push(step);
                 fi += 1;
                 continue;
             }
->>>>>>> nguyenhien
             match (up.as_slice(), down.as_slice()) {
                 ([l], []) => self.pole_seam(fi, *l, &ax, left_of_up, &eval)?,
                 ([], [l]) => self.pole_seam(fi, *l, &ax, left_of_down, &eval)?,
@@ -803,38 +761,6 @@ impl Assembly<'_> {
         Ok((added, split_faces))
     }
 
-<<<<<<< HEAD
-    /// Identify the lower and upper rims of one conical band. The winding walk has already
-    /// counted one turn over each complete bound. Only order the rims when their axial ranges
-    /// are disjoint, accounting for the whole span of every constituent edge and its tolerance.
-    fn cone_band_rims(&self, face: &super::FaceB, ax: &Axis, [a, b]: [usize; 2]) -> Option<[usize; 2]> {
-        if !matches!(face.surface, BSurface::Cone { .. }) || face.loops.len() != 2 {
-            return None;
-        }
-        let height = |i| {
-            let Bound::Edges(edges) = face.loops.get(i)? else { return None };
-            let mut height: Option<Ivl> = None;
-            for &(edge, _) in edges {
-                let edge = self.edges.get(edge as usize)?;
-                let range = crate::kernel::curve_axis_range(&edge.curve, edge.interval, ax.origin, ax.z)?;
-                let reach = self.tol.max(edge.tolerance).max(edge.pcurve_tolerance);
-                let range = range + Ivl::new(-reach, reach);
-                if !range.is_finite() {
-                    return None;
-                }
-                height = Some(height.map_or(range, |h| h.hull(range)));
-            }
-            height
-        };
-        let (a_height, b_height) = (height(a)?, height(b)?);
-        if a_height.hi < b_height.lo {
-            Some([a, b])
-        } else if b_height.hi < a_height.lo {
-            Some([b, a])
-        } else {
-            None
-        }
-=======
     /// The rims of the one band that two loops winding alike can bound, the one at the lower
     /// across-seam parameter first: `None` unless they are the face's only loops, the surface
     /// closes in the direction they wind in alone (on a torus two rims bound a band on either
@@ -891,7 +817,6 @@ impl Assembly<'_> {
             (Some([a_lo, _]), Some([_, b_hi])) if b_hi < a_lo => Some([b, a]),
             _ => None,
         })
->>>>>>> nguyenhien
     }
 
     /// Split face `fi`, whose loops wind around its periodic surface more than once (e.g. both
@@ -1244,16 +1169,11 @@ impl Assembly<'_> {
                         // The new vertex is the pole, as the face's parameters have it.
                         if let Some(x) = self.vertices.get_mut(v as usize) {
                             let gap = Vec3::from(x.point).dist(*pole);
-<<<<<<< HEAD
-                            x.point = arr(*pole);
-                            x.tolerance = x.tolerance.max(1.5 * gap);
-=======
                             if !(gap <= super::MAX_TOLERANCE) {
                                 return Err(format!("a vertex lies {gap} mm off a pole"));
                             }
                             x.point = arr(*pole);
                             x.tolerance = x.tolerance.max(super::vertex_cover(gap, 0.0));
->>>>>>> nguyenhien
                         }
                         // Either piece may pass through another pole; neither through this one,
                         // which is now an end of both (`through_at` takes no pole at an end).
@@ -1514,26 +1434,17 @@ impl Assembly<'_> {
     }
 
     /// A new edge on `curve` over `interval` between `vertices`, each vertex's tolerance raised to
-<<<<<<< HEAD
-    /// cover its gap to the curve's end.
-=======
     /// cover its gap to the curve's end ([`super::vertex_cover`]). Refused where a gap is over
     /// [`super::MAX_TOLERANCE`].
->>>>>>> nguyenhien
     fn new_edge(&mut self, curve: BCurve, interval: [f64; 2], vertices: [u32; 2]) -> R<u32> {
         let c = CurveEval::new(&curve).map_err(|m| m.to_string())?;
         for (t, v) in interval.into_iter().zip(vertices) {
             let gap = c.point(t).ok_or("seam point")?.dist(self.vpoint(v)?);
-<<<<<<< HEAD
-            if let Some(x) = self.vertices.get_mut(v as usize) {
-                x.tolerance = x.tolerance.max(1.5 * gap);
-=======
             if !(gap <= super::MAX_TOLERANCE) {
                 return Err(format!("a new edge's vertex lies {gap} mm off its curve"));
             }
             if let Some(x) = self.vertices.get_mut(v as usize) {
                 x.tolerance = x.tolerance.max(super::vertex_cover(gap, 0.0));
->>>>>>> nguyenhien
             }
         }
         let i = index(self.edges.len())?;
@@ -1549,14 +1460,6 @@ impl Assembly<'_> {
         Ok(i)
     }
 
-<<<<<<< HEAD
-    /// Leave out of each face its bounds that are slits (a loop out along edges and straight back,
-    /// of no (u, v) area) when the face has a bound that is not one, and no other face uses the
-    /// slit's edges: the slit lies inside the face and takes nothing from it, but the portable
-    /// B-rep refuses a loop of no area, and with it the face and the solid. Returns how many
-    /// bounds were left out.
-    pub(crate) fn drop_inner_slits(&mut self) -> usize {
-=======
     /// Whether the loop `es` walks edges that branch like a tree out and back: each edge once each
     /// way, one after another, and no way round among them. Such a loop encloses nothing.
     pub(crate) fn walks_a_tree(&self, es: &[(u32, bool)]) -> R<bool> {
@@ -1584,7 +1487,6 @@ impl Assembly<'_> {
     /// poles, where a part of it can be the surface's seam ([`Assembly::mark_seam_outer`]).
     /// Returns how many bounds were left out.
     pub(crate) fn drop_inner_slits(&mut self) -> R<usize> {
->>>>>>> nguyenhien
         let mut uses: std::collections::HashMap<u32, usize> = std::collections::HashMap::new();
         for face in &self.faces {
             for l in &face.loops {
@@ -1595,15 +1497,6 @@ impl Assembly<'_> {
                 }
             }
         }
-<<<<<<< HEAD
-        let alone = |l: &Bound| match l {
-            Bound::Edges(es) => es.len() >= 2 && slit_path(es).is_some() && es.iter().all(|(e, _)| uses.get(e).copied() == Some(2)),
-            Bound::Vertex(_) => false,
-        };
-        let mut dropped = 0;
-        for face in &mut self.faces {
-            let slit: Vec<bool> = face.loops.iter().enumerate().map(|(i, l)| face.outer != Some(i) && alone(l)).collect();
-=======
         let mut slits = Vec::new();
         for face in &self.faces {
             let mut of_face = Vec::new();
@@ -1619,7 +1512,6 @@ impl Assembly<'_> {
         }
         let mut dropped = 0;
         for (face, slit) in self.faces.iter_mut().zip(slits) {
->>>>>>> nguyenhien
             let count = slit.iter().filter(|s| **s).count();
             // A face of slits alone is a whole closed surface ([`Assembly::complete_slits`]).
             if count == 0 || count == face.loops.len() {
@@ -1634,11 +1526,7 @@ impl Assembly<'_> {
             });
             dropped += count;
         }
-<<<<<<< HEAD
-        dropped
-=======
         Ok(dropped)
->>>>>>> nguyenhien
     }
 
     /// Complete every face bounded by a slit alone into the whole of its surface. A slit is a
@@ -1812,12 +1700,8 @@ impl Assembly<'_> {
     /// rest so: read as the patch turned over, the solid came in with both faces on the patch
     /// and no volume. Turning such a face over is still right where the file has its loop the
     /// wrong way round, so a face is completed only where a face it shares an edge with lies on
-<<<<<<< HEAD
-    /// a torus facing the same way, or on a plane that settles the loop's way round
-=======
     /// a torus facing the same way, or settles the loop's way round, and runs the edges they
     /// share against it, while no face beside it runs one the same way
->>>>>>> nguyenhien
     /// ([`Self::patch_beside`]): then the patch is that face's, and this one is the rest. That
     /// torus may be another: two rings joined into one body are each the torus less the disc of
     /// it inside the other (#20550). The face gets the torus's two seams (a circle round the axis and one round the
@@ -1827,14 +1711,9 @@ impl Assembly<'_> {
     /// ([`Self::complete_sphere_outside`]), and one the file bounds by a vertex loop at its pole
     /// and by holes' rims gets the sphere's seam as its outer bound
     /// ([`Self::complete_sphere_round_holes`]), as one with a slit in it does
-<<<<<<< HEAD
-    /// ([`Self::complete_sphere_round_slit`]). `shells` are the solid's shells, each face with the
-    /// side it takes in its shell. Returns how many faces were completed.
-=======
     /// ([`Self::complete_sphere_round_slit`]). So is a face on a surface of revolution closed at both
     /// poles ([`Self::complete_revolved_outside`]). `shells` are the solid's shells, each face with
     /// the side it takes in its shell. Returns how many faces were completed.
->>>>>>> nguyenhien
     pub(crate) fn complete_outsides(&mut self, shells: &[Vec<(u32, bool)>]) -> R<usize> {
         let mut completed = 0;
         // Each face's side in its shell, where an oriented face takes the other one.
@@ -1849,21 +1728,6 @@ impl Assembly<'_> {
                 }
                 continue;
             }
-<<<<<<< HEAD
-            let BSurface::Torus { frame, major_radius, minor_radius, tube_start } = face.surface.clone() else { continue };
-            let loops: Vec<Vec<(u32, bool)>> = face
-                .loops
-                .iter()
-                .map(|l| match l {
-                    Bound::Edges(es) if !es.is_empty() && !super::seam_only(es) => Some(es.clone()),
-                    _ => None,
-                })
-                .collect::<Option<_>>()
-                .unwrap_or_default();
-            if loops.is_empty() {
-                continue;
-            }
-=======
             if matches!(face.surface, BSurface::PlacedRevolution { .. }) {
                 if self.complete_revolved_outside(fi, &users, sides)? {
                     completed += 1;
@@ -1872,7 +1736,6 @@ impl Assembly<'_> {
             }
             let BSurface::Torus { frame, major_radius, minor_radius, tube_start } = face.surface.clone() else { continue };
             let Some(loops) = rims(face) else { continue };
->>>>>>> nguyenhien
             let o = Vec3::from(frame.origin);
             let (x, y) = (Vec3::from(frame.x_axis), Vec3::from(frame.y_axis));
             let z = x.cross(y);
@@ -2220,15 +2083,6 @@ impl Assembly<'_> {
 
     /// A face sharing an edge with one of `loops` (of face `fi`; `users` the faces each edge
     /// bounds) lies on a surface `same` takes for face `fi`'s, and faces the same way as face `fi`;
-<<<<<<< HEAD
-    /// or it lies on a plane that settles the loops' way round (#25090): a ring or ball cut flat
-    /// is the flat and the rest of the torus or sphere round it. A plane face's outer loop runs
-    /// counter-clockwise about its normal, so a plane face whose outer loop does
-    /// ([`Self::plane_settled`]) has its loops the right way round; where, in the shell, it runs
-    /// every edge it shares with face `fi` against face `fi` (as two faces of a closed shell run
-    /// an edge they share), face `fi`'s loops are the right way round too. `sides` is each face's
-    /// side in its shell (the natural normal or not), where it differs from the face's own.
-=======
     /// or it settles the loops' way round: a ring or ball cut flat is the flat and the rest of the
     /// torus or sphere round it (#25090), and one with a blind hole is the hole's wall, its floor
     /// and the rest (#34324). On a plane, a cylinder or a cone a face's loops tell on their own
@@ -2246,7 +2100,6 @@ impl Assembly<'_> {
     /// ([`Self::drop_flat_voids`]) keeps its faces in the assembly, and they settle nothing.
     /// `sides` is each face's side in its shell (the natural normal or not), where it differs from
     /// the face's own.
->>>>>>> nguyenhien
     fn patch_beside(
         &self,
         fi: usize,
@@ -2256,24 +2109,12 @@ impl Assembly<'_> {
         same: impl Fn(&BSurface) -> bool,
     ) -> bool {
         let Some(forward) = self.faces.get(fi).map(|f| f.forward) else { return false };
-<<<<<<< HEAD
-        let mut planes: Vec<usize> = Vec::new();
-        for &(e, _) in loops.iter().flatten() {
-            for &(gi, _) in users.get(&e).into_iter().flatten() {
-                let Some(g) = self.faces.get(gi).filter(|_| gi != fi) else { continue };
-                if g.forward == forward && same(&g.surface) {
-                    return true;
-                }
-                if matches!(g.surface, BSurface::Plane { .. } | BSurface::PlaneThrough { .. }) && !planes.contains(&gi) {
-                    planes.push(gi);
-=======
         let rim: HashSet<u32> = loops.iter().flatten().map(|u| u.0).collect();
         let mut beside: Vec<usize> = Vec::new();
         for &(e, _) in loops.iter().flatten() {
             for &(gi, _) in users.get(&e).into_iter().flatten() {
                 if gi != fi && sides.contains_key(&gi) && !beside.contains(&gi) {
                     beside.push(gi);
->>>>>>> nguyenhien
                 }
             }
         }
@@ -2281,15 +2122,10 @@ impl Assembly<'_> {
         // takes the face's other side.
         let side = |f: usize| sides.get(&f).copied().or_else(|| self.faces.get(f).map(|g| g.forward));
         let Some(own) = side(fi) else { return false };
-<<<<<<< HEAD
-        for gi in planes {
-            let (Some(g), Some(theirs)) = (self.faces.get(gi), side(gi)) else { continue };
-=======
         // Whether face `gi` runs every edge it shares with face `fi` against face `fi`, in the
         // shell; `None` where they share no use.
         let against = |gi: usize| -> Option<bool> {
             let (g, theirs) = (self.faces.get(gi)?, side(gi)?);
->>>>>>> nguyenhien
             let shared: Vec<bool> = g
                 .loops
                 .iter()
@@ -2300,24 +2136,6 @@ impl Assembly<'_> {
                 .flatten()
                 .flat_map(|&(ge, gway)| loops.iter().flatten().filter(move |u| u.0 == ge).map(move |&(_, way)| (way == own) != (gway == theirs)))
                 .collect();
-<<<<<<< HEAD
-            if !shared.is_empty() && shared.iter().all(|against| *against) && self.plane_settled(gi) {
-                return true;
-            }
-        }
-        false
-    }
-
-    /// Face `gi`, on a plane, has its loops the right way round: the loop that certainly encloses
-    /// the most, by the areas integrated along the pcurves (the measure and the choice the reader
-    /// makes of every face's outer loop, [`super::largest_loop`]), runs counter-clockwise about
-    /// the plane's natural normal. The pcurves are those of the edges' NURBS forms
-    /// ([`nurbs_form`]), whose control points the plane's affine parameters map exactly (a circle
-    /// on a plane has no closed form of its own); a use with none settles nothing. The answer only
-    /// decides whether a face is completed, so pcurves that can't be made (an error of the pcurve
-    /// maker, such as a face past its limit on edge uses) settle nothing either, and the import
-    /// goes on with the face as read.
-=======
             (!shared.is_empty()).then(|| shared.iter().all(|against| *against))
         };
         let runs: Vec<(usize, Option<bool>)> = beside.into_iter().map(|gi| (gi, against(gi))).collect();
@@ -2389,7 +2207,6 @@ impl Assembly<'_> {
     /// is completed, so where the loops can't be measured (an error of the pcurve maker, such as a
     /// face past its limit on edge uses) it settles nothing, and the import goes on with the face
     /// as read.
->>>>>>> nguyenhien
     fn plane_settled(&self, gi: usize) -> bool {
         let Some(g) = self.faces.get(gi) else { return false };
         let edge_loops: Vec<Vec<(u32, bool)>> = g
@@ -2400,14 +2217,6 @@ impl Assembly<'_> {
                 Bound::Vertex(_) => None,
             })
             .collect();
-<<<<<<< HEAD
-        let mut forms: Vec<Vec<(BCurve, [f64; 2], u32, bool, f64)>> = Vec::new();
-        for l in &edge_loops {
-            let mut loop_forms = Vec::new();
-            for &(e, way) in l {
-                let Some(edge) = self.edges.get(e as usize) else { return false };
-                let Some((curve, interval)) = nurbs_form(&edge.curve, edge.interval) else { return false };
-=======
         let Some(sizes) = self.plane_areas(&g.surface, &edge_loops) else { return false };
         super::largest_loop(&sizes).and_then(|o| sizes.get(o).copied().flatten()).is_some_and(|(area, _)| area > 0.0)
     }
@@ -2553,7 +2362,6 @@ impl Assembly<'_> {
             for &(e, way) in l {
                 let edge = self.edges.get(e as usize)?;
                 let (curve, interval) = nurbs_form(&edge.curve, edge.interval)?;
->>>>>>> nguyenhien
                 loop_forms.push((curve, interval, e, way, edge.pcurve_tolerance));
             }
             forms.push(loop_forms);
@@ -2573,22 +2381,6 @@ impl Assembly<'_> {
                     .collect()
             })
             .collect();
-<<<<<<< HEAD
-        let Ok(exact) = pcurve::exact_pcurves(&g.surface, &uses, self.pcurve_tolerance(), None) else { return false };
-        let Some(pcs) = exact.into_iter().map(|l| l.into_iter().collect::<Option<Vec<Curve2>>>()).collect::<Option<Vec<_>>>() else {
-            return false;
-        };
-        let sizes: Vec<Option<(f64, f64)>> = edge_loops
-            .iter()
-            .zip(&pcs)
-            .map(|(l, pc)| super::loop_area(l, pc, [false, false]).and_then(|scale| super::loop_area_integrated(l, pc, scale.abs())))
-            .collect();
-        super::largest_loop(&sizes).and_then(|o| sizes.get(o).copied().flatten()).is_some_and(|(area, _)| area > 0.0)
-    }
-
-    /// Complete face `fi`, on the sphere about `frame` of `radius`, when it is the outside of its
-    /// loop, into the sphere less what the loop encloses (#15046), as [`Self::complete_outsides`]
-=======
         let exact = pcurve::exact_pcurves(surface, &uses, self.pcurve_tolerance(), None).ok()?;
         let pcs = exact.into_iter().map(|l| l.into_iter().collect::<Option<Vec<Curve2>>>()).collect::<Option<Vec<_>>>()?;
         let size = |(l, pc): (&Vec<(u32, bool)>, &Vec<Curve2>)| {
@@ -2599,23 +2391,10 @@ impl Assembly<'_> {
 
     /// Complete face `fi`, on the sphere about `frame` of `radius`, when it is the outside of its
     /// loops, into the sphere less what they enclose (#15046), as [`Self::complete_outsides`]
->>>>>>> nguyenhien
     /// does a torus face. A loop that winds round neither the axis nor a pole encloses a patch,
     /// and run clockwise about the sphere's outward normal it bounds all the rest of the sphere.
     /// A ball written as two faces sharing one loop, a cap and the rest round it, has the rest
     /// so, and read as the cap turned over it came in with both faces on the cap and no mass.
-<<<<<<< HEAD
-    /// As on a torus, the face is completed only where a face it shares an edge with lies on the
-    /// same sphere facing the same way, or on a plane that settles the loop's way round (a ball
-    /// cut flat). Its sphere is turned (any frame about its centre is the
-    /// same surface) to put the upper pole inside the patch, towards the loop's mean point, and
-    /// its x axis through the loop's first vertex: the loop then runs once round the axis the
-    /// way u falls, so the face covers the lower pole, and gets its seam to it as a cap bounded
-    /// by one circle does ([`Self::add_seams`]). Returns whether it was completed. A face with a
-    /// vertex loop among its bounds is [`Self::complete_sphere_round_holes`]'s: the vertex says
-    /// which side of its loops the face is, so no neighbour has to. One with a slit among them is
-    /// [`Self::complete_sphere_round_slit`]'s, for the same reason.
-=======
     ///
     /// One loop bounds the sphere's two sides alike, and one written the wrong way round says the
     /// wrong side. As on a torus, the face is completed only where a face it shares an edge with
@@ -2641,7 +2420,6 @@ impl Assembly<'_> {
     /// [`Self::complete_sphere_round_holes`]'s: the vertex says which side of its loops the face is,
     /// so no neighbour has to. One with a slit among them is [`Self::complete_sphere_round_slit`]'s,
     /// for the same reason.
->>>>>>> nguyenhien
     fn complete_sphere_outside(
         &mut self,
         fi: usize,
@@ -2654,62 +2432,6 @@ impl Assembly<'_> {
         if face.loops.iter().any(|l| matches!(l, Bound::Vertex(_))) {
             return self.complete_sphere_round_holes(fi, frame, radius);
         }
-<<<<<<< HEAD
-        if face.loops.len() > 1 {
-            return self.complete_sphere_round_slit(fi, frame, radius, users);
-        }
-        let [Bound::Edges(l)] = face.loops.as_slice() else { return Ok(false) };
-        if l.is_empty() || super::seam_only(l) {
-            return Ok(false);
-        }
-        let l = l.clone();
-        let o = Vec3::from(frame.origin);
-        let (x, y) = (Vec3::from(frame.x_axis), Vec3::from(frame.y_axis));
-        // A loop that turns back along one edge at a pole has the sphere's seam already.
-        let z = x.cross(y) * radius;
-        for (&(e, way), &(next, back)) in l.iter().zip(l.iter().cycle().skip(1)) {
-            let v = self.start((next, back))?;
-            if e == next && way != back && (self.at(v, o + z)? || self.at(v, o - z)?) {
-                return Ok(false);
-            }
-        }
-        let Some((points, twice)) = self.sphere_patch(&l, o, x, y, radius)? else { return Ok(false) };
-        let tol = self.tol;
-        let same =
-            |s: &BSurface| matches!(s, BSurface::Sphere { frame: f, radius: r } if Vec3::from(f.origin).dist(o) <= tol && (r - radius).abs() <= tol);
-        if twice.is_some_and(|a| !(a < 0.0)) || !self.patch_beside(fi, std::slice::from_ref(&l), users, sides, same) {
-            return Ok(false);
-        }
-        // The new axis, towards the loop's mean point, and the x axis through its first vertex. A
-        // great circle's mean is the centre: it has no side that is the patch.
-        let mean = points.iter().fold(Vec3::ZERO, |s, p| s + (*p - o)) * (1.0 / points.len() as f64);
-        if !(mean.len() > tol) {
-            return Ok(false);
-        }
-        let Some(up) = mean.normalized() else { return Ok(false) };
-        let start = self.vpoint(self.start(*l.first().ok_or("empty loop")?)?)? - o;
-        let Some(ex) = (start - up * start.dot(up)).normalized() else { return Ok(false) };
-        let ey = up.cross(ex);
-        // About it, the loop runs once round the way u falls (whole turns, as [`Turns`] counts
-        // them): else the patch is not one this turn makes a cap of. One through a pole is
-        // `add_seams`'s to close there.
-        let mut turned = 0.0;
-        let mut prev: Option<f64> = None;
-        for p in points.iter().chain(points.first()) {
-            let d = *p - o;
-            let a = det::atan2(d.dot(ey), d.dot(ex));
-            if let Some(b) = prev {
-                turned += wrap(a - b);
-            }
-            prev = Some(a);
-        }
-        if (turned / TAU).round() as i64 != -1 {
-            return Ok(false);
-        }
-        let seated = BSurface::Sphere { frame: Frame { origin: frame.origin, x_axis: arr(ex), y_axis: arr(ey) }, radius };
-        let Some(face) = self.faces.get_mut(fi) else { return Ok(false) };
-        face.surface = seated;
-=======
         let Some(loops) = rims(face) else { return self.complete_sphere_round_slit(fi, frame, radius, users) };
         let o = Vec3::from(frame.origin);
         let (x, y) = (Vec3::from(frame.x_axis), Vec3::from(frame.y_axis));
@@ -2864,7 +2586,6 @@ impl Assembly<'_> {
         let Some(face) = self.faces.get_mut(fi) else { return Ok(false) };
         face.loops.splice(0..0, seam);
         face.outer = Some(0);
->>>>>>> nguyenhien
         face.extent = None;
         Ok(true)
     }
@@ -3719,12 +3440,8 @@ impl Assembly<'_> {
     /// seam" to SMLib's check ("Face Near missing Seam"), which the isoline's end vertices are
     /// not. The vertex's tolerance is raised to cover its move and the ends of the edges that
     /// already meet it, as a new edge's covers its gap.
-<<<<<<< HEAD
-    /// A vertex already on the ruling (to 1e-10 mm), or one the surface cannot place there, stays as it is.
-=======
     /// A vertex already on the ruling (to 1e-10 mm), or one the surface cannot place there, stays as it is,
     /// and so does one whose move would put an end of an edge at it over [`super::MAX_TOLERANCE`] away.
->>>>>>> nguyenhien
     fn seat_on_ruling(&mut self, va: u32, vb: u32, d: usize, eval: &SurfaceEval) -> R<()> {
         let (pa, pb) = (self.vpoint(va)?, self.vpoint(vb)?);
         let Some(qa) = eval.project(pa, None, f64::INFINITY) else { return Ok(()) };
@@ -3740,25 +3457,12 @@ impl Assembly<'_> {
         }
         // The edges already ending at the vertex keep their ends where they were: its tolerance
         // covers each end's distance from where the vertex now is, as `new_edge` covers a new one's.
-<<<<<<< HEAD
-        let mut widest = 1.5 * gap;
-=======
         let mut farthest = gap;
->>>>>>> nguyenhien
         for e in self.edges.iter().filter(|e| e.vertices.contains(&vb)) {
             let c = CurveEval::new(&e.curve).map_err(|m| m.to_string())?;
             for (t, v) in e.interval.into_iter().zip(e.vertices) {
                 if v == vb {
                     let end = c.point(t).ok_or("edge end")?;
-<<<<<<< HEAD
-                    widest = widest.max(1.5 * end.dist(on));
-                }
-            }
-        }
-        let x = self.vertices.get_mut(vb as usize).ok_or("vertex reference")?;
-        x.point = arr(on);
-        x.tolerance = x.tolerance.max(widest);
-=======
                     farthest = farthest.max(end.dist(on));
                 }
             }
@@ -3769,7 +3473,6 @@ impl Assembly<'_> {
         let x = self.vertices.get_mut(vb as usize).ok_or("vertex reference")?;
         x.point = arr(on);
         x.tolerance = x.tolerance.max(super::vertex_cover(farthest, 0.0));
->>>>>>> nguyenhien
         Ok(())
     }
 

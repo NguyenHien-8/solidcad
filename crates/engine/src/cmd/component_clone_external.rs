@@ -74,10 +74,7 @@ fn classify_kind_mode(kind: &FeatureKind) -> Option<KindFrameMode> {
         | FeatureKind::Sweep { operation, .. }
         | FeatureKind::Loft { operation, .. }
         | FeatureKind::Pipe { operation, .. }
-<<<<<<< HEAD
-=======
         | FeatureKind::SolidSweep { operation, .. }
->>>>>>> nguyenhien
         | FeatureKind::Coil { operation, .. }
             if *operation != Operation::NewBody =>
         {
@@ -832,10 +829,7 @@ pub(super) fn prepare_brought_feature(
     old: &Feature,
     info: &BroughtExternal,
     source: &Document,
-<<<<<<< HEAD
-=======
     before: &solidcraft_doc::ModelState,
->>>>>>> nguyenhien
     features: &BTreeMap<u64, u64>,
     brought: &BTreeMap<u64, BroughtExternal>,
 ) -> crate::Result<()> {
@@ -855,10 +849,7 @@ pub(super) fn prepare_brought_feature(
             | FeatureKind::Loft { .. }
             | FeatureKind::Sweep { .. }
             | FeatureKind::Pipe { .. }
-<<<<<<< HEAD
-=======
             | FeatureKind::SolidSweep { .. }
->>>>>>> nguyenhien
             | FeatureKind::Coil { .. }
     ) && !info.affected_bodies.is_empty()
     {
@@ -887,19 +878,11 @@ pub(super) fn prepare_brought_feature(
         }
     }
     if let Some(m) = f.profile_frame
-<<<<<<< HEAD
-        && let Some(sketch_id) = f.kind.constructor_profile_sketch()
-        && let Some(old_o) = source.feature(sketch_id).map(|g| g.component)
-    {
-        let delta = info.frame_delta.unwrap_or(solidcraft_doc::IDENTITY);
-        let sketch_brought = brought.get(&sketch_id);
-=======
         && let Some(read) = solidcraft_doc::frame_source(source, before, old.component, &old.kind)
     {
         let old_o = read.component;
         let delta = info.frame_delta.unwrap_or(solidcraft_doc::IDENTITY);
         let sketch_brought = read.feature.and_then(|id| brought.get(&id));
->>>>>>> nguyenhien
         let new_o = sketch_brought.map_or(old_o, |b| b.target_comp);
         let old_lca = source.common_ancestor(old.component, old_o);
         let new_lca = source.common_ancestor(info.target_comp, new_o);
@@ -927,14 +910,6 @@ pub(super) fn prepare_brought_feature(
     Ok(())
 }
 
-<<<<<<< HEAD
-pub(super) fn rebase_owned_profile_frame(f: &mut Feature, old: &Feature, source: &Document, brought: &BTreeMap<u64, BroughtExternal>) {
-    if let Some(m) = f.profile_frame
-        && let Some(sketch_id) = f.kind.constructor_profile_sketch()
-        && let Some(sketch_brought) = brought.get(&sketch_id)
-        && let Some(old_o) = source.feature(sketch_id).map(|g| g.component)
-    {
-=======
 pub(super) fn rebase_owned_profile_frame(
     f: &mut Feature,
     old: &Feature,
@@ -947,7 +922,6 @@ pub(super) fn rebase_owned_profile_frame(
         && let Some(sketch_brought) = read.feature.and_then(|id| brought.get(&id))
     {
         let old_o = read.component;
->>>>>>> nguyenhien
         let new_o = sketch_brought.target_comp;
         let old_lca = source.common_ancestor(old.component, old_o);
         let new_lca = source.common_ancestor(old.component, new_o);

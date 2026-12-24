@@ -800,8 +800,6 @@ fn extrude_to_next_ends_each_region_on_its_own_cone() {
     assert!((volume_of(&s, "Steps") - want).abs() < 1e-6 * want, "{} {want}", volume_of(&s, "Steps"));
 }
 
-<<<<<<< HEAD
-=======
 /// A horizontal boss extruded To Next stops on a ring-torus fillet blend perpendicular to the
 /// torus axis, including at an exact 90-degree tangent crest on a shelled wall, while a boss
 /// shifted above the crest is refused.
@@ -841,7 +839,6 @@ fn extrude_to_next_stops_on_a_filleted_wall_at_a_tangent_crest() {
     assert_eq!(s.model.state().bodies.len(), 1);
 }
 
->>>>>>> nguyenhien
 /// Refs #6750: replay the reported command workflow with hand-checkable dimensions.
 #[test]
 fn negative_distance_cut_from_cube_face_makes_a_through_hole() {

@@ -2,16 +2,6 @@
 //! library places, and making and changing library folders. The app keeps the places: like
 //! `settings.profile.*`, the place commands check a change and echo it, and the app applies it
 //! (`library_places` in the UI crate). A write changes files and leaves the libraries it read
-<<<<<<< HEAD
-//! again in the session, which the app keeps.
-use super::CommandSpec;
-use crate::schema::libraries::{
-    LibraryApplied, LibraryApplyParams, LibraryCreateParams, LibraryEntriesListed, LibraryEntryAddParams, LibraryEntryCopyParams,
-    LibraryEntryEditParams, LibraryEntryListParams, LibraryEntryRemoveParams, LibraryExportParams, LibraryExported, LibraryInspectParams,
-    LibraryInspected, LibraryPlaceChange, LibraryPlacesAddParams, LibraryPlacesListParams, LibraryPlacesListed, LibraryPlacesRefreshParams,
-    LibraryPlacesRefreshed, LibraryPlacesRemoveParams, LibraryPlacesSetParams, LibraryTargets, LibraryWritten, ListedEntry, ListedLibrary,
-    ListedPlace,
-=======
 //! again in the session, which the app keeps. A design's copies of entries are `library_copy`'s.
 use super::CommandSpec;
 use crate::schema::libraries::{
@@ -21,17 +11,12 @@ use crate::schema::libraries::{
     LibraryInspectParams, LibraryInspected, LibraryPick, LibraryPicksListed, LibraryPlaceChange, LibraryPlacesAddParams, LibraryPlacesListParams,
     LibraryPlacesListed, LibraryPlacesRefreshParams, LibraryPlacesRefreshed, LibraryPlacesRemoveParams, LibraryPlacesSetParams, LibraryTargets,
     LibraryWritten, ListedEntry, ListedLibrary, ListedPlace,
->>>>>>> nguyenhien
 };
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{Result, Session, params::bad};
 use serde_json::{Value, json};
 use solidcraft_io::catalog::{Catalog, Definition};
-<<<<<<< HEAD
-use solidcraft_io::library::{self, Libraries, Library, Place, PlaceEdit, PlaceRow, RowState, Scanned, Status};
-=======
 use solidcraft_io::library::{self, Libraries, Library, Located, Place, PlaceEdit, PlaceRow, RowState, Scanned, Status};
->>>>>>> nguyenhien
 use solidcraft_io::vfs::{self, Remote};
 
 const INSPECT_CONTRACT: TypedContract<LibraryInspectParams> = TypedContract::new();
@@ -48,13 +33,10 @@ const ENTRY_ADD_CONTRACT: TypedContract<LibraryEntryAddParams> = TypedContract::
 const ENTRY_EDIT_CONTRACT: TypedContract<LibraryEntryEditParams> = TypedContract::new();
 const ENTRY_REMOVE_CONTRACT: TypedContract<LibraryEntryRemoveParams> = TypedContract::new();
 const ENTRY_COPY_CONTRACT: TypedContract<LibraryEntryCopyParams> = TypedContract::new();
-<<<<<<< HEAD
-=======
 const ENTRY_STATUS_CONTRACT: TypedContract<LibraryEntryStatusParams> = TypedContract::new();
 const ENTRY_UPDATE_CONTRACT: TypedContract<LibraryEntryUpdateParams> = TypedContract::new();
 const ENTRY_FAVORITE_CONTRACT: TypedContract<LibraryEntryFavoriteParams> = TypedContract::new();
 const ENTRY_PICKS_CONTRACT: TypedContract<LibraryEntryPicksParams> = TypedContract::new();
->>>>>>> nguyenhien
 
 pub static COMMANDS: &[CommandSpec] = &[
     CommandSpec::new("library.inspect", "Inspect Local Library", crate::checked!("library.inspect", inspect)).icon("inspect").noundo().doc_only()
@@ -113,8 +95,6 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&ENTRY_COPY_CONTRACT)
         .output(output_schema_for::<LibraryWritten>)
         .params("entry: id (any library, the built-in one too), to: a library id; a new entry there under a new id, with the same values and provenance"),
-<<<<<<< HEAD
-=======
     CommandSpec::new("library.entry.status", "Check Library Copies", crate::checked!("library.entry.status", super::library_copy::status)).icon("inspect").noundo().doc_only()
         .contract(&ENTRY_STATUS_CONTRACT)
         .output(output_schema_for::<LibraryCopiesStatus>)
@@ -131,7 +111,6 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&ENTRY_PICKS_CONTRACT)
         .output(output_schema_for::<LibraryPicksListed>)
         .params("→ favorites: [{entry, kind, name, state, why}] (starred material entries), recent: [...] (entries copied into a design, newest first); state usable | entry_missing | library_unavailable | library_not_listed; none is left out; reads no files"),
->>>>>>> nguyenhien
 ];
 
 impl LibraryTargets {
@@ -160,11 +139,7 @@ fn path(cmd: &str, value: &str) -> Result<()> {
     }
     solidcraft_io::vfs::check(value).map_err(|e| bad(cmd, e.to_string()))
 }
-<<<<<<< HEAD
-fn reply(cmd: &str, reply: impl serde::Serialize) -> Result<Value> {
-=======
 pub(super) fn reply(cmd: &str, reply: impl serde::Serialize) -> Result<Value> {
->>>>>>> nguyenhien
     serde_json::to_value(reply).map_err(|e| bad(cmd, e.to_string()))
 }
 fn nested(s: &mut Session, id: &str, p: &Value) -> Result<Value> {
@@ -238,45 +213,8 @@ fn apply(s: &mut Session, p: &Value) -> Result<Value> {
             if request.targets.bodies.iter().any(|body| s.model.state().body(body).is_none()) {
                 return Err(bad(cmd, "physical material targets must name existing bodies"));
             }
-<<<<<<< HEAD
-            let wanted = request.name.as_deref().unwrap_or(&material.name).trim();
-            if wanted.is_empty() || wanted.len() > 128 || wanted.chars().any(char::is_control) {
-                return Err(bad(cmd, "invalid physical material name"));
-            }
-            let existing = s.doc.user_materials.iter().find(|m| m.name.eq_ignore_ascii_case(wanted)).cloned();
-            let name = existing.as_ref().map_or(wanted, |m| m.name.as_str()).to_string();
-            let copy = material.to_material(name.clone());
-            let reused = if let Some(existing) = existing {
-                if existing != copy {
-                    return Err(bad(cmd, "physical material name conflicts; choose a new name explicitly"));
-                }
-                true
-            } else {
-                let mut params = json!({"name":name,"density_g_cm3":material.density_g_cm3});
-                if let Some(look) = &material.appearance {
-                    params["color"] = json!(look.color);
-                    params["opacity"] = json!(look.opacity);
-                    params["pbr"] = json!(look.pbr);
-                }
-                if let Some(card) = &material.physical_card {
-                    params["physical_card"] = json!(card);
-                }
-                nested(s, "material.create", &params)?;
-                // The existing colour API labels a custom look after its material.
-                // Preserve the library's exact look label inside this same transaction.
-                let imported = s
-                    .doc_mut()
-                    .user_materials
-                    .iter_mut()
-                    .find(|m| m.name == name)
-                    .ok_or_else(|| bad(cmd, "imported physical material is missing"))?;
-                imported.appearance = copy.appearance.clone();
-                false
-            };
-=======
             // A file is not one of the session's libraries: its copy keeps no receipt.
             let (name, reused) = super::library_copy::copy_material(s, cmd, material, request.name.as_deref(), None)?;
->>>>>>> nguyenhien
             if !request.targets.bodies.is_empty() {
                 nested(s, "material.assign", &json!({"bodies":request.targets.bodies,"material":name}))?;
             }
@@ -286,11 +224,7 @@ fn apply(s: &mut Session, p: &Value) -> Result<Value> {
     reply(cmd, LibraryApplied { entry: entry.id.clone(), revision: entry.revision.clone(), copied: true, result, param_warnings: Vec::new() })
 }
 
-<<<<<<< HEAD
-fn parse<T: serde::de::DeserializeOwned>(cmd: &str, p: &Value) -> Result<T> {
-=======
 pub(super) fn parse<T: serde::de::DeserializeOwned>(cmd: &str, p: &Value) -> Result<T> {
->>>>>>> nguyenhien
     serde_json::from_value(p.clone()).map_err(|e| bad(cmd, e.to_string()))
 }
 
@@ -470,10 +404,7 @@ fn entry_list(s: &mut Session, p: &Value) -> Result<Value> {
                 name: entry.map(|e| e.definition.name().to_string()),
                 file: listed.file(),
                 why: listed.entry().err().map(ToString::to_string),
-<<<<<<< HEAD
-=======
                 favorite: entry.is_some_and(|e| matches!(e.definition, Definition::Material(_)) && s.library_picks.favorites.contains(&e.id)),
->>>>>>> nguyenhien
             }
         })
         .collect();
@@ -481,8 +412,6 @@ fn entry_list(s: &mut Session, p: &Value) -> Result<Value> {
     reply(cmd, LibraryEntriesListed { library: request.library, available, why: unavailable(status), entries, param_warnings: Vec::new() })
 }
 
-<<<<<<< HEAD
-=======
 /// Checks a star and echoes it; the app keeps it. An appearance's star is the Render library's, by
 /// its look, so the reply carries the look as `appearance.favorite` gives it.
 fn entry_favorite(s: &mut Session, p: &Value) -> Result<Value> {
@@ -533,7 +462,6 @@ fn entry_picks(s: &mut Session, p: &Value) -> Result<Value> {
     reply(cmd, LibraryPicksListed { favorites, recent, param_warnings: Vec::new() })
 }
 
->>>>>>> nguyenhien
 fn entry_add(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "library.entry.add";
     let request: LibraryEntryAddParams = parse(cmd, p)?;

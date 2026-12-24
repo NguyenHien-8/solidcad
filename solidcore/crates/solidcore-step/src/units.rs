@@ -299,8 +299,6 @@ mod tests {
         assert_eq!(read_context("#20,#23,#22").uncertainty, Some(2e-4));
     }
 
-<<<<<<< HEAD
-=======
     /// A context and its unit written with Part 21 short names (#36579) read as the long ones: a
     /// file in metres is read in metres, with no note that it names no length unit.
     #[test]
@@ -316,7 +314,6 @@ mod tests {
         assert_eq!(length_unit_note(&ex, 9), None);
     }
 
->>>>>>> nguyenhien
     /// A context whose length unit is missing or cannot be sized says what its lengths are read
     /// as; one that names a readable unit says nothing.
     #[test]

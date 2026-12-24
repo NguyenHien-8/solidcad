@@ -122,13 +122,10 @@
 //!   crossing (a crossing 4.8e-5 from a vertex definition with 1e-5 tolerances, the
 //!   flange-corner case; a line 7.5e-5 from another, `wr_614`). Definitions an inexact
 //!   solve placed keep upstream's factor.
-<<<<<<< HEAD
-=======
 //!   A crossing of two edges at a corner both operands have, one of them coincident with the
 //!   other's neighbour, is that corner at any distance along the edges, unless faces of the
 //!   two edges are flush (#31189,
 //!   `ProtoTopologyManager::crossing_at_shared_corner`).
->>>>>>> nguyenhien
 //! - **Not upstream: ends fitted to proto vertices (WR-452, WR-453, #435, #410).**
 //!   [`ProtoTopologyManager::imprint_edge_definition`] first fits each end of the definition's
 //!   interval to its proto vertex where `imprint_ends`'s checks pass (the SMLib fork's
@@ -1019,11 +1016,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     }
 
     fn vd_mut(&mut self, vd: VertexDefId) -> Result<&mut VertexDefinition<O>> {
-<<<<<<< HEAD
-        self.vertex_def_mut(vd)
-=======
         self.vd_meta_mut(vd)
->>>>>>> nguyenhien
             .ok_or(dangling("vertex definition is deleted"))
     }
 
@@ -1033,11 +1026,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     }
 
     fn ed_mut(&mut self, ed: EdgeDefId) -> Result<&mut EdgeDefinition<O>> {
-<<<<<<< HEAD
-        self.edge_def_mut(ed)
-=======
         self.ed_meta_mut(ed)
->>>>>>> nguyenhien
             .ok_or(dangling("edge definition is deleted"))
     }
 
@@ -1055,11 +1044,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     /// pED;`): the curves deleted.
     fn destruct_and_delete(&mut self, ed: EdgeDefId) -> Vec<O> {
         let mut deleted = self
-<<<<<<< HEAD
-            .edge_def_mut(ed)
-=======
             .ed_meta_mut(ed)
->>>>>>> nguyenhien
             .map(EdgeDefinition::destruct)
             .unwrap_or_default();
         deleted.extend(self.delete_edge_definition(ed));
@@ -1074,8 +1059,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     /// updated for an edge that was split. The classification's object is restored
     /// afterwards (for B-rep 2 only when the update succeeded, as upstream).
     ///
-<<<<<<< HEAD
-=======
     /// Not upstream: a definition whose resolution put its position on a seam edge of one
     /// B-rep (`resolve_vertex_definition`) keeps the vertex an edge split makes in the other
     /// B-rep at that position too, when that B-rep is on no seam of its own there
@@ -1084,7 +1067,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     /// the seam, and the two B-reps' vertices become one vertex of the result. A definition
     /// that was not resolved, or with a seam on both sides, is imprinted as upstream.
     ///
->>>>>>> nguyenhien
     /// # Errors
     ///
     /// Those of [`ProtoBrep::merge_point_class_into_brep`]; `SM_ERR` when a merge
@@ -1097,13 +1079,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         brep: &mut impl ProtoBrep<O>,
         vd: VertexDefId,
     ) -> Result<()> {
-<<<<<<< HEAD
-=======
         // Not upstream: the B-rep whose merge keeps its vertex at the position, which the
         // definition's resolution put on a seam edge of the other B-rep
         // (`VertexDefinition::kept_on_seam_in`, `PointClassification::set_src_on_seam`).
         let kept_in = self.vd_ref(vd)?.kept_on_seam_in();
->>>>>>> nguyenhien
         for which in [1, 2] {
             // If we're on an Edge, save that Edge for checking splits, after merge.
             let v = self.vd_ref(vd)?;
@@ -1116,10 +1095,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             let position = v.position();
 
             let v = self.vd_mut(vd)?;
-<<<<<<< HEAD
-            let outputs =
-                brep.merge_point_class_into_brep(k, v.brep_point_classif_mut(which), position)?;
-=======
             let held = kept_in == Some(which);
             v.brep_point_classif_mut(which).set_src_on_seam(held);
             let merged =
@@ -1132,7 +1107,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     return Err(err);
                 }
             };
->>>>>>> nguyenhien
 
             if outputs.new_vertices.len() == 1 {
                 v.set_final_vertex(which, outputs.new_vertices.first().copied());
@@ -1140,10 +1114,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 let vertex = v.brep_point_classif(which).vertex_object();
                 v.set_final_vertex(which, vertex);
             } else {
-<<<<<<< HEAD
-=======
                 self.mark_vd_index_dirty();
->>>>>>> nguyenhien
                 return Err(SolidError::topology(
                     OP_IMPRINT_VD,
                     TopologyFailure::MergeGaveNoVertex {
@@ -1159,18 +1130,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             }
 
             // the manager is reached through the proto vertex
-<<<<<<< HEAD
-            self.pv_live(self.vd_ref(vd)?.proto_vertex())?;
-
-            // imprint Vertex into the Brep - commonly splits edge
-            self.update_edges(k, brep, which, this_edge, &outputs.new_edges, Some(vd))?;
-
-            if which == 2 {
-                // Restore the PointClass' original object.
-                self.vd_mut(vd)?
-                    .brep_point_classif_mut(which)
-                    .set_class_object(pc_type, pc_object);
-=======
             if let Err(err) = self.pv_live(self.vd_ref(vd)?.proto_vertex()) {
                 if which == 2 {
                     self.mark_vd_index_dirty();
@@ -1193,7 +1152,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 // `update_edges` synced `vd_pending` or compacted `old_edge`'s bucket while
                 // `vd.src_topo(2)` temporarily held the merged Vertex.
                 self.set_vertex_def_src_topo(vd, which, pc_type, pc_object, &*brep)?;
->>>>>>> nguyenhien
             }
         }
         Ok(())
@@ -1684,8 +1642,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         Ok(None)
     }
 
-<<<<<<< HEAD
-=======
     /// The existing edge of B-rep `which`'s face for a face-sourced definition `ed` between
     /// `start` and `end`, before checking mirror-pair agreement (`face_edge_proved_to_be`,
     /// WR-580's `along_face_edge` on B-rep 2, and `#17098`'s `sibling_edge_in_face`), with
@@ -1841,7 +1797,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         Ok(candidate)
     }
 
->>>>>>> nguyenhien
     /// The body of [`ProtoTopologyManager::imprint_edge_definition`]; `edited` is set
     /// before the first B-rep edit.
     fn imprint_edge_definition_inner(
@@ -1927,34 +1882,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let mut old_f1 = None;
         let mut constructed_target = None;
 
-<<<<<<< HEAD
-        // Not upstream (docs/booleans.md, "One edge or two"): an edge Brep1's face already
-        // has between the two vertices that is proved to be the curve is this edge there.
-        let mut along_edge1 =
-            self.face_edge_proved_to_be(k, &*brep, ed, 1, start_vtx1, end_vtx1)?;
-
-        // Not upstream (#17098): a face that already has this curve as the edge another
-        // definition between the same proto vertices is sourced on keeps that edge, when the
-        // search above found none.
-        if along_edge1.is_none() && type1 == PointClassType::Face {
-            let d = self.ed_ref(ed)?;
-            if let Some(face) = as_kind(d.src_topo(1), ClassObjectKind::Face) {
-                let face_tol = brep
-                    .topology_tolerance(face)
-                    .ok_or(dangling("face handle is unknown"))?;
-                let along_tol = max2(face_tol, d.raw_tolerance());
-                along_edge1 = self.sibling_edge_in_face(
-                    k,
-                    &*brep,
-                    ed,
-                    1,
-                    face,
-                    (start_vtx1, end_vtx1),
-                    along_tol,
-                )?;
-            }
-        }
-=======
         // Not upstream (docs/booleans.md, "One edge or two"; #17098; #35263): an edge Brep1's
         // face already has between the two vertices that is proved to be the curve is this edge
         // there, reconciled with any mirror edge-vs-face definition so both sides agree on one
@@ -1965,7 +1892,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let along_edge1 = self
             .reconcile_mirror_edge(k, &*brep, ed, 1, (start_vtx1, end_vtx1), along_edge1)?
             .map(|(edge, _)| edge);
->>>>>>> nguyenhien
         let d = self.ed_ref(ed)?;
 
         if let Some(edge) = along_edge1 {
@@ -2030,45 +1956,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // 33 and 34). The fork takes it on `SmTools::FindCoincidentEdge`'s 30 samples; here
         // only an enclosure of the two whole curves takes it.
         //
-<<<<<<< HEAD
-        // Not upstream (docs/booleans.md, "One edge or two"): first an edge proved to be the
-        // curve within the two's tolerance plus the edge's own (each of the other over its
-        // whole length, `face_edge_proved_to_be`), which keeps its tolerance; else WR-580's
-        // control-point bound (`along_face_edge`), whose edge then carries the bound it
-        // proved, as the edge it stands for would have (`this_tol` below): relating it to
-        // Brep1's edge only raises both to the larger of their own tolerances.
-        let mut along_edge2 = self
-            .face_edge_proved_to_be(k, &*brep, ed, 2, start_vtx2, end_vtx2)?
-            .map(|edge| (edge, None));
-        if along_edge2.is_none() && type2 == PointClassType::Face && start_vtx2 != end_vtx2 {
-            along_edge2 = self
-                .along_face_edge(k, brep, ed, start_vtx2, end_vtx2)?
-                .map(|(edge, bound)| (edge, Some(bound)));
-        }
-
-        // Not upstream (#17098): as in Brep1, the edge another definition between the same
-        // proto vertices is sourced on, when the search above found none.
-        if along_edge2.is_none() && type2 == PointClassType::Face {
-            let d = self.ed_ref(ed)?;
-            if let Some(face2) = as_kind(d.src_topo(2), ClassObjectKind::Face) {
-                let face_tol = brep
-                    .topology_tolerance(face2)
-                    .ok_or(dangling("face handle is unknown"))?;
-                let along_tol = max2(face_tol, d.raw_tolerance());
-                along_edge2 = self
-                    .sibling_edge_in_face(
-                        k,
-                        &*brep,
-                        ed,
-                        2,
-                        face2,
-                        (start_vtx2, end_vtx2),
-                        along_tol,
-                    )?
-                    .map(|edge| (edge, None));
-            }
-        }
-=======
         // Not upstream (docs/booleans.md, "One edge or two"; WR-580; #17098; #35263): first an
         // edge proved to be the curve within the two's tolerance plus the edge's own (each of
         // the other over its whole length, `face_edge_proved_to_be`), which keeps its tolerance;
@@ -2080,7 +1967,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             self.existing_edge_for_face_def(k, &*brep, ed, 2, (start_vtx2, end_vtx2))?;
         let along_edge2 =
             self.reconcile_mirror_edge(k, &*brep, ed, 2, (start_vtx2, end_vtx2), along_edge2)?;
->>>>>>> nguyenhien
 
         // Now do Brep 2.
         let d = self.ed_ref(ed)?;
@@ -2278,15 +2164,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             (d2.position(), d2.tolerance(k))
                         };
                         let dist = p1.distance(p2);
-<<<<<<< HEAD
-                        if dist > factor * (t1 + t2) {
-=======
                         // (a shared corner is a vertex of each B-rep: its points are fixed,
                         // there is nothing to centre)
                         if dist > factor * (t1 + t2)
                             && !self.crossing_at_shared_corner(k, brep, vd1, vd2)?
                         {
->>>>>>> nguyenhien
                             let (keep, drop) = if which == 1 { (vd2, vd1) } else { (vd1, vd2) };
                             let (old_pts, _) = self.absorbed_points_of(k, brep, keep);
                             let old_tol = self.vd_ref(keep).map_or(f64::NAN, |d| d.tolerance(k));
@@ -2609,14 +2491,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             return Err(self.refuse_growth_overlap(grown.tolerance(k)));
         }
         *self
-<<<<<<< HEAD
-            .proto_vertex_mut(pv)
-            .ok_or(dangling("proto vertex is deleted"))? = grown;
-=======
             .pv_meta_mut(pv)
             .ok_or(dangling("proto vertex is deleted"))? = grown;
         self.pv_spatial_update(pv);
->>>>>>> nguyenhien
         Ok(())
     }
 
@@ -2777,13 +2654,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                         &[keep, drop],
                     )?
                 {
-<<<<<<< HEAD
-                    let d = self.vd_mut(keep)?;
-=======
                     let d = self
                         .vertex_def_mut(keep)
                         .ok_or(dangling("vertex definition is deleted"))?;
->>>>>>> nguyenhien
                     *d.brep_point_classif_mut(1) = pc1;
                     *d.brep_point_classif_mut(2) = pc2;
                     d.set_position(k, found.position)?;
@@ -2830,13 +2703,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         )? {
             return Err(self.refuse_growth_overlap(grown.tolerance(k)));
         }
-<<<<<<< HEAD
-        *self.vd_mut(to)? = grown;
-=======
         *self
             .vertex_def_mut(to)
             .ok_or(dangling("vertex definition is deleted"))? = grown;
->>>>>>> nguyenhien
         Ok(())
     }
 
@@ -2846,16 +2715,8 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         pv: ProtoVertexId,
         vds: &[Option<VertexDefId>],
     ) -> Result<()> {
-<<<<<<< HEAD
-        let v = self
-            .proto_vertex_mut(pv)
-            .ok_or(dangling("proto vertex is deleted"))?;
-        *v.vertex_definitions_mut() = vds.iter().flatten().copied().collect();
-        Ok(())
-=======
         let keep = vds.iter().flatten().copied().collect();
         self.pv_set_vertex_defs(pv, keep)
->>>>>>> nguyenhien
     }
 
     /// Not upstream: the combine radius of two vertex definitions in units of their summed
@@ -2976,13 +2837,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let topo1 = as_topology(pc1.object()).ok_or_else(off)?;
         let topo2 = as_topology(pc2.object()).ok_or_else(off)?;
 
-<<<<<<< HEAD
-        // no work - VertexDefintion with input Tgt SrcTopos already exists
-        if let Some(vd) = self.find_matching_vertex_definition(pv, Some(topo1), Some(topo2))? {
-            // Not upstream: the point may be the existing definition's across a seam
-            self.note_if_across_seam(k, brep, pv, vd, pc1, pc2)?;
-            return Ok((vd, false));
-=======
         // Reuse an existing VertexDefinition on the same source topology only when keeping
         // the proto vertex at that definition's position can still cover the incoming point
         // within `Test #82`'s ratio limit (`LARGE_SMALL_SIZE_RATIO * max(tol1, tol2)`), or
@@ -3043,23 +2897,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 self.note_if_across_seam(k, brep, pv, vd, pc1, pc2)?;
                 return Ok((vd, false));
             }
->>>>>>> nguyenhien
         }
 
         // create Vertex definition for input PointClassifications
         let vd = self.create_vertex_definition(k, brep, pc1, pc2)?;
 
         // add VertexDef to ProtoVertex list
-<<<<<<< HEAD
-        self.vd_mut(vd)?.set_proto_vertex(Some(pv));
-        let this = self
-            .proto_vertex_mut(pv)
-            .ok_or(dangling("proto vertex is deleted"))?;
-        this.vertex_definitions_mut().push(vd);
-
-        // ProtoVertex position = Avg(VertexDef positions)
-        let vds = this.vertex_definitions().to_vec();
-=======
         self.pv_attach_vertex_def(pv, vd)?;
 
         // ProtoVertex position = Avg(VertexDef positions)
@@ -3068,7 +2911,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .ok_or(dangling("proto vertex is deleted"))?
             .vertex_definitions()
             .to_vec();
->>>>>>> nguyenhien
         let mut avg = Point3::new(0.0, 0.0, 0.0);
         for &x in &vds {
             avg += self.vd_ref(x)?.position();
@@ -3079,20 +2921,13 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let tol1 = zone_tol_of(k, brep, pc1.object())?;
         let tol2 = zone_tol_of(k, brep, pc2.object())?;
         let this = self
-<<<<<<< HEAD
-            .proto_vertex_mut(pv)
-=======
             .pv_meta_mut(pv)
->>>>>>> nguyenhien
             .ok_or(dangling("proto vertex is deleted"))?;
         // (also covers the points of definitions combined away here earlier, #16637)
         this.set_position(position);
         let tol = max3(this.raw_tolerance(), tol1, tol2);
         this.set_raw_tolerance(tol);
-<<<<<<< HEAD
-=======
         self.pv_spatial_update(pv);
->>>>>>> nguyenhien
         Ok((vd, true))
     }
 
@@ -3162,11 +2997,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
         if e.num_edge_definitions() == 0 {
             // set ProtoEdge->Interval = EdgeDefinition->Interval
-<<<<<<< HEAD
-            self.proto_edge_mut(pe)
-=======
             self.pe_meta_mut(pe)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto edge is deleted"))?
                 .set_xsect_interval(ivl);
         } else {
@@ -3196,26 +3027,14 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         if let Some(owner) = owning_pe {
             if owner != pe {
                 let o = self
-<<<<<<< HEAD
-                    .proto_edge_mut(owner)
-=======
                     .pe_meta_mut(owner)
->>>>>>> nguyenhien
                     .ok_or(dangling("owning proto edge is deleted"))?;
                 o.remove_edge_definition(ed)?;
             }
         }
 
         // add EdgeDef to this ProtoEdge
-<<<<<<< HEAD
-        self.proto_edge_mut(pe)
-            .ok_or(dangling("proto edge is deleted"))?
-            .edge_definitions_mut()
-            .push(ed);
-        self.ed_mut(ed)?.set_proto_edge(Some(pe));
-=======
         self.pe_attach_edge_def(pe, ed)?;
->>>>>>> nguyenhien
         Ok(())
     }
 
@@ -3265,23 +3084,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let c3 = brep
             .insert_curve(copy)
             .ok_or(dangling("curve store is full"))?;
-<<<<<<< HEAD
-        let new_ed = self.insert_edge_definition(EdgeDefinition::new(
-            Some(c3),
-            ivl,
-            topo1,
-            topo2,
-            tol,
-            None,
-            None,
-            Some(pe),
-        ))?;
-=======
         let new_ed = self.insert_edge_definition(
             EdgeDefinition::new(Some(c3), ivl, topo1, topo2, tol, None, None, Some(pe))
                 .cut_from(cc1.curve(), ci1.interval),
         )?;
->>>>>>> nguyenhien
         // status ignored upstream; passed on as the fork does (bcc6f01)
         self.add_edge_definition(k, brep, pe, new_ed)?;
         Ok(())
@@ -3318,11 +3124,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .ok_or(dangling("proto edge is deleted"))?
             .clone();
         let this = self
-<<<<<<< HEAD
-            .proto_edge_mut(pe)
-=======
             .pe_meta_mut(pe)
->>>>>>> nguyenhien
             .ok_or(dangling("proto edge is deleted"))?;
         this.set_raw_tolerance(max2(this.raw_tolerance(), o.raw_tolerance()));
         this.append_overlapping_pes(o.overlapping_pes());
@@ -3336,55 +3138,29 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             && other_start == this_end
             && other_end == this_start;
         if other_start != this_start && !backwards {
-<<<<<<< HEAD
-            self.proto_edge_mut(other)
-                .ok_or(dangling("proto edge is deleted"))?
-                .set_start_proto_vertex(this_start);
-            let os = self.pv_live(other_start)?;
-            let removed = self
-                .proto_vertex_mut(os)
-=======
             self.pe_set_start_pv(other, this_start)?;
             let os = self.pv_live(other_start)?;
             let removed = self
                 .pv_meta_mut(os)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .remove_proto_edge(other);
             removed?;
             let ts = self.pv_live(this_start)?;
-<<<<<<< HEAD
-            self.proto_vertex_mut(ts)
-=======
             self.pv_meta_mut(ts)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .add_proto_edge(pe);
         }
 
         if other_end != this_end && !backwards {
-<<<<<<< HEAD
-            self.proto_edge_mut(other)
-                .ok_or(dangling("proto edge is deleted"))?
-                .set_end_proto_vertex(this_end);
-            let oe = self.pv_live(other_end)?;
-            let removed = self
-                .proto_vertex_mut(oe)
-=======
             self.pe_set_end_pv(other, this_end)?;
             let oe = self.pv_live(other_end)?;
             let removed = self
                 .pv_meta_mut(oe)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .remove_proto_edge(other);
             removed?;
             let te = self.pv_live(this_end)?;
-<<<<<<< HEAD
-            self.proto_vertex_mut(te)
-=======
             self.pv_meta_mut(te)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .add_proto_edge(pe);
         }
@@ -3399,14 +3175,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .to_vec();
         for ed in other_eds {
             self.add_edge_definition(k, brep, pe, ed)?;
-<<<<<<< HEAD
-            let _ = self
-                .proto_edge_mut(other)
-                .ok_or(dangling("proto edge is deleted"))?
-                .remove_edge_definition(ed);
-=======
             let _ = self.pe_remove_edge_def(other, ed);
->>>>>>> nguyenhien
         }
 
         // Take over pOtherPE's coincident ProtoFaces. The caller deletes pOtherPE right
@@ -3427,11 +3196,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             }
             self.relate_coincident_pf(pe, pf)?;
         }
-<<<<<<< HEAD
-        self.proto_edge_mut(other)
-=======
         self.pe_meta_mut(other)
->>>>>>> nguyenhien
             .ok_or(dangling("proto edge is deleted"))?
             .coinc_proto_faces_mut()
             .clear();
@@ -3772,28 +3537,15 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     // split moves it.
                     self.vd_mut(vd0)?.absorb_hull(hull);
                     let start = self.pv_live(start)?;
-<<<<<<< HEAD
-                    self.proto_vertex_mut(start)
-=======
                     self.pv_meta_mut(start)
->>>>>>> nguyenhien
                         .ok_or(dangling("proto vertex is deleted"))?
                         .set_absorbed_proto_edge();
                 }
                 // remove all of our EdgeDefinitions
-<<<<<<< HEAD
-                for &ed in &eds {
-                    deleted.extend(self.destruct_and_delete(ed));
-                }
-                self.proto_edge_mut(pe)
-                    .ok_or(dangling("proto edge is deleted"))?
-                    .clear_edge_definitions();
-=======
                 self.pe_clear_edge_defs(pe)?;
                 for &ed in &eds {
                     deleted.extend(self.destruct_and_delete(ed));
                 }
->>>>>>> nguyenhien
             } else {
                 // Our IntCurve is longer than tolerance. Check start & end points.
                 let ends = int_curve.ends(k)?;
@@ -3886,19 +3638,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             self.note_self_loop_refusal(refusal.clone());
                             return Err(refusal);
                         }
-<<<<<<< HEAD
-                        for &ed in &eds {
-                            deleted.extend(self.destruct_and_delete(ed));
-                        }
-                        self.proto_edge_mut(pe)
-                            .ok_or(dangling("proto edge is deleted"))?
-                            .clear_edge_definitions();
-=======
                         self.pe_clear_edge_defs(pe)?;
                         for &ed in &eds {
                             deleted.extend(self.destruct_and_delete(ed));
                         }
->>>>>>> nguyenhien
                     } else if add_vtx_def {
                         let vd0 = vd0.ok_or(dangling("proto vertex has no vertex definition"))?;
                         if let Some(hull) = self.grazing_self_loop_absorbable(
@@ -3908,17 +3651,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             v0.absorb_hull(hull);
                             let pos = v0.position();
                             v0.set_position(k, pos)?;
-<<<<<<< HEAD
-                            self.proto_vertex_mut(start)
-                                .ok_or(dangling("proto vertex is deleted"))?
-                                .set_absorbed_proto_edge();
-                            for &ed in &eds {
-                                deleted.extend(self.destruct_and_delete(ed));
-                            }
-                            self.proto_edge_mut(pe)
-                                .ok_or(dangling("proto edge is deleted"))?
-                                .clear_edge_definitions();
-=======
                             self.pv_meta_mut(start)
                                 .ok_or(dangling("proto vertex is deleted"))?
                                 .set_absorbed_proto_edge();
@@ -3926,7 +3658,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             for &ed in &eds {
                                 deleted.extend(self.destruct_and_delete(ed));
                             }
->>>>>>> nguyenhien
                         } else {
                             // Create a new VtxDef, and set pVD0 to sPt0, and NewVD to sPt1.
                             // Not upstream (WR-306): vd0 may hold a curve it absorbed earlier,
@@ -3942,13 +3673,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             let created =
                                 self.create_vertex_definition(k, brep, &mut pc1, &mut pc2);
                             // the classifications are vd0's own (passed by reference)
-<<<<<<< HEAD
-                            let v0 = self.vd_mut(vd0)?;
-=======
                             let v0 = self
                                 .vertex_def_mut(vd0)
                                 .ok_or(dangling("vertex definition is deleted"))?;
->>>>>>> nguyenhien
                             *v0.brep_point_classif_mut(1) = pc1;
                             *v0.brep_point_classif_mut(2) = pc2;
                             let new_vd = created?;
@@ -4025,24 +3752,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 let delete_which =
                     self.can_combine_edge_definitions_within(k, brep, ed1, ed2, factor)?;
                 if delete_which == 1 {
-<<<<<<< HEAD
-                    self.proto_edge_mut(pe)
-                        .ok_or(dangling("proto edge is deleted"))?
-                        .remove_edge_definition(ed1)?;
-=======
                     self.pe_remove_edge_def(pe, ed1)?;
->>>>>>> nguyenhien
                     deleted.extend(self.destruct_and_delete(ed1));
                     ii = ii.wrapping_sub(1);
                     break;
                 } else if delete_which == 2 {
-<<<<<<< HEAD
-                    self.proto_edge_mut(pe)
-                        .ok_or(dangling("proto edge is deleted"))?
-                        .remove_edge_definition(ed2)?;
-=======
                     self.pe_remove_edge_def(pe, ed2)?;
->>>>>>> nguyenhien
                     deleted.extend(self.destruct_and_delete(ed2));
                     jj -= 1;
                 }
@@ -4408,33 +4123,16 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // Create it.
         let new_pe = self.new_proto_edge(k, start, end, domain)?;
         let tol = self.raw_tolerance();
-<<<<<<< HEAD
-        let new_ed = self.insert_edge_definition(EdgeDefinition::new(
-            Some(c3),
-            domain,
-            topo1,
-            topo2,
-            tol,
-            u1,
-            u2,
-            Some(new_pe),
-        ))?;
-=======
         let new_ed = self.insert_edge_definition(
             EdgeDefinition::new(Some(c3), domain, topo1, topo2, tol, u1, u2, Some(new_pe))
                 .cut_from(p3d_curve, ci1.interval),
         )?;
->>>>>>> nguyenhien
 
         // Hook up pointers (status ignored upstream, passed on as the fork does).
         self.add_edge_definition(k, brep, new_pe, new_ed)?;
         self.add_proto_edge(new_pe);
         for pv in [start_pv, end_pv] {
-<<<<<<< HEAD
-            self.proto_vertex_mut(pv)
-=======
             self.pv_meta_mut(pv)
->>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .add_proto_edge(new_pe);
         }
@@ -4457,21 +4155,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let owner = self.pe_live(self.ed_ref(ed)?.proto_edge())?;
 
         // status ignored upstream (passed on as the fork does)
-<<<<<<< HEAD
-        let o = self
-            .proto_edge_mut(owner)
-            .ok_or(dangling("proto edge is deleted"))?;
-        o.remove_edge_definition(ed)?;
-
-        if remove_owner_if_empty && o.num_edge_definitions() < 1 {
-=======
         self.pe_remove_edge_def(owner, ed)?;
 
         let is_empty = self
             .proto_edge(owner)
             .is_some_and(|o| o.num_edge_definitions() < 1);
         if remove_owner_if_empty && is_empty {
->>>>>>> nguyenhien
             self.remove_proto_edge(owner)?;
             // SolidCraft fix 93efd6d (UB-239): drop the references to it first
             self.forget_proto_edge(owner);
@@ -4528,13 +4217,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let new_ivl = brep.edge_interval(new_edge).ok_or_else(unknown)?;
 
         // move VertexDefinitions between split Child1 (pOldEdge) and Child2 (pNewEdge)
-<<<<<<< HEAD
-        for vd in self.all_vertex_definitions()? {
-=======
         let vds = self.vertex_defs_on_src_topo(&*brep, which, old_edge)?;
         let mut moved_any_vd = false;
         for vd in vds {
->>>>>>> nguyenhien
             // no work - VD is CallingVD
             if Some(vd) == calling_vd {
                 continue;
@@ -4559,16 +4244,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             // when pVD is only on the new Edge - change its srcTopo to the new Edge
             if on_new_edge && !on_old_edge {
                 // passed on as the fork does (bcc6f01)
-<<<<<<< HEAD
-                self.vd_mut(vd)?
-                    .set_src_topo(which, PointClassType::Edge, Some(new_edge))?;
-            }
-        }
-
-        // next: move EdgeDefinitions between split Child1 (pOldEdge) and Child2 (pNewEdge)
-        let eds = self.all_edge_definitions()?;
-
-=======
                 self.set_vertex_def_src_topo(
                     vd,
                     which,
@@ -4584,7 +4259,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         }
 
         // next: move EdgeDefinitions between split Child1 (pOldEdge) and Child2 (pNewEdge)
->>>>>>> nguyenhien
         // Get the split point: It's one end of pOldEdge.
         let end_param = if old_ivl.mid() < new_ivl.mid() {
             old_ivl.max()
@@ -4596,19 +4270,13 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
         let calling_vd = calling_vd.ok_or(dangling("calling vertex definition is null"))?;
         let calling_pv = self.vd_ref(calling_vd)?.proto_vertex();
-<<<<<<< HEAD
-=======
         let eds = self.edge_defs_for_update_edges(&*brep, which, old_edge, calling_pv)?;
->>>>>>> nguyenhien
         let tol = self.raw_tolerance();
 
         // (with WR-533 the upper parts of definitions split below are classified in their
         // turn, appended to the list)
         let mut eds = eds;
-<<<<<<< HEAD
-=======
         let mut moved_any_ed = false;
->>>>>>> nguyenhien
         let mut next = 0;
         while let Some(&ed) = eds.get(next) {
             next += 1;
@@ -4709,10 +4377,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     _ => None,
                 };
                 if let Some(at) = at {
-<<<<<<< HEAD
-                    let (_, new_pe) = self.proto_edge_split(k, brep, this_pe, at)?;
-                    if let Some(new_pe) = new_pe {
-=======
                     let pre_split_after: Vec<EdgeDefId> = self
                         .proto_edge(this_pe)
                         .map(|pe_rec| {
@@ -4759,7 +4423,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                                 eds = rebuilt;
                             }
                         }
->>>>>>> nguyenhien
                         let upper = self
                             .proto_edge(new_pe)
                             .ok_or(dangling("proto edge is deleted"))?
@@ -4798,10 +4461,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 match (old_value, new_value) {
                     // Drop to Old failed (and to New succeeded).
                     (None, _) => {
-<<<<<<< HEAD
-                        self.ed_mut(ed)?
-                            .set_src_topo(which, PointClassType::Edge, new_edge);
-=======
                         self.set_edge_def_src_topo(
                             ed,
                             which,
@@ -4810,17 +4469,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             &*brep,
                         )?;
                         moved_any_ed = true;
->>>>>>> nguyenhien
                     }
                     // Drop to New failed (and to Old succeeded).
                     (_, None) => {}
                     // both drops worked: pick the closer one.
                     (Some(o), Some(n)) => {
                         if n < o {
-<<<<<<< HEAD
-                            self.ed_mut(ed)?
-                                .set_src_topo(which, PointClassType::Edge, new_edge);
-=======
                             self.set_edge_def_src_topo(
                                 ed,
                                 which,
@@ -4829,18 +4483,14 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                                 &*brep,
                             )?;
                             moved_any_ed = true;
->>>>>>> nguyenhien
                         }
                     }
                 }
             }
         }
-<<<<<<< HEAD
-=======
         if moved_any_ed {
             self.compact_ed_side_bucket(which, old_edge, &*brep);
         }
->>>>>>> nguyenhien
         Ok(())
     }
 
@@ -4893,13 +4543,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         }
 
         // move VertexDefinitions between split Child1 (pOldFace) and Child2 (pNewFace)
-<<<<<<< HEAD
-        for vd in self.all_vertex_definitions()? {
-=======
         let vds = self.vertex_defs_on_src_topo(&*brep, which, old_face)?;
         let mut moved_any_vd = false;
         for vd in vds {
->>>>>>> nguyenhien
             let v = self.vd_ref(vd)?;
             if v.src_topo_type(which) != PointClassType::Face {
                 continue;
@@ -4930,15 +4576,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             if which_face == 2 {
                 // move the VertexDefinition (passed on as the
                 // fork does, bcc6f01)
-<<<<<<< HEAD
-                self.vd_mut(vd)?
-                    .set_src_topo(which, PointClassType::Face, Some(new_face))?;
-            }
-        }
-
-        // move EdgeDefinitions between split Child1 (pOldFace) and Child2 (pNewFace)
-        for ed in self.all_edge_definitions()? {
-=======
                 self.set_vertex_def_src_topo(
                     vd,
                     which,
@@ -4957,7 +4594,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let eds = self.edge_defs_on_src_topo(&*brep, which, old_face)?;
         let mut moved_any_ed = false;
         for ed in eds {
->>>>>>> nguyenhien
             if Some(ed) == calling_ed {
                 continue;
             }
@@ -5016,12 +4652,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 }
             }
             if which_face == 2 && in_face == Some(old_face) {
-<<<<<<< HEAD
-                self.ed_mut(ed)?
-                    .set_src_topo(which, PointClassType::Face, new_face);
-            }
-        }
-=======
                 self.set_edge_def_src_topo(ed, which, PointClassType::Face, new_face, &*brep)?;
                 moved_any_ed = true;
             }
@@ -5029,7 +4659,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         if moved_any_ed {
             self.compact_ed_side_bucket(which, old_face, &*brep);
         }
->>>>>>> nguyenhien
 
         // Not upstream: the proto faces on the split face are not re-sorted. Upstream
         // assigns each to the child face coincident with its other face (by binormals
@@ -5090,8 +4719,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         Ok(if new_only && !old_only { 2 } else { 0 })
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (#31189): whether one of two exactly placed definitions of one proto
     /// vertex is a corner both operands have (a vertex `v1` of B-rep 1 on a vertex `v2` of
     /// B-rep 2) and the other the crossing of two line edges `e1`, `e2` that end there,
@@ -5172,7 +4799,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         Ok(false)
     }
 
->>>>>>> nguyenhien
     /// Whether two vertex definitions can be combined, and which to delete
     /// (`CanCombineVertexDefinitions`; 0 neither, 1 the first, 2 the second): for
     /// connected source pairs within five times their tolerances of each other, the
@@ -5251,12 +4877,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // already connect distinct crossings along the edge; on a face without a self-loop,
         // leaving both definitions uncombined imprints two isolated vertices in the face
         // interior so attached edges dangle as unsplit spurs.
-<<<<<<< HEAD
-        let dist = v1.position().distance(v2.position());
-        let mut tol = v1.tolerance(k) + v2.tolerance(k);
-        tol *= factor;
-        if dist > tol {
-=======
         // Not upstream (#31189): nor can two definitions be two places when one is a corner
         // both operands have and the other a crossing of two edges that end there, one of
         // them coincident with the other's neighbour (`crossing_at_shared_corner`).
@@ -5267,7 +4887,6 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             && !(factor <= EXACT_TOL_FACTOR
                 && self.crossing_at_shared_corner(k, topology, vd1, vd2)?)
         {
->>>>>>> nguyenhien
             let on_face = t11.class_kind() == ClassObjectKind::Face
                 || t12.class_kind() == ClassObjectKind::Face;
             let same_contact = if on_face && t11 == t21 && t12 == t22 {
@@ -5365,8 +4984,6 @@ fn ends_are_a_stretch(gap: f64, edge_tol: f64, vertex_tols: [f64; 2]) -> Result<
     Ok(gap > 2.0 * (edge_tol + vertex_tol))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a face of `e1` and a face of `e2` are flush: planar, facing the same way, and no
 /// farther apart than `reach`.
 ///
@@ -5399,7 +5016,6 @@ fn flush_faces<O: Copy>(
     Ok(false)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -5523,11 +5139,6 @@ mod tests {
         edge_faces: Vec<(usize, usize)>,
         /// `(edge, start_vertex, end_vertex)` index triples for edges
         edge_verts: Vec<(usize, usize, usize)>,
-<<<<<<< HEAD
-    }
-
-    impl ClassGeometry<H> for Geo {
-=======
         /// when `Some`, `topology_entity` resolves `H` handles to deterministic `EntityRef`s
         entity_brep: Option<Brep>,
         /// scripted `merge_point_class_into_brep` outcomes popped in LIFO order:
@@ -5556,7 +5167,6 @@ mod tests {
             };
             Some((brep, entity))
         }
->>>>>>> nguyenhien
         fn curve(&self, o: H) -> Option<&Curve> {
             (o.1 == ClassObjectKind::Curve)
                 .then(|| self.curves.get(o.0))
@@ -5581,10 +5191,6 @@ mod tests {
                 .copied()
         }
         fn topology_zone_tol_3d(&self, object: H) -> Option<f64> {
-<<<<<<< HEAD
-            self.vertex_tol
-                .filter(|_| object.1 == ClassObjectKind::Vertex)
-=======
             if object.1 == ClassObjectKind::Vertex {
                 self.vertex_tol
             } else if object.1 == ClassObjectKind::Edge {
@@ -5592,7 +5198,6 @@ mod tests {
             } else {
                 None
             }
->>>>>>> nguyenhien
         }
     }
 
@@ -5657,10 +5262,6 @@ mod tests {
         fn edge_brep(&self, _edge: H) -> Result<Option<crate::geom::attribute::ObjectKey>> {
             Ok(None)
         }
-<<<<<<< HEAD
-        fn edge_faces(&self, _edge: H) -> Result<Vec<H>> {
-            Ok(Vec::new())
-=======
         fn edge_faces(&self, edge: H) -> Result<Vec<H>> {
             Ok(self
                 .cap_faces
@@ -5675,7 +5276,6 @@ mod tests {
                 .cap_faces
                 .get(face.0)
                 .map(|&(_, z)| (Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, z))))
->>>>>>> nguyenhien
         }
     }
 
@@ -5788,8 +5388,6 @@ mod tests {
             pc.set_class_object(PointClassType::Vertex, Some(v));
             Ok(pc)
         }
-<<<<<<< HEAD
-=======
         fn merge_point_class_into_brep(
             &mut self,
             k: &mut Kernel,
@@ -5804,7 +5402,6 @@ mod tests {
             }
             pc.merge_into_object(k, src_point)
         }
->>>>>>> nguyenhien
     }
 
     fn line(p: [f64; 3], q: [f64; 3]) -> Curve {
@@ -6225,8 +5822,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// solidcraft#31189: at a corner both operands have (vertices 0 and 1), B-rep 1's edge
     /// `e1` crosses B-rep 2's `e2` 4e-5 along it, past the two tolerances' sum. `e1` is
     /// coincident with `e3`, B-rep 2's other edge at the corner, and `e2` and `e3` are two
@@ -6309,7 +5904,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// solidcraft#29332: a self-loop proto edge at a proto vertex whose single vertex
     /// definition lies on a face (at least one side) with at most one other incident proto
     /// edge and ends not proved apart by the vertex's grazing uncertainty regions is absorbed
@@ -8968,8 +8562,6 @@ mod tests {
             assert_eq!(finals(&m, late), [Some(v1), Some(v2)]);
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn imprint_vertex_definition_keeps_side2_def_index_in_sync_across_edge_split_and_errors() {
@@ -9355,5 +8947,4 @@ mod tests {
         assert_eq!(m.vertex_def(d1).unwrap().position(), d1_before);
         assert!((m.vertex_def(d2).unwrap().position().x - 0.0152).abs() < 1e-12);
     }
->>>>>>> nguyenhien
 }

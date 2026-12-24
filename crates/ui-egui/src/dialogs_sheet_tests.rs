@@ -6,8 +6,6 @@ use super::*;
 use crate::Services;
 use crate::dialogs::{apply_commands, for_feature as edit_dialog};
 
-<<<<<<< HEAD
-=======
 /// The corner window's two buttons make the three corner kinds: Rip, the one a new corner starts
 /// on, and Overlap, which is the whole thickness until a length is typed.
 #[test]
@@ -123,7 +121,6 @@ fn edit_flange_ui_shows_the_saved_two_edge_corner() {
     assert!(crate::scenario::rect_of("dialog:card_header:Corner 1").is_some(), "edit redraw shows the first saved corner");
 }
 
->>>>>>> nguyenhien
 /// A 100 x 60 base flange on XY (2.5 mm steel).
 fn plate(mode: crate::ui_kit::LayoutMode) -> SolveApp {
     let mut s = solidcraft_engine_app::session();
@@ -1523,15 +1520,10 @@ fn split_flange_keeps_its_bindings_when_the_panel_narrows() {
     assert_eq!(expected[0].1["params"]["edges"][0]["height"], "24 mm");
     let rect = |name| crate::scenario::rect_of(name).unwrap_or_else(|| panic!("missing {name}"));
     let mut previous_focus = None;
-<<<<<<< HEAD
-    let [(from, to), (narrow_from, narrow_to)] = [(1280, "regular"), (240, "compact")].map(|(width, name)| {
-        h.call("ui.resize", json!({"width":width,"height":720}));
-=======
     // Narrow, the card lies along the view's bottom, from the view's middle down to History: 900
     // points give its body room for the rim's edge down to the segment's end (267 for 247 points).
     let [(from, to), (narrow_from, narrow_to)] = [(1280, 720, "regular"), (240, 900, "compact")].map(|(width, height, name)| {
         h.call("ui.resize", json!({"width":width,"height":height}));
->>>>>>> nguyenhien
         h.frames(5);
         if previous_focus.is_some() {
             assert_eq!(h.ctx.memory(|m| m.focused()), previous_focus, "resizing keeps the active endpoint");
@@ -4111,8 +4103,6 @@ fn flange_dialog_passes_picked_body_when_multiple_sheets_share_an_edge() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A stretch's relief describes the junction at its own far end, so splitting the stretch in two
 /// leaves the relief on the last part: the new junction in the middle takes none.
 #[test]
@@ -4215,7 +4205,6 @@ fn deleting_a_stretch_without_relief_clears_the_one_before_it() {
     assert_eq!(last[0].relief, Some((2, String::new(), String::new())), "the junction at 0.3 keeps its relief");
 }
 
->>>>>>> nguyenhien
 /// The window shows no box for an unfold's fixed point, so OK keeps the stored one: a hat's top
 /// stays at z 56 to 58.5, where it was unfolded about.
 #[test]
@@ -4240,8 +4229,6 @@ fn editing_an_unfold_keeps_its_fixed_point() {
     app.run("timeline.redefine", json!({"feature": id, "command": "sheet.unfold", "params": {"fixed": null}})).unwrap();
     assert_ne!(app.session.doc.feature(id).unwrap().kind, before);
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn inch_segment_relief_dimensions_reach_the_command_in_inches() {
@@ -4331,4 +4318,3 @@ fn the_last_stretch_cannot_save_a_junction_relief() {
     assert!(edge.list[0].relief.is_some());
     assert!(edge.list.last().unwrap().relief.is_none());
 }
->>>>>>> nguyenhien

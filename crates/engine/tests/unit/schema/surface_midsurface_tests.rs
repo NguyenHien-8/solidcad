@@ -950,8 +950,6 @@ fn the_tolerance_is_checked_and_stored() {
     });
     assert_eq!(stored, Some(Some("0.001 mm".to_string())));
 }
-<<<<<<< HEAD
-=======
 
 /// #24285, the issue's own script: a floor 100 x 100 x 4 and two ribs 3 thick crossing, each
 /// leaning 15 degrees, their sections drawn through the points the script gives (to ten digits).
@@ -1178,4 +1176,3 @@ fn a_plate_rounded_at_its_corners_and_then_along_its_top_edge_builds_by_default(
     let built = s.execute("surface.midsurface", &json!({"body": "Plate", "body_name": "Mid"})).unwrap_or_else(|e| panic!("{e}"));
     assert!(s.model.state().body("Mid").is_some(), "{built}");
 }
->>>>>>> nguyenhien

@@ -27,10 +27,7 @@ pub mod cavity_shells;
 pub mod cutting;
 pub mod dome;
 pub mod enclosing;
-<<<<<<< HEAD
-=======
 pub mod flat_corners_off;
->>>>>>> nguyenhien
 pub mod mirror;
 pub mod outer_shells;
 pub mod p1;
@@ -178,15 +175,6 @@ pub fn outward_solid_failure(
     valid_and_outward_failure(k, b)
 }
 
-<<<<<<< HEAD
-/// As [`outward_solid_failure`], with `AssertValid`'s kink findings allowed: a curve kinked at
-/// an interior knot, or a surface G1 or C0 discontinuous across a knot, decided by their
-/// reports' typed codes ([`crate::geom::assert_array::labels::KINKS`]). A kink is a legitimate
-/// shape for a solid's face or edge: a control-point move kinks a circle's net at its joints
-/// (solidcraft#32569). Any other `AssertValid` failure, or a failed `AssertValid` with no
-/// failing report, is still [`SolidTest::Invalid`]; the other tests, and their order, are
-/// [`outward_solid_failure`]'s.
-=======
 /// One `AssertValid` finding by its label's typed code: `(type code, list index, test index)`
 /// ([`crate::geom::assert_array::labels`]) and the label's short name, for a refusal to say
 /// which check failed.
@@ -266,7 +254,6 @@ pub fn validity_allowing_kinks(
 /// ([`validity_allowing_kinks`]). Any other `AssertValid` failure, or a failed `AssertValid`
 /// with no failing report, is still [`SolidTest::Invalid`]; the other tests, and their order,
 /// are [`outward_solid_failure`]'s.
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -278,30 +265,10 @@ pub fn solid_allowing_kinks_failure(
     if !is_manifold_solid(b)? {
         return Ok(Some(SolidTest::NotManifold));
     }
-<<<<<<< HEAD
-    let c = validation::check_brep(k, b, validation::CheckLevel::Level0)?;
-    // `AssertValid` does not run (`None`) where a pointer report failed
-    if !c.pointers.is_passed() || c.assert_valid.is_none() {
-        return Ok(Some(SolidTest::PointersInvalid));
-    }
-    if c.assert_valid != Some(true) {
-        let mut failing = c
-            .reports
-            .reports()
-            .iter()
-            .filter(|r| !r.ok && !r.is_warning())
-            .peekable();
-        let only_kinks = failing.peek().is_some()
-            && failing.all(crate::geom::assert_array::AssertReport::is_kink);
-        if !only_kinks {
-            return Ok(Some(SolidTest::Invalid));
-        }
-=======
     match validity_allowing_kinks(k, b)? {
         KinkedValidity::PointersInvalid => return Ok(Some(SolidTest::PointersInvalid)),
         KinkedValidity::Invalid(_) => return Ok(Some(SolidTest::Invalid)),
         KinkedValidity::Valid(_) => {}
->>>>>>> nguyenhien
     }
     crate::mass::integrator::properties::no_unsure_region(b)?;
     Ok(match crate::mass::enclosure::volume_sign(k, b)? {

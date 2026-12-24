@@ -16,15 +16,9 @@
 //! quadratic rational parametrization maps a parameter-plane curve of degree n to a rational
 //! curve of degree 2n on it; Dietz, Hoschek and Juttler 1993):
 //! - cylinder: `W = 1 + t^2`, `(X, Y) = R (1 - t^2, 2 t)`, the axial `h W` of degree 6
-<<<<<<< HEAD
-//!   replaced by the quartic with its end values and derivatives (its middle coefficient its
-//!   neighbours' mean): the curve stays on the cylinder (`X^2 + Y^2 = R^2 W^2` whatever the
-//!   axial coordinate) and keeps its end tangents, degree 4;
-=======
 //!   replaced by the quartic with its end values and derivatives. Its free middle
 //!   coefficient moves only the axial coordinate. The cylinder identity
 //!   `X^2 + Y^2 = R^2 W^2` and both end tangents are independent of that coefficient;
->>>>>>> nguyenhien
 //! - cone: `W = 1 + t^2`, `(X, Y) = rho(h) (1 - t^2, 2 t)`, the axial `h W`, all of degree 6;
 //! - sphere: `W = 1 + a^2 + b^2`, `R (2 a, 2 b, 1 - a^2 - b^2)` about the centre, degree 4;
 //! - plane: the parabola itself, degree 2.
@@ -63,17 +57,12 @@ pub struct SpringHalf {
 
 /// [`spring_curve`]'s two halves, meeting at its middle (the base point).
 #[derive(Debug, Clone, PartialEq)]
-<<<<<<< HEAD
-=======
 #[non_exhaustive]
->>>>>>> nguyenhien
 pub struct SpringCurve {
     /// The half from P (`rFromP`, `pTanP`).
     pub from_p: SpringHalf,
     /// The half from Q (`rFromQ`, `pTanQ`).
     pub from_q: SpringHalf,
-<<<<<<< HEAD
-=======
     /// Change to the axial coefficient that puts its Euclidean control point on the
     /// axial projection of the chord between its two neighbours. Zero off a cylinder.
     pub(crate) chord_lift: f64,
@@ -98,7 +87,6 @@ impl SpringCurve {
         }
         self
     }
->>>>>>> nguyenhien
 }
 
 /// `SmBlendSetback::SpringCurve`: the spring curve on `face` from `p` to `q`, tangent there
@@ -145,10 +133,7 @@ pub fn spring_curve(
 
     // the homogeneous curve's components about the frame (c1, c2, c3 along e1, e2, e3,
     // then w)
-<<<<<<< HEAD
-=======
     let mut chord_lift = 0.0;
->>>>>>> nguyenhien
     let (c1, c2, c3, w): (Bern, Bern, Bern, Bern) = match face.kind {
         FaceKind::Plane => (su.clone(), sv.clone(), vec![0.0; 3], vec![1.0; 3]),
         FaceKind::Sphere => {
@@ -187,29 +172,21 @@ pub fn spring_curve(
                 let c1: Bern = one_minus.iter().map(|&x| x * r).collect();
                 let c2: Bern = two_t.iter().map(|&x| x * r).collect();
                 // the axial coordinate: the quartic with h W's end values and derivatives
-<<<<<<< HEAD
-                // (h W is of degree 6), its middle coefficient its neighbours' mean
-=======
                 // (h W is of degree 6). Keep the homogeneous mean as the reference
                 // for symmetric corners and stored fills. The chord uses Euclidean
                 // heights, then takes the middle control point's own weight.
->>>>>>> nguyenhien
                 let hw = bern_mul(&sv, &sw)?;
                 let mut c3 = vec![0.0; 5];
                 *el_mut(&mut c3, 0)? = el(&hw, 0)?;
                 *el_mut(&mut c3, 4)? = el(&hw, 6)?;
                 *el_mut(&mut c3, 1)? = el(&hw, 0)? + (el(&hw, 1)? - el(&hw, 0)?) * 6.0 / 4.0;
                 *el_mut(&mut c3, 3)? = el(&hw, 6)? - (el(&hw, 6)? - el(&hw, 5)?) * 6.0 / 4.0;
-<<<<<<< HEAD
-                *el_mut(&mut c3, 2)? = 0.5 * (el(&c3, 1)? + el(&c3, 3)?);
-=======
                 let z1 = el(&c3, 1)?;
                 let z3 = el(&c3, 3)?;
                 let mean = 0.5 * (z1 + z3);
                 *el_mut(&mut c3, 2)? = mean;
                 let (w1, w2, w3) = (el(&sw, 1)?, el(&sw, 2)?, el(&sw, 3)?);
                 chord_lift = 0.5 * ((w2 - w1) * (z1 / w1) + (w2 - w3) * (z3 / w3));
->>>>>>> nguyenhien
                 (c1, c2, c3, sw)
             } else {
                 let rho: Bern = vec![
@@ -262,10 +239,7 @@ pub fn spring_curve(
     let ur = [u2, 0.5 * (u1 + u2), ul[2]];
     let vr = [v2, 0.5 * (v1 + v2), vl[2]];
     Ok(SpringCurve {
-<<<<<<< HEAD
-=======
         chord_lift,
->>>>>>> nguyenhien
         from_p: SpringHalf {
             curve: left,
             partials: plane.partials(&ul, &vl)?,

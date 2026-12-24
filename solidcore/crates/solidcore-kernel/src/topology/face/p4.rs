@@ -157,11 +157,7 @@ use crate::query::face::p2::{
     CurveOnClassifyBrep, CurveOnClassifyCache, CurveOnClassifyObjects, FaceBrep, FaceSurfaceCache,
     PointClassifyOptions, SnapshotObjects,
 };
-<<<<<<< HEAD
-use crate::surface::surface::p5::{SS_NONE, SS_UMAX, SS_UMIN, SS_VMAX, SS_VMIN};
-=======
 use crate::surface::surface::p5::{within_a_pole, SS_NONE, SS_UMAX, SS_UMIN, SS_VMAX, SS_VMIN};
->>>>>>> nguyenhien
 use crate::surface::surface::p8::{FaceSolveCache, HeldSolveCache};
 use crate::surface::surface::Surface;
 use crate::surface::surface_cache::SurfaceCache;
@@ -1469,11 +1465,6 @@ pub fn find_vertex_sector(
                 }
             }
 
-<<<<<<< HEAD
-            // remember when Surface is singular at pEU1EndPoint->SurfaceUVPOINT
-            let surface = face_surface(b, f)?;
-            (on_singularity, sing_dir) = surface_is_singularity(k, b, f, &surface, eu1_uv)?;
-=======
             // remember when Surface is singular at pEU1EndPoint->SurfaceUVPOINT. Not
             // upstream (#32208): only where the vertex is at a pole, within the larger of
             // the zone tolerance (the one the branch below compares pole distances with)
@@ -1495,7 +1486,6 @@ pub fn find_vertex_sector(
                     sing_dir = SurfParamType::Neither;
                 }
             }
->>>>>>> nguyenhien
             if on_singularity {
                 out.possible_problem = true;
                 out.problem = ClassifyProblem::VertexOnSingularity;
@@ -3303,10 +3293,7 @@ fn loop_sample_uv_point(k: &Kernel, b: &mut Brep, l: LoopId) -> Result<Option<Po
 pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
     use crate::geom::point_set::PointContainment;
     use crate::query::r#loop::{contains_uv_point, lacks_uv_trim, WindingHull};
-<<<<<<< HEAD
-=======
     const INNER_LOOP_INDEX_THRESHOLD: usize = 8;
->>>>>>> nguyenhien
 
     // locals
     let loops = super::p2::loops(b, f, false, None)?;
@@ -3327,13 +3314,9 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
     // (not upstream) the loops' winding hulls, none without the memos, and which loops
     // lack a UV trim: only such a loop may have a trim made (and its edge edited) when
     // it is sampled or walked, so the hulls are taken again after that before they are
-<<<<<<< HEAD
-    // read
-=======
     // read. With more than 8 inner loops, a 2D UV SpatialIndex over conservatively padded
     // inner-loop hulls prunes inner-loop pairs from O(L²) to O(L log L) while visiting
     // every non-excluded candidate in exact ascending loop order.
->>>>>>> nguyenhien
     let use_hulls = k.memoize_curve_caches;
     let hulls_of = |b: &Brep| -> Vec<(Option<WindingHull>, bool)> {
         loops
@@ -3343,11 +3326,8 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
     };
     let mut hulls: Vec<(Option<WindingHull>, bool)> =
         if use_hulls { hulls_of(&*b) } else { Vec::new() };
-<<<<<<< HEAD
-=======
     let mut hull_index: Option<crate::topology::brep::validation::spatial::SpatialIndex> = None;
     let mut cached_nat_domain: Option<Option<Extent2d>> = None;
->>>>>>> nguyenhien
     let mut stale = false;
     let may_build = |hulls: &[(Option<WindingHull>, bool)], i: usize| {
         hulls.get(i).is_none_or(|&(_, lacking)| lacking)
@@ -3375,12 +3355,6 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
             return Ok(false);
         }
 
-<<<<<<< HEAD
-        // (not upstream) whether the sample is on a side of the surface's natural
-        // domain, as the walk first tests it: only a sample off the sides is excluded
-        let on_domain_side = if use_hulls {
-            on_natural_domain_side(k, b, f, sample_uv).unwrap_or(true)
-=======
         if stale {
             hulls = hulls_of(&*b);
             hull_index = None;
@@ -3398,34 +3372,11 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
             });
             on_natural_domain_side_cached(k, b, f, sample_uv, zone_tol_3d, uv_tol, nat_domain)
                 .unwrap_or(true)
->>>>>>> nguyenhien
         } else {
             true
         };
 
         // no InnerLoop may lie inside another InnerLoop
-<<<<<<< HEAD
-        for (jj, &other) in loops.iter().enumerate().skip(1) {
-            if jj == ii {
-                continue;
-            }
-            if stale {
-                hulls = hulls_of(&*b);
-                stale = false;
-            }
-            let excluded = hulls
-                .get(jj)
-                .and_then(|&(h, _)| h)
-                .is_some_and(|h| h.excludes(sample_uv, on_domain_side));
-            if excluded {
-                continue;
-            }
-            let inside = contains_uv_point(k, b, other, None, sample_uv, uv_tol)?.containment
-                == PointContainment::Inside;
-            stale |= use_hulls && may_build(&hulls, jj);
-            if inside {
-                return Ok(false);
-=======
         let mut fallback_start: Option<usize> = Some(1);
         if use_hulls
             && !on_domain_side
@@ -3499,7 +3450,6 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
                 if inside {
                     return Ok(false);
                 }
->>>>>>> nguyenhien
             }
         }
     }
@@ -3508,17 +3458,6 @@ pub fn assert_test_face37(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<bool> {
     Ok(true)
 }
 
-<<<<<<< HEAD
-/// Not upstream: whether `uv` lies on a side of the natural domain of face `f`'s
-/// surface at the UV tolerance `SmLoop::ContainsUVPoint` maps the face's tolerance to
-/// there (its first test, on a copy of the surface as it takes one); `None` where a
-/// step fails (the walk then returns that failure itself).
-fn on_natural_domain_side(k: &Kernel, b: &Brep, f: FaceId, uv: Point2) -> Option<bool> {
-    let face = b.face(f).ok()?;
-    let surface = face.surface.as_ref()?.clone_for_evaluation().ok()?;
-    let domain = surface.natural_uv_domain_with_nurb(k).ok()?;
-    let tol_uv = crate::surface::surface::p1::map_to_2d(k, face.tolerance, uv, &surface).ok()?;
-=======
 /// Conservatively padded 2D UV box for `WindingHull` matching `WindingHull::excludes`'s
 /// `1e-6 * (1 + span + max(|lo|, |hi|) + |x|)` tolerance (factor 2× on both stored box and
 /// query margin so IEEE-754 rounding never drops a non-excluded hull). Non-finite hulls
@@ -3577,7 +3516,6 @@ fn on_natural_domain_side_cached(
         let surface = face.surface.as_ref()?.clone_for_evaluation().ok()?;
         crate::surface::surface::p1::map_to_2d(k, face.tolerance, uv, &surface).ok()?
     };
->>>>>>> nguyenhien
     Some(domain.point_boundaries(uv, tol_uv) != 0)
 }
 
@@ -4334,8 +4272,6 @@ mod tests {
             report.join("\n")
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn assert_test_face37_indexed_matches_unindexed_multi_hole_valid_nested_and_unbounded() {
@@ -4481,5 +4417,4 @@ mod tests {
         let r_full = assert_test_face37(&k_full, &mut b_full, f).unwrap();
         assert_eq!(r_fast, r_full, "NaN hull parity");
     }
->>>>>>> nguyenhien
 }

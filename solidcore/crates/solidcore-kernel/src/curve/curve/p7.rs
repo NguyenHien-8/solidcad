@@ -1691,8 +1691,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A plane a depth `g` below the farthest point of a circle of radius `r` crosses it at two
     /// points `2 √(g (2r − g))` apart, however small a part of the circle lies between them
     /// (tangency-labs/solidcraft#31834: at `r` 8000 and `g` 1e-4 they are 5.6e-5 of the
@@ -1783,7 +1781,6 @@ mod tests {
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn perpendicular_to_vector_of_a_line_has_no_solution() {
         let k = Kernel::default();

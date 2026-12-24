@@ -1026,16 +1026,10 @@ fn tapped_thread_depth_rejects_invalid_or_excessive_values_atomically() {
 }
 
 /// A thread deeper than its wall still builds, cosmetic or modelled: it threads the whole wall, as
-<<<<<<< HEAD
-/// a thread of the wall's own length does, and the hole warns of it (#30844). A hole across a slot
-/// has its wall at 0..10 and 15..25 mm from the entry, so a depth that ends in the slot runs past
-/// the wall it reaches.
-=======
 /// a thread of the wall's own length does. A through hole may be given a thread longer than the
 /// plate, and that is not a lasting warning (#34136). A hole across a slot has its wall at 0..10
 /// and 15..25 mm from the entry, so a depth that ends in the slot runs past the wall it reaches
 /// and the hole still says so (#30844).
->>>>>>> nguyenhien
 #[test]
 fn a_thread_deeper_than_its_wall_threads_the_whole_wall_with_a_warning() {
     let plate = |depth: f64, modeled: bool| {
@@ -1057,33 +1051,6 @@ fn a_thread_deeper_than_its_wall_threads_the_whole_wall_with_a_warning() {
     };
     for modeled in [false, true] {
         for (build, past, wall, warning) in [
-<<<<<<< HEAD
-            (
-                &plate as &dyn Fn(f64, bool) -> (Session, Value),
-                20.0,
-                5.0,
-                "thread depth 20 mm is longer than the 5 mm wall; threaded along the whole wall",
-            ),
-            (&slotted, 12.0, 10.0, "thread depth 12 mm is longer than the 10 mm wall; threaded along the whole wall"),
-        ] {
-            let (mut deep, made) = build(past, modeled);
-            assert_eq!(made["warning"].as_str(), Some(warning), "modeled {modeled}: {made}");
-            let (mut fits, made) = build(wall, modeled);
-            assert!(made["warning"].is_null(), "modeled {modeled}: {made}");
-            if modeled {
-                assert_eq!(deep.model.state().modelled_threads.values().flatten().count(), 1, "{warning}");
-                let (a, b) = (volume(&mut deep, "Part"), volume(&mut fits, "Part"));
-                assert!(a > 0.0 && (a - b).abs() < a * 1e-9, "{warning}: {a} vs {b}");
-            } else {
-                let spans = |s: &Session| s.model.state().threads.iter().map(|t| (t.start, t.end)).collect::<Vec<_>>();
-                let (a, b) = (spans(&deep), spans(&fits));
-                assert_eq!(a.len(), 1, "{warning}: {a:?}");
-                assert!(a.iter().zip(&b).all(|(x, y)| (x.0 - y.0).abs() < 1e-9 && (x.1 - y.1).abs() < 1e-9), "{warning}: {a:?} vs {b:?}");
-                assert_eq!(a.len(), b.len(), "{warning}");
-            }
-        }
-    }
-=======
             (&plate as &dyn Fn(f64, bool) -> (Session, Value), 20.0, 5.0, None),
             (&slotted, 12.0, 10.0, Some("thread depth 12 mm is longer than the 10 mm wall; threaded along the whole wall")),
         ] {
@@ -1116,7 +1083,6 @@ fn a_thread_deeper_than_its_wall_threads_the_whole_wall_with_a_warning() {
         let made = run(&mut blind, "solid.hole", json!({"position":[20,20,20],"thread":"M8","depth":5,"thread_depth":12,"modeled":modeled}));
         assert!(made["warning"].as_str().is_some_and(|w| w.contains("threaded along the whole wall")), "blind, modeled {modeled}: {made}");
     }
->>>>>>> nguyenhien
 }
 
 #[cfg(feature = "solidcore")]
@@ -1143,11 +1109,7 @@ fn faceted_flange_thread_preserves_thin_crest_boundaries() {
     let (start, end) = (cylinder.start - pitch, cylinder.end + pitch);
     let base = cylinder.axis_point + cylinder.axis * start;
     let plane = Plane { origin: base, x: cylinder.axis.cross(Vec3::new(1.0, 0.0, 0.0)).normalized().unwrap(), y: *cylinder.axis };
-<<<<<<< HEAD
-    let groove = kernel::sweep_helix_mesh(&plane, &section, base, *cylinder.axis, pitch, (end - start) / pitch, 48).unwrap();
-=======
     let groove = cad_geom::helix_mesh::sweep_helix_mesh(&plane, &section, base, *cylinder.axis, pitch, (end - start) / pitch, 48).unwrap();
->>>>>>> nguyenhien
     let cut = kernel::faceted_boolean(body, &groove, kernel::BoolOp::Cut, pitch * 0.005).unwrap().unwrap();
     assert!(cut.validity().is_empty(), "{:?}", cut.validity());
     let before = body.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap().measure().volume;
@@ -1337,24 +1299,11 @@ fn per_turn(a: f64, b: f64, width: impl Fn(f64) -> f64) -> f64 {
 
 #[test]
 fn modelled_external_threads_m3_to_m20() {
-<<<<<<< HEAD
-    let h = |p: f64| p * 3f64.sqrt() / 2.0;
-=======
->>>>>>> nguyenhien
     let slope = (PI / 6.0).det_tan();
     for (d, p) in SIZES {
         let mut s = Session::default();
         let len = 4.0 * p;
         run(&mut s, "solid.cylinder", json!({"radius": d / 2.0, "height": len + 2.0, "body_name": "Shaft"}));
-<<<<<<< HEAD
-        let before = volume(&mut s, "Shaft");
-        let th = run(&mut s, "solid.thread", json!({"face": [d / 2.0, 0, 1], "length": len, "modeled": true}));
-        assert!(th["thread"].is_null(), "a modelled thread is real geometry, not an annotation: {th}");
-        let r_root = d / 2.0 - 5.0 * h(p) / 8.0;
-        let want = per_turn(r_root, d / 2.0, |r| p / 4.0 + 2.0 * (r - r_root) * slope) * len / p;
-        let got = before - volume(&mut s, "Shaft");
-        assert!((got - want).abs() < want * 0.03, "M{d}: removed {got}, ISO profile {want}");
-=======
         let before = exact_volume(&s, "Shaft");
         let th = run(&mut s, "solid.thread", json!({"face": [d / 2.0, 0, 1], "length": len, "modeled": true}));
         assert!(th["thread"].is_null(), "a modelled thread is real geometry, not an annotation: {th}");
@@ -1371,7 +1320,6 @@ fn modelled_external_threads_m3_to_m20() {
         // cancel exactly, so the removed volume is the ISO integral over the length.
         let got = before - exact_volume(&s, "Shaft");
         assert!((got - want).abs() <= 1e-9 * want, "M{d}: removed {got}, ISO profile {want}");
->>>>>>> nguyenhien
     }
 }
 
@@ -2490,8 +2438,6 @@ fn a_thread_of_some_length_starts_at_the_only_free_end() {
     assert!((z0 - 29.0).abs() < 1e-6 && (z1 - 35.0).abs() < 1e-6, "{th}");
 }
 
-<<<<<<< HEAD
-=======
 /// A 6 mm shaft's z=2 and z=4 picks lie exactly one third from their nearest end, so a 4 mm
 /// thread runs from that end: 0..4 for the z=2 pick and 2..6, from the top, for the z=4 pick.
 /// The reply gives the span along the axis, lower end first.
@@ -2508,7 +2454,6 @@ fn a_thread_pick_at_one_third_starts_at_the_nearest_end() {
     }
 }
 
->>>>>>> nguyenhien
 /// Ladder 06/003: a pick in the middle of a face whose two ends are both free was a coin toss
 /// (it fell to whichever end rounding favoured). It is refused, naming `from`; with `from` it runs
 /// from that end, and a square stop inside the face takes exactly length / P turns.
@@ -2549,19 +2494,12 @@ fn a_thread_runs_up_to_a_plane_or_a_point() {
     };
     let th = run(&mut s, "solid.thread", json!({"face": [4, 0, 10], "up_to": {"origin": [0, 0, 12], "normal": [0, 0, 1]}, "from": [0, 0, 0]}));
     let (z0, z1) = z(&th);
-<<<<<<< HEAD
-    assert!(z0.abs() < 1e-6 && (z1 - 12.0).abs() < 1e-6, "{th}");
-    let th = run(&mut s, "solid.thread", json!({"face": [4, 0, 10], "extent": "up_to", "up_to": [4, 0, 5], "from": [0, 0, 20]}));
-    let (z0, z1) = z(&th);
-    assert!((z0 - 5.0).abs() < 1e-6 && (z1 - 20.0).abs() < 1e-6, "{th}");
-=======
     // Axis z intersects the plane z=12 at 12; the cylinder starts at z=0.
     assert_eq!((z0, z1), (0.0, 12.0), "{th}");
     let th = run(&mut s, "solid.thread", json!({"face": [4, 0, 10], "extent": "up_to", "up_to": [4, 0, 5], "from": [0, 0, 20]}));
     let (z0, z1) = z(&th);
     // Projecting (4,0,5) onto the z axis gives 5; the top rim is z=20.
     assert_eq!((z0, z1), (5.0, 20.0), "{th}");
->>>>>>> nguyenhien
     // An extent that contradicts the values given is refused.
     let e = s.execute("solid.thread", &json!({"face": [4, 0, 10], "extent": "full", "length": 5})).err().map(|e| e.to_string());
     assert!(e.unwrap_or_default().contains("extent: full"));
@@ -3347,8 +3285,6 @@ fn a_chamfered_tip_tapers_the_last_teeth() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The M10 groove stays outside radius 4 mm (basic root radius 4.188 mm). A 1.5 mm
 /// chamfer at 45° leaves radius 3.75 mm a quarter millimetre in from the far end.
 /// Only the far probe should therefore be outside, in either direction.
@@ -3391,7 +3327,6 @@ fn thread_end_chamfer_requires_a_free_far_end() {
     }
 }
 
->>>>>>> nguyenhien
 /// `tip: start` chamfers only the end the thread starts from: on a stud started from its top, the
 /// top is chamfered down to d3 and the bottom stays as cut. A start against a shoulder is no free
 /// end and is refused; `both` there chamfers the one free end.
@@ -4348,13 +4283,6 @@ fn a_hole_open_along_the_thread_is_not_filled_in() {
         ("counterbored", counterbored, part_way([6.0, 0.0, 5.0], [6.0, 0.0, 0.0])),
         ("cross-drilled", cross_drilled, part_way([6.0, 0.0, 15.0], [6.0, 0.0, 20.0])),
     ] {
-<<<<<<< HEAD
-        let before = volume(&mut s, "Blk");
-        let made = s.execute("solid.thread", &p).unwrap_or_else(|e| panic!("{what}: {e}"));
-        let warning = made["feature"].as_u64().and_then(|f| s.model.result(f)).and_then(|r| r.warning.clone());
-        assert!(warning.is_none(), "{what}: {warning:?}");
-        assert!(volume(&mut s, "Blk") > before + 1.0, "{what}: the hole was not filled in");
-=======
         let before = exact_volume(&s, "Blk");
         let made = s.execute("solid.thread", &p).unwrap_or_else(|e| panic!("{what}: {e}"));
         let warning = made["feature"].as_u64().and_then(|f| s.model.result(f)).and_then(|r| r.warning.clone());
@@ -4367,7 +4295,6 @@ fn a_hole_open_along_the_thread_is_not_filled_in() {
             assert_eq!(state.body("Blk").unwrap().body.classify_point(Vec3::new(6.25, 0.0, 19.5)).unwrap(), solidcraft_kernel::PointClass::Outside);
         }
         assert!(exact_volume(&s, "Blk") > before + 1.0, "{what}: the hole was not filled in");
->>>>>>> nguyenhien
         assert!((across_crests(&s, "Blk") - minor).abs() < 1e-6, "{what}: {}", across_crests(&s, "Blk"));
     }
 }
@@ -5243,11 +5170,7 @@ fn a_thread_on_an_extruded_circle_or_an_imported_rod_starts_where_it_did_and_off
         run(s, "solid.extrude", json!({"distance": 8, "body_name": "T"}));
     }
     fn imported(source: &Session) -> Session {
-<<<<<<< HEAD
-        let step = solidcraft_io::export(&source.model.state(), &[], solidcraft_io::Format::Step, "T").unwrap();
-=======
         let step = solidcraft_io::export(&source.model.state(), &[], solidcraft_io::Format::STEP, "T").unwrap();
->>>>>>> nguyenhien
         let imported = solidcraft_io::step_import_feature(&step, "rod.step").unwrap();
         let mut doc = solidcraft_doc::Document::new("Imported rod");
         let import = doc.add_feature(imported.kind, None).unwrap();
@@ -5597,21 +5520,13 @@ fn placed_thread_up_to_xyz_object_maps_like_an_array() {
     let mut array_session = placed_shaft();
     let array = run(&mut array_session, "solid.thread", json!({"face": [4, 0, 102], "up_to": [4, 0, 108]}));
     let array_end = array["thread"]["end"].as_f64().unwrap();
-<<<<<<< HEAD
-    assert!((array_end - 8.0).abs() < 1e-6, "array up_to end {array_end}, reply {array}");
-=======
     // Translation puts local z=0 at world z=100: 108 - 100 = 8 exactly.
     assert_eq!(array_end, 8.0, "{array}");
->>>>>>> nguyenhien
 
     let mut s = placed_shaft();
     let reply = run(&mut s, "solid.thread", json!({"face": [4, 0, 102], "up_to": {"x": 4, "y": 0, "z": 108}}));
     let end = reply["thread"]["end"].as_f64().unwrap();
-<<<<<<< HEAD
-    assert!((end - 8.0).abs() < 1e-6, "xyz up_to end {end}, same as array {array_end}, reply {reply}");
-=======
     assert_eq!(end, 8.0, "same as array {array_end}, reply {reply}");
->>>>>>> nguyenhien
 }
 
 /// `face: {point: [x, y, z]}` on a placed component finds the cylinder, as `face: [x, y, z]` does.
@@ -5683,12 +5598,8 @@ fn thread_end_with(place: Place, limit: impl Fn(&Session) -> Value, what: &str) 
     let reply = s.execute("solid.thread", &json!({"face": face, "up_to": up_to}));
     let reply = reply.unwrap_or_else(|e| panic!("{place:?} {what}: {e} (up_to {up_to})"));
     let end = reply["thread"]["end"].as_f64().expect("a thread end");
-<<<<<<< HEAD
-    assert!((end - 8.0).abs() < 1e-6, "{place:?} {what}: thread end {end}, want 8 (up_to {up_to})");
-=======
     // Rigid placement preserves projection: every supplied local point has axial coordinate 8.
     assert_eq!(end, 8.0, "{place:?} {what} (up_to {up_to})");
->>>>>>> nguyenhien
 }
 
 /// an `up_to` point on the axis or off the surface of a placed shaft, in every form.
@@ -7567,8 +7478,6 @@ fn automatic_modelled_thread_on_seven_mm_shaft_selects_m7() {
     let got = exact_volume(&s, "Shaft");
     assert!(got > PI * minor_radius * minor_radius * 10.0 && got < PI * 3.5 * 3.5 * 10.0, "{got}");
 }
-<<<<<<< HEAD
-=======
 
 /// The radius about the axis through `at` (a point on the axis) of a threaded hole's void
 /// (`internal`) or of a shaft, `depth` along `inward` from `at`, along the ray at `angle`: from
@@ -7841,4 +7750,3 @@ fn thread_on_cylinder_face_with_capped_rim_still_builds() {
     assert_eq!(reply["thread"]["designation"], "M20");
     assert_eq!(s.model.state().threads.len(), 1);
 }
->>>>>>> nguyenhien

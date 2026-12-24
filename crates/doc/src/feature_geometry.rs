@@ -99,12 +99,8 @@ impl FeatureKind {
             | FeatureKind::SurfaceMatch { .. }
             | FeatureKind::SurfaceFair { .. }
             | FeatureKind::SurfaceRebuild { .. }
-<<<<<<< HEAD
-            | FeatureKind::SurfaceMorph { .. } => &["faces"],
-=======
             | FeatureKind::SurfaceMorph { .. }
             | FeatureKind::Pattern { .. } => &["faces"],
->>>>>>> nguyenhien
             FeatureKind::PartingDraft { .. } => &["exclude"],
             FeatureKind::SplitFace { .. } => &["faces", "face_bodies", "tool"],
             FeatureKind::Split { .. } => &["tool", "tool_faces"],
@@ -156,10 +152,7 @@ impl FeatureKind {
             | FeatureKind::SurfaceRebuild { body, .. }
             | FeatureKind::EditFace { body, .. } => Some(body.as_ref()),
             FeatureKind::SurfaceUntrim { face, .. } | FeatureKind::Split { tool: Some(face), .. } => Some(face.body.as_ref()),
-<<<<<<< HEAD
-=======
             FeatureKind::Pattern { faces, faces_body, .. } if !faces.is_empty() => faces_body.as_deref(),
->>>>>>> nguyenhien
             _ => None,
         }
     }
@@ -234,8 +227,6 @@ impl FeatureKind {
         v
     }
 
-<<<<<<< HEAD
-=======
     /// Whether a pick inside the feature's definition (a construction's reference, a plane, an
     /// axis on the model, a To object) stands on a point or curve of sketch `sketch`, which it
     /// holds by that point's or curve's id, or on a face, edge or vertex whose persistent name
@@ -251,7 +242,6 @@ impl FeatureKind {
         found
     }
 
->>>>>>> nguyenhien
     /// A primitive's placement point (length expressions). Its coordinates are not inputs:
     /// they get no parameter names and keep bare numbers in mm whatever the design's units, as
     /// every other position does; renames and users still find them.

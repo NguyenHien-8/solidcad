@@ -271,8 +271,6 @@ pub enum BooleanFailure {
     NoSurfacesToMerge,
     /// The two entities whose relation is to be removed are not related to each other.
     NotRelatedPair,
-<<<<<<< HEAD
-=======
     /// An operand of the Boolean self-intersects: two non-adjacent faces of that operand
     /// (`face_a`, `face_b`) cross transversely in their interiors at `at`. The crossing is
     /// evidence attached to a Boolean refusal. Class `invalid_input`, status `SM_ERR`.
@@ -286,7 +284,6 @@ pub enum BooleanFailure {
         /// A point on the transverse crossing of the two faces in model space.
         at: Point3,
     },
->>>>>>> nguyenhien
     /// An operand of the planar Boolean has no faces, so the Boolean made no result (class
     /// `invalid_input`).
     OperandWithoutFaces,
@@ -294,15 +291,12 @@ pub enum BooleanFailure {
     /// pair's intersection failed, so the intersection lacks that edge and no result built
     /// from it bounds the operands. The failed step's error is the cause. Class `failed`.
     IntervalEdgeNotMade,
-<<<<<<< HEAD
-=======
     /// Not upstream (#33616): the face pairs met in curves, but every interval of them ended on
     /// two vertices, one of each operand, farther apart than their intersection tolerance, so
     /// none was imprinted and the merge would give an operand back unchanged. Two equal balls
     /// offset by a little more than the tolerance meet in a circle that runs within the
     /// tolerance of both balls' poles, which lie that offset apart. Class `failed`.
     IntersectionNotImprinted,
->>>>>>> nguyenhien
     /// Replacing a group of overlapping intersection curves failed after the group's
     /// curves were taken out of the intersection: what is left records neither the group
     /// nor its replacement, so no result built from it bounds the operands' overlap. The
@@ -454,14 +448,11 @@ impl BooleanFailure {
     pub const FACE_LOOPS_TOUCH: &'static str = "the bodies meet where a face of the result would \
         have two loops touching within the tolerance (an exact tangency of the operands), which \
         no valid body holds";
-<<<<<<< HEAD
-=======
     /// Not upstream (#33616): the message of [`Self::IntersectionNotImprinted`], shared with
     /// `solidcore-ops`, which refuses by it.
     pub const INTERSECTION_NOT_IMPRINTED: &'static str = "the solids meet, but every piece of \
         the curve where they meet ends on two corners farther apart than the tolerance, so none \
         of it could be imprinted";
->>>>>>> nguyenhien
     /// Not upstream: the message of [`Self::ScrewWallEdgeRun`], shared with `solidcore-ops`,
     /// which refuses by it.
     pub const SCREW_WALL_EDGE_RUN: &'static str = "the two bodies meet along an edge of a \
@@ -494,10 +485,7 @@ impl BooleanFailure {
             | Self::MergeWithoutOperands
             | Self::TreeOperatorWithoutOperands
             | Self::UnknownTreeOperator { .. }
-<<<<<<< HEAD
-=======
             | Self::OperandSelfIntersects { .. }
->>>>>>> nguyenhien
             | Self::OperandWithoutFaces
             | Self::NoSurfacesToMerge
             | Self::SliceNeedsSheet
@@ -526,10 +514,7 @@ impl BooleanFailure {
             | Self::EdgeListLimit { .. }
             | Self::CoincidentFacesNotSettled { .. }
             | Self::IntervalEdgeNotMade
-<<<<<<< HEAD
-=======
             | Self::IntersectionNotImprinted
->>>>>>> nguyenhien
             | Self::OverlapGroupNotReplaced
             | Self::FaceLoopsTouch
             | Self::ScrewWallEdgeRun { .. } => None,
@@ -563,13 +548,9 @@ impl BooleanFailure {
             | Self::NoRadialEdgeUse
             | Self::NoSurfacesToMerge
             | Self::NotRelatedPair
-<<<<<<< HEAD
-            | Self::IntervalEdgeNotMade
-=======
             | Self::OperandSelfIntersects { .. }
             | Self::IntervalEdgeNotMade
             | Self::IntersectionNotImprinted
->>>>>>> nguyenhien
             | Self::OverlapGroupNotReplaced
             | Self::RelateConflict { .. }
             | Self::ResultBoundsNoMaterial
@@ -622,10 +603,7 @@ impl BooleanFailure {
             | Self::NoRadialEdgeUse
             | Self::NotRelatedPair
             | Self::IntervalEdgeNotMade
-<<<<<<< HEAD
-=======
             | Self::IntersectionNotImprinted
->>>>>>> nguyenhien
             | Self::OverlapGroupNotReplaced
             | Self::RelateConflict { .. }
             | Self::SelfLoopLeavesReach { .. }
@@ -638,10 +616,7 @@ impl BooleanFailure {
             Self::DegenerateCurveOnEdges
             | Self::EdgeListLimit { .. }
             | Self::FaceListLimit { .. }
-<<<<<<< HEAD
-=======
             | Self::CoincidentFacesNotSettled { .. }
->>>>>>> nguyenhien
             | Self::IntersectionCurveNotCopyable
             | Self::FaceLoopsTouch
             | Self::ScrewWallEdgeRun { .. } => ErrorKind::Unsupported,
@@ -649,22 +624,13 @@ impl BooleanFailure {
             | Self::FaceWithoutSurface
             | Self::MergeWithoutOperands
             | Self::NoSurfacesToMerge
-<<<<<<< HEAD
-=======
             | Self::OperandSelfIntersects { .. }
->>>>>>> nguyenhien
             | Self::OperandWithoutFaces
             | Self::SliceNeedsSheet
             | Self::TreeOperatorWithoutOperands
             | Self::UnknownTreeOperator { .. } => ErrorKind::InvalidInput,
             Self::EntityMissing { .. } => ErrorKind::Missing,
-<<<<<<< HEAD
-            Self::VertexPairNotDropped { .. } | Self::CoincidentFacesNotSettled { .. } => {
-                ErrorKind::NotConverged
-            }
-=======
             Self::VertexPairNotDropped { .. } => ErrorKind::NotConverged,
->>>>>>> nguyenhien
         }
     }
 }
@@ -778,8 +744,6 @@ impl core::fmt::Display for BooleanFailure {
             ),
             Self::NoSurfacesToMerge => f.write_str("no surfaces were given to merge"),
             Self::NotRelatedPair => f.write_str("the two entities are not related to each other"),
-<<<<<<< HEAD
-=======
             Self::OperandSelfIntersects {
                 face_a,
                 face_b,
@@ -799,17 +763,13 @@ impl core::fmt::Display for BooleanFailure {
                 at.y,
                 at.z,
             ),
->>>>>>> nguyenhien
             Self::OperandWithoutFaces => f.write_str(
                 "an operand of the planar Boolean has no faces, so it made no result B-rep",
             ),
             Self::IntervalEdgeNotMade => f.write_str(
                 "making the edge of an interval of a face pair's intersection failed",
             ),
-<<<<<<< HEAD
-=======
             Self::IntersectionNotImprinted => f.write_str(Self::INTERSECTION_NOT_IMPRINTED),
->>>>>>> nguyenhien
             Self::FaceLoopsTouch => f.write_str(Self::FACE_LOOPS_TOUCH),
             Self::ScrewWallEdgeRun { turn } => write!(
                 f,
@@ -1084,11 +1044,7 @@ mod tests {
             (
                 F::CoincidentFacesNotSettled { passes: 4 },
                 SM_ERR,
-<<<<<<< HEAD
-                K::NotConverged,
-=======
                 K::Unsupported,
->>>>>>> nguyenhien
             ),
         ];
         for (failure, status, kind) in cases {
@@ -1127,8 +1083,6 @@ mod tests {
             assert_eq!(e.sm_status(), Some(status), "{e:?}");
             assert!(e.to_string().ends_with(why), "{e}");
         }
-<<<<<<< HEAD
-=======
         // named self-intersecting operand refusal: keeps SM_ERR and InvalidInput
         let self_xsect = SolidError::boolean(
             "boolean::op",
@@ -1147,7 +1101,6 @@ mod tests {
             self_xsect.to_string().contains("faces 24 and 35"),
             "{self_xsect}"
         );
->>>>>>> nguyenhien
         // named defect cause (#31708): keeps SM_ERR and StageFailed (is_defect)
         let void_result = SolidError::boolean("boolean::op", F::ResultBoundsNoMaterial);
         assert!(void_result.is_defect(), "{void_result:?}");

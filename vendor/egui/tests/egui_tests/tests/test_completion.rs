@@ -156,8 +156,6 @@ fn escape_closes_popup_and_keeps_focus() {
     text_input(&harness).type_text("o");
     harness.run();
     assert!(harness.state().popup_open);
-<<<<<<< HEAD
-=======
 
     // Going back to the dismissed word keeps it open:
     harness.key_press(Key::Backspace);
@@ -185,7 +183,6 @@ fn refocusing_reopens_dismissed_popup() {
     harness.run();
     assert!(text_input_has_focus(&harness));
     assert!(harness.state().popup_open);
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -328,8 +325,6 @@ fn clicking_a_suggestion_with_cursor_mid_text() {
         assert!(text_input_has_focus(&harness), "{surrender_focus_on:?}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The popup must fit its suggestions however we got to them (#8893).
 #[test]
@@ -366,4 +361,3 @@ fn popup_grows_when_suggestions_are_added() {
     assert_eq!(popup_height(&harness), all_commands_height);
     assert!(harness.query_by_label("/help ").is_some());
 }
->>>>>>> nguyenhien

@@ -628,11 +628,7 @@ fn collect_support_hits(
     // 3. Any 3D point explicitly constrained onto `skip_id`.
     for c in &sk.wire_constraints {
         let wp = match &c.kind {
-<<<<<<< HEAD
-            WireConstraintKind::PointOnLine { p, line } if line == skip_id => Some(p),
-=======
             WireConstraintKind::PointOnLine { p, line } | WireConstraintKind::Midpoint { p, line } if line == skip_id => Some(p),
->>>>>>> nguyenhien
             WireConstraintKind::PointOnCurve { p, curve } if curve == skip_id => Some(p),
             _ => None,
         };
@@ -891,17 +887,11 @@ fn apply_wire_extension(
                 let added = sk.add_drawn_wire_in(&[end_pt, hit], w.space)?;
                 Ok(WireExtendOutcome { moved: added.clone(), touched_wires: vec![added] })
             } else {
-<<<<<<< HEAD
-                // Release PointOnLine / PointOnCurve on the moved end so the line can run past it.
-                sk.wire_constraints.retain(|c| match &c.kind {
-                    WireConstraintKind::PointOnLine { p, .. } | WireConstraintKind::PointOnCurve { p, .. } => !(p.wire == id && p.index == end_idx),
-=======
                 // Release point-on-curve and midpoint relations on the moved end so the line can run past it.
                 sk.wire_constraints.retain(|c| match &c.kind {
                     WireConstraintKind::Midpoint { p, .. }
                     | WireConstraintKind::PointOnLine { p, .. }
                     | WireConstraintKind::PointOnCurve { p, .. } => !(p.wire == id && p.index == end_idx),
->>>>>>> nguyenhien
                     _ => true,
                 });
                 let mut fit = w.fit.clone();
@@ -938,13 +928,9 @@ fn apply_wire_extension(
                 Ok(WireExtendOutcome { moved: added.clone(), touched_wires: vec![added] })
             } else {
                 sk.wire_constraints.retain(|c| match &c.kind {
-<<<<<<< HEAD
-                    WireConstraintKind::PointOnLine { p, .. } | WireConstraintKind::PointOnCurve { p, .. } => !(p.wire == id && p.index == end_idx),
-=======
                     WireConstraintKind::Midpoint { p, .. }
                     | WireConstraintKind::PointOnLine { p, .. }
                     | WireConstraintKind::PointOnCurve { p, .. } => !(p.wire == id && p.index == end_idx),
->>>>>>> nguyenhien
                     _ => true,
                 });
                 let new_arc = if at_end { WireArc { end: hit, ..arc } } else { WireArc { start: hit, ..arc } };
@@ -1003,11 +989,8 @@ fn remap_trim_constraints(
             return true;
         }
         match &mut c.kind {
-<<<<<<< HEAD
-=======
             // A midpoint belongs to the original whole line, not a retained piece.
             WireConstraintKind::Midpoint { line, .. } if line == id => false,
->>>>>>> nguyenhien
             // Length equality no longer matches after trimming the line.
             WireConstraintKind::Equal { a, b, arcs: false } if a == id || b == id => false,
             WireConstraintKind::Coincident { a, b } => {
@@ -1027,12 +1010,8 @@ fn remap_trim_constraints(
                 remap_point(b);
                 true
             }
-<<<<<<< HEAD
-            WireConstraintKind::PointOnLine { p, .. }
-=======
             WireConstraintKind::Midpoint { p, .. }
             | WireConstraintKind::PointOnLine { p, .. }
->>>>>>> nguyenhien
             | WireConstraintKind::Fix { p, .. }
             | WireConstraintKind::OnPlane { p, .. }
             | WireConstraintKind::PlaneDistance { p, .. }

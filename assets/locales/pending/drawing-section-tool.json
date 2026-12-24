@@ -94,8 +94,6 @@
     "ui.drawing_section.step_start": "在视图上或其旁边单击剖切线的起点。",
     "ui.drawing_section.step_turn": "单击剖切线转折的位置。按住 Shift 保持水平或竖直。",
     "ui.drawing_section.title": "剖视图"
-<<<<<<< HEAD
-=======
   },
   "uk": {
     "ui.drawing_section.full": "Повний",
@@ -108,6 +106,5 @@
     "ui.drawing_section.step_start": "Клацніть на виді або поруч із ним там, де починається лінія розрізу.",
     "ui.drawing_section.step_turn": "Клацніть, де лінія розрізу повертає. Shift утримує її горизонтально або вертикально.",
     "ui.drawing_section.title": "Вид у розрізі"
->>>>>>> nguyenhien
   }
 }

@@ -80,11 +80,6 @@ pub(crate) struct Draft {
 
 pub(crate) use imp::{
     body_from_record, curve, curve_tolerance, cylinder, edge_curve, extrude, extrude_drafted_with_holes, extrusion_sources, face_section, loft,
-<<<<<<< HEAD
-    loft_centerline, loft_curves, loft_joined, loft_joined_end_frames, loft_many_rails, loft_to_point, loft_to_point_tangent,
-    loft_to_point_with_rails, nearest_on_chain, path_curve, project_onto_face, rail_curves, railed_skin, revolve, screw, screw_holds_axis,
-    screw_radial, sheet_curves, skin_sections, sphere, sweep, sweep_controlled, torus,
-=======
     loft_centerline, loft_curves, loft_joined, loft_joined_end_frames, loft_many_rails, loft_sections_to_point, loft_sections_to_point_with_rails,
     loft_to_point, loft_to_point_tangent, loft_to_point_with_rails, nearest_on_chain, path_curve, project_onto_face, rail_curves, railed_skin,
     revolve, screw, screw_holds_axis, screw_radial, sheet_curves, skin_sections, sphere, sweep, sweep_controlled, torus,
@@ -93,7 +88,6 @@ pub(crate) use imp::{
 pub(crate) use imp::{
     cylinder_circle, extrusion_curves, loft_curves_of, name_extrusion, name_loft, name_loft_to_point, name_revolution, revolution_curves,
     section_curves,
->>>>>>> nguyenhien
 };
 #[cfg(test)]
 pub(crate) use imp::{loft_joined_turns_back, loft_piece_by_piece};
@@ -394,12 +388,9 @@ mod imp {
         {
             return Err(failed(what, format!("SMLib's check refuses the result: {detail}")));
         }
-<<<<<<< HEAD
-=======
         // Valid by construction, its SMLib form the one every later operation takes: a blend of it
         // takes it as checked instead of running the check this step skipped (check-once).
         crate::validation::know(&body, |k| k.constructed = true);
->>>>>>> nguyenhien
         Ok(body)
     }
 
@@ -911,8 +902,6 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
-<<<<<<< HEAD
-=======
     /// The curves another kernel extrudes for [`extrude`] without a draft along the normal
     /// (`sign` 1): the profile `pieces` moved `from` along `plane`'s normal and broken at their
     /// seams, each run of one curve as one curve, loop after loop, and the unit direction.
@@ -922,7 +911,6 @@ mod imp {
         let n = profile_normal(plane)?;
         Ok((curves(&base, &broken_at_seams(&base, pieces)?)?, p(n)))
     }
->>>>>>> nguyenhien
 
     /// The unit normal of a profile's plane.
     fn profile_normal(plane: &Plane) -> Result<Vec3> {
@@ -972,8 +960,6 @@ mod imp {
         Ok(extrude_sources(&roles, pieces, Some(region), plane, &base, &top))
     }
 
-<<<<<<< HEAD
-=======
     /// `body`, another kernel's extrusion of [`extrusion_curves`] by `distance`, with the roles,
     /// construction sources and history [`extrude`] gives its own.
     #[cfg(feature = "backend-occt")]
@@ -984,7 +970,6 @@ mod imp {
         let edges = seeds(&base, pieces, |q| q);
         named_extrusion(body, plane, pieces, region, &base, &top, &edges, true)
     }
->>>>>>> nguyenhien
 
     /// The solid `pieces` (one closed loop) on `plane` sweep, moved `from` along its normal and
     /// drafted `d` over `distance` along `sign` × the normal, as [`extrude`] builds it, without
@@ -2893,11 +2878,7 @@ mod imp {
     /// and lined up), `first` the index of the section given first (its cap is the start cap),
     /// every piece a curve of its own: the loft of pieces given without their drawn curves.
     pub(crate) fn loft(sections: &[(Plane, Vec<Piece>)], first: usize) -> Result<Body> {
-<<<<<<< HEAD
-        loft_through(sections, first, &loft_section_curves(sections, false)?, loft_degree(sections.len()), PLAIN_ENDS, false)
-=======
         loft_through(sections, first, &loft_section_curves(sections, false)?, loft_degree(sections.len()), PLAIN_ENDS, false, false)
->>>>>>> nguyenhien
     }
 
     /// [`loft`] where the pieces' [`Piece::joins_previous`] are the sections' matched runs of one
@@ -2912,16 +2893,10 @@ mod imp {
         leaves: [solidcore_ops::sweep::LoftLeave; 2],
         ends: [solidcore_ops::sweep::LoftEnd; 2],
         connected: bool,
-<<<<<<< HEAD
-    ) -> Result<Body> {
-        let (curves, degree) = joined_skin(sections)?;
-        loft_through(sections, first, &curves, degree, (leaves, ends), connected)
-=======
         homogeneous_spacing: bool,
     ) -> Result<Body> {
         let (curves, degree) = joined_skin(sections)?;
         loft_through(sections, first, &curves, degree, (leaves, ends), connected, homogeneous_spacing)
->>>>>>> nguyenhien
     }
 
     /// The curves [`loft_joined`] skins `sections` through, and the degree across them.
@@ -2933,17 +2908,10 @@ mod imp {
     /// section and arrives at its last, with no end condition (#16528): solidcore's frames
     /// (`solidcore_ops::sweep::loft_end_frames`) at the middle of each end section's first curve
     /// as the skin takes it, in the order of `sections`.
-<<<<<<< HEAD
-    pub(crate) fn loft_joined_end_frames(sections: &[(Plane, Vec<Piece>)]) -> Result<[crate::LoftEndFrame; 2]> {
-        let (curves, degree) = joined_skin(sections)?;
-        let middle = solidcore_ops::sweep::LoftEndAt { curve: 0, fraction: 0.5 };
-        let frames = solidcore_ops::sweep::loft_end_frames(&curves, degree, true, [middle; 2])
-=======
     pub(crate) fn loft_joined_end_frames(sections: &[(Plane, Vec<Piece>)], homogeneous_spacing: bool) -> Result<[crate::LoftEndFrame; 2]> {
         let (curves, degree) = joined_skin(sections)?;
         let middle = solidcore_ops::sweep::LoftEndAt { curve: 0, fraction: 0.5 };
         let frames = solidcore_ops::sweep::loft_end_frames(&curves, degree, true, [middle; 2], homogeneous_spacing)
->>>>>>> nguyenhien
             .map_err(|e| KernelError::Failed(format!("loft end frames: {e}")))?;
         Ok(frames.map(crate::loft_shape::end_frame))
     }
@@ -2959,11 +2927,7 @@ mod imp {
     /// what a loft through joined pieces is measured against.
     #[cfg(test)]
     pub(crate) fn loft_piece_by_piece(sections: &[(Plane, Vec<Piece>)], first: usize) -> Result<Body> {
-<<<<<<< HEAD
-        loft_through(sections, first, &loft_section_curves(sections, false)?, loft_degree(sections.len()), PLAIN_ENDS, false)
-=======
         loft_through(sections, first, &loft_section_curves(sections, false)?, loft_degree(sections.len()), PLAIN_ENDS, false, false)
->>>>>>> nguyenhien
     }
 
     /// Whether a curve [`loft_joined`] gives the skin for `sections` has a control polygon that
@@ -2984,10 +2948,7 @@ mod imp {
     /// always did. With `ends` not both free (#20545; `leaves` then at their default and no
     /// connectors), solidcore's skin square to the end sections' planes, cubic across them, or
     /// quartic for an end fixing three derivatives (`solidcore_ops::sweep::loft_with_ends`).
-<<<<<<< HEAD
-=======
     /// `homogeneous_spacing` as [`crate::LoftShape::homogeneous_spacing`].
->>>>>>> nguyenhien
     fn loft_through(
         sections: &[(Plane, Vec<Piece>)],
         first: usize,
@@ -2995,14 +2956,6 @@ mod imp {
         degree: u32,
         (leaves, ends): ([solidcore_ops::sweep::LoftLeave; 2], [solidcore_ops::sweep::LoftEnd; 2]),
         connected: bool,
-<<<<<<< HEAD
-    ) -> Result<Body> {
-        if ends != [solidcore_ops::sweep::LoftEnd::Free; 2] {
-            let made = crate::watch::under_stop(|| solidcore_ops::sweep::loft_with_ends(curves, true, ends)).map_err(|e| match e {
-                solidcore_ops::Error::Argument => KernelError::Invalid("loft: a section or an end refused".into()),
-                e => KernelError::Failed(format!("loft: {e}")),
-            })?;
-=======
         homogeneous_spacing: bool,
     ) -> Result<Body> {
         if ends != [solidcore_ops::sweep::LoftEnd::Free; 2] {
@@ -3011,34 +2964,22 @@ mod imp {
                     solidcore_ops::Error::Argument => KernelError::Invalid("loft: a section or an end refused".into()),
                     e => KernelError::Failed(format!("loft: {e}")),
                 })?;
->>>>>>> nguyenhien
             let (record, _) = made.to_record().map_err(|e| KernelError::Failed(format!("loft: {e}")))?;
             return loft_roles(body_from_record(&record, "loft")?, sections, first);
         }
         if !connected && leaves.iter().all(solidcore_ops::sweep::LoftLeave::is_default) {
-<<<<<<< HEAD
-            let brep = Brep::loft(curves, degree, true).map_err(|e| failed("loft", e))?;
-=======
             let options = solidcore_ops::sweep::LoftOptions { homogeneous_spacing, ..Default::default() };
             let brep = Brep::loft_with(curves, degree, true, options).map_err(|e| failed("loft", e))?;
->>>>>>> nguyenhien
             return loft_roles(body_of(brep, "loft")?, sections, first);
         }
         // (under the job's stop: a dialog's preview left behind stops in the check that the walls
         // do not fold, which can take seconds to refuse them, #28187)
-<<<<<<< HEAD
-        let made = crate::watch::under_stop(|| solidcore_ops::sweep::loft_leaving(curves, degree, true, leaves))
-=======
         let made = crate::watch::under_stop(|| solidcore_ops::sweep::loft_leaving(curves, degree, true, leaves, homogeneous_spacing))
->>>>>>> nguyenhien
             .map_err(|e| crate::loft_shape::leave_refused(&e, first != 0).unwrap_or_else(|| KernelError::Failed(format!("loft: {e}"))))?;
         let (record, _) = made.to_record().map_err(|e| KernelError::Failed(format!("loft: {e}")))?;
         loft_roles(body_from_record(&record, "loft")?, sections, first)
     }
 
-<<<<<<< HEAD
-
-=======
     /// The section curves [`loft`] skins (each piece a curve of its own), section by section:
     /// what another kernel lofts.
     #[cfg(feature = "backend-occt")]
@@ -3052,7 +2993,6 @@ mod imp {
     pub(crate) fn name_loft(body: Body, sections: &[(Plane, Vec<Piece>)], first: usize) -> Result<Body> {
         loft_roles(body, sections, first)
     }
->>>>>>> nguyenhien
 
     /// `body`, a loft through `sections` (`first` as [`loft`] takes it), with the roles and the
     /// history its faces and walls have.
@@ -3104,11 +3044,6 @@ mod imp {
 
     /// The railed loft through `sections` (as [`loft`] takes them) skinned through `all`
     /// ([`rail_curves`]), cubic across them: the railed loft. `connected` as [`loft_joined`]
-<<<<<<< HEAD
-    /// takes it.
-    pub(crate) fn loft_curves(sections: &[(Plane, Vec<Piece>)], first: usize, all: &[Vec<Curve>], connected: bool) -> Result<Body> {
-        loft_through(sections, first, all, 3, PLAIN_ENDS, connected)
-=======
     /// takes it; `ends` (in the order of `all`) as [`loft_through`] takes them: both free, the
     /// railed loft as it always was.
     pub(crate) fn loft_curves(
@@ -3120,7 +3055,6 @@ mod imp {
         homogeneous_spacing: bool,
     ) -> Result<Body> {
         loft_through(sections, first, all, 3, (PLAIN_ENDS.0, ends), connected, homogeneous_spacing)
->>>>>>> nguyenhien
     }
 
     /// The loft through `sections` (as [`loft`] takes them) guided by 3…16 `rails`: solidcore's
@@ -3132,10 +3066,6 @@ mod imp {
         rails: &[Vec<Vec3>],
         fit: crate::RailFit,
         runs: bool,
-<<<<<<< HEAD
-    ) -> Result<Body> {
-        loft_roles(body_from_record(&railed_skin(&skin_sections(&rail_sections(sections, runs)?)?, rails, fit, true)?, "loft")?, sections, first)
-=======
         homogeneous_spacing: bool,
     ) -> Result<Body> {
         loft_roles(
@@ -3143,7 +3073,6 @@ mod imp {
             sections,
             first,
         )
->>>>>>> nguyenhien
     }
 
     /// The loft through `sections` (as [`loft`] takes them, each on the plane it was drawn on)
@@ -3154,10 +3083,7 @@ mod imp {
         sections: &[(Plane, Vec<Piece>)],
         first: usize,
         centerline: &[solidcore_ops::sweep::controlled::Piece],
-<<<<<<< HEAD
-=======
         homogeneous_spacing: bool,
->>>>>>> nguyenhien
     ) -> Result<Body> {
         let planar = skin_sections(&matched(sections)?)?
             .into_iter()
@@ -3166,12 +3092,8 @@ mod imp {
                 Ok(solidcore_ops::sweep::railed::RailSection { origin, normal, curves: s.curves })
             })
             .collect::<Result<Vec<_>>>()?;
-<<<<<<< HEAD
-        let skin = solidcore_ops::sweep::centerline::loft_centerline(&planar, centerline, true).map_err(|e| KernelError::Invalid(e.to_string()))?;
-=======
         let skin = solidcore_ops::sweep::centerline::loft_centerline(&planar, centerline, true, homogeneous_spacing)
             .map_err(|e| KernelError::Invalid(e.to_string()))?;
->>>>>>> nguyenhien
         let (record, _) = skin.to_record().map_err(|e| KernelError::Invalid(e.to_string()))?;
         loft_roles(body_from_record(&record, "loft")?, sections, first)
     }
@@ -3188,9 +3110,6 @@ mod imp {
     /// certified within 10⁻⁴ of the loft's size (at least 10⁻⁶, solidcore's relative tolerance),
     /// the rule the one or two rails' loft uses too; the rails pass through every section, so
     /// their points stand for the loft's.
-<<<<<<< HEAD
-    pub(crate) fn railed_skin(sections: &[SkinSection], rails: &[Vec<Vec3>], fit: crate::RailFit, cap: bool) -> Result<solidcore_record::brep::Brep> {
-=======
     pub(crate) fn railed_skin(
         sections: &[SkinSection],
         rails: &[Vec<Vec3>],
@@ -3198,7 +3117,6 @@ mod imp {
         cap: bool,
         homogeneous_spacing: bool,
     ) -> Result<solidcore_record::brep::Brep> {
->>>>>>> nguyenhien
         check_rail_count(rails.len())?;
         let rail_curves: Vec<SkinCurve> = rails
             .iter()
@@ -3209,19 +3127,12 @@ mod imp {
             .collect::<Result<_>>()?;
         let how = RailLoft {
             fit: match fit {
-<<<<<<< HEAD
-                crate::RailFit::Scale => SkinFit::Scale,
-                crate::RailFit::Stretch => SkinFit::Stretch,
-            },
-            cap,
-=======
                 crate::RailFit::Scale | crate::RailFit::LeaningWarp => SkinFit::Scale,
                 crate::RailFit::Stretch => SkinFit::Stretch,
             },
             cap,
             leaning_warp: fit == crate::RailFit::LeaningWarp,
             homogeneous_spacing,
->>>>>>> nguyenhien
             ..RailLoft::relative(1e-4)
         };
         let skin = solidcore_ops::sweep::railed::loft_rails_space(sections, &rail_curves, &how).map_err(|e| KernelError::Invalid(e.to_string()))?;
@@ -3271,8 +3182,6 @@ mod imp {
         name_loft_to_point(body_of(brep, "loft to a point")?, plane, pieces)
     }
 
-<<<<<<< HEAD
-=======
     /// (#15860) A loft through the planar `sections` (matched to one piece count, the first its
     /// base) closing at `apex` past the last: each wall skinned through its piece of every section,
     /// or its run of pieces of one drawn curve ([`Piece::joins_previous`], as [`loft_joined`] skins
@@ -3303,7 +3212,6 @@ mod imp {
         name_loft_to_point(body_of(brep, "loft to a point")?, plane, base)
     }
 
->>>>>>> nguyenhien
     /// [`loft_to_point`] with a tangent tip: a dome, the base the start cap, each curved wall
     /// from the segment it stands on.
     pub(crate) fn loft_to_point_tangent(plane: &Plane, pieces: &[Piece], apex: Vec3) -> Result<Body> {
@@ -3320,14 +3228,11 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
-<<<<<<< HEAD
-=======
     /// The section curves [`loft_to_point`] lofts: what another kernel lofts.
     #[cfg(feature = "backend-occt")]
     pub(crate) fn section_curves(plane: &Plane, pieces: &[Piece]) -> Result<Vec<Curve>> {
         curves(plane, pieces)
     }
->>>>>>> nguyenhien
 
     /// [`loft_to_point`] following 1…[`crate::MAX_LOFT_RAILS`] guide `rails` (polylines from the
     /// section to the apex), `fit` saying how one or two reshape the section on the way (three or
@@ -3345,8 +3250,6 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
-<<<<<<< HEAD
-=======
     /// [`loft_sections_to_point`] following 1…[`crate::MAX_LOFT_RAILS`] guide `rails` (#15860):
     /// polylines through every section on to the apex, `fit` as [`loft_to_point_with_rails`]
     /// takes it. The sections are matched already (one piece each per wall); the first is the
@@ -3371,7 +3274,6 @@ mod imp {
         with_history(body, &roles, pieces)
     }
 
->>>>>>> nguyenhien
     /// Whether the section's pieces lie in one half-plane through the axis: [`screw`]'s own test.
     pub(crate) fn screw_holds_axis(plane: &Plane, pieces: &[Piece], origin: Vec3, axis: Vec3) -> Result<bool> {
         let c = curves(plane, pieces)?;

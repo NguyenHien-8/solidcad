@@ -42,14 +42,6 @@ pub fn chain(body: &Body, at: &[Vec3]) -> Result<Chain> {
     }
     let r = body.record();
     let mut pool: Vec<usize> = Vec::new();
-<<<<<<< HEAD
-    for p in at {
-        let e = crate::surfaces::edge_near(body, *p).ok_or_else(|| KernelError::Invalid("no edge near a picked point".to_string()))?;
-        if !pool.contains(&e) {
-            pool.push(e);
-        }
-    }
-=======
     // Each picked edge's number in the pick (from 1, its first pick), for a refusal to name it.
     let mut number: Vec<usize> = Vec::new();
     for (k, p) in at.iter().enumerate() {
@@ -61,7 +53,6 @@ pub fn chain(body: &Body, at: &[Vec3]) -> Result<Chain> {
     }
     let picked = pool.clone();
     let numbered = |e: usize| picked.iter().position(|x| *x == e).and_then(|i| number.get(i).copied()).unwrap_or(0);
->>>>>>> nguyenhien
     let ends = |e: usize| r.edges.get(e).map(|x| x.vertices).ok_or_else(|| KernelError::Invalid("an edge reference".into()));
     let first = pool.remove(0);
     let mut chain = vec![(first, true)];
@@ -83,17 +74,11 @@ pub fn chain(body: &Body, at: &[Vec3]) -> Result<Chain> {
         chain.insert(0, (e, forward));
     }
     if !pool.is_empty() {
-<<<<<<< HEAD
-        return Err(KernelError::Invalid("the picked edges do not run on from one another".into()));
-=======
         return Err(KernelError::Invalid(not_running_on(r, &chain, [start, end], &pool, &picked, numbered)));
->>>>>>> nguyenhien
     }
     Ok(chain)
 }
 
-<<<<<<< HEAD
-=======
 /// The refusal of picked edges that do not run on from one another (#35276): which two picked
 /// edges (numbered from 1 in the order picked) stop short of each other, how far apart their ends
 /// are, and, when unpicked edges of the body join them across that gap, that picking those joins
@@ -130,7 +115,6 @@ fn mm(v: f64) -> String {
     if v >= 0.001 { format!("{v:.3}") } else { format!("{v:.1e}") }
 }
 
->>>>>>> nguyenhien
 /// The edges of `body` a path, rail or boundary pick of edges `edges` (the record's edge indices,
 /// which are the display's) stands for with its curve chain: the picked edges (each once, in
 /// order), then every edge that continues one of them within `angle` radians at a shared vertex,
@@ -233,13 +217,8 @@ impl ChainLine {
             curves.push((c, [a, z]));
         }
         let closed = closes(r, chain);
-<<<<<<< HEAD
-        if closed && let Some(first) = samples.first().copied() {
-            push(&mut samples, first.p, chain.len().saturating_sub(1), first.t);
-=======
         if closed && let (Some(first), Some(last)) = (samples.first().copied(), samples.last().copied()) {
             push(&mut samples, first.p, last.edge, last.t);
->>>>>>> nguyenhien
         }
         let line = ChainLine { curves, samples, closed };
         let total = line.length();
@@ -266,11 +245,7 @@ impl ChainLine {
         let (lo, hi) = (self.samples.get(hi - 1).ok_or_else(fail)?, self.samples.get(hi).ok_or_else(fail)?);
         let span = hi.s - lo.s;
         // The zero-length join between two edges: the end of the edge it belongs to.
-<<<<<<< HEAD
-        let t = if span > 1e-12 { lo.t + (hi.t - lo.t) * ((s - lo.s) / span).clamp(0.0, 1.0) } else { lo.t };
-=======
         let t = if span > 1e-12 && lo.edge == hi.edge { lo.t + (hi.t - lo.t) * ((s - lo.s) / span).clamp(0.0, 1.0) } else { lo.t };
->>>>>>> nguyenhien
         Ok(Station { p: self.point(lo.edge, t)?, edge: lo.edge, t })
     }
 
@@ -313,30 +288,18 @@ impl ChainLine {
     /// nearest point of the fine polyline, then refined on that edge's own curve between the
     /// samples either side (golden-section search).
     fn nearest_with_distance(&self, p: Vec3) -> (f64, Option<f64>) {
-<<<<<<< HEAD
-        let mut best = (f64::INFINITY, 0.0, 0usize, 0.0, 0.0);
-        for w in self.samples.windows(2) {
-=======
         let closing_idx = self.closed.then(|| self.samples.len().saturating_sub(2));
         let mut best = (f64::INFINITY, 0.0, 0usize, 0.0, 0.0, false);
         for (idx, w) in self.samples.windows(2).enumerate() {
->>>>>>> nguyenhien
             let (Some(a), Some(b)) = (w.first(), w.get(1)) else { continue };
             let len = a.p.dist(b.p);
             let f = if len > 1e-12 { ((p - a.p).dot(b.p - a.p) / (len * len)).clamp(0.0, 1.0) } else { 0.0 };
             let d = p.dist(a.p + (b.p - a.p) * f);
             if d < best.0 && a.edge == b.edge {
-<<<<<<< HEAD
-                best = (d, a.s + len * f, a.edge, a.t, b.t);
-            }
-        }
-        let (chord, s, edge, ta, tb) = best;
-=======
                 best = (d, a.s + len * f, a.edge, a.t, b.t, closing_idx == Some(idx));
             }
         }
         let (chord, s, edge, ta, tb, at_closing) = best;
->>>>>>> nguyenhien
         if !chord.is_finite() {
             return (s, None);
         }
@@ -358,8 +321,6 @@ impl ChainLine {
             }
             Some(ends.min(d(0.5 * (lo + hi)))).filter(|x| x.is_finite())
         });
-<<<<<<< HEAD
-=======
         let on_curve = if at_closing {
             let seam_start = self.samples.first().and_then(|first| self.point(first.edge, first.t).ok()).map(|q| q.dist(p)).filter(|x| x.is_finite());
             match (on_curve, seam_start) {
@@ -369,7 +330,6 @@ impl ChainLine {
         } else {
             on_curve
         };
->>>>>>> nguyenhien
         // The chord locates a candidate interval. Only a point on the trimmed curve measures the gap.
         (s, on_curve)
     }
@@ -539,11 +499,7 @@ struct Support {
 
 /// What reading one station hands on to the next: the station's parameters (the hint for the
 /// next projection, which keeps the search on the same side of a periodic or split surface) and
-<<<<<<< HEAD
-/// the finite-difference step that worked.
-=======
 /// the initial finite-difference step.
->>>>>>> nguyenhien
 struct Walk {
     hint: Option<[f64; 2]>,
     step: f64,
@@ -675,10 +631,6 @@ impl Support {
         // against the leave direction: the curvature vector is the same either way, the change of
         // curvature turns round with the direction of travel.
         let bend_change = if t.dot(w) < 0.0 { -bend_change } else { bend_change };
-<<<<<<< HEAD
-        walk.step = h;
-=======
->>>>>>> nguyenhien
         Ok((Frame { p, leave: w, bend, bend_change }, n))
     }
 }

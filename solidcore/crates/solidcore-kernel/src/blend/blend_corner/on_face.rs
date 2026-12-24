@@ -27,11 +27,6 @@
 //! most [`DEPTH`] times, at most [`PAIRS`] pairs per curve and piece list.
 
 use std::borrow::Cow;
-<<<<<<< HEAD
-
-use crate::curve::curve::{Curve, CurveKind};
-use crate::error::Result;
-=======
 use std::collections::VecDeque;
 
 use cad_geom::interval::{round_up, Ivl};
@@ -40,7 +35,6 @@ use crate::blend::blend_setback::SpringCurve;
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::Result;
 use crate::geom::extent3d::Extent3d;
->>>>>>> nguyenhien
 use crate::geom::vector3d::sqrt;
 use crate::kernel::Kernel;
 use crate::math::Vec3;
@@ -422,8 +416,6 @@ pub fn clear_of(k: &Kernel, curve: &[Hom], pieces: &[Vec<Hom>], gap: f64) -> Res
     Ok(Clearance::Clear)
 }
 
-<<<<<<< HEAD
-=======
 /// Choose the chord's cylindrical spring, or a lift in a certified interval if the chord
 /// runs into a trim. The midpoint must stay in the face's proved box, so projecting that
 /// box onto the cylinder axis bounds every possible lift. At fixed curve parameter the
@@ -531,7 +523,6 @@ pub fn fit_cylindrical_spring(
     Ok(Some((lifted(good), good)))
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

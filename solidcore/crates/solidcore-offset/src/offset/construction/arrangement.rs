@@ -16,30 +16,21 @@
 //!
 //! Deviations: not upstream. Pure data shapes and functions with no executive state, no global
 //! state, deterministic `BTreeMap`/`Vec` ordering, and cancellation polled inside loops.
-<<<<<<< HEAD
-=======
 //!
 //! The merges run in one frame (#33598): when the union box of `∂B` and `Σ` is far from the
 //! origin, every operand moves once by the boolean's own rule
 //! ([`temporary_shift_of_box`]) and the complex moves back once, so the merges in between do
 //! not each move the whole accumulated complex to the origin and back.
->>>>>>> nguyenhien
 
 use std::collections::{BTreeMap, VecDeque};
 
 use solidcore_kernel::boolean::api_brep::piecewise_merge;
-<<<<<<< HEAD
-=======
 use solidcore_kernel::boolean::merge::p1::temporary_shift_of_box;
->>>>>>> nguyenhien
 use solidcore_kernel::boolean::merge::p3::copy_brep;
 use solidcore_kernel::error::intersect::IntersectFailure;
 use solidcore_kernel::error::offset::OffsetFailure;
 use solidcore_kernel::error::{EntityRef, Failure, Reason, Result, SolidError, SM_ERR};
-<<<<<<< HEAD
-=======
 use solidcore_kernel::geom::axis2_placement::Axis2Placement;
->>>>>>> nguyenhien
 use solidcore_kernel::geom::extent3d::Extent3d;
 use solidcore_kernel::geom::global_solver::{SolutionRequested, SolverOperation};
 use solidcore_kernel::geom::tol::USE_DEFAULT;
@@ -51,29 +42,20 @@ use solidcore_kernel::math::{det, PI};
 use solidcore_kernel::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use solidcore_kernel::nurbs::knots::Side;
 use solidcore_kernel::query::api_queries::face_bounding_box;
-<<<<<<< HEAD
-=======
 use solidcore_kernel::query::brep::{calculate_bounding_box, BoundingBoxOptions};
->>>>>>> nguyenhien
 use solidcore_kernel::query::face::p1 as qf1;
 use solidcore_kernel::surface::surface::p2::{Surface, SurfaceKind};
 use solidcore_kernel::surface::surface::p4::NoObject;
 use solidcore_kernel::topology::brep::p1 as bp1;
 use solidcore_kernel::topology::brep::p2::{self as bp2, ArenaNotifyState};
 use solidcore_kernel::topology::brep::p3 as bp3;
-<<<<<<< HEAD
-=======
 use solidcore_kernel::topology::brep::p5 as bp5;
->>>>>>> nguyenhien
 use solidcore_kernel::topology::brep::p7::FaceCurvesInput;
 use solidcore_kernel::topology::brep::p8::{
     create_face_in_region_from_surface, make_faces_with_curves, FaceBuildEnv,
 };
 use solidcore_kernel::topology::edgeuse::p1 as eu1;
-<<<<<<< HEAD
-=======
 use solidcore_kernel::topology::edgeuse::p3::TemporaryMove;
->>>>>>> nguyenhien
 use solidcore_kernel::topology::face::p2 as face2;
 use solidcore_kernel::topology::loopuse::notify_ref;
 use solidcore_kernel::topology::proto_topology::p1::CopyBrepMap;
@@ -755,8 +737,6 @@ fn check_ref_face_coincidence(
     Ok(Some(if n_ref_out.dot(n_p) >= 0.0 { 1 } else { -1 }))
 }
 
-<<<<<<< HEAD
-=======
 /// The frame the merges of [`build_arrangement`] run in (#33598): the translation the
 /// boolean's temporary shift ([`temporary_shift_of_box`]) picks for the union box of the source
 /// `source` and every group of `Σ`, or `None` when that box's center is near the origin.
@@ -808,7 +788,6 @@ fn translate_brep(
     }
 }
 
->>>>>>> nguyenhien
 /// Builds the Stage S3 surface arrangement of `∂B` (`source_brep`, `Some` for shell/solid
 /// offset or `None` for thicken) and the closed Stage S2 raw offset surface `raw` (`Σ`).
 ///
@@ -878,10 +857,6 @@ pub fn build_arrangement(
     // as its own B-rep, keep an untouched reference copy for multiplicity classification,
     // and sequentially `piecewise_merge` into `dest`.
     let sigma_face_breps = raw_offset_surface_to_face_breps(k, raw)?;
-<<<<<<< HEAD
-    let mut sigma_ref_groups: Vec<(Brep, Vec<RefFaceMeta>)> = Vec::new();
-    for (face_brep, face_records) in sigma_face_breps {
-=======
     // One frame for every merge (#33598); the reference copies stay where they are. `dest`
     // moves there and back as one temporary move (its untouched geometry comes back bit for
     // bit); each group of `Σ` moves there once and comes back as part of the complex.
@@ -892,7 +867,6 @@ pub fn build_arrangement(
     }
     let mut sigma_ref_groups: Vec<(Brep, Vec<RefFaceMeta>)> = Vec::new();
     for (mut face_brep, face_records) in sigma_face_breps {
->>>>>>> nguyenhien
         k.check_cancelled(OP)?;
         let mut sigma_copy_map: CopyBrepMap<EntityRef> = CopyBrepMap::new();
         let ref_brep = copy_brep(k, &face_brep, Some(&mut sigma_copy_map), None, false, true)?;
@@ -928,23 +902,17 @@ pub fn build_arrangement(
         }
         sigma_ref_groups.push((ref_brep, metas));
 
-<<<<<<< HEAD
-=======
         if let Some(shift) = frame {
             translate_brep(k, &mut face_brep, shift, None)?;
         }
->>>>>>> nguyenhien
         dest.set_editing_enabled(true);
         let outcome = piecewise_merge(k, dest, face_brep, true)?;
         dest = outcome.result;
     }
     let mut complex = dest;
-<<<<<<< HEAD
-=======
     if let Some(shift) = frame {
         translate_brep(k, &mut complex, -shift, Some(&mut dest_move))?;
     }
->>>>>>> nguyenhien
     complex.refresh_cached_topology();
 
     let complex_regions = bp1::regions(&complex, None)?;

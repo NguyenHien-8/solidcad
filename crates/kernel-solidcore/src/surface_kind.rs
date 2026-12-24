@@ -301,13 +301,10 @@ fn find_torus(eval: &RecordSurfaceEval, u0: f64, u1: f64, v0: f64, v1: f64, tol:
     if !(major.is_finite() && minor.is_finite() && major > 0.0 && minor > 0.0) {
         return None;
     }
-<<<<<<< HEAD
-=======
     // Each point is the tube's radius from the ring on its own side of the axis, or, on a tube
     // wider than its ring (a turned barrel's lemon-shaped side, #34092), from the ring across the
     // axis: one or the other for every point of the face.
     let mut across: Option<bool> = None;
->>>>>>> nguyenhien
     for i in 0..=3 {
         let s = s0 + (s1 - s0) * (i as f64) / 3.0;
         for j in 0..=3 {
@@ -317,10 +314,6 @@ fn find_torus(eval: &RecordSurfaceEval, u0: f64, u1: f64, v0: f64, v1: f64, tol:
             let h = to_axis.dot(axis);
             let radial = to_axis - axis * h;
             let d = radial.len();
-<<<<<<< HEAD
-            let dist = ((d - major).det_powi(2) + h.det_powi(2)).sqrt();
-            if (dist - minor).abs() > tol * 5.0 {
-=======
             let near = ((d - major).det_powi(2) + h.det_powi(2)).sqrt();
             let far = ((d + major).det_powi(2) + h.det_powi(2)).sqrt();
             let on = |dist: f64| (dist - minor).abs() <= tol * 5.0;
@@ -331,13 +324,10 @@ fn find_torus(eval: &RecordSurfaceEval, u0: f64, u1: f64, v0: f64, v1: f64, tol:
                 (false, false) => return None,
             };
             if *across.get_or_insert(this) != this {
->>>>>>> nguyenhien
                 return None;
             }
         }
     }
-<<<<<<< HEAD
-=======
     if across == Some(true) && minor <= major {
         return None;
     }
@@ -346,7 +336,6 @@ fn find_torus(eval: &RecordSurfaceEval, u0: f64, u1: f64, v0: f64, v1: f64, tol:
     // every consumer's ring point `center + out * major` (its nearest point, its normal, a hole's
     // direction) is that one, never the one on the point's own side.
     let major = if across == Some(true) { -major } else { major };
->>>>>>> nguyenhien
     Some(FaceSurface::Torus { center, axis, major, minor })
 }
 
@@ -989,8 +978,6 @@ mod tests {
         assert!((tori[0].1 - 2.0).abs() < 1e-3, "minor radius: {:?}", tori[0].1);
     }
 
-<<<<<<< HEAD
-=======
     /// #34092: a barrel turned from an arc of radius 24 whose centre lies 10 past the axis has a
     /// lemon-shaped side, held as a rational surface of revolution: it is the torus of ring radius
     /// 10 and tube radius 24 about the turning axis, read from the ring across the axis, so its
@@ -1032,7 +1019,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #24340: a cylinder's faces are one cylinder of its radius and two planes; a face past the
     /// body's is `Other`, not a refusal.
     #[test]

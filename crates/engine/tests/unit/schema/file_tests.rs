@@ -94,10 +94,7 @@ fn schemas_and_the_key_check_agree() {
         &[
             "body_index",
             "color",
-<<<<<<< HEAD
-=======
             "component_bodies",
->>>>>>> nguyenhien
             "components",
             "copper",
             "folder",
@@ -118,10 +115,7 @@ fn schemas_and_the_key_check_agree() {
             "representation",
             "reuse_import",
             "silkscreen",
-<<<<<<< HEAD
-=======
             "solder_mask",
->>>>>>> nguyenhien
             "split_folder",
             "split_to_files",
             "structure",
@@ -257,10 +251,7 @@ fn replies_match_the_output_schema() {
         errors: 0,
         name: "a".into(),
         read_only: None,
-<<<<<<< HEAD
-=======
         read_only_on_disk: None,
->>>>>>> nguyenhien
         open_elsewhere: Some(OpenElsewhere { host: "h".into(), user: "u".into(), app: "1".into(), opened: 7 }),
         newer_file: None,
         warnings: None,
@@ -278,10 +269,7 @@ fn replies_match_the_output_schema() {
         errors: 0,
         name: "a".into(),
         read_only: None,
-<<<<<<< HEAD
-=======
         read_only_on_disk: None,
->>>>>>> nguyenhien
         open_elsewhere: None,
         newer_file: Some(NewerFileReport {
             format: 99,

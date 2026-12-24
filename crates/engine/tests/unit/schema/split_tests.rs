@@ -153,8 +153,6 @@ fn strict_keeps_todays_errors() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #28993: a sketch tool with neither `line` nor `curves` names both ways of giving one. The
 /// engine takes a whole chain in `curves`, so a refusal that names `line` alone hides it, and the
 /// dialog that reads this contract offers one curve because of it.
@@ -168,7 +166,6 @@ fn a_sketch_tool_with_no_curve_names_both_line_and_curves() {
     }
 }
 
->>>>>>> nguyenhien
 /// #13127: each contract takes what its input schema allows: each call's check finds no issue
 /// exactly when the call matches the schema. A call that gives no tool matches it; the handler
 /// refuses it.

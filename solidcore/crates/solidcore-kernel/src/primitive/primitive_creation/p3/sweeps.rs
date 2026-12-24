@@ -515,8 +515,6 @@ fn join_profile_wire_ends(
 }
 
 impl PrimitiveCreation {
-<<<<<<< HEAD
-=======
     /// A capped linear sweep between independently placed translated profiles.
     /// Uses the same continuity preparation as a one-repetition linear sweep.
     ///
@@ -552,7 +550,6 @@ impl PrimitiveCreation {
         result
     }
 
->>>>>>> nguyenhien
     /// Repeated linear sweep, with the active upstream analytic fast path.
     pub fn create_repeated_linear_sweep(
         &mut self,
@@ -956,12 +953,8 @@ impl PrimitiveCreation {
             if options.test_continuity {
                 split(a, brep, curves)?;
             }
-<<<<<<< HEAD
-            if angle_deg >= 359.99999 {
-=======
             if angle_deg.is_finite() && angle_deg.abs() >= 359.99999 {
                 let axis = if angle_deg < 0.0 { -axis } else { axis };
->>>>>>> nguyenhien
                 return self.create_rotational_sweep(a, brep, curves, axis_base, axis);
             }
             if options.cap_ends && options.repetitions != 1 {

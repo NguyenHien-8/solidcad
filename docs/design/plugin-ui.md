@@ -1,7 +1,5 @@
 # Plugin UI from the UI kit
 
-<<<<<<< HEAD
-=======
 > **UI version 3, approved 2026-12-21 provided it is safe and plugins made for versions 1 and 2 keep working:** the hand-written vocabulary below (`controls.rs` markers,
 > per-version schema copies, author types) is replaced by the kit itself. A kit function marked
 > `#[plugin]` is a plugin control; the attribute (`crates/ui-kit-macros`) reads its signature:
@@ -13,7 +11,6 @@
 > (`craft_plugin::ui::UI_VERSION` is 2): the component interface has no `controls` widget, so none of
 > such a panel's entries would run (#36013).
 
->>>>>>> nguyenhien
 Status: asked for by the owner on 2026-11-28. This note replaces the hand-written widget list of
 [RFC 0015](../rfcs/0015-plugin-ui-workspaces.md) section 1 with a vocabulary generated from the UI
 kit itself. The rest of RFC 0015 stays: data binding with `set-data`, `repeat` and `update-layout`

@@ -194,10 +194,6 @@ unchanging distance read as a coincidence. Faces that cross again part only so f
 2.2e-5 into a plane meets it in two lines 0.0297 apart, between which the two part to 2.2e-5 at the
 middle and close again, and past the middle the cylinder turns back and is read on the other side of
 the plane. Where the parabola tops out under three times the tolerance, the step aims midway between
-<<<<<<< HEAD
-the tolerance and its top, before the middle. The sector's region gives the class: `region_keep`
-reads its void flag.
-=======
 the tolerance and its top, before the middle. Where the top is the tolerance itself the step ends at
 the middle, where the two run parallel and their directions show no side. So the side of two faces
 that leave the edge under 10° apart is read from how their steps have parted, each measured from its
@@ -206,7 +202,6 @@ from their directions (`side_by_points`). The two edges may lie up to the tolera
 offset is no side. A ball of radius 40 dipped 2e-5 into a cone's base was put on the wrong side of
 it at some positions, by rounding, and the cut refused. The sector's region gives the class:
 `region_keep` reads its void flag.
->>>>>>> nguyenhien
 
 A sector whose faces coincide is the coincident case of §5.
 
@@ -257,9 +252,6 @@ interval in turn for A's faces, 0.456789 for B's) and classifies it against the 
   ray that grazes the curved edge it hits (`ray_grazes_edge`), and one that reaches the edge it hits
   in the surface of one of the edge's faces (`QueryFailure::RayAlongFace`): stepping back from the
   hit then runs on the boundary between two of the edge's sectors, and the edge's sectoring without
-<<<<<<< HEAD
-  the force finds that face coincident instead of taking a side by rounding.
-=======
   the force finds that face coincident instead of taking a side by rounding. A vertex hit is
   classified by a vote of the edges and faces round the vertex, each reading the ray against its
   own faces alone; when the votes name more than one region (`QueryFailure::VertexSectorsDisagree`)
@@ -269,7 +261,6 @@ interval in turn for A's faces, 0.456789 for B's) and classifies it against the 
   leaves the point unclassified (`QueryFailure::RegionNotFound`). The split vote is refused only
   where the region is read (the classification, region nesting): the body's ray fire
   (`ray_fire_kept`), which answers what the ray meets, returns the vertex hit with no region.
->>>>>>> nguyenhien
 
 **What reads S.** The hits are roots on the surfaces themselves: a procedural blend is evaluated as
 its net only for the solve's rough guess, and the local solve meets its tolerance on S
@@ -416,9 +407,6 @@ the line to rounding is its own drop and stays with upstream's vertex/edge class
 their intersection tolerance of each other, end for end, are one coincident interval (points at the
 same fraction along both are an affine distance apart, so the ends bound it), and a point where the
 two cross gets no vertex definition (`coincident_line_edges`;
-<<<<<<< HEAD
-`ProtoTopologyManager::set_coincident_edges`). An interval of a straight intersection curve whose
-=======
 `ProtoTopologyManager::set_coincident_edges`). That holds for the crossing of the two edges and for
 the end of a curve that runs along them: a curve at an angle φ to the pair is placed along it only to
 tol / sin φ. The end of a face pair's curve that crosses both edges at a clear angle is an event of
@@ -435,7 +423,6 @@ moved up by 5e-7 to 1e-4 mm it is refused (the leg's remnant below the cut is th
 tolerance); moved forward into the body by 5e-7 to 1.5e-5 mm it removes nothing, which is wrong, and
 moved down by 5e-6 mm the result fails the check with a slow point on one 2D curve. The last three
 are open. An interval of a straight intersection curve whose
->>>>>>> nguyenhien
 ends lie on one straight face edge is classified on that edge when both ends lie within the
 intersection tolerance of its line (`CurveClassification::classify_edge_interval`). Such a certified
 run is coincident, not "maybe": upstream's `AreCoincidentMaybe` would remove it as mislabelled when
@@ -728,9 +715,6 @@ enclosed over the whole reach, not read at the point (`Curve::crossing_reach`, `
 the tangents of a curve piece lie in the cone of the differences of its Bézier control points, so
 over a parameter window about the point θ is at least the angle between the two curves' cones'
 axes less both half angles, and the window is widened until tolerance / sin θ lies inside what
-<<<<<<< HEAD
-both windows cover. For two edges crossing, the two curves are the edges. Where no window proves a
-=======
 both windows cover. For two edges crossing, the two curves are the edges; so they are where an edge
 of a lamina or wire is run against the other operand and its own curve ends the interval there,
 since a curve does not cross itself (`crossing_region`, `proto_topology/p3.rs`). For those two
@@ -744,7 +728,6 @@ plane crosses it at 1.3°, twice, 3.6e-3 apart, each known to 5.5e-4. An interse
 tangents' bound alone: a boss 1.5e-5 past the edge of a half torus's flat face (`solidcore-ops`
 `boolean.rs`, `a_boss_overhanging_a_half_torus_flat_face_by_a_tolerance_at_its_seam_joins`) crosses
 that edge twice as shallowly, and is joined there at one point. Where no bound proves a
->>>>>>> nguyenhien
 reach (a curve grazing or running along its edge: an arc of radius 2 crossing at 0.16° turns by
 more than that within its first-order reach of 3.6e-3) the region reaches as far as the capture
 distance looks. The segment runs along the edge's tangent and is widened by how far the edge
@@ -824,8 +807,6 @@ intervals beside them with each curve bounded over its certified hull. To declar
 proto vertices exist, `intersect_topology` first intersects every face pair, then makes their proto
 topology in the same order (shell vertices and wire edges before them, as upstream).
 
-<<<<<<< HEAD
-=======
 A crossing beside a corner both operands have can be that corner whatever its distance. Let edge
 `e1` of one operand be coincident with edge `e3` of the other, end for end, and let `e3` and `e2`
 be two line edges of that other operand that meet at a vertex `v`. The result has one edge for `e1`
@@ -842,7 +823,6 @@ stays too where a face of `e1` and a face of `e2` are flush, in one plane and fa
 the caps of two bodies of one height are (`flush_faces`): there the merge can refuse, without
 the crossing, a cut, an intersection or a union that it builds with it.
 
->>>>>>> nguyenhien
 **What a vertex stands for.** The points a proto vertex takes for one become one vertex in each
 body, placed at one of them, and that vertex stands for all of them: a curve that fixed another of
 the points still ends at that point, not at the vertex's. An edge's end has to lie within half its
@@ -961,15 +941,11 @@ other side is the face itself. Such a run, proved within the intersection tolera
 (`are_coincident_maybe`, `intersect/curve_class/p7.rs`), and its end is where it leaves the seam,
 known to its tolerance, not a crossing of the seam (`runs_along_seam`,
 `proto_topology/p3.rs`): a drill whose wall passed within the tolerance of a cut ball's rim
-<<<<<<< HEAD
-vertex on the seam was left open there (tangency-labs/solidcore#3339).
-=======
 vertex on the seam was left open there (tangency-labs/solidcore#3339). The merged edge keeps the
 intersection's curve, which can lie on the far side of the seam from the face, so its trim there is
 put back on the face's side (`trim_back_on_seam`, `boolean/merge/p2.rs`). The run was proved within
 the sum of the two edges' tolerances, so the moved trim is held to that sum, and the edge takes the
 proved gap as its tolerance where its own is smaller.
->>>>>>> nguyenhien
 
 A proto vertex can also stand on a seam that no curve meets. Near a tangent touch a crossing is
 known along an edge only to tolerance / sin θ, so one proto vertex (one point, "One point or two")
@@ -1144,8 +1120,6 @@ What the port does today:
   tolerance each band takes the class of the point a hundred intersection tolerances off its
   middle, away from the other band. There is no lower bound: the circles are imprinted below the
   contact tolerance too.
-<<<<<<< HEAD
-=======
   The same proof holds for any two coaxial surfaces whose meridians are a line and a circle or
   two circles (#34750): a torus about the axis of a cylinder, a cone, a plane square to it or a
   ball centred on it, and two tori. Each circle meridian passes through both of the circles'
@@ -1158,7 +1132,6 @@ What the port does today:
   solid. Not yet: a band that a torus's seam circle splits (the same torus inside a cylinder of
   radius 37999.99998, which the check refuses), and a ball against a torus, whose crossing
   circles the intersection does not find.
->>>>>>> nguyenhien
   Two planes crossing at a small angle θ leave the same kind of strip where one stops a hair
   inside the other (#32349, `plane_strip_witness`): a block's side drafted until its top edge
   stops g inside a box's wall crosses the wall g / sin θ below that edge, and between the

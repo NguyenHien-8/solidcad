@@ -3948,8 +3948,6 @@ mod tests {
         assert!(trunc.top_radius().abs() < 1e-12);
     }
 
-<<<<<<< HEAD
-=======
     /// tangency-labs/solidcraft#34135: the inner cone of a hollowed r 20000 cylinder, its rim
     /// chamfered 3000 by 4000, 100 m from the origin and seamed at 0.6131 rad. The cone r
     /// 20000 at height 26000 and 17000 at 30000 (0.75 in per unit up, its unit normal 0.8 out
@@ -3998,7 +3996,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// The offset of a cone truncated at its new apex is reparameterised to the matching
     /// part of this NURB domain, anchored at the end that survives (an inside-out cone's
     /// NURB runs the generator backwards), so a point of the kept cone keeps its

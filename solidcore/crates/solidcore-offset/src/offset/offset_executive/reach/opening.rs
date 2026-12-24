@@ -65,12 +65,8 @@ use crate::geom::extent1d::Extent1d;
 use crate::kernel::Kernel;
 use crate::nurbs::curve_enclosure::NurbsCurve;
 use crate::surface::surface::Surface;
-<<<<<<< HEAD
-use crate::topology::edgeuse::{p1 as eu, p3 as eu3};
-=======
 use crate::topology::edgeuse::{p1 as eu, p2 as eu2, p3 as eu3};
 use crate::topology::face::p2 as face2;
->>>>>>> nguyenhien
 use crate::topology::{edge, loopuse, vertex, Brep, EdgeId, EdgeuseId, FaceId};
 
 const OP: &str = "offset::offset_executive::reach::opening_crossing";
@@ -173,12 +169,8 @@ enum Strip {
 /// - the face's own seam (both its uses on the face) bounds nothing;
 /// - an edge that shares no vertex with `e` must be clear of it as a whole (a dome cut off
 ///   below the crossing, or split there into a second face, is not: the wall's offset would
-<<<<<<< HEAD
-///   be mated to a surface whose face ends before the crossing);
-=======
 ///   be mated to a surface whose face ends before the crossing; where the second face is open
 ///   too and on the same surface, the two are joined before, `open_splits`);
->>>>>>> nguyenhien
 /// - an edge that starts on `e` is a side of the strip (a slot's round end between its two
 ///   flat faces): its other end must be clear, unless it is another piece of `e` that a seam
 ///   splits off it, with the same wall beyond. An edge on that wall that does not meet `e`
@@ -389,11 +381,7 @@ impl Section {
         if !(binormal.x.is_finite() && binormal.y.is_finite() && binormal.z.is_finite()) {
             return Ok(None);
         }
-<<<<<<< HEAD
-        let Some(open) = crate::topology::face::p2::surface(b, face)? else {
-=======
         let Some(open) = face2::surface(b, face)? else {
->>>>>>> nguyenhien
             return Ok(None);
         };
         let (Some(open), Some(moved)) = (
@@ -624,8 +612,6 @@ pub(in crate::offset) fn opening_crossing(
     Ok(Some(Crossing { reach, held }))
 }
 
-<<<<<<< HEAD
-=======
 /// An edge where a wall of a shell runs smoothly into a face it keeps open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::offset) struct SmoothOpening {
@@ -686,7 +672,6 @@ pub(in crate::offset) fn smooth_openings(
     Ok(found)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

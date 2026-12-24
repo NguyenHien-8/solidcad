@@ -94,11 +94,6 @@ fn items_of(s: &Session, p: &Value, cmd: &str) -> Result<Vec<Value>> {
         held_by_a_file(it).map_err(|why| bad(cmd, format!("item {}: {why}", k + 1)))?;
     }
     let items = items.into_iter().map(|it| completed(s, it, cmd)).collect::<Result<Vec<_>>>()?;
-<<<<<<< HEAD
-    Ok(with_references(s, items))
-}
-
-=======
     for (k, it) in items.iter().enumerate() {
         selectable(s, it).map_err(|why| bad(cmd, format!("item {}: {why}", k + 1)))?;
     }
@@ -130,7 +125,6 @@ fn selectable(s: &Session, item: &Value) -> std::result::Result<(), String> {
     }
 }
 
->>>>>>> nguyenhien
 /// How deep an item's values may nest: a selection item nests 3 deep, and a design file holds
 /// 64 levels in all.
 const MAX_ITEM_DEPTH: usize = 16;
@@ -244,8 +238,6 @@ fn found(state: &solidcraft_doc::ModelState, mut it: Value) -> Option<Value> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a saved item names a timeline feature (a feature, or a construction plane, point or
 /// axis picked with its feature id) that is no longer in the design.
 fn feature_is_gone(s: &Session, it: &Value) -> bool {
@@ -257,7 +249,6 @@ fn feature_is_gone(s: &Session, it: &Value) -> bool {
     id.and_then(Value::as_u64).is_some_and(|id| s.doc.feature(id).is_none())
 }
 
->>>>>>> nguyenhien
 impl Session {
     /// Selections that can name STEP faces. A mixed selection is never exported in part.
     pub fn named_face_selections(&self) -> impl Iterator<Item = &solidcraft_doc::NamedSelection> {
@@ -382,22 +373,14 @@ fn apply(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "named_selection.apply";
     let name = p.get("selection").and_then(Value::as_str).ok_or_else(|| bad(cmd, "`selection` must be a name"))?;
     let items = s.doc.named_selections.get(index_of(s, name, cmd)?).map(|x| x.items.clone()).unwrap_or_default();
-<<<<<<< HEAD
-    s.selection.clear();
-=======
     s.clear_selection();
->>>>>>> nguyenhien
     // One item at a time, so an item that is gone (a deleted body or placement, a face an edit
     // removed) is skipped and the rest are still selected.
     let state = s.world_state()?;
     let mut skipped = 0;
     for it in items {
-<<<<<<< HEAD
-        let picked = found(&state, it).map(|it| super::edit::select_set(s, &json!({"items": [it], "add": true})));
-=======
         let picked = (if feature_is_gone(s, &it) { None } else { found(&state, it) })
             .map(|it| super::edit::select_set(s, &json!({"items": [it], "add": true})));
->>>>>>> nguyenhien
         if !matches!(picked, Some(Ok(_))) {
             skipped += 1;
         }

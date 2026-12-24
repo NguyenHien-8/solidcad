@@ -1671,8 +1671,6 @@ fn fillet_allows_corner_when_line_has_unpinned_infinite_tangent() {
     sk.add_wire_constraint(k).unwrap();
     sk.fillet_drawn_lines(&a, &b, 1.0).unwrap();
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn midpoint_break_target_is_refused_without_changing_the_sketch() {
@@ -1803,4 +1801,3 @@ fn move_towards_turns_a_line_about_its_fixed_start_and_keeps_its_length() {
     assert!((end.dist(start) - 10.0).abs() < 1e-6, "{end:?}");
     assert!(end.dist(v(0.0, 10.0, 0.0)) < 1e-4, "{end:?}");
 }
->>>>>>> nguyenhien

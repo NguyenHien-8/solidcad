@@ -20,11 +20,7 @@ use crate::nurbs::math::NOW;
 use crate::surface::plane::Plane;
 use crate::surface::surface::p2::SurfaceKind;
 use crate::surface::surface::Surface;
-<<<<<<< HEAD
-use crate::topology::brep::p2::{replace_surface, ArenaNotifyState, OldSurface};
-=======
 use crate::topology::brep::p2::{replace_surface, with_reused_arena_env, OldSurface};
->>>>>>> nguyenhien
 use crate::topology::{Brep, FaceId};
 
 /// How far the plane's domain reaches past the wall's control net, as a fraction of its size.
@@ -60,37 +56,6 @@ fn wall_flatness(tol: f64) -> f64 {
 /// no clear side, or whose replacement fails is left as it was (the replacement is rolled back):
 /// a skin that builds never fails here. Returns the faces made planes.
 ///
-<<<<<<< HEAD
-/// # Errors
-///
-/// Those of [`Brep::with_rollback`]'s snapshot only.
-pub fn flat_walls_as_planes(k: &Kernel, b: &mut Brep, faces: &[FaceId]) -> Result<Vec<FaceId>> {
-    let flat = wall_flatness(b.tolerance());
-    let mut made = Vec::new();
-    for &f in faces {
-        let Some(plane) = b
-            .face(f)
-            .ok()
-            .and_then(|face| face.surface.as_ref())
-            .and_then(|s| flat_spline_plane_within(k, s, flat).or_else(|| flat_spline_plane(k, s)))
-        else {
-            continue;
-        };
-        let replaced = b.with_rollback(
-            |b| {
-                let mut state = ArenaNotifyState::new(b);
-                let mut env = state.env(None);
-                let face_ref = (env.key_of)(EntityRef::Face(f));
-                replace_surface(k, b, &mut env, f, plane, face_ref, OldSurface::Delete, true)
-            },
-            Result::is_ok,
-        );
-        if replaced.is_ok() {
-            made.push(f);
-        }
-    }
-    Ok(made)
-=======
 /// The whole pass runs on one snapshot of `b` (not upstream, #32999): a snapshot copies the
 /// whole B-rep, so one taken for each face made a skin of `n` flat walls cost `n` copies of
 /// `n` faces (a loft through two zigzags of 800 lines spent 1.3 s here). When every flat face
@@ -166,7 +131,6 @@ fn replace_wall(k: &mut Kernel, b: &mut Brep, f: FaceId, plane: Surface) -> Resu
         let face_ref = (env.key_of)(EntityRef::Face(f));
         replace_surface(k, b, env, f, plane, face_ref, OldSurface::Delete, true).map(|_| ())
     })
->>>>>>> nguyenhien
 }
 
 /// The plane's axes in `frame` with its natural normal (x × y) the way `normal` points (the
@@ -327,8 +291,6 @@ mod tests {
         ((v - want) / want).abs() < 1e-6
     }
 
-<<<<<<< HEAD
-=======
     /// A ruled skin between two open zigzags of `n` lines (pitch 0.5, height 1, 30 apart, as
     /// the loft in #32999): every wall is flat, so every wall is a plane, and the pass making
     /// them planes takes one snapshot of the B-rep for all of them. One for each wall made a
@@ -381,7 +343,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// Three squares whose corners line up (half sides 55, 77.5, 100 at z 0, 60, 120): the
     /// quadratic skin's four walls are flat, so they are planes; the solid is the frustum.
     #[test]

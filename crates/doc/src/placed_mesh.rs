@@ -266,8 +266,6 @@ impl ModelBody {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A set of display cells kept together, held apart from the body that fills them: a body's own
 /// cells (its reference mesh, its display plans and their meshes at each quality), its edge
 /// polylines, or the definition cells a placed or mirrored copy shares with the other copies of
@@ -432,7 +430,6 @@ impl ModelBody {
     }
 }
 
->>>>>>> nguyenhien
 /// The display plan of a definition `body` at quality `q`, made once in `cell`.
 pub(super) fn definition_plan(
     body: &Body,

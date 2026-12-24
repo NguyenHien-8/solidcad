@@ -69,12 +69,9 @@
 //! centre is its cone to the apex, where the fork's offset ran past the centre (#22149). A
 //! B-spline input that is a straight line is a line (the fork takes only its lines, and
 //! drafts a square of B-spline segments by the offset method, #16639).
-<<<<<<< HEAD
-=======
 //! A reflex corner that reaches a line wall across the section splits the section into two
 //! loops there (the straight skeleton's split event), each going on and closing on its own;
 //! the fork ran the walls through each other (solidcraft#33619).
->>>>>>> nguyenhien
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // the fork's NaN-safe tests
 
@@ -1398,14 +1395,10 @@ fn piece_at(walls: &[Wall], piece: &Piece, n: Vec3, h: Vec3, f: f64) -> Result<O
 struct Sections<'a> {
     walls: &'a [Wall],
     pieces: Vec<Piece>,
-<<<<<<< HEAD
-    /// A live wall's open pieces: the one it starts from and the one it ends at.
-=======
     /// Each stretch's wall: a wall's section is one stretch until a corner splits it
     /// ([`walls_closing_at_apexes`]), each part a stretch of its own from there up.
     wall_of: Vec<usize>,
     /// A live stretch's open pieces: the one it starts from and the one it ends at.
->>>>>>> nguyenhien
     ins: Vec<usize>,
     outs: Vec<usize>,
     n: Vec3,
@@ -1427,14 +1420,6 @@ impl Sections<'_> {
         Ok(())
     }
 
-<<<<<<< HEAD
-    /// The length of live wall `w`'s section at `f` (an arc's as an angle): its parameter
-    /// where it crosses the wall after less where it crosses the wall before. An arc's
-    /// start angle `start` is followed from the call before, its length from `hint`.
-    /// `None` when a crossing is missing.
-    fn length(&self, w: usize, f: f64, start: &mut f64, hint: f64) -> Result<Option<f64>> {
-        let wall = at_ref(self.walls, w)?;
-=======
     /// The wall of stretch `w`.
     fn wall(&self, w: usize) -> Result<&Wall> {
         at_ref(self.walls, at(&self.wall_of, w)?)
@@ -1446,7 +1431,6 @@ impl Sections<'_> {
     /// `None` when a crossing is missing.
     fn length(&self, w: usize, f: f64, start: &mut f64, hint: f64) -> Result<Option<f64>> {
         let wall = self.wall(w)?;
->>>>>>> nguyenhien
         let (Some(xa), Some(xb)) = (
             self.at(at(&self.ins, w)?, f)?,
             self.at(at(&self.outs, w)?, f)?,
@@ -1504,11 +1488,7 @@ impl Sections<'_> {
             if !alive {
                 continue;
             }
-<<<<<<< HEAD
-            let wall = at_ref(self.walls, w)?;
-=======
             let wall = self.wall(w)?;
->>>>>>> nguyenhien
             let speed = if wall.arc {
                 wall.shrink.abs()
             } else {
@@ -1538,11 +1518,7 @@ impl Sections<'_> {
                     within_reach = false;
                 }
             }
-<<<<<<< HEAD
-            let wall = at_ref(self.walls, w)?;
-=======
             let wall = self.wall(w)?;
->>>>>>> nguyenhien
             if !wall.arc {
                 continue;
             }
@@ -1591,8 +1567,6 @@ impl Sections<'_> {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// (not in the fork, solidcraft#33619) The section split at `split` ([`split_event`]):
     /// the corner's piece ends at the point; the stretch it reaches is cut there in two, its
     /// first part going on from the point to the corner's wall after, and a new stretch of
@@ -1674,7 +1648,6 @@ impl Sections<'_> {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// A refusal of `reason` at piece `p`'s low end, in the profile's plane.
     fn refuse(&self, reason: TaperCornerRefusal, p: usize) -> Result<Walls> {
         let seam = at_ref(&self.pieces, p)?.seam;
@@ -1770,8 +1743,6 @@ impl EdgeLoop {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The stretches of the loop of the section that holds live stretch `w`, as a mask over the
 /// stretches: those reached from `w` by `next` (not in the fork, solidcraft#33619: a section
 /// split by [`split_event`] is two loops, each closing on its own).
@@ -2028,7 +1999,6 @@ fn split_event(
     Ok(best)
 }
 
->>>>>>> nguyenhien
 /// [`curvature_keeping_walls`] (WR-571; the fork's
 /// tangency-labs/smlib@183ea65): the seams come from following the section up. Each live
 /// wall's length between its crossings with its neighbours is followed to the first
@@ -2064,10 +2034,7 @@ fn walls_closing_at_apexes(
     let mut sections = Sections {
         walls: &walls,
         pieces: Vec::new(),
-<<<<<<< HEAD
-=======
         wall_of: (0..count).collect(),
->>>>>>> nguyenhien
         ins: vec![0; count],
         outs: vec![0; count],
         n,
@@ -2076,13 +2043,9 @@ fn walls_closing_at_apexes(
     let mut prev = vec![0; count];
     let mut next = vec![0; count];
     let mut live = vec![true; count];
-<<<<<<< HEAD
-    let mut live_count = count;
-=======
     // (not in the fork, solidcraft#33619) the way the profile winds about `n`: a corner
     // turning against it is a reflex corner, which can split the section ([`split_event`])
     let winding = profile_winding(&walls, n);
->>>>>>> nguyenhien
     for i in 0..count {
         let before = (i + count - 1) % count;
         let wa = at_ref(&walls, before)?;
@@ -2118,32 +2081,20 @@ fn walls_closing_at_apexes(
         Ok(())
     };
     let mut f_cur = 0.0;
-<<<<<<< HEAD
-    for _event in 0..=count {
-=======
     // (each event closes a stretch, or splits one at a reflex corner, which it uses up: a
     // split adds a stretch and a corner of a convex kind, so the events are bounded by the
     // walls and their reflex corners)
     for _event in 0..=4 * count + 4 {
->>>>>>> nguyenhien
         // the lowest height at which a live wall closes: its length followed up in steps
         // (an arc's angles stay continuous), the first step at which it is gone, then
         // halved to the root
         let mut f_event = 2.0;
         let mut w_event = 0;
-<<<<<<< HEAD
-        for w in 0..count {
-            if !at(&live, w)? {
-                continue;
-            }
-            let wall = at_ref(&walls, w)?;
-=======
         for w in 0..sections.wall_of.len() {
             if !at(&live, w)? {
                 continue;
             }
             let wall = sections.wall(w)?;
->>>>>>> nguyenhien
             let mut start = if wall.arc { wall.start_ang } else { 0.0 };
             let hint = if wall.arc {
                 wall.end_ang - wall.start_ang
@@ -2212,8 +2163,6 @@ fn walls_closing_at_apexes(
                 w_event = w;
             }
         }
-<<<<<<< HEAD
-=======
         // (not in the fork, solidcraft#33619) a reflex corner reaching another stretch of its
         // section below that: the section splits there, into two loops
         let below = if f_event > 1.0 { 1.0 } else { f_event };
@@ -2224,17 +2173,12 @@ fn walls_closing_at_apexes(
             f_cur = split.f;
             continue;
         }
->>>>>>> nguyenhien
         if f_event > 1.0 {
             break;
         }
         let w = w_event;
         let w_in = at(&sections.ins, w)?;
-<<<<<<< HEAD
-        if at_ref(&walls, w)?.point {
-=======
         if sections.wall(w)?.point {
->>>>>>> nguyenhien
             return sections.refuse(TaperCornerRefusal::WallCloses, w_in);
         }
         // a wall closing within the tolerance of the far end closes on it: the section must
@@ -2252,12 +2196,6 @@ fn walls_closing_at_apexes(
         };
         let mut apex = 0.5 * (xa + xb);
         let pinch = apex + f * sections.h;
-<<<<<<< HEAD
-        // every live wall closes there with it: the section shrinks to the apex (#17265)
-        match sections.closed_at(&live, f_cur, f, apex, tol)? {
-            Closure::Closed => {
-                sections.close_all_at(&mut live, f, apex)?;
-=======
         // every live wall of its loop closes there with it: the section shrinks to the apex
         // (#17265); a section split in loops goes on in the loops left
         let mut in_loop = loop_of(&live, &next, w)?;
@@ -2269,7 +2207,6 @@ fn walls_closing_at_apexes(
                     f_cur = f;
                     continue;
                 }
->>>>>>> nguyenhien
                 break;
             }
             Closure::Ambiguous if far_end => {
@@ -2285,15 +2222,9 @@ fn walls_closing_at_apexes(
         let mut wa = at(&prev, w)?;
         let mut wb = at(&next, w)?;
         *live.get_mut(w).ok_or_else(|| defect(WALL_INDEX))? = false;
-<<<<<<< HEAD
-        live_count -= 1;
-        set(&mut next, wa, wb)?;
-        set(&mut prev, wb, wa)?;
-=======
         set(&mut next, wa, wb)?;
         set(&mut prev, wb, wa)?;
         let mut live_count = loop_count(&live, &next, wa)?;
->>>>>>> nguyenhien
         // its neighbours meet from there up (each ridge closes two walls, so the loop ends
         // before every wall has closed)
         let mut met = false;
@@ -2302,15 +2233,9 @@ fn walls_closing_at_apexes(
             if live_count < 3 || wa == wb {
                 return sections.refuse(TaperCornerRefusal::WallCloses, w_in);
             }
-<<<<<<< HEAD
-            let ta = tangent_at(at_ref(&walls, wa)?, apex)?;
-            let tb = tangent_at(at_ref(&walls, wb)?, apex)?;
-            let lines = !at_ref(&walls, wa)?.arc && !at_ref(&walls, wb)?.arc;
-=======
             let ta = tangent_at(sections.wall(wa)?, apex)?;
             let tb = tangent_at(sections.wall(wb)?, apex)?;
             let lines = !sections.wall(wa)?.arc && !sections.wall(wb)?.arc;
->>>>>>> nguyenhien
             if lines && ta.dot(tb) < -1.0 + EFF_ZERO_SQRT {
                 // face to face: both close along their common line, to where the walls
                 // beyond meet them
@@ -2325,13 +2250,8 @@ fn walls_closing_at_apexes(
                 }
                 let end = 0.5 * (ea + eb);
                 sections.pieces.push(Piece {
-<<<<<<< HEAD
-                    a: wa,
-                    b: wb,
-=======
                     a: at(&sections.wall_of, wa)?,
                     b: at(&sections.wall_of, wb)?,
->>>>>>> nguyenhien
                     kind: PieceKind::Ridge,
                     seam: Seam {
                         p: apex + f * h,
@@ -2347,14 +2267,6 @@ fn walls_closing_at_apexes(
                 let d = at(&next, wb)?;
                 *live.get_mut(wa).ok_or_else(|| defect(WALL_INDEX))? = false;
                 *live.get_mut(wb).ok_or_else(|| defect(WALL_INDEX))? = false;
-<<<<<<< HEAD
-                live_count -= 2;
-                // the walls left close at its far end with them: the section shrinks
-                // along the ridge to that end (#17265)
-                match sections.closed_at(&live, f_cur, f, end, tol)? {
-                    Closure::Closed => {
-                        sections.close_all_at(&mut live, f, end)?;
-=======
                 set(&mut next, c, d)?;
                 set(&mut prev, d, c)?;
                 // the walls left close at its far end with them: the section shrinks
@@ -2364,7 +2276,6 @@ fn walls_closing_at_apexes(
                     Closure::Closed => {
                         sections.close_all_at(&mut in_loop, f, end)?;
                         close_loop(&mut live, &next, c)?;
->>>>>>> nguyenhien
                         collapsed = true;
                         met = true;
                         break;
@@ -2374,18 +2285,10 @@ fn walls_closing_at_apexes(
                     }
                     Closure::Open => {}
                 }
-<<<<<<< HEAD
-                if live_count < 3 || c == wb || d == wa {
-                    return sections.refuse(TaperCornerRefusal::WallCloses, w_in);
-                }
-                set(&mut next, c, d)?;
-                set(&mut prev, d, c)?;
-=======
                 live_count = loop_count(&live, &next, c)?;
                 if live_count < 3 || c == wb || d == wa {
                     return sections.refuse(TaperCornerRefusal::WallCloses, w_in);
                 }
->>>>>>> nguyenhien
                 wa = c;
                 wb = d;
                 apex = end;
@@ -2393,13 +2296,8 @@ fn walls_closing_at_apexes(
             }
             let turn = n.ccw_angle_between(ta, tb)?;
             sections.pieces.push(Piece {
-<<<<<<< HEAD
-                a: wa,
-                b: wb,
-=======
                 a: at(&sections.wall_of, wa)?,
                 b: at(&sections.wall_of, wb)?,
->>>>>>> nguyenhien
                 kind: if turn.abs() > EFF_ZERO_SQRT {
                     PieceKind::Crossing
                 } else {
@@ -2425,13 +2323,10 @@ fn walls_closing_at_apexes(
             ));
         }
         if collapsed {
-<<<<<<< HEAD
-=======
             if live.iter().any(|&x| x) {
                 f_cur = f;
                 continue;
             }
->>>>>>> nguyenhien
             break;
         }
         if far_end {
@@ -2442,11 +2337,7 @@ fn walls_closing_at_apexes(
         f_cur = f;
     }
     // the pieces still open reach the far end
-<<<<<<< HEAD
-    for w in 0..count {
-=======
     for w in 0..sections.wall_of.len() {
->>>>>>> nguyenhien
         if !at(&live, w)? {
             continue;
         }
@@ -2457,9 +2348,6 @@ fn walls_closing_at_apexes(
         sections.end(p, 1.0, x)?;
     }
     // the seams' curves; a piece of no length is left out
-<<<<<<< HEAD
-    let mut pieces = sections.pieces;
-=======
     let Sections {
         mut pieces,
         wall_of,
@@ -2467,7 +2355,6 @@ fn walls_closing_at_apexes(
         outs,
         ..
     } = sections;
->>>>>>> nguyenhien
     for piece in &mut pieces {
         let seam = &mut piece.seam;
         if seam.p.distance(seam.x) <= tol {
@@ -2667,34 +2554,6 @@ fn walls_closing_at_apexes(
                 )?;
                 edges.push(bottom, pc_bottom, OrientType::Same, s0);
             }
-<<<<<<< HEAD
-            for seam in w_ends {
-                if let Some(corner) = edges.seam(w, seam, &frame, OrientType::Same)? {
-                    return Ok(refuse(TaperCornerRefusal::NotExact, corner));
-                }
-            }
-            let mut top_curve = None;
-            if at(&live, i)? {
-                let tx0 = param(w, last_start.x - h, 1.0, near0)?;
-                let tx1 = param(w, last_end.x - h, 1.0, near1)?;
-                let mut top = high.copy();
-                top.trim(k, &mut Extent1d::from_min_max(tx0, tx1), TrimMode::Notify)?;
-                let top_now = top.natural_interval();
-                let pc_top = iso_pcurve(
-                    u1,
-                    v0 + (top_now.min() - w.lo) * v_scale,
-                    u1,
-                    v0 + (top_now.max() - w.lo) * v_scale,
-                    top_now.min(),
-                    top_now.max(),
-                )?;
-                top_curve = Some(top.copy());
-                edges.push(top, pc_top, OrientType::Opposite, last_end);
-            }
-            for seam in w_starts.iter().rev() {
-                if let Some(corner) = edges.seam(w, seam, &frame, OrientType::Opposite)? {
-                    return Ok(refuse(TaperCornerRefusal::NotExact, corner));
-=======
             // the far end's curve of a stretch that reaches it, from `x_end` back to `x_start`
             // (the stretch's end and start there)
             let top_edge =
@@ -2802,7 +2661,6 @@ fn walls_closing_at_apexes(
                     if let Some(corner) = corner {
                         return Ok(refuse(TaperCornerRefusal::NotExact, corner));
                     }
->>>>>>> nguyenhien
                 }
             }
             let EdgeLoop {
@@ -2824,15 +2682,8 @@ fn walls_closing_at_apexes(
                     }
                 }
             }
-<<<<<<< HEAD
-            // the far end's curve, for its cap
-            if let Some(top) = top_curve {
-                far_curves.push(Curve::from(top));
-            }
-=======
             // the far end's curves, for its caps
             far_curves.extend(top_curves.into_iter().map(Curve::from));
->>>>>>> nguyenhien
             let face_curves = FaceCurvesInput {
                 loops: vec![curves.len()],
                 curves_3d: Some(curves.into_iter().map(|c| Some(Curve::from(c))).collect()),

@@ -217,12 +217,8 @@ use crate::geom::global_solver::{
     PreferredSolution, SolutionPairType, SolutionRequested, SolverOperation,
 };
 use crate::geom::object::{NotifyOperation, ObjectRef};
-<<<<<<< HEAD
-use crate::geom::solution_array::{ParameterDomains, Solution, SolutionObject};
-=======
 use crate::geom::solution_array::{ParameterDomains, Solution, SolutionObject, SolutionType};
 use crate::geom::tol::{xsect_tol_3d, zone_tol_3d, SmallTopoType};
->>>>>>> nguyenhien
 use crate::geom::tree::{AuxDataType, NodeData, Tree, TreeNode};
 use crate::geom::vector2d::Point2;
 use crate::geom::vector3d::{acos, Point3, Vec3};
@@ -234,10 +230,7 @@ use crate::nurbs::b_spline_curve::{
 };
 use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::b_spline_surface::SurfParamType;
-<<<<<<< HEAD
-=======
 use crate::nurbs::math::gamma;
->>>>>>> nguyenhien
 use crate::surface::surface::p2::{Surface, SurfaceEvaluate};
 use crate::topology::database_io::DatabaseReader;
 
@@ -2365,11 +2358,7 @@ impl Curve {
             k,
             trim_interval,
             mode,
-<<<<<<< HEAD
-            crate::geom::tol::zone_tol_3d(k, crate::geom::tol::SmallTopoType::NormalSize),
-=======
             zone_tol_3d(k, SmallTopoType::NormalSize),
->>>>>>> nguyenhien
         )
     }
 
@@ -2396,11 +2385,7 @@ impl Curve {
             k,
             trim_interval,
             mode,
-<<<<<<< HEAD
-            crate::geom::tol::zone_tol_3d(k, crate::geom::tol::SmallTopoType::NormalSize),
-=======
             zone_tol_3d(k, SmallTopoType::NormalSize),
->>>>>>> nguyenhien
             true,
         )
     }
@@ -4821,8 +4806,6 @@ impl<'t, O: SolutionObject + 't> CurvePropertyGs<'t, O> {
     }
 }
 
-<<<<<<< HEAD
-=======
 impl<O: SolutionObject> CurvePropertyGs<'_, O> {
     /// Not upstream (tangency-labs/solidcraft#31834): for
     /// [`CurvePropertyType::PlaneIntersection`], whether the curve lies farther from the plane
@@ -4892,7 +4875,6 @@ impl<O: SolutionObject> CurvePropertyGs<'_, O> {
     }
 }
 
->>>>>>> nguyenhien
 impl<'t, O: SolutionObject + 't> GlobalSolve<'t, O> for CurvePropertyGs<'t, O> {
     fn solver(&self) -> &GlobalSolver<'t, O> {
         &self.base
@@ -4918,13 +4900,10 @@ impl<'t, O: SolutionObject + 't> GlobalSolve<'t, O> for CurvePropertyGs<'t, O> {
     /// `SmGlobalSolver::IdenticalSolutions` (not overridden upstream), with the
     /// solution curve's natural interval read from the curve the tree decomposes (see
     /// `TreeCurves`), as for `CcGlobalSolver`.
-<<<<<<< HEAD
-=======
     ///
     /// Not upstream (tangency-labs/solidcraft#31834): two crossings of a plane it calls
     /// identical stay one unless the curve leaves the plane between them
     /// (`curve_leaves_plane_between`).
->>>>>>> nguyenhien
     fn identical_solutions(
         &self,
         sol1: &Solution<O>,
@@ -4934,15 +4913,11 @@ impl<'t, O: SolutionObject + 't> GlobalSolve<'t, O> for CurvePropertyGs<'t, O> {
             trees: [self.base.trees[0], None],
             curves: [self.curve, None],
         };
-<<<<<<< HEAD
-        self.base.identical_solutions_in(sol1, sol2, &domains)
-=======
         let (pair, preferred) = self.base.identical_solutions_in(sol1, sol2, &domains)?;
         if pair == SolutionPairType::Identical && self.curve_leaves_plane_between(sol1, sol2)? {
             return Ok((SolutionPairType::DiffParameters, None));
         }
         Ok((pair, preferred))
->>>>>>> nguyenhien
     }
 }
 

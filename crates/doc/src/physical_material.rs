@@ -8,14 +8,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{DocError, Result};
 
-<<<<<<< HEAD
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct MaterialCard {
-    pub schema_version: u32,
-    pub designation: String,
-    pub family: Family,
-=======
 /// The most properties a card holds. Thick plate needs more than 32: strengths in three grain
 /// directions at two bases, bearing values at two edge distances, and the physical properties.
 const MAX_PROPERTIES: usize = 64;
@@ -40,7 +32,6 @@ pub struct MaterialCard {
     /// Schema 2: near equivalents, which are not the same grade.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub similar_to: Vec<String>,
->>>>>>> nguyenhien
     pub sources: Vec<Source>,
     pub properties: Vec<Property>,
 }
@@ -107,10 +98,6 @@ pub struct Property {
     pub source_id: String,
     #[serde(default)]
     pub conditions: Conditions,
-<<<<<<< HEAD
-}
-
-=======
     /// Schema 2: what the value promises.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub basis: Option<Basis>,
@@ -118,7 +105,6 @@ pub struct Property {
 
 /// Schema 1's four fields are written even when empty (`null`): their bytes are in library
 /// revisions. Schema 2's fields are left out when empty.
->>>>>>> nguyenhien
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Conditions {
@@ -127,8 +113,6 @@ pub struct Conditions {
     pub moisture_dry_basis_kg_kg: Option<f64>,
     pub strain_rate_per_s: Option<f64>,
     pub state: Option<String>,
-<<<<<<< HEAD
-=======
     /// Schema 2: the direction the value was measured in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub direction: Option<Direction>,
@@ -212,7 +196,6 @@ pub enum HardnessScale {
     RockwellC,
     ShoreA,
     ShoreD,
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -222,8 +205,6 @@ pub enum MaterialAxes {
     WoodLrt,
 }
 
-<<<<<<< HEAD
-=======
 /// One property's value, in SI units. The kinds from `ElongationBreak` on are schema 2:
 /// - `ElongationBreak`: strain at break as a ratio (0.58 is 58 %).
 /// - `ProofStress`: a fastener's stress under its proof load (ISO 898-1 Sp). Rp0.2 is `YieldStrength`.
@@ -241,7 +222,6 @@ pub enum MaterialAxes {
 /// - `CompressionModulus`: Young's modulus in compression (Ec), when it differs from the tensile one.
 /// - `ShearModulus`: a measured or printed shear modulus (G). An isotropic `Elasticity` stays the
 ///   complete stiffness: its own G follows from E and Poisson's ratio, and may differ a little.
->>>>>>> nguyenhien
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PropertyData {
@@ -254,8 +234,6 @@ pub enum PropertyData {
     ThermalConductivity { w_m_k: [f64; 3], axes: MaterialAxes },
     ThermalExpansion { per_k: [f64; 3], axes: MaterialAxes },
     SpecificHeat { j_kg_k: f64 },
-<<<<<<< HEAD
-=======
     ElongationBreak { ratio: f64 },
     ProofStress { pa: f64 },
     Hardness { scale: HardnessScale, value: f64 },
@@ -268,7 +246,6 @@ pub enum PropertyData {
     BearingYieldStrength { pa: f64, edge_distance_ratio: f64 },
     CompressionModulus { pa: f64 },
     ShearModulus { pa: f64 },
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -300,12 +277,6 @@ pub struct Validation {
     pub property_kinds: Vec<String>,
     pub isotropic_moduli: Option<IsotropicModuli>,
     pub unspecified_conditions: Vec<String>,
-<<<<<<< HEAD
-    /// Property kind -> absent condition fields under the existing family policy.
-    /// Empty when reading an older report that did not include this detail.
-    #[serde(default)]
-    pub missing_condition_fields: BTreeMap<String, Vec<String>>,
-=======
     /// Property label -> absent condition fields under the existing family policy.
     /// Empty when reading an older report that did not include this detail.
     #[serde(default)]
@@ -313,7 +284,6 @@ pub struct Validation {
     /// The labels of properties that don't say their basis. Empty in an older report.
     #[serde(default)]
     pub unspecified_basis: Vec<String>,
->>>>>>> nguyenhien
     pub source_review_required: Vec<String>,
     pub analysis_solver_available: bool,
     pub rendering_properties_available: bool,
@@ -328,8 +298,6 @@ fn text(value: &str, limit: usize, field: &str) -> Result<()> {
     }
     Ok(())
 }
-<<<<<<< HEAD
-=======
 /// Like `text`, but line breaks and tabs are allowed: a description is written in paragraphs.
 fn prose(value: &str, limit: usize, field: &str) -> Result<()> {
     if value.trim().is_empty() || value.len() > limit || value.chars().any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t')) {
@@ -343,7 +311,6 @@ fn prose(value: &str, limit: usize, field: &str) -> Result<()> {
 pub fn schema_id(value: &impl Serialize) -> String {
     serde_json::to_value(value).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
 }
->>>>>>> nguyenhien
 fn number(value: f64, low: f64, high: f64, field: &str) -> Result<()> {
     if !value.is_finite() || value < low || value > high {
         return Err(invalid(format!("{field}: expected a finite value in [{low}, {high}]")));
@@ -419,10 +386,6 @@ impl PropertyData {
             Self::ThermalConductivity { .. } => "thermal_conductivity",
             Self::ThermalExpansion { .. } => "thermal_expansion",
             Self::SpecificHeat { .. } => "specific_heat",
-<<<<<<< HEAD
-        }
-    }
-=======
             Self::ElongationBreak { .. } => "elongation_break",
             Self::ProofStress { .. } => "proof_stress",
             Self::Hardness { .. } => "hardness",
@@ -477,15 +440,10 @@ impl PropertyData {
     fn takes_direction(&self) -> bool {
         !self.single() && !matches!(self, Self::HeatDeflection { .. })
     }
->>>>>>> nguyenhien
     fn validate(&self) -> Result<Option<IsotropicModuli>> {
         match self {
             Self::Density { kg_m3 } => positive(*kg_m3, 1e6, "density.kg_m3")?,
             Self::Elasticity { model } => return model.validate(),
-<<<<<<< HEAD
-            Self::TensileStrength { pa } | Self::CompressiveStrength { pa } | Self::YieldStrength { pa } | Self::ShearStrength { pa } => {
-                positive(*pa, 1e15, self.kind())?
-=======
             Self::TensileStrength { pa }
             | Self::CompressiveStrength { pa }
             | Self::YieldStrength { pa }
@@ -513,7 +471,6 @@ impl PropertyData {
                 if let Some(load) = load_pa {
                     positive(*load, 1e9, "heat_deflection.load_pa")?;
                 }
->>>>>>> nguyenhien
             }
             Self::ThermalConductivity { w_m_k, .. } => {
                 for k in w_m_k {
@@ -531,16 +488,6 @@ impl PropertyData {
     }
 }
 
-<<<<<<< HEAD
-impl MaterialCard {
-    pub fn validate(&self) -> Result<Validation> {
-        if self.schema_version != 1 {
-            return Err(invalid("unsupported material card schema_version (expected 1)"));
-        }
-        text(&self.designation, 256, "designation")?;
-        if self.sources.len() > 32 || self.properties.len() > 16 {
-            return Err(invalid("material card exceeds 32 sources or 16 properties"));
-=======
 impl Property {
     /// The property's name in reports: its kind, then what tells its repeats apart, such as
     /// `tensile_strength:z`, `hardness:shore_a`, `yield_strength:minimum` or
@@ -649,7 +596,6 @@ impl MaterialCard {
             for designation in list {
                 text(designation, 128, field)?;
             }
->>>>>>> nguyenhien
         }
         let mut sources = BTreeSet::new();
         for source in &self.sources {
@@ -666,22 +612,6 @@ impl MaterialCard {
             }
         }
         let mut kinds = BTreeSet::new();
-<<<<<<< HEAD
-        let mut used_sources = BTreeSet::new();
-        let mut unspecified = Vec::new();
-        let mut missing_condition_fields = BTreeMap::new();
-        let mut isotropic_moduli = None;
-        for property in &self.properties {
-            let kind = property.data.kind();
-            if !kinds.insert(kind.to_string()) {
-                return Err(invalid(format!("duplicate property kind: {kind}")));
-            }
-            if !sources.contains(&property.source_id) {
-                return Err(invalid(format!("{kind}: unknown source_id")));
-            }
-            used_sources.insert(property.source_id.clone());
-            let conditions = &property.conditions;
-=======
         // Each label with the temperature its value holds at.
         let mut labels = BTreeMap::new();
         let mut used_sources = BTreeSet::new();
@@ -716,7 +646,6 @@ impl MaterialCard {
             if property.basis.is_none() {
                 unspecified_basis.push(label.clone());
             }
->>>>>>> nguyenhien
             if let Some(t) = conditions.temperature_k {
                 positive(t, 20000., "temperature_k")?;
             }
@@ -729,8 +658,6 @@ impl MaterialCard {
             if let Some(state) = &conditions.state {
                 text(state, 1024, "conditions.state")?;
             }
-<<<<<<< HEAD
-=======
             for (thickness, field) in [(conditions.thickness_min_m, "thickness_min_m"), (conditions.thickness_max_m, "thickness_max_m")] {
                 if let Some(t) = thickness {
                     positive(t, 10., field)?;
@@ -741,49 +668,33 @@ impl MaterialCard {
             {
                 return Err(invalid(format!("{label}: thickness_min_m is above thickness_max_m")));
             }
->>>>>>> nguyenhien
             let mut missing = Vec::new();
             for (absent, field) in [
                 (conditions.temperature_k.is_none(), "temperature_k"),
                 (conditions.state.is_none(), "state"),
                 (self.family == Family::Wood && conditions.moisture_dry_basis_kg_kg.is_none(), "moisture_dry_basis_kg_kg"),
                 (self.family == Family::Polymer && conditions.strain_rate_per_s.is_none(), "strain_rate_per_s"),
-<<<<<<< HEAD
-=======
                 (matches!(property.data, PropertyData::HeatDeflection { load_pa: None, .. }), "load_pa"),
->>>>>>> nguyenhien
             ] {
                 if absent {
                     missing.push(field.to_string());
                 }
             }
             if !missing.is_empty() {
-<<<<<<< HEAD
-                unspecified.push(kind.to_string());
-                missing_condition_fields.insert(kind.to_string(), missing);
-=======
                 unspecified.push(label.clone());
                 missing_condition_fields.insert(label, missing);
->>>>>>> nguyenhien
             }
             if let Some(moduli) = property.data.validate()? {
                 isotropic_moduli = Some(moduli);
             }
         }
         Ok(Validation {
-<<<<<<< HEAD
-            schema_version: 1,
-=======
             schema_version: self.schema_version,
->>>>>>> nguyenhien
             property_kinds: kinds.into_iter().collect(),
             isotropic_moduli,
             unspecified_conditions: unspecified,
             missing_condition_fields,
-<<<<<<< HEAD
-=======
             unspecified_basis,
->>>>>>> nguyenhien
             source_review_required: used_sources.into_iter().collect(),
             analysis_solver_available: false,
             rendering_properties_available: false,
@@ -816,13 +727,8 @@ pub fn admit_card(value: &Value) -> Result<MaterialCard> {
                 bytes += s.len();
             }
             Value::Array(a) => {
-<<<<<<< HEAD
-                if a.len() > 32 {
-                    return Err(invalid("material card array exceeds 32 entries"));
-=======
                 if a.len() > MAX_PROPERTIES {
                     return Err(invalid(format!("material card array exceeds {MAX_PROPERTIES} entries")));
->>>>>>> nguyenhien
                 }
                 pending.extend(a.iter().map(|v| (v, depth + 1)));
             }

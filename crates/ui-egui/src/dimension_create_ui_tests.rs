@@ -261,8 +261,6 @@ fn a_driven_dimension_is_named_from_its_right_click_menu() {
     crate::dim_view::cancel();
 }
 
-<<<<<<< HEAD
-=======
 /// #35213: a value typed where a driven dimension's name is asked for (`38`, to set its size) was
 /// refused as "not a valid parameter name". The prompt says that the dimension only measures and
 /// which command makes it take a value; it stays open, and a name typed next is taken.
@@ -325,7 +323,6 @@ fn a_value_typed_as_a_driven_dimensions_name_says_how_the_dimension_takes_one() 
     crate::dim_view::cancel();
 }
 
->>>>>>> nguyenhien
 /// A new dimension's value keeps what was typed when a driven dimension is named from it: the
 /// naming changes the design the draft was made on, and the draft was dropped with its value.
 /// Esc in the prompt goes back to the value and names nothing.
@@ -507,8 +504,6 @@ fn double_clicking_leaves_the_original_box_without_a_name_when_it_does_not_apply
     crate::dim_view::cancel();
 }
 
-<<<<<<< HEAD
-=======
 /// Automatic placement as the tool's user expects it (#29994): after the pick the value is
 /// placed by itself and its box has the keyboard, whatever the pointer does next; a value typed
 /// then is the dimension's, and Enter with nothing typed keeps the measured one. The spot does
@@ -541,7 +536,6 @@ fn automatic_placement_takes_a_typed_value_or_keeps_the_measured_one() {
     crate::dim_view::set_auto_place(false);
 }
 
->>>>>>> nguyenhien
 /// With the Dimension tool on, one click on an existing dimension edits its value, as a
 /// double-click does without a tool. The tool stays on, and geometry still starts a new one.
 #[test]
@@ -616,8 +610,6 @@ fn dimension_tool_click_respects_the_selection_filter() {
     crate::dim_view::cancel();
 }
 
-<<<<<<< HEAD
-=======
 /// A line l1 with dimension d1 at [10, 8], a second line below it, and the Dimension tool on.
 fn dimension_tool_beside_d1() -> (Harness, String) {
     let mut h = line([20., 0.]);
@@ -1524,7 +1516,6 @@ fn the_tools_checkbox_is_kept_for_the_next_time_the_tool_runs() {
     crate::dim_view::cancel();
 }
 
->>>>>>> nguyenhien
 /// A line from the origin to `end` with Preferences › Sketch › Dimension values set to In a
 /// window (#7246).
 fn windowed(end: [f64; 2]) -> Harness {
@@ -6272,8 +6263,6 @@ fn measure_the_window_held_by_a_shown_dimension_value() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Automatic placement is always the first row under the Sketch palette's More, off by default,
 /// with or without the Dimension tool, so it never moves (#29994). A click there before the tool
@@ -6380,4 +6369,3 @@ fn a_placing_click_away_from_the_automatic_spot_keeps_the_value() {
     assert_eq!(dims(&h), before + 1, "Enter adds the diameter");
     crate::dim_view::set_auto_place(false);
 }
->>>>>>> nguyenhien

@@ -38,11 +38,7 @@ use solidcore::surface::surface::p2::TsectCurveType;
 use solidcore_record::brep::{Curve, Curve2};
 
 use crate::error::INVALID_INPUT;
-<<<<<<< HEAD
-use crate::session::{Answer, run};
-=======
 use crate::session::{run, Answer};
->>>>>>> nguyenhien
 use crate::{Error, Result};
 
 pub use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};
@@ -304,11 +300,6 @@ fn curve2(c: kpatch::CartesianNurbs) -> Curve2 {
 
 /// `a` and `b` intersected within their domains by `method`, at the approximation tolerance
 /// `tolerance` (`None`: the kernel's default, 1/1000 of the surfaces' size).
-<<<<<<< HEAD
-/// For an explicit Global tolerance, the precision SSI solver also resolves empty or
-/// non-crossing answers, when its result needs no additional singular-vertex splits.
-=======
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// [`Error::Argument`] for a tolerance not finite and positive; [`Error::Status`] with the
@@ -327,52 +318,13 @@ pub fn intersect(
     }
     let read = run("surface_intersection::intersect", |k| {
         // a status is the intersector's answer; any other failure is the kernel's error
-<<<<<<< HEAD
-        let port = kpatch::intersect(k, &a.0, &b.0, method, tolerance);
-        // An explicitly toleranced patch intersection may need to distinguish features
-        // below the modelling kernel's zone tolerance. A crossing already resolved by
-        // the port keeps its curve representation and branch splits. Resolve empty or
-        // ambiguous non-crossing answers with the existing precision SSI solver.
-        let result = if method == Method::Global
-            && tolerance.is_some()
-            && port.as_ref().is_ok_and(|r| {
-                r.curves_3d.is_empty()
-                    || r.curve_types
-                        .iter()
-                        .all(|ty| *ty != TsectCurveType::Crossing)
-            }) {
-            match solidcore_ssi::global_surface_intersect(
-                k,
-                &a.0.surface,
-                &a.0.domain,
-                &b.0.surface,
-                &b.0.domain,
-                tolerance,
-                None,
-            ) {
-                // The precision solver also returns singular vertices separately from
-                // its curves. The patch API cannot represent the required branch splits
-                // yet, so retain the port's topology for those intersections.
-                Ok(precise) if precise.vertices.is_empty() => Ok(precise.curves),
-                _ => port,
-            }
-        } else {
-            port
-        };
-        let found = match result {
-=======
         let found = match kpatch::intersect(k, &a.0, &b.0, method, tolerance) {
->>>>>>> nguyenhien
             Ok(found) => found,
             Err(e) => {
                 return match e.sm_status() {
                     Some(status) => Ok(Err(Error::Status(status))),
                     None => Err(e),
-<<<<<<< HEAD
-                };
-=======
                 }
->>>>>>> nguyenhien
             }
         };
         Ok(kpatch::read(k, &found)?.ok_or(Error::Unsupported(CURVE_NOT_BSPLINE)))

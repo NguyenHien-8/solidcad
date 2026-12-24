@@ -1,20 +1,13 @@
 //! Two flat parts where they stand: whether they share volume, and how far apart they are.
-<<<<<<< HEAD
-=======
 use std::borrow::Cow;
 
->>>>>>> nguyenhien
 use cad_values::{Loop2, Region2, Seg2, Vec2, Vec3};
 use solidcraft_kernel::{BoolOp, planar_regions_boolean};
 use solidcraft_math::prelude::*;
 use solidcraft_math::{ArcMap, Rigid3};
 
 use crate::segments::{Boxed, MEET, area, box_gap, clearance, distance, inside, meetings};
-<<<<<<< HEAD
-use crate::{Layer, Outline, PARALLEL, READ, parallel};
-=======
 use crate::{Layer, NARROW_LEVELS, Outline, PARALLEL, READ, parallel};
->>>>>>> nguyenhien
 
 /// How deep a boundary has to go into the other part to be an overlap (mm). The kernel's exact
 /// intersections find no shared volume in a contact less deep than about this. Parts placed touching,
@@ -41,10 +34,6 @@ impl MetLayers {
 /// Two flat parts where they stand, in the plane of the first.
 pub struct FlatPair<'a> {
     along: (usize, usize),
-<<<<<<< HEAD
-    a: &'a [Layer],
-    b: Vec<Layer>,
-=======
     /// Which way up the second stands on the first's plane (1 or -1), and how far along its normal.
     stance: (f64, f64),
     a: &'a [Layer],
@@ -53,7 +42,6 @@ pub struct FlatPair<'a> {
     /// known exactly and the other is the same all through ([`Outline::narrowed`]); `None` where no
     /// layer is narrowed.
     narrowed: Option<(Cow<'a, [Layer]>, Vec<Layer>)>,
->>>>>>> nguyenhien
 }
 
 impl<'a> FlatPair<'a> {
@@ -73,13 +61,8 @@ impl<'a> FlatPair<'a> {
         if turn * b.reach > READ {
             return None;
         }
-<<<<<<< HEAD
-        let b_segs: usize = b.layers.iter().map(|l| l.segs.len()).sum();
-        if a.layers.iter().map(|l| l.segs.len()).sum::<usize>().saturating_mul(b_segs) > MAX_COMPARED {
-=======
         let segs = |o: &Outline| o.layers.iter().map(|l| l.segs.len() + l.least.as_ref().map_or(0, |least| least.segs.len())).sum::<usize>();
         if segs(a).saturating_mul(segs(b)) > MAX_COMPARED {
->>>>>>> nguyenhien
             return None;
         }
         // `b`'s plane and levels as `a`'s plane has them; turned over when the two face opposite ways.
@@ -92,15 +75,6 @@ impl<'a> FlatPair<'a> {
             let l = Loop2 { segs: l.segs.iter().map(|s| s.mapped(place, arcs)).collect() };
             if arcs.mirrored { l.reversed() } else { l }
         };
-<<<<<<< HEAD
-        let layers = b.layers.iter().map(|l| {
-            let (p, q) = (shift + facing * l.lo, shift + facing * l.hi);
-            let regions = l.regions.iter().map(|r| Region2 { outer: moved(&r.outer), holes: r.holes.iter().map(moved).collect() });
-            Layer::new(p.min(q), p.max(q), regions.collect())
-        });
-        let layers: Vec<Layer> = layers.collect();
-        layers.iter().all(Layer::is_usable).then_some(Self { along: (ia, ib), a: &a.layers, b: layers })
-=======
         let regions = |rs: &[Region2]| rs.iter().map(|r| Region2 { outer: moved(&r.outer), holes: r.holes.iter().map(moved).collect() }).collect();
         let placed = |l: &Layer, lo: f64, hi: f64| Layer {
             least: l.least.as_ref().map(|least| Box::new(Layer::new(lo, hi, regions(&least.regions)))),
@@ -165,18 +139,10 @@ impl<'a> FlatPair<'a> {
     /// [`FlatPair::gap`] then depends on whether a move keeps them.
     pub fn is_narrowed(&self) -> bool {
         self.narrowed.is_some()
->>>>>>> nguyenhien
     }
 
     /// How many pairs of segments a check compares at most.
     pub fn compared(&self) -> usize {
-<<<<<<< HEAD
-        self.pairs().map(|(_, a, b)| a.segs.len() * b.segs.len()).sum()
-    }
-
-    fn pairs(&self) -> impl Iterator<Item = ((usize, usize), &Layer, &Layer)> {
-        self.a.iter().enumerate().flat_map(|(i, a)| self.b.iter().enumerate().map(move |(j, b)| ((i, j), a, b)))
-=======
         let holed = |a: &Layer, b: &Layer| if a.least.is_some() || b.least.is_some() { a.least().segs.len() * b.least().segs.len() } else { 0 };
         self.pairs(true).map(|(_, a, b)| a.segs.len() * b.segs.len() + holed(a, b)).sum()
     }
@@ -189,7 +155,6 @@ impl<'a> FlatPair<'a> {
             _ => (self.a, self.b.as_slice()),
         };
         a.iter().enumerate().flat_map(move |(i, a)| b.iter().enumerate().map(move |(j, b)| ((i, j), a, b)))
->>>>>>> nguyenhien
     }
 
     /// The layers that share volume: none, when the two parts share none. Outlines more than `touch`
@@ -197,13 +162,8 @@ impl<'a> FlatPair<'a> {
     pub fn overlap(&self, touch: f64) -> Option<MetLayers> {
         let mut met = MetLayers { along: self.along, layers: Vec::new() };
         let mut undecided = false;
-<<<<<<< HEAD
-        for (layers, a, b) in self.pairs() {
-            match overlap(a, b, touch) {
-=======
         for (layers, a, b) in self.pairs(true) {
             match holed_overlap(a, b, touch) {
->>>>>>> nguyenhien
                 Some(true) => met.layers.push(layers),
                 Some(false) => {}
                 None => undecided = true,
@@ -214,12 +174,6 @@ impl<'a> FlatPair<'a> {
 
     /// The distance between the two parts, for a placement where they are clear of each other. With
     /// layers found overlapping where a move leads, the distance between those: a part that rests on
-<<<<<<< HEAD
-    /// one layer of another is no distance from it, and still has a way to go to the next.
-    pub fn gap(&self, met: &MetLayers) -> f64 {
-        let all = met.is_empty() || met.along != self.along;
-        self.pairs().filter(|(layers, ..)| all || met.layers.contains(layers)).map(|(_, a, b)| gap(a, b)).fold(f64::INFINITY, f64::min)
-=======
     /// one layer of another is no distance from it, and still has a way to go to the next. Where holes
     /// pass across, the parts are no nearer than the most there can be of them and no further than the
     /// least there is: `None` where the two differ, which leaves the distance to the solids.
@@ -239,19 +193,11 @@ impl<'a> FlatPair<'a> {
             least = least.min(if a.least.is_some() || b.least.is_some() { gap(a.least(), b.least()) } else { apart });
         }
         (least <= most * (1.0 + 1e-12) + 1e-12).then_some(most)
->>>>>>> nguyenhien
     }
 
     /// Whether no layers but those of `met` can meet on the way from here to `there`, where they are
     /// clear too, when no point comes further than `travel` nearer the other part: the gaps at the two
     /// ends together are more than that. A layer over another at both ends, such as one of a part lying
-<<<<<<< HEAD
-    /// on a plate, is over it on the way.
-    pub fn apart_until(&self, there: &FlatPair<'_>, met: &MetLayers, travel: f64) -> bool {
-        let over = |top: &Layer, bottom: &Layer| top.lo >= bottom.hi - DEPTH;
-        self.along == there.along
-            && self.pairs().zip(there.pairs()).all(|((layers, a, b), (_, c, d))| {
-=======
     /// on a plate, is over it on the way. Where holes pass across, the gaps are those of the most there
     /// can be of each, which the parts are no nearer than: as the layers are between the levels the two
     /// share where the move keeps them ([`FlatPair::keeps_levels`]), else as read.
@@ -260,7 +206,6 @@ impl<'a> FlatPair<'a> {
         let kept = self.keeps_levels(there);
         self.along == there.along
             && self.pairs(kept).zip(there.pairs(kept)).all(|((layers, a, b), (_, c, d))| {
->>>>>>> nguyenhien
                 (met.along == self.along && met.layers.contains(&layers))
                     || (over(a, b) && over(c, d))
                     || (over(b, a) && over(d, c))
@@ -280,9 +225,6 @@ fn thickness(a: &Layer, b: &Layer) -> f64 {
     a.hi.min(b.hi) - a.lo.max(b.lo)
 }
 
-<<<<<<< HEAD
-/// Whether two layers share volume. `None`: undecided.
-=======
 /// Whether two layers share volume. Where holes pass across one, the two are clear when the most there
 /// can be of each is, and overlap when the least there is of each does; between the two it is not told
 /// here. `None`: undecided.
@@ -295,7 +237,6 @@ fn holed_overlap(a: &Layer, b: &Layer, touch: f64) -> Option<bool> {
 }
 
 /// Whether two layers share volume, as their sections have them. `None`: undecided.
->>>>>>> nguyenhien
 pub(crate) fn overlap(a: &Layer, b: &Layer, touch: f64) -> Option<bool> {
     if thickness(a, b) <= DEPTH {
         return Some(false);

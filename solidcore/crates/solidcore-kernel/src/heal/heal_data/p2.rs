@@ -156,8 +156,6 @@ fn remove_first<T: PartialEq>(v: &mut Vec<T>, x: &T) -> bool {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// [`remove_first`] of each of `gone` in turn, in one pass over `v` (#35833): an entry `gone`
 /// holds twice takes its first two places, and what is left keeps its order. Returns how many
 /// entries were removed.
@@ -206,7 +204,6 @@ fn props_for_targets<T: Ord + Copy, P: Copy>(
         .collect()
 }
 
->>>>>>> nguyenhien
 /// `SM_HISTOGRAM_EDGELEN_INDEX(a)`: `0` below `1e-5`, `10` above `1e4`, else
 /// `(ULONG)(floor(log10(a)) + 6)`.
 ///
@@ -1134,11 +1131,7 @@ impl<I: ArenaId, T> PropsStore<I> for PropsArena<I, T> {
 }
 
 /// Any props record (an `SmObjProps*`).
-<<<<<<< HEAD
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-=======
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
->>>>>>> nguyenhien
 pub enum PropsRef {
     /// A vertex props record.
     Vertex(VertexPropsId),
@@ -1711,8 +1704,6 @@ impl<I: Copy + PartialEq, L> ProbArray<I, L> {
         remove_first(&mut self.prob_array, &e)
     }
 
-<<<<<<< HEAD
-=======
     /// [`ProbArray::remove`] of each of `gone` in turn, in one pass over the list.
     fn remove_each(&mut self, gone: &[I])
     where
@@ -1721,7 +1712,6 @@ impl<I: Copy + PartialEq, L> ProbArray<I, L> {
         remove_firsts(&mut self.prob_array, gone);
     }
 
->>>>>>> nguyenhien
     /// `GetAt` / `operator[]`.
     #[must_use]
     pub fn get(&self, index: usize) -> Option<I> {
@@ -1804,59 +1794,6 @@ impl<I: Copy + PartialEq, L: FlagLink> PairProbArray<I, L> {
     /// member link or reads past the end of the list (a TRUE last member of an odd
     /// list); those of the store.
     pub fn remove<S: PropsStore<I, Props = L::Props>>(&mut self, store: &S, e: I) -> Result<bool> {
-<<<<<<< HEAD
-        let flag = |store: &S, x: Option<I>| -> Result<u64> {
-            let x = x.ok_or_else(|| SolidError::invalid_input(OP_PAIR, "read past the end"))?;
-            let link = self
-                .base
-                .obj_prob_flag
-                .ok_or_else(|| SolidError::invalid_input(OP_PAIR, "no member flag"))?;
-            Ok(link.get(store.props(x)?))
-        };
-
-        // manage coin pairs
-        let mut curr_cnt: usize = 0;
-        let mut removed_pair = false;
-        let mut rtn = false;
-        let mut ii: usize = 0;
-        while ii < self.base.prob_array.len() + if removed_pair { 2 } else { 0 } {
-            if removed_pair {
-                ii -= 2;
-                removed_pair = false;
-            }
-            // when past the list of current problems
-            let size = self.base.prob_array.len();
-            if ii + 1 > size
-                || flag(store, self.base.prob_array.get(ii).copied())? != 1
-                || flag(store, self.base.prob_array.get(ii + 1).copied())? != 1
-            {
-                break;
-            }
-            curr_cnt += 1;
-
-            // when this coincident pair contains the TgtElement
-            if self.base.prob_array.get(ii) == Some(&e)
-                || self.base.prob_array.get(ii + 1) == Some(&e)
-            {
-                self.base.prob_array.drain(ii..ii + 2);
-                curr_cnt -= 1;
-                removed_pair = true;
-                rtn = true;
-            }
-            ii += 2;
-        }
-
-        // manage fixed single entries
-        let mut ii = 2 * curr_cnt;
-        while ii < self.base.prob_array.len() {
-            // when this is the TgtElement
-            if self.base.prob_array.get(ii) == Some(&e) {
-                self.base.prob_array.remove(ii);
-                rtn = true;
-            }
-            ii += 1;
-        }
-=======
         let link = self.base.obj_prob_flag;
         let flag = |x: Option<I>| -> Result<u64> {
             let x = x.ok_or_else(|| SolidError::invalid_input(OP_PAIR, "read past the end"))?;
@@ -1912,7 +1849,6 @@ impl<I: Copy + PartialEq, L: FlagLink> PairProbArray<I, L> {
             }
         }
         *list = kept;
->>>>>>> nguyenhien
         Ok(rtn)
     }
 }
@@ -2821,19 +2757,6 @@ impl<O: LoopObject> HealData<O> {
     #[must_use]
     pub fn face_props_for_tgts(&self, tgts: &[EntityRef], stale_tgts: bool) -> Vec<FacePropsId> {
         let _ = stale_tgts;
-<<<<<<< HEAD
-        let mut out = Vec::new();
-        for t in tgts {
-            if let EntityRef::Face(f) = t {
-                if let Some(i) = self.tgt_faces.iter().position(|x| x == f) {
-                    if let Some(&p) = self.tgt_face_props.get(i) {
-                        out.push(p);
-                    }
-                }
-            }
-        }
-        out
-=======
         props_for_targets(
             &self.tgt_faces,
             &self.tgt_face_props,
@@ -2842,26 +2765,12 @@ impl<O: LoopObject> HealData<O> {
                 _ => None,
             }),
         )
->>>>>>> nguyenhien
     }
 
     /// `GetEdgeProps_ForTgts`.
     #[must_use]
     pub fn edge_props_for_tgts(&self, tgts: &[EntityRef], stale_tgts: bool) -> Vec<EdgePropsId> {
         let _ = stale_tgts;
-<<<<<<< HEAD
-        let mut out = Vec::new();
-        for t in tgts {
-            if let EntityRef::Edge(e) = t {
-                if let Some(i) = self.tgt_edges.iter().position(|x| x == e) {
-                    if let Some(&p) = self.tgt_edge_props.get(i) {
-                        out.push(p);
-                    }
-                }
-            }
-        }
-        out
-=======
         props_for_targets(
             &self.tgt_edges,
             &self.tgt_edge_props,
@@ -2870,7 +2779,6 @@ impl<O: LoopObject> HealData<O> {
                 _ => None,
             }),
         )
->>>>>>> nguyenhien
     }
 
     /// `GetVertexProps_ForTgts`.
@@ -2881,19 +2789,6 @@ impl<O: LoopObject> HealData<O> {
         stale_tgts: bool,
     ) -> Vec<VertexPropsId> {
         let _ = stale_tgts;
-<<<<<<< HEAD
-        let mut out = Vec::new();
-        for t in tgts {
-            if let EntityRef::Vertex(v) = t {
-                if let Some(i) = self.tgt_vertices.iter().position(|x| x == v) {
-                    if let Some(&p) = self.tgt_vertex_props.get(i) {
-                        out.push(p);
-                    }
-                }
-            }
-        }
-        out
-=======
         props_for_targets(
             &self.tgt_vertices,
             &self.tgt_vertex_props,
@@ -2902,7 +2797,6 @@ impl<O: LoopObject> HealData<O> {
                 _ => None,
             }),
         )
->>>>>>> nguyenhien
     }
 
     /// `RemoveVertexProps_FromLists`: takes `props` (and its vertex) off every list
@@ -2915,31 +2809,11 @@ impl<O: LoopObject> HealData<O> {
     /// from the coincident pair list.
     pub fn remove_vertex_props_from_lists(&mut self, props: VertexPropsId) -> Result<(bool, bool)> {
         let vertex = self.vertex_props.props(props)?.vertex;
-<<<<<<< HEAD
-
-        // remove Tgt Vertex and VertexProps from the Target lists (a null m_pVertex
-        // matches only a null entry, which the lists never hold)
-        let rm_from_tgt_vertices = vertex.is_some_and(|v| remove_first(&mut self.tgt_vertices, &v));
-        let rm_from_tgt_vertex_props = remove_first(&mut self.tgt_vertex_props, &props);
-
-        // Base class
-        self.bad_obj_props_back_pointers
-            .remove(PropsRef::Vertex(props));
-
-        // remove Tgt VertexProps Ptr from all the various Heal VertexProps Ptr lists
-        self.bad_vertex_props_small_zone_tol_3d.remove(props);
-        self.bad_vertex_props_large_zone_tol_3d.remove(props);
-        self.warn_vertex_props_large_gap_3d.remove(props);
-=======
         let removed = self.take_vertex_props_off(vertex.as_slice(), &[props]);
->>>>>>> nguyenhien
         self.bad_vertex_props_coin_vertices
             .remove(&self.vertex_props, props)?;
         self.vertices_in_voxels.remove(props);
 
-<<<<<<< HEAD
-        Ok((rm_from_tgt_vertices, rm_from_tgt_vertex_props))
-=======
         Ok(removed)
     }
 
@@ -3001,7 +2875,6 @@ impl<O: LoopObject> HealData<O> {
         }
         self.take_vertex_props_off(&vertices, &gone);
         result
->>>>>>> nguyenhien
     }
 
     /// `RemoveEdgeProps_FromLists`.
@@ -3011,23 +2884,6 @@ impl<O: LoopObject> HealData<O> {
     /// As [`HealData::remove_vertex_props_from_lists`].
     pub fn remove_edge_props_from_lists(&mut self, props: EdgePropsId) -> Result<(bool, bool)> {
         let edge_id = self.edge_props.props(props)?.edge;
-<<<<<<< HEAD
-
-        // remove Tgt Edge and EdgeProps from the Target lists
-        let rm_from_tgt_edges = edge_id.is_some_and(|e| remove_first(&mut self.tgt_edges, &e));
-        let rm_from_tgt_edge_props = remove_first(&mut self.tgt_edge_props, &props);
-
-        // Base class
-        self.bad_obj_props_back_pointers
-            .remove(PropsRef::Edge(props));
-
-        // remove Tgt EdgeProps Ptr from all the various Heal EdgeProps Ptr lists
-        self.bad_edge_props_uncontained.remove(props);
-        self.bad_edge_props_small_zone_tol_3d.remove(props);
-        self.bad_edge_props_large_zone_tol_3d.remove(props);
-        self.warn_edge_props_large_gap_3d.remove(props);
-        self.bad_edge_props_degen_edges.remove(props);
-=======
         let removed = self.take_edge_props_off(edge_id.as_slice(), &[props]);
         self.remove_edge_props_from_pairs(props)?;
 
@@ -3036,15 +2892,10 @@ impl<O: LoopObject> HealData<O> {
 
     /// Takes `props` off the two lists of edge pairs.
     fn remove_edge_props_from_pairs(&mut self, props: EdgePropsId) -> Result<()> {
->>>>>>> nguyenhien
         self.bad_edge_props_coin_edges
             .remove(&self.edge_props, props)?;
         self.bad_edge_props_missed_edge_xsects
             .remove(&self.edge_props, props)?;
-<<<<<<< HEAD
-
-        Ok((rm_from_tgt_edges, rm_from_tgt_edge_props))
-=======
         Ok(())
     }
 
@@ -3093,7 +2944,6 @@ impl<O: LoopObject> HealData<O> {
         }
         self.take_edge_props_off(&edges, &gone);
         result
->>>>>>> nguyenhien
     }
 
     /// `RemoveFaceProps_FromLists`.
@@ -3103,44 +2953,6 @@ impl<O: LoopObject> HealData<O> {
     /// [`SolidError::InvalidInput`] for a freed record.
     pub fn remove_face_props_from_lists(&mut self, props: FacePropsId) -> Result<(bool, bool)> {
         let face = self.face_props.props(props)?.props.face;
-<<<<<<< HEAD
-
-        // remove Tgt Face and FaceProps from the Target lists
-        let rm_from_tgt_faces = face.is_some_and(|f| remove_first(&mut self.tgt_faces, &f));
-        let rm_from_tgt_face_props = remove_first(&mut self.tgt_face_props, &props);
-
-        // Base class
-        self.bad_obj_props_back_pointers
-            .remove(PropsRef::Face(props));
-
-        // remove Tgt FaceProps Ptr from all the various Heal FaceProps Ptr lists
-        self.not_yet_face_props.remove(props);
-        self.bad_face_props_small_zone_tol_3d.remove(props);
-        self.bad_face_props_large_zone_tol_3d.remove(props);
-        self.bad_face_props_degen_faces.remove(props);
-        self.face_props_sheets.base.remove(props);
-        self.face_props_no_vertex_pole.base.remove(props);
-        self.bad_face_props_flat_corner.remove(props);
-        self.bad_face_props_missing_seam.remove(props);
-        self.bad_face_props_crossed_pole.remove(props);
-        self.bad_face_props_crossed_seam.remove(props);
-        self.bad_face_props_near_miss_seam.remove(props);
-        self.ran_face_props_move_seam.base.remove(props);
-        self.ran_face_props_split_edges_at_seam.base.remove(props);
-        self.bad_face_props_loop_problems.remove(props);
-        self.bad_face_props_outer_loop_order.remove(props);
-        self.bad_face_props_orient_loop.remove(props);
-        self.bad_face_props_no_area_loop.remove(props);
-        self.bad_face_props_multi_outer_loops.remove(props);
-        self.bad_face_props_nested_outer_loops.remove(props);
-        self.bad_face_props_unpaired_no_area_loop.remove(props);
-        self.bad_face_props_closed_3d_loop.remove(props);
-        self.bad_face_props_closed_ptr_loop.remove(props);
-        self.bad_face_props_missing_pole.remove(props);
-        self.ran_face_props_split_face_at_seam.base.remove(props);
-
-        Ok((rm_from_tgt_faces, rm_from_tgt_face_props))
-=======
         Ok(self.take_face_props_off(face.as_slice(), &[props]))
     }
 
@@ -3208,7 +3020,6 @@ impl<O: LoopObject> HealData<O> {
         }
         self.take_face_props_off(&faces, &gone);
         result
->>>>>>> nguyenhien
     }
 
     /// `Cache_EdgeProps`: sets the props of the (new) target edges whose gap values are
@@ -4745,8 +4556,6 @@ mod tests {
         assert!(b.remove(&arena, ids[1]).is_err());
     }
 
-<<<<<<< HEAD
-=======
     /// `PairProbArray::remove` as it was before #35833, shifting the list at each removal.
     fn pair_remove_by_shifting<S: PropsStore<VertexPropsId, Props = VertexProps>>(
         me: &mut PairProbArray<VertexPropsId, VertexFlag>,
@@ -5008,7 +4817,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn fresh_heal_data_is_set_up() {
         let h: HealData<H> = HealData::with_targets(&[], &[], &[]);

@@ -1522,16 +1522,10 @@ impl Curve {
 
             // when solution ends at ivl2.max and starts after ivl2.min
             if are_same(ivl2.max(), ivl_tmp.max()) && ivl2.min() < ivl_tmp.min() {
-<<<<<<< HEAD
-                // trim (upstream: sIvl1) to remove solution range (status ignored
-                // upstream)
-                ivl1.set_min_max(ivl2.min(), ivl_tmp.min())?;
-=======
                 // trim ivl2 to remove solution range (status ignored upstream). Upstream
                 // trims sIvl1 here, to the second curve's parameters: the general solve
                 // then ran over a first interval it does not have (#33642)
                 ivl2.set_min_max(ivl2.min(), ivl_tmp.min())?;
->>>>>>> nguyenhien
 
                 // for zero length regions - curve is entirely coincident - no more work
                 if ivl2.length().abs() < EFF_ZERO {
@@ -4510,8 +4504,6 @@ mod tests {
         s
     }
 
-<<<<<<< HEAD
-=======
     /// A coincident range that ends at the second curve's end and starts inside it trims the
     /// second curve's interval to the part before the range, as the other three cases trim
     /// their own curve's (#33642). `a` runs from x = 2.5 back along the x axis to (1, 0), down
@@ -4577,7 +4569,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A point contact beside a coincident range is not moved across that range onto the
     /// curve end the range already reaches (where it would be dropped as named twice): the
     /// contact stays where the solve put it, for the later passes to combine with the range.

@@ -1,28 +1,17 @@
-<<<<<<< HEAD
-//! Persistent path references for a parametric pipe; the sculpted cage remains editable.
-use super::{NamedEdge, SupportRef, pipe_network::Network};
-use crate::{BodyName, DocError, ModelBody, ModelState, Result, SketchId, SolvedSketch, kernel};
-=======
 //! Persistent curve references for a generated Form: a parametric pipe along them, or their
 //! closed profile extruded. The sculpted cage remains editable.
 use super::{NamedEdge, SupportRef, pipe_network::Network};
 use crate::{BodyName, DocError, ModelBody, ModelState, Result, SketchId, SolvedSketch, kernel};
 use cad_geom::cage_profile::{MAX_SOURCE_POINTS, Piece, Sampled, ends_meeting, out_of_reach};
->>>>>>> nguyenhien
 use serde::{Deserialize, Serialize};
 use solidcraft_feature_forms::{
     Cage,
     pipe_network::{BuiltPipe, PathEdge, PipeSettings},
-<<<<<<< HEAD
-=======
     profile_extrusion::ExtrudeSettings,
->>>>>>> nguyenhien
 };
 use solidcraft_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
-<<<<<<< HEAD
-=======
 /// How far, in mm, a chord between two samples of a profile lies from its curve at most.
 const PROFILE_TOLERANCE: f64 = 0.001;
 /// What the chords of a profile's curve are cut to. They come out as far from the curve as they
@@ -30,7 +19,6 @@ const PROFILE_TOLERANCE: f64 = 0.001;
 /// [`PROFILE_TOLERANCE`].
 const SAMPLE_TOLERANCE: f64 = PROFILE_TOLERANCE / 4.0;
 
->>>>>>> nguyenhien
 fn invalid(message: impl Into<String>) -> DocError {
     DocError::Invalid(message.into())
 }
@@ -41,12 +29,6 @@ pub enum PipeSource {
     Sketch { sketch: SketchId, curves: Vec<String> },
     Edges { body: BodyName, edges: Vec<NamedEdge> },
 }
-<<<<<<< HEAD
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Pipe {
-    pub source: PipeSource,
-=======
 /// What a Form's source curves make when they are not the path of a round pipe. The source is
 /// then one closed profile.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -63,13 +45,10 @@ pub struct Pipe {
     pub source: PipeSource,
     /// The pipe's diameter, density and overrides. A generator does not read them and saves
     /// none, so such a Form reads the defaults.
->>>>>>> nguyenhien
     pub settings: PipeSettings,
     /// Regenerate from the source until the user sculpts this cage. The path
     /// association and overrides remain available for an explicit regeneration.
     pub follow_path: bool,
-<<<<<<< HEAD
-=======
     /// Absent for a pipe.
     pub generator: Option<Generator>,
 }
@@ -113,18 +92,10 @@ impl Serialize for Pipe {
         }
         out.end()
     }
->>>>>>> nguyenhien
 }
 impl Pipe {
     pub fn validate(&self) -> Result<()> {
         self.source.validate()?;
-<<<<<<< HEAD
-        self.settings.validate().map_err(|e| invalid(e.to_string()))
-    }
-    pub fn rebuild(&self, state: &ModelState) -> Result<BuiltPipe> {
-        self.validate()?;
-        self.source.network(state)?.build(&self.settings).map_err(|e| invalid(e.to_string()))
-=======
         match &self.generator {
             Some(Generator::Extrude(settings)) => settings.validate().map_err(|e| invalid(e.to_string())),
             None => self.settings.validate().map_err(|e| invalid(e.to_string())),
@@ -141,7 +112,6 @@ impl Pipe {
             }
             None => self.source.network(state)?.build(&self.settings).map_err(|e| invalid(e.to_string())),
         }
->>>>>>> nguyenhien
     }
     pub fn recompute(&self, cage: &Cage, state: &ModelState) -> Result<Cage> {
         self.validate()?;
@@ -198,15 +168,6 @@ impl PipeSource {
     pub fn validate(&self) -> Result<()> {
         match self {
             Self::Sketch { sketch, curves } => {
-<<<<<<< HEAD
-                if sketch.0 == 0
-                    || curves.is_empty()
-                    || curves.len() > 128
-                    || curves.iter().any(|id| id.is_empty() || id.len() > 1024 || id.contains('\0'))
-                    || curves.iter().collect::<BTreeSet<_>>().len() != curves.len()
-                {
-                    return Err(invalid("a pipe sketch source needs 1..128 distinct bounded curve identities"));
-=======
                 if curves.len() > 128 {
                     return Err(invalid(
                         "a Form takes at most 128 sketch curves as its source: draw a run of short lines as one spline through its points",
@@ -218,24 +179,17 @@ impl PipeSource {
                     || curves.iter().collect::<BTreeSet<_>>().len() != curves.len()
                 {
                     return Err(invalid("a Form's sketch source needs 1..128 distinct bounded curve identities"));
->>>>>>> nguyenhien
                 }
                 Ok(())
             }
             Self::Edges { body, edges } => {
                 if edges.len() > 128 {
-<<<<<<< HEAD
-                    return Err(invalid("select at most 128 pipe source edges"));
-=======
                     return Err(invalid("select at most 128 edges as the source of a Form"));
->>>>>>> nguyenhien
                 }
                 SupportRef::Wire { body: body.clone(), edges: edges.clone() }.validate()
             }
         }
     }
-<<<<<<< HEAD
-=======
     /// The normal of the source sketch's plane in `state`. CAD edges have no plane of their own.
     fn plane_normal(&self, state: &ModelState) -> Option<kernel::api::Vec3> {
         match self {
@@ -243,7 +197,6 @@ impl PipeSource {
             Self::Edges { .. } => None,
         }
     }
->>>>>>> nguyenhien
     /// `state` is already in the Form author's component frame. WireSpace and
     /// sketch plane placement are resolved by the standard state-frame adapter.
     pub fn network(&self, state: &ModelState) -> Result<Network> {
@@ -292,8 +245,6 @@ impl PipeSource {
         }
         Network::new(source).map_err(|e| invalid(e.to_string()))
     }
-<<<<<<< HEAD
-=======
     /// The source as the profile of a Form Extrude: its curves joined as [`Self::network`] joins
     /// them, the smooth pieces of each under its key, and how far the chords between their points
     /// lie from the curves at the most. A pipe's path is read from a sketch's display points; a
@@ -387,7 +338,6 @@ impl PipeSource {
         let network = Network::new(source).map_err(|e| invalid(format!("the profile's curves do not join into a path: {e}")))?;
         Ok((network, pieces, tolerance))
     }
->>>>>>> nguyenhien
     pub(crate) fn remap_names(&mut self, features: &BTreeMap<u64, u64>, bodies: &BTreeMap<String, String>) {
         if let Self::Edges { edges, .. } = self {
             for edge in edges {
@@ -396,8 +346,6 @@ impl PipeSource {
         }
     }
 }
-<<<<<<< HEAD
-=======
 /// The curve `name` of `spans` sampled into at most `room` points, when its spans end in reach.
 fn along(name: &str, spans: &[kernel::PathSeg], room: usize) -> Result<Option<Sampled>> {
     if out_of_reach(spans.iter().flat_map(|span| [span.start(), span.end()])) {
@@ -412,7 +360,6 @@ fn too_far(name: &str) -> DocError {
 fn too_fine() -> DocError {
     invalid("the profile takes more than 32768 points to follow within 0.001 mm: use fewer or smaller curves")
 }
->>>>>>> nguyenhien
 impl crate::walk::Walk for PipeSource {
     fn walk_refs<'a>(&'a self, f: &mut dyn FnMut(crate::walk::RefItem<'a>)) {
         match self {

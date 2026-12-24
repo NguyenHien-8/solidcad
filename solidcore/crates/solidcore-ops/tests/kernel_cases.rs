@@ -5,18 +5,12 @@
 //! Each case is one of:
 //! - **pass**: every operation refused or ran as the rig's trace says, and the final bodies'
 //!   count is the rig's, their face, edge and vertex counts are the records' (`outcome.raw_counts`:
-<<<<<<< HEAD
-//!   the rig's own merge faces across analytic surfaces), and their volume is within the case's
-//!   tolerance (`expected.tolerance`, else the rig's relative 1e-3) and, where
-//!   `expected.volume_mm3` is an interval `[lo, hi]`, inside it, ends included and unwidened;
-=======
 //!   the rig's own merge faces across analytic surfaces), their volume is within the case's
 //!   tolerance (`expected.tolerance`, else the rig's relative 1e-3) and, where
 //!   `expected.volume_mm3` is an interval `[lo, hi]`, inside it, ends included and unwidened,
 //!   and their area meets the case's derived area (`expected.area_mm2`), else the rig's, by
 //!   SolidCraft's rule ([`ExpectedMeasure::admits`]: within `expected.tolerance.rel`, else 1e-3,
 //!   and the 1e-8 the area is measured to; or in a range);
->>>>>>> nguyenhien
 //! - **fail**: otherwise, with what differs;
 //! - **unsupported**: the kernel alone does not account for the result (`operation_expressible`
 //!   false), the rig itself rated it unsupported, or the conversion does not carry a record yet;
@@ -84,11 +78,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
-<<<<<<< HEAD
-=======
 use cad_geom::expected_measure::ExpectedMeasure;
 use serde::Deserialize as _;
->>>>>>> nguyenhien
 use serde_json::Value;
 use solidcore_ops::blend::{
     blend_ordered, chamfer_sides_ordered, edge_faces_along_ordered, fillet_variable_ordered, Blend,
@@ -99,13 +90,8 @@ use solidcore_ops::extend::{extend_sheet_measured, Continuation, Measure};
 use solidcore_ops::split::{split_faces, Tool};
 use solidcore_ops::stitch::{merge_faces, stitch};
 use solidcore_ops::sweep::{
-<<<<<<< HEAD
-    extrude, loft, revolve, screw_sweep, sweep_placed, sweep_stations, Affine, Curve, DraftCorner,
-    Ends, SweepFrame,
-=======
     extrude, loft_with, revolve, screw_sweep, sweep_placed, sweep_stations, Affine, Curve,
     DraftCorner, Ends, LoftOptions, SweepFrame,
->>>>>>> nguyenhien
 };
 use solidcore_ops::untrim::{untrim_face, Holes};
 use solidcore_ops::{make_sphere, offset, session, Body, FailureCode, Order};
@@ -122,10 +108,7 @@ const PORTED: &[&str] = &[
     "tagged",
     "transform",
     "make_sphere",
-<<<<<<< HEAD
-=======
     "sheet_from_net",
->>>>>>> nguyenhien
     "shell",
     "offset_faces",
     "offset_sheet",
@@ -156,23 +139,16 @@ const PORTED: &[&str] = &[
 ];
 
 /// The relative tolerance the rig grades volume and area with when a case states none.
-<<<<<<< HEAD
-const DEFAULT_REL: f64 = 1e-3;
-=======
 const DEFAULT_REL: f64 = cad_geom::expected_measure::DEFAULT_REL;
->>>>>>> nguyenhien
 
 /// The volume's relative accuracy asked of the kernel.
 const VOLUME_ACCURACY: f64 = 1e-9;
 
-<<<<<<< HEAD
-=======
 /// The relative accuracy an area is measured at: SolidCraft's kernel rig's (its `measure`, the
 /// kernel's mass properties at the finest accuracy the kernel takes), so the replay measures the
 /// rig's quantity as the rig does.
 const AREA_ACCURACY: f64 = cad_geom::expected_measure::MEASURE_ACCURACY;
 
->>>>>>> nguyenhien
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
@@ -629,8 +605,6 @@ fn call_with_copy(
             let r = out.body.transform(&matrix);
             in_place(out, r)
         }
-<<<<<<< HEAD
-=======
         "sheet_from_net" => {
             let degree: [usize; 2] =
                 serde_json::from_value(p["degree"].clone()).map_err(|_| bad("degree"))?;
@@ -651,7 +625,6 @@ fn call_with_copy(
                 Err(why) => Err(why.to_string()),
             }
         }
->>>>>>> nguyenhien
         "make_sphere" => {
             let center = f64s::<3>(&p["center"]).ok_or_else(|| bad("center"))?;
             let radius = p["radius"].as_f64().ok_or_else(|| bad("radius"))?;
@@ -888,15 +861,11 @@ fn call_with_copy(
         }
         "untrim_face" => {
             let holes = p.get("holes").ok_or_else(|| bad("holes"))?;
-<<<<<<< HEAD
-            let outer = p["outer"].as_bool().ok_or_else(|| bad("outer"))?;
-=======
             // `true` / `false`, or `"full"` (#34053)
             let outer = match &p["outer"] {
                 Value::String(full) if full == "full" => solidcore_ops::untrim::Outer::Full,
                 o => o.as_bool().ok_or_else(|| bad("outer"))?.into(),
             };
->>>>>>> nguyenhien
             let in_place = p["in_place"].as_bool().ok_or_else(|| bad("in_place"))?;
             let pick = p.get("face").ok_or_else(|| bad("face"))?;
             let mut s = first()?;
@@ -1040,16 +1009,12 @@ fn call_with_copy(
                 .and_then(|d| u32::try_from(d).ok())
                 .ok_or_else(|| bad("degree"))?;
             let cap = p["cap"].as_bool().ok_or_else(|| bad("cap"))?;
-<<<<<<< HEAD
-            made(loft(&sections, degree, cap))
-=======
             // As recorded: a loft of an older design is spaced as it was then.
             let options = LoftOptions {
                 homogeneous_spacing: p["homogeneous_spacing"].as_bool().unwrap_or(false),
                 ..LoftOptions::default()
             };
             made(loft_with(&sections, degree, cap, options))
->>>>>>> nguyenhien
         }
         "extrude" => {
             let curves = profile(&p["profile"]).ok_or_else(|| bad("profile"))?;
@@ -1362,9 +1327,6 @@ fn measure(
     Ok(m)
 }
 
-<<<<<<< HEAD
-/// The case's tolerance on a volume: relative, or absolute.
-=======
 /// The result bodies' area as SolidCraft's kernel rig measures it: each body's mass-properties
 /// area (`Body::mass_properties`: a sheet's faces counted, a partition between two material
 /// regions not) at [`AREA_ACCURACY`], summed over the bodies as their volume is ([`measure`]).
@@ -1378,7 +1340,6 @@ fn measured_area(result: &[Slot]) -> Result<f64, String> {
 }
 
 /// The case's tolerance on a volume: relative, or absolute (mm³).
->>>>>>> nguyenhien
 fn within(got: f64, want: f64, tol: &Value) -> bool {
     let d = (got - want).abs();
     if let Some(a) = tol["abs_mm"].as_f64() {
@@ -1670,9 +1631,6 @@ fn run_case_with_records(
         let record: Record = serde_json::from_value(recs[name].clone())
             .map_err(|x| Stop::Fail(format!("{name}: record: {x}")))?;
         let trusted = how["trusted"].as_bool().unwrap_or(true);
-<<<<<<< HEAD
-        match Body::from_record(&record, trusted) {
-=======
         // `unchecked`: the record faces (sorted indices) built with "Certify geometry" off,
         // read as SolidCraft reads them ([`Body::from_record_unchecked`])
         let unchecked = match how.get("unchecked") {
@@ -1694,7 +1652,6 @@ fn run_case_with_records(
             None => Body::from_record(&record, trusted),
         };
         match made {
->>>>>>> nguyenhien
             Ok((b, order)) => {
                 bodies.insert(
                     name.clone(),
@@ -1852,8 +1809,6 @@ fn run_case_with_records(
             None => diffs.push(format!("volume not measured (rig {v})")),
         }
     }
-<<<<<<< HEAD
-=======
     // A sheet's volume is 0 whatever its size: its area is what grades its geometry. The area
     // graded is the case's own, derived (`expected.area_mm2`, as SolidCraft's rig grades it),
     // else the rig's; by SolidCraft's rule, at `tolerance.rel` (an `abs_mm` is a length, or here
@@ -1877,7 +1832,6 @@ fn run_case_with_records(
             }
         }
     }
->>>>>>> nguyenhien
     // a closed-form interval holds the volume too, with or without the rig's (#33796)
     let expected = &e["expected"];
     if let Some(interval) = volume_interval(&expected["volume_mm3"]).map_err(Stop::Fail)? {
@@ -1887,9 +1841,6 @@ fn run_case_with_records(
         expected.get("volume_increase_over"),
         expected.get("volume_increase_upper_mm3"),
     ) {
-<<<<<<< HEAD
-        (None, None) => {}
-=======
         (None, None) => {
             if expected.get("volume_increase_lower_mm3").is_some() {
                 return Err(Stop::Fail(
@@ -1898,7 +1849,6 @@ fn run_case_with_records(
                 ));
             }
         }
->>>>>>> nguyenhien
         (Some(Value::String(baseline_name)), Some(Value::Number(upper))) => {
             let upper = upper.as_f64().ok_or_else(|| {
                 Stop::Fail("volume_increase_upper_mm3 must be finite and positive".into())
@@ -1908,8 +1858,6 @@ fn run_case_with_records(
                     "volume_increase_upper_mm3 must be finite and positive".into(),
                 ));
             }
-<<<<<<< HEAD
-=======
             // an optional lower bound, derived as the upper one is: the increase must reach it
             let lower = match expected.get("volume_increase_lower_mm3") {
                 None => None,
@@ -1925,7 +1873,6 @@ fn run_case_with_records(
                     }
                 },
             };
->>>>>>> nguyenhien
             let baseline = bodies
                 .get(baseline_name)
                 .ok_or_else(|| Stop::Fail(format!("no volume baseline body {baseline_name}")))?;
@@ -1940,13 +1887,10 @@ fn run_case_with_records(
                         diffs.push(format!(
                         "volume increase {increase} over {baseline_name} must be positive and at most {upper} mm³"
                     ));
-<<<<<<< HEAD
-=======
                     } else if let Some(lower) = lower.filter(|&lower| increase < lower) {
                         diffs.push(format!(
                             "volume increase {increase} over {baseline_name} must be at least {lower} mm³"
                         ));
->>>>>>> nguyenhien
                     }
                 }
                 None => diffs.push("volume increase not measured".into()),
@@ -2474,8 +2418,6 @@ fn relative_volume_expectation_requires_a_positive_bounded_increase() {
         matches!(run(&e), Err(Stop::Fail(why)) if why.contains("volume increase 100") && why.contains("at most 99"))
     );
 
-<<<<<<< HEAD
-=======
     // the box grows by 100 mm³: a lower bound at or under it passes, one above it fails, and one
     // above the upper bound or negative is refused as a malformed case
     e["expected"]["volume_increase_upper_mm3"] = serde_json::json!(100.0);
@@ -2498,7 +2440,6 @@ fn relative_volume_expectation_requires_a_positive_bounded_increase() {
         .remove("volume_increase_lower_mm3");
     e["expected"]["volume_increase_upper_mm3"] = serde_json::json!(100.0);
 
->>>>>>> nguyenhien
     e["result"] = serde_json::json!([{"made": "baseline"}]);
     assert!(
         matches!(run(&e), Err(Stop::Fail(why)) if why.contains("volume increase 0") && why.contains("must be positive"))
@@ -2511,8 +2452,6 @@ fn relative_volume_expectation_requires_a_positive_bounded_increase() {
     assert!(matches!(run(&e), Err(Stop::Fail(why)) if why.contains("must be provided together")));
 }
 
-<<<<<<< HEAD
-=======
 /// A sheet's volume is 0 whatever its size, so a wrong size with the right topology shows only
 /// in its area: an L sheet of walls 50 and 80 long and 40 high, (50 + 80) 40 = 5200 mm². It is
 /// graded against the case's derived area where the case states one, else the rig's, by the rule
@@ -2594,7 +2533,6 @@ fn a_sheet_of_the_right_topology_and_the_wrong_area_fails() {
     );
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_named_refusal_kind_must_match_the_replayed_error() {
     let mut e = handled_refusal_case();

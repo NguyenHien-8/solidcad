@@ -22,19 +22,11 @@ use super::{class, Cx};
 use crate::error::{EntityRef, Result};
 use crate::geom::a_object;
 use crate::topology::shell::ShellMembers;
-<<<<<<< HEAD
-use crate::topology::{Brep, BrepId, EdgeuseOwner};
-
-/// The owner of a topology object's list (`m_pListOwner`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Owner {
-=======
 use crate::topology::{Brep, BrepId, EdgeId, FaceId, FaceuseId, RegionId, ShellId, VertexId};
 
 /// The owner of a topology object's list (`m_pListOwner`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Owner {
->>>>>>> nguyenhien
     /// A topology object that owns the list.
     Entity(EntityRef),
     /// The B-rep's face list head (`m_pFaceListHead`).
@@ -45,24 +37,6 @@ pub(super) enum Owner {
     VertexList,
 }
 
-<<<<<<< HEAD
-/// Every (owner, member) pair of the B-rep's lists.
-pub(super) struct Index {
-    members: BTreeSet<(Owner, EntityRef)>,
-}
-
-impl Index {
-    /// Indexes the lists of `b`.
-    pub(super) fn new(b: &Brep) -> Self {
-        let mut members = BTreeSet::new();
-        let brep = Owner::Entity(EntityRef::Brep(BrepId::from_index(0)));
-        for r in b.region_links() {
-            members.insert((brep, EntityRef::Region(r)));
-        }
-        for (r, region) in b.regions().iter() {
-            for &s in &region.shells {
-                members.insert((Owner::Entity(EntityRef::Region(r)), EntityRef::Shell(s)));
-=======
 #[derive(Clone, Copy, Default)]
 enum OwnerSlot<T> {
     #[default]
@@ -246,15 +220,11 @@ impl Index {
                     &mut overflow,
                     |id| Owner::Entity(EntityRef::Region(id)),
                 );
->>>>>>> nguyenhien
             }
         }
         for (s, shell) in b.shells().iter() {
             if let ShellMembers::Faceuses(fus) = &shell.members {
                 for &fu in fus {
-<<<<<<< HEAD
-                    members.insert((Owner::Entity(EntityRef::Shell(s)), EntityRef::Faceuse(fu)));
-=======
                     insert_owner_slot(
                         &mut faceuse_shell,
                         fu.index() as usize,
@@ -263,52 +233,11 @@ impl Index {
                         &mut overflow,
                         |id| Owner::Entity(EntityRef::Shell(id)),
                     );
->>>>>>> nguyenhien
                 }
             }
         }
         for (fu, faceuse) in b.faceuses().iter() {
             for &lu in &faceuse.loopuses {
-<<<<<<< HEAD
-                members.insert((
-                    Owner::Entity(EntityRef::Faceuse(fu)),
-                    EntityRef::Loopuse(lu),
-                ));
-            }
-        }
-        for &f in b.face_list() {
-            members.insert((Owner::FaceList, EntityRef::Face(f)));
-        }
-        for (f, face) in b.faces().iter() {
-            for &l in &face.loops {
-                members.insert((Owner::Entity(EntityRef::Face(f)), EntityRef::Loop(l)));
-            }
-        }
-        for &e in b.edge_list() {
-            members.insert((Owner::EdgeList, EntityRef::Edge(e)));
-        }
-        for (e, edge) in b.edges().iter() {
-            for &eu in &edge.edgeuses {
-                members.insert((Owner::Entity(EntityRef::Edge(e)), EntityRef::Edgeuse(eu)));
-            }
-        }
-        for &v in b.vertex_list() {
-            members.insert((Owner::VertexList, EntityRef::Vertex(v)));
-        }
-        for (v, vertex) in b.vertices().iter() {
-            for &vu in &vertex.vertexuses {
-                members.insert((
-                    Owner::Entity(EntityRef::Vertex(v)),
-                    EntityRef::Vertexuse(vu),
-                ));
-            }
-        }
-        Self { members }
-    }
-
-    fn contains(&self, owner: Owner, member: EntityRef) -> bool {
-        self.members.contains(&(owner, member))
-=======
                 insert_owner_slot(
                     &mut loopuse_faceuse,
                     lu.index() as usize,
@@ -502,7 +431,6 @@ impl FullIndex {
             ),
             _ => self.overflow.contains(&(owner, member)),
         }
->>>>>>> nguyenhien
     }
 }
 
@@ -553,11 +481,7 @@ pub(super) fn topology(b: &Brep, cx: &mut Cx<'_>, e: EntityRef) -> Result<bool> 
     // when this object is a member of an Owner's list
     if let Some(owner) = list_owner(b, e)? {
         // make sure this object is on owner's list
-<<<<<<< HEAD
-        let ok = !cx.rep.need(0) || cx.index.contains(owner, e);
-=======
         let ok = !cx.rep.need(0) || cx.index.contains(b, owner, e);
->>>>>>> nguyenhien
         rtn &= cx.rep.this_bool(b, C, e, 0, ok)?;
         // the owner and this object should have the same context; this object's marks
         // are at most the context's (intrinsic)
@@ -578,91 +502,6 @@ pub(super) fn topology(b: &Brep, cx: &mut Cx<'_>, e: EntityRef) -> Result<bool> 
     Ok(rtn)
 }
 
-<<<<<<< HEAD
-/// The members of `e`'s owned list (`m_pList`) and whether `TypicalListOwnerUse`
-/// holds (every member's `m_pListOwner` is `e`).
-fn owned(b: &Brep, e: EntityRef) -> Result<(Vec<EntityRef>, bool)> {
-    Ok(match e {
-        EntityRef::Brep(_) => (
-            crate::topology::brep::p1::regions(b, None)?
-                .into_iter()
-                .map(EntityRef::Region)
-                .collect(),
-            true,
-        ),
-        EntityRef::Region(r) => (
-            b.region(r)?
-                .shells
-                .iter()
-                .map(|&s| EntityRef::Shell(s))
-                .collect(),
-            true,
-        ),
-        EntityRef::Shell(s) => match &b.shell(s)?.members {
-            ShellMembers::Faceuses(fus) => {
-                (fus.iter().map(|&fu| EntityRef::Faceuse(fu)).collect(), true)
-            }
-            ShellMembers::Edgeuse(eu) => (vec![EntityRef::Edgeuse(*eu)], false),
-            ShellMembers::Vertexuse(vu) => (vec![EntityRef::Vertexuse(*vu)], false),
-            ShellMembers::Empty => (Vec::new(), false),
-        },
-        EntityRef::Faceuse(fu) => (
-            b.faceuse(fu)?
-                .loopuses
-                .iter()
-                .map(|&lu| EntityRef::Loopuse(lu))
-                .collect(),
-            true,
-        ),
-        EntityRef::Edge(x) => (
-            b.edge(x)?
-                .edgeuses
-                .iter()
-                .map(|&eu| EntityRef::Edgeuse(eu))
-                .collect(),
-            true,
-        ),
-        EntityRef::Vertex(v) => (
-            b.vertex(v)?
-                .vertexuses
-                .iter()
-                .map(|&vu| EntityRef::Vertexuse(vu))
-                .collect(),
-            true,
-        ),
-        _ => (Vec::new(), true),
-    })
-}
-
-/// Whether `member`'s `m_pListOwner` is `owner`.
-fn owned_by(b: &Brep, member: EntityRef, owner: EntityRef) -> Result<bool> {
-    Ok(match (member, owner) {
-        (EntityRef::Region(r), EntityRef::Brep(_)) => b.region(r)?.in_brep,
-        (EntityRef::Shell(s), EntityRef::Region(r)) => b.shell(s)?.region == Some(r),
-        (EntityRef::Faceuse(fu), EntityRef::Shell(s)) => b.faceuse(fu)?.shell == Some(s),
-        (EntityRef::Loopuse(lu), EntityRef::Faceuse(fu)) => b.loopuse(lu)?.faceuse == Some(fu),
-        (EntityRef::Edgeuse(eu), EntityRef::Edge(x)) => b.edgeuse(eu)?.edge == Some(x),
-        (EntityRef::Vertexuse(vu), EntityRef::Vertex(v)) => b.vertexuse(vu)?.vertex == Some(v),
-        (EntityRef::Edgeuse(eu), EntityRef::Shell(s)) => {
-            b.edgeuse(eu)?.owner == EdgeuseOwner::Shell(Some(s))
-        }
-        _ => false,
-    })
-}
-
-/// `SmOwningTopology::AssertValid` of `e` (its `SmTopology` base first).
-pub(super) fn owning(b: &Brep, cx: &mut Cx<'_>, e: EntityRef) -> Result<bool> {
-    const C: i64 = class::OWNING_TOPOLOGY;
-    let mut rtn = true;
-
-    // call the base class AssertValid
-    if cx.bases() {
-        rtn &= topology(b, cx, e)?;
-    }
-
-    // when OwningTopology has a list of children
-    let (members, typical) = owned(b, e)?;
-=======
 fn check_owned_list<T: Copy>(
     b: &Brep,
     cx: &mut Cx<'_>,
@@ -673,7 +512,6 @@ fn check_owned_list<T: Copy>(
 ) -> Result<bool> {
     const C: i64 = class::OWNING_TOPOLOGY;
     let mut rtn = true;
->>>>>>> nguyenhien
     if members.is_empty() {
         // has no list: the list size is zero (intrinsic)
         rtn &= cx.rep.this_bool(b, C, e, 5, true)?;
@@ -684,11 +522,7 @@ fn check_owned_list<T: Copy>(
             rtn &= cx.rep.this_bool(b, C, e, 1, true)?;
             // check owner pointers
             if typical {
-<<<<<<< HEAD
-                let ok = !cx.rep.need(0) || owned_by(b, member, e)?;
-=======
                 let ok = !cx.rep.need(0) || check_owner(b, member)?;
->>>>>>> nguyenhien
                 rtn &= cx.rep.this_bool(b, C, e, 2, ok)?;
             }
             // check list length (intrinsic: the last member closes the ring)
@@ -699,8 +533,6 @@ fn check_owned_list<T: Copy>(
             rtn &= cx.rep.this_bool(b, C, e, 4, true)?;
         }
     }
-<<<<<<< HEAD
-=======
     Ok(rtn)
 }
 
@@ -749,7 +581,6 @@ pub(super) fn owning(b: &Brep, cx: &mut Cx<'_>, e: EntityRef) -> Result<bool> {
         }
         _ => check_owned_list::<()>(b, cx, e, &[], true, |_, ()| Ok(true))?,
     };
->>>>>>> nguyenhien
 
     // all done
     Ok(rtn)
@@ -764,8 +595,6 @@ pub(super) fn sag_object(b: &Brep, cx: &mut Cx<'_>) -> Result<bool> {
     }
     Ok(rtn)
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -945,4 +774,3 @@ mod membership_tests {
         }
     }
 }
->>>>>>> nguyenhien

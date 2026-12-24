@@ -162,13 +162,10 @@ pub enum ErrorKind {
     /// neither a defect nor a refusal on its own, as [`ErrorKind::Failed`] is not, so the
     /// kept cause decides.
     CornerEdgesNotComputed = 134,
-<<<<<<< HEAD
-=======
     /// A setback asked at a corner is too short for the corner to build
     /// ([`crate::error::blend::BlendRefusal::SetbackTooShort`]): the least setback the
     /// refusing test takes is the way out.
     SetbackTooShort = 135,
->>>>>>> nguyenhien
     /// An offset face's offset folds: the wall is thicker than a radius of curvature.
     OffsetFolds = 200,
     /// Loops of an offset face touch without crossing: the offset walls would meet.
@@ -243,10 +240,7 @@ impl ErrorKind {
             | Self::EndRollsIntoSmoothEnd
             | Self::EndAtSeamVertex
             | Self::OverflowKeepsNothing
-<<<<<<< HEAD
-=======
             | Self::SetbackTooShort
->>>>>>> nguyenhien
             | Self::OffsetFolds
             | Self::OffsetCollapses => Response::Sized,
             // refusals no size is the way out of: a contact line that leaves its face, a round
@@ -364,10 +358,7 @@ impl ErrorKind {
             Self::SideEdgeDegenerate => "side_edge_degenerate",
             Self::SplitEndNotPlanar => "split_end_not_planar",
             Self::CornerEdgesNotComputed => "corner_edges_not_computed",
-<<<<<<< HEAD
-=======
             Self::SetbackTooShort => "setback_too_short",
->>>>>>> nguyenhien
             Self::OffsetFolds => "offset_folds",
             Self::OffsetWallsTouch => "offset_walls_touch",
             Self::OffsetLoopsCross => "offset_loops_cross",
@@ -496,10 +487,7 @@ mod tests {
             134,
             "corner_edges_not_computed",
         ),
-<<<<<<< HEAD
-=======
         (ErrorKind::SetbackTooShort, 135, "setback_too_short"),
->>>>>>> nguyenhien
         (ErrorKind::OffsetFolds, 200, "offset_folds"),
         (ErrorKind::OffsetWallsTouch, 201, "offset_walls_touch"),
         (ErrorKind::OffsetLoopsCross, 202, "offset_loops_cross"),
@@ -563,20 +551,12 @@ mod tests {
                 ErrorKind::SideEdgeDegenerate => 47,
                 ErrorKind::SplitEndNotPlanar => 48,
                 ErrorKind::CornerEdgesNotComputed => 49,
-<<<<<<< HEAD
-                ErrorKind::OffsetFolds => 50,
-                ErrorKind::OffsetWallsTouch => 51,
-                ErrorKind::OffsetLoopsCross => 52,
-                ErrorKind::OffsetEdgeVanishes => 53,
-                ErrorKind::OffsetCollapses => 54,
-=======
                 ErrorKind::SetbackTooShort => 50,
                 ErrorKind::OffsetFolds => 51,
                 ErrorKind::OffsetWallsTouch => 52,
                 ErrorKind::OffsetLoopsCross => 53,
                 ErrorKind::OffsetEdgeVanishes => 54,
                 ErrorKind::OffsetCollapses => 55,
->>>>>>> nguyenhien
             }
         };
         for (i, &(kind, code, name)) in PINNED.iter().enumerate() {
@@ -590,21 +570,13 @@ mod tests {
             "codes are unique and ascending"
         );
         // the blend's classes: 101 to 127 are the record's numbers less 200, with no gap; 128
-<<<<<<< HEAD
-        // to 134 follow them
-=======
         // to 135 follow them
->>>>>>> nguyenhien
         let blend: Vec<u16> = PINNED
             .iter()
             .map(|r| r.1)
             .filter(|c| (101..200).contains(c))
             .collect();
-<<<<<<< HEAD
-        assert_eq!(blend, (101..=134).collect::<Vec<u16>>());
-=======
         assert_eq!(blend, (101..=135).collect::<Vec<u16>>());
->>>>>>> nguyenhien
         // 134, a step of the executive that failed at a corner's edges, classes nothing, as the
         // executive's other steps (Failed) do not: the cause it keeps decides
         let corner = ErrorKind::CornerEdgesNotComputed;
@@ -617,14 +589,10 @@ mod tests {
         // defects, refusals and the sized ones
         let defects = [115, 125, 126, 127];
         let unsized_refusals = [102, 128, 130, 131, 132, 133];
-<<<<<<< HEAD
-        for &(kind, code, _) in PINNED.iter().filter(|r| (101..=133).contains(&r.1)) {
-=======
         for &(kind, code, _) in PINNED
             .iter()
             .filter(|r| (101..=133).contains(&r.1) || r.1 == 135)
         {
->>>>>>> nguyenhien
             assert_eq!(kind.is_defect(), defects.contains(&code), "{kind:?}");
             assert_eq!(kind.is_refusal(), !defects.contains(&code), "{kind:?}");
             assert_eq!(
@@ -698,10 +666,7 @@ mod tests {
         ErrorKind::NotARemovableFillet,
         ErrorKind::SideEdgeDegenerate,
         ErrorKind::SplitEndNotPlanar,
-<<<<<<< HEAD
-=======
         ErrorKind::SetbackTooShort,
->>>>>>> nguyenhien
         ErrorKind::OffsetFolds,
         ErrorKind::OffsetWallsTouch,
         ErrorKind::OffsetLoopsCross,

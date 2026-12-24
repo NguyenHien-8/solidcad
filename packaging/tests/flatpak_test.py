@@ -2,14 +2,10 @@
 import importlib.util
 import itertools
 import json
-<<<<<<< HEAD
-import struct
-=======
 import os
 import struct
 import subprocess
 import tempfile
->>>>>>> nguyenhien
 import zlib
 from pathlib import Path
 import unittest
@@ -80,11 +76,6 @@ class Control:
         return json.dumps(reply) + "\n"
 
 
-<<<<<<< HEAD
-class BundlePermissions(unittest.TestCase):
-    def test_hosted_ai_can_connect_and_store_api_keys(self):
-        manifest = ROOT / "packaging/linux/flatpak/io.github.cirnetlab.solidcad.bundle.yml"
-=======
 class FlatpakSite(unittest.TestCase):
     def test_pages_requires_both_summaries_before_advertising_the_feed(self):
         # Exercise the publication script with no earlier feed and no bundles in this
@@ -126,7 +117,6 @@ source "$0" "$1"
 class BundlePermissions(unittest.TestCase):
     def test_hosted_ai_can_connect_and_store_api_keys(self):
         manifest = ROOT / "packaging/linux/flatpak/io.tangencylabs.solidcraft.bundle.yml"
->>>>>>> nguyenhien
         finish_args = manifest.read_text().split("finish-args:\n", 1)[1].split("\nmodules:", 1)[0]
         permissions = {line.strip()[2:] for line in finish_args.splitlines()
                        if line.strip().startswith("- ")}

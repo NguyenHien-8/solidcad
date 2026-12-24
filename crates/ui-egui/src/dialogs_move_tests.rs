@@ -1516,8 +1516,6 @@ fn press_ok(h: &mut crate::scenario::Harness) {
     h.settle();
 }
 
-<<<<<<< HEAD
-=======
 /// #32956: switching move types builds one transform. Apply must not carry it
 /// over to the next move, even when the same body is picked again.
 #[test]
@@ -1567,7 +1565,6 @@ fn apply_keeps_create_copy_and_cancel_leaves_the_copy_in_place() {
     assert_eq!(h.app.session.world_state().unwrap().bodies.len(), 1);
 }
 
->>>>>>> nguyenhien
 /// Where the placement of `occurrence` is along X: the pending one while it is not captured.
 fn placement_x(h: &crate::scenario::Harness, occurrence: u64) -> f64 {
     let captured = h.app.session.doc.occurrences.iter().find(|o| o.id == occurrence).map(|o| o.transform).unwrap();
@@ -3611,11 +3608,7 @@ fn slider_joint_limits_triad_drag_and_drives_joint() {
 
     let cmds = commands(&h.app, &d).unwrap();
     assert!(
-<<<<<<< HEAD
-        cmds.iter().any(|(id, p)| id == "joint.drive" && p["joint"] == json!(joint_id) && p["values"] == json!([25.0])),
-=======
         cmds.iter().any(|(id, p)| id == "joint.drive" && p["joint"] == json!(joint_id) && p["index"] == json!(0) && p["value"] == json!(25.0)),
->>>>>>> nguyenhien
         "expected joint.drive: {cmds:?}"
     );
     assert!(!cmds.iter().any(|(id, _)| id == "occurrence.move"), "must not emit occurrence.move: {cmds:?}");
@@ -3646,12 +3639,6 @@ fn revolute_joint_limits_triad_to_z_ring_and_drives_angle() {
     let cmds = commands(&h.app, h.app.dialog.as_ref().unwrap()).unwrap();
     let drive = cmds.iter().find(|(id, _)| id == "joint.drive").expect("expected joint.drive");
     assert_eq!(drive.1["joint"], json!(joint_id));
-<<<<<<< HEAD
-    let deg_val = drive.1["values"][0].as_f64().unwrap();
-    assert!((deg_val - 45.0).abs() < 1e-6, "only Z angle (45 deg) should drive revolute, got {deg_val}");
-}
-
-=======
     assert_eq!(drive.1["index"], json!(0));
     let deg_val = drive.1["value"].as_f64().unwrap();
     assert!((deg_val - 45.0).abs() < 1e-6, "only Z angle (45 deg) should drive revolute, got {deg_val}");
@@ -3713,7 +3700,6 @@ fn move_leaves_joint_values_that_follow_a_parameter_alone() {
     assert_eq!(joint.exprs.value(0), Some("MoveAngle"));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn floating_rigid_chain_moves_together_in_move_copy() {
     let mut h = crate::scenario::Harness::new();
@@ -3780,11 +3766,7 @@ fn slider_joint_clamps_triad_drag_and_commands_to_limits() {
     }
     let cmds = commands(&h.app, &d).unwrap();
     assert!(
-<<<<<<< HEAD
-        cmds.iter().any(|(id, p)| id == "joint.drive" && p["joint"] == json!(joint_id) && p["values"] == json!([15.0])),
-=======
         cmds.iter().any(|(id, p)| id == "joint.drive" && p["joint"] == json!(joint_id) && p["index"] == json!(0) && p["value"] == json!(15.0)),
->>>>>>> nguyenhien
         "commands should clamp to 15 mm limit: {cmds:?}"
     );
     let mut prev = Vec::new();
@@ -4556,8 +4538,6 @@ fn snapped_move_drags_follow_length_decimals_and_free_drag_keeps_precision() {
     assert_eq!(y.as_str(), crate::length_input::model(&app.session.doc, delta.y));
     assert_eq!(z.as_str(), crate::length_input::model(&app.session.doc, delta.z));
 }
-<<<<<<< HEAD
-=======
 
 /// A Rotate dialog on `bodies` about `axis`, through `pivot` (picked) or `typed` (X, Y, Z), by `angle`.
 fn rotate_dialog(h: &mut crate::scenario::Harness, bodies: Vec<Sel>, axis: Sel, pivot: Option<Sel>, typed: Option<[&str; 3]>, angle: &str) -> Dialog {
@@ -4871,4 +4851,3 @@ fn rotate_pivot_takes_a_sketch_point_on_another_copy() {
     let got = sel_point(&h.app, d, Some(&Sel::PlacedSketchPoint { sketch, id: "q".into(), path: vec![copy] })).expect("a point");
     near(got, Vec3::new(5.0, 45.0, 10.0));
 }
->>>>>>> nguyenhien

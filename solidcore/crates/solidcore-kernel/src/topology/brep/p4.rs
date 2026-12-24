@@ -113,20 +113,13 @@ use crate::geom::tol::{xsect_tol_3d_from_zones, zone_tol_3d, SmallTopoType};
 use crate::heal::stitch::p1::{DefaultStitchCallback, Stitch, StitchCallback};
 use crate::heal::stitch::p2::{ClosedGap, MinGapRequest};
 use crate::kernel::Kernel;
-<<<<<<< HEAD
-use crate::math::{Point2, Vec3, EFF_ZERO};
-=======
 use crate::math::{Point2, Vec3, EFF_ZERO, EFF_ZERO_PARAM};
->>>>>>> nguyenhien
 use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use crate::nurbs::knots::Side;
 use crate::query::face::p2 as query_face2;
-<<<<<<< HEAD
-=======
 use crate::surface::cone::Cone;
->>>>>>> nguyenhien
 use crate::surface::surface::assert_valid::{
     fails_internal_pole_test, fails_net_fold_test, opposite_boundaries_coincide, surface_approx_tol,
 };
@@ -392,16 +385,6 @@ fn region_shells(b: &Brep, r: RegionId) -> Result<Vec<ShellId>> {
 /// with the shell's face-use list after a `Remove` / `PostInsert` (upstream relinks
 /// the neighbours); lists whose members derive their links from the list are left so.
 fn sync_faceuse_links(b: &mut Brep, s: ShellId) -> Result<()> {
-<<<<<<< HEAD
-    let members = b.shell(s)?.get_faceuses()?;
-    let mut literal = false;
-    for &fu in &members {
-        literal |= b.faceuse(fu)?.sibling_links.is_some();
-    }
-    if !literal {
-        return Ok(());
-    }
-=======
     let sh = b.shell(s)?;
     if !sh.is_faceuse_shell() {
         return Ok(());
@@ -424,7 +407,6 @@ fn sync_faceuse_links(b: &mut Brep, s: ShellId) -> Result<()> {
         return Ok(());
     }
     let members = b.shell(s)?.get_faceuses()?;
->>>>>>> nguyenhien
     let mut previous = members.last().copied();
     for (&member, &next) in members.iter().zip(members.iter().cycle().skip(1)) {
         b.faceuse_mut(member)?.sibling_links = Some((Some(next), previous));
@@ -2073,13 +2055,6 @@ pub(crate) fn stitch_faces_with_identity(
     stitch_faces_with_context(k, b, xsect_tol_3d, faces, allow_spine_edges, identity, None)
 }
 
-<<<<<<< HEAD
-/// Pass-1 stitch for linear sweeps whose walls and caps are built from identical profile curves:
-/// matches vertices and edges strictly within `xsect_tol_3d` (no widening to `v1.tol + v2.tol`),
-/// without squeezing small profile edges, removing narrow walls, or splitting edges at nearby
-/// vertices. Keeps valid edges and parallel-wall gaps in `(tol, 2 * tol]` intact.
-pub(crate) fn stitch_faces_exact_sweep(
-=======
 /// Pass-1 stitch for sweeps whose walls and caps are built from identical profile curves:
 /// matches vertices and edges strictly within `xsect_tol_3d` (no widening to `v1.tol + v2.tol`),
 /// without squeezing small profile edges or removing narrow walls. When
@@ -2087,16 +2062,12 @@ pub(crate) fn stitch_faces_exact_sweep(
 /// when joined multi-turn walls meet segmented cylinder pieces along shared helix curves. Keeps
 /// valid edges and parallel-wall gaps in `(tol, 2 * tol]` intact.
 pub(crate) fn stitch_faces_exact_sweep_with(
->>>>>>> nguyenhien
     k: &mut Kernel,
     b: &mut Brep,
     xsect_tol_3d: f64,
     identity: Option<crate::query::brep::BrepIdentity<'_>>,
-<<<<<<< HEAD
-=======
     split_edges_with_vertices: bool,
     remove_laminar_slivers: bool,
->>>>>>> nguyenhien
 ) -> Result<StitchOutcome> {
     let mut lockit = LockBrepBox::new(k, b)?;
     let b = lockit.brep();
@@ -2106,15 +2077,9 @@ pub(crate) fn stitch_faces_exact_sweep_with(
     stitch.fast_edge_compare = true;
     stitch.ignore_problems = true;
     stitch.squeeze_small_edges = false;
-<<<<<<< HEAD
-    stitch.split_edges_with_vertices = false;
-    stitch.making_manifold_solid = true;
-    stitch.remove_laminar_slivers = true;
-=======
     stitch.split_edges_with_vertices = split_edges_with_vertices;
     stitch.making_manifold_solid = true;
     stitch.remove_laminar_slivers = remove_laminar_slivers;
->>>>>>> nguyenhien
     stitch.strict_tolerance = true;
     do_stitching(k, b, &mut stitch, None, None)
 }
@@ -2482,16 +2447,9 @@ pub fn shrink_geometry(k: &Kernel, b: &mut Brep) -> Result<()> {
                 }
             }
         }
-<<<<<<< HEAD
-        if keep_plane_strip_boundaries_apart(k, surface, &surf_domain, &mut min, &mut max)? {
-            // (not upstream, #32125) a plane given back its bounds both ways is not trimmed
-            // below, so nothing else tells the face its domain is no longer its trims'
-            // rectangle: the notice `remove_uv_trim_curves` sends first
-=======
         if keep_shrink_bounds(k, surface, &surf_domain, &mut min, &mut max)? {
             // The domain now extends past the trims, even if the surface trim below
             // has nothing to do. Invalidate the cached rectangular-trim flag.
->>>>>>> nguyenhien
             loopuse::face_notify_edit(b, f, NotifyOperation::PreEdit)?;
         }
         let new_domain = Extent2d::from_points(min, max);
@@ -2529,8 +2487,6 @@ pub fn shrink_geometry(k: &Kernel, b: &mut Brep) -> Result<()> {
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Keep support bounds when trimming them to the face would invalidate the support.
 /// Returns whether any bounds were kept, so the caller can invalidate rectangular trim.
 ///
@@ -2557,7 +2513,6 @@ pub(crate) fn keep_shrink_bounds(
     Ok((*min, *max) != asked)
 }
 
->>>>>>> nguyenhien
 /// (not upstream, solidcraft#32125) A plane that [`shrink_geometry`] would trim to a face
 /// narrower than the intersection tolerance in one direction keeps its own bounds in that
 /// direction. Trimmed to such a face, its opposite natural boundaries are two parallel
@@ -2570,44 +2525,12 @@ pub(crate) fn keep_shrink_bounds(
 /// is tested as the check tests it, when it is narrow enough to fail it
 /// ([`is_narrow_plane_strip`]); a direction it fails in where the untrimmed plane passes is
 /// given back the plane's bounds from `surf_domain`. The face only gains surface; its trims
-<<<<<<< HEAD
-/// stay as they are. Other kinds of surface are left as upstream trims them.
-=======
 /// stay as they are.
->>>>>>> nguyenhien
 ///
 /// The B-rep's shrink and the single face's ([`face1::shrink_geometry`]) both ask it. The rule
 /// only gives a plane more surface, so where it cannot decide (an error of the copy, the
 /// trim or the test) the plane is trimmed as upstream trims it.
 ///
-<<<<<<< HEAD
-/// Returns whether it gave a bound back. The face's domain is then no longer the rectangle
-/// of its trims, so the caller resets the face's rectangular-trim flag, which the shrink
-/// otherwise resets only when it trims the surface.
-///
-/// # Errors
-///
-/// A cancel ([`SolidError::is_cancelled`]) anywhere in the test's error.
-pub(crate) fn keep_plane_strip_boundaries_apart(
-    k: &Kernel,
-    surface: &Surface,
-    surf_domain: &Extent2d,
-    min: &mut Point2,
-    max: &mut Point2,
-) -> Result<bool> {
-    let asked = (*min, *max);
-    if let Err(e) = plane_strip_bounds_kept(k, surface, surf_domain, min, max) {
-        if std::iter::successors(Some(&e), |e| e.cause()).any(SolidError::is_cancelled) {
-            return Err(e);
-        }
-    }
-    Ok((*min, *max) != asked)
-}
-
-/// [`keep_plane_strip_boundaries_apart`] with every error passed on.
-///
-=======
->>>>>>> nguyenhien
 /// # Errors
 ///
 /// Those of the surface's copy, the boundary test and the approximation tolerance.
@@ -2618,12 +2541,6 @@ fn plane_strip_bounds_kept(
     min: &mut Point2,
     max: &mut Point2,
 ) -> Result<()> {
-<<<<<<< HEAD
-    if !matches!(surface.kind(), SurfaceKind::Plane(_)) {
-        return Ok(());
-    }
-=======
->>>>>>> nguyenhien
     // A direction given back lengthens the other direction's iso lines, which the test may
     // have passed only as too short to compare: after one, the other is tested again.
     let (mut kept_u, mut kept_v) = (false, false);
@@ -2662,10 +2579,6 @@ fn plane_strip_bounds_kept(
     Ok(())
 }
 
-<<<<<<< HEAD
-/// How many times test #6's tolerance for two iso lines a plane strip may be wide and still
-/// be checked by [`keep_plane_strip_boundaries_apart`]; wider strips cannot fail the test.
-=======
 /// A cone's meridian is a line. Keep its original generator interval if the proposed
 /// axial shrink would make that line fail the revolution check (test #15). The angular
 /// trim can still shrink, and the face's rim curves still bound the same part of the cone.
@@ -2705,7 +2618,6 @@ fn cone_strip_bounds_kept(
 
 /// How many times test #6's tolerance for two iso lines a plane strip may be wide and still
 /// be checked by [`plane_strip_bounds_kept`]; wider strips cannot fail the test.
->>>>>>> nguyenhien
 const PLANE_STRIP_CHECK_FACTOR: f64 = 10.0;
 
 /// Whether `plane` over `domain` has its opposite iso lines in either direction within

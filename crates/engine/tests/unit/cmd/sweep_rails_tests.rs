@@ -144,8 +144,6 @@ fn hostile_rails_are_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A rail that ends just short of the path's end (#33928): a square on YZ swept 100 along X
 /// with a cubic rail from its edge at y = 5 ending at x = `end`. The refusal names how far short
 /// the rail stops, along the path, and never rounds its share of the path up to 100%.
@@ -172,7 +170,6 @@ fn a_rail_stopping_short_of_the_path_end_says_how_far() {
     refusal(100.0).unwrap();
 }
 
->>>>>>> nguyenhien
 /// A sweep's rail takes its pieces from two sketches too (#15267), as a loft's does: the rail
 /// `in` drawn as a lower half in `InLow` (to x = 7.5 halfway up) and an upper half in `InHigh`
 /// sweeps the same frustum, π · 40 / 3 · (10² + 10 · 5 + 5²).

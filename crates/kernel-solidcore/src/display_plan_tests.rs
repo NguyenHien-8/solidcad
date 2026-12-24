@@ -596,8 +596,6 @@ fn a_thread_root_band_running_out_through_an_end_face_lies_on_its_surface() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #33086: a ball screw's groove flank (`ball_screw_flank`, tests/step-regressions), as the
 /// viewport draws it: one helicoidal band 0.45 mm wide (radius 7.55 to 8 mm) winding 120 turns
 /// of 5 mm, at the display tolerance of its size (a 0.6 mm chord, 20 degrees). The band has more
@@ -628,7 +626,6 @@ fn a_long_narrow_thread_band_s_display_triangles_all_face_the_surface_s_way() {
     assert_eq!(turned, 0, "{turned} of {} triangles face against the surface", m.triangles.len());
 }
 
->>>>>>> nguyenhien
 /// #793: a coil (a 1 mm wire at 20 mm, six turns of pitch 4) cut in two across its axis. Its
 /// halves go to the display plan for their mesh; at the measuring tolerance a half's wall wants
 /// more cells than a grid may have, and its cut grid gave up for an under-refined Delaunay (the
@@ -895,12 +892,6 @@ fn a_ring_touching_itself_at_a_vertex_meshes_strictly() {
     };
     let stepped =
         ok(crate::boolean(&prism(Vec2::ZERO, 20.0, 0.0, 5.0), &prism(Vec2::new(10.0, 0.0), 10.0, 5.0, 15.0), crate::BoolOp::Union)).unwrap();
-<<<<<<< HEAD
-    let (_, stats) = ok(plan(&record(&stepped), 1e-4, None));
-    assert!(stats.lenient.is_empty(), "{:?}", stats.lenient.iter().map(|r| &r.reason).collect::<Vec<_>>());
-    let ring = ok(stepped.faces(1e-4)).into_iter().find(|f| (f.centroid.z - 5.0).abs() < 1e-6).unwrap();
-    assert!((ring.area - 300.0 * PI).abs() < 0.05, "ring area {}", ring.area);
-=======
     let (plan, stats) = ok(plan(&record(&stepped), 1e-4, None));
     assert!(stats.lenient.is_empty(), "{:?}", stats.lenient.iter().map(|r| &r.reason).collect::<Vec<_>>());
     let mesh = plan.evaluate_mesh();
@@ -912,7 +903,6 @@ fn a_ring_touching_itself_at_a_vertex_meshes_strictly() {
         .map(|[a, b, c]| (b - a).cross(c - a).len() * 0.5)
         .sum();
     assert!((area - 300.0 * PI).abs() < 0.05, "ring area {area}");
->>>>>>> nguyenhien
 }
 
 /// `rod_doubled_edge` (tests/step-regressions): one of its edges runs twice round its loop, and

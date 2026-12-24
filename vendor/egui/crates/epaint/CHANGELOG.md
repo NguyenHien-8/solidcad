@@ -5,8 +5,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 * Speed up text rendering when mixing font sizes [#8911](https://github.com/emilk/egui/pull/8911) by [@lucasmerlin](https://github.com/lucasmerlin)
 * Tint monochrome EBDT/CBDT mask bitmaps with the text color [#9033](https://github.com/emilk/egui/pull/9033) by [@O1sumitkumar](https://github.com/O1sumitkumar)
@@ -36,7 +34,6 @@ Changes since the last release can be found at <https://github.com/emilk/egui/co
 * Speed up glyph rasterizer [#8789](https://github.com/emilk/egui/pull/8789) by [@qarmin](https://github.com/qarmin)
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - 2026-10-15
 ### ⭐ Added
 * Add `epaint::RoundedRect` primitive [#8440](https://github.com/emilk/egui/pull/8440) by [@emilk](https://github.com/emilk)

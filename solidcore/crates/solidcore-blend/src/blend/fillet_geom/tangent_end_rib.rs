@@ -16,14 +16,10 @@
 //! Newton solve takes at most 40 steps. Not upstream: a tangent end whose end surface
 //! stands off it within the model's tolerances (its seam held as a touch) takes the rib of
 //! that standoff where the rib of the surfaces as they are is not certified ([`Standoff`]):
-<<<<<<< HEAD
-//! at most one more pass of the same loop.
-=======
 //! at most one more pass of the same loop. Not upstream: a round's rib at a tangent end the
 //! end surface crosses at a small angle has a knee there ([`TransverseStart`]); its spans are
 //! halved where they are off the rib, on enclosed faces and on others alike, and the knee's
 //! end is returned with the rib ([`TangentEndRib::knee`]).
->>>>>>> nguyenhien
 //!
 //! Failures (#15034): no check here decides a refusal. A step that fails through the
 //! kernel's fault (a contact order of a generator the kernel does not build, a rib end, or
@@ -50,10 +46,7 @@ use crate::blend::fillet_solver::p1::{FilletSolver, FilletSurfaceGeneratorType};
 use crate::curve::curve::Curve;
 use crate::error::blend::{BlendFailure, RibPoint};
 use crate::error::{Failure, Result, SolidError, SM_ERR_NULL_POINTER};
-<<<<<<< HEAD
-=======
 use crate::geom::extent2d::Extent2d;
->>>>>>> nguyenhien
 use crate::geom::global_solver::SolverOperation;
 use crate::geom::krawczyk::{inverse_of_columns3, newton, Linearised};
 use crate::geom::tol::within_contact_tol;
@@ -63,10 +56,7 @@ use crate::math::det;
 use crate::math::{Point3, Vec3, BIG_DOUBLE, EFF_ZERO, EFF_ZERO_SQRT};
 use crate::nurbs::b_spline_curve::p2::ControlPointForm;
 use crate::nurbs::b_spline_curve::BSplineCurve;
-<<<<<<< HEAD
-=======
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
->>>>>>> nguyenhien
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::nurbs::crv_fit::p1::ParamMethod;
 use crate::nurbs::knots::Side;
@@ -219,14 +209,10 @@ fn second_derivs(k: &Kernel, surface: &Surface, uv: Point2) -> Result<Option<[Ve
 ///   perfect square `(1 + q t)^2`, removing the knee altogether (and reducing to `t^2` as
 ///   `h_a -> 0`);
 /// - for contact order `2` (round), `s(t) = t` keeps the knee at `t0`, which adaptive span
-<<<<<<< HEAD
-///   halving resolves locally instead of exhausting uniform doubling;
-=======
 ///   halving resolves locally instead of exhausting uniform doubling, on enclosed faces and
 ///   on those that are not (a cylinder, a cone) alike, each span measured as the rib's other
 ///   spans are there; `t0` is kept ([`TangentEndRib::knee`]), for the rib's edge to be cut
 ///   there where the knee is too sharp for one edge;
->>>>>>> nguyenhien
 /// - because `f_alpha · n_end != 0`, the rib Jacobian is regular at `t = 0`, so span `0` can be
 ///   certified directly by `span_bound` (falling back to `first_span_bound` if unenclosed).
 #[derive(Debug, Clone, Copy)]
@@ -234,11 +220,8 @@ struct TransverseStart {
     sigma_lin: f64,
     regular_at_start: bool,
     adaptive: bool,
-<<<<<<< HEAD
-=======
     /// The knee's `t0` of a round's rib, where it lies inside the rib.
     knee: Option<f64>,
->>>>>>> nguyenhien
 }
 
 impl TransverseStart {
@@ -246,10 +229,7 @@ impl TransverseStart {
         sigma_lin: 0.0,
         regular_at_start: false,
         adaptive: false,
-<<<<<<< HEAD
-=======
         knee: None,
->>>>>>> nguyenhien
     };
 }
 
@@ -335,30 +315,21 @@ fn transverse_start(
             sigma_lin,
             regular_at_start: true,
             adaptive: curved,
-<<<<<<< HEAD
-=======
             knee: None,
->>>>>>> nguyenhien
         })
     } else {
         let c2 = 0.5 * f_ss.dot(n) * d_sigma * d_sigma;
         if !(c2.is_finite() && curved && linear_term * c2 < 0.0 && h_aa * c2 < 0.0) {
             return Ok(TransverseStart::NONE);
         }
-<<<<<<< HEAD
-=======
         // `c2 t^2 + linear_term a + quad_term a^2 = 0` on the other end's side:
         // `a = A (sqrt(1 + (t / t0)^2) - 1)`, `t0^2 = linear_term^2 / (-4 quad_term c2)`
         let t0 = 0.5 * linear_term.abs() / (-quad_term * c2).sqrt();
->>>>>>> nguyenhien
         Ok(TransverseStart {
             sigma_lin: 0.0,
             regular_at_start: true,
             adaptive: true,
-<<<<<<< HEAD
-=======
             knee: (t0 > 0.0 && t0 < 1.0).then_some(t0),
->>>>>>> nguyenhien
         })
     }
 }
@@ -475,8 +446,6 @@ fn settled_point(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// A split bevel ending across a smooth seam. At a near touch a trace can run
 /// out on the continuation of the rail beyond its face. Instead hold the two
 /// rail crossings and solve across the round that runs on past the seam.
@@ -576,7 +545,6 @@ pub(super) fn split_mitre(
     Err(refused("the split mitre is not proved on both rounds"))
 }
 
->>>>>>> nguyenhien
 /// The curves of [`tangent_end_rib`].
 #[derive(Debug, Clone)]
 pub struct TangentEndRib {
@@ -607,8 +575,6 @@ pub struct TangentEndRib {
     /// Not upstream: the standoff `lambda0` of the end surface from the tangent end the rib
     /// was built with ([`Standoff`]), `None` for the rib of the surfaces as they are.
     pub standoff: Option<f64>,
-<<<<<<< HEAD
-=======
     /// Not upstream: the curves' parameter where the knee of a round's rib ends, at a
     /// tangent end the end surface crosses at a small angle `theta` (a seam taken as
     /// tangent within the angle tolerance): there the rib is the branch of a hyperbola
@@ -619,7 +585,6 @@ pub struct TangentEndRib {
     /// (`FilletBrep::end_rib_knees`). `None` for every other rib, and where `t0` lies past
     /// the rib.
     pub knee: Option<f64>,
->>>>>>> nguyenhien
 }
 
 /// Not upstream: the standoff of the end surface at a tangent end whose seam the model
@@ -791,8 +756,6 @@ pub fn tangent_end_rib(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#14073): the other end of the fillet surface's section through
 /// `tangent_end`, a point of one of its rails: the `other_end` that orients a rib run to a
 /// stop (the split end of a bevel at a tangent seam, where the smaller round's rail crosses
@@ -843,7 +806,6 @@ pub(super) fn section_other_rail_end(
     fillet.evaluate_point(k, across)
 }
 
->>>>>>> nguyenhien
 /// [`tangent_end_rib`] at a tangent end on a continued seam. The rail's point is on its
 /// own support and proved within the seam's tolerance of the end face, so the seam is a
 /// touch. Where that point stands off the end surface ([`standoff_at`]: not zero, within
@@ -887,44 +849,12 @@ pub(super) fn tangent_end_rib_at_seam(
             &core::cell::Cell::new(false),
             true,
         )?;
-<<<<<<< HEAD
-        // A rib on a cone or cylinder claims no bound (`TangentEndRib::bound`).
-        // Prove the finished trim on each surface as it is, in its own chart.
-        let edge = Curve::from(rib.curve_3d.clone());
-        let interval = edge.natural_interval();
-        for (face, uv, tol) in [
-            (fillet, &rib.fillet_uv, approx_tol),
-            (end, &rib.end_uv, standoff_tol.max(approx_tol)),
-        ] {
-            let uv = Curve::from(uv.clone());
-            let gap = trim_same_parameter_gap_bound_within(
-                k,
-                face,
-                &edge,
-                &uv,
-                [interval.min(), interval.max()],
-                0.0,
-                [tol, tol],
-                None,
-            )?;
-            if !gap.is_some_and(|gap| gap <= tol) {
-                return Err(SolidError::blend(
-                    OP_RIB,
-                    BlendFailure::NotCertified {
-                        halvings: 0,
-                        stations: rib.curve_3d.number_control_points()?,
-                    },
-                ));
-            }
-        }
-=======
         prove_rib_trims(
             k,
             &rib,
             [fillet, end],
             [approx_tol, standoff_tol.max(approx_tol)],
         )?;
->>>>>>> nguyenhien
         return Ok(rib);
     }
     // "Certify geometry" off: the rib sampled, as upstream builds it (its spans' midpoints
@@ -990,8 +920,6 @@ pub(super) fn tangent_end_rib_at_seam(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Prove each finished trim in its surface's own chart. The rib's solution
 /// certificate does not enclose every surface kind, including cones and cylinders.
 pub(super) fn prove_rib_trims(
@@ -1030,7 +958,6 @@ pub(super) fn prove_rib_trims(
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// [`tangent_end_rib`]'s rib: of the surfaces as they are, or with `standoff` of the end
 /// surface moved by it ([`Standoff`]); certified where `enclose` and both faces are enclosed,
 /// else built as upstream builds it. `not_certified` is set where the rib fails on
@@ -1142,11 +1069,7 @@ fn tangent_end_rib_with(
         }
     }
     let [fil0, fil1] = fil_uv;
-<<<<<<< HEAD
-    let [end0, end1] = end_uv;
-=======
     let [mut end0, mut end1] = end_uv;
->>>>>>> nguyenhien
 
     // the section parameter: the rails bound the fillet surface across it, one end on each
     let u_ivl = fil_dom.u_interval();
@@ -1171,10 +1094,6 @@ fn tangent_end_rib_with(
         (fil0.y, fil1.y, fil0.x, fil1.x)
     };
     // Not upstream (#10876): the piece to `stop`, between the rails on the other rail's side
-<<<<<<< HEAD
-    let mut end1 = end1;
-=======
->>>>>>> nguyenhien
     let mut last_point = other_end;
     if let Some(stop) = stop {
         let d =
@@ -1212,8 +1131,6 @@ fn tangent_end_rib_with(
         end1 = e.result_uv;
         last_point = stop;
     }
-<<<<<<< HEAD
-=======
     align_closed_end_uv(
         k,
         end,
@@ -1224,7 +1141,6 @@ fn tangent_end_rib_with(
         last_point,
         approx_tol,
     )?;
->>>>>>> nguyenhien
     if (alpha1 - alpha0).abs() <= EFF_ZERO_SQRT * smax(1.0, alpha0.abs()) {
         // the rib's ends lie on one section
         return Err(defect(OP_RIB, ENDS_ON_ONE_SECTION));
@@ -1256,11 +1172,7 @@ fn tangent_end_rib_with(
     };
     let certified = faces.is_some();
 
-<<<<<<< HEAD
-    let transverse = if certified && standoff.is_none() && !zero_speed {
-=======
     let transverse = if standoff.is_none() && !zero_speed {
->>>>>>> nguyenhien
         transverse_start(
             k,
             fillet,
@@ -1648,19 +1560,12 @@ fn tangent_end_rib_with(
         if solved && off.is_empty() {
             c_fil.convert_to_2d()?;
             c_end.convert_to_2d()?;
-<<<<<<< HEAD
-            if reverse {
-                let ivl = c3d.natural_interval();
-=======
             let ivl = c3d.natural_interval();
             if reverse {
->>>>>>> nguyenhien
                 c3d.reverse_parameterization(&ivl)?;
                 c_fil.reverse_parameterization(&ivl)?;
                 c_end.reverse_parameterization(&ivl)?;
             }
-<<<<<<< HEAD
-=======
             // the knee's end in the curves' parameter: the stations' `t`, from the other
             // end where the rib is reversed
             let knee = transverse.knee.map(|t0| {
@@ -1670,17 +1575,13 @@ fn tangent_end_rib_with(
                     t0
                 }
             });
->>>>>>> nguyenhien
             return Ok(TangentEndRib {
                 curve_3d: c3d,
                 fillet_uv: c_fil,
                 end_uv: c_end,
                 bound: (rib.is_some() && !open).then_some(bound),
                 standoff: standoff.map(|s| s.lambda0),
-<<<<<<< HEAD
-=======
                 knee,
->>>>>>> nguyenhien
             });
         }
 
@@ -1762,8 +1663,6 @@ fn tangent_end_rib_with(
     ))
 }
 
-<<<<<<< HEAD
-=======
 /// Aligns a rib endpoint sitting on the seam of a closed `end` surface with the
 /// seam boundary nearest the other endpoint, keeping the rib's UV path inside
 /// `end_dom` without wrapping across the full period.
@@ -1839,7 +1738,6 @@ fn align_closed_end_uv(
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// The drop of the rib's `point` onto the fillet surface (or, `onto_end`, the end surface)
 /// that stopped without a foot within `tolerance` ([`BlendFailure::RibPointNotDropped`]).
 #[track_caller]
@@ -1881,13 +1779,10 @@ const GENERATOR_WITHOUT_ORDER: &str = "the fillet's surface generator is neither
 /// Why the tangent end is on no rail ([`gn_section_contact_order`]).
 const TANGENT_END_ON_NO_RAIL: &str = "the tangent end does not drop onto either rail of the \
      G^n fillet within its tolerance, though the corner placed it at a rail's end";
-<<<<<<< HEAD
-=======
 /// Why the tangent end is not on exactly one rail ([`section_other_rail_end`]).
 const TANGENT_END_OFF_ONE_RAIL: &str = "the tangent end lies on neither rail of the fillet \
      surface or at a corner of its domain, though the corner placed it where one rail crosses \
      the side edge";
->>>>>>> nguyenhien
 /// Why a contact order does not fit 32 bits ([`gn_section_contact_order`]).
 const ORDER_PAST_U32: &str = "the G^n section's contact order does not fit 32 bits, though it \
      is its order of continuity plus one or two";
@@ -3223,8 +3118,6 @@ mod tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     /// The knee of a round's rib at a shallow transverse crossing, in closed form. On
     /// [`transverse_round_surfaces`] the rib lies in the plane `y = r cos(theta)`: at the
@@ -3378,5 +3271,4 @@ mod tests {
         let worst = farthest_off(&k, &rib, &fillet, &end);
         assert!(worst <= tol, "worst {worst:e} > {tol:e}");
     }
->>>>>>> nguyenhien
 }

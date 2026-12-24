@@ -645,16 +645,11 @@ fn fully_valid_saved_record_restores_without_a_notice() {
     assert!(restored.status.is_none(), "nothing was reset, so nothing is reported");
 }
 
-<<<<<<< HEAD
-#[test]
-fn saved_production_layout_retries_small_startup_without_a_recovery_notice() {
-=======
 /// A saved production layout restored in a window too small for its panels is applied as it was
 /// saved: the small window hides the panels that have no room, so nothing fails, nothing waits for
 /// a retry and nothing is reported. In a large window afterwards the layout is the saved one.
 #[test]
 fn saved_production_layout_starts_in_a_small_window_without_a_recovery_notice() {
->>>>>>> nguyenhien
     for keep_status in [false, true] {
         let mut h = crate::scenario::Harness::new();
         let layout = h.app.panel_runtime().unwrap().layout().layout().clone();
@@ -665,13 +660,8 @@ fn saved_production_layout_starts_in_a_small_window_without_a_recovery_notice() 
         let recovery = h.app.tr_by_id("prefs.panel_layout.recovery").to_string();
         h.frame();
         let runtime = h.app.panel_runtime.as_ref().unwrap();
-<<<<<<< HEAD
-        assert_eq!(runtime.last_error().unwrap().rule, Rule::NoSpace);
-        assert!(runtime.preferences.as_ref().unwrap().pending.is_some());
-=======
         assert!(runtime.last_error().is_none(), "{:?}", runtime.last_error());
         assert!(runtime.preferences.as_ref().unwrap().pending.is_none(), "nothing waits for a larger window");
->>>>>>> nguyenhien
         if keep_status {
             h.app.set_status("An unrelated message", false);
         }
@@ -4300,12 +4290,9 @@ fn raw_host_bounded_scroll_reaches_the_last_minimum_header_and_its_shared_action
     h.dispatch((0..24).map(|index| Mutation::Collapse { section: section(&format!("section-{index}")), collapsed: true }).collect()).unwrap();
     let mut raw = RawPanelHost::new(h, 2.0);
     raw.capacity.size = Size { width: 480.0, height: 320.0 };
-<<<<<<< HEAD
-=======
     // egui takes the first frame's window as measured before the zoom set above, so it is smaller
     // than the capacity; the next frame's is not.
     raw.frame(Vec::new(), false);
->>>>>>> nguyenhien
     raw.frame(Vec::new(), false);
     let before = raw.content.runtime.layout().inspect();
     let track = raw.host.frame().unwrap().controls.iter().find(|control| control.target == HostControlTarget::Scroll { horizontal: false }).unwrap();
@@ -5039,11 +5026,8 @@ fn raw_host_combined_native_dpi_and_ui_zoom_apply_scale_once_to_geometry_and_thr
     let mut raw = RawPanelHost::new(h, 1.0);
     raw.native_pixels_per_point = Some(2.0);
     raw.ctx.set_zoom_factor(1.5);
-<<<<<<< HEAD
-=======
     // The first frame's window is the one measured before the zoom.
     raw.frame(Vec::new(), false);
->>>>>>> nguyenhien
     let (frame, output) = raw.frame(Vec::new(), false);
     assert_eq!(output.pixels_per_point, 3.0, "exercise native DPI and UI zoom together");
     assert_eq!(frame.layout.sections[0].outer.size, Size { width: 280.0, height: 240.0 });
@@ -15235,14 +15219,11 @@ fn plugin_panels_failed_open_does_not_starve_a_later_close() {
         }]))
         .unwrap();
     h.call("ui.resize", serde_json::json!({"width":350,"height":800}));
-<<<<<<< HEAD
-=======
     // The window's size hides the Browser. Its button shows it again, and then the Browser takes
     // the room the blocked panel would need.
     h.frames(2);
     h.step(&serde_json::json!({"click":{"handle":"small_window:browser"}})).unwrap();
     h.frames(2);
->>>>>>> nguyenhien
     let mut blocked = closing;
     blocked.panel.zones = vec![solidcraft_engine::plugin::ui::DockZone::Right];
     blocked.visibility_revision = 1;
@@ -15392,8 +15373,6 @@ fn plugin_panels_text_draft_keeps_deletion_while_an_older_ack_is_pending() {
     assert_eq!(actions.last().unwrap().1.value, Some(UiValue::Text("b".into())), "the next edit starts from the newer empty draft");
 }
 
-<<<<<<< HEAD
-=======
 /// A number keeps its own newest value while the plugin still works on an older one (#33497): the
 /// next step or digit goes on from what the field shows. Leaving the field shows the plugin's value.
 #[test]
@@ -15500,7 +15479,6 @@ fn plugin_panels_number_draft_steps_and_types_on_while_an_older_ack_is_pending()
     assert_eq!(inches(sent), [2.0, 1.1], "and back in inches, from the panel's 1 in, not the 2 typed before");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn plugin_panels_choice_field_emits_change_when_option_is_picked() {
     use solidcraft_engine::plugin::ui::*;
@@ -15563,8 +15541,6 @@ fn plugin_panels_unknown_widgets_draw_a_newer_host_placeholder() {
     assert!(crate::test_support::text_shapes(&output).any(|shape| shape.galley.job.text == tr!("ui.plugin_panel_newer")));
 }
 
-<<<<<<< HEAD
-=======
 /// `ui_version` 3 isn't offered yet: none of such a panel's entries would run (#36013). Its panel says
 /// it needs a newer app, as 0.69.1 says, and has nothing to press. The same button in a `ui_version` 2
 /// panel is drawn.
@@ -15586,7 +15562,6 @@ fn a_version_3_controls_panel_says_it_needs_a_newer_app() {
     assert_eq!(button(2, serde_json::json!({"tone": "primary"})), ["Post"]);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn production_browser_and_history_mount_existing_content_once_and_preserve_combined_history() {
     for combined in [false, true] {
@@ -15732,8 +15707,6 @@ fn production_preferences_without_a_panel_record_preserve_the_live_catalogue() {
     assert!(super::preferences::preferences_enabled(&h.app));
 }
 
-<<<<<<< HEAD
-=======
 /// A saved layout that waits to be restored, as one that found too little room does (#32618):
 /// every layout change is refused until Reset Layout.
 fn hold_a_pending_restore(h: &mut crate::scenario::Harness) {
@@ -15821,7 +15794,6 @@ fn history_placement_error_names_the_panel_and_the_way_to_restore_the_layout() {
     assert!(message.contains("remembered zone forbidden"), "{message}");
 }
 
->>>>>>> nguyenhien
 /// #31020: the Assistant was closed while it shared a tab group with History. History then moved
 /// to the bottom strip and kept the group's section id, as a sole tab does. The Assistant button
 /// must open the Assistant where it may dock, not try to join that bottom group and fail.
@@ -16057,9 +16029,6 @@ fn production_sole_content_tracks_real_tree_folds_and_stops_at_column_capacity()
     assert!(folded < original_height - 20.0, "folding real content releases the unused space");
     let point = h.call("ui.at", serde_json::json!({"chevron":root}));
     h.call("ui.click", serde_json::json!({"x":point["result"][0],"y":point["result"][1]}));
-<<<<<<< HEAD
-    h.call("ui.resize", serde_json::json!({"width":1600,"height":350}));
-=======
     // Short, yet tall enough to keep the History along the bottom (below about 361 it goes); the
     // ribbon folds to its tabs there, so a dozen more sketches keep the tree longer than its room.
     for n in 0..12 {
@@ -16067,7 +16036,6 @@ fn production_sole_content_tracks_real_tree_folds_and_stops_at_column_capacity()
         h.app.run("sketch.finish", serde_json::json!({})).unwrap();
     }
     h.call("ui.resize", serde_json::json!({"width":1600,"height":400}));
->>>>>>> nguyenhien
     h.frames(6);
     let frame = h.app.universal_panel_frame().unwrap();
     let browser = frame.layout.sections.iter().find(|card| card.instance == id("browser")).unwrap();
@@ -17756,11 +17724,8 @@ fn plugin_controls_panel_sends_presses_and_changes_by_node_id() {
         {"control": "checkbox", "id": "coolant", "label": "Coolant", "value": {"bind": "/coolant"}, "on_change": "choose"},
         {"control": "button", "id": "post", "label": "Post", "tone": "primary", "on_press": "show"}
     ]});
-<<<<<<< HEAD
-=======
     // A tree in the version 2 vocabulary (`label`, `tone`), as a `ui_version` 2 plugin sends it.
     panel.ui_version = 2;
->>>>>>> nguyenhien
     panel.panel.layout = Layout { root: 0, nodes: vec![Node { widget: Widget::Controls(ControlsSpec { root }) }] };
     let ctx = crate::fonts::test_context();
     let mut actions = Vec::new();
@@ -17799,8 +17764,6 @@ fn plugin_controls_panel_sends_presses_and_changes_by_node_id() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// Old plugins keep working: a `ui_version` 2 package (crates/ui-kit/plugin-ui/v2-plugin.json, every
 /// version 2 control), a `ui_version` 1 package (RFC 0015 widgets) and a package with no UI all
 /// install from disk as before, and the version 2 panel draws and sends the same events, with the
@@ -17934,7 +17897,6 @@ fn old_plugin_manifests_install_and_a_version_2_controls_panel_sends_its_events(
     );
 }
 
->>>>>>> nguyenhien
 /// #23395: an item list with nothing selected leaves a button's event without a row; an empty
 /// row id would have the whole press refused.
 #[test]

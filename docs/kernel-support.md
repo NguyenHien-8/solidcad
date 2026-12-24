@@ -21,15 +21,6 @@ later.
 | Kernel | Adapter | Maintained by | Build feature | Operations | Naming gate | Accuracy gate |
 |---|---|---|---|---|---|---|
 | solidcore | `crates/kernel` (`Solidcore`) | SolidCraft | always on | all (`OpKind::ALL`) | the reference | the reference |
-<<<<<<< HEAD
-
-### Cache compatibility
-
-The model cache records the selected kernel and route. Switching kernels between runs
-causes a cache miss rather than reusing another kernel's geometry. Normal app runs select
-their backend once and retain caching. The former optional Open CASCADE measurement
-adapter has been removed from this checkout.
-=======
 | Open CASCADE (OCCT) 8.0.1, experiment | `crates/kernel` (`backend/occt.rs`), over `vendor/occt-capi` | SolidCraft (experiment) | `backend-occt` | box, cylinder, sphere, torus, extrude (not tapered) and revolve of sketch profiles, boolean, fillet (constant radii, mitred turns, the Fillet feature's too), equal chamfer, shell, thicken, offset faces, draft, loft (two sections, or a section to a point; no rails), split of a body by a plane (one piece each side), trim of a sheet by a plane | fails: 179 of 185 corpus designs (solidcore 182) | fails: 2 of 30 cases looser (at most 2.2e-13), 0 wrong |
 
 The Open CASCADE row is an experiment that checks the interface fits a second kernel; no build we
@@ -140,4 +131,3 @@ causes a cache miss rather than reusing another kernel's geometry. An experiment
 that explicitly calls `set_kernel` no longer reads or writes persistent geometry caches.
 Older evaluated models may still be alive, so those caches cannot safely be labelled with
 the new selection. Normal app runs select their backend once and retain caching.
->>>>>>> nguyenhien

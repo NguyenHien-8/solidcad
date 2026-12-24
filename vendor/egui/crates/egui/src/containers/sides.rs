@@ -250,8 +250,6 @@ impl Sides {
         let mut child_ui = ui.new_child(UiBuilder::new().max_rect(max_rect).layout(layout));
         if let Some(wrap_mode) = wrap_mode {
             child_ui.style_mut().wrap_mode = Some(wrap_mode);
-<<<<<<< HEAD
-=======
 
             // Even truncated, a widget never gets narrower than e.g. its ellipsis,
             // so keep the shrinking side from painting over the other side.
@@ -263,7 +261,6 @@ impl Sides {
                 clip_rect.max.x = clip_rect.max.x.min(max_rect.max.x);
             }
             child_ui.set_clip_rect(clip_rect);
->>>>>>> nguyenhien
         }
         let result = add_content(&mut child_ui);
         (child_ui.min_rect(), result)

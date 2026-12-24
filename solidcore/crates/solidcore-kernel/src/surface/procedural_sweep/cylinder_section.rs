@@ -16,13 +16,9 @@
 //! round the whole turn, and a profile that either crosses the radius inside its spans, each
 //! crossing simple and at an angle (straight spans in closed form, curved ones isolated in
 //! Bernstein form, [`curve_crossings`]), or stays strictly away from it (certified on the net's
-<<<<<<< HEAD
-//! own control grid, not on the label's profile). Anything else is `None`, and the general
-=======
 //! own control grid, not on the label's profile). Where that fails, and on a shorter wall, a
 //! profile that only touches the radius ([`touch`]): the contact is the one iso curve at its
 //! farthest or nearest point, a tangent curve. Anything else is `None`, and the general
->>>>>>> nguyenhien
 //! intersection runs as before.
 //!
 //! Deviations: none (no upstream counterpart). No recursion; the work is bounded: the roots in
@@ -297,16 +293,10 @@ pub(crate) fn intersect(
     let (Some(&first), Some(&last)) = (sweep.stations().first(), sweep.stations().last()) else {
         return Ok(None);
     };
-<<<<<<< HEAD
-    if !normal && !(last - first > PIECE_TURN) {
-        return Ok(None);
-    }
-=======
     // (A wall that only touches the cylinder is taken at any length: the general intersection
     // makes hundreds of short curves of it, #36481. Only by `ContactReading::Exact`: a boolean may
     // build from the general intersection's curves and not from the exact one.)
     let piece = !normal && !(last - first > PIECE_TURN);
->>>>>>> nguyenhien
     let natural = net.natural_uv_domain();
     if !(natural.contains_point(domain.min(), 0.0) && natural.contains_point(domain.max(), 0.0)) {
         return Ok(None);
@@ -354,23 +344,15 @@ pub(crate) fn intersect(
     };
     let w_lo = to_w(p_ivl.min()).min(to_w(p_ivl.max()));
     let w_hi = to_w(p_ivl.min()).max(to_w(p_ivl.max()));
-<<<<<<< HEAD
-    let ws = if normal {
-=======
     let ws = if piece {
         None
     } else if normal {
->>>>>>> nguyenhien
         monotone_crossing(profile, o, k_axis, radius, w_lo, w_hi)?
     } else if profile.canonical()?.degree == 1 {
         line_crossings(profile, o, k_axis, radius, w_lo, w_hi, tolerance)?
     } else {
         curve_crossings(profile, o, k_axis, radius, w_lo, w_hi, tolerance)?
     };
-<<<<<<< HEAD
-    let Some(ws) = ws else {
-        return Ok(None);
-=======
     let (ws, touches) = match ws {
         Some(ws) => (ws, false),
         None if normal || !k.contact_readings().takes_exact() => return Ok(None),
@@ -381,7 +363,6 @@ pub(crate) fn intersect(
             }
             None => return Ok(None),
         },
->>>>>>> nguyenhien
     };
     let roots: Vec<f64> = ws.iter().map(|&w| (w - a[0]) / b[0]).collect();
     // No crossing found: certify directly on the NURBS net's control grid that every point of the
@@ -576,12 +557,8 @@ pub(crate) fn intersect(
                 }
                 None => None,
             };
-<<<<<<< HEAD
-            let reversed = tangent.dot(along) < 0.0;
-=======
             // (where the surfaces touch, the two normals are parallel and give no direction)
             let reversed = !touches && tangent.dot(along) < 0.0;
->>>>>>> nguyenhien
             if reversed {
                 let stretch = curve_3d.natural_interval();
                 curve_3d.reverse_parameterization(k, &stretch)?;
@@ -624,15 +601,11 @@ pub(crate) fn intersect(
                 deviation = deviation.max(physical);
             }
             result.curves_3d.push(curve_3d);
-<<<<<<< HEAD
-            result.curve_types.push(TsectCurveType::Crossing);
-=======
             result.curve_types.push(if touches {
                 TsectCurveType::Tangent
             } else {
                 TsectCurveType::Crossing
             });
->>>>>>> nguyenhien
             result.deviations.push(deviation);
             result.surface1_uv_curves.push(uv);
             result.surface2_uv_curves.push(None);
@@ -1056,22 +1029,6 @@ pub(crate) fn takes_closed_form(
 /// for a touch: a span `2^-48` of the piece, far below any profile the radius crosses at an angle.
 const ISOLATION_DEPTH: u32 = 48;
 
-<<<<<<< HEAD
-/// [`line_crossings`] for a profile of any degree (a fitted flank, an arc): where its distance
-/// from the axis is `radius`, each crossing certified simple, or `None` where one is not (a
-/// touch, a crossing at a span's end or within `tolerance` of `[lo, hi]`'s ends, or one at a
-/// grazing angle), so the general intersection runs.
-///
-/// On each Bézier piece (homogeneous `X(s)`, weight `W(s)`, `s` in `[0, 1]`) the crossings are
-/// the roots of `f(s) = |X⊥(s) - W(s) o⊥|² - R² W(s)²`, a polynomial of twice the degree, formed
-/// in Bernstein form with rounded intervals. A stretch of `[0, 1]` whose coefficients hold one
-/// strict sign holds no root (Bernstein coefficients enclose the polynomial); one whose
-/// derivative's coefficients hold one strict sign and whose end values hold strictly opposite
-/// signs holds exactly one, a simple root. Anything else is halved, down to
-/// [`ISOLATION_DEPTH`]; a stretch still unresolved there is a touch, and the whole is `None`.
-/// Each isolated root is then found to the last bit on the profile's own distance by bisection.
-fn curve_crossings(
-=======
 /// One Bézier piece of a profile, over its parameters `[k0, k1]`: the Bernstein coefficients over
 /// `[0, 1]` of `f(s) = |X⊥(s) - W(s) o⊥|² - R² W(s)²` ([`curve_crossings`]) and of `W`.
 struct RadiusPiece {
@@ -1087,20 +1044,12 @@ struct RadiusPiece {
 ///
 /// Those of reading the profile.
 fn radius_pieces(
->>>>>>> nguyenhien
     profile: &BSplineCurve,
     origin: Point3,
     axis: Vec3,
     radius: f64,
-<<<<<<< HEAD
-    lo: f64,
-    hi: f64,
-    tolerance: f64,
-) -> Result<Option<Vec<f64>>> {
-=======
     [lo, hi]: [f64; 2],
 ) -> Result<Option<Vec<RadiusPiece>>> {
->>>>>>> nguyenhien
     let c = profile.canonical()?;
     if !(lo < hi) || c.knots.len() != c.knot_multiplicities.len() {
         return Ok(None);
@@ -1126,15 +1075,7 @@ fn radius_pieces(
         ],
     );
     let r2 = Ivl::from(radius) * Ivl::from(radius);
-<<<<<<< HEAD
-    let gap = |w: f64| -> Result<f64> {
-        let q = profile.evaluate_point(w)? - origin;
-        Ok((q - axis * q.dot(axis)).length() - radius)
-    };
-    let mut roots = Vec::new();
-=======
     let mut pieces = Vec::new();
->>>>>>> nguyenhien
     for ([k0, k1], piece) in spans {
         let degree = piece.len().saturating_sub(1);
         if degree == 0 || !(k0 < k1) {
@@ -1177,46 +1118,6 @@ fn radius_pieces(
                 }
             }
         }
-<<<<<<< HEAD
-        let strict = |v: &[Ivl]| -> f64 {
-            if v.iter().all(|x| x.lo > 0.0) {
-                1.0
-            } else if v.iter().all(|x| x.hi < 0.0) {
-                -1.0
-            } else {
-                0.0
-            }
-        };
-        let halve = |v: &[Ivl]| -> (Vec<Ivl>, Vec<Ivl>) {
-            let mut row = v.to_vec();
-            let (mut left, mut right) = (Vec::new(), Vec::new());
-            let half = Ivl::from(0.5);
-            while let (Some(&first), Some(&last)) = (row.first(), row.last()) {
-                left.push(first);
-                right.push(last);
-                row = row
-                    .iter()
-                    .zip(row.iter().skip(1))
-                    .map(|(a, b)| (*a + *b) * half)
-                    .collect();
-            }
-            right.reverse();
-            (left, right)
-        };
-        // the weight's Bernstein coefficients, degree p, for the band's bound below
-        let weights: Vec<Ivl> = radial.iter().map(|(_, w)| *w).collect();
-        // a stretch's distance from the radius is within `|f| / (W² R)`: `f = W² (d² - R²)` and
-        // `d + R >= R`; Bernstein coefficients enclose `f` and `W` on the stretch
-        let within_tolerance = |v: &[Ivl], w: &[Ivl]| -> bool {
-            let f = v
-                .iter()
-                .fold(0.0_f64, |m, x| m.max(x.lo.abs()).max(x.hi.abs()));
-            let w_min = w.iter().fold(f64::INFINITY, |m, x| m.min(x.lo));
-            w_min > 0.0
-                && (Ivl::from(f) / (Ivl::from(w_min) * Ivl::from(w_min) * Ivl::from(radius))).hi
-                    <= tolerance
-        };
-=======
         // the weight's Bernstein coefficients, degree p, for [`within_radius`]
         let weights: Vec<Ivl> = radial.iter().map(|(_, w)| *w).collect();
         pieces.push(RadiusPiece {
@@ -1446,7 +1347,6 @@ fn curve_crossings(
     {
         let within_tolerance =
             |v: &[Ivl], w: &[Ivl]| -> bool { within_radius(v, w, radius, tolerance) };
->>>>>>> nguyenhien
         let first_piece = k0 <= lo;
         let last_piece = k1 >= hi;
         // the stretches of [0, 1], each with its coefficients, its weight's, and its depth
@@ -1964,8 +1864,6 @@ mod tests {
     use crate::geom::axis2_placement::Axis2Placement;
     use crate::surface::plane::Plane;
 
-<<<<<<< HEAD
-=======
     /// Where a round profile of radius 1 about `(x, 0, 0)`, two half circles, touches the radius 11
     /// about the z axis (#36481): at its outermost point from inside (`x = 10`), at its innermost from
     /// outside (`x = 12`), also a tenth of the tolerance short of it or past it. One that crosses the
@@ -2069,7 +1967,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A curved profile's crossings with a coaxial radius, against the crossings found apart
     /// from [`curve_crossings`] (its distance sampled densely and each sign change bisected): a
     /// quadratic flank in the plane `y = 0` and a rational quarter circle each crossing radius 5

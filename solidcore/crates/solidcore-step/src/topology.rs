@@ -31,12 +31,8 @@
 //! deviations still carry their own allowances; the source's tolerance remains the record's.
 //!
 //! Pcurves are the closed forms the 3D edges have on our surfaces ([`pcurve::exact_pcurves`]); a
-<<<<<<< HEAD
-//! use with none gets its pcurve from the kernel ([`read_solids_with`], SMLib's own trims), except
-=======
 //! use with none gets its pcurve from the kernel ([`read_solids_with`], SMLib's own trims; with no
 //! maker given, only for an intersection curve on a cylinder, cone, sphere or torus), except
->>>>>>> nguyenhien
 //! on a face that winds round its axis more than a turn, whose pcurves are its edges' own angle
 //! and height, followed round the axis (`crate::assembly`'s `wound`). The file's own PCURVE
 //! entities are not used.
@@ -55,15 +51,9 @@ use crate::assembly::{
     spline_surface, transposed, unsupported, v3,
 };
 use crate::kernel::{CurveEval, SurfaceEval};
-<<<<<<< HEAD
-use solidcore_ops::pcurve::Trims;
-use solidcore_record::Vec3;
-use solidcore_record::brep::{self, Brep, Curve as BCurve, Frame, Natural, Surface as BSurface, Vertex};
-=======
 use solidcore_ops::pcurve::{KernelTrims, TrimFace, Trims};
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self, Brep, Curve as BCurve, Curve2, Frame, Natural, Surface as BSurface, Vertex};
->>>>>>> nguyenhien
 
 use crate::geom::{BSplineCurve, BSplineSurface, Curve, P3, Placement, Transform, cross, dot, norm, scale, sub};
 use crate::p21::{Entity, Exchange, Param};
@@ -264,11 +254,6 @@ impl Index {
 
 /// Read every solid of the file. A solid that cannot be read is listed in
 /// [`Solids::failures`] with its reason; the others are still read. A face's use with no
-<<<<<<< HEAD
-/// closed-form pcurve refuses its solid: [`read_solids_with`] has a kernel make those.
-pub fn read_solids(ex: &Exchange) -> Solids {
-    read_solids_in(ex, None)
-=======
 /// closed-form pcurve is made by [`KernelTrims`] where its edge is an intersection curve (a
 /// spline) on a cylinder, cone, sphere or torus; any other refuses its solid:
 /// [`read_solids_with`] has a kernel make those.
@@ -289,7 +274,6 @@ impl Trims for IntersectionTrims {
         matches!(surface, BSurface::Cylinder { .. } | BSurface::Cone { .. } | BSurface::Sphere { .. } | BSurface::Torus { .. })
             && matches!(curve, BCurve::Spline { .. } | BCurve::RationalSpline { .. } | BCurve::SurfaceIntersection { .. })
     }
->>>>>>> nguyenhien
 }
 
 /// [`read_solids`], with `trims` making the pcurves of uses that have no closed form.
@@ -353,8 +337,6 @@ fn read_solids_in(ex: &Exchange, trims: Option<&dyn Trims>) -> Solids {
     out
 }
 
-<<<<<<< HEAD
-=======
 /// [`solidcore_ops::vertex_meet::points_meet`] for two vertices joined into one, its margin over
 /// their distance stopped at [`MAX_TOLERANCE`], as a vertex's over its gap is
 /// ([`crate::assembly::vertex_cover`]).
@@ -363,16 +345,11 @@ fn joined_tolerance(a: [f64; 3], a_tol: f64, b: [f64; 3], b_tol: f64) -> Option<
     solidcore_ops::vertex_meet::points_meet(a, a_tol, b, b_tol).map(|t| t.min(MAX_TOLERANCE.max(apart)))
 }
 
->>>>>>> nguyenhien
 /// Read one solid item in the given context.
 pub fn read_solid(ex: &Exchange, item: u64, context: units::Context) -> R<Solid> {
     let mut reader = Reader::new(ex, context.units);
     let mut budget = MAX_FILE_FACES;
-<<<<<<< HEAD
-    read_with(ex, &mut reader, item, context, &mut budget, None, &HashSet::new(), false, &EdgePartners::new())
-=======
     read_with(ex, &mut reader, item, context, &mut budget, Some(&IntersectionTrims), &HashSet::new(), false, &EdgePartners::new())
->>>>>>> nguyenhien
 }
 
 /// [`read_solid`], with `trims` making the pcurves of uses that have no closed form.
@@ -440,14 +417,11 @@ const FEATURE_MARGIN: f64 = 0.25;
 /// there, each of its two sides lies within the other's tolerance tube from end to end.
 fn feature_tolerance(brep: &Brep, stated: f64) -> Option<f64> {
     let (smallest, _) = smallest_feature(brep);
-<<<<<<< HEAD
-=======
     resolving_tolerance(smallest, stated)
 }
 
 /// The tolerance that resolves a feature `smallest` mm across, when `stated` does not.
 fn resolving_tolerance(smallest: f64, stated: f64) -> Option<f64> {
->>>>>>> nguyenhien
     // An edge of twice the stated tolerance or longer keeps its vertices' balls apart, and a strip
     // that wide at its widest keeps its sides' tubes apart there; the slack keeps a feature of
     // exactly twice it there when its size rounds just below.
@@ -458,8 +432,6 @@ fn resolving_tolerance(smallest: f64, stated: f64) -> Option<f64> {
     (fine < stated).then_some(fine)
 }
 
-<<<<<<< HEAD
-=======
 /// What a refusal of a face whose loop has no area in its own parameters says
 /// (`solidcore_ops::record_check::Problem::Empty`).
 const NO_AREA: &str = "loop encloses no (u, v) area";
@@ -486,7 +458,6 @@ fn shortest_face_edge(ex: &Exchange, reader: &Reader<'_>, face: u64) -> Option<f
         .min_by(f64::total_cmp)
 }
 
->>>>>>> nguyenhien
 /// A solid's smallest feature, and what it is for its notes: its shortest edge
 /// ([`shortest_edge`]) or its narrowest strip ([`narrowest_strip`]), whichever is smaller.
 fn smallest_feature(brep: &Brep) -> (f64, &'static str) {
@@ -627,9 +598,6 @@ fn read_with<'a>(
 ) -> R<Solid> {
     let stated = tolerance(&context);
     let before = *budget;
-<<<<<<< HEAD
-    let first = read_at(ex, reader, item, stated, stated, budget, trims, left_out, sheets, edge_partners)?;
-=======
     let first = match read_at(ex, reader, item, stated, stated, budget, trims, left_out, sheets, edge_partners) {
         Ok(solid) => solid,
         Err(why) => {
@@ -675,7 +643,6 @@ fn read_with<'a>(
             return Err(why);
         }
     };
->>>>>>> nguyenhien
     let Some(fine) = feature_tolerance(&first.brep, stated) else { return Ok(first) };
     let (smallest, what) = smallest_feature(&first.brep);
     // If an edge's true 3D curve already lies off one of its adjacent faces' surfaces by at least
@@ -722,8 +689,6 @@ fn read_with<'a>(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The notes with the faces left out for one reason named together: a part with many narrow
 /// faces says so once, not once for each, so the import's other warnings stay in sight.
 fn one_note_per_reason(notes: Vec<String>) -> Vec<String> {
@@ -754,7 +719,6 @@ fn one_note_per_reason(notes: Vec<String>) -> Vec<String> {
         .collect()
 }
 
->>>>>>> nguyenhien
 fn read_at<'a>(
     ex: &'a Exchange,
     reader: &mut Reader<'a>,
@@ -775,18 +739,11 @@ fn read_at<'a>(
     let (ids, kind) = item_shells(ex, item)?;
     let mut shells = Vec::with_capacity(ids.len());
     let mut skipped = false;
-<<<<<<< HEAD
-=======
     let mut expected = Vec::new();
->>>>>>> nguyenhien
     for s in ids {
         let (faces, any) = b.shell(s, left_out)?;
         skipped |= any;
         shells.push(faces);
-<<<<<<< HEAD
-    }
-    let solid = b.finish(item, name, shells, if skipped || sheets { Kind::Open { voids: kind == Kind::Voids, outer: true } } else { kind });
-=======
         if let Ok((listed, _)) = shell_faces(ex, s) {
             expected.extend(listed.into_iter().map(|f| (f, b.face_entity(f, 0))));
         }
@@ -818,7 +775,6 @@ fn read_at<'a>(
             solid
         },
     );
->>>>>>> nguyenhien
     if solidcore_ops::cancel::is_cancelled() {
         return Err("STEP import cancelled".into());
     }
@@ -893,14 +849,11 @@ pub fn items(ex: &Exchange, item: u64) -> Vec<u64> {
     closed.into_iter().chain(if open.len() == 1 { vec![item] } else { open }).collect()
 }
 
-<<<<<<< HEAD
-=======
 /// Whether SolidCraft wrote the file, by its FILE_NAME preprocessor version.
 fn own_file(ex: &Exchange) -> bool {
     ex.preprocessor.trim() == crate::write::product::PREPROCESSOR
 }
 
->>>>>>> nguyenhien
 /// The shells of a solid item (the outer shell first, then its voids), and what kind it is.
 fn item_shells(ex: &Exchange, item: u64) -> R<(Vec<u64>, Kind)> {
     let e = entity(ex, item)?;
@@ -923,10 +876,6 @@ fn item_shells(ex: &Exchange, item: u64) -> R<(Vec<u64>, Kind)> {
                 return Err(format!("a surface model with {} shells", ids.len()));
             }
             // Its closed shells, where it has open ones too, are items of their own ([`items`]).
-<<<<<<< HEAD
-            let (closed, open) = model_shells(ex, &ids);
-            Ok((if closed.is_empty() || open.is_empty() { ids } else { open }, Kind::Model))
-=======
             // A model of closed shells only, in a file SolidCraft wrote, is a closed surface so
             // our own export round-trips; in another system's file it stays the solid it encloses.
             let (closed, open) = model_shells(ex, &ids);
@@ -935,7 +884,6 @@ fn item_shells(ex: &Exchange, item: u64) -> R<(Vec<u64>, Kind)> {
                 (_, true) | (true, _) => Ok((ids, Kind::Model)),
                 (false, false) => Ok((open, Kind::Model)),
             }
->>>>>>> nguyenhien
         }
         // A closed shell of a surface model that has open shells too ([`items`]), or a shell or
         // face no solid or model lists ([`roots`]): a model of that one shell, or of the one face.
@@ -1107,14 +1055,9 @@ impl<'b, 'a> Builder<'b, 'a> {
         // Topology first: a straight edge whose vertices lie off its LINE (a direction or a
         // magnitude written wrong) is the segment between its vertices, which the faces it
         // bounds share. So is a B-spline whose control points all lie on one line within the
-<<<<<<< HEAD
-        // tolerance: that is a LINE written as a spline. Any other curve is the edge's shape,
-        // and a vertex far off it is refused.
-=======
         // tolerance: that is a LINE written as a spline. Any other curve is the edge's shape:
         // the vertex's tolerance covers the gap, and one no tolerance covers is refused
         // (`raise_vertex`).
->>>>>>> nguyenhien
         let far = gaps.iter().any(|g| !(VERTEX_GAP_MARGIN * g <= MAX_TOLERANCE));
         if far && !closed && ps != pe {
             let line = matches!(curve, BCurve::Line { .. });
@@ -1509,11 +1452,7 @@ impl<'b, 'a> Builder<'b, 'a> {
         let (keep, drop) = if self.members(a) >= self.members(b) { (a, b) } else { (b, a) };
         let (k, d) =
             (self.asm.vertices.get(keep as usize).ok_or("vertex reference")?, self.asm.vertices.get(drop as usize).ok_or("vertex reference")?);
-<<<<<<< HEAD
-        let Some(tolerance) = solidcore_ops::vertex_meet::points_meet(k.point, k.tolerance, d.point, d.tolerance) else {
-=======
         let Some(tolerance) = joined_tolerance(k.point, k.tolerance, d.point, d.tolerance) else {
->>>>>>> nguyenhien
             return Ok(false);
         };
         if self.edge_between(drop, keep) {
@@ -1548,11 +1487,7 @@ impl<'b, 'a> Builder<'b, 'a> {
                 continue;
             }
             let (x, y) = (self.asm.vertices.get(r as usize).ok_or("vertex reference")?, self.asm.vertices.get(i).ok_or("vertex reference")?);
-<<<<<<< HEAD
-            let tolerance = solidcore_ops::vertex_meet::points_meet(x.point, x.tolerance, y.point, y.tolerance).ok_or("joined vertices apart")?;
-=======
             let tolerance = joined_tolerance(x.point, x.tolerance, y.point, y.tolerance).ok_or("joined vertices apart")?;
->>>>>>> nguyenhien
             if let Some(x) = self.asm.vertices.get_mut(r as usize) {
                 x.tolerance = tolerance;
             }
@@ -1814,11 +1749,7 @@ impl<'b, 'a> Builder<'b, 'a> {
             crate::geom::Surface::Sphere { position, radius } => {
                 self.asm.whole_sphere(position.origin, position.axis, position.ref_direction, *radius, &loops)
             }
-<<<<<<< HEAD
-            crate::geom::Surface::BSpline(b) if !loops.is_empty() => self.asm.whole_spline(&map_bspline_surface(b)?, &loops),
-=======
             crate::geom::Surface::BSpline(b) => self.asm.whole_spline(&map_bspline_surface(b)?, &loops),
->>>>>>> nguyenhien
             _ => Err(unsupported("a face without an edge loop")),
         }
     }

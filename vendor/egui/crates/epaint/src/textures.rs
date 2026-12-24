@@ -37,11 +37,7 @@ impl TextureManager {
 
         self.metas.entry(id).or_insert_with(|| TextureMeta {
             name,
-<<<<<<< HEAD
-            size: image.size(),
-=======
             resolution: image.resolution(),
->>>>>>> nguyenhien
             bytes_per_pixel: image.bytes_per_pixel(),
             retain_count: 1,
             options,
@@ -57,22 +53,13 @@ impl TextureManager {
         if let Some(meta) = self.metas.get_mut(&id) {
             if let Some(pos) = delta.pos {
                 debug_assert!(
-<<<<<<< HEAD
-                    pos[0] + delta.image.width() <= meta.size[0]
-                        && pos[1] + delta.image.height() <= meta.size[1],
-=======
                     pos[0] + delta.image.width() <= meta.resolution[0]
                         && pos[1] + delta.image.height() <= meta.resolution[1],
->>>>>>> nguyenhien
                     "Partial texture update is outside the bounds of texture {id:?}",
                 );
             } else {
                 // whole update
-<<<<<<< HEAD
-                meta.size = delta.image.size();
-=======
                 meta.resolution = delta.image.resolution();
->>>>>>> nguyenhien
                 meta.bytes_per_pixel = delta.image.bytes_per_pixel();
             }
             self.delta.push(id, delta);
@@ -145,11 +132,7 @@ pub struct TextureMeta {
     pub name: String,
 
     /// width x height
-<<<<<<< HEAD
-    pub size: [usize; 2],
-=======
     pub resolution: [usize; 2],
->>>>>>> nguyenhien
 
     /// 4 or 1
     pub bytes_per_pixel: usize,
@@ -165,11 +148,7 @@ impl TextureMeta {
     /// Size in bytes.
     /// width x height x [`Self::bytes_per_pixel`].
     pub fn bytes_used(&self) -> usize {
-<<<<<<< HEAD
-        self.size[0] * self.size[1] * self.bytes_per_pixel
-=======
         self.resolution[0] * self.resolution[1] * self.bytes_per_pixel
->>>>>>> nguyenhien
     }
 }
 
@@ -374,11 +353,7 @@ impl core::fmt::Debug for TexturesDelta {
             #[expect(clippy::iter_over_hash_type)]
             for (tex_id, deltas) in &self.set {
                 for delta in deltas {
-<<<<<<< HEAD
-                    let size = delta.image.size();
-=======
                     let size = delta.image.resolution();
->>>>>>> nguyenhien
                     if let Some(pos) = delta.pos {
                         write!(
                             string,

@@ -256,11 +256,6 @@ impl SourceTree {
             }
             // What a ratio or a cam's table is worked out from is the linked design's geometry,
             // so both are carried as that design last worked them out, and Update Links reads
-<<<<<<< HEAD
-            // them again. A cam keeps its table and says that it is one.
-            let cam = l.is_cam();
-            self.links.push(MotionLink { coupling: None, lift: if cam { l.lift.clone() } else { Vec::new() }, carried_cam: cam, ..l.clone() });
-=======
             // them again. A cam keeps its table and says that it is one. An offset's expression
             // names that design's parameters, so the offset is carried as a number, like the
             // joints' expressions are.
@@ -272,7 +267,6 @@ impl SourceTree {
                 offset_expr: None,
                 ..l.clone()
             });
->>>>>>> nguyenhien
         }
         self.fixed = solidcraft_doc::joints::solve(doc, st).fixed.iter().copied().filter(|o| placed.contains(o)).collect();
         self

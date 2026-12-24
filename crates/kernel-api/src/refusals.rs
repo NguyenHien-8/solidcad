@@ -103,15 +103,12 @@ pub enum RepairRefusal {
     /// The check fails the part, at the tests it names, for nothing the repair fixes.
     #[error("SMLib's check fails the part, and none of it is what the repair fixes (faces SMLib refuses, gaps, holes): {0}")]
     CheckFails(CheckFailure),
-<<<<<<< HEAD
-=======
     /// The check fails the part only at face loops (one that runs the wrong way or encloses no
     /// area), and none of them can be fixed without moving geometry.
     #[error(
         "SMLib's check fails the part at face loops that run the wrong way or enclose no area, and the repair cannot fix them without changing the shape: {0}. Delete the faces with those loops and repair again with holes patched, or export the part again from the program that made it"
     )]
     LoopsLeft(CheckFailure),
->>>>>>> nguyenhien
     /// The check fails the part and the bad-gap repair could not cover the bad gaps.
     #[error(
         "SMLib's check fails the part ({check}), and the bad-gap repair could not cover it: {}",
@@ -144,14 +141,11 @@ pub struct CallError {
     pub status: Option<i32>,
     /// Why an offset of faces was refused, where the library names one of these causes.
     pub offset: Option<OffsetCause>,
-<<<<<<< HEAD
-=======
     /// The face of the body the call was made on that the refusal names, by its index among the
     /// body's record faces, where the library names one and the adapter can tell which it is.
     /// A `u32`, not a `usize`, so that every error carrying a `KernelError` stays as small as it
     /// was before this field (clippy's `result_large_err`, at 128 bytes, on a weld's refusal).
     pub face: Option<u32>,
->>>>>>> nguyenhien
 }
 
 /// Why the kernel refused to move faces (a draft, a shell, an offset of faces), for a caller
@@ -204,11 +198,7 @@ mod tests {
     /// unchanged, and a failing feature's saved outcome keeps them.
     #[test]
     fn every_refusal_keeps_its_words() {
-<<<<<<< HEAD
-        let words: [(String, &str); 11] = [
-=======
         let words: [(String, &str); 12] = [
->>>>>>> nguyenhien
             (LipRefusal::BandFillsRim.to_string(), "the band is as wide as the rim, so no face is left beside it"),
             (
                 LipRefusal::BandCrossesRim.to_string(),
@@ -224,8 +214,6 @@ mod tests {
                 "SMLib's check fails the part, and none of it is what the repair fixes (faces SMLib refuses, gaps, holes): 3 failed tests: SmEdge::Test #7 Bad Edge Length (×2); SmLoop::Test #2 Bad Loop Orient",
             ),
             (
-<<<<<<< HEAD
-=======
                 RepairRefusal::LoopsLeft(CheckFailure {
                     failures: 2,
                     tests: vec![
@@ -249,7 +237,6 @@ mod tests {
                 "SMLib's check fails the part at face loops that run the wrong way or enclose no area, and the repair cannot fix them without changing the shape: 2 failed tests: SmTrimmingTools::Test #3 Loop Orientation; SmTrimmingTools::Test #4 Loop Orientation. Delete the faces with those loops and repair again with holes patched, or export the part again from the program that made it",
             ),
             (
->>>>>>> nguyenhien
                 RepairRefusal::GapRepairRefused { check: check(), refused: vec!["gap 1".into(), "gap 2".into()] }.to_string(),
                 "SMLib's check fails the part (3 failed tests: SmEdge::Test #7 Bad Edge Length (×2); SmLoop::Test #2 Bad Loop Orient), and the bad-gap repair could not cover it: gap 1; gap 2",
             ),

@@ -12,10 +12,6 @@ use serde_json::{Value, json};
 use solidcraft_engine::fuzz;
 use solidcraft_engine::fuzz::boolean_case;
 
-<<<<<<< HEAD
-fn flag<T: std::str::FromStr>(args: &[String], name: &str, default: T) -> T {
-    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok()).unwrap_or(default)
-=======
 /// The whole number after `name`, or `default` when it is not given. A value that is not a whole
 /// number in range is refused, not replaced by the default: `--count 1e3` would otherwise run the
 /// default hundred seeds and say nothing.
@@ -24,7 +20,6 @@ fn number<T: std::str::FromStr>(cmd: &str, args: &[String], name: &str, default:
         Some(raw) => raw.parse().map_err(|_| format!("{cmd}: {name} must be a whole number, 0 or more, not `{raw}`")),
         None => Ok(default),
     }
->>>>>>> nguyenhien
 }
 
 /// The options `fuzz` takes, and the ones that stand alone.
@@ -37,11 +32,7 @@ pub fn one(args: &[String]) -> Result<(), String> {
     // The seed is the first argument; the rest are options, and an option `fuzz-one` doesn't
     // take is refused rather than ignored.
     crate::known_args("fuzz-one", &args[1..], &["--steps"], SWITCHES, false)?;
-<<<<<<< HEAD
-    let steps = flag(args, "--steps", 8usize);
-=======
     let steps = number("fuzz-one", args, "--steps", 8usize)?;
->>>>>>> nguyenhien
     let minimise = args.iter().any(|a| a == "--minimise");
     // Panics caught inside the kernel: harmless natively, fatal in the web build.
     static PANICS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -87,15 +78,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
     // An option `fuzz` doesn't take is refused before a seed runs: it would otherwise be
     // ignored, and the run would go on for minutes with the wrong settings.
     crate::known_args("fuzz", args, OPTIONS, SWITCHES, false)?;
-<<<<<<< HEAD
-    let from = flag(args, "--from", 0u64);
-    let count = flag(args, "--count", 100u64);
-    let last = from.checked_add(count.saturating_sub(1)).ok_or("seed range exceeds u64::MAX: reduce --from or --count")?;
-    let mut seeds = (count > 0).then_some(from..=last).into_iter().flatten().peekable();
-    let jobs = flag(args, "--jobs", 4usize).clamp(1, 64);
-    let timeout = Duration::from_secs(flag(args, "--timeout", 120u64));
-    let steps = flag(args, "--steps", 8usize);
-=======
     let from = number("fuzz", args, "--from", 0u64)?;
     let count = number("fuzz", args, "--count", 100u64)?;
     let last = from.checked_add(count.saturating_sub(1)).ok_or("seed range exceeds u64::MAX: reduce --from or --count")?;
@@ -103,7 +85,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let jobs = number("fuzz", args, "--jobs", 4usize)?.clamp(1, 64);
     let timeout = Duration::from_secs(number("fuzz", args, "--timeout", 120u64)?);
     let steps = number("fuzz", args, "--steps", 8usize)?;
->>>>>>> nguyenhien
     let out_dir = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1)).cloned();
     let report = args.iter().position(|a| a == "--report").and_then(|i| args.get(i + 1)).cloned();
     let minimise = args.iter().any(|a| a == "--minimise");

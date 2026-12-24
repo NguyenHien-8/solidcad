@@ -220,8 +220,6 @@ pub struct RecordBody {
     pub unchecked_faces: Vec<usize>,
 }
 
-<<<<<<< HEAD
-=======
 impl RecordBody {
     /// Whether its record is no solid: a sheet, or a body with an edge that bounds a face on one
     /// side only. A solid that lost faces can still list a closed region beside its open shells.
@@ -232,7 +230,6 @@ impl RecordBody {
     }
 }
 
->>>>>>> nguyenhien
 /// A mesh body's triangles: vertex positions (millimetres, in the body's own coordinates) and
 /// triangles of zero-based vertex indices, in the file's winding.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

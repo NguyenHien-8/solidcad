@@ -936,8 +936,6 @@ fn issue_3689_a_side_leaving_the_axis_almost_square_sweeps_a_valid_cone() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #35634: negative full turns (`angle_deg <= -359.99999`) must dispatch to the full-revolution
 /// builder with a negated axis (matching positive `angle_deg >= 359.99999`), rather than falling
@@ -1058,4 +1056,3 @@ fn issue_35634_negative_full_turn_dispatches_full_revolution() {
         );
     }
 }
->>>>>>> nguyenhien

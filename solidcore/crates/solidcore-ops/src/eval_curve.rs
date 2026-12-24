@@ -73,8 +73,6 @@ impl ExactCurve {
         self.0.derivs(t).map(solidcore_convert::record_pair)
     }
 
-<<<<<<< HEAD
-=======
     /// The parameters inside `range` where the curve, seen along `direction`, turns back on
     /// itself ([`solidcore::query::curve_folds::folds_along`]): where a curve projected along
     /// `direction` onto a surface crosses the surface's outline, from its near side to its far
@@ -87,7 +85,6 @@ impl ExactCurve {
         )
     }
 
->>>>>>> nguyenhien
     /// The point, unit tangent and curvature vector at `t` ([`CurveEval::jet`]).
     pub fn jet(&self, t: f64) -> Option<CurveJet> {
         self.0.jet(t).map(|j| CurveJet {

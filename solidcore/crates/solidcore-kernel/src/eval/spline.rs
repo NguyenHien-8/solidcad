@@ -263,16 +263,9 @@ impl EvalCurve {
         // The span `ta` lies in: from its start up to, not including, its end. Not the span
         // of the piece's middle: that rounds onto the next knot for a piece ending at it whose
         // start is the float below.
-<<<<<<< HEAD
-        let mut span = degree;
-        while span + 1 < count && *knots.get(span + 1)? <= ta {
-            span += 1;
-        }
-=======
         // Searched by halves: a curve is taken apart span by span, so a walk from its first knot
         // would cost the square of its spans.
         let mut span = degree + knots.get(degree + 1..count)?.partition_point(|k| *k <= ta);
->>>>>>> nguyenhien
         // `ta` at the interval's end (`tb` is then too): the last span with any width.
         while span > degree && *knots.get(span)? >= *knots.get(span + 1)? {
             span -= 1;
@@ -327,8 +320,6 @@ impl EvalCurve {
             })
             .collect()
     }
-<<<<<<< HEAD
-=======
 
     /// Whether the curve over `[ta, tb]` strays from the straight segment between its own ends
     /// there by more than `tol`, anywhere. `chord` is that segment as the caller drew it: its
@@ -452,7 +443,6 @@ fn halves(points: Vec<[f64; 4]>) -> (Vec<[f64; 4]>, Vec<[f64; 4]>) {
     }
     right.reverse();
     (left, right)
->>>>>>> nguyenhien
 }
 
 /// A rational tensor B-spline: control point `(i, j)` is `ctrl[j·count[0] + i]`.
@@ -786,27 +776,12 @@ impl EvalSurface {
             EvalSurface::Plane { .. } => Some((Vec3::ZERO, Vec3::ZERO, Vec3::ZERO)),
             EvalSurface::Nurbs(n) => {
                 let [u, v] = n.onto_knots(self.wrap([u, v]))?;
-<<<<<<< HEAD
-                let d =
-                    n.nl.as_ref()?
-                        .0
-                        .derivs(u, v, Side::Left, Side::Left, true, 2, 2)
-                        .ok()?;
-                let at = |i: usize, j: usize| {
-                    d.get(i)
-                        .and_then(|r| r.get(j))
-                        .copied()
-                        .filter(|x| x.is_finite())
-                };
-                Some((at(2, 0)?, at(1, 1)?, at(0, 2)?))
-=======
                 let (nl, euclid) = n.nl.as_ref()?;
                 let mut d = [[Vec3::ZERO; 3]; 3];
                 nl.second_derivs_net_into(Some(euclid), u, v, Side::Left, Side::Left, true, &mut d)
                     .ok()?;
                 let [[_, _, vv], [_, uv, _], [uu, _, _]] = d;
                 (uu.is_finite() && uv.is_finite() && vv.is_finite()).then_some((uu, uv, vv))
->>>>>>> nguyenhien
             }
             EvalSurface::Revolved { .. } => {
                 let d = self.partials(u, v)?;

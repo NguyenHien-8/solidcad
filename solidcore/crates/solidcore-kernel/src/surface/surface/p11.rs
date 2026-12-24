@@ -2004,10 +2004,7 @@ impl Surface {
             approx_tol_3d,
             skip_continuity_checks,
             false,
-<<<<<<< HEAD
-=======
             &[],
->>>>>>> nguyenhien
         )
     }
 
@@ -2037,8 +2034,6 @@ impl Surface {
             approx_tol_3d,
             skip_continuity_checks,
             true,
-<<<<<<< HEAD
-=======
             &[],
         )
     }
@@ -2081,7 +2076,6 @@ impl Surface {
             skip_continuity_checks,
             true,
             breaks,
->>>>>>> nguyenhien
         )
     }
 
@@ -2095,10 +2089,7 @@ impl Surface {
         approx_tol_3d: f64,
         skip_continuity_checks: bool,
         match_parameterization: bool,
-<<<<<<< HEAD
-=======
         extra_breaks: &[f64],
->>>>>>> nguyenhien
     ) -> Result<LiftedCurve> {
         let mut max_approx_dev = 0.0;
 
@@ -2213,8 +2204,6 @@ impl Surface {
             }
         }
 
-<<<<<<< HEAD
-=======
         // (not upstream, #33282) the caller's breaks, but none within `EFF_ZERO_SQRT` of a
         // break already there, all in order
         if !extra_breaks.is_empty() {
@@ -2226,7 +2215,6 @@ impl Surface {
             break_params.sort_by(f64::total_cmp);
         }
 
->>>>>>> nguyenhien
         let surface = self.clone_for_evaluation()?;
 
         let mut curves_3d: Vec<Curve> = Vec::new();
@@ -2434,8 +2422,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #33282: a break that is not a number is refused, before the iso-line shortcut that
     /// would never look at it; finite breaks and none lift the line as before.
     #[test]
@@ -2474,7 +2460,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn two_perpendicular_planes_meet_on_their_line() {
         let k = &Kernel::default();

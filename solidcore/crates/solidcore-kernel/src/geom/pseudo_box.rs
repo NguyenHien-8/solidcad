@@ -96,12 +96,8 @@ use crate::error::{Result, SolidError, SM_ERR};
 use crate::geom::extent1d::{Extent1d, ExtentPointType};
 use crate::geom::extent3d::{BoundaryType, Extent3d};
 use crate::geom::geom_utility::p1::{
-<<<<<<< HEAD
-    determinant_3_vectors, intersect_three_planes, line_closest_point, solve_quadratic_eqn,
-=======
     determinant_3_vectors, intersect_three_planes, line_closest_point, segment_point_distance,
     solve_quadratic_eqn,
->>>>>>> nguyenhien
 };
 use crate::geom::geom_utility::p2::{intersect_two_planes, PlanesIntersection};
 use crate::geom::tol::{are_same, is_zero, is_zero_to_tol, tol3d, ScaledZero};
@@ -547,8 +543,6 @@ impl PseudoBox {
             }
         }
 
-<<<<<<< HEAD
-=======
         // not upstream (SCX catalogue 149): on a box whose basis is not orthogonal, the
         // nearest point of a face plane or of the line two planes share need not be on the
         // box, so upstream's plane, edge-line and corner distances can be too small or too
@@ -558,7 +552,6 @@ impl PseudoBox {
             return self.distance_to_faces(p);
         }
 
->>>>>>> nguyenhien
         match found.as_slice() {
             // point inside pseudo box
             [] => 0.0,
@@ -586,8 +579,6 @@ impl PseudoBox {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream: the least distance from `p` to the box's six faces, each the
     /// parallelogram it is: the distance to its plane where the foot lies on it, else to the
     /// nearest of its four sides.
@@ -629,7 +620,6 @@ impl PseudoBox {
         best
     }
 
->>>>>>> nguyenhien
     /// Intersects the line `p + t * v` with the box (`IntersectLine`).
     ///
     /// # Errors
@@ -1331,8 +1321,6 @@ mod tests {
         assert!(!pb.are_disjoint(&pb2, None));
     }
 
-<<<<<<< HEAD
-=======
     /// SCX catalogue 149: a box on the 45-degree basis x, (x + y)/sqrt 2, z over [0,1]^3, the
     /// parallelogram O(0,0) A(1,0) C(1+s,s) B(s,s) (s = 1/sqrt 2) times z 0..1. From
     /// (-2, 0.72, 0.5) the nearest point is the corner line at O, sqrt(4 + 0.72^2) away
@@ -1356,7 +1344,6 @@ mod tests {
         near(Vec3::new(1.0, -0.5, 3.0), sqrt(4.25));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn axis_aligned_box_queries() {
         let e = Extent3d::from_bounds(0.0, 0.0, 0.0, 2.0, 3.0, 4.0);

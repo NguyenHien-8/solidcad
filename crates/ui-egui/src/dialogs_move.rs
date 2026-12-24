@@ -55,16 +55,12 @@ pub fn inputs(mode: usize) -> Vec<SelInput> {
     let mut v = vec![SelInput::new("Selection", crate::selection::BODY_OR_FEATURE, true)];
     match mode {
         FREE => v.push(SelInput::new("Pivot", POINTS, false)),
-<<<<<<< HEAD
-        ROTATE => v.push(SelInput::new("Axis", AXIS_PICKS, false)),
-=======
         ROTATE => {
             v.push(SelInput::new("Axis", AXIS_PICKS, false));
             // Optional: the axis then runs through this point, as the axis of a circle runs
             // through its centre. Without it the axis stays where it was picked.
             v.push(SelInput::new("Pivot", PLACEMENT_POINTS, false));
         }
->>>>>>> nguyenhien
         POINT_TO_POINT => {
             v.push(SelInput::new("From", PLACEMENT_POINTS, false));
             // Several To points make a copy at each (#22900), several on one face too.
@@ -142,11 +138,7 @@ fn switch_type(app: &SolveApp, d: &mut Dialog, m: usize) {
         i.items = bodies;
     }
     // A kept turn (`axis`, `angle`, `origin`) is in `chain` now; keeping it would turn twice.
-<<<<<<< HEAD
-    for key in ["pivot", "origin", "order", "axis", "angle", "about"] {
-=======
     for key in ["pivot", "origin", "order", "axis", "angle", "about", "pivot_x", "pivot_y", "pivot_z", PIVOT_SAVED] {
->>>>>>> nguyenhien
         d.extra.remove(key);
     }
     d.active = if bodies_empty(d) { 0 } else { 1.min(d.inputs.len() - 1) };
@@ -571,11 +563,8 @@ pub(crate) struct SingleJointConstraint {
     pub(crate) limits: Vec<Option<(f64, f64)>>,
     /// Human-readable explanation of which joint constrains the part and which directions are free.
     pub(crate) reason: String,
-<<<<<<< HEAD
-=======
     /// The joint's name, which the panel shows under its "Constrained by joint" heading.
     pub(crate) joint_name: String,
->>>>>>> nguyenhien
 }
 
 /// How joints, grounding, or rigid groups constrain the picked components in Move/Copy.
@@ -699,13 +688,8 @@ fn compute_constraint(app: &SolveApp, places: &[Vec<u64>]) -> MoveConstraint {
     // Single picked occurrence constrained directly by one joint to a fixed (0-DOF) occurrence:
     // map its free axes directly onto the triad and dialog fields.
     if places.len() == 1
-<<<<<<< HEAD
-        && let Some(&(_, occ_id, _)) = blocked.first()
-        && let Some(single) = single_joint_constraint(doc, &st, &sol, occ_id)
-=======
         && let Some(&(_, occ_id, ref why)) = blocked.first()
         && let Some(single) = single_joint_constraint(doc, &st, &sol, occ_id, why)
->>>>>>> nguyenhien
     {
         return single;
     }
@@ -728,21 +712,15 @@ fn compute_constraint(app: &SolveApp, places: &[Vec<u64>]) -> MoveConstraint {
     MoveConstraint::ComplexConstrained { reason: solidcraft_ui_text::format("dialog.move_constraint_complex", &[("dof", &dof_str), ("joints", &by)]) }
 }
 
-<<<<<<< HEAD
-=======
 /// The axes Move may change for `occ_id` when one joint holds it to a fixed part, or `None` when
 /// it is held some other way. `why` is the drag's refusal, the reason shown when every value the
 /// joint frees follows a parameter expression and none is left for Move.
->>>>>>> nguyenhien
 fn single_joint_constraint(
     doc: &solidcraft_engine::doc::Document,
     st: &solidcraft_engine::doc::ModelState,
     sol: &joints::Solution,
     occ_id: u64,
-<<<<<<< HEAD
-=======
     why: &str,
->>>>>>> nguyenhien
 ) -> Option<MoveConstraint> {
     let active: Vec<&joints::Joint> =
         doc.assembly.joints.iter().filter(|j| !j.suppressed && (j.a.occurrence == occ_id || j.b.occurrence == occ_id)).collect();
@@ -771,8 +749,6 @@ fn single_joint_constraint(
         JointKind::Parallel => ([Some(0), Some(1), Some(2)], [None, None, Some(3)], "dialog.move_constraint_parallel"),
         _ => return None,
     };
-<<<<<<< HEAD
-=======
     // A value a parameter expression drives is not Move's to change: driving it would erase the
     // expression. The joint's motion handles leave it out for the same reason.
     // The pivot still sits where every slide the joint has puts it, a locked one too.
@@ -782,7 +758,6 @@ fn single_joint_constraint(
     if free_translate.iter().chain(&free_rotate).all(Option::is_none) {
         return Some(MoveConstraint::FullyConstrained { reason: solidcraft_ui_text::format("dialog.move_constraint_fixed", &[("reason", why)]) });
     }
->>>>>>> nguyenhien
 
     let fa_local = j.offset_frame_a(joints::resolve_origin(doc, st, &j.a).ok()?);
     let world_a = joints::occurrence_world(doc, j.a.occurrence);
@@ -803,15 +778,9 @@ fn single_joint_constraint(
     let mut limits = j.limits.clone();
     limits.resize(dof_count, None);
     let base_t = Vec3::new(
-<<<<<<< HEAD
-        free_translate[0].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
-        free_translate[1].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
-        free_translate[2].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
-=======
         slides[0].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
         slides[1].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
         slides[2].and_then(|i| base_values.get(i).copied()).unwrap_or(0.0),
->>>>>>> nguyenhien
     );
     let pivot = origin_a + fx * base_t.x + fy * base_t.y + fz * base_t.z;
     let reason = solidcraft_ui_text::format(msg_key, &[("joint", j.name.as_str())]);
@@ -827,10 +796,7 @@ fn single_joint_constraint(
         base_values,
         limits,
         reason,
-<<<<<<< HEAD
-=======
         joint_name: j.name.clone(),
->>>>>>> nguyenhien
     })))
 }
 
@@ -901,32 +867,6 @@ pub fn commands(app: &SolveApp, d: &Dialog) -> Result<Vec<(String, Value)>, Stri
         MoveConstraint::SingleJoint(j) => {
             let (dt, dr) = single_joint_deltas(app, d, j)?;
             let sign = if j.as_b { 1.0 } else { -1.0 };
-<<<<<<< HEAD
-            let mut next = j.base_values.clone();
-            next.resize(j.kind.dofs().len(), 0.0);
-            let mut changed = false;
-            for i in 0..3 {
-                if let Some(idx) = j.free_translate[i]
-                    && dt[i].abs() > 1e-12
-                    && let Some(slot) = next.get_mut(idx)
-                {
-                    *slot += sign * dt[i];
-                    changed = true;
-                }
-                if let Some(idx) = j.free_rotate[i]
-                    && dr[i].abs() > 1e-12
-                    && let Some(slot) = next.get_mut(idx)
-                {
-                    *slot += sign * dr[i];
-                    changed = true;
-                }
-            }
-            let mut out = Vec::new();
-            if changed {
-                let values: Vec<Value> = next.iter().enumerate().map(|(i, v)| json!(if j.kind.is_angle(i) { v.to_degrees() } else { *v })).collect();
-                out.push(("joint.drive".to_string(), json!({ "joint": j.joint_id, "values": values })));
-            }
-=======
             // Each value Move changed is driven on its own (`index`): `values` would also give the
             // ones left alone, and a given value drops the expression it followed. The drives of
             // one OK are one Undo step (`adopt_dialog`).
@@ -942,7 +882,6 @@ pub fn commands(app: &SolveApp, d: &Dialog) -> Result<Vec<(String, Value)>, Stri
                 }
             }
             let changed = !out.is_empty();
->>>>>>> nguyenhien
             if captures(d) && (changed || !app.session.pending_moves.is_empty()) {
                 out.push(("component.capture_position".to_string(), json!({})));
             }
@@ -1131,8 +1070,6 @@ pub(crate) fn open_on_occurrences(app: &mut SolveApp, paths: Vec<Vec<u64>>, past
     app.dialog = Some(d);
 }
 
-<<<<<<< HEAD
-=======
 /// The panel's mark that its Joint Handles button was pressed, for [`take_handles_request`].
 const HANDLES_ASKED: &str = "joint_handles";
 
@@ -1173,7 +1110,6 @@ pub(crate) fn remember_pick(d: &mut Dialog, picks: &[Sel]) {
     }
 }
 
->>>>>>> nguyenhien
 /// The component placement the open Move/Copy dialog moves, if it moves one.
 #[cfg(test)]
 pub(crate) fn moving(app: &SolveApp) -> Option<Vec<u64>> {
@@ -1253,14 +1189,6 @@ fn carried(d: &Dialog, moved: bool, p: Vec3) -> Vec3 {
 }
 
 /// The value rows after the inputs; true when Enter was pressed in one.
-<<<<<<< HEAD
-/// Constrained dimensions are shown disabled with a notice explaining why.
-pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Kind, move_constraint: &MoveConstraint) -> bool {
-    let Kind::Move { mode, x, y, z, rx, ry, rz, angle } = k else { return false };
-    if let Some(note) = move_constraint.note() {
-        host.show([Field::content("move_constraint", crate::tool_form::Content::Note(note))]);
-    }
-=======
 /// Constrained dimensions are shown disabled with a notice explaining why. With `handles`, the
 /// Joint Handles button sits right under that notice, where it is seen without scrolling; it is
 /// set when the button was pressed.
@@ -1283,7 +1211,6 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Kind, move_constraint: &Mov
             .with_help(solidcraft_ui_text::tr_by_id("move.joint_handles_hint"))
             .target("dialog:joint_handles")]);
     }
->>>>>>> nguyenhien
     let (t_on, r_on, all_on) = match move_constraint {
         MoveConstraint::Free => ([true; 3], [true; 3], true),
         MoveConstraint::SingleJoint(j) => (j.free_translate.map(|o| o.is_some()), j.free_rotate.map(|o| o.is_some()), true),
@@ -1335,13 +1262,10 @@ fn sel_point(app: &SolveApp, d: &Dialog, s: Option<&Sel>) -> Option<Vec3> {
             Some(crate::dialogs::edge_circle_in(&st, body, *index).map_or(*point, |(c, ..)| carried(d, on_moved(&bodies_of(app, d), s), c)))
         }
         Sel::Vertex { point, .. } | Sel::Face { point, .. } => Some(*point),
-<<<<<<< HEAD
-=======
         // A sketch point on another copy of its part, where that copy stands.
         Sel::PlacedSketchPoint { sketch, id, path } => {
             crate::open_meshing::session_world(&app.session).placed_sketch_point(*sketch, path, id).map(|(at, _)| at)
         }
->>>>>>> nguyenhien
         Sel::SketchPoint { .. } | Sel::ExternalSketchPoint { .. } => {
             let (sketch, point) = match s {
                 Sel::ExternalSketchPoint { sketch, id } => (*sketch, id.as_str()),
@@ -1409,15 +1333,12 @@ fn pivot(app: &SolveApp, d: &Dialog) -> Option<Vec3> {
     if let Some(p) = sel_point(app, d, items(d, 1).first()) {
         return Some(p);
     }
-<<<<<<< HEAD
-=======
     if let Ok(Some((p, _))) = rotate_pivot(app, d) {
         return Some(p);
     }
     if saved_pivot_cleared(d) {
         return bodies_center(app, d);
     }
->>>>>>> nguyenhien
     if let Some(a) = d.extra.get("pivot").and_then(|v| serde_json::from_value::<[f64; 3]>(v.clone()).ok()) {
         return Some(Vec3::new(a[0], a[1], a[2]));
     }
@@ -1444,11 +1365,7 @@ fn turn_on_centre(app: &SolveApp, d: &mut Dialog) {
     }
     let (Some(at), Some(centre)) = (moved_centre(app, d), bodies_center(app, d)) else { return };
     let t = at - centre;
-<<<<<<< HEAD
-    for key in ["pivot", "origin"] {
-=======
     for key in ["pivot", "origin", "pivot_x", "pivot_y", "pivot_z", PIVOT_SAVED] {
->>>>>>> nguyenhien
         d.extra.remove(key);
     }
     if let Kind::Move { x, y, z, .. } = &mut d.kind {
@@ -1704,15 +1621,11 @@ fn step(app: &SolveApp, d: &Dialog) -> Result<Step, String> {
                 let piv = pivot(app, d).ok_or("select bodies first")?;
                 let r = gizmo::turn_of(a, order(d));
                 let (axis, th) = gizmo::axis_angle(&r);
-<<<<<<< HEAD
-                p["origin"] = if items(d, 1).is_empty() { d.extra.get("origin").cloned().unwrap_or_else(|| num(piv)) } else { num(piv) };
-=======
                 p["origin"] = if items(d, 1).is_empty() && !saved_pivot_cleared(d) {
                     rotate_pivot(app, d)?.map(|(_, origin)| origin).or_else(|| d.extra.get("origin").cloned()).unwrap_or_else(|| num(piv))
                 } else {
                     num(piv)
                 };
->>>>>>> nguyenhien
                 p["translate"] = json!([axis_len(x), axis_len(y), axis_len(z)]);
                 let single = match turned.as_slice() {
                     [i] => Some(*i),
@@ -1755,8 +1668,6 @@ fn step(app: &SolveApp, d: &Dialog) -> Result<Step, String> {
             if let Some(about) = items(d, 1).first().and_then(turn_about) {
                 p["about"] = about;
             }
-<<<<<<< HEAD
-=======
             // A pivot sends the same direction through that point. The edge or face reference
             // would work the origin out again, so it goes.
             if let Some((_, origin)) = rotate_pivot(app, d)? {
@@ -1765,7 +1676,6 @@ fn step(app: &SolveApp, d: &Dialog) -> Result<Step, String> {
                     o.remove("about");
                 }
             }
->>>>>>> nguyenhien
         }
         POINT_TO_POINT => {
             let (from, to) = match (need_point(1, "the point to move from"), need_point(2, "the point to move to")) {
@@ -1786,8 +1696,6 @@ fn step(app: &SolveApp, d: &Dialog) -> Result<Step, String> {
     Ok(Step::Made(p))
 }
 
-<<<<<<< HEAD
-=======
 /// The point the turn goes through when one is given: in Rotate the picked Pivot, else the typed
 /// Pivot X, Y and Z (a blank one is 0, all blank is none). An edited turn's Pivot X, Y and Z show
 /// its saved point, in Free Move too. The point and the origin to send, typed expressions kept
@@ -1910,7 +1818,6 @@ pub(crate) fn optional_pivot(k: &Kind, index: usize) -> bool {
     index == 2 && matches!(k, Kind::Move { mode: ROTATE, .. })
 }
 
->>>>>>> nguyenhien
 /// An axis line: origin axes and sketch lines, a straight or circular body edge, or a cylinder,
 /// cone or torus face (`dialogs::picked_axis`), or a straight edge of a body where it was modelled;
 /// on a moved body, where the earlier types' move puts it.
@@ -1962,8 +1869,6 @@ fn kept_axis_line(app: &SolveApp, d: &Dialog) -> Option<(Vec3, Vec3)> {
     Some((Vec3::new(len(app, &ox).ok()?, len(app, &oy).ok()?, len(app, &oz).ok()?), Vec3::new(ax, ay, az)))
 }
 
-<<<<<<< HEAD
-=======
 /// What an edited turn keeping its own axis says: with another Pivot it no longer runs where it
 /// was, nor follows its edge or face.
 fn kept_axis_message(inputs: &[SelInput], extra: &serde_json::Map<String, Value>) -> Option<&'static str> {
@@ -1977,7 +1882,6 @@ fn kept_axis_message(inputs: &[SelInput], extra: &serde_json::Map<String, Value>
     })
 }
 
->>>>>>> nguyenhien
 /// Under Rotate's Angle row, while an edited turn keeps its own axis: says so (#17560).
 /// The parts welded to the bodies moved, which move with them as one (#24180, `solid.move`
 /// takes them along), as a note naming them; none for a copy or where nothing is welded to them.
@@ -1995,12 +1899,7 @@ pub fn welded_note(host: &mut impl ToolBody, app: &SolveApp, d: &Dialog) {
 }
 
 pub fn kept_axis_note(host: &mut impl ToolBody, inputs: &[SelInput], extra: &serde_json::Map<String, Value>) {
-<<<<<<< HEAD
-    if kept_axis(inputs, extra).is_some() {
-        let key = if extra.contains_key("about") { "dialog.move_kept_edge" } else { "dialog.move_kept_axis" };
-=======
     if let Some(key) = kept_axis_message(inputs, extra) {
->>>>>>> nguyenhien
         let text = solidcraft_ui_text::tr_by_id(key);
         render(host, [crate::tool_form::Field::hint("kept_axis", text)]);
     }
@@ -2064,10 +1963,7 @@ pub(crate) fn rotation_axis(app: &SolveApp, d: &Dialog) -> Option<(Vec3, Vec3)> 
         Some(s) => axis_line(app, d, s)?,
         None => kept_axis_line(app, d)?,
     };
-<<<<<<< HEAD
-=======
     let origin = rotate_pivot(app, d).ok().flatten().map_or(origin, |(p, _)| p);
->>>>>>> nguyenhien
     let axis = axis.normalized()?;
     Some((origin + axis * (centre - origin).dot(axis), axis))
 }
@@ -2298,11 +2194,8 @@ pub fn for_feature(
     // dialog shows the pivot and axis in world space while the reference stays as saved: the
     // command finds it in the component's own frame, as it saved it.
     let about = rotate_about.as_ref().and_then(|g| serde_json::to_value(g).ok());
-<<<<<<< HEAD
-=======
     // The point an edited turn goes through, for Pivot X, Y and Z.
     let saved_pivot = origin.clone().filter(|_| angle.is_some() && about.is_none()).map(|o| o.map(String::from));
->>>>>>> nguyenhien
     // A move that only translates reopens in Translate, whichever type made it: the move keeps no
     // type, and Free Move would show the same values beside angles it doesn't have.
     let mode = if angle.is_some() && (world.is_none() || about.is_some()) && still {
@@ -2358,12 +2251,9 @@ pub fn for_feature(
     }
     d.kind = k;
     d.inputs = inputs(mode);
-<<<<<<< HEAD
-=======
     if let Some(origin) = saved_pivot {
         show_saved_pivot(doc, d, origin, mode);
     }
->>>>>>> nguyenhien
     if let Some(inp) = d.inputs.first_mut() {
         inp.items = crate::dialogs::body_and_feature_sels(bodies, body_features);
     }

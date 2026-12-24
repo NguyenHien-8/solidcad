@@ -1118,11 +1118,7 @@ fn instance_styles_follow_source_identity_after_collision_rename_and_pending_mov
     let body = painted.body(&secondname).unwrap();
     assert_eq!(body.body.color(), Some([1.0, 0.0, 0.0]));
     assert!(body.body.paint().unwrap().faces.iter().any(|f| f.color == [0.0, 1.0, 0.0]));
-<<<<<<< HEAD
-    let bytes = solidcraft_io::export(&painted, &[secondname], solidcraft_io::Format::Step, "InstanceStyles").unwrap();
-=======
     let bytes = solidcraft_io::export(&painted, &[secondname], solidcraft_io::Format::STEP, "InstanceStyles").unwrap();
->>>>>>> nguyenhien
     let imported = solidcraft_kernel::step_import(&String::from_utf8(bytes).unwrap()).unwrap();
     assert_eq!(imported.bodies.len(), 1);
     assert_eq!(imported.bodies[0].body.color(), Some([1.0, 0.0, 0.0]));
@@ -1831,8 +1827,6 @@ fn pasted_bodies_go_into_the_component_where_the_body_is() {
     assert!(s.model.state().body(&copy).is_none());
 }
 
-<<<<<<< HEAD
-=======
 /// #34353: a body with an offset of its own (as a STEP import places a body in its part) is
 /// pasted where it is shown, offset included, both into its own component and into another one.
 /// The part's 20 mm cube is offset up 100, so it and both copies span z 100…120; without the
@@ -1976,7 +1970,6 @@ fn pasted_bodies_keep_the_bodys_own_offset_when_reopened() {
     }
 }
 
->>>>>>> nguyenhien
 /// A component pasted into another component, as an instance or as a new copy, sits where the
 /// copied placement is in the world; a new copy can't go inside the component itself.
 #[test]
@@ -2197,8 +2190,6 @@ fn reparent_carries_a_sketch_on_a_face_inside_the_moved_part() {
     assert!(reopened.model.results.iter().all(|r| r.error.is_none()), "and after reopening");
 }
 
-<<<<<<< HEAD
-=======
 /// A projection's link names its source placement by path; moving that placement one level down
 /// rewrites the path, so the link is not lost (#34741).
 #[test]
@@ -2220,7 +2211,6 @@ fn reparent_carries_a_projection_link_to_the_moved_placement() {
     assert!(!lost, "the projection follows the moved placement");
 }
 
->>>>>>> nguyenhien
 /// A parent placed twice is one definition: a sketch on the child's face made through the
 /// second placement moves along when the child is moved out through the first one, to the
 /// child's one new place.
@@ -2268,9 +2258,6 @@ fn a_component_placed_in_another_cannot_then_hold_it() {
     let b = run(&mut s, "component.create", json!({"name": "B", "activate": false}));
     let (b, b_occurrence) = (b["component"].as_u64().unwrap(), b["occurrence"].as_u64().unwrap());
     run(&mut s, "occurrence.copy", json!({"component": a, "parent": b}));
-<<<<<<< HEAD
-    assert!(s.execute("occurrence.copy", &json!({"component": b, "parent": a})).is_err(), "B inside A inside B");
-=======
     let before = s.doc.to_json();
     let refused = s.execute("occurrence.copy", &json!({"component": b, "parent": a})).unwrap_err().to_string();
     assert!(
@@ -2280,7 +2267,6 @@ fn a_component_placed_in_another_cannot_then_hold_it() {
     let itself = s.execute("occurrence.copy", &json!({"component": a, "parent": a})).unwrap_err().to_string();
     assert!(itself.contains("copy of A") && itself.contains("inside itself"), "A inside A: {itself}");
     assert_eq!(s.doc.to_json(), before, "a refused copy changes nothing");
->>>>>>> nguyenhien
     assert!(s.execute("occurrence.reparent", &json!({"occurrence": b_occurrence, "parent": a})).is_err(), "moved, too");
 }
 
@@ -5217,8 +5203,6 @@ fn move_until_contact_misses_no_short_contact() {
     assert_eq!(r["until_contact"]["stopped_by"]["b"], "SliverBody", "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// A ring standing on its edge (its axis square to the move) stops at contact however short the
 /// way: over a short slide the ring and what its faces sweep do not join into one solid, and they
 /// are tested apart. It reaches `R + r` along the move; a pin in its hole meets the tube's inner
@@ -5266,7 +5250,6 @@ fn move_until_contact_stops_a_ring_on_its_edge() {
     stop((3.0, 1.0), "pin", 0.2, 0.5, 0.0);
 }
 
->>>>>>> nguyenhien
 /// A part within the clearance where it starts may move away from what is near it, and is
 /// stopped only where the move would bring them closer; every pair where it starts is listed.
 #[test]

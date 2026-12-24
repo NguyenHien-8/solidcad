@@ -237,11 +237,8 @@ fn component_pattern(comps: usize, count: usize) -> Document {
     let mut doc = Document::new("pattern");
     let ids: Vec<u64> = (0..comps).map(|k| doc.add_component(Some(&format!("C{k}")), 0).unwrap_or_else(|e| panic!("{e}"))).collect();
     let kind = FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
         faces: Vec::new(),
         faces_body: None,
->>>>>>> nguyenhien
         body_name_template: None,
         body_name_start: None,
         features: Vec::new(),
@@ -298,8 +295,6 @@ fn a_pattern_of_components_past_the_most_placements_is_refused_before_placing() 
     assert_eq!(doc.occurrences.len(), 2 * 3);
 }
 
-<<<<<<< HEAD
-=======
 /// A pattern whose spacing no longer works out is named with its reason and keeps its copies, and
 /// so does the pattern that copies it. A pattern that needs neither is placed.
 #[test]
@@ -336,7 +331,6 @@ fn a_failed_pattern_of_components_keeps_its_copies_and_the_others_are_placed() {
     assert_eq!(doc.occurrences.iter().filter(|o| o.component == other).count(), 3);
 }
 
->>>>>>> nguyenhien
 /// The first placing of a pattern of nine components, each 10,000 times, looks through the design
 /// once, not once for each of its 89,991 new copies (60 s on the code before, on an M-series Mac).
 /// The copies get the ids, names and places that placing them one by one gave.
@@ -370,11 +364,8 @@ fn an_inactive_pattern_placement_does_not_count() {
         doc.occurrences.push(occurrence(copy, a, b, "A:2"));
         doc.next_id = copy + 1;
         let kind = FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
             faces: Vec::new(),
             faces_body: None,
->>>>>>> nguyenhien
             body_name_template: None,
             body_name_start: None,
             features: Vec::new(),
@@ -512,11 +503,8 @@ fn placed_pattern(comps: usize, count: usize) -> Document {
         spacing_list2: Vec::new(),
     };
     let kind = FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
         faces: Vec::new(),
         faces_body: None,
->>>>>>> nguyenhien
         body_name_template: None,
         body_name_start: None,
         features: Vec::new(),

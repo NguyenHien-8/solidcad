@@ -85,13 +85,9 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         ui_kit::settings_section(ui, "edges", tr!(app, "prefs.edges"), |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui_kit::text(ui, tr!(app, "ui.anti_aliasing"), ui_kit::Text::Heading("antialiasing"));
-<<<<<<< HEAD
-                ui_kit::settings_badge(ui, tr!(app, "prefs.graphics_page.restart"), true);
-=======
                 if msaa_restart_pending(app.msaa_at_setup, app.preferences.msaa, &app.msaa_supported) {
                     ui_kit::settings_badge(ui, tr!(app, "prefs.graphics_page.restart"), true);
                 }
->>>>>>> nguyenhien
                 ui_kit::help_icon(ui, tr!(app, "settings.msaa_applies_on_restart"));
             });
             let figures: [fn(&egui::Painter, egui::Rect); 4] = [
@@ -607,8 +603,6 @@ pub(super) fn saved_graphics_card(adapters: &[(String, String)], saved: &str) ->
     find(&|name| name == saved).or_else(|| find(&|name| name.eq_ignore_ascii_case(saved))).or_else(|| find(&|name| same_graphics_card(saved, name)))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the Anti-aliasing choice `chosen` waits for a restart: the 3D view, set up with
 /// `at_setup` (None: the host did not say), would draw another level with it. Levels are compared
 /// as drawn on this device (`supported`), so a choice the device draws as the one in use (WebGL
@@ -618,18 +612,14 @@ pub(super) fn msaa_restart_pending(at_setup: Option<u32>, chosen: u32, supported
     at_setup.is_some_and(|in_use| supported_samples(in_use, supported) != supported_samples(chosen, supported))
 }
 
->>>>>>> nguyenhien
 /// The saved adapter picker retains validation, persistence and all fallback notices.
 fn graphics_card_row(app: &mut SolveApp, ui: &mut egui::Ui, label_width: f32) {
     let t = Tokens::get();
     let selected = saved_graphics_card(&app.services.graphics_adapters, &app.preferences.graphics_adapter);
     let missing = !app.preferences.graphics_adapter.is_empty() && selected.is_none();
-<<<<<<< HEAD
-=======
     // A card chosen since this window started applies at the next start: it was not tried yet.
     let pending =
         app.services.graphics_adapter_at_start.as_deref().is_some_and(|at_start| !same_graphics_card(&app.preferences.graphics_adapter, at_start));
->>>>>>> nguyenhien
     let row_width = (label_width + t.space_14 + t.space_24 * 10.0).min(ui.available_width());
     ui.horizontal_wrapped(|ui| {
         ui.allocate_ui_with_layout(egui::vec2(row_width, t.control_height), egui::Layout::top_down(egui::Align::Min), |ui| {
@@ -663,22 +653,6 @@ fn graphics_card_row(app: &mut SolveApp, ui: &mut egui::Ui, label_width: f32) {
                 });
             });
         });
-<<<<<<< HEAD
-        ui_kit::settings_badge(ui, tr!(app, "prefs.graphics_page.restart"), true);
-    });
-    if missing {
-        ui_kit::text(ui, tr!(app, "prefs.graphics_card_missing"), ui_kit::Text::Hint("graphics_card_missing"));
-    } else if !app.preferences.graphics_adapter.is_empty() {
-        // Status / Help show the adapter actually in use; the dropdown shows the saved
-        // preference. When they differ the saved card was not applied (#8341). A card chosen
-        // since this window started applies at the next start: it was not tried yet.
-        let at_start = app.services.graphics_adapter_at_start.as_deref().unwrap_or(&app.preferences.graphics_adapter);
-        let active = app.viewport.adapter.rsplit(" · ").next().unwrap_or("");
-        if !active.is_empty()
-            && same_graphics_card(&app.preferences.graphics_adapter, at_start)
-            && !same_graphics_card(&app.preferences.graphics_adapter, active)
-        {
-=======
         if pending {
             ui_kit::settings_badge(ui, tr!(app, "prefs.graphics_page.restart"), true);
         }
@@ -690,7 +664,6 @@ fn graphics_card_row(app: &mut SolveApp, ui: &mut egui::Ui, label_width: f32) {
         // preference. When they differ the saved card was not applied (#8341).
         let active = app.viewport.adapter.rsplit(" · ").next().unwrap_or("");
         if !active.is_empty() && !same_graphics_card(&app.preferences.graphics_adapter, active) {
->>>>>>> nguyenhien
             ui_kit::text(ui, tr!(app, "prefs.graphics_card_unused"), ui_kit::Text::Hint("graphics_card_unused"));
         }
     }

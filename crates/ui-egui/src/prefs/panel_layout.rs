@@ -900,11 +900,7 @@ fn run(app: &mut SolveApp, command: &str, params: serde_json::Value, applied: Op
             true
         }
         Err(reason) => {
-<<<<<<< HEAD
-            app.set_status(reason, true);
-=======
             app.report_layout_error(command, &reason);
->>>>>>> nguyenhien
             false
         }
     }

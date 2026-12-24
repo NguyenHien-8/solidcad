@@ -1059,8 +1059,6 @@ fn redefine_panel_lights_the_plane_a_sketch_is_built_on() {
     h.step(&json!({"widget":"Use XZ plane"})).unwrap();
     assert!(highlighted(&h.app).is_empty(), "a chosen plane ends the light");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn palette_plane_previews_without_changing_visibility_and_asks_before_finishing() {
@@ -1088,4 +1086,3 @@ fn palette_plane_previews_without_changing_visibility_and_asks_before_finishing(
     crate::test_support::click(&mut h, "dialog:cancel");
     assert!(matches!(h.app.session.doc.feature(id).unwrap().kind, FeatureKind::Sketch { plane: PlaneRef::Offset { .. }, .. }));
 }
->>>>>>> nguyenhien

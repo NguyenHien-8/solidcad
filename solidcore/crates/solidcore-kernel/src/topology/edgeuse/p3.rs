@@ -256,12 +256,9 @@ fn b_spline_of(curve: Curve) -> Result<BSplineCurve> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A trim's control point: its parameters and its weight (1 for a non-rational trim).
 type TrimPoint = ([f64; 2], f64);
 
->>>>>>> nguyenhien
 /// Not upstream (Forms QA's join: a Form's corner patch collapsed to a point at `u = 0`, its
 /// rim edge along `v = 1`): a drop of an edge that ends on a singular side of its surface
 /// gives that end a parameter along the side that is free, since every point of the side is
@@ -270,16 +267,6 @@ type TrimPoint = ([f64; 2], f64);
 /// edge's own `v = 1`: a trim whose first two control points coincide, with a cusp, which the
 /// check refuses (`SmBSplineCurve` tests 3 and 13) though its image on the face is the edge.
 ///
-<<<<<<< HEAD
-/// At each end of `uv` that lies on a singular side, the control points on that side are put
-/// on the straight line from the side, at the free parameter of the first control point off
-/// it, to that control point, evenly: the trim runs straight into the pole, along the
-/// direction it leaves it in, as `eval::pcurve` takes a pole's parameter from the nearest
-/// point where it is defined. The control points off the side are left as they are. The
-/// straightened trim is kept only where its image on the face is proved within `accept` of
-/// the edge curve `curve` over `edge` ([`trim_distance_bound`]); otherwise, and for any trim
-/// that ends on no singular side, `uv` is returned unchanged.
-=======
 /// Each end of `uv` that lies on a singular side is given one new course into the pole, chosen
 /// from the trim's shape there, before anything is measured:
 ///
@@ -309,7 +296,6 @@ type TrimPoint = ([f64; 2], f64);
 /// curve `curve` over `edge` ([`trim_distance_bound`]). Where that is not proved, whether the trim
 /// is off the edge or the proof ran out of its budget, and for a trim that ends on no such side,
 /// `uv` is returned unchanged.
->>>>>>> nguyenhien
 ///
 /// [`trim_distance_bound`]: crate::query::curve_surface_gap::polynomial_pieces::trim_distance_bound
 ///
@@ -327,13 +313,9 @@ fn straighten_pole_ends(
 ) -> Result<Curve> {
     use crate::nurbs::math::NOW;
     use crate::surface::surface::p5::{SS_UMAX, SS_UMIN, SS_UNKNOWN, SS_VMAX, SS_VMIN};
-<<<<<<< HEAD
-    let sides = u64::from(surface.get_singularities(k, false, false)?.singular);
-=======
     let found = surface.get_singularities(k, false, false)?;
     let exact = u64::from(found.singular);
     let sides = exact | u64::from(found.approx_singular);
->>>>>>> nguyenhien
     if sides == 0 || sides & SS_UNKNOWN != 0 {
         return Ok(uv);
     }
@@ -354,22 +336,6 @@ fn straighten_pole_ends(
         1e-9 * (1.0 + u.length().abs()),
         1e-9 * (1.0 + v.length().abs()),
     ];
-<<<<<<< HEAD
-    // each singular side: the parameter it fixes (0 = u, 1 = v) and its value
-    let singular: Vec<(usize, f64)> = [
-        (SS_UMIN, 0, u.min()),
-        (SS_UMAX, 0, u.max()),
-        (SS_VMIN, 1, v.min()),
-        (SS_VMAX, 1, v.max()),
-    ]
-    .into_iter()
-    .filter(|&(bit, _, _)| sides & bit != 0)
-    .map(|(_, axis, at)| (axis, at))
-    .collect();
-    let cpts = trim.control_points()?;
-    // each control point's parameters and weight (1 for a non-rational trim)
-    let mut points: Vec<([f64; 2], f64)> = Vec::new();
-=======
     // each side of a set: the parameter it fixes (0 = u, 1 = v) and its value
     let of = |set: u64| -> Vec<(usize, f64)> {
         [
@@ -387,7 +353,6 @@ fn straighten_pole_ends(
     let cpts = trim.control_points()?;
     // each control point's parameters and weight (1 for a non-rational trim)
     let mut points: Vec<TrimPoint> = Vec::new();
->>>>>>> nguyenhien
     for c in cpts {
         let (w, scale) = if c.w == NOW { (1.0, 1.0) } else { (c.w, c.w) };
         points.push(([c.x / scale, c.y / scale], w));
@@ -396,13 +361,10 @@ fn straighten_pole_ends(
     if n < 2 {
         return Ok(uv);
     }
-<<<<<<< HEAD
-=======
     // a distance the proof below does not resolve
     let floor = accept / 100.0;
     let degree = trim.degree()?;
     let ranges = [[u.min(), u.max()], [v.min(), v.max()]];
->>>>>>> nguyenhien
     let mut moved = points.clone();
     let mut changed = false;
     for from_start in [true, false] {
@@ -410,9 +372,6 @@ fn straighten_pole_ends(
         let Some(&(first, _)) = points.get(index(0)) else {
             return Ok(uv);
         };
-<<<<<<< HEAD
-        let Some(&(axis, at)) = singular.iter().find(|&&(axis, at)| {
-=======
         let stacked = points.get(index(1)).is_some_and(|(second, _)| {
             let apart = first.iter().zip(second).map(|(a, b)| (a - b).abs());
             apart.zip(eps).all(|(d, e)| d <= e)
@@ -433,7 +392,6 @@ fn straighten_pole_ends(
         }
         let ends_on = if stacked { &collapsed } else { &singular };
         let Some(&(axis, at)) = ends_on.iter().find(|&&(axis, at)| {
->>>>>>> nguyenhien
             first
                 .get(axis)
                 .zip(eps.get(axis))
@@ -491,13 +449,8 @@ fn straighten_pole_ends(
         return Ok(uv);
     }
     let rational = cpts.iter().any(|c| c.w != NOW);
-<<<<<<< HEAD
-    let straightened = with_control_points(trim, &moved, rational)?;
-    let own = uv.natural_interval();
-=======
     let own = uv.natural_interval();
     let straightened = with_control_points(trim, &moved, rational)?;
->>>>>>> nguyenhien
     let gap = crate::query::curve_surface_gap::polynomial_pieces::trim_distance_bound(
         k,
         &edge_nurb,
@@ -505,16 +458,6 @@ fn straighten_pole_ends(
         &straightened,
         [own.min(), own.max()],
         surface,
-<<<<<<< HEAD
-        accept / 100.0,
-        accept,
-    )?;
-    Ok(if gap.is_some_and(|g| g <= accept) {
-        Curve::from(straightened)
-    } else {
-        uv
-    })
-=======
         floor,
         accept,
     )?;
@@ -637,7 +580,6 @@ fn meridian_strayed_from(
         }
     }
     Ok(Some((free, at)))
->>>>>>> nguyenhien
 }
 
 /// `trim` with its control points at `moved` (parameters and weight each, in order), for
@@ -3152,12 +3094,8 @@ pub fn trim_raise_distance(
 ///   holds no trim ([`sampled_other_trims_gap`]), as the proof lowers it only where the proved
 ///   distances are covered; otherwise upstream's raise, which covers `2 s`.
 /// - A raise past the record limit keeps a recordable edge's zone where `2 s` and the other
-<<<<<<< HEAD
-///   uses' sampled distances are within it, as the proof keeps it.
-=======
 ///   uses' sampled distances are within it, as the proof keeps it; elsewhere the proof decides
 ///   (`None`): no edge is taken past the record limit on a sample.
->>>>>>> nguyenhien
 ///
 /// `None` where the trim is not sampled (an evaluation fails): the caller proves it.
 ///
@@ -3211,18 +3149,10 @@ fn sampled_trim_raise_distance(
     if tol > record_zone_limit || 2.0 * distance <= record_zone_limit {
         return Ok(Some(distance));
     }
-<<<<<<< HEAD
-    Ok(Some(if need <= tol && covers(tol)? {
-        0.0
-    } else {
-        distance
-    }))
-=======
     // (kept on the samples where they fit the zone twice over; else the proof decides, which
     // keeps the zone where the trim's bound itself fits it: an edge read from a file with a
     // tolerance between its gap and twice that was raised past what the record holds)
     Ok((need <= tol && covers(tol)?).then_some(0.0))
->>>>>>> nguyenhien
 }
 
 /// Not upstream: [`other_trims_bound`] sampled, for [`sampled_trim_raise_distance`]: the
@@ -4822,8 +4752,6 @@ pub fn raised_trim_bound(
     let reach = if within { tol } else { 0.0 };
     let over = [reach, f64::INFINITY];
     let CurveKind::Line(l) = trim.kind() else {
-<<<<<<< HEAD
-=======
         if within && !k.uncertified() && tol.is_finite() && tol >= 0.0 {
             if let Some(bound) = plane_affine_trim_bound_ref(b, eu, trim, tol)? {
                 if bound <= tol {
@@ -4833,7 +4761,6 @@ pub fn raised_trim_bound(
                 }
             }
         }
->>>>>>> nguyenhien
         if !within {
             if let Some(at_once) = structured_trim_deviation_bound(k, b, eu, trim)? {
                 if at_once <= tol {
@@ -4856,8 +4783,6 @@ pub fn raised_trim_bound(
         // `tol` is alike to it, so the bisection may leap, [`trim_deviation_bound_with`])
         return trim_deviation_bound_with(k, b, eu, trim, tol, over, None, true, true);
     };
-<<<<<<< HEAD
-=======
     if within && tol.is_finite() && tol >= 0.0 {
         if let Some(bound) = plane_affine_line_bound_ref(b, eu, l, tol)? {
             if bound <= tol {
@@ -4867,7 +4792,6 @@ pub fn raised_trim_bound(
             }
         }
     }
->>>>>>> nguyenhien
     line_trim_bound(k, b, eu, l, tol, over)
 }
 
@@ -4891,8 +4815,6 @@ fn line_trim_bound(
     fit: f64,
     [enough, over]: [f64; 2],
 ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-=======
     if fit.is_finite() && fit >= 0.0 && enough.is_finite() && enough > 0.0 {
         if let Some(bound) = plane_affine_line_bound_ref(b, eu, l, enough.min(over))? {
             if bound <= enough && bound <= over {
@@ -4902,7 +4824,6 @@ fn line_trim_bound(
             }
         }
     }
->>>>>>> nguyenhien
     let Some((nurb, slack)) = line_trim_data(b, eu, l)? else {
         return Ok(None);
     };
@@ -5374,8 +5295,6 @@ pub(crate) fn trim_deviation_within(
     fit: f64,
     tol: f64,
 ) -> Result<bool> {
-<<<<<<< HEAD
-=======
     if fit.is_finite() && fit >= 0.0 && tol.is_finite() && tol >= 0.0 {
         if let Some(bound) = plane_affine_trim_bound_ref(b, eu, trim, tol)? {
             if bound <= tol {
@@ -5385,7 +5304,6 @@ pub(crate) fn trim_deviation_within(
             }
         }
     }
->>>>>>> nguyenhien
     let Some((e, surface)) = trim_pair_surface(b, eu)? else {
         return Ok(false);
     };
@@ -5428,8 +5346,6 @@ fn trim_deviation_bound_with(
     any_within_enough: bool,
     leap: bool,
 ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-=======
     if any_within_enough && fit.is_finite() && fit >= 0.0 && enough.is_finite() && enough >= 0.0 {
         if let Some(bound) = plane_affine_trim_bound_ref(b, eu, trim, enough.min(over))? {
             if bound <= enough && bound <= over {
@@ -5439,7 +5355,6 @@ fn trim_deviation_bound_with(
             }
         }
     }
->>>>>>> nguyenhien
     let Some((e, surface)) = trim_pair_surface(b, eu)? else {
         return Ok(None);
     };
@@ -5499,8 +5414,6 @@ pub(crate) fn trim_same_parameter_deviation_bound(
     [enough, over]: [f64; 2],
     budget: Option<usize>,
 ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-=======
     if !k.uncertified() && fit.is_finite() && fit >= 0.0 && enough.is_finite() && enough >= 0.0 {
         if let Some(bound) = analytic_affine_trim_bound_ref(b, eu, trim, enough.min(over))? {
             if bound <= enough && bound <= over {
@@ -5510,7 +5423,6 @@ pub(crate) fn trim_same_parameter_deviation_bound(
             }
         }
     }
->>>>>>> nguyenhien
     let Some((e, surface)) = trim_pair_surface(b, eu)? else {
         return Ok(None);
     };
@@ -5575,8 +5487,6 @@ pub fn structured_trim_deviation_bound(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Zero-clone borrow counterpart of [`trim_pair_surface`] for read-only analytic plane checks
 /// that never evaluate trimmed face ownership.
 fn trim_pair_surface_ref(b: &Brep, eu: EdgeuseId) -> Result<Option<(EdgeId, &Surface)>> {
@@ -5679,7 +5589,6 @@ fn plane_affine_line_bound_ref(
     )
 }
 
->>>>>>> nguyenhien
 /// The edge of `eu` and a copy of its face's surface without owner, as the drops use (its
 /// evaluations do not trim to the face), for [`trim_deviation_bound`] and
 /// [`structured_trim_deviation_bound`]; `None` where `eu` has no edge, face, surface or edge
@@ -8865,8 +8774,6 @@ mod tests {
             assert!((at.x - 0.25).abs() < 1e-12 && at.y.abs() < 1e-12, "{at:?}");
         }
     }
-<<<<<<< HEAD
-=======
 
     /// A trim into a pole whose end span strays off its meridian takes the parameter the trim has
     /// at that span's end (solidcraft#32235). The patch is the flat triangle
@@ -9038,5 +8945,4 @@ mod tests {
             "moved trim bound must reflect 1e-4 offset, got {moved_bound:e}"
         );
     }
->>>>>>> nguyenhien
 }

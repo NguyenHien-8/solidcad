@@ -65,19 +65,12 @@ impl ComponentTracks {
         }
         let f = &session.doc.features[i];
         let results = &session.model.results;
-<<<<<<< HEAD
-=======
         let before_state = self.states.get(&f.id).and_then(|&(before, _)| before.map(|b| results[b].state.as_ref()));
->>>>>>> nguyenhien
         let states = self
             .states
             .get(&f.id)
             .map(|&(before, after)| (before.map_or(&[][..], |b| results[b].state.bodies.as_slice()), results[after].state.bodies.as_slice()));
-<<<<<<< HEAD
-        let affected = affected_components(&session.doc, f, states, Some(final_state));
-=======
         let affected = affected_components(&session.doc, f, states, before_state, Some(final_state));
->>>>>>> nguyenhien
         for &cid in &affected {
             let first = self.first_use.entry(cid).or_insert(i);
             *first = (*first).min(i);
@@ -1259,34 +1252,6 @@ fn push_feature_selection(app: &mut SolveApp, features: &BTreeSet<u64>, keep_oth
 
 /// Helper: constructs visual columns respecting folded group states.
 fn build_visual_columns(doc: &Document, folded_groups: &BTreeSet<ObjectId>) -> Vec<VisualColumn> {
-<<<<<<< HEAD
-    let mut columns = Vec::new();
-    let mut i = 0;
-    let n = doc.features.len();
-
-    while i < n {
-        let f = &doc.features[i];
-        let grp = doc.timeline_groups.iter().find(|g| g.features.contains(&f.id));
-
-        if let Some(g) = grp {
-            if folded_groups.contains(&g.id) {
-                // Collect contiguous features belonging to this group
-                let mut grp_features = Vec::new();
-                while i < n && g.features.contains(&doc.features[i].id) {
-                    grp_features.push(doc.features[i].id);
-                    i += 1;
-                }
-                columns.push(VisualColumn::FoldedGroup { group_id: g.id, features: grp_features });
-                continue;
-            } else {
-                columns.push(VisualColumn::Features { step_number: i + 1, features: vec![f.id], open_group: Some(g.id) });
-                i += 1;
-                continue;
-            }
-        }
-
-        columns.push(VisualColumn::Features { step_number: i + 1, features: vec![f.id], open_group: None });
-=======
     let features: Vec<u64> = doc.features.iter().map(|f| f.id).collect();
     visual_columns_for(&features, &doc.timeline_groups, folded_groups)
 }
@@ -1336,7 +1301,6 @@ fn visual_columns_for(features: &[u64], groups: &[solidcraft_engine::doc::Timeli
             continue;
         }
         columns.push(VisualColumn::Features { step_number: i + 1, features: vec![id], open_group: feature_group.get(&id).copied() });
->>>>>>> nguyenhien
         i += 1;
     }
     columns
@@ -2232,11 +2196,7 @@ pub fn feature_affected_components(doc: &Document, model: Option<&Model>, f: &Fe
     let after = model.and_then(|m| m.result(f.id));
     let states = before.as_ref().zip(after).map(|(a, b)| (a.bodies.as_slice(), b.state.bodies.as_slice()));
     let final_state = model.map(Model::state);
-<<<<<<< HEAD
-    affected_components(doc, f, states, final_state.as_deref())
-=======
     affected_components(doc, f, states, before.as_deref(), final_state.as_deref())
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -2244,9 +2204,6 @@ thread_local! {
     pub(super) static FEATURES_CHECKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-<<<<<<< HEAD
-fn affected_components(doc: &Document, f: &Feature, states: Option<(&[ModelBody], &[ModelBody])>, final_state: Option<&ModelState>) -> Vec<u64> {
-=======
 fn affected_components(
     doc: &Document,
     f: &Feature,
@@ -2254,7 +2211,6 @@ fn affected_components(
     before_state: Option<&ModelState>,
     final_state: Option<&ModelState>,
 ) -> Vec<u64> {
->>>>>>> nguyenhien
     #[cfg(test)]
     FEATURES_CHECKED.with(|n| n.set(n.get() + 1));
     let mut comps = BTreeSet::new();
@@ -2322,8 +2278,6 @@ fn affected_components(
         }
     }
 
-<<<<<<< HEAD
-=======
     for fid in f.kind.feature_body_ids() {
         if let Some(state) = before_state {
             for name in state.feature_body_names(fid.0) {
@@ -2338,7 +2292,6 @@ fn affected_components(
         }
     }
 
->>>>>>> nguyenhien
     match &f.kind {
         FeatureKind::Combine { target, tools, .. } => {
             if let Some(cid) = resolve_body(target.as_ref()) {
@@ -2494,8 +2447,6 @@ mod tests {
         assert_eq!(occupied_rows(&col, |&id| (id == 2).then_some(&[10][..]), &rows), Some(0..=3));
         assert_eq!(occupied_rows(&col, |&id| Some(if id == 2 { &[10] } else { &[30] }), &rows), Some(1..=3));
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn feature_body_refs_report_upstream_components_even_without_model_states() {
@@ -2567,5 +2518,4 @@ mod tests {
         let open: Vec<_> = features.iter().map(|&id| (folder_of(id), false, vec![id])).collect();
         assert_eq!(shown(&[]), open, "both open: each column names its innermost folder");
     }
->>>>>>> nguyenhien
 }

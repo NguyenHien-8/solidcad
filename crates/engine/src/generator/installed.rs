@@ -1,11 +1,4 @@
-<<<<<<< HEAD
-//! Installed generator packages: folders in the user's `generators` folder, each holding a
-//! `generator.toml`. This is the only place generator code looks for packages, and it only reads:
-//! one folder (`generators` in the per-user data folder, or the one `SOLIDCRAFT_GENERATORS_DIR`
-//! names) and the one folder a command is given.
-=======
 //! Shared discovery for standalone and Parts Library generator packages.
->>>>>>> nguyenhien
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -55,16 +48,11 @@ pub fn locate_in(base: Option<&Path>, given: &str) -> Result<PathBuf, String> {
     if given.is_empty() || given.len() > 64 || !given.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
         return Err(format!("`{given}` is neither a package folder nor an installed package id"));
     }
-<<<<<<< HEAD
-    let base = base.ok_or_else(|| "there is no folder for installed generators on this system".to_string())?;
-    Ok(base.join(given))
-=======
     let (packages, _) = match base {
         Some(base) => loaded_in(base),
         None => list(),
     };
     packages.into_iter().find(|p| p.package.id == given).map(|p| p.path).ok_or_else(|| format!("generator `{given}` is not installed"))
->>>>>>> nguyenhien
 }
 
 /// Load the package `given` names.
@@ -78,11 +66,6 @@ pub fn load_in(base: Option<&Path>, given: &str) -> Result<Package, String> {
     Package::load(&folder).map_err(|e| e.to_string())
 }
 
-<<<<<<< HEAD
-/// Indices into `packages` whose code prefixes match `code`.
-pub fn matching_indices(packages: &[Installed], code: &str) -> Vec<usize> {
-    packages.iter().enumerate().filter_map(|(i, p)| p.package.matches_code_prefix(code).then_some(i)).collect()
-=======
 /// Indices into `packages` that `code` can mean. When several could read it, those that accept
 /// the whole code are kept; with none (a code still being typed, or a wrong one), those whose fixed
 /// prefix it starts with. So a generator whose codes begin with free text doesn't take the
@@ -101,7 +84,6 @@ pub fn matching_indices(packages: &[Installed], code: &str) -> Vec<usize> {
     }
     let fixed = keep(&|p| p.matches_fixed_prefix(code));
     if fixed.is_empty() { all } else { fixed }
->>>>>>> nguyenhien
 }
 
 /// Find the unique installed package in `base` whose code prefixes match `code`.
@@ -116,11 +98,7 @@ pub fn find_by_code(base: Option<&Path>, code: &str) -> Result<Package, String> 
             }
             loaded_in(&folder).0
         }
-<<<<<<< HEAD
-        None => Vec::new(),
-=======
         None => list().0,
->>>>>>> nguyenhien
     };
     let matches = matching_indices(&packages, code);
     match matches.as_slice() {
@@ -133,32 +111,6 @@ pub fn find_by_code(base: Option<&Path>, code: &str) -> Result<Package, String> 
     }
 }
 
-<<<<<<< HEAD
-/// The packages in the folder, by name, and a line for each folder that is not a valid one.
-pub fn list() -> (Vec<Installed>, Vec<String>) {
-    match dir() {
-        Some(base) => loaded_in(&base),
-        None => (Vec::new(), Vec::new()),
-    }
-}
-
-/// Load packages from `base`, which the dialog and prefix lookup use to resolve codes.
-pub fn loaded_in(base: &Path) -> (Vec<Installed>, Vec<String>) {
-    let mut folders: Vec<PathBuf> = Vec::new();
-    if let Ok(entries) = std::fs::read_dir(base) {
-        folders = entries.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.join("generator.toml").is_file()).take(MAX_LISTED).collect();
-        folders.sort();
-    }
-    let mut installed = Vec::new();
-    let mut skipped = Vec::new();
-    for path in folders {
-        match Package::load(&path) {
-            Ok(p) => installed.push(Installed { path, package: Arc::new(p) }),
-            Err(e) => skipped.push(format!("{}: {e}", path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())),
-        }
-    }
-    (installed, skipped)
-=======
 /// The packages in the search roots, and a line for each invalid package.
 pub fn list() -> (Vec<Installed>, Vec<String>) {
     load_roots(search_roots())
@@ -248,17 +200,10 @@ pub fn fingerprint() -> Vec<(PathBuf, Option<std::time::SystemTime>)> {
             (p, modified)
         })
         .collect()
->>>>>>> nguyenhien
 }
 
 /// Installed package summaries, without retaining their tables or script engines.
 pub fn summaries() -> (Vec<GeneratorSummary>, Vec<String>) {
-<<<<<<< HEAD
-    match dir() {
-        Some(base) => list_in(&base),
-        None => (Vec::new(), Vec::new()),
-    }
-=======
     let libraries: std::collections::BTreeMap<_, _> = search_roots().into_iter().collect();
     let (installed, skipped) = list();
     let found = installed
@@ -279,7 +224,6 @@ pub fn summaries() -> (Vec<GeneratorSummary>, Vec<String>) {
         })
         .collect();
     (found, skipped)
->>>>>>> nguyenhien
 }
 
 /// Validate each package in `base` and retain only its listing fields.
@@ -296,10 +240,7 @@ pub fn list_in(base: &Path) -> (Vec<GeneratorSummary>, Vec<String>) {
             Ok(g) => {
                 let prefixes = g.prefixes();
                 found.push(GeneratorSummary {
-<<<<<<< HEAD
-=======
                     library: None,
->>>>>>> nguyenhien
                     id: g.id,
                     name: g.name,
                     description: g.description,

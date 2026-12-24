@@ -665,8 +665,6 @@ fn project_edges_bodies_sketches_and_origin() {
     assert!(s.execute("sketch.project", &json!({"refs": [{"plane": "XY"}]})).is_err(), "parallel plane projects to nothing");
 }
 
-<<<<<<< HEAD
-=======
 /// #34442: a sketch made on a selected construction plane, then Project with that plane still in
 /// the selection next to a face. The plane has no line on itself, and it refused the whole
 /// projection ("the Plane1 plane projects to nothing on this sketch plane"), the face too. The
@@ -688,7 +686,6 @@ fn the_sketchs_own_plane_picked_with_a_face_leaves_the_face_projected() {
     assert!(r.get("already_projected").is_none(), "{r}");
 }
 
->>>>>>> nguyenhien
 /// A construction axis projects as an origin axis does, as its line in the sketch plane, and stays
 /// linked to it: the projection follows when the axis moves and when it is renamed. The report's
 /// steps (#9324): the axis made after the sketch, then moved before it.
@@ -1750,8 +1747,6 @@ fn a_reference_whose_body_is_gone_fails_its_sketch_naming_the_lost_projection() 
     assert!(!error.contains(&name), "{error}");
 }
 
-<<<<<<< HEAD
-=======
 /// #25835: a design saved when a join took a sweep's two collinear walls into the face beside
 /// them named the projected edge past them by that face. A sweep saved before `whole_curves`
 /// sweeps a wall per profile segment, and its join leaves the outer one, a strip, a face of its
@@ -1807,7 +1802,6 @@ fn a_projection_saved_past_an_old_sweep_s_coplanar_strip_is_found_again() {
     assert!(heights(&s).iter().all(|z| (z - 12.6).abs() < 1e-9), "{:?}", heights(&s));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn drawing_on_a_model_vertex_projects_it() {
     let mut s = Session::default();
@@ -3200,8 +3194,6 @@ fn project_to_surface_from_inside_the_body_lands_on_the_picked_side() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Project to Surface with a rectangle wider than the cylinder it is projected onto: its two
 /// upright sides, at x = ±30, run beside the radius-20 wall and miss it, and are left out and
 /// named; its two level sides land, each across the whole near half of the wall, from x = -20
@@ -3408,7 +3400,6 @@ fn project_to_surface_skips_only_a_miss() {
     }
 }
 
->>>>>>> nguyenhien
 /// Project to Surface from a sketch on a pocket's floor onto a bore below it: the floor is a face
 /// of the body the sketch lies on, not the picked face, so the projecting lines go on through it
 /// and the material under it to the top of the bore. The lines meet the bore twice; the curve is
@@ -5043,10 +5034,7 @@ fn a_saved_offset_of_a_shelled_major_arc_reopens_with_its_sources() {
                     outputs: outputs.clone(),
                     distance: 0.8,
                     closed: true,
-<<<<<<< HEAD
-=======
                     free_ends: false,
->>>>>>> nguyenhien
                     topology: None,
                 });
                 outputs

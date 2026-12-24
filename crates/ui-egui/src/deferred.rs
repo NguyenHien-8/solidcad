@@ -199,10 +199,7 @@ impl ChatJobs {
 pub struct DocJobs {
     deferred: Option<Deferred>,
     queue: Vec<(String, Value, u64)>,
-<<<<<<< HEAD
-=======
     redefine_after_finish: Option<(u64, u64, u64)>,
->>>>>>> nguyenhien
     start_after_roll: Option<(String, Option<u64>)>,
     delete_check: Option<DeleteCheck>,
     dim_waiting: Vec<crate::dim_view::Waiting>,
@@ -325,10 +322,7 @@ impl SolveApp {
         DocJobs {
             deferred: std::mem::replace(&mut self.deferred, incoming.deferred),
             queue: std::mem::replace(&mut self.deferred_queue, incoming.queue),
-<<<<<<< HEAD
-=======
             redefine_after_finish: std::mem::replace(&mut self.redefine_after_finish, incoming.redefine_after_finish),
->>>>>>> nguyenhien
             start_after_roll: std::mem::replace(&mut self.start_after_roll, incoming.start_after_roll),
             delete_check: std::mem::replace(&mut self.delete_check, incoming.delete_check),
             dim_waiting: std::mem::replace(&mut self.dim_waiting, incoming.dim_waiting),
@@ -358,14 +352,11 @@ impl SolveApp {
     /// never finish a different sketch that was opened while it computed.
     pub(crate) fn take_sketch_exit(&mut self) -> Option<String> {
         let is_exit = |id: &str| matches!(id, "sketch.finish" | "sketch.cancel");
-<<<<<<< HEAD
-=======
         // An exit in progress has already left the queue. Drop the plane request
         // only when this call actually supersedes its pending Finish.
         if self.redefine_after_finish.is_some_and(|(serial, _, _)| self.heavy_waiting(serial)) {
             self.redefine_after_finish = None;
         }
->>>>>>> nguyenhien
         let pending = self.deferred.as_ref().filter(|job| is_exit(&job.command.0)).map(|job| job.command.0.clone());
         if pending.is_some() {
             self.deferred = None;
@@ -456,24 +447,18 @@ impl SolveApp {
         started.into_iter().flatten().reduce(f64::min)
     }
 
-<<<<<<< HEAD
-=======
     /// Since when the "Computing" toast has had work to show: [`SolveApp::computing_since`]'s, or
     /// Check Drawing's, which holds no command back.
     pub(crate) fn computing_shown_since(&self) -> Option<f64> {
         self.computing_since().into_iter().chain(self.drawing_check.as_ref().map(|check| check.started)).reduce(f64::min)
     }
 
->>>>>>> nguyenhien
     /// Whether the "Computing" toast can stop what it waits for (#8266): a history command or a
     /// delete's check computing off the window thread. A feature edit applying has its own
     /// dialog, with its own Cancel.
     pub fn can_cancel_computing(&self) -> bool {
         self.deferred.is_some()
-<<<<<<< HEAD
-=======
             || self.drawing_check.is_some()
->>>>>>> nguyenhien
             || self.delete_check.is_some()
             || self.start_after_roll.is_some()
             || self.sketch_refreshes.get(&self.session.uid).is_some_and(|job| !job.progress.is_cancelled())
@@ -486,15 +471,10 @@ impl SolveApp {
     /// feature is applying).
     pub fn cancel_computing(&mut self) {
         crate::sketch_view::cancel_refresh(self);
-<<<<<<< HEAD
-        self.deferred = None;
-        self.deferred_queue.clear();
-=======
         crate::drawing_check_job::cancel(self);
         self.deferred = None;
         self.deferred_queue.clear();
         self.redefine_after_finish = None;
->>>>>>> nguyenhien
         self.delete_check = None;
         if let Some(d) = self.params.as_mut() {
             d.close_after_apply = false;
@@ -563,14 +543,11 @@ impl SolveApp {
         }
     }
 
-<<<<<<< HEAD
-=======
     fn heavy_finished(&mut self, serial: u64, result: &Result<Value, String>) {
         crate::dim_view::heavy_finished(self, serial, result);
         self.finish_plane_change(serial, result);
     }
 
->>>>>>> nguyenhien
     /// Each frame: a command whose evaluation is in runs, then the next one waiting starts.
     pub(crate) fn poll_deferred(&mut self, ctx: &egui::Context) {
         crate::sketch_view::poll_refreshes(self, ctx);
@@ -588,11 +565,7 @@ impl SolveApp {
                     // The design changed meanwhile: computed again for the design as it is now.
                     let r = self.run_heavy_as(&id, params, job.serial);
                     if !self.heavy_waiting(job.serial) {
-<<<<<<< HEAD
-                        crate::dim_view::heavy_finished(self, job.serial, &r);
-=======
                         self.heavy_finished(job.serial, &r);
->>>>>>> nguyenhien
                     }
                 } else if !superseded {
                     // This is playback's own completed step, not a manual history edit.
@@ -603,11 +576,7 @@ impl SolveApp {
                     if let Some(params) = param_changes {
                         crate::params_dialog::deferred_change_finished(self, &params, r.as_ref().err().map(String::as_str));
                     }
-<<<<<<< HEAD
-                    crate::dim_view::heavy_finished(self, job.serial, &r);
-=======
                     self.heavy_finished(job.serial, &r);
->>>>>>> nguyenhien
                     if let Ok(out) = &r
                         && id == "body.remove_history"
                     {
@@ -634,11 +603,7 @@ impl SolveApp {
                 crate::params_dialog::deferred_change_finished(self, &params, r.as_ref().err().map(String::as_str));
             }
             if !self.heavy_waiting(serial) {
-<<<<<<< HEAD
-                crate::dim_view::heavy_finished(self, serial, &r);
-=======
                 self.heavy_finished(serial, &r);
->>>>>>> nguyenhien
             }
         }
         if self.deferred.is_none()

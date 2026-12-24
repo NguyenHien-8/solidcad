@@ -629,21 +629,13 @@ fn an_auto_bridge_follows_the_app_to_its_new_port() {
     use crate::Backend;
     use std::cell::Cell;
     use std::rc::Rc;
-<<<<<<< HEAD
-=======
     // The app is bound first, so the free port picked for `gone` can never be its port.
     let (addr, seen) = scripted_app(|_| json!({"ok": true, "result": {"version": "0.52.0", "commit": "abc1234"}}));
     let moved = addr.parse::<std::net::SocketAddr>().unwrap().port();
->>>>>>> nguyenhien
     let gone = {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.local_addr().unwrap().port()
     };
-<<<<<<< HEAD
-    let (addr, seen) = scripted_app(|_| json!({"ok": true, "result": {"version": "0.52.0", "commit": "abc1234"}}));
-    let moved = addr.parse::<std::net::SocketAddr>().unwrap().port();
-=======
->>>>>>> nguyenhien
     let port = Rc::new(Cell::new(Some(gone)));
     let discover = port.clone();
     let token = Some("0123456789abcdef0123456789abcdef");
@@ -1833,8 +1825,6 @@ fn check_parameters_falls_back_per_name_and_says_when_the_restore_failed() {
     assert_eq!(body["measure"]["total"]["volume_mm3"], 12.5, "{body}");
 }
 
-<<<<<<< HEAD
-=======
 /// `render.status` never waits; `call_command {id: "render.status", wait_s}` has the server ask
 /// again until the job has ended (or, with no job, the queue is empty) or the time is up, and the
 /// reply is the last status as a plain call gives it. `wait_s` goes with `render.status` only.
@@ -1997,7 +1987,6 @@ fn a_batch_step_refuses_wait_s() {
     assert_ne!(r["isError"], json!(true), "{r}");
 }
 
->>>>>>> nguyenhien
 /// A reply that shows a sketch's lost projection (the app's "… is lost; delete the projection or
 /// project it again", meant for a person at the sketch) gets one more text block naming the
 /// commands that mend it; a reply without one is as it was.
@@ -3120,23 +3109,15 @@ fn hostile_arguments_never_panic() {
     for def in &defs {
         let name = def["name"].as_str().unwrap();
         // Hostile strings are relative paths: don't let the sweep write files into the crate.
-<<<<<<< HEAD
-        let writes = matches!(name, "save" | "screenshot" | "export");
-=======
         let writes = matches!(name, "save" | "screenshot" | "export" | "finalize_part");
->>>>>>> nguyenhien
         let keys: Vec<String> = def["inputSchema"]["properties"].as_object().unwrap().keys().filter(|k| !(writes && *k == "path")).cloned().collect();
         for k in &keys {
             for v in hostile_values() {
                 let mut args = json!({});
                 // Fill the other required arguments with something plausible.
                 for r in def["inputSchema"]["required"].as_array().into_iter().flatten() {
-<<<<<<< HEAD
-                    args[r.as_str().unwrap()] = json!("Body1");
-=======
                     let rk = r.as_str().unwrap();
                     args[rk] = if writes && rk == "path" { json!("") } else { json!("Body1") };
->>>>>>> nguyenhien
                 }
                 args[k.as_str()] = v;
                 if name == "screenshot" && (k == "width" || k == "height") {
@@ -3147,12 +3128,9 @@ fn hostile_arguments_never_panic() {
                 n += 1;
             }
         }
-<<<<<<< HEAD
-=======
         if name == "conjure_mode" {
             let _ = raw_tool(&mut s, "conjure_mode", json!({"enable": false}));
         }
->>>>>>> nguyenhien
     }
     assert!(n > 100);
     // Execute every command with hostile params through MCP too.
@@ -3255,8 +3233,6 @@ fn list_commands_narrows_by_prefix_panel_fields_and_page() {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn list_commands_projects_ribbon_placements() {
     let mut s = server();
@@ -3275,7 +3251,6 @@ fn list_commands_projects_ribbon_placements() {
     );
 }
 
->>>>>>> nguyenhien
 /// Compatibility shim (docs/compatibility.md): a design saved before the rename (old extension
 /// and format tag) still opens through MCP, by its contents.
 #[test]
@@ -3843,8 +3818,6 @@ fn screenshot_renders_a_saved_named_view() {
     assert_eq!(shot(&mut s, "iso"), iso);
 }
 
-<<<<<<< HEAD
-=======
 /// The `camera` of `screenshot` names `view.apply`'s camera keys, both forms of it: agents give a
 /// camera by the point it looks from, and that renders the same picture as its angles.
 #[test]
@@ -3876,7 +3849,6 @@ fn screenshot_takes_a_camera_by_its_eye_as_view_apply_does() {
     assert_eq!(with_metadata, by_angles);
 }
 
->>>>>>> nguyenhien
 /// `fit: true` frames the whole model from where a camera looks: from far away and from close by
 /// in the same direction, the fitted pictures are the same; without it the far one stays far.
 #[test]
@@ -3976,8 +3948,6 @@ fn headless_screenshot_labels_visible_bodies_and_reports_occlusion() {
     assert_eq!(info["hidden"], json!([{"body":"Rear"}]), "{info}");
 }
 
-<<<<<<< HEAD
-=======
 /// A screenshot's own `hide`, `isolate` and `opacity` show the part inside another without
 /// changing the design: the hidden body has no pixels in that picture, and the next picture and
 /// the design's undo history are as before.
@@ -4029,7 +3999,6 @@ fn headless_screenshot_hides_isolates_and_fades_bodies_for_one_picture() {
     assert!(shot["result"]["content"][0]["text"].as_str().unwrap().contains("`hide`"), "{shot}");
 }
 
->>>>>>> nguyenhien
 /// Bridged to an app, guides and labels ask for a model render and travel with it. Without
 /// either the window is captured as before. Window captures cannot have these options.
 #[test]
@@ -4085,10 +4054,6 @@ fn bridged_screenshots_with_guides_or_labels_are_model_renders() {
     let (calls, r) = shoot(json!({"source": "model", "grid": false}), true);
     assert!(r["isError"] != json!(true), "{r}");
     assert_eq!(calls, [("ui.render".to_string(), json!({"path": path, "width": 64, "height": 48, "grid": false}))]);
-<<<<<<< HEAD
-    // The window shows what it shows: nothing is called, and the error says what to ask for.
-    for args in [json!({"source": "window", "grid": false, "view": "top"}), json!({"source": "window", "labels": "bodies", "view": "top"})] {
-=======
     // A picture's own Show/Hide and Opacity make it a model render and travel with it.
     let opacity = json!([{"percent": 25, "bodies": ["Shell"]}]);
     let (calls, r) = shoot(json!({"hide": ["Shell"], "isolate": [[4]], "opacity": opacity}), true);
@@ -4101,7 +4066,6 @@ fn bridged_screenshots_with_guides_or_labels_are_model_renders() {
         json!({"source": "window", "labels": "bodies", "view": "top"}),
         json!({"source": "window", "hide": ["Shell"], "view": "top"}),
     ] {
->>>>>>> nguyenhien
         let (calls, r) = shoot(args, true);
         assert_eq!(r["isError"], json!(true), "{r}");
         assert!(r["content"][0]["text"].as_str().unwrap().contains("source"), "{r}");
@@ -4158,14 +4122,11 @@ fn bridged_screenshot_checks_for_labels_before_moving_the_view_or_writing() {
             assert_eq!(methods, &["control.capabilities"]);
             assert_eq!(std::fs::read(&path).unwrap(), b"existing picture");
             assert!(reply["content"][0]["text"].as_str().unwrap().contains("does not advertise body labels"), "{reply}");
-<<<<<<< HEAD
-=======
             // Nor does it take a picture's own Show/Hide: refused, not drawn as the design is.
             use crate::Backend;
             let hide = json!({"hide": ["Shell"], "path": path});
             assert_eq!(remote.call("ui.render", hide).unwrap_err(), crate::backend::PICTURE_SHOWN_NOT_ADVERTISED);
             assert_eq!(std::fs::read(&path).unwrap(), b"existing picture");
->>>>>>> nguyenhien
         }
     }
 }
@@ -4982,11 +4943,8 @@ fn skills_name_only_real_tools_and_commands() {
     let docs = [
         include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")),
         include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md")),
-<<<<<<< HEAD
-=======
         include_str!("conjure_skill.md"),
         include_str!("conjure_reference.md"),
->>>>>>> nguyenhien
         include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md")),
         include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md")),
         include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")),
@@ -6192,8 +6150,6 @@ fn batch_runs_a_script_file() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-<<<<<<< HEAD
-=======
 /// #34235: a script file's `timeline.add` steps get the design format its `about` names, as
 /// `solidcraft-cli run` and `engine.script` give them, so `batch` with `path` replays the file as
 /// they do; a step that names its own format, and every other step, is left as written.
@@ -6219,7 +6175,6 @@ fn a_script_file_gives_its_steps_its_format() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
->>>>>>> nguyenhien
 /// Batch steps may name the tools an agent knows: `list_commands` and `set_parameter` run as
 /// engine.commands (filtered as the tool filters) and parameters.change; tools that can't be
 /// steps fail the batch before anything is sent.
@@ -6276,19 +6231,12 @@ fn batch_steps_may_name_tools() {
             {"command": "list_commands", "params": {"filter": "solid.box"}},
             {"command": "execute", "params": {"command": "solid.sphere", "params": {"radius": 2, "center": [100, 0, 0]}}},
             {"command": "describe_command", "params": {"id": "solid.box"}},
-<<<<<<< HEAD
-        ]}),
-    );
-    assert_eq!(r["completed"], 5, "{r}");
-    assert!(r["results"][4]["input"]["properties"].get("operation").is_some(), "{r}");
-=======
             {"command": "describe_command", "params": {"id": "solid.box", "schemas": true}},
         ]}),
     );
     assert_eq!(r["completed"], 6, "{r}");
     assert!(r["results"][4]["input"].is_string(), "{r}");
     assert!(r["results"][5]["input"]["properties"].get("operation").is_some(), "{r}");
->>>>>>> nguyenhien
     let ids: Vec<&str> = r["results"][2].as_array().unwrap().iter().filter_map(|c| c["id"].as_str()).collect();
     assert!(!ids.is_empty() && ids.iter().all(|id| id.contains("solid.box")), "{ids:?}");
     assert!(volume(&mut s) > 4000.0);
@@ -7791,15 +7739,9 @@ fn initialize_advertises_resources_prompts_and_completions_capabilities() {
     let init =
         call(&mut s, 1, "initialize", json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}));
     let caps = &init["result"]["capabilities"];
-<<<<<<< HEAD
-    assert_eq!(caps["tools"], json!({"listChanged": false}), "{caps}");
-    assert_eq!(caps["resources"], json!({"subscribe": true, "listChanged": true}), "{caps}");
-    assert_eq!(caps["prompts"], json!({"listChanged": false}), "{caps}");
-=======
     assert_eq!(caps["tools"], json!({"listChanged": true}), "{caps}");
     assert_eq!(caps["resources"], json!({"subscribe": true, "listChanged": true}), "{caps}");
     assert_eq!(caps["prompts"], json!({"listChanged": true}), "{caps}");
->>>>>>> nguyenhien
     assert_eq!(caps["completions"], json!({}), "{caps}");
 }
 
@@ -8139,10 +8081,7 @@ fn batch_dry_run_refuses_disk_writing_and_external_steps_without_touching_disk_o
         (json!({"command": "parameters.export", "params": {"path": csv_path.to_string_lossy()}}), "parameters.export"),
         (json!({"command": "assembly.bom", "params": {"path": csv_path.to_string_lossy()}}), "assembly.bom"),
         (json!({"command": "panel.open", "params": {}}), "panel.open"),
-<<<<<<< HEAD
-=======
         (json!({"command": "VIEW.QUICK_MEASURE", "params": {"on": true}}), "view.quick_measure"),
->>>>>>> nguyenhien
     ] {
         let r = raw_tool(&mut s, "batch", json!({"dry_run": true, "commands": [extra_box.clone(), step.clone()]}));
         assert_eq!(r["result"]["isError"], true, "{step}: {r}");
@@ -8624,8 +8563,6 @@ fn bridged_pending_wait_emits_progress_notifications_when_progress_token_supplie
     assert!(messages[reply2_idx]["result"]["content"][0]["text"].as_str().unwrap_or_default().contains("\"filleted\": true"));
 }
 
-<<<<<<< HEAD
-=======
 /// Long bridged `batch` calls (`Request::once`) emit MCP `notifications/progress` while waiting
 /// for the app's reply when `_meta.progressToken` is supplied, preserve the reply unchanged, and
 /// emit none when `_meta.progressToken` is omitted (#32750).
@@ -8724,7 +8661,6 @@ fn bridged_batch_emits_progress_notifications_before_reply_when_progress_token_s
     assert!(messages[reply2_idx]["result"]["content"][0]["text"].as_str().unwrap_or_default().contains("\"batch_done\": true"));
 }
 
->>>>>>> nguyenhien
 /// Out-of-band MCP `notifications/cancelled` cancels a matching in-flight bridged call via
 /// `Remote::side_channel()` → `control.cancel` and ignores mismatched `requestId`s.
 #[test]
@@ -10053,8 +9989,6 @@ fn bridged_calls_without_document_act_on_the_tab_this_client_turned_to() {
     assert!(said.contains("no longer open") && said.contains("made-2"), "{said}");
 }
 
-<<<<<<< HEAD
-=======
 /// A hosts file can point `localhost` at another machine: neither the calls nor the subscription,
 /// which opens a socket of its own, goes there, so the token stays on this machine. The
 /// subscription goes to the app here when the name also resolves to it.
@@ -10098,7 +10032,6 @@ fn a_remapped_localhost_never_gets_the_subscription() {
     assert_eq!((&asked["method"], &asked["token"]), (&json!("control.subscribe"), &json!("secret")));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn remote_control_subscribe_pushes_changes_without_idle_revision_polling() {
     use std::io::{BufRead, Write};
@@ -10464,8 +10397,6 @@ fn document_scoped_batch_preserves_explicit_app_refusal() {
     let _log = seen.lock().unwrap();
 }
 
-<<<<<<< HEAD
-=======
 fn conjure_server(text_only: bool) -> Server {
     solidcraft_engine_app::install();
     Server::new(Box::new(Headless::default())).with_options(crate::Options {
@@ -11005,7 +10936,6 @@ fn conjure_batch_keeps_valid_box_when_design_already_has_open_surface_body() {
     assert_eq!(added["closed"], true, "AddedBox must be a closed solid: {post}");
 }
 
->>>>>>> nguyenhien
 /// The calls the server makes of its session refuse text or list `params` too: each ran the
 /// command as if it had none.
 #[test]
@@ -11347,13 +11277,10 @@ fn run_script_dry_run_returns_the_deltas_and_changes_nothing() {
     assert_eq!(r["error"]["command"], "file.save", "{r}");
     assert!(r["error"]["message"].as_str().is_some_and(|m| m.contains("dry run")), "{r}");
     assert!(!path.exists());
-<<<<<<< HEAD
-=======
     let r = failed_script(&mut s, json!({"dry_run": true, "source": "view.quick_measure({})"}));
     assert_eq!(r["error"]["command"], "view.quick_measure", "{r}");
     assert!(r["error"]["message"].as_str().is_some_and(|m| m.contains("dry run")), "{r}");
     assert_eq!(r["steps"], json!([]), "{r}");
->>>>>>> nguyenhien
     // Bad arguments are refused before anything runs.
     for args in [json!({"source": "1", "dry_run": "maybe"}), json!({"code": "1"})] {
         let r = raw_tool(&mut s, "run_script", args);
@@ -11361,8 +11288,6 @@ fn run_script_dry_run_returns_the_deltas_and_changes_nothing() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #35343: a `run_script` that only reads before failing (or in `dry_run: true`) forgets its
 /// checkpoint without restoring it, so the design revision and dirty state stay untouched and the
 /// reply reports `commands: 0`, `rolled_back: false`, `undone: 0`. When a mutating step ran before
@@ -11676,7 +11601,6 @@ fn run_script_failed_non_read_command_restores_checkpoint() {
     assert_eq!(spy.headless.session.active_sketch, None);
 }
 
->>>>>>> nguyenhien
 /// A dry run never writes a file (review of #33429): every command that writes one, by batch's
 /// shared list or by its effect given a path, is refused inside a `run_script` dry run before it
 /// runs, and no file appears. `drawing.save_file` is on the list, for `batch` too.
@@ -11753,13 +11677,6 @@ fn strict_mcp_suggestions_guide_common_agent_mistakes_without_fuzzing() {
     // Unknown command ranking: dot-prefix, namespace primary verb, CAD synonyms, solidcraft. prefix, describe parity.
     assert!(err_text(&mut s, "execute", json!({"command": "sketch.line.two_point", "params": {}})).contains("closest: `sketch.line`"));
     assert!(err_text(&mut s, "execute", json!({"command": "body.appearance", "params": {}})).contains("closest: `appearance.assign`"));
-<<<<<<< HEAD
-    assert!(err_text(&mut s, "execute", json!({"command": "solid.fuse", "params": {}})).contains("closest: `solid.combine`"));
-    assert!(err_text(&mut s, "execute", json!({"command": "feature.update", "params": {}})).contains("closest: `timeline.edit`"));
-    assert!(err_text(&mut s, "execute", json!({"command": "solidcraft.skill_reference", "params": {}})).contains("is an MCP tool"));
-    assert!(err_text(&mut s, "describe_command", json!({"id": "timeline.update"})).contains("did you mean `timeline.edit`"));
-    assert!(err_text(&mut s, "describe_command", json!({"id": "body.set_appearance"})).contains("did you mean `appearance.assign`"));
-=======
     assert!(err_text(&mut s, "execute", json!({"command": "material.set", "params": {}})).contains("closest: `material.assign`"));
     assert!(err_text(&mut s, "execute", json!({"command": "solid.fuse", "params": {}})).contains("closest: `solid.combine`"));
     assert!(err_text(&mut s, "execute", json!({"command": "body.move", "params": {}})).contains("closest: `solid.move`"));
@@ -11797,7 +11714,6 @@ fn strict_mcp_suggestions_guide_common_agent_mistakes_without_fuzzing() {
     assert!(b_compact["results"][0]["input"].is_string(), "{b_compact}");
     let b_full = tool(&mut s, "batch", json!({"commands": [{"command": "describe_command", "params": {"id": "solid.box", "schemas": true}}]}));
     assert!(b_full["results"][0]["input"]["properties"].is_object(), "{b_full}");
->>>>>>> nguyenhien
 
     // Dotted feature.field on set_parameter (direct and batch) errors with timeline.inspect / timeline.edit hint,
     // while valid namespaced user parameters (e.g. `servo.width`) succeed in both.
@@ -11817,11 +11733,7 @@ fn strict_mcp_suggestions_guide_common_agent_mistakes_without_fuzzing() {
     let servo_width = listed["parameters"].as_array().and_then(|ps| ps.iter().find(|p| p["name"] == "servo.width"));
     assert_eq!(servo_width.and_then(|p| p["value"].as_f64()), Some(35.0), "{listed}");
 
-<<<<<<< HEAD
-    // Batch preflight enriches strict parameter rejections without fuzzing.
-=======
     // Batch preflight and run_script enrich strict parameter rejections without fuzzing.
->>>>>>> nguyenhien
     let e = err_text(
         &mut s,
         "batch",
@@ -11832,20 +11744,6 @@ fn strict_mcp_suggestions_guide_common_agent_mistakes_without_fuzzing() {
     let e = err_text(&mut s, "batch", json!({"commands": [{"command": "solid.box", "params": {"center": [0, 0, 5], "size": [40, 30, 10]}}]}));
     assert!(e.contains("unknown key `size`") && e.contains("length") && e.contains("width") && e.contains("height"), "{e}");
 
-<<<<<<< HEAD
-    // Appearance object under `appearance` is strictly rejected instead of silently clearing to null.
-    tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
-    let e = err_text(&mut s, "execute", json!({"command": "appearance.assign", "params": {"bodies": ["Body1"], "appearance": {"color": "#2f353d"}}}));
-    assert!(e.contains("preset name string") && e.contains("top-level keys"), "{e}");
-
-    // Missing body in body_topology lists existing bodies.
-    let e = err_text(&mut s, "body_topology", json!({"body": "Cube"}));
-    assert!(e.contains("no body `Cube`") && e.contains("existing bodies: `Body1`"), "{e}");
-
-    // Degree-valued FOV on screenshot is rejected with a radians hint.
-    let e = err_text(&mut s, "screenshot", json!({"camera": {"target": [0, 0, 0], "yaw": 0.5, "pitch": 0.5, "distance": 50, "fov": 32}}));
-    assert!(e.contains("radians") && e.contains("0.56"), "{e}");
-=======
     let e = err_text(&mut s, "execute", json!({"command": "solid.box", "params": {"center": [0, 0, 5], "size": [40, 30, 10]}}));
     assert!(e.contains("length") && e.contains("width") && e.contains("height"), "{e}");
 
@@ -11940,5 +11838,4 @@ fn docs_mcp_md_names_the_core_tools_and_gives_each_tool_one_row_with_every_param
             }
         }
     }
->>>>>>> nguyenhien
 }

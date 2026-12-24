@@ -675,8 +675,6 @@ fn hidden(a: &[(String, String)]) -> bool {
             .is_some_and(|s| s.split(';').filter_map(|d| d.split_once(':')).any(|(k, v)| k.trim().eq_ignore_ascii_case("display") && none(v)))
 }
 
-<<<<<<< HEAD
-=======
 /// What an element says of its own `visibility` (SVG 1.1, 11.5), as an attribute or in `style`
 /// (a `style` declaration that is valid wins over the attribute): `Some(false)` for `hidden` and
 /// `collapse`, `Some(true)` for `visible`, and `None` for `inherit` and anything else, which
@@ -713,7 +711,6 @@ fn own_visibility(a: &[(String, String)]) -> Option<bool> {
     }
 }
 
->>>>>>> nguyenhien
 /// Whether an element's contents are only drawn through a reference (#11039): the contents of
 /// `defs`, `clipPath`, `mask`, `symbol`, `marker` and `pattern` are not drawn where they stand.
 fn defined_only(name: &str) -> bool {
@@ -747,8 +744,6 @@ fn corner_radii(l: &Lengths, w: f64, h: f64) -> (f64, f64) {
     if rx > 0.0 && ry > 0.0 { (rx, ry) } else { (0.0, 0.0) }
 }
 
-<<<<<<< HEAD
-=======
 /// `a * b / c`, taken as `a` times the ratio first so that a `viewBox` of 1e308 does not overflow the
 /// product, and the other way round where that ratio itself overflows.
 fn scaled(a: f64, b: f64, c: f64) -> f64 {
@@ -756,7 +751,6 @@ fn scaled(a: f64, b: f64, c: f64) -> f64 {
     if r.is_finite() { r } else { a / c * b }
 }
 
->>>>>>> nguyenhien
 /// The root element's transformation (user units to millimetres, y flipped) and its sheet in
 /// user units (`viewBox`, else `width` and `height` as a box at the origin), when it has one.
 /// With both `width` and `height`, the `viewBox` is fitted to that box as the root's
@@ -764,8 +758,6 @@ fn scaled(a: f64, b: f64, c: f64) -> f64 {
 fn root_transform(a: &[(String, String)], px_mm: f64) -> (Tf, Option<[f64; 4]>) {
     let vb = attr(a, "viewBox").map(numbers).filter(|v| v.len() == 4);
     let (w, h) = (attr(a, "width").and_then(|v| length_mm(v, px_mm)), attr(a, "height").and_then(|v| length_mm(v, px_mm)));
-<<<<<<< HEAD
-=======
     // With only one of the two given, the other follows from the shape of the `viewBox`, as an `auto`
     // size takes the intrinsic ratio: a root 100 mm wide with a 200 by 100 `viewBox` is 50 mm high.
     let missing = |k: &str| attr(a, k).is_none();
@@ -774,7 +766,6 @@ fn root_transform(a: &[(String, String)], px_mm: f64) -> (Tf, Option<[f64; 4]>) 
         (None, Some(h), Some(v)) if missing("width") && h > 0.0 && v[2] > 0.0 && v[3] > 0.0 => (Some(scaled(h, v[2], v[3])), Some(h)),
         _ => (w, h),
     };
->>>>>>> nguyenhien
     let ((sx, sy, tx, ty), ox, oy, sheet) = match (vb, w, h) {
         (Some(v), Some(w), Some(h)) if v[2] > 0.0 && v[3] > 0.0 => (fitted(a, w, h, v[2], v[3]), v[0], v[1], Some([v[0], v[1], v[2], v[3]])),
         (Some(v), _, _) => ((px_mm, px_mm, 0.0, 0.0), v[0], v[1], (v[2] > 0.0 && v[3] > 0.0).then_some([v[0], v[1], v[2], v[3]])),
@@ -954,11 +945,8 @@ struct Reference {
     size: Viewport,
     /// The viewport the reference stands in, in user units.
     containing: Viewport,
-<<<<<<< HEAD
-=======
     /// Whether the reference's own `visibility` is hidden: what it points at inherits that.
     hidden: bool,
->>>>>>> nguyenhien
 }
 
 /// The state of reading an SVG document: the file, the elements its references point at, and the
@@ -994,11 +982,8 @@ impl SvgReader<'_> {
         let mut rd = Reader::from_reader(part.as_bytes());
         let mut buf = Vec::new();
         let mut stack: Vec<Tf> = Vec::new();
-<<<<<<< HEAD
-=======
         // The `visibility` in force inside each open element, in step with `stack`.
         let mut shown: Vec<bool> = Vec::new();
->>>>>>> nguyenhien
         let mut root: Option<Tf> = None;
         // The viewport the elements of this range stand in, in user units: the one the reference
         // that points at them stands in, else the one the root element establishes.
@@ -1025,10 +1010,7 @@ impl SvgReader<'_> {
                 Event::Empty(e) => (Some(e.clone()), true),
                 Event::End(_) => {
                     stack.pop();
-<<<<<<< HEAD
-=======
                     shown.pop();
->>>>>>> nguyenhien
                     if after_text.is_some_and(|d| stack.len() <= d) {
                         after_text = None;
                     }
@@ -1106,12 +1088,9 @@ impl SvgReader<'_> {
             // A `symbol` or `svg` a reference points at is drawn in the box the reference gives it,
             // not where it is defined (#15538).
             let referenced = first && target.is_some() && matches!(name.as_str(), "symbol" | "svg");
-<<<<<<< HEAD
-=======
             // `visibility` is inherited, and a descendant may show again what its parent hides
             // (SVG 1.1, 11.5): a hidden element draws nothing itself but its contents are read.
             let visible = own_visibility(&a).unwrap_or_else(|| shown.last().copied().unwrap_or(!target.is_some_and(|r| r.hidden)));
->>>>>>> nguyenhien
             first = false;
             if depth > 0 {
                 // A reference multiplies the work: the same element can be drawn many times over.
@@ -1135,29 +1114,18 @@ impl SvgReader<'_> {
                 }
             } else if nested_svg {
                 let at = Lengths { a: &a, px_mm: self.px_mm, viewport: containing };
-<<<<<<< HEAD
-                match reference_tf(&a, self.px_mm, Reference { size: Viewport::default(), containing }) {
-=======
                 match reference_tf(&a, self.px_mm, Reference { size: Viewport::default(), containing, hidden: false }) {
->>>>>>> nguyenhien
                     Ref::Draw(t, inside) => pointed = Some((Tf::translate(at.x("x"), at.y("y")).mul(t), inside)),
                     Ref::Nothing => nothing = true,
                 }
             }
-<<<<<<< HEAD
-            if skip_from.is_some() || nothing || not_drawn(&name, &a, referenced) {
-=======
             // A hidden `text` is left out with what it holds.
             if skip_from.is_some() || nothing || not_drawn(&name, &a, referenced) || (name == "text" && !visible) {
->>>>>>> nguyenhien
                 // Keep the stack in step with the end tags; draw nothing until this element closes.
                 if !empty {
                     skip_from = skip_from.or(Some(stack.len()));
                     stack.push(parent);
-<<<<<<< HEAD
-=======
                     shown.push(visible);
->>>>>>> nguyenhien
                     if stack.len() > MAX_DEPTH {
                         return Err(IoError::Invalid("SVG nested too deeply".into()));
                     }
@@ -1191,10 +1159,7 @@ impl SvgReader<'_> {
             // What the element gives as coordinates and lengths, in user units.
             let l = Lengths { a: &a, px_mm: self.px_mm, viewport: containing };
             match name.as_str() {
-<<<<<<< HEAD
-=======
                 _ if !visible && name != "use" => {}
->>>>>>> nguyenhien
                 "path" => path(&mut self.out, tf, attr(&a, "d").unwrap_or(""))?,
                 "line" => self.out.line(tf, Vec2::new(l.x("x1"), l.y("y1")), Vec2::new(l.x("x2"), l.y("y2")))?,
                 "rect" => {
@@ -1275,11 +1240,7 @@ impl SvgReader<'_> {
                         if !self.ids.contains_key(id) {
                             self.out.left_out.missing_ids += 1;
                         }
-<<<<<<< HEAD
-                        self.read_reference(id, at, depth, Reference { size, containing })?;
-=======
                         self.read_reference(id, at, depth, Reference { size, containing, hidden: !visible })?;
->>>>>>> nguyenhien
                     } else if !href.is_empty() {
                         self.out.left_out.other_files += 1;
                     }
@@ -1305,10 +1266,7 @@ impl SvgReader<'_> {
                     containing = inside;
                 }
                 stack.push(tf);
-<<<<<<< HEAD
-=======
                 shown.push(visible);
->>>>>>> nguyenhien
                 if stack.len() > MAX_DEPTH {
                     return Err(IoError::Invalid("SVG nested too deeply".into()));
                 }
@@ -1580,8 +1538,6 @@ mod tests {
         assert!(near(sheet.0, 5.0, -10.0) && near(sheet.1, 15.0, 0.0), "{sheet:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// A root with a `width` but no `height` (or the reverse) takes the other from the shape of its
     /// `viewBox`, as an `auto` size does: 100 mm wide over a 200 by 100 `viewBox` is 50 mm high, half a
     /// millimetre to the unit. It was read at a pixel to the unit, 52.9 mm wide.
@@ -1611,7 +1567,6 @@ mod tests {
         assert!(matches!(g.as_slice(), [Geom2::Line(a, b)] if near(*a, 0.0, -25.0) && near(*b, 100.0, -75.0)), "{g:?}");
     }
 
->>>>>>> nguyenhien
     /// The parser recurses over groups and reads numbers out of a document the user did not write,
     /// so none of these may panic: `catch_unwind` turns one into a failed test, the way
     /// `hostile_files_never_panic` does for STEP (solidcraft#469).
@@ -1916,8 +1871,6 @@ mod tests {
         assert_eq!(g.len(), 5, "{g:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// `visibility` hides an element's own drawing but not its contents, and a descendant can show
     /// again what its parent hides (SVG 1.1, 11.5); a reference inherits the reference's value.
     #[test]
@@ -1955,7 +1908,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A `text` element's characters are all of its character data. XML hands a reference in it
     /// (`&amp;`, `&#65;`) and a CDATA section over apart from the text around them, and each is
     /// part of the text. An element with no characters draws no text, whatever another holds.

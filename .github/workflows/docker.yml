@@ -1,23 +1,13 @@
 # The web app as a container image on GitHub's container registry, for self-hosting
 # (packaging/docker; the book's "Self-hosting with Docker"):
 #
-<<<<<<< HEAD
-#   ghcr.io/<owner>/solidcraft-web:latest   the latest published release
-=======
 #   ghcr.io/<owner>/solidcraft-web:latest   the release GitHub marks Latest, never a pre-release
->>>>>>> nguyenhien
 #   ghcr.io/<owner>/solidcraft-web:0.14.0   a release (also 0.14); pre-releases get only their version
 #   ghcr.io/<owner>/solidcraft-web:edge     main
 #
 # For linux/amd64 and linux/arm64. The site is built here, as Pages and Release build it, and
 # passed to the Dockerfile as its `site` stage. Pull requests that touch the image build and
 # smoke-test it without publishing. Releases published by an agent or maintainer trigger this;
-<<<<<<< HEAD
-# the nightly pre-releases (made with GITHUB_TOKEN) do not.
-# A release whose image is missing can be published again from Actions › Docker › Run workflow, with
-# `tag` set to its tag (and `latest` ticked for the newest release only); the run builds that tag with this
-# workflow and checks that its version reached the registry.
-=======
 # the nightly pre-releases (made with GITHUB_TOKEN) do not. A pre-release is built when it is published
 # (`published`). When it becomes a full release (`released`), `latest` and 0.14 move to that same image,
 # with no new build; a release published as a full one is built by its `released` event alone.
@@ -25,7 +15,6 @@
 # `tag` set to its tag; the run builds that tag with this workflow and checks that its version reached the
 # registry. With `latest` ticked (for the newest release only), an image that is there already is not built
 # again: `latest` moves to it.
->>>>>>> nguyenhien
 name: Docker
 
 on:
@@ -33,19 +22,11 @@ on:
     branches: [main]
     # The image holds the web app only: documentation, test data and the GitHub bots' scripts can't
     # change it, so a push touching only those builds nothing (edge stays at the last code change).
-<<<<<<< HEAD
-    # ATTRIBUTION.md is the exception among the Markdown files: the app embeds it (Help, About).
-    # The last matching pattern wins.
-    paths: ["**", "!docs/**", "!**/*.md", "ATTRIBUTION.md", "!tests/**", "!scripts/claim/**", "!scripts/triage/**"]
-  release:
-    types: [published]
-=======
     # ATTRIBUTION.md ships as a standalone document and is read in Help > About.
     # The last matching pattern wins.
     paths: ["**", "!docs/**", "!**/*.md", "ATTRIBUTION.md", "!tests/**", "!scripts/claim/**", "!scripts/triage/**"]
   release:
     types: [published, released]
->>>>>>> nguyenhien
   pull_request:
     paths: ["packaging/docker/**", ".github/workflows/docker.yml"]
   workflow_dispatch:
@@ -76,10 +57,6 @@ env:
   TRUNK_VERSION: v0.21.14
 
 jobs:
-<<<<<<< HEAD
-  image:
-    if: ${{ !github.event.repository.private }}
-=======
   # Which tags this release gets, and `latest` moved at once when its image is in the registry already.
   release:
     if: ${{ !github.event.repository.private && (github.event_name == 'release' || inputs.tag != '') }}
@@ -148,7 +125,6 @@ jobs:
     needs: release
     # Without a release (main, a pull request) the job above is skipped and this one builds.
     if: ${{ !cancelled() && !github.event.repository.private && needs.release.result != 'failure' && needs.release.outputs.build != 'false' }}
->>>>>>> nguyenhien
     # The web app's release build takes about 55 minutes from cold on 2 vCPUs, past a 60-minute limit:
     # build it on the runner and with the time the Pages build has.
     runs-on: blacksmith-8vcpu-ubuntu-2404
@@ -182,15 +158,12 @@ jobs:
       - name: Build the web app
         working-directory: apps/solidcraft-web
         run: trunk build --release
-<<<<<<< HEAD
-=======
       - name: Stage the web app licence documents
         run: |
           if [[ -f packaging/env.sh ]]; then
             source packaging/env.sh
             if declare -F stage_web_docs >/dev/null; then stage_web_docs "$PWD/dist/web"; fi
           fi
->>>>>>> nguyenhien
       - name: Image name
         id: image
         # Registry names are lower case; a fork's owner may not be.
@@ -200,15 +173,6 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           flavor: |
-<<<<<<< HEAD
-            latest=${{ github.event_name == 'workflow_dispatch' && (inputs.latest && inputs.tag != '' && 'true' || 'false') || 'auto' }}
-          # With a hand-given tag, that tag is the only version source, whichever ref the run started from.
-          tags: |
-            type=semver,pattern={{version}},enable=${{ inputs.tag == '' }}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ inputs.tag == '' }}
-            type=semver,pattern={{version}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
-=======
             latest=${{ needs.release.outputs.latest == 'true' }}
           # With a hand-given tag, that tag is the only version source, whichever ref the run started from.
           tags: |
@@ -216,7 +180,6 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},enable=${{ inputs.tag == '' && needs.release.outputs.full == 'true' }}
             type=semver,pattern={{version}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
             type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' && needs.release.outputs.full == 'true' }}
->>>>>>> nguyenhien
             type=edge,branch=main,enable=${{ inputs.tag == '' }}
             type=ref,event=pr
           labels: |

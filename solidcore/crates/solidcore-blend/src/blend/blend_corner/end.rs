@@ -294,11 +294,7 @@ pub fn end_at_smooth_vertex(
     tan_tol_deg: f64,
     earlier_pass_faces: &[FaceId],
 ) -> Result<bool> {
-<<<<<<< HEAD
-    let found = continuing_edges(
-=======
     let found = continuing_edges_inner(
->>>>>>> nguyenhien
         k,
         target,
         vertex,
@@ -308,10 +304,7 @@ pub fn end_at_smooth_vertex(
         earlier_pass_faces,
         true,
         true,
-<<<<<<< HEAD
-=======
         true,
->>>>>>> nguyenhien
     )?;
     Ok(
         !found.is_empty()
@@ -697,11 +690,6 @@ pub fn continuing_edges(
     first: bool,
     run_out: bool,
 ) -> Result<Vec<EdgeId>> {
-<<<<<<< HEAD
-    let mut found = Vec::new();
-    let fil_edge = edge_of(target, fil_eu)?;
-    let fil_faces = [face_of(target, fil_eu)?, radial_face(target, fil_eu)?];
-=======
     continuing_edges_inner(
         k,
         target,
@@ -757,7 +745,6 @@ fn continuing_edges_inner(
             }
         }
     }
->>>>>>> nguyenhien
     for &eu in all_eus {
         let other = edge_of(target, eu)?;
         if other == fil_edge || found.contains(&other) {
@@ -769,12 +756,8 @@ fn continuing_edges_inner(
         if check_tangential_edgeuse_at_vertex(k, target, eu, vertex, tan_tol_deg)? {
             continue;
         }
-<<<<<<< HEAD
-        // the edge running on along one of the blended edge's faces
-=======
         // the edge running on along one of the blended edge's faces (or between faces smoothly
         // continuing both of the blended edge's faces across tangential edges at `vertex`)
->>>>>>> nguyenhien
         let faces = [face_of(target, eu)?, radial_face(target, eu)?];
         // an edge of a round an earlier pass of this blend made (the rounds that overflow
         // go first) is the other round of one blend: the two meet as the corner of both,
@@ -783,13 +766,9 @@ fn continuing_edges_inner(
         if faces.iter().any(|f| earlier_pass_faces.contains(f)) {
             continue;
         }
-<<<<<<< HEAD
-        let along_its_face = faces.iter().any(|f| fil_faces.contains(f));
-=======
         let along_its_face = faces.iter().any(|f| fil_faces.contains(f))
             || (smooth_cont[0].contains(&faces[0]) && smooth_cont[1].contains(&faces[1]))
             || (smooth_cont[0].contains(&faces[1]) && smooth_cont[1].contains(&faces[0]));
->>>>>>> nguyenhien
         // the other edge leaves the vertex opposite to the blended edge (it runs on;
         // leaving the same way, the two edges meet in a cusp, a knife edge's tip, which
         // nothing continues)
@@ -899,15 +878,6 @@ fn run_on_leaves_the_part(
     if fil_faces.iter().all(|f| other_faces.contains(f)) {
         return Ok(false);
     }
-<<<<<<< HEAD
-    // E's use on the shared face A
-    let eu_a = if other_faces.contains(&fil_faces[0]) {
-        fil_eu
-    } else if other_faces.contains(&fil_faces[1]) {
-        fil_radial
-    } else {
-        return Ok(false);
-=======
     // E's use on the shared face A, or both uses when `other_eu` runs between smooth
     // continuations of both of E's faces (#33409).
     let check_eus: &[EdgeuseId] = if other_faces.contains(&fil_faces[0]) {
@@ -916,7 +886,6 @@ fn run_on_leaves_the_part(
         std::slice::from_ref(&fil_radial)
     } else {
         &[fil_eu, fil_radial]
->>>>>>> nguyenhien
     };
     let fil_edge = edge_of(target, fil_eu)?;
     let other_edge = edge_of(target, other_eu)?;
@@ -946,51 +915,6 @@ fn run_on_leaves_the_part(
             return Ok(false);
         }
     }
-<<<<<<< HEAD
-    let options = BinormalOptions::default();
-    let t_fil = param_at(target, fil_edge)?;
-    let on_a = evaluate_binormal(k, target, eu_a, t_fil, true, &options)?;
-    let Ok(d) = on_a.binormal.unitize() else {
-        return Ok(false);
-    };
-    // past V, along the continuing edge
-    let along = -leave;
-    // (c1, c2, c3) of an edge's curve at V, its parameter turned to run past V along `along`:
-    // the height h over the distance x, both functions of the parameter, differentiated
-    // by x
-    let heights = |target: &Brep, e: EdgeId| -> Result<Option<(f64, f64, f64)>> {
-        let start = at_start(target, e)?;
-        let c = curve_of(target, e)?;
-        let ds = c.evaluate(k, param_at(target, e)?, 3, !start, true)?;
-        // a kind that returns fewer derivatives than asked: undecided, the cap stays
-        let (Some(&d1), Some(&d2), Some(&d3)) = (ds.get(1), ds.get(2), ds.get(3)) else {
-            return Ok(None);
-        };
-        let (mut d1, mut d3) = (d1, d3);
-        if d1.dot(along) < 0.0 {
-            d1 = -d1;
-            d3 = -d3;
-        }
-        let x1 = d1.dot(along);
-        if x1 <= 0.0 {
-            return Ok(None);
-        }
-        let (x2, x3) = (d2.dot(along), d3.dot(along));
-        let (h1, h2, h3) = (d1.dot(d), d2.dot(d), d3.dot(d));
-        let c1 = h1 / x1;
-        // h'' x' - h' x'', the second derivative by x times x'^3
-        let turn = h2 * x1 - h1 * x2;
-        let c2 = turn / (2.0 * x1 * x1 * x1);
-        let c3 = ((h3 * x1 - h1 * x3) * x1 - 3.0 * x2 * turn) / (6.0 * x1 * x1 * x1 * x1 * x1);
-        Ok(Some((c1, c2, c3)))
-    };
-    let (Some((e1, e2, e3)), Some((o1, o2, o3))) =
-        (heights(target, fil_edge)?, heights(target, other_edge)?)
-    else {
-        return Ok(false);
-    };
-=======
->>>>>>> nguyenhien
     // over the shorter of the two edges' chords from V
     let at = vertex::point(target, vertex)?;
     let mut span = BIG_DOUBLE;
@@ -1002,18 +926,6 @@ fn run_on_leaves_the_part(
     if !(span > 0.0 && span < BIG_DOUBLE) {
         return Ok(false);
     }
-<<<<<<< HEAD
-    let tol = zone_tol3d(k, target.face(face_of(target, eu_a)?)?.tolerance);
-    // the bend: the part stands across the blend run on from V on
-    if depth_under_edge_continued(o1 - e1, o2 - e2, span) > tol {
-        return Ok(false);
-    }
-    let second = (o2 - e2) * span * span;
-    if second.abs() > (o3.abs() + e3.abs()) * span * span * span {
-        return Ok(second > tol);
-    }
-    Ok(o3 * span * span * span > tol)
-=======
     let options = BinormalOptions::default();
     let t_fil = param_at(target, fil_edge)?;
     // past V, along the continuing edge
@@ -1073,7 +985,6 @@ fn run_on_leaves_the_part(
         }
     }
     Ok(true)
->>>>>>> nguyenhien
 }
 
 /// How deep the bend at V takes the continuing edge E' under the blended edge E continued,

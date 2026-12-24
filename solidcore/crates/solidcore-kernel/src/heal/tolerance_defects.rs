@@ -112,13 +112,10 @@ pub const MAX_EDGES: usize = 1 << 20;
 /// to twice the gap it is given).
 pub(super) const GAP_SHARE: f64 = 0.5;
 
-<<<<<<< HEAD
-=======
 /// The share of the distance a cleaned trim may lie from its original below which a tighter
 /// bound changes nothing: the bound is not refined further there.
 const CLEANED_ENOUGH: f64 = 1.0e-3;
 
->>>>>>> nguyenhien
 /// Why an edit was not made: the proof it needs was not found.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Refusal {
@@ -1688,8 +1685,6 @@ pub(super) fn rebind_affected_edges(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Only non-cascading scalar changes belong here.
 #[derive(Clone, Copy)]
 pub(super) enum WidthTarget {
@@ -1795,7 +1790,6 @@ mod width_tests {
     }
 }
 
->>>>>>> nguyenhien
 /// Runs `edit` on `b` with per-edit snapshot/rollback checking local check non-regression.
 /// Returns `Ok(true)` if kept, `Ok(false)` if rolled back.
 pub(super) fn try_non_regressing_local(
@@ -3991,10 +3985,7 @@ fn clean_degenerate_trims(k: &mut Kernel, b: &mut Brep, healed: &mut Healed) -> 
                                 .is_ok()
                                 && reparamed.natural_interval() == orig_ivl;
                             if reparam_ok {
-<<<<<<< HEAD
-=======
                                 let enough = CLEANED_ENOUGH * uv_budget;
->>>>>>> nguyenhien
                                 let uv_diff_res: Result<f64> = (|| {
                                     let orig_c = Curve::from(orig_trim.clone());
                                     let rep_c = Curve::from(reparamed.clone());
@@ -4017,21 +4008,14 @@ fn clean_degenerate_trims(k: &mut Kernel, b: &mut Brep, healed: &mut Healed) -> 
                                             continue;
                                         };
                                         if ta < tb {
-<<<<<<< HEAD
-                                            let d = bounds::curves(
-=======
                                             // (nor below the largest gap so far: the
                                             // bound is the largest of the pieces')
                                             let d = bounds::curves_within(
->>>>>>> nguyenhien
                                                 &orig_c,
                                                 [ta, tb],
                                                 &rep_c,
                                                 [ta, tb],
-<<<<<<< HEAD
-=======
                                                 enough.max(max_diff),
->>>>>>> nguyenhien
                                             )?;
                                             max_diff = max_diff.max(d);
                                         }

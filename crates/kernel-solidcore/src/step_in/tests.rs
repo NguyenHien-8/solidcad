@@ -1255,8 +1255,6 @@ impl PoleLoopBall {
             }
         }
     }
-<<<<<<< HEAD
-=======
     /// The same ball with no vertex loop at its pole: the sphere's face is bounded by rims alone.
     fn bounded_by_rims(centre: [f64; 3], radius: f64) -> Self {
         Self { bounds: Vec::new(), ..Self::new(centre, radius) }
@@ -1302,7 +1300,6 @@ impl PoleLoopBall {
         let disc = self.w.add(format!("ADVANCED_FACE('',(#{disc}),#{plane},.T.)"));
         self.faces.extend([wall, disc]);
     }
->>>>>>> nguyenhien
     /// On a ball about the origin, a square pocket 2 `half` wide about the −y axis, from the sphere in to a flat floor at
     /// y = −`floor`: its rim four arcs of the sphere's circles in the planes x = ±`half` and
     /// z = ±`half`, its walls and floor planes. Each face's loop is put counter-clockwise about
@@ -1496,8 +1493,6 @@ fn a_ball_with_holes_clear_of_its_seam_written_with_a_pole_vertex_loop_imports_w
     assert!(failed.is_empty(), "{failed:#?}");
 }
 
-<<<<<<< HEAD
-=======
 /// #34324: the same ball with neither a seam nor a vertex loop, its sphere's face bounded by the
 /// rims of its holes alone, each run clockwise about the outward normal. Such a face was taken for
 /// what one rim encloses, and the solid came in as the pieces cut out of the ball. One rim bounds
@@ -1732,7 +1727,6 @@ fn a_domed_peg_whose_domes_rim_is_written_the_wrong_way_keeps_its_dome() {
     }
 }
 
->>>>>>> nguyenhien
 /// A 30 × 30 × 10 block with a Ø14 hole through it, its top edge rounded at 1 mm, as SolidCraft
 /// 0.30.1 wrote it after reading its own file (#17929): the round on a SURFACE_OF_REVOLUTION of
 /// a rational circle, which got no pcurves, so the block came in open. The round reads as a
@@ -3574,8 +3568,6 @@ fn ap242_unreadable_tessellation_warns_with_product_name() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A box of 1 × 2 × 3 file units given as triangles: its four sides as one strip that goes round
 /// them (#781), its bottom as a strip (#782) and its top as a fan (#783), over one list of points.
 /// Each side of a box is two triangles, so the box has 12.
@@ -3717,7 +3709,6 @@ fn ap242_tessellation_stands_in_for_an_exact_solid_that_cannot_be_read() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn hand_written_assembly() {
     let t = two_instance_assembly();
@@ -4456,8 +4447,6 @@ fn assembly_cycles_are_bounded() {
     assert_eq!(imp.bodies.len(), 1);
 }
 
-<<<<<<< HEAD
-=======
 /// Three products and the usages given: a file whose products no top-level product may reach.
 fn unreached_file(usages: &str) -> StepImport {
     let mut t = String::from(HEAD);
@@ -4525,7 +4514,6 @@ fn a_cycle_under_a_top_level_product_is_not_called_unreachable() {
     assert_eq!(unreached_warning(&imp), "");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn exponential_assemblies_are_bounded() {
     // P0 uses P1 twice, P1 uses P2 twice, … 30 levels: 2^30 occurrences if followed blindly.
@@ -5530,8 +5518,6 @@ fn a_spline_top_split_by_an_edge_with_a_trim_past_4096_points_imports_closed() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The same block, its splitting edge of 5,000 control points rippled by 1 µm so that no 4,096 of
 /// them hold it to within half the edge's tolerance. The edge was refused ("cannot be reduced to the
 /// 4096 the record holds"), its two faces were left out and the solid with them. The volume does
@@ -5550,7 +5536,6 @@ fn a_spline_top_split_by_a_plain_edge_that_needs_its_5000_points_imports_closed(
     assert!(rel(m.volume, 100_000.0) < 1e-9, "volume {} vs 100000", m.volume);
 }
 
->>>>>>> nguyenhien
 /// #28105: a solid whose B-spline top is split by a rational cubic B-spline edge of 5,185 control
 /// points (more than 4,096, within `MAX_SPLINE_CONTROLS = 131,072`) imports whole and closed.
 /// Before the fix, `smlib::export::long_spline` rejected any rational edge spline over 4,096
@@ -6205,8 +6190,6 @@ fn faces_smaller_than_a_coarse_tolerance_read() {
     assert!(rel(m.area, area) < 1e-3, "area {} vs {area}", m.area);
 }
 
-<<<<<<< HEAD
-=======
 /// `tiny_rounds_stepped_bar` (tests/step-regressions): a stepped bar 1 mm deep with two of its
 /// edges rounded 0.008 mm through 45 degrees, in a file stating 0.01 mm. The round's arcs are
 /// 0.0061 mm long, and at the stated tolerance a round's loop encloses no (u, v) area, so the bar
@@ -6232,7 +6215,6 @@ fn a_round_with_no_area_at_the_stated_tolerance_is_read_finer() {
     assert!(rel(m.volume, volume) < 1e-9, "volume {} vs {volume}", m.volume);
 }
 
->>>>>>> nguyenhien
 /// Knot insertion leaves a rational quarter-cylinder unchanged. A ball as wide as
 /// the quarter-cylinder rounds its top edge into an octant of the sphere (#431).
 #[test]
@@ -7402,13 +7384,9 @@ fn a_refused_solid_with_a_cavity_comes_in_as_surfaces() {
     assert!(!can.face_origin.contains(&45));
     assert!(imp.warnings.iter().any(|w| w.contains("'Can': imported as surfaces: ")), "{:?}", imp.warnings);
     assert!(imp.warnings.iter().any(|w| w.contains("'Can': left out: ") && w.contains("face #45")), "{:?}", imp.warnings);
-<<<<<<< HEAD
-    assert!(!imp.warnings.iter().any(|w| w.contains("not imported")), "{:?}", imp.warnings);
-=======
     // Only the lid is not imported: the recovery read left it out, so it is named; the solid is not lost.
     let lost: Vec<&str> = imp.warnings.iter().map(String::as_str).filter(|w| w.contains("not imported")).collect();
     assert_eq!(lost, ["solid 'Can': face #45 not imported: excluded while recovering the remaining faces"], "{:?}", imp.warnings);
->>>>>>> nguyenhien
     // The bottom, the wall and the cavity's ball.
     let mut kept = can.face_origin.clone();
     kept.sort_unstable();
@@ -7664,11 +7642,7 @@ fn a_balls_halves_with_seams_off_each_others_quarter_lines_each_form_within_one_
         // Measured on the sphere to 1e-5.
         assert!(rel(m.volume, volume) < 1e-4, "{lower_first}: volume {} vs {volume}", m.volume);
         assert!(rel(m.area, area) < 1e-4, "{lower_first}: area {} vs {area}", m.area);
-<<<<<<< HEAD
-        let meshed = b.body.faces(0.005).unwrap();
-=======
         let mesh = b.body.mesh(&crate::MeshTolerance::chord(0.005)).unwrap();
->>>>>>> nguyenhien
         for half in [56, 66] {
             let fi = b.face_origin.iter().position(|f| *f == half).unwrap();
             let Some(solidcore_record::brep::Surface::RationalSpline { u_knots, .. }) = &b.body.record().faces[fi].nurbs else {
@@ -7677,9 +7651,6 @@ fn a_balls_halves_with_seams_off_each_others_quarter_lines_each_form_within_one_
             assert!(u_knots[u_knots.len() - 1] - u_knots[0] <= 4.0, "{lower_first}: face #{half}'s form spans {u_knots:?}");
             // Each half is a zone of the sphere 2c high, halved: pi r 2c.
             let want = pi * r * 2.0 * c;
-<<<<<<< HEAD
-            assert!(rel(meshed[fi].area, want) < 1e-2, "{lower_first}: face #{half}'s mesh has area {} of {want}", meshed[fi].area);
-=======
             let area: f64 = mesh
                 .triangles
                 .iter()
@@ -7689,7 +7660,6 @@ fn a_balls_halves_with_seams_off_each_others_quarter_lines_each_form_within_one_
                 .map(|[a, b, c]| (b - a).cross(c - a).len() * 0.5)
                 .sum();
             assert!(rel(area, want) < 1e-2, "{lower_first}: face #{half}'s mesh has area {area} of {want}");
->>>>>>> nguyenhien
         }
     }
 }
@@ -8663,8 +8633,6 @@ fn a_round_whose_edges_the_stated_tolerance_cannot_tell_apart_joins_after_import
     assert!(rel(m.volume, want) < 1e-9, "volume {} want {want}", m.volume);
 }
 
-<<<<<<< HEAD
-=======
 /// An imported prism whose top edge from a corner on the plane y = 0 to a corner V2 runs
 /// 0.0094 mm off that plane at V2, V2's point sitting 0.0047 mm off it with a tolerance of
 /// 0.0097 mm (its edges end 0.0047 mm from its point), as a part read at a coarse stated
@@ -8771,7 +8739,6 @@ fn a_box_on_a_loose_corner_cuts_intersects_and_joins_as_before() {
     }
 }
 
->>>>>>> nguyenhien
 /// A closed polyhedron record from its corners and its faces (cycles of corner indices,
 /// counter-clockwise seen from outside): planar faces, straight edges and pcurves, every edge
 /// and vertex at `tol` and the body at a fiftieth of it.
@@ -12373,15 +12340,12 @@ impl Synthetic {
     /// 25 + 10 sin(2π · 2 x / 100) at those abscissae, so its trim on the top is curved. The
     /// bottom and the four walls are planes; the top's edges at y = 0 and 50 quadratic Béziers.
     fn split_top_block(&mut self, poles: usize) -> u64 {
-<<<<<<< HEAD
-=======
         self.rippled_split_top_block(poles, 0.0)
     }
 
     /// [`Self::split_top_block`] with every other control point of the splitting edge moved
     /// `ripple` along y. The top runs straight along y, so the edge still lies on it.
     fn rippled_split_top_block(&mut self, poles: usize, ripple: f64) -> u64 {
->>>>>>> nguyenhien
         let (l, w, h, c) = (100.0_f64, 50.0_f64, 10.0_f64, 0.003_f64);
         let top = |x: f64| h + c * x * x;
         let spans = poles - 3;
@@ -12390,12 +12354,8 @@ impl Synthetic {
             .map(|i| {
                 let (a, b, k) = (knot(i + 1), knot(i + 2), knot(i + 3));
                 let (x, x2) = ((a + b + k) / 3.0, (a * b + a * k + b * k) / 3.0);
-<<<<<<< HEAD
-                [x, 25.0 + 10.0 * (2.0 * std::f64::consts::TAU * x / l).det_sin(), h + c * x2]
-=======
                 let side = if i % 2 == 0 { 0.0 } else { ripple };
                 [x, 25.0 + 10.0 * (2.0 * std::f64::consts::TAU * x / l).det_sin() + side, h + c * x2]
->>>>>>> nguyenhien
             })
             .collect();
         let (p, q) = ([0.0, wavy[0][1], top(0.0)], [l, wavy[poles - 1][1], top(l)]);
@@ -13417,8 +13377,6 @@ mod kept_decode_on_threads {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A spline profile keeps its knot parameter even when the boundary window is
 /// unwrapped to another period. A complete ring torus has V=2π²Rr², A=4π²Rr.
 #[test]
@@ -13453,7 +13411,6 @@ fn an_unbuildable_step_face_is_named_in_recovery_warnings() {
     );
 }
 
->>>>>>> nguyenhien
 /// Exact circular rims on a rational periodic wall exercise seam splitting with
 /// the circle's quarter-arc parameter, independently of the wall's parameter.
 fn rational_seam_end_tube_file() -> String {
@@ -13869,8 +13826,6 @@ fn benchmark_structure_read() {
     solidcraft_profile::set_enabled(false);
     println!("STEP_BENCH structure_read entities={entities} best_structure_less_parse_ms={best:.1}");
 }
-<<<<<<< HEAD
-=======
 
 /// `loose_step_part.step`: a 9 x 7.2 x 3.6 mm box with a hole of radius 1.5, two of its corners
 /// moved 0.7 mm off their edges. It reads the same whatever the design being evaluated asks for
@@ -13912,4 +13867,3 @@ fn parts_of_an_older_design_are_taken_from_the_queue() {
         assert!(taken.iter().all(|item| !queue.pending_contains(*item)), "every part published was taken from the queue");
     });
 }
->>>>>>> nguyenhien

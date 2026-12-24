@@ -710,8 +710,6 @@ fn fillet_window_rounds_the_corner_between_two_picked_lines() {
     assert_eq!(sk.curves.iter().filter(|c| matches!(c.kind, CurveKind::Arc { .. })).count(), 1, "{:?}", h.app.status);
 }
 
-<<<<<<< HEAD
-=======
 /// #35963: a radius that needs the whole of a 5 mm wall removes the wall, and the status line names
 /// it and what was held on it, with an Undo button. A radius that leaves a part of it says nothing.
 #[test]
@@ -821,7 +819,6 @@ fn a_fillets_notice_keeps_a_line_id_that_reads_like_an_engine_message() {
     assert!(msg.contains(id), "{msg}");
 }
 
->>>>>>> nguyenhien
 /// #1824 (review): the Chamfer window takes a corner's two lines the same way.
 #[test]
 fn chamfer_window_cuts_the_corner_between_two_picked_lines() {

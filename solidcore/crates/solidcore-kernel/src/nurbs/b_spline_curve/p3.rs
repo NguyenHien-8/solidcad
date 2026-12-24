@@ -148,11 +148,7 @@ use crate::geom::solution_array::{ObjectKind, SolutionEnd, SolutionObject, Solut
 use crate::geom::tol::{
     is_zero_to_tol, tol3d, xsect_tol_3d_from_zones, zone_tol_3d, SmallTopoType, ZONE_TOL_3D,
 };
-<<<<<<< HEAD
-use crate::geom::vector2d::Point2;
-=======
 use crate::geom::vector2d::{Point2, Vec2};
->>>>>>> nguyenhien
 use crate::geom::vector3d::{Point3, Vec3};
 use crate::kernel::Kernel;
 use crate::math::det;
@@ -1039,18 +1035,8 @@ fn trim_metric(
 }
 
 /// Not upstream: the cosine of the angle the image on `surface` of the UV trim `trim`
-<<<<<<< HEAD
-/// turns through at its parameter `param`: the trim's first derivative from each side,
-/// mapped by the surface's first derivatives at the trim's point there, each taken on the
-/// side its piece of the trim lies on (the arriving piece behind its tangent, the leaving
-/// piece ahead of it). The sides differ only at a knot of the surface, where its
-/// parameterisation may be only `C0`. `None` where the trim or the surface cannot be
-/// evaluated, an image tangent vanishes or the image is not finite (the caller keeps the
-/// trim's own turn).
-=======
 /// turns through at its parameter `param` ([`turn_on_surface`]). `None` where the trim cannot be
 /// evaluated too.
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -1061,27 +1047,6 @@ fn trim_turn_on_surface(
     trim: &BSplineCurve,
     param: f64,
 ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-    let image = |leaving: bool| -> Result<Option<Vec3>> {
-        let Some(eval) = ignored(trim.evaluate(param, 1, leaving, false))? else {
-            return Ok(None);
-        };
-        let (Some(point), Some(tangent)) = (eval.first(), eval.get(1)) else {
-            return Ok(None);
-        };
-        // the span starting at the knot is ahead of a rising parameter
-        let rising = |rate: f64| if leaving { rate >= 0.0 } else { rate < 0.0 };
-        let derivatives = surface.evaluate_1st_derivatives(
-            k,
-            Point2::new(point.x, point.y),
-            rising(tangent.x),
-            rising(tangent.y),
-        );
-        Ok(ignored(derivatives)?
-            .and_then(|(_, du, dv)| (du * tangent.x + dv * tangent.y).unitize().ok()))
-    };
-    let (Some(arriving), Some(leaving)) = (image(false)?, image(true)?) else {
-=======
     let side = |leaving: bool| -> Result<Option<[Vec3; 2]>> {
         let eval = ignored(trim.evaluate(param, 1, leaving, false))?;
         Ok(eval.and_then(|e| Some([*e.first()?, *e.get(1)?])))
@@ -1123,7 +1088,6 @@ pub(crate) fn turn_on_surface(
             .and_then(|(_, du, dv)| (du * tangent.x + dv * tangent.y).unitize().ok()))
     };
     let (Some(arriving), Some(leaving)) = (image(arriving, false)?, image(leaving, true)?) else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     // a non-finite image (a surface with a non-finite pole) decides nothing: the caller
@@ -1407,8 +1371,6 @@ fn enclosed_bounds(
     any.then_some(bounds)
 }
 
-<<<<<<< HEAD
-=======
 /// The most pieces [`curve_box_diagonal`] halves on one curve.
 const BOX_HALVINGS: usize = 256;
 
@@ -1508,7 +1470,6 @@ fn enclosed_box_diagonal(curve: &BSplineCurve, domain: &Extent1d, slack: f64) ->
     Some(Vec3::new(x, y, z).length())
 }
 
->>>>>>> nguyenhien
 /// The distance from the origin to the triangle `a, b, c` (any of them may coincide): to
 /// its plane where the origin projects inside it, else to the nearest of its sides (the
 /// triangle's Voronoi regions; Ericson, *Real-Time Collision Detection*, 5.1.5).
@@ -3102,8 +3063,6 @@ impl BSplineCurve {
                         radius_sep,
                     )?
                 };
-<<<<<<< HEAD
-=======
                 // Not upstream (#29630): the control points' box is at least the curve's, so
                 // a radius that clears its tolerance clears the curve's own. One that does
                 // not is held to the curve's own size, which is the same however the curve
@@ -3117,7 +3076,6 @@ impl BSplineCurve {
                     let size = curve_box_diagonal(copy_curve, &domain, control);
                     radius_tol = bounded_radius_tol(size, size_t);
                 }
->>>>>>> nguyenhien
                 radii = radii_ok;
                 rtn &= report(
                     &mut list,
@@ -3627,8 +3585,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The parabola `x = y^2 / (2 radius)`, `x` from 0 to `length`, whose least radius of
     /// curvature is `radius`, at its tip: written with degree 2, or raised to degree 4.
     fn tip_parabola(dim: u64, length: f64, radius: f64, quartic: bool) -> BSplineCurve {
@@ -3694,7 +3650,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn assert_valid_accepts_regular_curvature_and_linear_empty_analysis() {
         let k = Kernel::default();

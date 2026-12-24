@@ -159,8 +159,6 @@ fn a_curved_end_a_hair_past_the_axis_revolves_as_on_it() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A profile on both sides of the axis is refused with how far it reaches past it and where
 /// (#36199): the side it reaches less far on is the part past the axis, as moving the profile that
 /// far clears the axis. A curve's reach is its own, not that of points along it; the point named is
@@ -200,7 +198,6 @@ fn a_profile_past_the_axis_is_refused_with_how_far_and_where() {
     assert!((got - want).abs() < 1e-6 * want, "{got} instead of {want}");
 }
 
->>>>>>> nguyenhien
 /// A profile that stops short of the axis on purpose keeps its gap (#3598 moves only ends past
 /// the axis): a flat strip `gap` above the x axis between two quarter-circle conics, with square
 /// shoulders above, revolves into a ring whose bore has that radius, one face per segment.

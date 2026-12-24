@@ -617,8 +617,6 @@ fn fold_factors_beyond(
     ]))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a rail, classified against its face (`intervals`), runs past the far end of its side
 /// (each end along the side's `run`) and off the face there into the air: a run off the face
 /// that leaves it across the face's boundary at such an end (that vertex, or an edge from it)
@@ -710,7 +708,6 @@ fn runs_on_smoothly_at(
     Ok(smooth)
 }
 
->>>>>>> nguyenhien
 /// Not the fork's (SolidCraft #27668): a rail of a convex blend that runs off its face past
 /// the far end of the face's side at an Nx1 end of mixed convexity
 /// ([`FilletSolver::mixed_end_runs_with_ops`]).
@@ -1158,8 +1155,6 @@ impl FilletSolver {
                                     rail_at_end_surface(k, target, g, &curve, v_point, approx_tol)?
                                 }
                             };
-<<<<<<< HEAD
-=======
                             // Not the fork's: a convex blend's rail that leaves its face into the
                             // air before it meets the end face's surface at all (a chamfer
                             // between two chamfered notches, its rail on the notch's wall
@@ -1184,7 +1179,6 @@ impl FilletSolver {
                             {
                                 fit = false;
                             }
->>>>>>> nguyenhien
                             // the ball over the rail's face: its surface and the solver's
                             // offset of it (#15767)
                             let ball_slot = ball_over_face(target, solver.solver(), face)?;

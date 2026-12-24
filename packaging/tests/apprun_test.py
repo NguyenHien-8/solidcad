@@ -18,12 +18,7 @@ class AppRunCli(unittest.TestCase):
         (self.appdir / "usr/bin").mkdir(parents=True)
         (self.appdir / "usr/share/applications").mkdir(parents=True)
         shutil.copy(ROOT / "packaging/linux/AppRun", self.appdir / "AppRun")
-<<<<<<< HEAD
-        (self.appdir / "AppRun").chmod(0o755)  # Match the packaged entry point, also on non-executable source mounts.
-        (self.appdir / "usr/share/applications/io.github.cirnetlab.solidcad.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
-=======
         (self.appdir / "usr/share/applications/io.tangencylabs.solidcraft.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
->>>>>>> nguyenhien
         for name in ("solidcraft", "solidcraft-cli"):
             p = self.appdir / "usr/bin" / name
             p.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
@@ -91,11 +86,7 @@ class AppRunCli(unittest.TestCase):
         # An entry this script did not write (a package's, Exec on PATH) is left alone.
         (apps / "ai.storyteller.other.desktop").write_text("[Desktop Entry]\nExec=other\nIcon=ai.storyteller.other\n")
         self.run_apprun()
-<<<<<<< HEAD
-        self.assertTrue((apps / "io.github.cirnetlab.solidcad.desktop").is_file())
-=======
         self.assertTrue((apps / "io.tangencylabs.solidcraft.desktop").is_file())
->>>>>>> nguyenhien
         for old in ("ai.storyteller.solidcraft",):
             self.assertFalse((apps / f"{old}.desktop").exists())
             self.assertFalse((icons / f"{old}.png").exists())
@@ -109,22 +100,6 @@ class AppRunCli(unittest.TestCase):
         # Ship a hicolor mark so AppRun can copy it and point Icon= at the install (#10673).
         src = self.appdir / "usr/share/icons/hicolor/256x256/apps"
         src.mkdir(parents=True)
-<<<<<<< HEAD
-        (src / "io.github.cirnetlab.solidcad.png").write_bytes(b"\x89PNG\r\n\x1a\n")
-        (self.appdir / "usr/share/applications/io.github.cirnetlab.solidcad.desktop").write_text(
-            "[Desktop Entry]\nExec=solidcraft\nIcon=io.github.cirnetlab.solidcad\n"
-        )
-        self.run_apprun()
-        desk = (self.home / ".local/share/applications/io.github.cirnetlab.solidcad.desktop").read_text()
-        installed = self.home / ".local/share/icons/hicolor/256x256/apps/io.github.cirnetlab.solidcad.png"
-        self.assertTrue(installed.is_file())
-        self.assertIn(f"Icon={installed}", desk)
-        self.assertNotIn("Icon=io.github.cirnetlab.solidcad\n", desk)
-
-    def test_generated_entry_carries_the_marker(self):
-        self.run_apprun()
-        entry = (self.home / ".local/share/applications/io.github.cirnetlab.solidcad.desktop").read_text()
-=======
         (src / "io.tangencylabs.solidcraft.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         (self.appdir / "usr/share/applications/io.tangencylabs.solidcraft.desktop").write_text(
             "[Desktop Entry]\nExec=solidcraft\nIcon=io.tangencylabs.solidcraft\n"
@@ -139,7 +114,6 @@ class AppRunCli(unittest.TestCase):
     def test_generated_entry_carries_the_marker(self):
         self.run_apprun()
         entry = (self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop").read_text()
->>>>>>> nguyenhien
         self.assertIn("X-SolidCraft-Generated=true", entry)
         self.assertIn(f'Exec="{self.image}" %F', entry)
 
@@ -147,31 +121,12 @@ class AppRunCli(unittest.TestCase):
         # The shipped entries: the visible one opens files as it always has (%f, no scheme), and
         # solidcraft:// links have a hidden entry that passes the link after --open-url.
         linux = ROOT / "assets/platforms/linux"
-<<<<<<< HEAD
-        shipped = (linux / "io.github.cirnetlab.solidcad.desktop").read_text()
-        handler = (linux / "io.github.cirnetlab.solidcad.workshop-links.desktop").read_text()
-=======
         shipped = (linux / "io.tangencylabs.solidcraft.desktop").read_text()
         handler = (linux / "io.tangencylabs.solidcraft.workshop-links.desktop").read_text()
->>>>>>> nguyenhien
         self.assertIn("Exec=solidcraft %f\n", shipped)
         self.assertNotIn("x-scheme-handler", shipped)
         self.assertIn("Exec=solidcraft --open-url %u\n", handler)
         self.assertIn("NoDisplay=true\n", handler)
-<<<<<<< HEAD
-        self.assertIn("StartupWMClass=io.github.cirnetlab.solidcad\n", shipped)
-        self.assertNotIn("StartupWMClass=", handler)
-        self.assertIn("MimeType=x-scheme-handler/solidcraft;\n", handler)
-        apps = self.appdir / "usr/share/applications"
-        (apps / "io.github.cirnetlab.solidcad.desktop").write_text(shipped)
-        (apps / "io.github.cirnetlab.solidcad.workshop-links.desktop").write_text(handler)
-        self.run_apprun()
-        installed = self.home / ".local/share/applications"
-        entry = (installed / "io.github.cirnetlab.solidcad.desktop").read_text()
-        self.assertIn(f'Exec="{self.image}" %F\n', entry)
-        self.assertNotIn("x-scheme-handler", entry)
-        links = (installed / "io.github.cirnetlab.solidcad.workshop-links.desktop").read_text()
-=======
         self.assertIn("StartupWMClass=io.tangencylabs.solidcraft\n", shipped)
         self.assertNotIn("StartupWMClass=", handler)
         self.assertIn("MimeType=x-scheme-handler/solidcraft;\n", handler)
@@ -184,35 +139,21 @@ class AppRunCli(unittest.TestCase):
         self.assertIn(f'Exec="{self.image}" %F\n', entry)
         self.assertNotIn("x-scheme-handler", entry)
         links = (installed / "io.tangencylabs.solidcraft.workshop-links.desktop").read_text()
->>>>>>> nguyenhien
         self.assertIn(f'Exec="{self.image}" --open-url %u\n', links)
         self.assertIn("x-scheme-handler/solidcraft;", links)
         self.assertIn("X-SolidCraft-Generated=true", links)
         self.assertNotIn("TryExec", links)
-<<<<<<< HEAD
-        self.assertIn("StartupWMClass=io.github.cirnetlab.solidcad\n", entry)
-        self.assertNotIn("StartupWMClass=", links)
-        # A launcher that manages AppImages owns the integration: both entries this script wrote go.
-        self.run_apprun(DESKTOPINTEGRATION="1")
-        self.assertFalse((installed / "io.github.cirnetlab.solidcad.desktop").exists())
-        self.assertFalse((installed / "io.github.cirnetlab.solidcad.workshop-links.desktop").exists())
-=======
         self.assertIn("StartupWMClass=io.tangencylabs.solidcraft\n", entry)
         self.assertNotIn("StartupWMClass=", links)
         # A launcher that manages AppImages owns the integration: both entries this script wrote go.
         self.run_apprun(DESKTOPINTEGRATION="1")
         self.assertFalse((installed / "io.tangencylabs.solidcraft.desktop").exists())
         self.assertFalse((installed / "io.tangencylabs.solidcraft.workshop-links.desktop").exists())
->>>>>>> nguyenhien
 
     def test_unmarked_entry_is_never_rewritten(self):
         # A user-edited entry (no marker) survives untouched, even when the AppImage
         # moves: rewriting it mid-launch makes GNOME lose the window (#9679).
-<<<<<<< HEAD
-        entry = self.home / ".local/share/applications/io.github.cirnetlab.solidcad.desktop"
-=======
         entry = self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop"
->>>>>>> nguyenhien
         entry.parent.mkdir(parents=True)
         edited = '[Desktop Entry]\nExec="/home/you/Applications/solidcraft.AppImage" %F\nStartupNotify=false\n'
         entry.write_text(edited)
@@ -225,11 +166,7 @@ class AppRunCli(unittest.TestCase):
         self.assertEqual(entry.read_text(), edited)
 
     def test_marked_entry_follows_a_moved_appimage(self):
-<<<<<<< HEAD
-        entry = self.home / ".local/share/applications/io.github.cirnetlab.solidcad.desktop"
-=======
         entry = self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop"
->>>>>>> nguyenhien
         self.run_apprun()
         moved = self.tmp / "moved.AppImage"
         shutil.move(self.image, moved)

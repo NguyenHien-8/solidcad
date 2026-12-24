@@ -95,12 +95,6 @@ fn schemas_and_the_key_check_agree() {
             "curves",
             "depth",
             "direction",
-<<<<<<< HEAD
-            "extend",
-            "flip",
-            "name",
-            "participants",
-=======
             "draft",
             "extend",
             "flip",
@@ -108,7 +102,6 @@ fn schemas_and_the_key_check_agree() {
             "operation",
             "participants",
             "pull",
->>>>>>> nguyenhien
             "sketch",
             "symmetric",
             "thickness",
@@ -366,11 +359,8 @@ fn strict_keeps_todays_errors() {
             ("solid.rib", with(&rib(), "thickness", json!(null))),
             ("solid.rib", with(&rib(), "thickness", json!("nope"))),
             ("solid.rib", with(&rib(), "depth", json!("2 deg"))),
-<<<<<<< HEAD
-=======
             ("solid.rib", with(&rib(), "draft", json!("2 mm"))),
             ("solid.web", with(&with(&rib(), "draft", json!("2 deg")), "pull", json!([0, 0, 0]))),
->>>>>>> nguyenhien
             ("solid.rib", with(&rib(), "direction", json!("sideways"))),
             ("solid.web", with(&rib(), "direction", json!("SIDEWAYS"))),
         ],
@@ -467,10 +457,7 @@ fn the_schemas_take_what_the_handlers_take() {
             with(&rib(), "curves", json!("l1")),
             with(&rib(), "thickness", json!("4 mm")),
             with(&rib(), "depth", json!(2)),
-<<<<<<< HEAD
-=======
             with(&with(&rib(), "draft", json!("2 deg")), "pull", json!("Z")),
->>>>>>> nguyenhien
             with(&with(&rib(), "flip", json!(false)), "direction", json!("in_plane")),
             with(&rib(), "curves", json!([])),
             with(&rib(), "thickness", json!("")),

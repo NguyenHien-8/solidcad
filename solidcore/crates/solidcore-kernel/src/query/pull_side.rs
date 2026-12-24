@@ -9,12 +9,8 @@
 //!
 //! The caller gives each face's analytic surface ([`Analytic`], `None` for any other) with
 //! the plane and the pull ([`Pull`]). [`faces_on_side`] reads the body too, [`faces_on_plane`]
-<<<<<<< HEAD
-//! its box; [`lie`] and [`full_round`] read the surfaces alone.
-=======
 //! its box; [`lie`] and [`full_round`] read the surfaces alone. [`normals_past`] asks, face by
 //! face, whether a face's normals truly turn past an angle from the pull somewhere on it.
->>>>>>> nguyenhien
 //!
 //! Upstream: none (not in SMLib).
 //!
@@ -22,10 +18,7 @@
 //! |------|----------|
 //! | [`faces_on_side`], [`FaceFacts`], [`Catch`], [`Tangent`], [`Pull`], [`Face`] | (none) |
 //! | [`lie`], [`Lie`], [`Shape`], [`faces_on_plane`], [`faces_in_plane`], [`InPlane`], [`full_round`] | (none) |
-<<<<<<< HEAD
-=======
 //! | [`normals_past`] | (none) |
->>>>>>> nguyenhien
 //!
 //! Deviations: no upstream counterpart.
 
@@ -36,13 +29,9 @@ use crate::query::api_queries::{
     brep_bounding_box, closest_to_members, face_normal_at_uv, face_parameters_at_point, Probe,
 };
 use crate::query::brep::{face_hits, Ray};
-<<<<<<< HEAD
-use crate::query::face_normal_angle::normal_angle_interval_on_arc;
-=======
 use crate::query::face_normal_angle::{
     normal_angle_interval_on_arc, normal_angle_past, NormalPast,
 };
->>>>>>> nguyenhien
 use crate::query::same_surface::{same_surface, Analytic};
 use crate::topology::face::p2::outer_faceuse;
 use crate::topology::topology_traverser::face_edges;
@@ -314,8 +303,6 @@ impl InPlane {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether each face of `faces` has an outward normal that turns more than `angle` (radians,
 /// within `0..=pi`) from `direction` anywhere on it, with a point where it does, in order
 /// ([`normal_angle_past`]): for telling a face that truly leans back past a threshold (a point
@@ -354,7 +341,6 @@ pub fn normals_past(
     Ok(out)
 }
 
->>>>>>> nguyenhien
 /// The faces of `faces` (a body's, with their surfaces) in the plane `pull` starts from, as
 /// [`faces_on_plane`] finds them over the body's box, by the way each faces ([`InPlane`]): its
 /// outward normal at its point nearest its plane's given point, exactly from its surface. `None`

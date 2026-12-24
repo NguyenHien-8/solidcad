@@ -1694,8 +1694,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     /// A trim that runs along a side of its face's domain a hair outside it keeps its whole
     /// length up to the domain's corners (#36577). It runs along u = 0 of [0, 1]^2 from (0, 0)
@@ -1735,5 +1733,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

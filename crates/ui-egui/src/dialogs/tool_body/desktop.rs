@@ -53,14 +53,11 @@ impl ToolBody for DesktopToolBody<'_> {
         }
     }
 
-<<<<<<< HEAD
-=======
     fn note<'a>(&mut self, fields: impl IntoIterator<Item = Field<'a>>) {
         let rect = crate::tool_form::render_region(self.ui, fields);
         reveal_new_note(self.ui, rect);
     }
 
->>>>>>> nguyenhien
     fn hold_picks(&mut self, picks: PickSlots) -> Option<PickSlots> {
         self.picks = Some(picks);
         None
@@ -205,8 +202,6 @@ fn paint_highlight<R>(ui: &mut egui::Ui, label: &str, show: impl FnOnce(&mut egu
     result
 }
 
-<<<<<<< HEAD
-=======
 /// Where the frames a form first and last drew its note ([`ToolBody::note`]) are kept.
 const NOTE_SHOWN: &str = "sc_dialog_note_shown";
 
@@ -230,7 +225,6 @@ fn reveal_new_note(ui: &mut egui::Ui, rect: egui::Rect) {
     ui.data_mut(|m| m.insert_temp(id, (first, frame)));
 }
 
->>>>>>> nguyenhien
 pub(crate) fn desktop_fields<R>(ui: &mut egui::Ui, show: impl FnOnce(&mut DesktopToolBody<'_>) -> R) -> R {
     show(&mut DesktopToolBody::new(ui, OriginPlaneNames::default(), true))
 }

@@ -8,12 +8,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solidcraft_geom::prelude::*;
 
-<<<<<<< HEAD
-=======
 /// What [`Document::rebind_faces`] calls a face painted in this design while it works.
 const OWN_LOOK: &str = "painted face";
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod rebind_tests;
@@ -184,17 +181,11 @@ fn linked_face_at(old: &ModelBody, new: &ModelBody, name: &str, point: Vec3) -> 
     let surface = old.body.face_exact(old_index)?;
     let region = new.body.exact_bounds().ok()?;
     let tolerance = 1e-6;
-<<<<<<< HEAD
-    let analytic = solidcraft_kernel::face_surface(&old.body, old_index);
-    let mut candidates = (0..new.body.face_count()).filter(|&index| {
-        let same = match (analytic.as_ref(), solidcraft_kernel::face_surface(&new.body, index)) {
-=======
     // A lemon (a turned barrel's side, #34092) is compared by its exact surface, as before it was
     // read as a torus.
     let analytic = solidcraft_kernel::face_surface(&old.body, old_index).filter(|s| !s.is_lemon());
     let mut candidates = (0..new.body.face_count()).filter(|&index| {
         let same = match (analytic.as_ref(), solidcraft_kernel::face_surface(&new.body, index).filter(|s| !s.is_lemon())) {
->>>>>>> nguyenhien
             (Some(a), Some(b)) => solidcraft_kernel::same_surface(a, &b, tolerance, &region),
             _ => new.body.face_exact(index).is_some_and(|b| solidcraft_kernel::same_exact_surface(&surface, &b, tolerance)),
         };
@@ -285,11 +276,7 @@ impl Document {
             }
         }
         // The same walk as the renewal, which renews nothing without a design to read.
-<<<<<<< HEAD
-        self.rebind_faces(None, None, 0, &ModelState::default(), &ModelState::default(), &seen, &|_| true);
-=======
         self.rebind_faces(None, None, Become::Feature(0), &ModelState::default(), After::Now(&ModelState::default()), &seen, &|_| true);
->>>>>>> nguyenhien
         let held = held.into_inner();
         if held.is_empty() {
             return notes;
@@ -305,11 +292,7 @@ impl Document {
                 (target.origin_feature == feature && matches!(target.certificate, Some(crate::config::FaceCertificate::Imported { .. })))
                     .then(|| target.name.clone())
             };
-<<<<<<< HEAD
-            *note = self.rebind_faces(Some(&snapshot), None, feature, before, after, &pick, &|_| true);
-=======
             *note = self.rebind_faces(Some(&snapshot), None, Become::Feature(feature), before, After::Now(after), &pick, &|_| true);
->>>>>>> nguyenhien
         }
         notes
     }
@@ -334,11 +317,7 @@ impl Document {
             (target.origin_feature == feature && matches!(target.certificate, Some(crate::config::FaceCertificate::Imported { .. })))
                 .then(|| target.name.clone())
         };
-<<<<<<< HEAD
-        let notes = images.rebind_faces(Some(self), None, feature, before, after, &pick, &|_| false);
-=======
         let notes = images.rebind_faces(Some(self), None, Become::Feature(feature), before, After::Now(after), &pick, &|_| false);
->>>>>>> nguyenhien
         self.canvases = images.canvases;
         notes
     }
@@ -357,8 +336,6 @@ impl Document {
         before: &ModelState,
         after: &ModelState,
     ) -> Vec<String> {
-<<<<<<< HEAD
-=======
         self.rebind_frozen_faces_with(before_doc, body, feature, renamed, before, After::Now(after))
     }
 
@@ -408,7 +385,6 @@ impl Document {
         before: &ModelState,
         after: After<'_>,
     ) -> Vec<String> {
->>>>>>> nguyenhien
         let pick = |target: &ConfigFaceTarget| {
             if target.body != body {
                 return None;
@@ -422,17 +398,10 @@ impl Document {
         #[cfg(test)]
         rebind_tests::count(|c| c.clones += 1);
         let doc = self.clone();
-<<<<<<< HEAD
-        self.rebind_faces(Some(&doc), Some(before_doc), feature, before, after, &pick, &|id| later.contains(&id))
-    }
-
-    /// The face attachments `pick` names a face of `feature`'s for (by its name there), given that
-=======
         self.rebind_faces(Some(&doc), Some(before_doc), becomes, before, after, &pick, &|id| later.contains(&id))
     }
 
     /// The face attachments `pick` names a face of `becomes`'s for (by its name there), given that
->>>>>>> nguyenhien
     /// face's certificate in `after`, with sketches on them kept where they were in `before`.
     /// `doc` is a copy of this design to read while its attachments are written, `before_doc` the
     /// design `before` was evaluated from, when it is not this one. Only the features `moves`
@@ -442,14 +411,6 @@ impl Document {
         &mut self,
         doc: Option<&Document>,
         before_doc: Option<&Document>,
-<<<<<<< HEAD
-        feature: u64,
-        before: &ModelState,
-        after: &ModelState,
-        pick: &dyn Fn(&ConfigFaceTarget) -> Option<String>,
-        moves: &dyn Fn(u64) -> bool,
-    ) -> Vec<String> {
-=======
         becomes: Become<'_>,
         before: &ModelState,
         after: After<'_>,
@@ -464,7 +425,6 @@ impl Document {
                 After::Later(make) => later.get_or_init(make).as_ref(),
             }
         };
->>>>>>> nguyenhien
         use crate::config::FaceCertificate;
         use crate::feature_geometry::Geo;
         use crate::walk::Walk;
@@ -540,20 +500,13 @@ impl Document {
                 return false;
             };
             let old_doc = before_doc.unwrap_or(doc);
-<<<<<<< HEAD
-            let mut certificate = || -> Result<FaceCertificate> {
-=======
             let mut certificate = || -> Result<(u64, Option<FaceCertificate>)> {
->>>>>>> nguyenhien
                 let missing = || {
                     let what = if linked { "linked face" } else { "face" };
                     DocError::Unknown(format!("{what} `{}` on `{}` no longer exists", target.name, target.body))
                 };
                 let old = old_bodies.get_or_init(|| by_name(before)).get(target.body.as_str()).copied().ok_or_else(missing)?;
                 old_doc.configuration_face_indices(old, target)?;
-<<<<<<< HEAD
-                let new = new_bodies.get_or_init(|| by_name(after)).get(target.body.as_str()).copied().ok_or_else(missing)?;
-=======
                 let now = match becomes {
                     Become::Feature(_) => target.body.as_str(),
                     Become::Body(rebuilt) => rebuilt,
@@ -576,7 +529,6 @@ impl Document {
                         return Ok((found.origin_feature, found.certificate));
                     }
                 };
->>>>>>> nguyenhien
                 // A linked face told from its siblings only by a positional tie number (`#k`)
                 // must be that exact face after the update, never a sibling sharing its stem.
                 let tie_numbered = linked && crate::naming::is_tie_numbered_link_face(&name, feature);
@@ -613,19 +565,11 @@ impl Document {
                     }
                     certificate = Some(current);
                 }
-<<<<<<< HEAD
-                certificate.ok_or_else(missing)
-            };
-            match certificate() {
-                Ok(certificate) => {
-                    target.certificate = Some(certificate);
-=======
                 Ok((feature, Some(certificate.ok_or_else(missing)?)))
             };
             match certificate() {
                 Ok((feature, certificate)) => {
                     target.certificate = certificate;
->>>>>>> nguyenhien
                     target.name = name;
                     target.origin_feature = feature;
                     if linked && target.name.starts_with(&format!("F{feature}:face:")) {
@@ -680,13 +624,6 @@ impl Document {
                             .map(|m| crate::apply_point(&m, at))
                     })
                 });
-<<<<<<< HEAD
-                if renew(&mut anchor.target, &label, point)
-                    && let Some(old) = old
-                {
-                    let today = FaceAnchor { old_kernel_frame: false, ..anchor.clone() };
-                    let Some(new) = doc.and_then(|doc| doc.anchor_canonical_plane(&today, component, after)) else {
-=======
                 // The place on a rebuilt body's face is carried over below or not at all: with the
                 // new face's name alone, the coordinates would put the sketch somewhere else.
                 let untouched = matches!(becomes, Become::Body(_)).then(|| anchor.clone());
@@ -703,25 +640,18 @@ impl Document {
                         scale = 100.;
                     }
                     let Some(new) = doc.and_then(|doc| doc.anchor_canonical_plane(&today, component, after())) else {
->>>>>>> nguyenhien
                         flat_lost.push(format!(
                             "{label}: {} `{}` on `{}` no longer exists as a flat face",
                             if linked { "linked face" } else { "face" },
                             anchor.target.name,
                             anchor.target.body
                         ));
-<<<<<<< HEAD
-                        continue;
-                    };
-                    if crate::config::same_oriented_plane(&new, &old, 0.) {
-=======
                         if let Some(untouched) = untouched {
                             *anchor = untouched;
                         }
                         continue;
                     };
                     if crate::config::same_oriented_plane(&new, &old, scale) {
->>>>>>> nguyenhien
                         // Same plane: carry the point and axis through world space with the
                         // planes' own maps, so no geometry is computed here.
                         let origin = old.to_world(cad_values::Vec2::new(anchor.coordinates[0], anchor.coordinates[1]));
@@ -731,10 +661,6 @@ impl Document {
                         anchor.coordinates = [at.x, at.y];
                         anchor.x_axis = [along.x, along.y];
                         anchor.old_kernel_frame = false;
-<<<<<<< HEAD
-                    }
-                }
-=======
                         carried = true;
                     }
                 }
@@ -742,7 +668,6 @@ impl Document {
                     flat_lost.push(format!("{label}: face `{}` on `{}` is not where it was", untouched.target.name, untouched.target.body));
                     *anchor = untouched;
                 }
->>>>>>> nguyenhien
             }
         }
         for column in &mut self.configs.columns {
@@ -753,13 +678,6 @@ impl Document {
         for (name, target) in &mut self.print_faces {
             renew(target, &format!("print face {name}"), None);
         }
-<<<<<<< HEAD
-        let faces =
-            self.appearances.faces.iter_mut().chain(
-                self.links.values_mut().flat_map(|link| link.inherited.iter_mut().flat_map(|properties| properties.faces.iter_mut().flatten())),
-            );
-        for face in faces {
-=======
         // A face painted in this design is also found by its place, so one that isn't renewed can
         // still have its look. Who rebuilds the body says which are lost, on the body it is then
         // ([`Document::painted_faces_found`]).
@@ -767,7 +685,6 @@ impl Document {
         let inherited =
             self.links.values_mut().flat_map(|link| link.inherited.iter_mut().flat_map(|properties| properties.faces.iter_mut().flatten()));
         for (face, label) in own.chain(inherited.map(|face| (face, "face appearance"))) {
->>>>>>> nguyenhien
             if let Some(name) = &face.name {
                 let mut target = ConfigFaceTarget {
                     body: face.body.clone(),
@@ -776,11 +693,7 @@ impl Document {
                     point: face.point,
                     certificate: face.certificate.clone(),
                 };
-<<<<<<< HEAD
-                if renew(&mut target, "face appearance", None) {
-=======
                 if renew(&mut target, label, None) {
->>>>>>> nguyenhien
                     face.name = Some(target.name);
                 }
                 // A painted face (not strict, with no certificate) follows its face by name and
@@ -792,10 +705,7 @@ impl Document {
                 }
             }
         }
-<<<<<<< HEAD
-=======
         warnings.retain(|warning| !warning.starts_with(OWN_LOOK));
->>>>>>> nguyenhien
         warnings.extend(flat_lost);
         warnings
     }
@@ -1809,8 +1719,6 @@ pub fn feature_face_anchor_bodies(feature: &crate::Feature) -> Vec<String> {
     feature_face_anchor_targets(feature).into_iter().map(|(body, _)| body).collect()
 }
 
-<<<<<<< HEAD
-=======
 /// What the faces of a rebinding become.
 #[derive(Clone, Copy)]
 enum Become<'a> {
@@ -1828,7 +1736,6 @@ pub enum After<'a> {
     Later(&'a dyn Fn() -> std::sync::Arc<ModelState>),
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -823,8 +823,6 @@ impl Sketch {
         }
         let last_index = w.fit.len() - 1;
         let is_arc = matches!(shape, Shape::Arc(..));
-<<<<<<< HEAD
-=======
         for c in &self.wire_constraints {
             if let WireConstraintKind::Midpoint { line, .. } = &c.kind
                 && line == id
@@ -835,7 +833,6 @@ impl Sketch {
                 )));
             }
         }
->>>>>>> nguyenhien
         // The constraints as they will be: those on the curve's end move to the last piece.
         let mut ids = vec![id.to_string()];
         for _ in 1..pieces.len() {
@@ -873,12 +870,8 @@ impl Sketch {
                     remap(a)?;
                     remap(b)?;
                 }
-<<<<<<< HEAD
-                WireConstraintKind::PointOnLine { p, .. }
-=======
                 WireConstraintKind::Midpoint { p, .. }
                 | WireConstraintKind::PointOnLine { p, .. }
->>>>>>> nguyenhien
                 | WireConstraintKind::Fix { p, .. }
                 | WireConstraintKind::OnPlane { p, .. }
                 | WireConstraintKind::PlaneDistance { p, .. }

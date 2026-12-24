@@ -47,10 +47,6 @@ use crate::blend::fillet_overflow::{outward_plane, plane_of};
 use crate::blend::fillet_solver::p5::is_concave_edge;
 use crate::error::Result;
 use crate::kernel::Kernel;
-<<<<<<< HEAD
-use crate::math::{Point3, Vec3};
-use crate::query::edge_turn::leaving;
-=======
 use crate::math::det;
 use crate::math::{Point3, Vec3};
 use crate::query::api_queries::edge_inward;
@@ -58,7 +54,6 @@ use crate::query::continuity::principal_curvatures;
 use crate::query::edge_turn::leaving;
 use crate::surface::surface::SurfaceKind;
 use crate::topology::brep::trim_extend::is_straight;
->>>>>>> nguyenhien
 use crate::topology::face::p2 as face2;
 use crate::topology::{edge, vertex, Brep, EdgeId, FaceId, VertexId};
 
@@ -86,11 +81,7 @@ pub struct PinchedWall {
 
 /// The angle between unit vectors, radians.
 fn angle(a: Vec3, b: Vec3) -> f64 {
-<<<<<<< HEAD
-    crate::math::det::atan2(a.cross(b).length(), a.dot(b))
-=======
     det::atan2(a.cross(b).length(), a.dot(b))
->>>>>>> nguyenhien
 }
 
 /// The two faces of a manifold open edge; `None` for any other edge.
@@ -226,8 +217,6 @@ pub fn plan(
     picked: &[EdgeId],
     tangent: f64,
 ) -> Result<Option<PinchedWall>> {
-<<<<<<< HEAD
-=======
     plan_with(k, b, picked, tangent, |k, b, v, first, second| {
         let Some(on_wall) = pinched_at(k, b, v, first, second, tangent)? else {
             return Ok(false);
@@ -568,7 +557,6 @@ fn plan_with(
     tangent: f64,
     mut at: impl FnMut(&Kernel, &mut Brep, VertexId, EdgeId, EdgeId) -> Result<bool>,
 ) -> Result<Option<PinchedWall>> {
->>>>>>> nguyenhien
     k.check_cancelled(OP)?;
     if picked.len() < 2 || !(tangent > 0.0 && tangent < std::f64::consts::FRAC_PI_2) {
         return Ok(None);
@@ -597,32 +585,7 @@ fn plan_with(
         let (Some(&first), Some(&second)) = (picked.get(i), picked.get(j)) else {
             continue;
         };
-<<<<<<< HEAD
-        let Some(on_wall) = pinched_at(k, b, *v, first, second, tangent)? else {
-            continue;
-        };
-        // the picked edges convex, and the ridge standing on the wall (its faces' edges with
-        // the wall concave); convexity may give the edges their UV trims: on a copy
-        let ridge = b.with_rollback_untouched(
-            |copy| {
-                for e in [first, second] {
-                    if is_concave_edge(k, copy, e)? {
-                        return Ok(false);
-                    }
-                }
-                for &e in &on_wall {
-                    if !is_concave_edge(k, copy, e)? {
-                        return Ok(false);
-                    }
-                }
-                Ok(true)
-            },
-            |_| false,
-        )?;
-        if ridge {
-=======
         if at(k, b, *v, first, second)? {
->>>>>>> nguyenhien
             pinches.push(Pinch {
                 vertex: *v,
                 at: vertex::point(b, *v)?,

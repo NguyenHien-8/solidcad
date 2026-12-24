@@ -47,11 +47,7 @@ pub struct DogboneParams {
     #[serde(default)]
     pub side: Option<DogboneSideParam>,
     /// The largest corner angle relieved, more than 0 deg and at most 180 deg: corners more open
-<<<<<<< HEAD
-    /// are skipped. Default: 90 deg (square and sharper corners).
-=======
     /// by over 0.01 deg are skipped. Default: 90 deg (square and sharper corners).
->>>>>>> nguyenhien
     #[serde(default)]
     pub max_angle: Option<AngleExpr>,
     /// The bit's axis: picked edges not along it are skipped. Default: any direction (a picked

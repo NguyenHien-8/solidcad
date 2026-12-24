@@ -781,8 +781,6 @@ fn a_design_saved_before_nested_groups_keeps_its_browser_order() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Both lists in the command reply exceed the old UI truncation point (#33144).
 #[test]
 fn expand_and_collapse_all_apply_every_key_in_a_large_reply() {
@@ -872,7 +870,6 @@ fn folds_over_the_saved_size_are_left_out_of_the_preferences_and_the_rest_is_sav
     assert_eq!(lists(&serde_json::from_str(&h.app.prefs()).unwrap()), 4, "two empty lists");
 }
 
->>>>>>> nguyenhien
 /// #9274: placements start closed, so a large assembly opens as a short list. Opening one shows
 /// its own placements still closed, and closing and reopening it leaves them as they were.
 /// Expand All opens them, and the "Components start open" preference opens every one as before.

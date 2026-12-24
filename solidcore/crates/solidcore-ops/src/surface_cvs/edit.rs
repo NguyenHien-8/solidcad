@@ -3,13 +3,9 @@
 //!
 //! Each picked face is refitted on its own parameter box by the kernel
 //! ([`solidcore::nurbs::srf_rebuild::refit`]), so the kernel's certified bound
-<<<<<<< HEAD
-//! ([`certified_distance_in`]) compares the two surfaces as they are, at every parameter. The
-=======
 //! ([`certified_refit_bound`]) compares the two surfaces as they are, at every parameter. A face
 //! on a rational surface is refitted to a non-rational net and certified by the kernel's rational
 //! bound, which is refined until within the tolerance as far as its caps allow. The
->>>>>>> nguyenhien
 //! knots each fit will have are planned before any fit (the space's, each held row's own, each
 //! inner edge's shared; [`refit_knots`]), so both the fit and the bound are sized before either
 //! runs (samples, and the bound's Bézier patches on exactly those knots: [`certificate_points`])
@@ -62,10 +58,6 @@ use solidcore::nurbs::crv_basic::Boundary;
 use solidcore::nurbs::math::CPoint;
 use solidcore::nurbs::nurbs_crv::knots_fixup_would_move;
 use solidcore::nurbs::srf_basic::{Direction, Surface as NurbSurface};
-<<<<<<< HEAD
-use solidcore::nurbs::srf_deviation::certified_distance_in;
-=======
->>>>>>> nguyenhien
 use solidcore::nurbs::srf_rebuild::{
     certificate_points, held_row, knots_match, knots_onto, refit, refit_budget, refit_knots,
     HeldRow,
@@ -75,12 +67,8 @@ use solidcore::SolidError;
 use solidcore_record::brep::{Brep, Curve2, Loop, MAX_SPLINE_DEGREE};
 
 use super::{
-<<<<<<< HEAD
-    face_spline, sided_loop, solid_verdict, splice_judged, Edit, NetRefusal, REBUILD_MAX_SAMPLES,
-=======
     certified_refit_bound, face_spline, sided_loop, solid_verdict, splice_judged, Edit, NetRefusal,
     REBUILD_MAX_SAMPLES,
->>>>>>> nguyenhien
 };
 use crate::body::Body;
 use crate::continuity::{closed_seam_report, ContinuityTolerances, SeamReport};
@@ -219,15 +207,6 @@ pub enum EditRefusal {
         /// Why.
         why: NetRefusal,
     },
-<<<<<<< HEAD
-    /// A face on a rational surface: the kernel's certified bound takes polynomial surfaces
-    /// only, so a refit could not say how far it moved.
-    Rational {
-        /// The face.
-        face: usize,
-    },
-=======
->>>>>>> nguyenhien
     /// A face's refit could not be certified within the tolerance: its certified bound (an
     /// upper bound, which can exceed how far the refit really is) is past it.
     PastTolerance {
@@ -553,11 +532,7 @@ pub fn edit_faces(
     for (&f, p) in &mut picked {
         let (original, fit) = (&p.original, &p.fit);
         let bound = run(CALL, |k| {
-<<<<<<< HEAD
-            certified_distance_in(k, original, fit).map(Ok::<f64, Error>)
-=======
             certified_refit_bound(k, original, fit, limits.tolerance).map(Ok::<f64, Error>)
->>>>>>> nguyenhien
         })??;
         if bound.is_nan() || bound > limits.tolerance {
             return Err(EditRefusal::PastTolerance { face: f, bound });
@@ -589,10 +564,7 @@ pub fn edit_faces(
             changed: changed.remove(&f).unwrap_or_default(),
             corners: Vec::new(),
             dims: (p.fit.n().saturating_add(1), p.fit.m().saturating_add(1)),
-<<<<<<< HEAD
-=======
             in_order: false,
->>>>>>> nguyenhien
         });
     }
     // the result, built once as the kernel takes it, for every check of it that follows
@@ -745,21 +717,11 @@ fn certificates<'a>(
 }
 
 /// Face `face` of `body` read ([`face_spline`]: a B-spline face of its own, untrimmed, clamped,
-<<<<<<< HEAD
-/// not rational), its fit for now the surface itself.
-=======
 /// polynomial or rational), its fit for now the surface itself.
->>>>>>> nguyenhien
 fn read(body: &Brep, asked: &FaceRebuild) -> Result<Picked, EditRefusal> {
     let face = asked.face;
     let (read, original) = face_spline(body, face, REBUILD_MAX_SAMPLES)
         .map_err(|why| EditRefusal::Net { face, why })?;
-<<<<<<< HEAD
-    if read.rational {
-        return Err(EditRefusal::Rational { face });
-    }
-=======
->>>>>>> nguyenhien
     if let Some(why) = read.edit_refusal() {
         return Err(EditRefusal::Net { face, why });
     }

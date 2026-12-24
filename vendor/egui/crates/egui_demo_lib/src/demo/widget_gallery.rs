@@ -94,11 +94,7 @@ impl crate::View for WidgetGallery {
 
             egui::Grid::new("my_grid")
                 .num_columns(2)
-<<<<<<< HEAD
-                .spacing([40.0, 4.0])
-=======
                 .cell_margin([20, 2])
->>>>>>> nguyenhien
                 .striped(true)
                 .show(ui, |ui| {
                     self.gallery_grid_contents(ui);
@@ -260,11 +256,7 @@ impl WidgetGallery {
 
         #[cfg(feature = "jiff")]
         if *with_date_button {
-<<<<<<< HEAD
-            let date = date.get_or_insert_with(|| jiff::Zoned::now().date());
-=======
             let date = date.get_or_insert_with(|| jiff::ZonedDateTime::now().date());
->>>>>>> nguyenhien
             ui.add(doc_link_label_with_crate(
                 "egui_extras",
                 "DatePickerButton",

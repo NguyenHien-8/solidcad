@@ -5,13 +5,9 @@ Uses a small synthetic workspace, then the real one (`cargo metadata --no-deps`)
 """
 import copy
 import os
-<<<<<<< HEAD
-import sys
-=======
 import shutil
 import sys
 import tempfile
->>>>>>> nguyenhien
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,11 +89,7 @@ class Synthetic(unittest.TestCase):
                     self.assertEqual(affected.select(meta, ["apps/top/src/main.rs"]), (False, ["top"]))
                     self.assertEqual(affected.select(meta, ["crates/base/src/lib.rs"]), (False, ["base", "mid", "top"]))
                     self.assertEqual(affected.select(meta, ["docs/book/a.md", "README.md"]), (False, []))
-<<<<<<< HEAD
-                    for path in ["Cargo.lock", ".github/workflows/ci.yml", "unknown.txt"]:
-=======
                     for path in ["Cargo.lock", ".github/workflows/ci.yml", ".github/workflows/windows-check.yml", "unknown.txt"]:
->>>>>>> nguyenhien
                         self.assertEqual(affected.select(meta, [path]), (True, []), path)
 
     def test_windows_metadata_rejects_a_manifest_in_a_sibling_workspace(self):
@@ -110,8 +102,6 @@ class Synthetic(unittest.TestCase):
                     affected.select(meta, ["crates/base/src/lib.rs"])
 
 
-<<<<<<< HEAD
-=======
 
 class SolidCore(unittest.TestCase):
     """A synthetic workspace with a solidcore/ workspace beside it, on disk."""
@@ -187,7 +177,6 @@ class SolidCore(unittest.TestCase):
         self.assertEqual(affected.select(SYNTH, ["solidcore/crates/low/src/lib.rs"]), (True, []))
 
 
->>>>>>> nguyenhien
 def targets(name, *kinds):
     return {"name": name, "targets": [{"name": name, "kind": [k]} for k in kinds]}
 
@@ -261,11 +250,7 @@ class RealWorkspace(unittest.TestCase):
         self.assertIn("xtask", pk)
         self.assertNotIn("solidcraft-kernel", pk)
 
-<<<<<<< HEAD
-    def test_embedded_root_files_select_their_crate(self):
-=======
     def test_runtime_documents_and_embedded_folders_select_their_crate(self):
->>>>>>> nguyenhien
         for path, pkg in [("ATTRIBUTION.md", "solidcraft-ui-egui"), ("LICENSE-MIT", "solidcraft-engine"),
                           ("NOTICE", "solidcraft-engine"), ("THIRD-PARTY-LICENSES.txt", "solidcraft-engine"),
                           ("skills/solidcraft-modeling/SKILL.md", "solidcraft-mcp"),
@@ -275,8 +260,6 @@ class RealWorkspace(unittest.TestCase):
             self.assertIn(pkg, pk, path)
             self.assertNotIn("solidcraft-kernel", pk, path)
 
-<<<<<<< HEAD
-=======
     def test_solidcore_ops_selects_its_users_not_the_whole_workspace(self):
         full, pk = affected.select(self.meta, ["solidcore/crates/solidcore-ops/src/lib.rs"])
         self.assertFalse(full)
@@ -306,7 +289,6 @@ class RealWorkspace(unittest.TestCase):
         self.assertFalse(full)
         self.assertIn("solidcraft-engine", pk)
 
->>>>>>> nguyenhien
     def test_unmapped_test_data_selects_full(self):
         self.assertEqual(affected.select(self.meta, ["tests/tools/x.json"]), (True, []))
 

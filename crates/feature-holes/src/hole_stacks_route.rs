@@ -17,8 +17,6 @@ pub fn hole_stacks(bodies: &[&Body], o: &Options) -> Result<Stacks, HoleStacksRe
     crate::ops::hole_stacks::hole_stacks(&records, o)
 }
 
-<<<<<<< HEAD
-=======
 /// [`hole_stacks`] with the bores the caller knows whole: `whole[i]` stands in for the pieces
 /// of it body `i`'s faces give, as a modelled thread leaves them.
 ///
@@ -29,7 +27,6 @@ pub fn hole_stacks_with(bodies: &[&Body], whole: &[Vec<Bore>], o: &Options) -> R
     crate::ops::hole_stacks::hole_stacks_with(&records, whole, o)
 }
 
->>>>>>> nguyenhien
 /// The bores of one `body`: every round hole (a wall a keyway interrupts too) and every
 /// obround slot, each with its diameter and extent and the body's faces and rim edges that
 /// make it.

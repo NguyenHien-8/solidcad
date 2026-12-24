@@ -18,10 +18,7 @@
 //! | [`distance_to_surface`]      | `sm_DistanceToSurface`       |
 //! | [`edge_on_surface`]          | `sm_EdgeOnSurface`           |
 //! | [`creases`]                  | `sm_Creases`                 |
-<<<<<<< HEAD
-=======
 //! | [`shallow_bore_creases`]     | none (#32233)                |
->>>>>>> nguyenhien
 //! | [`pieces_in_face`]           | `sm_PiecesInFace`            |
 //! | [`pieces_along_edges`]       | none (WR-717)                |
 //! | [`in_material`]              | `sm_InMaterial`              |
@@ -52,13 +49,10 @@
 //!   count). There is no recursion.
 //! - **Refusals.** `rcWhy` is the returned [`ExtendOutcome::Refused`] comment.
 
-<<<<<<< HEAD
-=======
 mod shallow_bore;
 
 pub use shallow_bore::shallow_bore_creases;
 
->>>>>>> nguyenhien
 use crate::curve::curve::Curve;
 use crate::error::blend::{BlendFailure, CliffInput, OverflowDrop, OverflowInput};
 use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};
@@ -883,12 +877,8 @@ fn side_line_through(
         let Some(curve) = edge::curve(b, e)? else {
             continue;
         };
-<<<<<<< HEAD
-        if !curve.is_linear(k, EFF_ZERO, false)?.linear {
-=======
         // (its line is only run on past its end, so a narrow bend along the edge does not count)
         if !curve.may_be_linear(k, EFF_ZERO)? {
->>>>>>> nguyenhien
             continue;
         }
         let (sv, ev) = ends_of(b, e)?;

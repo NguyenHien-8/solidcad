@@ -170,8 +170,6 @@ fn overhang_report_excludes_the_plate_and_keeps_small_raised_faces_separate() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn overhang_report_with_nothing_overhanging_totals_plain_zero() {
     let mut s = crate::session();
     s.execute("solid.box", &json!({"length":12,"width":10,"height":8})).unwrap();
@@ -184,7 +182,6 @@ fn overhang_report_with_nothing_overhanging_totals_plain_zero() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn overhang_report_refuses_invalid_inputs() {
     let mut s = crate::session();
     for params in

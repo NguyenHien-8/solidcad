@@ -122,11 +122,7 @@ fn extensions() {
     for p in ["a.usd", "b.USDA", "c.usdc", "d.UsdZ"] {
         assert!(is_usd_path(p), "{p}");
         assert!(crate::is_mesh_path(p), "{p}");
-<<<<<<< HEAD
-        assert_eq!(crate::Format::from_name(p).unwrap(), crate::Format::Usd, "{p}");
-=======
         assert_eq!(crate::Format::from_name(p).unwrap(), crate::Format::USD, "{p}");
->>>>>>> nguyenhien
     }
     assert!(!is_usd_path("e.us") && !is_usd_path("usd") && !is_usd_path("f.step"));
 }

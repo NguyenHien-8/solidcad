@@ -364,12 +364,9 @@ pub struct PathScope {
     /// granted for reading only ([`PathScope::with_read_only`]). A write is allowed only inside a
     /// folder of the scope that is not one of these.
     read_only: Vec<std::path::PathBuf>,
-<<<<<<< HEAD
-=======
     /// Whether the scope serves the in-app Assistant ([`PathScope::for_assistant`]): its user
     /// adds folders in Preferences rather than with `--allow-path`, so a refusal names both (#34299).
     assistant: bool,
->>>>>>> nguyenhien
 }
 
 /// A folder named for a [`PathScope`] that could not be used, and why (#16662).
@@ -499,21 +496,13 @@ fn secondary_drive_design_refusal(dir: &std::path::Path, home: Option<&std::path
     None
 }
 
-<<<<<<< HEAD
-/// A folder or file name an agent never reaches by default: hidden on Unix (`.ssh`, `.env`),
-/// and on Windows also the per-user `AppData` folder.
-fn hidden(name: &std::ffi::OsStr) -> bool {
-=======
 /// A folder or file name an agent or a plugin never reaches by default: hidden on Unix (`.ssh`,
 /// `.env`), and on Windows also the per-user `AppData` folder.
 pub fn hidden(name: &std::ffi::OsStr) -> bool {
->>>>>>> nguyenhien
     let n = name.to_string_lossy();
     n.starts_with('.') || (cfg!(windows) && n.eq_ignore_ascii_case("AppData"))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `relative`, a path inside `folder`, passes through a [`hidden`] name. `folder` itself may
 /// lie anywhere. Windows opens a folder under other spellings too (a short name such as `APPDAT~1`,
 /// or dots and spaces at the end), so there the names the disk gives count as well as the ones typed,
@@ -536,7 +525,6 @@ pub fn hidden_beneath(folder: &std::path::Path, relative: &std::path::Path) -> b
     existing.is_some_and(|full| full.strip_prefix(&root).map_or(true, through))
 }
 
->>>>>>> nguyenhien
 /// Why `dir` (an open design's folder) can't be one of an agent's folders by default, or `None`
 /// when it can: it must lie strictly inside the home folder (or the temporary folder) and not
 /// in a hidden folder, or on Windows at least two folders below the root of another local drive
@@ -688,8 +676,6 @@ impl PathScope {
         self.follow_open_design
     }
 
-<<<<<<< HEAD
-=======
     /// The same scope, serving the in-app Assistant: a refusal also names Preferences >
     /// Assistant > Allowed folders, where the Assistant's user adds a folder (#34299). It
     /// changes nothing about which folders count.
@@ -698,7 +684,6 @@ impl PathScope {
         self
     }
 
->>>>>>> nguyenhien
     /// The folders named for this scope that were left out, with the reason.
     pub fn rejected(&self) -> &[RejectedRoot] {
         &self.rejected
@@ -707,11 +692,7 @@ impl PathScope {
     /// Confine access to paths accepted by both scopes, retaining hidden-name restrictions: a
     /// folder of a scope made [`PathScope::without_hidden`] keeps hidden names out of reach.
     pub fn intersect(&self, other: &PathScope) -> PathScope {
-<<<<<<< HEAD
-        let mut out = PathScope::default();
-=======
         let mut out = PathScope { assistant: self.assistant || other.assistant, ..PathScope::default() };
->>>>>>> nguyenhien
         // Whether `s` reaches everything below `root`: a named folder above it, hidden names included.
         let reaches_all = |s: &PathScope, root: &std::path::Path| !s.roots_skip_hidden && s.roots.iter().any(|r| root.starts_with(r));
         for root in self.roots.iter().chain(&self.design_roots).chain(&other.roots).chain(&other.design_roots) {
@@ -855,14 +836,6 @@ impl PathScope {
                 std::path::Path::new(path).starts_with(&r.path)
                     || matches!((&request, std::path::absolute(&r.path).ok()), (Some(q), Some(a)) if q.starts_with(&a))
             };
-<<<<<<< HEAD
-            if let Some(r) = self.rejected.iter().find(|r| names_root(r)) {
-                return Error::new(
-                    ErrorKind::PermissionDenied,
-                    format!(
-                        "{path}: outside the folders this agent may use ({}); the folder {} was named with `--allow-path` but {}, so it was left out",
-                        if roots.is_empty() { "none".into() } else { roots.join(", ") },
-=======
             let roots = if roots.is_empty() { "none".into() } else { roots.join(", ") };
             if let Some(r) = self.rejected.iter().find(|r| names_root(r)) {
                 let named =
@@ -871,28 +844,17 @@ impl PathScope {
                     ErrorKind::PermissionDenied,
                     format!(
                         "{path}: outside the folders this agent may use ({roots}); the folder {} was named {named} but {}, so it was left out",
->>>>>>> nguyenhien
                         r.path.display(),
                         r.reason
                     ),
                 );
             }
-<<<<<<< HEAD
-            Error::new(
-                ErrorKind::PermissionDenied,
-                format!(
-                    "{path}: outside the folders this agent may use ({}); allow another folder with `--allow-path DIR`",
-                    if roots.is_empty() { "none".into() } else { roots.join(", ") }
-                ),
-            )
-=======
             let allow = if self.assistant {
                 "add the folder in Preferences > Assistant > Allowed folders, or with `--allow-path DIR` for a server you start yourself"
             } else {
                 "allow another folder with `--allow-path DIR`"
             };
             Error::new(ErrorKind::PermissionDenied, format!("{path}: outside the folders this agent may use ({roots}); {allow}"))
->>>>>>> nguyenhien
         };
         let windows = |why: &str| Error::new(ErrorKind::PermissionDenied, format!("{path}: not allowed for this agent: {why}"));
         // Judged from the text before any filesystem call: resolving a UNC path would already
@@ -1872,8 +1834,6 @@ mod tests {
         assert!(scope.check(&s(root.join("sub/a.txt"))).is_ok());
         let err = scope.check(&s(missing.join("x.txt"))).unwrap_err().to_string();
         assert!(err.contains("--allow-path") && err.contains("doesn't exist") && err.contains("nonexistent"), "{err}");
-<<<<<<< HEAD
-=======
         // #34299: the in-app Assistant's scope also names the Preferences setting, and reaches the same folders.
         let assistant = scope.clone().for_assistant();
         assert!(assistant.check(&s(root.join("sub/a.txt"))).is_ok());
@@ -1882,7 +1842,6 @@ mod tests {
         let err = assistant.check(&s(out.join("secret.txt"))).unwrap_err().to_string();
         assert!(err.contains("Preferences > Assistant > Allowed folders") && err.contains("--allow-path DIR"), "{err}");
         assert!(!scope.check(&s(out.join("secret.txt"))).unwrap_err().to_string().contains("Preferences"));
->>>>>>> nguyenhien
         // A relative rejected folder is also named for an absolute request under it.
         let cwd = std::env::current_dir().unwrap();
         let rel = PathScope::new_reporting([std::path::PathBuf::from("no-such-exports-16662")]).0;
@@ -2367,8 +2326,6 @@ mod tests {
         check(&approved_intersection, approved.join(".private/new.sc"), false);
     }
 
-<<<<<<< HEAD
-=======
     /// The files beside an import and a caller's folders leave out the same names. CI runs this one
     /// on Windows too, where `AppData` is among them.
     #[test]
@@ -2410,7 +2367,6 @@ mod tests {
         std::fs::remove_dir_all(base).unwrap();
     }
 
->>>>>>> nguyenhien
     #[test]
     fn path_scope_intersection_keeps_hidden_names_out_when_either_scope_does() {
         use super::PathScope;
@@ -2724,10 +2680,7 @@ mod tests {
             roots_skip_hidden: false,
             follow_open_design: false,
             read_only: Vec::new(),
-<<<<<<< HEAD
-=======
             assistant: false,
->>>>>>> nguyenhien
         };
         let before = scope.clone();
         assert_eq!(scope.retained_heap_bytes().unwrap(), expected);

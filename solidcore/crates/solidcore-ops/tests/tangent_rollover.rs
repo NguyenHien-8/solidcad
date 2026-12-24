@@ -6456,8 +6456,6 @@ const CEILING: f64 = 45.0;
 /// that hangs from it, across each inner corner. `cut_at` at the thickness or more is a window
 /// with whole corners.
 fn wall_with_window(m: f64, cut_at: f64) -> Body {
-<<<<<<< HEAD
-=======
     wall_with_windows(m, &[cut_at])
 }
 
@@ -6487,7 +6485,6 @@ fn wall_with_close_windows(m: f64, cut_at: f64, centres: &[f64]) -> Body {
 
 /// The prism [`wall_with_window`] cuts its window with, its middle at y = `middle`.
 fn window_cutter(m: f64, cut_at: f64, middle: f64) -> Body {
->>>>>>> nguyenhien
     use solidcore_ops::sweep::{extrude, Curve, DraftCorner};
     let side = |x: f64| 15.0 + m * x;
     let mut half = vec![[-1.0, side(-1.0)]];
@@ -6497,24 +6494,15 @@ fn window_cutter(m: f64, cut_at: f64, middle: f64) -> Body {
     } else {
         half.push([3.5, side(3.5)]);
     }
-<<<<<<< HEAD
-    let mut points: Vec<[f64; 3]> = half.iter().map(|p| [p[0], -p[1], 15.0]).collect();
-    points.extend(half.iter().rev().map(|p| [p[0], p[1], 15.0]));
-=======
     let mut points: Vec<[f64; 3]> = half.iter().map(|p| [p[0], middle - p[1], 15.0]).collect();
     points.extend(half.iter().rev().map(|p| [p[0], middle + p[1], 15.0]));
->>>>>>> nguyenhien
     let outline: Vec<Curve> = (0..points.len())
         .map(|i| Curve::Line {
             start: points[i],
             end: points[(i + 1) % points.len()],
         })
         .collect();
-<<<<<<< HEAD
-    let window = extrude(
-=======
     extrude(
->>>>>>> nguyenhien
         &outline,
         [0.0, 0.0, 1.0],
         CEILING - 15.0,
@@ -6522,13 +6510,7 @@ fn window_cutter(m: f64, cut_at: f64, middle: f64) -> Body {
         DraftCorner::default(),
         true,
     )
-<<<<<<< HEAD
-    .unwrap();
-    let wall = make_box([0.0, -30.0, 0.0], [WALL, 60.0, 60.0]).unwrap();
-    boolean(wall, window, BooleanOp::Subtract).unwrap().unwrap()
-=======
     .unwrap()
->>>>>>> nguyenhien
 }
 
 /// What an equal chamfer `d` of the window's outer top edge (x = 0, z = 45) takes from
@@ -6619,29 +6601,6 @@ fn window_blend_refusal(m: f64, cut_at: f64, kind: Blend, size: f64) -> (f64, Fi
     }
 }
 
-<<<<<<< HEAD
-/// #27668: a hair past the depth of the corner cuts (within about a thousandth of a millimetre)
-/// the shelf the chamfer would leave on each filled corner is smaller than the tolerance its
-/// pieces are sewn to. It was refused as a leaking trim (2.6001, 2.6005) and as "Corner
-/// Geometry Computation Failure" (2.601). Where the shelf still sews the chamfer builds (from
-/// 2.6005 on the window that widens, from 2.601 on the square one); below that it is refused
-/// naming the size at which its rail reaches the corner cut, less the fit margin (a thousand
-/// of the edge's tolerances, 1e-5), which builds.
-#[test]
-fn a_window_chamfer_a_hair_past_its_filled_corners_names_the_size_that_fits() {
-    fixes();
-    for (m, d) in [(0.2, 2.6001), (0.0, 2.6001), (0.0, 2.6005)] {
-        let (fit, kind, why) = window_blend_refusal(m, CORNER_CUT_AT, Blend::Chamfer, d);
-        assert_eq!(
-            (kind, why),
-            (FitKind::Distance, RoomReason::RunsIntoMaterial)
-        );
-        assert!(
-            (fit - (CORNER_CUT_AT - 0.01)).abs() < 1e-6,
-            "m {m} d {d}: fit {fit}"
-        );
-        assert_window_chamfer_builds(m, CORNER_CUT_AT, fit, 13);
-=======
 /// The half-width of [`wall_with_window`]'s window `x` in from the outer face, the planes of its
 /// sides and of its corner cuts carried on: `15 + m x` up to `cut_at`, then less 1.05 per unit
 /// of x past it.
@@ -6773,7 +6732,6 @@ fn a_window_chamfer_a_hair_past_its_filled_corners_builds() {
             "m {m} d {d}: closed form {expected}, integrated {integrated}"
         );
         assert_window_blend_cut_off(m, CORNER_CUT_AT, Blend::Chamfer, d, expected, 1e-6);
->>>>>>> nguyenhien
     }
     for (m, d) in [(0.2, 2.6005), (0.2, 2.601), (0.0, 2.601)] {
         assert_window_chamfer_builds(m, CORNER_CUT_AT, d, 15);
@@ -6793,28 +6751,6 @@ fn a_window_chamfer_past_filled_corners_between_the_edge_s_ends_builds() {
     }
 }
 
-<<<<<<< HEAD
-/// #27668: a round of the same edge past the depth of the corner cuts is not built: its face
-/// would meet the ceiling's continuation, the shelf, tangentially, leaving a crevice of no
-/// angle along the shelf. It was refused with "Fillet Solver Error: Unable to Process
-/// Rollover" where its rail leaves the ceiling past the edge's end (m = 0.2), naming no size.
-/// It is refused as running into the material, naming a radius under the one at which its
-/// rail reaches the corner cut, which builds (as the round whose rail leaves the ceiling
-/// between the edge's ends already was, m = 0): the size next under that bound that a search
-/// for the largest takes (its steps are 0.001 for these rounds), inside the fit margin (0.01)
-/// the kernel's estimate keeps (#27832).
-#[test]
-fn a_window_round_past_its_filled_corners_names_the_radius_that_fits() {
-    fixes();
-    for m in [0.2, 0.0] {
-        for r in [2.61, 2.8, 2.95] {
-            let (fit, kind, why) = window_blend_refusal(m, CORNER_CUT_AT, Blend::Round, r);
-            assert_eq!((kind, why), (FitKind::Radius, RoomReason::RunsIntoMaterial));
-            let step = solidcore_ops::fit_step(r);
-            assert!(
-                (fit - (CORNER_CUT_AT - step)).abs() < 1e-6,
-                "m {m} r {r}: fit {fit}"
-=======
 /// #27668: a round of the same edge past the depth of the corner cuts is not built as if the
 /// ceiling went on: its face would meet the ceiling's continuation, the shelf, tangentially,
 /// leaving a crevice of no angle along the shelf. It was refused with "Fillet Solver Error: Unable to Process
@@ -7119,14 +7055,11 @@ fn two_window_rounds_across_a_thin_web_are_refused_not_built_in_part() {
             assert!(
                 apart.iter().any(|a| (a - removed).abs() < 1e-6),
                 "{what}: removed {removed}, a feature per edge {apart:?}"
->>>>>>> nguyenhien
             );
         }
     }
 }
 
-<<<<<<< HEAD
-=======
 /// [`wall_with_window`] with straight sides, its outer face waving by about `wave` along y with
 /// a period of 30 (x = wave sin(pi y / 15)), so the middle of the window's top edge lies on the
 /// line between its ends.
@@ -7224,7 +7157,6 @@ fn a_window_s_whole_rim_is_chamfered_exactly_and_never_rounded_wrong() {
     assert!((b.volume(1e-10).unwrap() - before).abs() < 1e-9);
 }
 
->>>>>>> nguyenhien
 /// #27668: a chamfer of the wall's thickness or more is still refused: its rail leaves the
 /// ceiling across the wall's far face, out of the body, and an end across that face is not
 /// built. It failed with "Fillet Solver Error: Unable to Process Rollover" (3.0 on the window
@@ -7392,8 +7324,6 @@ fn a_tube_window_blend_that_is_not_built_names_a_size_that_fits() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The kernel's own call (`fillet_edges_per_edge`, which SolidCraft's ops do not make with
 /// blends of two kinds) on the outer top edges of the windows of `b` whose middles are at
 /// `middles`, each blend of `kinds` (linear, a chamfer, or circular, a round) of `sizes`, under
@@ -7604,7 +7534,6 @@ fn a_trim_failure_on_no_edge_names_no_window_chamfer() {
     }
 }
 
->>>>>>> nguyenhien
 /// The pocket's floor in [`sloped_pocket`]: z = 4 + 0.75 (y - 10), from y = 10 to 26 (a 3-4-5
 /// slope: 1.25 along it per unit of y).
 fn pocket_floor(y: f64) -> f64 {
@@ -8927,8 +8856,6 @@ mod strip_step {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Sphere R=32 cut at `y <= 18, x >= 0` joined to a tangent cylinder R=32 along `-Z` (or `+Z`
 /// when `tail_sign > 0`), with an R4 convex rim round along both rim edges (producing a smooth
@@ -9055,4 +8982,3 @@ fn partway_chained_tangent_rollover_refuses_too_large() {
         );
     }
 }
->>>>>>> nguyenhien

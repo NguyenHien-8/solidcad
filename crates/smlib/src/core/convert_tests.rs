@@ -590,11 +590,7 @@ fn offset_stand_ins(body: &Body) -> Vec<StandIn> {
         for (i, &f) in b.face_list().iter().enumerate() {
             let face = b.face(f)?;
             let (Some(s), Some(&t)) = (face.surface.as_ref(), stated.get(i)) else { continue };
-<<<<<<< HEAD
-            let Some((net, bound)) = solidcore_ops::offset::certified_offset_net(k, s, t / 2.0)? else { continue };
-=======
             let Some((net, bound, _)) = solidcore_ops::offset::certified_offset_net(k, s, t / 2.0)? else { continue };
->>>>>>> nguyenhien
             let d = face.uv_domain;
             let mut grid = Vec::new();
             for a in 0..=60 {
@@ -653,10 +649,7 @@ fn an_offset_face_is_written_within_the_tolerance_its_record_states() {
         ],
         1,
         false,
-<<<<<<< HEAD
-=======
         Default::default(),
->>>>>>> nguyenhien
     )
     .unwrap();
     let fin = super::offset::thicken(&sheet, 1.2, true).unwrap();
@@ -698,8 +691,6 @@ fn an_offset_face_is_written_within_the_tolerance_its_record_states() {
     assert!(thickened >= 1e-5 && thickened <= 1e-5 + thickened_bound, "{thickened} (bound {thickened_bound})");
 }
 
-<<<<<<< HEAD
-=======
 /// `z = 0.01 x² + 0.0003 x³ - 0.015 y²` over 40 x 30 about the origin as four bicubic patches that
 /// meet smoothly, stitched, then thickened 2 half each way. The skin behind is four implicit
 /// offsets, each of a patch extended past its neighbours. `ApproximateSurface` ends above the
@@ -736,7 +727,6 @@ fn a_sheet_of_smooth_patches_thickened_half_each_way_is_written() {
     assert!((written - built).abs() < 0.02, "{written} against {built}");
 }
 
->>>>>>> nguyenhien
 /// A rotated cuboid keeps its geometry when each plane origin moves within its plane.
 /// Once imported, its record must be a fixed point, including the UV trims and domains.
 #[test]

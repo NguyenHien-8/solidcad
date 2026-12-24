@@ -5,15 +5,9 @@ use cad_geom::det::DetMath;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-<<<<<<< HEAD
-use solidcraft_doc::SpurGear;
-use solidcraft_kernel::api::Vec2;
-use solidcraft_sketch::CurveKind;
-=======
 use solidcraft_doc::{FeatureKind, SpurGear};
 use solidcraft_kernel::api::Vec2;
 use solidcraft_sketch::{CurveKind, LinkSource, PlaneOf};
->>>>>>> nguyenhien
 
 use super::CommandSpec;
 use super::gear_profile::{GearSpec, outline};
@@ -30,11 +24,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .icon("gear")
         .contract(&EDIT_CONTRACT)
         .output(output_schema_for::<InsertedGear>)
-<<<<<<< HEAD
-        .params("component: id|name of an inserted gear; module?, teeth?, pressure_angle?, face_width?, profile_shift?, backlash?, flank_points?, clearance?, backlash_direction?, internal?, rim_thickness?, bore_diameter?, bore_offset?, helix_angle?, double_helical? (the values given replace the saved ones) → rebuilds the teeth in place; component, occurrence, name, diameters"),
-=======
         .params("component: id|name of an inserted gear; module?, teeth?, pressure_angle?, face_width?, profile_shift?, backlash?, flank_points?, clearance?, backlash_direction?, internal?, rim_thickness?, bore_diameter?, bore_offset?, helix_angle?, double_helical? (the values given replace the saved ones) → rebuilds the teeth in place, keeping later holes drilled at a position on a straight external gear without a built-in bore; component, occurrence, name, diameters"),
->>>>>>> nguyenhien
     CommandSpec::new("gear.insert", "Insert Gear", crate::checked!("gear.insert", insert_atomic))
         .at("SOLID", "INSERT")
         .icon("gear")
@@ -339,22 +329,13 @@ fn saved_values(was: &SpurGear) -> Value {
     })
 }
 
-<<<<<<< HEAD
-/// The kinds of feature building this gear makes, in timeline order: built in a throwaway copy of
-/// the session. A component whose features read differently holds something that is not the gear's.
-fn own_feature_kinds(s: &Session, g: &GearSpec, e: &Extent, cmd: &str) -> Result<Vec<&'static str>> {
-=======
 /// Build the recipe in a scratch component. For a single extrusion, point the probe's
 /// extrusion at the original sketch so the definitions can be compared and reused in place.
 fn gear_features(s: &Session, g: &GearSpec, e: &Extent, profile: Option<u64>, cmd: &str) -> Result<Vec<FeatureKind>> {
->>>>>>> nguyenhien
     let mut probe = s.scratch();
     let c = probe.execute("component.create", &json!({"name": "probe", "grounded": false}))?;
     let comp = c["component"].as_u64().unwrap_or(0);
     build(&mut probe, g, e, cmd)?;
-<<<<<<< HEAD
-    Ok(probe.doc.features.iter().filter(|f| f.component == comp).map(|f| f.kind.type_name()).collect())
-=======
     let mut kinds: Vec<_> = probe.doc.features.iter().filter(|f| f.component == comp).map(|f| f.kind.clone()).collect();
     if let (Some(id), [FeatureKind::Sketch { .. }, FeatureKind::Extrude { sketch, .. }]) = (profile, kinds.as_mut_slice()) {
         *sketch = solidcraft_doc::SketchId(id);
@@ -451,7 +432,6 @@ fn edit_drilled_gear(s: &mut Session, ids: &[u64], extra: &[u64], expected: &[Fe
         f.kind = kind;
     }
     Ok(())
->>>>>>> nguyenhien
 }
 
 /// Change a gear's values and rebuild its teeth in place; the component, its placement and its
@@ -509,47 +489,6 @@ fn edit(s: &mut Session, p: &Value) -> Result<Value> {
         let occ = s.doc.occurrences.iter().find(|o| o.component == comp).map(|o| o.id).unwrap_or(0);
         return reply(&g, comp, occ, name);
     }
-<<<<<<< HEAD
-    let own: Vec<(u64, &'static str)> = s.doc.features.iter().filter(|f| f.component == comp).map(|f| (f.id, f.kind.type_name())).collect();
-    let ids: Vec<u64> = own.iter().map(|(id, _)| *id).collect();
-    // The gear's own features are all this deletes. Anything else made in the component (a sketch,
-    // a cut) would go with them and take its dependents along, so refuse instead: the features
-    // must be the kinds, in the order, that building the saved gear makes, and nothing outside the
-    // component may build on them.
-    let (was_g, was_ext) = spec(&saved_values(&was), cmd)?;
-    let expected = own_feature_kinds(s, &was_g, &was_ext, cmd)?;
-    if own.iter().map(|(_, k)| *k).ne(expected.iter().copied()) {
-        return Err(bad(cmd, "this gear's component holds features that are not the gear's own; edit it by hand, or insert a new gear"));
-    }
-    if s.doc.features.iter().any(|f| f.component != comp && f.kind.input_sketches().iter().any(|sk| ids.contains(sk))) {
-        return Err(bad(cmd, "another feature is built on this gear's sketches; edit it by hand, or insert a new gear"));
-    }
-    s.refresh();
-    let before: Vec<(u64, String)> = s.model.results.iter().filter_map(|r| r.error.clone().map(|e| (r.id, e))).collect();
-    // What the configurations say of the old teeth goes to the new ones.
-    let held = s.doc.hold_feature_configuration(&ids);
-    let old_kinds = super::parts::feature_kinds(s, &ids);
-    let drawn = super::parts::outlines(s, &ids);
-    for id in ids.iter().rev() {
-        // A sketch goes with its extrude, so one already gone is no failure; any other is.
-        if s.doc.feature(*id).is_none() {
-            continue;
-        }
-        let gone = s.doc_mut().delete_feature(*id).map_err(|e| bad(cmd, format!("could not remove the old teeth: {e}")))?;
-        if let Some(extra) = gone.iter().find(|g| !ids.contains(g)) {
-            return Err(bad(cmd, format!("removing the old teeth would also remove feature {extra}, which is not the gear's own")));
-        }
-    }
-    let active = s.active_component;
-    s.execute("component.activate", &json!({"component": comp}))?;
-    build(s, &g, &ext, cmd)?;
-    let made: Vec<u64> = s.doc.features.iter().filter(|f| f.component == comp).map(|f| f.id).collect();
-    let new_kinds = super::parts::feature_kinds(s, &made);
-    s.doc_mut().restore_feature_configuration(held, &super::parts::same_kinds_map(&old_kinds, &new_kinds));
-    // Joints on the old faces follow to the new ones, except across turning the gear inside out.
-    if was.internal == g.internal {
-        super::parts::follow_rebuilt_faces(s, &old_kinds, &new_kinds, &drawn);
-=======
     let own: Vec<u64> = s.doc.features.iter().filter(|f| f.component == comp).map(|f| f.id).collect();
     let (was_g, was_ext) = spec(&saved_values(&was), cmd)?;
     let expected = gear_features(s, &was_g, &was_ext, own.first().copied(), cmd)?;
@@ -595,7 +534,6 @@ fn edit(s: &mut Session, p: &Value) -> Result<Value> {
         }
     } else {
         edit_drilled_gear(s, ids, extra, &expected, &g, &ext, cmd)?;
->>>>>>> nguyenhien
     }
     s.doc_mut().gears.insert(comp, record(&g, &ext));
     // A name the user chose stays; the default one follows the values.
@@ -606,11 +544,6 @@ fn edit(s: &mut Session, p: &Value) -> Result<Value> {
     }
     s.execute("component.activate", &json!({"component": active}))?;
     s.refresh();
-<<<<<<< HEAD
-    // An error the design already had elsewhere is not this edit's.
-    if let Some(e) = s.model.results.iter().find_map(|r| r.error.clone().filter(|e| !before.contains(&(r.id, e.clone())))) {
-        return Err(crate::EngineError::Other(e));
-=======
     // A missed hole is a warning, not a feature error. Never commit an edit that leaves
     // the user's hole uncut or unevaluated.
     for id in extra {
@@ -632,7 +565,6 @@ fn edit(s: &mut Session, p: &Value) -> Result<Value> {
         {
             return Err(crate::EngineError::Other(format!("{}: {why}", r.name)));
         }
->>>>>>> nguyenhien
     }
     let occ = s.doc.occurrences.iter().find(|o| o.component == comp).map(|o| o.id).unwrap_or(0);
     reply(&g, comp, occ, name)

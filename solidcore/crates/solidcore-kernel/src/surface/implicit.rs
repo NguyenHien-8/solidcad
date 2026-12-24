@@ -4260,8 +4260,6 @@ fn proved_with_form_knots(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether every span of the cone `c`'s sweep converter is the circular arc of the angle the
 /// converter measured for it, as [`exact_form_converter`] needs before it changes only the
 /// polar circle's knots: a span the table set-up flags exact, or one whose end weights agree
@@ -4323,7 +4321,6 @@ fn spans_are_arcs(c: &Cone) -> Result<bool> {
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// Keep a cylinder or cone's exact canonical polar circle (its control points, weights, frame,
 /// angles and exact-conversion flags), updating only its knot vector (the polar circle's NURB,
 /// its own polar converter and `c.rev.polar.natural_knots`) to the retained form's clamped
@@ -4343,14 +4340,7 @@ fn exact_form_converter(c: &mut Cone, form: &BSplineSurface, rounding_too: bool)
     use crate::curve::curve::CurveKind;
     use crate::nurbs::b_spline_surface::SurfParamType;
     use crate::nurbs::crv_basic::Curve as NurbCurve;
-<<<<<<< HEAD
-    if !c.rev.polar.is_polar_conversion_possible()
-        || c.rev.polar.exact_conversion.is_empty()
-        || !c.rev.polar.exact_conversion.iter().all(|&exact| exact)
-    {
-=======
     if !c.rev.polar.is_polar_conversion_possible() || !spans_are_arcs(c)? {
->>>>>>> nguyenhien
         return Ok(false);
     }
     let sweep_param = if c.rev.swap_uv {
@@ -8247,8 +8237,6 @@ mod tests {
         assert_eq!(curve_off_bound(&arc, &sphere).unwrap(), None);
     }
 
-<<<<<<< HEAD
-=======
     /// `spans_are_arcs` (#35560): a span the table set-up did not flag exact is still an arc
     /// where its measured span is the one its weight gives to the rounding of the circle's points
     /// ([`same_point_angles`]: a chord of `SM_EFF_ZERO * (1 + scale)` at each end, so half the
@@ -8295,7 +8283,6 @@ mod tests {
         assert!(!spans_are_arcs(&c).unwrap());
     }
 
->>>>>>> nguyenhien
     /// SolidCraft #32347: rebuilding a small-radius cylinder far from the origin via
     /// `AnalyticSupport::build` must keep the generator's `line_scale` at `1.0` (cone
     /// validity Test #5) and sync the polar converter's knots to the form's clamped

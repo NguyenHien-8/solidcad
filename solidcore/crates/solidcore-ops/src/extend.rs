@@ -54,13 +54,9 @@ use solidcore::kernel::Kernel;
 use solidcore::query::api_queries::edge_closest_point;
 use solidcore::query::edge_turn::past_corner;
 pub use solidcore::query::edge_turn::PastCorner;
-<<<<<<< HEAD
-use solidcore::surface::extend::{Continuity, ExtendRefusal, Extended};
-=======
 /// Why the kernel refuses an extension as too far ([`Error::TooFar`]).
 pub use solidcore::surface::extend::ExtendRefusal;
 use solidcore::surface::extend::{Continuity, Extended};
->>>>>>> nguyenhien
 use solidcore::surface::side::BoxSide;
 use solidcore::surface::surface::Surface;
 use solidcore::topology::brep::p1 as brep_p1;
@@ -218,16 +214,11 @@ fn side_edge(
 
 /// The kernel's refusal as the operation's: a weight vanishing, a pole, the apex or a full turn
 /// within the distance, or a length there not measurable to the kernel's stop, names the
-<<<<<<< HEAD
-/// longest distance that works; a distance the kernel cannot meet to its stop, naming none, is
-/// not exact.
-=======
 /// longest distance that works; a trimmed face's offset folding or leaving its surface, or its
 /// grown trim running past the surface's continuation or across its outline, names none. Each
 /// keeps the kernel's reason ([`Error::TooFar`]'s `why`), so a caller searching for a length
 /// tells a distance too far by its kind. A distance the kernel cannot meet to its stop, naming
 /// none, is not exact.
->>>>>>> nguyenhien
 fn refused(e: SolidError) -> Error {
     match e {
         SolidError::ExtendRefused {
@@ -236,16 +227,12 @@ fn refused(e: SolidError) -> Error {
             ..
         }
         | SolidError::NotConverged { .. } => Error::NotExact,
-<<<<<<< HEAD
-        SolidError::ExtendRefused { distance, .. } => Error::TooFar { largest: distance },
-=======
         SolidError::ExtendRefused {
             refusal, distance, ..
         } => Error::TooFar {
             largest: distance,
             why: refusal,
         },
->>>>>>> nguyenhien
         SolidError::Unsupported { reason, .. } => Error::Unsupported(reason),
         e => status(e),
     }
@@ -397,27 +384,11 @@ fn extension(
 ///   into one, an edge between two faces, a side whose collapse is undecided, a surface with no
 ///   exact extension; on a curved face trimmed within its surface, the trim refused
 ///   ([`extend_trim_on_surface`]: an outer loop of fewer than three edges, a neighbour that never
-<<<<<<< HEAD
-///   meets the moved edge, neighbours meeting it the wrong way round, a new trim that crosses the
-///   face's other edges); on a plane, the trim refused ([`extend_trim`]: a neighbour that never meets the
-=======
 ///   meets the moved edge, neighbours meeting it the wrong way round); on a plane, the trim refused ([`extend_trim`]: a neighbour that never meets the
->>>>>>> nguyenhien
 ///   moved edge, neighbours that cross, a moved edge crossing the others); across a curved face
 ///   and the planes beside it, the sheet not that ([`extended_side`]'s refusals: a plane's edge
 ///   that does not run on into a curved face, faces beyond the curved face and the planes beside
 ///   it, a curved face that is not a B-spline);
-<<<<<<< HEAD
-/// - [`Error::TooFar`]: a weight would vanish, a pole, the apex or a full turn be reached, or
-///   the length not be measurable to the kernel's stop within the distance (with the longest
-///   that works, when the kernel names one);
-/// - [`Error::NotExact`]: the distance not met to the kernel's stop, no shorter one named; on a
-///   plane, a spline edge's offset not within a tenth of the tolerance; on a curved face, the
-///   edge's geodesic offset not within a tenth of the tolerance;
-/// - [`Error::Refused`]: on a curved face, the edge's geodesic offset refused with its reason
-///   (it folds over itself, the distance past the edge's radius of curvature on the surface; it
-///   runs off the surface past a side that cannot be continued);
-=======
 /// - [`Error::TooFar`], with the kernel's reason: a weight would vanish, a pole, the apex or a
 ///   full turn be reached, or the length not be measurable to the kernel's stop within the
 ///   distance (with the longest that works, when the kernel names one); on a curved face trimmed
@@ -430,7 +401,6 @@ fn extension(
 ///   edge's geodesic offset not within a tenth of the tolerance;
 /// - [`Error::Refused`]: on a curved face, the edge's geodesic offset refused otherwise, with
 ///   its reason (the surface singular on its way);
->>>>>>> nguyenhien
 /// - [`Error::NoEffect`]: the distance below the side's resolution (the shortest extension its
 ///   knot can carry is proved longer), or on a curved face trimmed within its surface not past
 ///   the body's tolerance: no extension, the sheet would be returned as it is;
@@ -588,11 +558,7 @@ fn all_along(
         Err(e) => refused(e),
     };
     let uniform_up_to = match why {
-<<<<<<< HEAD
-        Error::TooFar { largest } => largest,
-=======
         Error::TooFar { largest, .. } => largest,
->>>>>>> nguyenhien
         _ => None,
     };
     let note = Some(ExtendNote::MiddleOnly { uniform_up_to, why });

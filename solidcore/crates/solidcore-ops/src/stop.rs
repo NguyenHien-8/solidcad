@@ -1048,11 +1048,7 @@ pub fn extrude_to_next(
                 "extrude_to_next: a face comes from neither the prism nor a body".into(),
             ));
         };
-<<<<<<< HEAD
-        match body.face_normal_angle_interval(&rorder, f, along)? {
-=======
         match body.face_normal_angle_interval_on_arcs(&rorder, f, along)? {
->>>>>>> nguyenhien
             None => return Ok(ToNext::Unproved { body: b, face: bf }),
             Some([_, hi]) if hi > BLOCKING_ANGLE => {
                 return Ok(ToNext::RunsOnPast { body: b, face: bf });
@@ -1730,8 +1726,6 @@ mod tests {
             Error::Argument
         );
     }
-<<<<<<< HEAD
-=======
 
     /// A prism run perpendicular to a ring torus's axis stops on its near side and even at an
     /// exact 90-degree tangent crest on a circular fillet blend, while a prism that runs past the
@@ -1808,5 +1802,4 @@ mod tests {
             ToNext::RunsOnPast { body: 0, .. }
         ));
     }
->>>>>>> nguyenhien
 }

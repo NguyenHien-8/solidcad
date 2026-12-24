@@ -277,15 +277,6 @@ fn a_design_saved_before_finds_split_pieces_by_their_former_names() {
     let (disc, name) = face_at(&s, "B", [20., 15., 22.]);
     let top = solidcraft_doc::naming::strip_piece(&name).to_string();
     let k = s.doc.features.iter().position(|f| f.name == "Raise").unwrap();
-<<<<<<< HEAD
-    // As an older build saved the Offset Face's pick: the disc by the top's bare name.
-    let mut old: solidcraft_doc::Document = (*s.doc).clone();
-    old.features[k].face_names = vec![top.clone()];
-    let mut t = crate::session_new(solidcraft_doc::Document::from_json(&old.to_json()).unwrap());
-    t.refresh();
-    assert!(t.model.results.iter().all(|r| r.error.is_none()), "{:?}", t.model.results);
-    assert!((faces_volume(&mut t, "B").1 - raised).abs() < 1e-9 * raised);
-=======
     // As an older build saved the Offset Face's pick: the disc by the top's bare name, in a file
     // without the change that lets Offset Faces save a face's own name for all its pieces: not named
     // among its pending changes or, once format 99 has taken the change in, saved as format 98.
@@ -310,7 +301,6 @@ fn a_design_saved_before_finds_split_pieces_by_their_former_names() {
     assert!(t.model.results.iter().all(|r| r.error.is_none()), "{:?}", t.model.results);
     let whole = 24000.0 + 40.0 * 30.0 * 2.0;
     assert!((faces_volume(&mut t, "B").1 - whole).abs() < 1e-9 * whole);
->>>>>>> nguyenhien
     // And the ring by the box's sides around it.
     let st = s.model.state();
     let (ring, _) = face_at(&s, "B", [2., 2., 20.]);

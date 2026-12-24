@@ -44,25 +44,6 @@
 //! before the edge points of a remaining face. A face that is no such strip is classified as
 //! before.
 //!
-<<<<<<< HEAD
-//! **A ball centred on a cone's axis** ([`band_witness`], #29896). A sphere centred on the axis
-//! of a cone or a cylinder, whose radius `R` is a hair `δ` more than its centre's distance from
-//! the wall, crosses the wall in two circles about the axis, and between them each surface lies
-//! within `δ` of the other along a band all round. Every point of a band's edges lies on the
-//! other operand's boundary, as a strip's does. The proof is of the whole bands: `f` and the
-//! other operand's face `g` must each have just the same two circles for edges, each closed, and
-//! at most a seam from one to the other. A face is connected and crosses no edge of its own, so
-//! each is all of its surface between the circles. In a plane through the axis the cone's band
-//! is the chord of the two circles' points and the sphere's the arc over it (the one that meets
-//! no pole), so the farthest the two lie apart is the arc's sagitta, `δ = R − √(R² − c²/4)` for
-//! a chord `c`, and neither lies nearer the sphere's centre than the chord's middle. `δ` must be
-//! within twice the intersection tolerance: the points the radial sector steps to at a crossing
-//! circle are read to the tolerance of both surfaces. The circles must be the same, and on
-//! both surfaces, to half of `δ`: a sphere's rim beside a bore's, 1.5e-5 from it, with the
-//! circle the two cross in 2e-5 above, bounds two such bands that share one circle and do not
-//! bulge past each other. The witness lies off the band's middle on the side away from `g`:
-//! towards the sphere's centre from the cone, away from it from the sphere.
-=======
 //! **Two coaxial surfaces of revolution** ([`band_witness`], #29896, #34750). Two surfaces
 //! about one axis whose meridians (their sections in a half plane through the axis) cross at
 //! two points a short chord `c` apart cross in two circles about the axis, and between them each
@@ -89,7 +70,6 @@
 //! two cross in 2e-5 above, bounds two such bands that share one circle and do not bulge past
 //! each other. The witness lies off the middle of `f`'s arc on the bisector, on the side away
 //! from `g`'s arc.
->>>>>>> nguyenhien
 //!
 //! **A plane crossing a plane at a small angle** ([`plane_strip_witness`], #32349). A plane
 //! face that crosses a plane face of the other operand along a line, and on one side of the
@@ -132,16 +112,10 @@
 //! | [`strip_witness`] | where a face is such a strip or band of a wall of the other operand, the point whose class it takes |
 //!
 //! Deviations: not upstream. Two cylinders only from outside each other (two bosses, two holes
-<<<<<<< HEAD
-//! or a boss and a hole crossing by a hair, not one cylinder inside another); a cone only with a
-//! sphere centred on its axis, and only bands all round (not one a plane cuts through); two
-//! planes only where every edge of the strip is a line.
-=======
 //! or a boss and a hole crossing by a hair, not one cylinder inside another); coaxial bands only
 //! between cones, cylinders, planes square to the axis, spheres centred on it and tori about it,
 //! and only bands all round, each one face (not one a plane cuts through, nor one split by
 //! another circle); two planes only where every edge of the strip is a line.
->>>>>>> nguyenhien
 
 use crate::boolean::merge::p4::points_in_face;
 use crate::curve::curve::{Curve, CurveKind};
@@ -473,11 +447,7 @@ fn plane_strip_witness(
 }
 
 /// A circle about a wall's axis, in the half plane of the axis: its distance from the axis and
-<<<<<<< HEAD
-/// its height over the sphere's centre, and a point of it.
-=======
 /// its height over the axis's origin, and a point of it.
->>>>>>> nguyenhien
 #[derive(Clone, Copy)]
 struct Ring {
     radius: f64,
@@ -485,12 +455,6 @@ struct Ring {
     point: Point3,
 }
 
-<<<<<<< HEAD
-/// Where face `f` of `source` and a face of `opposite` are the two bands between the circles a
-/// cone and a sphere centred on its axis cross in (the module's proof): the point whose class
-/// `f` takes, a hundred intersection tolerances off its middle, away from the other band;
-/// `None` where they are not proved to be.
-=======
 /// A surface of revolution's meridian, its section in a half plane through the axis, with `x`
 /// the distance from the axis and `z` the height over the axis's origin.
 #[derive(Clone, Copy)]
@@ -626,48 +590,12 @@ fn meridian(
 /// two coaxial surfaces of revolution cross in (the module's proof): the point whose class `f`
 /// takes, a hundred intersection tolerances off its middle, away from the other band; `None`
 /// where they are not proved to be.
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
 /// Those of the queries of the faces, edges, vertices and curves.
 fn band_witness(k: &Kernel, source: &Brep, f: FaceId, opposite: &Brep) -> Result<Option<Point3>> {
     let reach = xsect_tol_3d(k, SmallTopoType::NormalSize);
-<<<<<<< HEAD
-    let Some(own) = source.face(f)?.surface.as_ref().map(Surface::kind) else {
-        return Ok(None);
-    };
-    for g in bp1::faces(opposite, None)? {
-        let wall = opposite.face(g)?.surface.as_ref().map(Surface::kind);
-        let (cone, sphere, towards) = match (own, wall) {
-            (SurfaceKind::Cone(c), Some(SurfaceKind::Sphere(s))) => (c, s, -1.0),
-            (SurfaceKind::Sphere(s), Some(SurfaceKind::Cone(c))) => (c, s, 1.0),
-            _ => continue,
-        };
-        let (position, radius) = (cone.rev().position(), sphere.radius());
-        let (axis, centre) = (position.z_axis(), sphere.base().position().origin());
-        let over = centre - position.origin();
-        let up = over.dot(axis);
-        if (over - up * axis).length() > reach {
-            continue;
-        }
-        let Some([low, high]) = rings(k, source, f, centre, axis)? else {
-            continue;
-        };
-        let Some(others) = rings(k, opposite, g, centre, axis)? else {
-            continue;
-        };
-        let half = 0.5 * det::hypot(low.radius - high.radius, low.height - high.height);
-        let middle = (
-            0.5 * (low.radius + high.radius),
-            0.5 * (low.height + high.height),
-        );
-        let length = det::hypot(middle.0, middle.1);
-        // half² / (R + √(R² − half²)), the sagitta
-        let apart = half * half / (radius + (radius * radius - half * half).sqrt());
-        // (a NaN sagitta is none)
-        if apart.is_nan() || apart > 2.0 * reach || length <= 0.5 * radius {
-=======
     let contact = contact_tol_3d(k);
     let own_axis = meridian(source, f, None, reach)?;
     for g in bp1::faces(opposite, None)? {
@@ -706,7 +634,6 @@ fn band_witness(k: &Kernel, source: &Brep, f: FaceId, opposite: &Brep) -> Result
         };
         let apart = (mine - theirs).abs();
         if apart.is_nan() || apart <= 0.0 || apart > 2.0 * reach {
->>>>>>> nguyenhien
             continue;
         }
         // the same circles, each on both surfaces: closer than the bands are apart between
@@ -715,21 +642,6 @@ fn band_witness(k: &Kernel, source: &Brep, f: FaceId, opposite: &Brep) -> Result
             det::hypot(a.radius - b.radius, a.height - b.height) <= 0.5 * apart
         };
         let on_both = |r: &Ring| {
-<<<<<<< HEAD
-            (det::hypot(r.radius, r.height) - radius).abs() <= 0.5 * apart
-                && (cone.radius(up + r.height) - r.radius).abs() <= 0.5 * apart
-        };
-        if !(same(&low, &others[0]) && same(&high, &others[1]) && on_both(&low) && on_both(&high)) {
-            continue;
-        }
-        let from = if towards > 0.0 { radius } else { length };
-        let to = from + towards * (WITNESS_STEP * reach).min(0.5 * radius);
-        let out = low.point - centre;
-        let out = (out - out.dot(axis) * axis) / low.radius;
-        return Ok(Some(
-            centre + (to * middle.0 / length) * out + (to * middle.1 / length) * axis,
-        ));
-=======
             own.distance(r.radius, r.height) <= 0.5 * apart
                 && other.distance(r.radius, r.height) <= 0.5 * apart
         };
@@ -771,7 +683,6 @@ fn band_witness(k: &Kernel, source: &Brep, f: FaceId, opposite: &Brep) -> Result
             continue;
         }
         return Ok(Some(at(off)));
->>>>>>> nguyenhien
     }
     Ok(None)
 }

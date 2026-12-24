@@ -37,11 +37,7 @@ pub(crate) use solidcraft_kernel_api::heal_preference::{held_current, within_hel
 pub use solidcraft_kernel_api::HealFailure;
 
 /// What each heal did: the interface's.
-<<<<<<< HEAD
-pub use solidcraft_kernel_api::op_values::{CurveCuspHeal, GapRepair, SeamHeal, ToleranceHeal};
-=======
 pub use solidcraft_kernel_api::op_values::{CurveCuspHeal, GapRepair, LoopHeal, SeamHeal, ToleranceHeal};
->>>>>>> nguyenhien
 
 /// `body` healed of its tolerance-scale defects (module docs) and what was done, or `None`
 /// when there is nothing the heal can prove or its result would not be better (the body as it
@@ -565,8 +561,6 @@ fn periodic_seam_heal_of(body: &Body, own: Option<&CheckFailure>) -> Result<Seam
     Ok(SeamHealOutcome::Healed(Box::new(out), seam_heal))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `check` fails a face loop's orientation tests (`SmTrimmingTools::Test #2–#4`, "unable
 /// to compute loop orientation", "bad orientation", "zero area"), which [`heal_face_loops`]
 /// looks at. A test it cannot name counts, so the heal still looks.
@@ -682,7 +676,6 @@ fn face_loop_heal_of(body: &Body, own: Option<&CheckFailure>) -> Result<Option<(
     Ok(Some((out, heal)))
 }
 
->>>>>>> nguyenhien
 /// Whether the token over this thread's work is stopped.
 fn stopped() -> bool {
     solidcraft_smlib::stop::current().is_some_and(|s| s.is_stopped())

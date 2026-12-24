@@ -12,11 +12,7 @@
 //! stays in its library's list as refused with its reason.
 use crate::catalog::{Definition, Entry, LibraryLook, LibraryMaterial, Provenance, identifier, text};
 use serde::{Deserialize, Serialize};
-<<<<<<< HEAD
-use std::collections::BTreeMap;
-=======
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
->>>>>>> nguyenhien
 use std::io::ErrorKind;
 use std::sync::Arc;
 
@@ -27,11 +23,8 @@ pub const FORMAT: &str = "solidcraft-library-folder/1";
 const FORMAT_FAMILY: &str = "solidcraft-library-folder/";
 /// The id of the built-in library.
 pub const BUILT_IN_ID: &str = "solidcraft.builtin";
-<<<<<<< HEAD
-=======
 /// Where the built-in library's 14 old materials come from: doc's `MATERIALS` table.
 const OLD_MATERIALS: &str = "crates/doc/embedded/assets/materials/library.rs";
->>>>>>> nguyenhien
 
 /// How much one scan reads, at most. A limit reached is a [`Reason::OverLimit`], never a
 /// shorter list.
@@ -73,8 +66,6 @@ pub enum Place {
 /// The most places a user's list holds, My Library apart.
 pub const MAX_PLACES: usize = 64;
 
-<<<<<<< HEAD
-=======
 /// The most material entries a user stars, and the most copies kept as recent: the Render
 /// library's own caps for its favourites and recents.
 pub const MAX_FAVORITES: usize = 256;
@@ -107,7 +98,6 @@ impl Picks {
     }
 }
 
->>>>>>> nguyenhien
 /// Why `path` can't be a place's folder, from its text alone: a place is a whole folder path, on
 /// this computer or a network share, never empty, relative (read from wherever SolidCraft started)
 /// or a device. The commands, the preferences and every scan keep this one rule.
@@ -287,12 +277,8 @@ impl Kind {
             Self::Appearance => "appearances",
         }
     }
-<<<<<<< HEAD
-    fn of(definition: &Definition) -> Self {
-=======
     /// The kind of an entry with `definition`.
     pub fn of(definition: &Definition) -> Self {
->>>>>>> nguyenhien
         match definition {
             Definition::Material(_) => Self::Material,
             Definition::Appearance(_) => Self::Appearance,
@@ -778,8 +764,6 @@ impl Set {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The name of one of the 14 materials SolidCraft has always had (doc's `MATERIALS`, Steel, ABS
 /// Plastic, ...), when `entry` is its built-in library entry. A design names those materials and
 /// never copies them, so they keep their meaning in every design.
@@ -804,7 +788,6 @@ pub enum Located<'a> {
     LibraryNotListed,
 }
 
->>>>>>> nguyenhien
 /// What the libraries of a session come from: the built-in library, My Library and the user's
 /// places in their order, how far each place's scan has got, and the set merged from the scans.
 /// Only real scans enter the set: a place still scanning is listed, not made up.
@@ -866,8 +849,6 @@ impl Libraries {
     pub fn set(&self) -> &Set {
         &self.set
     }
-<<<<<<< HEAD
-=======
     /// Where the entry `id` (`<library id>/<entry id>`) stands ([`Located`]).
     pub fn locate(&self, id: &str) -> Located<'_> {
         let Some((library_id, _)) = id.split_once('/') else { return Located::LibraryNotListed };
@@ -914,7 +895,6 @@ impl Libraries {
         }
         Located::LibraryNotListed
     }
->>>>>>> nguyenhien
     /// The place listed at `path`, My Library included, however the folder is spelled.
     pub fn listed(&self, path: &str) -> Option<&PlaceRow> {
         self.my_library.iter().chain(&self.rows).find(|r| r.place.path().is_some_and(|p| place_key(p) == place_key(path)))
@@ -972,11 +952,7 @@ fn built_in() -> Library {
             let definition = appearance::material_look(name).as_ref().map(LibraryLook::from_look).transpose().map(|appearance| {
                 Definition::Material(LibraryMaterial { name: name.to_string(), density_g_cm3: density, appearance, physical_card: None })
             });
-<<<<<<< HEAD
-            listed(name, Kind::Material, format!("material-{}", slug(name)), definition, from("crates/doc/embedded/assets/materials/library.rs"))
-=======
             listed(name, Kind::Material, format!("material-{}", slug(name)), definition, from(OLD_MATERIALS))
->>>>>>> nguyenhien
         })
         .collect();
     let looks = appearance::LIBRARY
@@ -998,15 +974,12 @@ fn built_in() -> Library {
         }
         Err(e) => Listed { label: preset.name.to_string(), kind: Kind::Appearance, state: Err(Reason::Unsupported(e.to_string())), named: None },
     }));
-<<<<<<< HEAD
-=======
     // After the tables, so every id above keeps its place.
     let curated: Vec<Listed> = curated::CURATED
         .iter()
         .map(|(file, json)| curated_entry(file, json, &entries, from(&format!("crates/io/inputs/assets/materials/curated/{file}"))))
         .collect();
     entries.extend(curated);
->>>>>>> nguyenhien
     refuse_duplicate_entries(&mut entries);
     let provenance = Provenance { license: LICENSE.into(), author: Some(AUTHOR.into()), source_url: None };
     Library {
@@ -1019,8 +992,6 @@ fn built_in() -> Library {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[path = "../inputs/assets/materials/curated.rs"]
 mod curated;
 
@@ -1067,7 +1038,6 @@ fn built_in_look(built_in: &[Listed], local: &str) -> Result<LibraryLook, Reason
         .ok_or_else(|| Reason::Invalid(format!("no built-in appearance {local}")))
 }
 
->>>>>>> nguyenhien
 /// An id part from a name: lowercase letters and digits, anything else one `-`.
 fn slug(name: &str) -> String {
     let mut out = String::new();

@@ -1189,27 +1189,18 @@ fn square_ends_on_one_line_apart_are_not_a_step() {
 /// the joint (T203); at z its points stand `x / cos a + z tan a` along x. The plate and its groove
 /// faces (bevel, then root face).
 fn drafted_right(a: f64) -> (Body, Vec<usize>) {
-<<<<<<< HEAD
-=======
     drafted_right_apart(a, 0.0)
 }
 
 /// [`drafted_right`] with the plate `apart` farther to the right (along its tilted section).
 fn drafted_right_apart(a: f64, apart: f64) -> (Body, Vec<usize>) {
->>>>>>> nguyenhien
     let t = 30.0_f64.to_radians().det_tan();
     let top = 0.5 + 7.0 * t;
     let (c, s) = (a.det_cos(), a.det_sin());
     let tilted = Plane { origin: Vec3::new(0.0, 0.0, 0.0), x: Vec3::new(c, 0.0, -s), y: Vec3::new(0.0, 1.0, 0.0) };
-<<<<<<< HEAD
-    let pts: Vec<Vec2> = [(top, 0.0), (0.5, -7.0), (0.5, -8.0), (40.0, -8.0), (40.0, 0.0)].iter().map(|&(x, y)| Vec2::new(x, y)).collect();
-    let prism = extrude_planar_regions(&tilted, &[Region2 { outer: Loop2::polygon(&pts), holes: Vec::new() }], -10.0, 140.0).unwrap();
-    let block = plate(&[(0.0, 1.0), (0.0, -9.0), (50.0, -9.0), (50.0, 1.0)]);
-=======
     let pts: Vec<Vec2> = [(top, 0.0), (0.5, -7.0), (0.5, -8.0), (40.0, -8.0), (40.0, 0.0)].iter().map(|&(x, y)| Vec2::new(x + apart, y)).collect();
     let prism = extrude_planar_regions(&tilted, &[Region2 { outer: Loop2::polygon(&pts), holes: Vec::new() }], -10.0, 140.0).unwrap();
     let block = plate(&[(0.0, 1.0), (0.0, -9.0), (50.0 + apart, -9.0), (50.0 + apart, 1.0)]);
->>>>>>> nguyenhien
     let right = boolean(&prism, &block, BoolOp::Intersect).unwrap().unwrap();
     let close = |n: [f64; 3]| {
         (0..right.try_record().unwrap().faces.len())
@@ -1269,8 +1260,6 @@ fn a_wall_drifting_past_the_tolerance_is_lofted_end_to_end_with_a_notice() {
     assert!((hi[0] - (top / a.det_cos() + 120.0 * a.det_tan())).abs() < 1e-6 && (hi[2] - 120.0).abs() < 1e-6, "{hi:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// #35749: a lofted groove's ends are measured against the AWS root-opening cap (twice the 8 mm
 /// plate, 16 mm) as its middle is. The right plate stands 11.5 mm farther off and drifts 0.04 per
 /// mm along the 120: its root is 0.5 + 12 / cos a + 0.04 z from the left one's, 14.91 in the middle
@@ -1291,7 +1280,6 @@ fn a_lofted_groove_whose_end_opens_past_the_cap_builds_with_a_warning() {
     assert_eq!(notes.iter().filter(|n| n.text.starts_with("an end section opens")).count(), 1, "only the far end: {notes:?}");
 }
 
->>>>>>> nguyenhien
 /// T216: parts turned and moved together give the weld turned and moved with them (the same body
 /// within 1e-6 of its volume), the picks by record index as the app keeps them.
 #[test]

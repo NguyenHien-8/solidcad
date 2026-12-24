@@ -218,11 +218,7 @@ impl ti::IntersectorBrep<FilletObject> for InsertionGeometry<'_> {
     }
     fn set_topology_tolerance(
         &mut self,
-<<<<<<< HEAD
-        _k: &Kernel,
-=======
         k: &Kernel,
->>>>>>> nguyenhien
         object: FilletObject,
         tol: f64,
         larger: bool,
@@ -232,9 +228,6 @@ impl ti::IntersectorBrep<FilletObject> for InsertionGeometry<'_> {
             Self::topology(object).ok_or_else(|| invalid("unknown topology role"))?;
         match entity {
             EntityRef::Vertex(v) => {
-<<<<<<< HEAD
-                vertex::set_tolerance(self.body_mut(role), v, tol, larger, cascade)
-=======
                 // (not upstream) a vertex related to its mate takes the mate's tolerance,
                 // which covers the mate's edge ends, measured from the mate's edges; the
                 // vertex's own edge ends may lie a rounding farther (a fillet rail ending
@@ -252,7 +245,6 @@ impl ti::IntersectorBrep<FilletObject> for InsertionGeometry<'_> {
                     tol
                 };
                 vertex::set_tolerance(b, v, tol, larger, cascade)
->>>>>>> nguyenhien
             }
             EntityRef::Edge(e) => edge::set_tolerance(self.body_mut(role), e, tol, larger, cascade),
             _ => Err(invalid("SetTolerance requires actual vertex or edge")),
@@ -701,15 +693,11 @@ impl IntersectorBrepP2<FilletObject> for InsertionGeometry<'_> {
         same(r, a)?;
         self.with_edit(r, |b, env| {
             let mut edge = None;
-<<<<<<< HEAD
-            brep::p5::combine_with_notifications(k, b, s, d, &mut edge, Some(env))?;
-=======
             if r == InsertionBody::Intermediate {
                 brep::p5::combine_imprinted_vertices(k, b, s, d, &mut edge, env)?;
             } else {
                 brep::p5::combine_with_notifications(k, b, s, d, &mut edge, Some(env))?;
             }
->>>>>>> nguyenhien
             Ok(edge.map(|e| Self::handle(r, EntityRef::Edge(e))))
         })
     }

@@ -750,8 +750,6 @@ fn circular_body_pattern_direction_controls_preview_and_survive_reopening() {
     assert_eq!(params["params"]["reversed"], false, "the reopened body pattern can change direction again");
 }
 
-<<<<<<< HEAD
-=======
 /// #36068: a Rectangular Pattern of bodies set by Quantity and Total Length takes no negative
 /// length, so each direction has Flip direction, as a pattern of features has. It is off until
 /// clicked, the preview goes where the applied copies do, and editing the pattern keeps it.
@@ -841,7 +839,6 @@ fn rectangular_body_pattern_total_length_flips_each_direction_and_survives_reope
     assert_eq!((&params["params"]["reversed"], &params["params"]["reversed2"]), (&json!(false), &json!(true)));
 }
 
->>>>>>> nguyenhien
 #[track_caller]
 fn wait_feature_preview(h: &mut crate::scenario::Harness) {
     // A large faceted thread can outlive 300 UI frames on a busy CI host. This checks
@@ -2672,8 +2669,6 @@ fn variable_fillet_mid_radii_round_trip() {
     assert_eq!(p["params"]["mid"], json!([]), "{p}");
 }
 
-<<<<<<< HEAD
-=======
 /// #34073: with only a face picked, a variable or spline fillet starts at one end of an edge the
 /// face rounds, Swap Ends moves it to the other end, and the fillet builds.
 #[test]
@@ -2904,7 +2899,6 @@ fn an_edge_fillet_in_a_moved_part_keeps_its_start_when_edited() {
     assert!((after - before).abs() < 1e-6 * before, "volume {before} became {after}");
 }
 
->>>>>>> nguyenhien
 /// Use an actual mesh point, as a viewport pick does; analytic cylinder points need not lie
 /// on the display mesh's facets.
 pub(crate) fn thread_face(app: &SolveApp, body: &str) -> Sel {
@@ -3846,9 +3840,6 @@ fn surface_fillet_and_chamfer_dialogs_pick_a_face_on_each_side() {
         let Kind::Surface(k) = kind else { panic!("expected a surface dialog") };
         (k.clone(), crate::dialogs_surface::commands(&app, &k, &inputs, &extra).unwrap().remove(0))
     };
-<<<<<<< HEAD
-    let fillet = FeatureKind::SurfaceFillet { a: a.clone(), b: b.clone(), radius: "3 mm".into(), trim: FilletTrim::First, extend: true };
-=======
     let fillet = FeatureKind::SurfaceFillet {
         a: a.clone(),
         b: b.clone(),
@@ -3857,7 +3848,6 @@ fn surface_fillet_and_chamfer_dialogs_pick_a_face_on_each_side() {
         extend: true,
         section: Default::default(),
     };
->>>>>>> nguyenhien
     let (k, (id, p)) = edit(&fillet);
     assert!(matches!(k, Surf::Fillet { trim: 1, extend: true, .. }));
     assert_eq!(id, "surface.fillet");
@@ -4843,13 +4833,8 @@ fn extend_dialog_chooses_the_continuity() {
     assert_eq!(sent(&h), Some(json!("law")));
 }
 
-<<<<<<< HEAD
-/// A trim whose curves are projected along the surface's normal is made by a script (the
-/// dialog has no control for it). Edit Feature keeps the choice: the dialog sends
-=======
 /// A trim whose curves are projected along the surface's normal, made by a script. Edit
 /// Feature keeps the choice: the dialog sends
->>>>>>> nguyenhien
 /// `direction: "face_normal"` again, so OK does not turn the trim into a sweep along the
 /// sketch's normal.
 #[test]
@@ -4874,8 +4859,6 @@ fn trim_dialog_keeps_a_projection_along_the_surface_normal_through_edit_feature(
     assert_eq!(p["params"]["curves"]["direction"], json!("face_normal"), "{p}");
 }
 
-<<<<<<< HEAD
-=======
 /// The Trim dialog's "Project along the surface's normal" row shows while sketch curves are
 /// the tool, and sends `direction: "face_normal"` while ticked; unticked, the curves are swept
 /// along the sketch's normal as before (no `direction`).
@@ -4926,7 +4909,6 @@ fn trim_dialog_chooses_a_projection_along_the_surface_normal() {
     assert!((area - 70.0).abs() < 1e-6, "{area}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn untrim_dialog_takes_a_face_its_holes_and_the_outer_boundary() {
     // A 40 × 20 × 2 plate with three holes: its top untrimmed (every hole) is the whole 800 mm²
@@ -4958,12 +4940,6 @@ fn untrim_dialog_takes_a_face_its_holes_and_the_outer_boundary() {
     app.session.execute(&id, &p).unwrap();
     let fid = app.session.doc.features.last().unwrap().id;
     let back = crate::dialogs::for_feature(&app, fid, None).unwrap();
-<<<<<<< HEAD
-    assert!(matches!(back.kind, Kind::Surface(crate::dialogs_surface::Surf::Untrim { holes: 1, outer: true, in_place: false })));
-    assert_eq!((back.inputs[0].items.len(), back.inputs[1].items.len()), (1, 1));
-}
-
-=======
     assert!(matches!(back.kind, Kind::Surface(crate::dialogs_surface::Surf::Untrim { holes: 1, outer: true, in_place: false, .. })));
     assert_eq!((back.inputs[0].items.len(), back.inputs[1].items.len()), (1, 1));
 }
@@ -4993,7 +4969,6 @@ fn untrim_dialog_keeps_a_full_outer_boundary_through_an_edit() {
     assert!(p["params"].get("outer").is_none(), "{p}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn offset_surface_dialog_takes_faces_a_distance_and_the_chain() {
     // A box top picked, moved up 5: a 10 × 10 square at z = 15; Edit Feature brings it back.
@@ -5078,8 +5053,6 @@ fn the_patch_tool_takes_a_3d_spline() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn editing_a_patch_on_3d_loops_keeps_the_order_they_were_picked_in() {
     // #35243: a Patch on two 3D loops, picked second loop first, comes back into the dialog and is
     // confirmed unchanged: it must send the same `profiles_3d`, in the stored order (the bodies'
@@ -5115,7 +5088,6 @@ fn editing_a_patch_on_3d_loops_keeps_the_order_they_were_picked_in() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn split_body_by_a_planar_face_follows_edits_and_reopens_on_the_saved_body() {
     for surface in [false, true] {
         for moved in [false, true] {
@@ -5847,11 +5819,7 @@ fn patch_dialog_sets_a_continuity_per_edge() {
     h.step(&json!({"click": {"handle": format!("dialog:{label}:Tangent (G1)")}})).unwrap();
     h.frames(2);
     let d = h.app.dialog.as_ref().unwrap();
-<<<<<<< HEAD
-    let Kind::Surface(crate::dialogs_surface::Surf::Patch { continuity, edges: own }) = &d.kind else { panic!("{:?}", d.kind) };
-=======
     let Kind::Surface(crate::dialogs_surface::Surf::Patch { continuity, edges: own, .. }) = &d.kind else { panic!("{:?}", d.kind) };
->>>>>>> nguyenhien
     assert_eq!(*continuity, solidcraft_engine::kernel::Continuity::G0, "the Continuity row is left as it was");
     assert_eq!(own, &[crate::dialogs_surface::PatchEdge { body: "Cup".into(), point, g: solidcraft_engine::kernel::Continuity::G1 }]);
     let (id, p) = apply_commands(&h.app, d).unwrap().remove(0);
@@ -7435,8 +7403,6 @@ fn point_along_path_previews_its_position_and_edits_in_place() {
     assert_eq!(h.app.session.doc.feature(feature.id).unwrap().kind, feature.kind);
 }
 
-<<<<<<< HEAD
-=======
 /// #33741: while a round edge crosses the plane at two points, Point At Edge And Plane shows Other
 /// side: the previewed point moves with it, OK saves it and Edit Feature brings it back. Picks with
 /// one crossing show no check box.
@@ -7537,7 +7503,6 @@ fn point_at_edge_and_plane_in_a_moved_component_shows_other_side() {
     assert!(shown(), "editing it from the root shows the check box");
 }
 
->>>>>>> nguyenhien
 /// #17154 review: a point along a model edge reopens on its saved edge, and picking another edge
 /// while editing moves the point there: the saved edge gives way to the new pick.
 #[test]
@@ -7564,8 +7529,6 @@ fn editing_a_point_along_an_edge_takes_a_newly_picked_edge() {
     assert!(at(&h).is_some_and(|p| p.dist(Vec3::new(40.0, 15.0, 20.0)) < 1e-6), "the point moves to the new edge: {:?}", at(&h));
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn preselected_sketch_tangent_chain_keeps_the_run_up_to_a_fork() {
     let mut app = app_with(json!([
@@ -7589,7 +7552,6 @@ fn preselected_sketch_tangent_chain_keeps_the_run_up_to_a_fork() {
     assert!(d.inputs[0].items.is_empty());
 }
 
->>>>>>> nguyenhien
 /// Plane and Point Along Path with Tangent chain on light up the whole chain they run along,
 /// the picked edge first; off, or where the chain is the edge alone, only the picked edge. Editing
 /// a saved one shows its edge and chain picked again (#26900).
@@ -8888,8 +8850,6 @@ fn hovering_a_body_or_feature_row_lights_it_as_the_browser_does() {
     assert_ne!(lit(&h), unlit, "the hole's faces light up");
 }
 
-<<<<<<< HEAD
-=======
 /// #35555: a row of Move/Copy's Selection list lights its body in the view, as Combine's rows do,
 /// though the move's preview stands in for the body.
 #[test]
@@ -8916,7 +8876,6 @@ fn hovering_a_move_selection_row_lights_its_body() {
     assert_eq!(hovered.3, unlit.3, "as a whole body does: the edges behind it stay unseen");
 }
 
->>>>>>> nguyenhien
 /// #3683: removing a row of any multi-pick field changes what the dialog makes, and its
 /// preview, exactly as taking that item out of the field does: Combine's tool bodies, a Loft's
 /// rails, Sweep's path, Blend Surface's To edges, a rigid group's components and a pattern's
@@ -9559,8 +9518,6 @@ fn feature_body_selection_guards_and_align_feature_picks() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// Cell Grid UI wires mixed body and upstream feature target picks (`targets` + `target_features`),
 /// `dialogs_targets::sync` preserves feature-only Target Bodies picks across frames, and non-Coil
 /// primitives keep `BODIES` in Target Bodies so they never emit unsupported `target_features`.
@@ -9657,7 +9614,6 @@ fn feature_body_selection_cell_grid_and_target_bodies_sync() {
     app.dialog = None;
 }
 
->>>>>>> nguyenhien
 /// Living Hinge and Split Body dialogs accept `Sel::Feature` picks in their dynamic body inputs,
 /// emit `target_features` / `tool_body_features`, and restore them losslessly on Edit Feature.
 #[test]

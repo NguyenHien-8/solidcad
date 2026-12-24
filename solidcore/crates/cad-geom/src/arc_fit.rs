@@ -78,12 +78,8 @@ fn arriving(a: Vec3, t: Vec3, b: Vec3) -> Vec3 {
 /// ([`arc_leaving`], so a line where one is straight) meeting tangent at the joint, their tangent
 /// lengths equal. Directions alike give a line or an S where they lead to `p1` (or across the
 /// chord). `None` where the points coincide, where alike directions lead back from `p1` (no
-<<<<<<< HEAD
-/// biarc joins them), or for numbers that are not finite.
-=======
 /// biarc joins them), where the joint collapses onto an endpoint (such as collinear opposing
 /// directions), or for numbers that are not finite.
->>>>>>> nguyenhien
 #[must_use]
 pub fn biarc(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3) -> Option<[PathSpan; 2]> {
     let v = p1 - p0;
@@ -91,22 +87,14 @@ pub fn biarc(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3) -> Option<[PathSpan; 2]> {
     if !(vv > 0.0 && vv.is_finite()) {
         return None;
     }
-<<<<<<< HEAD
-=======
     let chord = crate::det::sqrt(vv);
->>>>>>> nguyenhien
     let denominator = 2.0 * (1.0 - t0.dot(t1));
     let d = if denominator.abs() < 1e-12 {
         // Alike directions: a straight line or an S where they lead to the next point (or across
         // it); none where they lead back from it.
         let along = v.dot(t1);
-<<<<<<< HEAD
-        if along.abs() < 1e-12 * crate::det::sqrt(vv) {
-            crate::det::sqrt(vv) / 2.0
-=======
         if along.abs() < 1e-12 * chord {
             chord / 2.0
->>>>>>> nguyenhien
         } else if along > 0.0 {
             vv / (4.0 * along)
         } else {
@@ -120,8 +108,6 @@ pub fn biarc(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3) -> Option<[PathSpan; 2]> {
         return None;
     }
     let joint = (p0 + t0 * d + p1 - t1 * d) * 0.5;
-<<<<<<< HEAD
-=======
     // Refuse when the joint collapses onto either endpoint (e.g. collinear opposing tangents, or
     // any chord aligned with `t0 - t1`), which would otherwise produce a zero-length line and a
     // reversed tangent.
@@ -135,7 +121,6 @@ pub fn biarc(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3) -> Option<[PathSpan; 2]> {
     {
         return None;
     }
->>>>>>> nguyenhien
     // The second arc leaves the joint as the first arrives there.
     Some([
         arc_leaving(p0, t0, joint),
@@ -707,8 +692,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// When the joint collapses onto an endpoint — collinear opposing tangents along the chord
     /// (both head-on and tail-on), near-collinear opposing tangents, or orthogonal tangents
     /// whose equal-tangent joint falls on an endpoint — `biarc` returns `None` instead of a
@@ -749,7 +732,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// The cubic that leaves and arrives as the helix of radius `r` and `pitch` about z does at
     /// `from` and `to` (radians).
     fn helix(r: f64, pitch: f64, from: f64, to: f64) -> SpaceBezier {

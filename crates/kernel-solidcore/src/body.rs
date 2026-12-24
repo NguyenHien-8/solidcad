@@ -1079,8 +1079,6 @@ pub use solidcraft_kernel_api::hlr::OUTLINE_TRIM_SAMPLES;
 /// surfaces at about 2 ms for a sphere face (#22556).
 pub const FACE_AREA_ACCURACY: f64 = 1e-8;
 
-<<<<<<< HEAD
-=======
 /// The relative accuracy [`Body::face_centroid`], and so [`Body::faces`], asks solidcore for.
 /// The face list integrates every face of a body, so this one is coarser than
 /// [`FACE_AREA_ACCURACY`]: on a plate with four modeled M6x0.5 threads (258 faces, 108 of them
@@ -1099,7 +1097,6 @@ fn read_centroid(found: solidcore_ops::Result<solidcore_ops::FaceCentroid>) -> R
     }
 }
 
->>>>>>> nguyenhien
 impl Body {
     /// Whether this body's lazily placed record has been moved: a placement's geometry was
     /// needed exactly ([`crate::ops::transform_matrix`]). Derived from the move's own state, so
@@ -2673,8 +2670,6 @@ impl Body {
             .min_by(|a, b| a.0.total_cmp(&b.0))
     }
 
-<<<<<<< HEAD
-=======
     /// [`Body::face_at`] for each point in order, sharing a kernel pass across points.
     /// A missing face is a `None` *entry*. An outer `None` asks the caller to use `face_at`
     /// individually: the batch failed, or another kernel holds the body and must answer first.
@@ -2711,7 +2706,6 @@ impl Body {
         Some(out)
     }
 
->>>>>>> nguyenhien
     /// Each face's box, in face order ([`solidcore_ops::Body::face_boxes`]): a point further
     /// than `r` from a face's box is further than `r` from the face by [`crate::point_closest`].
     /// `None` for a mesh body, or one the kernel can't take or box.
@@ -3589,11 +3583,7 @@ impl Body {
 
     /// Identity of the bounds cell that would be measured if [`Body::conservative_bounds`] ran
     /// now, or `None` when bounds are already available without calling SMLib.
-<<<<<<< HEAD
-    pub(crate) fn cold_bounds_key(&self) -> Option<usize> {
-=======
     pub fn cold_bounds_key(&self) -> Option<usize> {
->>>>>>> nguyenhien
         if self.is_mesh() || self.bounds.lock().ok().is_some_and(|g| g.is_some()) {
             return None;
         }
@@ -3630,11 +3620,7 @@ impl Body {
     /// Bounds guaranteed to contain every point of `self`, paired with whether they are exact
     /// (`true`: [`Body::exact_bounds`]; `false`: the template's exact tight box rigidly rotated
     /// into place, a conservative enclosing box that avoids re-measuring SMLib bounds per copy).
-<<<<<<< HEAD
-    pub(crate) fn conservative_bounds(&self) -> Result<(Aabb3, bool)> {
-=======
     pub fn conservative_bounds(&self) -> Result<(Aabb3, bool)> {
->>>>>>> nguyenhien
         if let Some(held) = self.held_bounds() {
             return Ok((held, true));
         }
@@ -4047,13 +4033,8 @@ impl Body {
     }
 
     /// [`Body::mesh`]'s triangles at `t`, for a caller that reads only the triangles and the face
-<<<<<<< HEAD
-    /// of each ([`Body::faces`]): the same triangles to the bit, without the display edges'
-    /// flags ([`Body::flag_mesh_edges`]), which only drawing reads. Those flags measured each
-=======
     /// of each ([`Body::mesh_face_centres`]): the same triangles to the bit, without the display
     /// edges' flags ([`Body::flag_mesh_edges`]), which only drawing reads. Those flags measured each
->>>>>>> nguyenhien
     /// edge's faces along it, as much as planning the faces on a threaded body: a naming pass
     /// asking for its faces' centres paid for them on a mesh nothing draws. A mesh already kept
     /// is read as it is. Only for a body meshed from its own plan
@@ -4646,10 +4627,6 @@ impl Body {
         })
     }
 
-<<<<<<< HEAD
-    /// Faces with area and centroid.
-    pub fn faces(&self, tol: f64) -> Result<Vec<FaceInfo>> {
-=======
     /// Face properties in canonical order. Areas and centroids are integrated over the trimmed
     /// B-rep at [`FACE_CENTROID_ACCURACY`], and planar normals come from the faces' geometry and
     /// orientation. A mesh body gives one face measured on its stored facets. The chord argument
@@ -4703,41 +4680,10 @@ impl Body {
     /// along two axes the last bits decide the order, so an exact centroid would renumber them
     /// (#34710). For where a face is, ask [`Body::faces`]. A face without triangles is at the origin.
     pub fn mesh_face_centres(&self, tol: f64) -> Result<Vec<Vec3>> {
->>>>>>> nguyenhien
         let t = MeshTolerance::chord(tol);
         // A body whose mesh is not its own plan's (a mesh body, one another kernel holds, a placed
         // copy, one keeping its meshes) is meshed as [`Body::mesh`] meshes it.
         let m = if self.mesh_flagged_for_itself() { self.triangles(&t)? } else { self.mesh(&t)? };
-<<<<<<< HEAD
-        let nf = self.face_count();
-        let mut acc: Vec<(f64, Vec3, Vec3, bool)> = vec![(0.0, Vec3::ZERO, Vec3::ZERO, true); nf];
-        for (t, f) in m.triangles.iter().zip(&m.tri_face) {
-            let Some([a, b, c]) = m.tri(t) else { continue };
-            let cr = (b - a).cross(c - a);
-            let ar = cr.len() * 0.5;
-            if let Some(slot) = acc.get_mut(*f as usize) {
-                slot.0 += ar;
-                slot.1 += (a + b + c) * (ar / 3.0);
-                if let Some(n) = cr.normalized() {
-                    if slot.2 == Vec3::ZERO {
-                        slot.2 = n;
-                    } else if slot.2.dot(n) < 1.0 - 1e-6 {
-                        slot.3 = false;
-                    }
-                }
-            }
-        }
-        Ok(acc
-            .into_iter()
-            .enumerate()
-            .map(|(index, (area, c, n, planar))| FaceInfo {
-                index,
-                area,
-                centroid: if area > 0.0 { c / area } else { Vec3::ZERO },
-                plane_normal: (planar && n != Vec3::ZERO).then_some(n),
-            })
-            .collect())
-=======
         let mut of_face = vec![Vec::new(); self.face_count()];
         for (triangle, face) in m.triangle_indices().iter().zip(&m.tri_face) {
             if let Some(triangles) = of_face.get_mut(*face as usize) {
@@ -4746,7 +4692,6 @@ impl Body {
         }
         let centre = |triangles: &Vec<[u32; 3]>| cad_geom::mass::faceted_area_properties(&m.positions, triangles, || false);
         Ok(of_face.iter().map(|triangles| centre(triangles).map_or(Vec3::ZERO, |(_, centre, _)| centre)).collect())
->>>>>>> nguyenhien
     }
 
     /// Index of the edge closest to `p` (by polyline distance).
@@ -5038,13 +4983,8 @@ impl Body {
 
     /// The area of face `face_index` and the centroid of that area, from its exact surface and
     /// trim: solidcore's one integration of the area and its first moments
-<<<<<<< HEAD
-    /// ([`solidcore_ops::Body::face_centroid`]) at [`FACE_AREA_ACCURACY`]; no mesh. `None` for a
-    /// mesh body, an index out of range or a face of no area. Where an Offset Plane from a face
-=======
     /// ([`solidcore_ops::Body::face_centroid`]) at [`FACE_CENTROID_ACCURACY`]; no mesh. `None` for
     /// a mesh body, an index out of range or a face of no area. Where an Offset Plane from a face
->>>>>>> nguyenhien
     /// has its origin.
     ///
     /// # Errors
@@ -5059,16 +4999,6 @@ impl Body {
         if face_index >= self.record.faces.len() {
             return Ok(None);
         }
-<<<<<<< HEAD
-        let found = guard("face centroid", || match body.face_centroid(order, face_index, FACE_AREA_ACCURACY) {
-            Ok(c) if c.area > 0.0 => Ok(Some((c.area, Vec3::new(c.centroid[0], c.centroid[1], c.centroid[2])))),
-            Ok(_) | Err(solidcore_ops::Error::Argument | solidcore_ops::Error::Refused { .. }) => Ok(None),
-            Err(e) => Err(KernelError::Failed(format!("face centroid: {e}"))),
-        })?;
-        if let Some(c) = found
-            && let Ok(mut kept) = self.faces_measured.centroids.lock()
-        {
-=======
         let found = guard("face centroid", || read_centroid(body.face_centroid(order, face_index, FACE_CENTROID_ACCURACY)))?;
         if let Some(c) = found {
             self.keep_centroid(face_index, c);
@@ -5104,21 +5034,13 @@ impl Body {
     /// Keeps face `face_index`'s area and centroid for the next time it is asked for.
     fn keep_centroid(&self, face_index: usize, centroid: (f64, Vec3)) {
         if let Ok(mut kept) = self.faces_measured.centroids.lock() {
->>>>>>> nguyenhien
             if kept.len() <= face_index {
                 kept.resize(face_index + 1, None);
             }
             if let Some(slot) = kept.get_mut(face_index) {
-<<<<<<< HEAD
-                *slot = Some(c);
-            }
-        }
-        Ok(found)
-=======
                 *slot = Some(centroid);
             }
         }
->>>>>>> nguyenhien
     }
 
     /// The area of face `face_index` from its exact surface and trim (#22556): solidcore's
@@ -5513,8 +5435,6 @@ impl Body {
         Ok(n.map(|n| solidcraft_kernel_api::UnitNormal { value: n.value, bound: n.bound }))
     }
 
-<<<<<<< HEAD
-=======
     /// Side edge midpoints and radius for a full round, given the two
     /// (wall, edge) pairs and end caps in record order.
     ///
@@ -5530,7 +5450,6 @@ impl Body {
         Ok(section.map(|s| (s.points.map(Vec3::from), s.radius)))
     }
 
->>>>>>> nguyenhien
     /// The rim of faces `faces`: the edges with a face of the set on one side only, in record
     /// order ([`solidcore_ops::Body::rim_edges`]). Empty when the faces close up on their own.
     ///
@@ -5813,8 +5732,6 @@ impl Body {
         Ok(c.map(members_closest))
     }
 
-<<<<<<< HEAD
-=======
     /// A box for each edge that encloses its exact curve (the kernel's edge box, never a display
     /// mesh), `None` for an edge with none ([`solidcore_ops::Body::edge_boxes`]). The body does
     /// not change, so the boxes serve every [`Body::nearest_edge_by_boxes`] on it.
@@ -5842,7 +5759,6 @@ impl Body {
         body.nearest_edge(order, boxes, p, solves).map_err(|e| ops_failure("nearest edge", e))
     }
 
->>>>>>> nguyenhien
     /// [`Body::closest_to_point`] of each of `points` against faces `faces`, in order, in one
     /// kernel call ([`solidcore_ops::Body::closest_to_points`]): the faces' shape and the solve's
     /// search structures are made once for all the points, where a call a point makes them again
@@ -5859,8 +5775,6 @@ impl Body {
         Ok(found.into_iter().map(|c| c.map(members_closest)).collect())
     }
 
-<<<<<<< HEAD
-=======
     /// [`Body::closest_to_point`] of each pair of `pairs`, its point against its one face, in
     /// order, in one kernel call ([`solidcore_ops::Body::closest_on_faces`]): the search
     /// structures over the whole body are made once, not once a face. `None` and stops as in
@@ -5875,7 +5789,6 @@ impl Body {
         Ok(found.into_iter().map(|c| c.map(members_closest)).collect())
     }
 
->>>>>>> nguyenhien
     /// Whether the evaluated Form over `faces` of `cage` keeps an offset from this body, proved for
     /// every point of it ([`solidcore_ops::Body::form_clearance`]). Stops with the work over this
     /// thread.
@@ -6624,13 +6537,10 @@ fn edge_chord(e: &brep::Edge, chord: f64) -> f64 {
     chord.min((b.diagonal() * 1e-3).max(1e-9))
 }
 
-<<<<<<< HEAD
-=======
 /// A box enclosing an edge's exact curve, least corner then greatest; `None` where the kernel
 /// gives none ([`Body::edge_boxes`]).
 pub use solidcore_ops::EdgeBox;
 
->>>>>>> nguyenhien
 /// The curve an edge runs on, over the edge ([`Body::edge_curve`]): its parameter range from
 /// the edge's start vertex to its end vertex, and the curve's points and tangents in it. The
 /// parameter is the holding kernel's own; compare points, not parameters, across bodies.
@@ -6808,10 +6718,6 @@ thread_local! {
     pub(crate) static EDGE_POINTS_EVALUATED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-<<<<<<< HEAD
-/// Points of an edge's curve over its interval, within `chord` of it: lines by their ends, the
-/// rest at the evaluator's points (capped).
-=======
 /// An edge's curve as a spline's knots and homogeneous control points, when it is one.
 pub(crate) fn edge_spline(c: &Curve) -> Option<(&[f64], Vec<solidcraft_geom::bspline::HPoint>)> {
     use solidcraft_geom::bspline::HPoint;
@@ -6827,7 +6733,6 @@ pub(crate) fn edge_spline(c: &Curve) -> Option<(&[f64], Vec<solidcraft_geom::bsp
 /// Points of an edge's curve over its interval: lines by their ends, the rest at the evaluator's
 /// points (capped). A spline lies within `chord` of the polyline all along it
 /// ([`solidcraft_geom::bspline::strays`]); another curve is judged at each segment's middle.
->>>>>>> nguyenhien
 pub(crate) fn edge_points(e: &brep::Edge, chord: f64) -> Result<Vec<Vec3>> {
     const MAX_POINTS: usize = 4096;
     let curve = solidcore_ops::eval_curve::ExactCurve::read(e.parameters()).map_err(|err| KernelError::Invalid(err.to_string()))?;
@@ -6843,12 +6748,9 @@ pub(crate) fn edge_points(e: &brep::Edge, chord: f64) -> Result<Vec<Vec3>> {
     // Halve until every chord's midpoint is within `chord` of the curve, and no segment spans more
     // of its turn than a display facet may (#25524): `chord` follows the part's size, so a small
     // round on a large part would be left as one straight segment. Below a micron, only `chord`.
-<<<<<<< HEAD
-=======
     // A segment those accept is still halved where a spline leaves it by more than `chord`
     // elsewhere: an S-shaped stretch crosses its own chord at the middle (#37225).
     let spline = edge_spline(e.parameters());
->>>>>>> nguyenhien
     let half_turn = (DISPLAY_ANGLE * 0.5).det_cos();
     // Depth first, the left half first. `done` holds the points from `t0` up to the start of the
     // segment looked at, `ahead` the points after it, the nearest last: the segment runs from the
@@ -6865,12 +6767,8 @@ pub(crate) fn edge_points(e: &brep::Edge, chord: f64) -> Result<Vec<Vec3>> {
         // The turn between the two half chords, by the law of cosines: half the segment's own.
         let across = pa.dist(pb);
         let turns = first.min(second) > 1e-3 && (across * across - first * first - second * second) / (2.0 * first * second) < half_turn;
-<<<<<<< HEAD
-        if turns || pm.dist(pa.lerp(pb, 0.5)) > chord {
-=======
         let strays = || spline.as_ref().is_some_and(|(knots, ctrl)| solidcraft_geom::bspline::strays(knots, ctrl, [a, b], [pa, pb], chord));
         if turns || pm.dist(pa.lerp(pb, 0.5)) > chord || strays() {
->>>>>>> nguyenhien
             ahead.push((m, pm));
         } else if let Some(next) = ahead.pop() {
             done.push(next);

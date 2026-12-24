@@ -136,15 +136,9 @@ static POOL: Mutex<Pool<Kernel>> = Mutex::new(Pool { idle: Vec::new(), running: 
 static SHARED_MEMOS: Mutex<Option<solidcore_ops::session::SharedMemos>> = Mutex::new(None);
 
 /// Names this crate's fixes ([`fixes`]) to solidcore-ops' session, once: the kernels of its
-<<<<<<< HEAD
-/// calls then run with the fixes this crate's own kernels run with ([`fresh`]). Without it
-/// solidcore-ops runs with every fix off, so a call the app makes through solidcore-ops (a
-/// measure, a planar boolean) ran on another kernel behaviour than the modelling beside it.
-=======
 /// calls then run with the fixes this crate's own kernels run with ([`fresh`]). A call the app
 /// makes through solidcore-ops before this runs with them too: the workspace builds
 /// solidcore-ops with its feature `all-fixes`.
->>>>>>> nguyenhien
 pub(crate) fn start() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
@@ -367,8 +361,6 @@ pub(crate) fn make_cylinder(origin: [f64; 3], radius: f64, height: f64) -> Resul
     call::ops("create_cylinder", || solidcore_ops::make_cylinder(origin, radius, height))
 }
 
-<<<<<<< HEAD
-=======
 /// A sheet of one face on the B-spline surface a control net gives
 /// ([`solidcore_ops::net_sheet::sheet_from_net`]), taken as a body with the record's order: the
 /// outer error is the call's (a cancel, a panic, the kernel failing while it builds the sheet or
@@ -393,7 +385,6 @@ pub(crate) fn sheet_from_net(
     })
 }
 
->>>>>>> nguyenhien
 /// A sphere, radius positive ([`solidcore_ops::make_sphere`]).
 pub(crate) fn make_sphere(center: [f64; 3], radius: f64) -> Result<Body> {
     call::ops("create_sphere", || solidcore_ops::make_sphere(center, radius))

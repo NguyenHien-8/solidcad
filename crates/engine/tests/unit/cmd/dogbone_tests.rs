@@ -471,13 +471,9 @@ fn sixty_and_hundred_and_twenty_degree_corners_lose_their_closed_form_reliefs() 
     // A regular hexagon: six 120° corners, skipped by default (more open than 90°).
     let (mut s, before) = polygon_pocket(6, 9.0, 5.0);
     let e = s.execute("solid.dogbone", &json!({"faces": [[20, 15, 5]], "diameter": 3})).unwrap_err().to_string();
-<<<<<<< HEAD
-    assert!(e.contains("too open"), "{e}");
-=======
     assert!(e.contains("too open (corner angle 120°, largest angle 90°)"), "{e}");
     let e = s.execute("solid.dogbone", &json!({"faces": [[20, 15, 5]], "diameter": 3, "max_angle": "100.5 deg"})).unwrap_err().to_string();
     assert!(e.contains("too open (corner angle 120°, largest angle 100.5°)"), "{e}");
->>>>>>> nguyenhien
     let out = run(&mut s, "solid.dogbone", json!({"faces": [[20, 15, 5]], "diameter": 3, "max_angle": "120 deg"}));
     assert_eq!(out["relieved"], 6, "{out}");
     let want = before - 6.0 * removed(1.5, 2.0 * PI / 3.0, 5.0);
@@ -505,8 +501,6 @@ fn a_skipped_face_is_reported_at_a_point_that_picks_it_again() {
     let again = run(&mut build(), "solid.dogbone", json!({"faces": [at, [7, 6, 5]], "diameter": 2}));
     assert_eq!(again["skipped"], out["skipped"], "the reported point picked another face: {again}");
 }
-<<<<<<< HEAD
-=======
 
 /// A plate with a 20 x 14 pocket 6 deep from its top, as [`pocketed`]'s, its wall at x = 10
 /// leaning `lean` (radians) out at the top (y = 22), as a wall drawn to a rounded point does: the
@@ -566,4 +560,3 @@ fn a_corner_a_hair_more_open_than_the_largest_angle_is_relieved_and_one_past_it_
     let e = s.execute("solid.dogbone", &json!({"edges": [[10, 8, 7]], "diameter": 3})).unwrap_err().to_string();
     assert!(e.contains("no inside corner") && e.contains("too open (corner angle 90.02°, largest angle 90°)"), "{e}");
 }
->>>>>>> nguyenhien

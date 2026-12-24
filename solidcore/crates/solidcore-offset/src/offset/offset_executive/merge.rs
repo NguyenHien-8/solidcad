@@ -26,16 +26,6 @@ use crate::boolean::merge::p4::KernelManifoldIntersector;
 use crate::curve::curve::Curve;
 use crate::error::{EntityRef, Result, SolidError};
 use crate::geom::attribute::{AttributeStore, ObjectKey};
-<<<<<<< HEAD
-use crate::geom::object::ObjectRef;
-use crate::geom::tol::Relation;
-use crate::kernel::Kernel;
-use crate::math::PI;
-use crate::sweep::topology_sweep::access::SweepAccess;
-use crate::sweep::topology_sweep::store::{SweepIdentities, SweepStore};
-use crate::topology::brep::p2 as bp2;
-use crate::topology::{Brep, BrepId, EdgeId, FaceId, RegionId};
-=======
 use crate::geom::certified::gamma;
 use crate::geom::extent1d::Extent1d;
 use crate::geom::extent3d::Extent3d;
@@ -49,7 +39,6 @@ use crate::sweep::topology_sweep::store::{SweepIdentities, SweepStore};
 use crate::topology::brep::p1 as bp1;
 use crate::topology::brep::p2 as bp2;
 use crate::topology::{edge, vertex, Brep, BrepId, EdgeId, FaceId, RegionId, VertexId};
->>>>>>> nguyenhien
 
 use super::p2::OffsetNotifications;
 
@@ -128,8 +117,6 @@ pub(crate) fn merge_offset(
     no_ssi: &Relation<FaceId, FaceId>,
     notifications: &mut OffsetNotifications<'_>,
 ) -> (Result<Brep>, Option<Brep>) {
-<<<<<<< HEAD
-=======
     merge_offset_after(
         kernel,
         offset,
@@ -150,7 +137,6 @@ fn merge_offset_after(
     notifications: &mut OffsetNotifications<'_>,
     unify: impl FnOnce(&Kernel, &mut Brep) -> Result<()>,
 ) -> (Result<Brep>, Option<Brep>) {
->>>>>>> nguyenhien
     let Some(bodies) = notifications.merge_identities else {
         return (
             Err(SolidError::invalid_input(
@@ -194,15 +180,12 @@ fn merge_offset_after(
             Some(offset),
         );
     }
-<<<<<<< HEAD
-=======
     // the step only prepares the merge: where it cannot answer, the faces merge with the
     // tolerances they came with; a stop the caller asked for still stops the offset
     match unify(kernel, &mut offset) {
         Err(error) if error.is_cancelled() => return (Err(error), Some(offset)),
         Ok(()) | Err(_) => {}
     }
->>>>>>> nguyenhien
     let mut next_handle = 0;
     let mut store = SweepStore::new(
         &identities,
@@ -253,8 +236,6 @@ fn merge_offset_after(
     (result, offset)
 }
 
-<<<<<<< HEAD
-=======
 /// (not upstream, solidcraft#32440) Whether the merge left two edges of `result` in one place:
 /// both run between the same two points, and the middle of one lies on the other, all within
 /// `tol`. The faces on the two edges are then not joined to each other there, so a region they
@@ -289,7 +270,6 @@ pub(super) fn leaves_doubled_edge(kernel: &Kernel, result: &Brep, tol: f64) -> R
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// (not upstream: upstream's attributes stay on the objects.) The merged B-rep takes
 /// the offset temporary's place as the offset's result, which its callers notify under
 /// the result identities: the attribute lists of its objects (under the merge's
@@ -319,8 +299,6 @@ fn rename_merged_attributes(
         None => Some(key),
     })
 }
-<<<<<<< HEAD
-=======
 
 /// Whether raising a vertex to `want` keeps its ball clear of a far entity at `other_tol`
 /// across a distance lower bound `apart` (NaN returns `false`).
@@ -853,4 +831,3 @@ mod tests {
         assert!((t_a == 2.0e-5 && t_b == 1.0e-5) || (t_a == 1.0e-5 && t_b == 2.0e-5));
     }
 }
->>>>>>> nguyenhien

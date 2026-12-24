@@ -16,12 +16,8 @@ from pathlib import Path
 
 import pytest
 
-<<<<<<< HEAD
-from solidcraft import _download
-=======
 import solidcraft as sc
 from solidcraft import _download, _mcp
->>>>>>> nguyenhien
 
 from test_cli import env_with, run
 
@@ -48,15 +44,6 @@ def release(tmp_path: Path, body: bytes, sums_override: str | None = None, name:
     name = name or _download.asset_name(VERSION)
     assert name, "no CLI archive for the platform the tests run on"
     top = name.rsplit(".", 2 if name.endswith(".tar.gz") else 1)[0]
-<<<<<<< HEAD
-    if name.endswith(".zip"):
-        with zipfile.ZipFile(folder / name, "w") as z:
-            z.writestr(f"{top}/README.md", "readme")
-            z.writestr(f"{top}/{_download.EXE}", body)
-    else:
-        with tarfile.open(folder / name, "w:gz") as t:
-            for member, data in ((f"{top}/README.md", b"readme"), (f"{top}/{_download.EXE}", body)):
-=======
     files = {f"{top}/README.md": b"readme", f"{top}/{_download.EXE}": body, f"{top}/NOTICE": b"release notice"}
     if name.endswith(".zip"):
         with zipfile.ZipFile(folder / name, "w") as z:
@@ -65,7 +52,6 @@ def release(tmp_path: Path, body: bytes, sums_override: str | None = None, name:
     else:
         with tarfile.open(folder / name, "w:gz") as t:
             for member, data in files.items():
->>>>>>> nguyenhien
                 info = tarfile.TarInfo(member)
                 info.size, info.mode = len(data), 0o755
                 t.addfile(info, io.BytesIO(data))
@@ -94,10 +80,7 @@ def test_a_matching_download_runs_and_is_cached(tmp_path):
     assert r.stdout.splitlines()[0] == '["downloaded", "--version"]'
     assert f"downloading solidcraft-cli {VERSION}" in r.stderr
     assert cache_file(tmp_path).is_file()
-<<<<<<< HEAD
-=======
     assert cache_file(tmp_path).with_name("NOTICE").read_bytes() == b"release notice"
->>>>>>> nguyenhien
     # Next time from the cache: no download line, and the release folder is not needed.
     for f in folder.iterdir():
         f.unlink()
@@ -206,10 +189,7 @@ def test_install_cli_copies_it_to_the_user_bin_folder(tmp_path):
     assert r.returncode == 0, r.stderr
     dest = tmp_path / "bin" / _download.EXE
     assert dest.read_bytes() == fake_binary("downloaded")
-<<<<<<< HEAD
-=======
     assert (dest.parent / _download.LICENCES_DIR / "NOTICE").read_bytes() == b"release notice"
->>>>>>> nguyenhien
     assert "is not on PATH" in r.stdout and f'export PATH="{tmp_path / "bin"}:$PATH"' in r.stdout
     # Another file there is never replaced without --force.
     dest.write_text("#!/bin/sh\necho mine\n")
@@ -232,8 +212,6 @@ def test_install_cli_from_a_file_seeds_the_cache_offline(tmp_path):
     (folder / "SHA256SUMS.txt").write_text(f"{'cd' * 32}  {archive.name}\n")
     r = run(["install-cli", "--from", str(archive), "--force"], env)
     assert r.returncode == 1 and "does not match" in r.stderr
-<<<<<<< HEAD
-=======
 
 
 @pytest.mark.parametrize("mode", ["package", "pinned"])
@@ -319,4 +297,3 @@ def test_find_cli_returns_default_and_pinned_paths(tmp_path, monkeypatch):
     # SOLIDCRAFT_CLI=package makes default sc.find_cli() return the same package binary.
     monkeypatch.setenv("SOLIDCRAFT_CLI", "package")
     assert sc.find_cli() == pinned_path
->>>>>>> nguyenhien

@@ -968,10 +968,7 @@ pub(crate) fn page_in_dir(app: &mut SolveApp, ui: &mut egui::Ui, dir: Option<&Pa
                 crate::scenario::publish_target("prefs:plugins:install_url", url.rect);
                 if url.clicked() {
                     app.plugin_install.url = Some(String::new());
-<<<<<<< HEAD
-=======
                     app.plugin_install.url_focus = true;
->>>>>>> nguyenhien
                 }
             }
         });
@@ -2082,8 +2079,6 @@ mod tests {
         assert!(h.app.plugin_install.url.is_some(), "the URL form opens");
     }
 
-<<<<<<< HEAD
-=======
     /// Install from URL… hands the keyboard to its repository field, as other one-field prompts
     /// do, so typing fills it and not the Preferences search behind the dialog (#35802). Also
     /// while the window itself is not focused (the control channel types into it then, as an
@@ -2179,7 +2174,6 @@ mod tests {
         assert_eq!(h.app.prefs_window.shell.filter, "q", "typing right after the form closed went nowhere");
     }
 
->>>>>>> nguyenhien
     /// The Mac App Store build (`mas`, issue #26091) installs plugins from a file only: Install
     /// plugin… stays, Install from URL… is left out for a short note, and a URL form opened any
     /// other way closes without fetching anything (App Review guideline 2.5.2).

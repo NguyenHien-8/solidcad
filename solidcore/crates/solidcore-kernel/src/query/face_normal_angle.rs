@@ -8,11 +8,8 @@
 //! |---------------------------|--------------------------------------------------------|
 //! | [`normal_angle_interval`] | plane, cylinder, cone, sphere, ring torus, ball patch  |
 //! |                           | B-spline net, extrusion of a B-spline generator        |
-<<<<<<< HEAD
-=======
 //! | [`normal_angle_past`]     | B-spline net, extrusion of a B-spline generator; any   |
 //! |                           | other surface by its interval                          |
->>>>>>> nguyenhien
 //!
 //! **Closed forms** (plane, cylinder, cone, sphere, ring torus; a ball patch by its sphere,
 //! where its net is certified on it). The ball that holds the face's proved box (for a ball
@@ -74,20 +71,6 @@
 //! against a pull direction, a notice naming how far a face tilts; thresholds and words are
 //! the caller's.
 //!
-<<<<<<< HEAD
-//! Deviations: not a port.
-
-use crate::curve::curve::{Curve, CurveKind};
-use crate::error::native_failure;
-use crate::geom::certified::{above, cross_length, dot, next_down, next_up};
-use crate::geom::extent3d::Extent3d;
-use crate::math::det;
-use crate::nurbs::b_spline_surface::p1::BSplineSurfaceForm;
-use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-use crate::nurbs::math::{gamma, NOW};
-use crate::nurbs::srf_basic::Surface as NlSurface;
-use crate::query::api_queries::face_normal_at_uv;
-=======
 //! **Past an angle** ([`normal_angle_past`]): whether the outward normal turns more than an
 //! angle from the direction anywhere on the face, with a point of it where it does, from the
 //! same nets. Each piece compares `N . d` with `cos(angle) |N|` rather than bounding `N` in a
@@ -114,7 +97,6 @@ use crate::nurbs::math::{gamma, CPoint, NOW, NOZ};
 use crate::nurbs::srf_basic::Surface as NlSurface;
 use crate::nurbs::srf_tool::p1::decompose_to_bez;
 use crate::query::api_queries::{face_classify_uv, face_normal_at_uv};
->>>>>>> nguyenhien
 use crate::query::brep as qbrep;
 use crate::query::face::p1::proved_uv_box;
 use crate::query::normal::UnitVector;
@@ -122,24 +104,16 @@ use crate::surface::cone::Cone;
 use crate::surface::implicit::Implicit;
 use crate::surface::recognise::{analytic_of, Recognised};
 use crate::surface::surf_of_extrusion::SurfOfExtrusion;
-<<<<<<< HEAD
-use crate::surface::surface::fold_certificate::NetNormals;
-=======
 use crate::surface::surface::fold_certificate::{
     scaled_direction, witness_in_box, NetNormals, NetPast, PAST_TRIES,
 };
->>>>>>> nguyenhien
 use crate::surface::surface::p2::SurfaceKind;
 use crate::surface::surface::Surface;
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::face::p2 as fp2;
 use crate::topology::face::p4 as fp4;
 use crate::topology::FaceuseId;
-<<<<<<< HEAD
-use crate::{Brep, FaceId, Kernel, Point2, Result, SolidError, Vec3};
-=======
 use crate::{Brep, FaceId, Kernel, Point2, Point3, Result, SolidError, Vec3};
->>>>>>> nguyenhien
 use core::f64::consts::{FRAC_PI_2, PI};
 
 /// A proved interval `[lo, hi]` (radians, within `0..=pi`) of the angle between `direction`
@@ -204,8 +178,6 @@ pub fn normal_angle_interval_on_rounds(
     Ok(intersect_intervals(base, round))
 }
 
-<<<<<<< HEAD
-=======
 /// [`normal_angle_interval`] narrowed by exact arc bounds on cylinders
 /// ([`cylinder_arc_interval`]) and ring tori ([`torus_arc_interval`] and
 /// [`torus_axial_interval`]): a partial ring torus whose bounding ball reaches its minor
@@ -264,7 +236,6 @@ fn torus_uv_interval(
     }
 }
 
->>>>>>> nguyenhien
 /// [`torus_axial_interval`] of face `f` (its use `fu`) from `direction`, where `f` is on a
 /// torus or a surface of revolution; `None` for any other face, a direction with no length or
 /// a use that isn't the face's.
@@ -774,8 +745,6 @@ fn cylinder_arc_interval(
     Ok((lo > 0.0 || hi < PI).then_some([lo, hi]))
 }
 
-<<<<<<< HEAD
-=======
 /// The range `[least, most]` of `cos(angle - target)` over the circular arc starting at `lo`
 /// of non-negative width `width` (radians), widened by the angular margin `margin`. A full
 /// turn (`width + 2 * margin >= 2 * pi`) returns `[-1.0, 1.0]`.
@@ -1425,7 +1394,6 @@ fn torus_arc_interval(
     Ok((lo > 0.0 || hi < PI).then_some([lo, hi]))
 }
 
->>>>>>> nguyenhien
 /// A bound whose orientation is proved from a point in the ball or the one-nappe box.
 fn closed_form_interval(
     k: &Kernel,
@@ -1602,8 +1570,6 @@ fn net_interval(
     surface: &Surface,
     d: Vec3,
 ) -> Result<Option<[f64; 2]>> {
-<<<<<<< HEAD
-=======
     let Some((normals, domain, reversed)) = net_sense(k, b, f, fu, surface)? else {
         return Ok(None);
     };
@@ -1621,7 +1587,6 @@ fn net_sense(
     fu: FaceuseId,
     surface: &Surface,
 ) -> Result<Option<(NetNormals, Extent2d, bool)>> {
->>>>>>> nguyenhien
     if surface.net_is_fitted() || surface.kept_sweep().is_some() {
         return Ok(None);
     }
@@ -1669,18 +1634,12 @@ fn net_sense(
             continue;
         };
         if let Some(reversed) = normals.reversed_at(k, &domain, uv, n.value)? {
-<<<<<<< HEAD
-            return normals.interval(k, &domain, reversed, d);
-=======
             return Ok(Some((normals, domain, reversed)));
->>>>>>> nguyenhien
         }
     }
     Ok(None)
 }
 
-<<<<<<< HEAD
-=======
 /// What [`normal_angle_past`] finds about a face.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NormalPast {
@@ -1839,7 +1798,6 @@ fn past_by_interval(
     }))
 }
 
->>>>>>> nguyenhien
 /// The normals of the extrusion `e`'s own net, in the face's UV parameters (swapped or not),
 /// for a B-spline generator; `None` for another generator or a net with no form here. Its
 /// control points are the generator's translated by `E v0` and `E v1` (`E` the extrusion
@@ -2288,8 +2246,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A partial ring torus whose bounding ball exceeds its minor radius (for example a fillet
     /// blend on a wide curved wall, major 46, minor 6, major arc 32 deg, minor arc 90..180 deg)
     /// proves nothing under the ball bound (`normal_angle_interval`), yet its exact UV arcs
@@ -2493,7 +2449,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_full_frustum_bounds_its_normal_angles_in_both_senses() {
         let mut k = Kernel::default();
@@ -2632,8 +2587,6 @@ mod tests {
             assert_eq!(normal_angle_interval(&k, &b, f, fu, up).unwrap(), None);
         }
     }
-<<<<<<< HEAD
-=======
 
     /// A B-spline sheet on `surface` over the parameter box `bx` (a face on part of the
     /// surface), and that face.
@@ -2988,5 +2941,4 @@ mod tests {
             inside_face(&k, &mut b, FaceId::from_index(999), Point2::new(0.25, 0.5)).unwrap_err();
         assert!(native_failure::<()>(Err(e.clone())).is_err(), "{e:?}");
     }
->>>>>>> nguyenhien
 }

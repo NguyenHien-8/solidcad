@@ -104,12 +104,6 @@ struct WinitAppWrapper<T: WinitApp> {
     winit_app: T,
     return_result: Result<(), crate::Error>,
     run_and_return: bool,
-<<<<<<< HEAD
-}
-
-impl<T: WinitApp> WinitAppWrapper<T> {
-    fn new(winit_app: T, run_and_return: bool) -> Self {
-=======
 
     /// See [`epi::NativeOptions::dispatch_timers_before_paint`].
     #[cfg_attr(not(target_os = "windows"), expect(dead_code))]
@@ -118,17 +112,13 @@ impl<T: WinitApp> WinitAppWrapper<T> {
 
 impl<T: WinitApp> WinitAppWrapper<T> {
     fn new(winit_app: T, run_and_return: bool, dispatch_timers_before_paint: bool) -> Self {
->>>>>>> nguyenhien
         Self {
             windows_next_repaint_times: HashMap::default(),
             windows_redraw_deadlines: HashMap::default(),
             winit_app,
             return_result: Ok(()),
             run_and_return,
-<<<<<<< HEAD
-=======
             dispatch_timers_before_paint,
->>>>>>> nguyenhien
         }
     }
 
@@ -447,9 +437,6 @@ impl<T: WinitApp> ApplicationHandler<UserEvent> for WinitAppWrapper<T> {
             log::trace!("Woke up to check next_repaint_time");
         }
 
-<<<<<<< HEAD
-        self.check_redraw_requests(event_loop);
-=======
         // `check_redraw_requests` runs the app directly for invisible, minimized and overdue
         // windows, so the event loop must be current: an immediate viewport the app opens in that
         // pass needs it to create its window (without it the viewport's callback never runs and
@@ -457,7 +444,6 @@ impl<T: WinitApp> ApplicationHandler<UserEvent> for WinitAppWrapper<T> {
         event_loop_context::with_event_loop_context(event_loop, move || {
             self.check_redraw_requests(event_loop);
         });
->>>>>>> nguyenhien
     }
 
     fn window_event(
@@ -468,8 +454,6 @@ impl<T: WinitApp> ApplicationHandler<UserEvent> for WinitAppWrapper<T> {
     ) {
         profiling::function_scope!(egui_winit::short_window_event_description(&event));
 
-<<<<<<< HEAD
-=======
         // TODO(rust-windowing/winit#4859): remove once we are on a winit with that fix.
         #[cfg(target_os = "windows")]
         if self.dispatch_timers_before_paint
@@ -478,7 +462,6 @@ impl<T: WinitApp> ApplicationHandler<UserEvent> for WinitAppWrapper<T> {
             dispatch_due_timers();
         }
 
->>>>>>> nguyenhien
         // Nb: Make sure this guard is dropped after this function returns.
         event_loop_context::with_event_loop_context(event_loop, move || {
             let event_result = match event {
@@ -495,10 +478,6 @@ impl<T: WinitApp> ApplicationHandler<UserEvent> for WinitAppWrapper<T> {
     }
 }
 
-<<<<<<< HEAD
-#[cfg(not(target_os = "ios"))]
-fn run_and_return(event_loop: &mut EventLoop<UserEvent>, winit_app: impl WinitApp) -> Result {
-=======
 /// Run any win32 timers (`WM_TIMER`) that are due.
 ///
 /// Windows generates the inertia of a precision touchpad flick from such a timer, running on our
@@ -550,28 +529,16 @@ fn run_and_return(
     winit_app: impl WinitApp,
     dispatch_timers_before_paint: bool,
 ) -> Result {
->>>>>>> nguyenhien
     use winit::platform::run_on_demand::EventLoopExtRunOnDemand as _;
 
     log::trace!("Entering the winit event loop (run_app_on_demand)…");
 
-<<<<<<< HEAD
-    let mut app = WinitAppWrapper::new(winit_app, true);
-=======
     let mut app = WinitAppWrapper::new(winit_app, true, dispatch_timers_before_paint);
->>>>>>> nguyenhien
     event_loop.run_app_on_demand(&mut app)?;
     log::debug!("eframe window closed");
     app.return_result
 }
 
-<<<<<<< HEAD
-fn run_and_exit(event_loop: EventLoop<UserEvent>, winit_app: impl WinitApp) -> Result {
-    log::trace!("Entering the winit event loop (run_app)…");
-
-    // When to repaint what window
-    let mut app = WinitAppWrapper::new(winit_app, false);
-=======
 fn run_and_exit(
     event_loop: EventLoop<UserEvent>,
     winit_app: impl WinitApp,
@@ -581,7 +548,6 @@ fn run_and_exit(
 
     // When to repaint what window
     let mut app = WinitAppWrapper::new(winit_app, false, dispatch_timers_before_paint);
->>>>>>> nguyenhien
     event_loop.run_app(&mut app)?;
 
     log::debug!("winit event loop unexpectedly returned");
@@ -599,32 +565,21 @@ pub fn run_glow(
 ) -> Result {
     use super::glow_integration::GlowWinitApp;
 
-<<<<<<< HEAD
-=======
     let dispatch_timers_before_paint = native_options.dispatch_timers_before_paint;
 
->>>>>>> nguyenhien
     #[cfg(not(target_os = "ios"))]
     if native_options.run_and_return {
         return with_event_loop(native_options, |event_loop, native_options| {
             let glow_eframe =
                 GlowWinitApp::new(event_loop, app_name, native_options, egui_ctx, app_creator);
-<<<<<<< HEAD
-            run_and_return(event_loop, glow_eframe)
-=======
             run_and_return(event_loop, glow_eframe, dispatch_timers_before_paint)
->>>>>>> nguyenhien
         })?;
     }
 
     let event_loop = create_event_loop(&mut native_options)?;
     let glow_eframe =
         GlowWinitApp::new(&event_loop, app_name, native_options, egui_ctx, app_creator);
-<<<<<<< HEAD
-    run_and_exit(event_loop, glow_eframe)
-=======
     run_and_exit(event_loop, glow_eframe, dispatch_timers_before_paint)
->>>>>>> nguyenhien
 }
 
 #[cfg(feature = "glow")]
@@ -636,14 +591,9 @@ pub fn create_glow<'a>(
 ) -> impl ApplicationHandler<UserEvent> + 'a {
     use super::glow_integration::GlowWinitApp;
 
-<<<<<<< HEAD
-    let glow_eframe = GlowWinitApp::new(event_loop, app_name, native_options, None, app_creator);
-    WinitAppWrapper::new(glow_eframe, true)
-=======
     let dispatch_timers_before_paint = native_options.dispatch_timers_before_paint;
     let glow_eframe = GlowWinitApp::new(event_loop, app_name, native_options, None, app_creator);
     WinitAppWrapper::new(glow_eframe, true, dispatch_timers_before_paint)
->>>>>>> nguyenhien
 }
 
 // ----------------------------------------------------------------------------
@@ -657,32 +607,21 @@ pub fn run_wgpu(
 ) -> Result {
     use super::wgpu_integration::WgpuWinitApp;
 
-<<<<<<< HEAD
-=======
     let dispatch_timers_before_paint = native_options.dispatch_timers_before_paint;
 
->>>>>>> nguyenhien
     #[cfg(not(target_os = "ios"))]
     if native_options.run_and_return {
         return with_event_loop(native_options, |event_loop, native_options| {
             let wgpu_eframe =
                 WgpuWinitApp::new(event_loop, app_name, native_options, egui_ctx, app_creator);
-<<<<<<< HEAD
-            run_and_return(event_loop, wgpu_eframe)
-=======
             run_and_return(event_loop, wgpu_eframe, dispatch_timers_before_paint)
->>>>>>> nguyenhien
         })?;
     }
 
     let event_loop = create_event_loop(&mut native_options)?;
     let wgpu_eframe =
         WgpuWinitApp::new(&event_loop, app_name, native_options, egui_ctx, app_creator);
-<<<<<<< HEAD
-    run_and_exit(event_loop, wgpu_eframe)
-=======
     run_and_exit(event_loop, wgpu_eframe, dispatch_timers_before_paint)
->>>>>>> nguyenhien
 }
 
 #[cfg(feature = "wgpu_no_default_features")]
@@ -694,14 +633,9 @@ pub fn create_wgpu<'a>(
 ) -> impl ApplicationHandler<UserEvent> + 'a {
     use super::wgpu_integration::WgpuWinitApp;
 
-<<<<<<< HEAD
-    let wgpu_eframe = WgpuWinitApp::new(event_loop, app_name, native_options, None, app_creator);
-    WinitAppWrapper::new(wgpu_eframe, true)
-=======
     let dispatch_timers_before_paint = native_options.dispatch_timers_before_paint;
     let wgpu_eframe = WgpuWinitApp::new(event_loop, app_name, native_options, None, app_creator);
     WinitAppWrapper::new(wgpu_eframe, true, dispatch_timers_before_paint)
->>>>>>> nguyenhien
 }
 
 // ----------------------------------------------------------------------------
@@ -798,10 +732,7 @@ impl<'a> EframeWinitApplication<'a> {
 ///
 /// The result of [`EframeWinitApplication::pump_eframe_app`].
 #[cfg(not(target_os = "ios"))]
-<<<<<<< HEAD
-=======
 #[derive(Clone, Copy)]
->>>>>>> nguyenhien
 pub enum EframePumpStatus {
     /// The final state of the [`ControlFlow`] after all events have been dispatched
     ///

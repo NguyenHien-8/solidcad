@@ -35,10 +35,7 @@ fn dimension(kind: DimensionKind, offset_mm: f64, text: TextPlace) -> Dimension 
         role: Default::default(),
         last_good: None,
         from_model: None,
-<<<<<<< HEAD
-=======
         extension_from_point: false,
->>>>>>> nguyenhien
     }
 }
 
@@ -58,11 +55,8 @@ fn corner() -> ModelPoint {
         edges: vec!["e".into(), "f".into()],
         centre: false,
         end_of_first: None,
-<<<<<<< HEAD
-=======
         extreme: None,
         extreme_along: None,
->>>>>>> nguyenhien
         path: Vec::new(),
     })
 }
@@ -2447,11 +2441,8 @@ fn linear_extension_lines_clear_edge_on_rim_reach_with_gap() {
             edges: vec!["F1:rim_a".into()],
             centre: true,
             end_of_first: None,
-<<<<<<< HEAD
-=======
             extreme: None,
             extreme_along: None,
->>>>>>> nguyenhien
             path: Vec::new(),
         }),
         b: solidcraft_doc::drawing::dimension::ModelPoint::Body(solidcraft_doc::drawing::dimension::BodyPoint {
@@ -2460,11 +2451,8 @@ fn linear_extension_lines_clear_edge_on_rim_reach_with_gap() {
             edges: vec!["F1:rim_b".into()],
             centre: true,
             end_of_first: None,
-<<<<<<< HEAD
-=======
             extreme: None,
             extreme_along: None,
->>>>>>> nguyenhien
             path: Vec::new(),
         }),
         direction: LinearDirection::Horizontal,
@@ -2539,8 +2527,6 @@ fn linear_extension_lines_clear_edge_on_rim_reach_with_gap() {
     assert!(close(exts[0][0].y, SIZES.gap), "parallel reach ignored: {:?}", exts[0][0]);
 }
 
-<<<<<<< HEAD
-=======
 /// The view's lines as one stroke of `seg`, `width_mm` wide, dashed by `pattern` when it has one.
 fn one_stroke(seg: Seg2, width_mm: f64, pattern: Option<solidcraft_geom::paper::Dashes>) -> Group {
     Group { object: 8, kind: ObjectKind::View, items: vec![Item::Stroke { path: vec![seg], closed: false, width_mm, pattern }] }
@@ -2641,7 +2627,6 @@ fn an_in_line_edge_on_a_view_turned_30_degrees_is_found() {
     }
 }
 
->>>>>>> nguyenhien
 /// Linear extension lines anchored to a hole's centre start `SIZES.gap` past the end of the hole's
 /// centre mark or centreline stroke instead of from the hole's centre, while non-centre corner
 /// endpoints are unaffected.
@@ -2653,11 +2638,8 @@ fn linear_extension_lines_start_past_hole_centre_mark_ends() {
             origin_feature: 1,
             edges: vec![edge.into()],
             centre,
-<<<<<<< HEAD
-=======
             extreme: None,
             extreme_along: None,
->>>>>>> nguyenhien
             end_of_first: None,
             path: Vec::new(),
         })

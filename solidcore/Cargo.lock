@@ -43,10 +43,7 @@ dependencies = [
  "cad-values",
  "libm",
  "serde",
-<<<<<<< HEAD
-=======
  "serde_json",
->>>>>>> nguyenhien
  "solidcore-numerics",
 ]
 
@@ -611,10 +608,6 @@ dependencies = [
  "solidcore-failure",
  "solidcore-nurbs",
  "solidcore-record",
-<<<<<<< HEAD
- "solidcore-ssi",
-=======
->>>>>>> nguyenhien
  "solidcore-weld-values",
 ]
 
@@ -647,10 +640,7 @@ version = "0.1.0"
 dependencies = [
  "solidcore",
  "solidcore-convert",
-<<<<<<< HEAD
-=======
  "solidcore-nurbs",
->>>>>>> nguyenhien
  "solidcore-ops",
  "solidcore-record",
 ]
@@ -668,10 +658,7 @@ name = "solidcore-sweep"
 version = "1.0.1"
 dependencies = [
  "cad-geom",
-<<<<<<< HEAD
-=======
  "cad-values",
->>>>>>> nguyenhien
  "solidcore-kernel",
 ]
 

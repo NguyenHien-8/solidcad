@@ -1,9 +1,6 @@
 use solidcraft_engine::Session;
 use solidcraft_engine::panels::*;
-<<<<<<< HEAD
-=======
 use solidcraft_ui_text::Locale;
->>>>>>> nguyenhien
 
 use super::*;
 
@@ -14,8 +11,6 @@ pub(crate) struct CatalogueLayoutStore<'a>(pub(crate) &'a mut dyn commands::Layo
 const RESTORE_PENDING: &str =
     "the saved panel layout could not be restored yet, so panels cannot be changed; run Reset Layout to go back to the default layout";
 
-<<<<<<< HEAD
-=======
 /// What a refused layout change was about, as the status line names it.
 #[derive(Clone, Copy)]
 pub(crate) enum PanelSubject<'a> {
@@ -62,7 +57,6 @@ pub(crate) fn panel_command_message(id: &str, text: &str) -> Option<String> {
     Some(panel_error_message(language, subject, &reason))
 }
 
->>>>>>> nguyenhien
 impl PanelLayoutStore for CatalogueLayoutStore<'_> {
     fn remembered_key(&self, workspace: &WorkspaceId) -> Option<&[u8]> {
         self.0.state().remembered(workspace).map(commands::StoredEnvelope::bytes)
@@ -1360,8 +1354,6 @@ impl ActionSink for CommandActionSink<'_> {
 }
 
 impl crate::SolveApp {
-<<<<<<< HEAD
-=======
     /// The status line for a panel or layout command that failed where `finish_command` does not
     /// follow it: Preferences › Layout, the workspace menu, and one started by its key or from
     /// the command search.
@@ -1370,7 +1362,6 @@ impl crate::SolveApp {
         self.set_status(crate::friendly_error(id, text), true);
     }
 
->>>>>>> nguyenhien
     /// Read-only command metadata uses the exact host eligibility used at execution.
     pub(crate) fn panel_contextual_disabled_reason(&self, action: ContextualPanelAction) -> Option<String> {
         let eligibility = self

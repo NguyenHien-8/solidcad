@@ -319,13 +319,9 @@ pub(crate) fn execute(app: &mut SolveApp, id: &str, params: Value) -> Result<Val
             | "view.zoom_mode"
             | "view.spin"
             | "view.visual_style"
-<<<<<<< HEAD
-            | "view.grid"
-=======
             | "view.wireframe"
             | "view.grid"
             | "view.quick_measure"
->>>>>>> nguyenhien
             | "view.ground_shadow"
             | "view.navigation_bar"
             | "view.browser"
@@ -405,8 +401,6 @@ fn step_params(step: &Value) -> Result<Value, String> {
     Ok(if p.is_null() { json!({}) } else { p })
 }
 
-<<<<<<< HEAD
-=======
 /// A script step's parameters, as [`step_params`] reads them, with what the script's `about` says
 /// about its steps (`solidcraft_engine::script_step_params`, #34235).
 fn script_step_params(script: &Value, step: &Value) -> Result<Value, String> {
@@ -414,7 +408,6 @@ fn script_step_params(script: &Value, step: &Value) -> Result<Value, String> {
     Ok(if p.is_null() { json!({}) } else { p })
 }
 
->>>>>>> nguyenhien
 /// Most steps in one `engine.batch` (as in the MCP `batch` tool).
 pub(crate) const MAX_BATCH: usize = 10_000;
 
@@ -724,11 +717,7 @@ fn script(app: &mut SolveApp, p: &Value) -> Outcome {
                 err(format!("script step {}: missing `command`", i + 1))
             };
         };
-<<<<<<< HEAD
-        match step_params(step).and_then(|p| execute(app, id, p)) {
-=======
         match script_step_params(p, step).and_then(|params| execute(app, id, params)) {
->>>>>>> nguyenhien
             Ok(result) => results.push(result),
             Err(error) if panels => {
                 let mut reply = json!({"ok": false, "error": error, "step": i + 1});
@@ -832,11 +821,8 @@ pub(crate) fn request_scope_for_request(
     // Plus the app's own recovery folder.
     let roots = roots.into_iter().chain(solidcraft_engine::recovery::default_dir());
     let scope = designs.iter().fold(vfs::PathScope::new(roots), |s, d| s.with_design_folder(d));
-<<<<<<< HEAD
-=======
     // The in-app Assistant's user adds folders in Preferences, not with `--allow-path` (#34299).
     let scope = if in_chat_turn { scope.for_assistant() } else { scope };
->>>>>>> nguyenhien
     // An in-app assistant turn is attached to its tab, and a bridged MCP server without explicit
     // `--allow-path` flags (`allow_open_design: true`) follows whichever design is open in the app.
     if in_chat_turn || allow_open_design {
@@ -1346,15 +1332,9 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context, method: &str, p: &Value, in
         // What is selected, described for an agent (the MCP server adds it to every reply).
         "document.selection" => ok(document_selection(app, in_chat_turn)),
         // A host that keeps the files itself (an editing embed, #8517).
-<<<<<<< HEAD
-        "document.export" => wrap(crate::documents::export(app)),
-        "document.import" => wrap(crate::documents::import(app, p)),
-        "document.saved" => wrap(crate::documents::saved(app, p)),
-=======
         "document.export" => wrap(crate::documents::export(&mut app.session)),
         "document.import" => wrap(crate::documents::import(app, p)),
         "document.saved" => wrap(crate::documents::saved(&mut app.session, p)),
->>>>>>> nguyenhien
         "document.close" => wrap(crate::documents::close_clean(app, p)),
         // The connection already counts as subscribed (`DocumentWatch::join`), and its events start
         // from this answer: published first, so no event repeats it and none older follows.
@@ -1419,11 +1399,8 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context, method: &str, p: &Value, in
         "ui.sketchToScreen" => with(p, |q| ui_sketch_to_screen(app, q)),
         "ui.scroll" => with(p, |q| ui_scroll(app, ctx, q)),
         "ui.key" => with(p, |q: params::KeyPress| {
-<<<<<<< HEAD
-=======
             // The agent at work: its hidden pointer shows again (`agent_cursor`).
             app.agent.acted(app.now);
->>>>>>> nguyenhien
             let (key, modifiers, pressed) = (q.key.0, q.modifiers(), q.pressed);
             app.synthetic.push(egui::Event::ModifiersChanged(modifiers));
             if pressed != Some(false) {
@@ -1438,10 +1415,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context, method: &str, p: &Value, in
             ok(Value::Null)
         }),
         "ui.text" => with(p, |q: params::Text| {
-<<<<<<< HEAD
-=======
             app.agent.acted(app.now);
->>>>>>> nguyenhien
             app.synthetic.push(egui::Event::Text(q.text));
             ok(Value::Null)
         }),
@@ -1488,11 +1462,7 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context, method: &str, p: &Value, in
             Ok(()) => ok(json!({"custom_titlebar": app.custom_titlebar, "maximized": ctx.input(|i| i.viewport().maximized)})),
             Err(e) => err(e),
         }),
-<<<<<<< HEAD
-        "ui.resize" => wrap(solidcraft_control_egui::window::resize(ctx, p)),
-=======
         "ui.resize" => wrap(solidcraft_control_egui::window::resize(ctx, p, crate::window_chrome::MIN_INNER_SIZE)),
->>>>>>> nguyenhien
         "ui.screenshot" => with(p, |q: params::Screenshot| match q.path.as_deref().map(vfs::check) {
             Some(Err(e)) => err(e),
             _ => Outcome::Screenshot { path: q.path },
@@ -1727,24 +1697,7 @@ fn ui_workspace(app: &mut SolveApp, q: params::WorkspaceParams) -> Outcome {
     {
         return err(e);
     }
-<<<<<<< HEAD
-    ok(json!({"workspace":current_workspace(app)}))
-}
-
-/// The workspace shown, including namespaced plugin workspaces.
-fn current_workspace(app: &SolveApp) -> &str {
-    if let Some(id) = crate::plugin_workspaces::active_id(app) {
-        id
-    } else if crate::drawing_workspace::active(app) {
-        "drawing"
-    } else if crate::render_workspace::active(app) {
-        "render"
-    } else {
-        "design"
-    }
-=======
     ok(json!({"workspace":crate::workspace::current_workspace(app)}))
->>>>>>> nguyenhien
 }
 
 /// `ui.agent_cursor {show?, speed?, follow_camera?}`: the agent cursor's settings.
@@ -1956,11 +1909,7 @@ fn ui_set(app: &mut SolveApp, p: &Value) -> Outcome {
             } else {
                 "design"
             };
-<<<<<<< HEAD
-            if destination != current_workspace(app)
-=======
             if destination != crate::workspace::current_workspace(app)
->>>>>>> nguyenhien
                 && let Err(error) = crate::workspace::enter(app, destination)
             {
                 return err(error);
@@ -2339,8 +2288,6 @@ impl ModelRender {
         if let Some(Err(e)) = self.q.path.as_deref().map(vfs::check) {
             return err(e);
         }
-<<<<<<< HEAD
-=======
         // Bodies this picture hides, isolates or fades: drawn from a copy, the design and its
         // undo history stay as they are.
         let shown = match solidcraft_engine::view::picture_shown(session, &self.q.shown()) {
@@ -2348,7 +2295,6 @@ impl ModelRender {
             Err(e) => return err(e.to_string()),
         };
         let session = shown.as_ref().unwrap_or(session);
->>>>>>> nguyenhien
         let scene = match self.look.scene(session, &self.cam) {
             Ok(scene) => scene,
             Err(e) => return err(e),
@@ -2442,25 +2388,9 @@ fn render_beside(session: &mut solidcraft_engine::Session, req: &ControlRequest)
     (!session.model.checking_features() && !thickness).then_some((q, scope))
 }
 
-<<<<<<< HEAD
-/// A copy of `session` to draw a picture of the view from: [`solidcraft_engine::Session::scratch`],
-/// with what the view shows that a copy leaves out (the poses and the joint drag a preview shows,
-/// the surface analysis and its curves, Surface Types, the components' colours).
-fn drawn_copy(session: &solidcraft_engine::Session) -> solidcraft_engine::Session {
-    let mut copy = session.scratch();
-    copy.pending_poses.clone_from(&session.pending_poses);
-    copy.drag_preview.clone_from(&session.drag_preview);
-    copy.play_preview.clone_from(&session.play_preview);
-    copy.analysis = session.analysis;
-    copy.isocurves.clone_from(&session.isocurves);
-    copy.surface_types = session.surface_types;
-    copy.colored_components = session.colored_components;
-    copy
-=======
 /// A copy of `session` to draw a picture of the view from ([`solidcraft_engine::Session::drawn_copy`]).
 fn drawn_copy(session: &solidcraft_engine::Session) -> solidcraft_engine::Session {
     session.drawn_copy()
->>>>>>> nguyenhien
 }
 
 fn render_model(session: &solidcraft_engine::Session, cam: &Camera, mut scene: solidcraft_viewport::Scene, q: params::Render) -> Outcome {
@@ -2484,12 +2414,8 @@ fn render_model(session: &solidcraft_engine::Session, cam: &Camera, mut scene: s
     // What drew it (gpu, gpu-software or cpu), and the warning a CPU render carries.
     let mut reply = json!({"bytes": png.bytes.len(), "renderer": png.renderer, "warning": capture::warning(png.renderer)});
     if let Some(path) = q.path {
-<<<<<<< HEAD
-        if let Err(e) = vfs::check(&path).and_then(|()| std::fs::write(&path, &png.bytes)) {
-=======
         // Through vfs like a screenshot: the web app stores it or hands it out (#34697).
         if let Err(e) = vfs::write(&path, &png.bytes) {
->>>>>>> nguyenhien
             return err(e);
         }
         reply["path"] = json!(path);
@@ -2646,11 +2572,7 @@ fn occurrence(s: &solidcraft_engine::Session, v: &Value) -> Result<u64, String> 
 /// Save a screenshot PNG; without a `path`, in the temporary folder ([`vfs::temp_dir`], which in
 /// the browser keeps it in memory: std's would panic there).
 pub fn save_screenshot(image: &egui::ColorImage, path: Option<&str>) -> Value {
-<<<<<<< HEAD
-    let [w, h] = image.size;
-=======
     let [w, h] = image.resolution();
->>>>>>> nguyenhien
     let path = path.map(str::to_string).unwrap_or_else(|| vfs::temp_dir().join("solidcraft-shot.png").to_string_lossy().to_string());
     match write_screenshot(image, &path) {
         Ok(()) => json!({"ok": true, "result": {"path": path, "width": w, "height": h}}),
@@ -2763,12 +2685,9 @@ pub(crate) fn handle_background_slot(
     let background = session.background_checks();
     session.set_background_checks(false);
     session.settle_feature_checks(true);
-<<<<<<< HEAD
-=======
     // Links an app-only model brings into a background tab are read again later within its folders.
     let brought_in =
         req.app_only.then(|| request_scope_for_control(session, req).ok().flatten().map(|scope| (session.doc.links.clone(), scope))).flatten();
->>>>>>> nguyenhien
     let reply = if req.chat_turn.is_some() {
         let chat = shared_chat.unwrap_or(agent_chat);
         let reply = crate::agent_chat::with_tool_request_on(chat, session, req.chat_turn.as_ref(), |session| {
@@ -2779,12 +2698,9 @@ pub(crate) fn handle_background_slot(
     } else {
         handle_background_request(session, cam, big_operation, sketch_last_views, bg, req)
     };
-<<<<<<< HEAD
-=======
     if let Some((before, scope)) = brought_in {
         crate::linked_source::remember_links_brought_in(&before, &session.doc.links, &scope);
     }
->>>>>>> nguyenhien
     session.set_background_checks(background);
     reply
 }
@@ -2873,11 +2789,8 @@ fn dispatch_background(
         }),
         "document.inspect" => wrap(session.execute("document.inspect", p).map_err(|e| e.to_string())),
         "document.revision" => wrap(session.execute("document.revision", p).map_err(|e| e.to_string())),
-<<<<<<< HEAD
-=======
         "document.export" => wrap(crate::documents::export(session)),
         "document.saved" => wrap(crate::documents::saved(session, p)),
->>>>>>> nguyenhien
         "document.selection" => ok(json!({"selection": solidcraft_engine::selection_context::selection_reply(session)})),
         "engine.commands" => wrap(execute_background(session, cam, big_operation, sketch_last_views, bg, "engine.commands", json!({}))),
         "ui.render" => with(p, |q: params::Render| ui_render_background(session, cam, bg, q)),
@@ -2937,10 +2850,6 @@ fn background_only_refusal(id: &str) -> Option<String> {
                 | "file.revert_saved"
                 | "file.save_all"
                 | "file.send_to_slicer"
-<<<<<<< HEAD
-                | "component.insert_design"
-=======
->>>>>>> nguyenhien
                 | "doc.recover"
                 | "view.pick"
                 | "timeline.play"
@@ -3032,10 +2941,7 @@ fn execute_background(
     }
     crate::plugins::apply_policy(session, bg.preferences);
     session.set_validation(bg.preferences.validation);
-<<<<<<< HEAD
-=======
     session.view_up_axis = cam.up;
->>>>>>> nguyenhien
     crate::print_face_ui::sync(session, bg.preferences);
     crate::dialogs_library::sync(session, bg.preferences);
 
@@ -3267,11 +3173,7 @@ fn script_background(
         let Some(id) = command(step) else {
             return err(format!("script step {}: missing `command`", i + 1));
         };
-<<<<<<< HEAD
-        match step_params(step).and_then(|p| execute_background(session, cam, big_operation, sketch_last_views, bg, id, p)) {
-=======
         match script_step_params(p, step).and_then(|params| execute_background(session, cam, big_operation, sketch_last_views, bg, id, params)) {
->>>>>>> nguyenhien
             Ok(result) => results.push(result),
             Err(error) => return err(format!("step {} ({id}): {error}", i + 1)),
         }
@@ -3425,8 +3327,6 @@ pub(crate) mod tests {
         assert!(h.app.status.is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// A 40 mm plate saved by 0.67.0 whose chamfered bore this version rebuilds differently: the
     /// open keeps the saved body and offers the rebuilt one. A 60 mm length changes nothing in the
     /// body shown, and the window says so, with the button that shows the rebuilt plate, 60 mm long.
@@ -3533,7 +3433,6 @@ pub(crate) mod tests {
         assert!((volume - 27079.545).abs() < 1e-2, "{volume}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn control_describe_status_after_document_activation_before_paint() {
         let mut h = crate::scenario::Harness::new();
@@ -3803,8 +3702,6 @@ pub(crate) mod tests {
         assert!(h.app.docs.closing.is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// #35440: `document.export` and `document.saved` act on a design in a background tab when
     /// given its `document`, and the shown tab stays shown.
     #[test]
@@ -3828,7 +3725,6 @@ pub(crate) mod tests {
         assert_eq!(h.app.session.document_id, shown, "the shown tab stayed");
     }
 
->>>>>>> nguyenhien
     /// Hostile close indices never fall back to the active tab, even with force.
     #[test]
     fn noninteractive_document_close_checks_the_target_before_changes() {
@@ -4162,23 +4058,15 @@ pub(crate) mod tests {
         let (mut h, arm, _) = joint_drive_design();
         let occurrence = h.app.session.doc.assembly.joints.iter().find(|joint| joint.id == arm).unwrap().b.occurrence;
         h.app.run("select.set", json!({"items": [{"type": "occurrence", "path": [occurrence]}]})).unwrap();
-<<<<<<< HEAD
-        h.app.preferences.assembly_move_handles = true;
-=======
->>>>>>> nguyenhien
         let client = std::sync::Arc::new(());
         let movement = begin_joint_drive(&mut h, &client, arm);
         let r = joint_drive(&mut h, &client, json!({"action": "update", "movement": movement, "value": 30}));
         assert_eq!(r["ok"], true, "{r}");
         assert!(h.app.preview.active);
-<<<<<<< HEAD
-        h.app.start("occurrence.move");
-=======
         // Move, then the Move/Copy panel's Joint Handles button.
         h.app.start("occurrence.move");
         crate::dialogs_move::ask_handles(h.app.dialog.as_mut().unwrap());
         crate::joint_handles::sync(&mut h.app);
->>>>>>> nguyenhien
         assert!(h.app.viewport.joint_handles.is_some());
         let r = joint_drive(&mut h, &client, json!({"action": "finish", "movement": movement}));
         assert_eq!(r["ok"], false, "{r}");
@@ -7042,8 +6930,6 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
-<<<<<<< HEAD
-=======
     /// A model render is written through `vfs` too, so the web app stores it or hands it out as a
     /// download instead of failing in `std::fs` (#34697). A folder the scope may only read takes
     /// no render, which shows the write goes through `vfs::write`, not a read check and std.
@@ -7076,7 +6962,6 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
->>>>>>> nguyenhien
     /// Without a `path`, a screenshot goes to `vfs::temp_dir`: in the web app a folder kept in
     /// memory, where std's temporary folder panics (#7192).
     #[test]
@@ -7308,8 +7193,6 @@ pub(crate) mod tests {
             assert_eq!(json!(h.app.cam), before, "inspecting Forms must not refit the preceding CAD body");
         }
     }
-<<<<<<< HEAD
-=======
     #[test]
     fn world_eye_and_orbit_angles_keep_their_meaning_in_each_viewport() {
         use cad_values::Vec3;
@@ -7341,7 +7224,6 @@ pub(crate) mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// `ui.camera` reads the camera and sets it; its reply, passed back, sets the same view
     /// again. Fields left out keep their values, `fit` frames occurrences, and a refused field
     /// changes nothing.

@@ -740,8 +740,6 @@ fn a_sheets_frame_prints_its_zone_labels_and_size() {
     assert_eq!(frame_text(&scene), Vec::<String>::new());
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn asme_sheet_zones_have_six_millimetre_labels() {
     for (paper, standard, expected_mm) in
@@ -861,7 +859,6 @@ fn the_tables_of_an_asme_drawing_saved_by_0_69_0_stay_where_they_were() {
     near(corners(&mut s), saved, "undone");
 }
 
->>>>>>> nguyenhien
 /// A view in `visible_hidden` is drawn as its snapshot is, its hidden lines dashed under its outline,
 /// and a sheet's provider sees the style's change as any other's: the last lines show until the view
 /// is drawn again, and it ends at the built scene. The pocket is 40 x 10 mm into the back face, so
@@ -1263,10 +1260,7 @@ fn a_view_the_sheet_refuses_names_the_line() {
     let shown = Shown { index: 0, path: Vec::new(), body: "Block".into(), reference: false };
     let owners = Owners {
         bodies: vec![shown],
-<<<<<<< HEAD
-=======
         covered_edges: Vec::new(),
->>>>>>> nguyenhien
         items: vec![Some((0, Source::Edge { edge: 2, tangent: false })), Some((0, Source::Edge { edge: 5, tangent: false }))],
     };
     let drawn = Drawn {
@@ -4194,10 +4188,7 @@ fn a_perforated_plate_sheet_fits_all_its_diameter_dimensions() {
                 from_model: None,
                 first_end: None,
                 second_end: None,
-<<<<<<< HEAD
-=======
                 extension_from_point: false,
->>>>>>> nguyenhien
                 text_height: None,
                 length_format: None,
             };
@@ -4660,8 +4651,6 @@ fn a_press_names_the_line_under_it() {
     assert!(s.execute("drawing.scene.line", &json!({"sheet": "no such", "point_mm": [0.0, 0.0]})).is_err());
 }
 
-<<<<<<< HEAD
-=======
 /// Two separate cylinders have the same rim in front projection. Even well away
 /// from a seam, picking the omitted circle should name the back cylinder's edge.
 #[test]
@@ -4733,7 +4722,6 @@ fn hidden_dimension_priority_names_the_model_edge_under_a_cover() {
     assert!(pick(&mut s, [80.0, 164.0], true).is_null());
 }
 
->>>>>>> nguyenhien
 /// A press names the part a line is of, and says when that part is reference: part `over`'s top edge
 /// lies at z 20 and x 10..30, drawn with the percent taking it in.
 #[test]
@@ -5107,8 +5095,6 @@ fn add_full_section(s: &mut Session, front: u64, x: f64) -> u64 {
     ids::decode(made["view"].as_str().unwrap()).unwrap()
 }
 
-<<<<<<< HEAD
-=======
 /// Making and first drawing a section takes just one pass over the cut bodies, whether the
 /// command chooses the place or the caller supplies one. The paper result matches a fresh build.
 #[test]
@@ -5189,7 +5175,6 @@ fn a_late_cancel_preserves_the_previous_section_cache() {
     assert_eq!(kept(&s), vec![previous]);
 }
 
->>>>>>> nguyenhien
 /// What a sheet keeps, all its stores together, stays within the bytes it may keep: it lets go of
 /// the section drawn longest ago first and of the design's own store last, of each kind in turn
 /// (the scenes `hlr` drew last), and a sheet read again after it let go of everything is the same.

@@ -4,10 +4,7 @@
 //! are the input's, each in its place.
 
 use solidcore_ops::continuity::ContinuityTolerances as OpsTolerances;
-<<<<<<< HEAD
-=======
 use solidcore_ops::net_sheet::{NetSheet as OpsNetSheet, NetSheetRefusal as OpsSheetRefusal, Side as OpsSide};
->>>>>>> nguyenhien
 use solidcore_ops::surface_cvs::{
     CreaseRun as OpsRun, Direction, EdgeKind, EditLimits as OpsLimits, EditRefusal, EditReport, FaceNet as OpsNet, FaceRebuild, FieldLock as OpsLock,
     FieldLocks as OpsLocks, GapTrend as OpsTrend, KnotCheck as OpsKnots, KnotSkip as OpsSkip, NetCheck as OpsCheck, NetRefusal, NetShape as OpsShape,
@@ -15,14 +12,9 @@ use solidcore_ops::surface_cvs::{
     offset_field,
 };
 use solidcraft_kernel_api::nets::{
-<<<<<<< HEAD
-    Continuity, CreaseRun, EdgeEdit, EdgeEdited, EditLimits, FaceEdit, FaceEdited, FaceField, FieldLock, FieldLocks, GapLaw, GapOutlier, GapTrend,
-    KnotCheck, KnotSkip, NearPair, NetCheck, NetDirection, NetEdit, NetEditRefused, NetEdited, NetShape, PointMove, RemovedKnot, RunGap,
-=======
     BoxSide, Continuity, CreaseRun, EdgeEdit, EdgeEdited, EditLimits, FaceEdit, FaceEdited, FaceField, FieldLock, FieldLocks, GapLaw, GapOutlier,
     GapTrend, KnotCheck, KnotSkip, NearPair, NetCheck, NetCrease, NetDirection, NetEdit, NetEditRefused, NetEdited, NetInput, NetShape, NetSheet,
     NetSheetRefused, PointMove, RemovedKnot, RunGap,
->>>>>>> nguyenhien
 };
 use solidcraft_kernel_api::{ControlNets, FaceNet, NetRefused};
 
@@ -148,10 +140,6 @@ fn edit_refused(r: EditRefusal) -> NetEditRefused {
     let order = |o: usize| u8::try_from(o).unwrap_or(u8::MAX);
     match r {
         EditRefusal::Net { face, why } => NetEditRefused::Net { face, why: refused(why) },
-<<<<<<< HEAD
-        EditRefusal::Rational { face } => NetEditRefused::Rational { face },
-=======
->>>>>>> nguyenhien
         EditRefusal::PastTolerance { face, bound } => NetEditRefused::PastTolerance { face, bound },
         EditRefusal::SpansDiffer { edge, faces } => NetEditRefused::SpansDiffer { edge, faces },
         EditRefusal::HeldEdge { edge, neighbour } => NetEditRefused::HeldEdge { edge, neighbour },
@@ -264,8 +252,6 @@ fn edit_body(body: &Body, edits: &[FaceEdit], l: &EditLimits) -> Result<(Body, N
     Ok((result, edited(report)))
 }
 
-<<<<<<< HEAD
-=======
 /// solidcore's refusal of a net's sheet as the interface's: each by its own code and sentence.
 fn sheet_refused(r: OpsSheetRefusal) -> NetSheetRefused {
     let why = r.to_string();
@@ -321,7 +307,6 @@ fn sheet_body(net: &NetInput) -> Result<(Body, NetSheet), NetSheetRefused> {
     Ok((body, net_sheet(account)))
 }
 
->>>>>>> nguyenhien
 /// `body` with face `face` displaced by `field` (Edit Face): the record solidcore makes taken back
 /// as a body, its history the identity with the face, and every face across a side the field
 /// moves, modified.
@@ -406,13 +391,10 @@ fn moves_field(body: &Body, face: usize, moves: &[PointMove], locks: FieldLocks)
 }
 
 impl ControlNets for Solidcore {
-<<<<<<< HEAD
-=======
     fn sheet_from_net(&self, net: &NetInput) -> Result<(Body, NetSheet), NetSheetRefused> {
         sheet_body(net)
     }
 
->>>>>>> nguyenhien
     fn field_face(&self, body: &Body, face: usize, field: &FaceField) -> Result<Body, NetEditRefused> {
         field_body(body, face, field)
     }
@@ -461,8 +443,6 @@ mod tests {
 
     use crate::backend::Solidcore;
 
-<<<<<<< HEAD
-=======
     /// The API's net limits are the kernel's own: a net the API lets through is one the kernel
     /// takes by size, and the other way round.
     #[test]
@@ -471,7 +451,6 @@ mod tests {
         assert_eq!(solidcraft_kernel_api::nets::MAX_NET_LINE_POINTS, solidcore_ops::net_sheet::MAX_LINE_POINTS);
     }
 
->>>>>>> nguyenhien
     /// A box's faces are planes: each is refused by its kind, and a face past the six by its
     /// index; a mesh body has no exact face to read.
     #[test]
@@ -517,8 +496,6 @@ mod tests {
         }
         assert!(matches!(super::edit_refused(EditRefusal::Failed(solidcore_ops::Error::Degenerate)), NetEditRefused::Failed(_)));
     }
-<<<<<<< HEAD
-=======
 
     /// solidcraft#32946's review: a cancelled or out-of-fuel sheet is passed on as stopped work,
     /// with its own code, not as a failure; another failure, and a surface that is not a spline,
@@ -567,5 +544,4 @@ mod tests {
         }
         panic!("the sheet was not made within 100000 checks");
     }
->>>>>>> nguyenhien
 }

@@ -234,11 +234,7 @@ fn the_contracts_refuse_what_the_handlers_ignore() {
         (cube, "surface.offset", json!({"faces": [[5, 5, 10]], "distance": 1, "body": 5}), "body"),
         (cube, "surface.offset", json!({"faces": [[5, 5, 10]], "distance": 1, "chain": "yes"}), "chain"),
         (cube, "surface.offset", json!({"faces": [[5, 5, 10]], "distance": 1, "tolerance": true}), "tolerance"),
-<<<<<<< HEAD
-        (plate, "surface.untrim", json!({"face": plate_top(), "outer": "yes"}), "outer"),
-=======
         (plate, "surface.untrim", json!({"face": plate_top(), "outer": 1}), "outer"),
->>>>>>> nguyenhien
         (plate, "surface.untrim", json!({"face": plate_top(), "in_place": 1}), "in_place"),
         (shell, "surface.fair", fair(json!({"strength": "0.5"})), "strength"),
         (shell, "surface.fair", fair(json!({"iterations": "3"})), "iterations"),
@@ -253,8 +249,6 @@ fn the_contracts_refuse_what_the_handlers_ignore() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #34053: a string `outer` is a mode since `"full"`, so one that names no mode (`"yes"`, which
 /// was read as left out before) is refused whatever the check, the reply naming `outer`, rather
 /// than read as `false` (a typo of `"full"` would quietly keep the outer boundary).
@@ -267,7 +261,6 @@ fn an_outer_string_that_is_no_mode_is_refused() {
     }
 }
 
->>>>>>> nguyenhien
 /// #12627: the schemas take what the handlers take. Each call is checked against both the schema
 /// and the handler, with the check off, so the two can't drift apart: Offset Surface on the cube,
 /// Untrim on the plate and Fair Surface on the shell.
@@ -303,12 +296,9 @@ fn the_schemas_take_what_the_handlers_take() {
             json!({"face": plate_top(), "holes": "all"}),
             json!({"face": plate_top(), "holes": null}),
             json!({"face": plate_top(), "holes": [[22, 10, 2]], "body_name": "Two"}),
-<<<<<<< HEAD
-=======
             json!({"face": plate_top(), "outer": "full"}),
             json!({"face": plate_top(), "outer": true}),
             json!({"face": plate_top(), "outer": "whole"}),
->>>>>>> nguyenhien
             json!({"face": {"body": "Plate", "point": [5, 5, 2], "note": "top"}}),
             json!({"face": plate_top(), "holes": "All"}),
             json!({"face": plate_top(), "holes": [[22, 10]]}),
@@ -557,10 +547,7 @@ fn surface_loft_contract_and_reply() {
         &[
             "body_name",
             "body_names",
-<<<<<<< HEAD
-=======
             "centerline",
->>>>>>> nguyenhien
             "connectors",
             "continuity",
             "crown",

@@ -138,8 +138,6 @@ impl<'a> Query<'a> {
         unanswered("query::closest_in_ball_known", (None, Vec::new()))
     }
 
-<<<<<<< HEAD
-=======
     /// Whether manifold edge `e` meets its two adjacent faces outward or inward by more than
     /// `min_angle_rad`: none, in the stub build.
     #[must_use]
@@ -147,7 +145,6 @@ impl<'a> Query<'a> {
         None
     }
 
->>>>>>> nguyenhien
     /// The spans of edges whose faces meet convexly by more than `min_angle_rad`: counted, since
     /// the stub reads no face.
     #[must_use]
@@ -205,15 +202,12 @@ impl<'a> Query<'a> {
         unanswered("query::ray_known", (Vec::new(), None))
     }
 
-<<<<<<< HEAD
-=======
     /// Partial wall-segment answer, counted in the stub build.
     #[must_use]
     pub fn ray_known_in_segment(&self, o: Vec3, d: Vec3, accept: f64, reach: f64) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
         self.ray_known(o, d, accept, reach)
     }
 
->>>>>>> nguyenhien
     /// Whether cylinder face `f` puts the angle in `v`: none, in the stub build.
     #[must_use]
     pub fn cylinder_angle_in_v(&self, _f: usize) -> Option<bool> {

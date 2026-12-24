@@ -557,8 +557,6 @@ fn analytic_trim_and_break_use_freeform_cutters() {
     assert!(shape.dist(Vec2::new(4.8296, 1.2941)) > 0.5);
 }
 
-<<<<<<< HEAD
-=======
 /// #34203: Trim on a spline in a large sketch was refused with "intersection work limit
 /// exceeded": every short line of the sketch was tested against each span of the spline along its
 /// whole infinite line, so lines that never meet the spline used up the limit. Those lines are
@@ -591,7 +589,6 @@ fn trim_on_a_spline_in_a_large_sketch_passes_over_lines_far_from_it() {
     }
 }
 
->>>>>>> nguyenhien
 /// #15619: two crossing lines trimmed back to a corner hold it with one Coincident. The first
 /// trim pins its new end on the other line; the second joins the ends, and that pin goes.
 #[test]
@@ -2532,8 +2529,6 @@ fn a_fillet_just_past_a_side_names_the_largest_radius() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #35963's L-shaped outline, 20 x 20 with a 10 x 5 foot: its sides' ids. Its area is 450, and
 /// `l[1]` is the 5 mm wall at x = 30.
 fn outline_with_a_short_wall(s: &mut Session) -> Vec<String> {
@@ -2698,7 +2693,6 @@ fn a_fillets_refused_radius_names_the_lengths_in_the_designs_unit() {
     assert!(inch.contains("needs 1.00393701 in of each line") && inch.contains("largest radius is 1 in") && !inch.contains("mm"), "{inch}");
 }
 
->>>>>>> nguyenhien
 /// A rectangle drawn as four separate lines (each its own points, the corners held by
 /// coincident constraints) offsets as one closed shape, every side the same way. Its lines used
 /// to be offset one by one, each to the left of the way it was drawn: both horizontals moved up
@@ -4174,8 +4168,6 @@ fn a_reversed_spline_runs_the_other_way_along_the_same_path() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn text_curvature_synthetic_arch_extrudes_as_one_closed_body() {
     use cad_values::Seg2;
     // Independent narrow arch: R(1/2)=0.015²/72, below the unchanged
@@ -4321,7 +4313,6 @@ fn letters_saved_by_0_69_0_with_tight_curves_open_with_the_same_faces() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn text_makes_profiles_that_extrude_and_edit() {
     let mut s = new_sketch();
     let r = run(&mut s, "sketch.text", json!({"text": "SO", "at": [0, 0], "height": 10}));
@@ -4676,8 +4667,6 @@ fn ellipse_radii_dimensions() {
     assert!((a - std::f64::consts::PI * 60.0).abs() < 1e-6, "{a}");
 }
 
-<<<<<<< HEAD
-=======
 /// A `minor` point and a `minor_radius` that name different ellipses are refused: the radius used to
 /// win and the point was dropped without a word. Two that agree are the same ellipse.
 #[test]
@@ -4714,7 +4703,6 @@ fn an_ellipse_given_a_minor_point_and_a_minor_radius_that_disagree_is_refused() 
     assert_eq!(profiles(&s).len(), 3);
 }
 
->>>>>>> nguyenhien
 /// An ellipse comes with its major and minor axes as construction lines through its centre.
 /// They add no freedom (the ellipse keeps 5 degrees), follow its size, and stay when the
 /// ellipse is deleted, as a Center Rectangle's construction diagonals stay with its edges gone.
@@ -6195,8 +6183,6 @@ fn offset_driver_edits_reopens_and_undoes_without_moving_sources() {
     check(&reopened, 3.0);
 }
 
-<<<<<<< HEAD
-=======
 /// The right end of a 15 mm arc can reach (16, 11) on the circle without changing
 /// either radius. With the ends on their original radii it stays at (19, 20).
 #[test]
@@ -6319,7 +6305,6 @@ fn free_offset_ends_only_affect_open_chains() {
     }
 }
 
->>>>>>> nguyenhien
 /// A fixed line from (0, 0) to (40, 0) and a fixed arc tangent to it round (40, 12), offset
 /// 3 mm toward (20, 5) as l2 and a2, and the offset's dimension.
 fn tangent_chain_offset() -> (Session, String) {
@@ -7266,8 +7251,6 @@ fn fillet_releases_an_offsets_corners_keeping_its_distance() {
     assert!(sketch(&s).offsets.is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// #35305: Trim of a spline's offset is refused, and the refusal names the command that lets it
 /// through, Break Offset Association.
 #[test]
@@ -7280,7 +7263,6 @@ fn trim_refusal_on_an_offset_output_names_break_offset_association() {
     assert!(e.contains("break the offset association") && e.contains("sketch.offset.break"), "{e}");
 }
 
->>>>>>> nguyenhien
 /// #2874, #8903: an offset this PR does not release keeps its association, so Fillet and
 /// Chamfer still refuse a corner on its output, before anything changes. A circle's offset is
 /// one: a fillet between it and a line ending on it is refused, and the sketch stays as it was.
@@ -7655,8 +7637,6 @@ fn freeform_offsets_trim_folds_and_round_chain_corners_into_an_extrudable_wall()
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_splines_offset_trims_the_fold_of_a_hook_at_its_end() {
     // #33927: the last two control points nearly meet, so the spline ends in a hook far
     // smaller than the offset distance. On the hook's inner side the plain offset folds there
@@ -7707,7 +7687,6 @@ fn a_hooked_splines_offset_that_passes_its_other_end_too_closely_is_still_refuse
 }
 
 #[test]
->>>>>>> nguyenhien
 fn freeform_chain_offsets_take_the_straight_pieces_of_the_chain_along() {
     // Outlines mix straight pieces with free-form ones: an SVG path with `L` commands, a
     // text glyph (lines and conics). Picking one curve offsets the whole chain, lines too.
@@ -12407,8 +12386,6 @@ fn only_missing_glyphs_path_text_and_whitespace_font_warn_once_through_roundtrip
     assert_eq!(reopened_warn, warn);
 }
 
-<<<<<<< HEAD
-=======
 /// A coordinate of 1e12 is the right shape for a point, so the refusal names its size, not its
 /// shape. A scale factor outside 1e-9..1e6 is positive, so the refusal names the limits.
 #[test]
@@ -12469,7 +12446,6 @@ fn a_size_too_large_for_a_sketch_command_is_refused_as_too_large_not_as_no_numbe
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn offset_names_owning_sketch_when_given_curve_ids_from_another_sketch() {
     let mut s = Session::default();

@@ -41,8 +41,6 @@ mod native_tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A 50 x 50 x 6 box cut by a through cylinder of radius 5, each trim's end knots then moved
     /// 4e-9 of its interval past its edge's, as on an imported part whose booleans were refused
     /// (solidcraft#32173). The rims are on their circles' splines, which have no point past
@@ -115,7 +113,6 @@ mod native_tests {
         assert!((got - want).abs() < 1e-6 * want, "{got} vs {want}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn every_primitive_goes_round_through_schema_4_unchanged() {
         for (name, s, _) in primitives() {
@@ -770,8 +767,6 @@ mod mapped_tests {
         assert_eq!(eval(&out, edge[1]), eval(&trim, -z));
     }
 
-<<<<<<< HEAD
-=======
     /// The trim of solidcraft#32173, which starts 4.235e-9 before its edge's spline: on a plane at
     /// unit speed, 4.235e-9 mm along the face, within the edge's 1e-6 mm, so it is the edge's.
     /// Asked of the edge's spline, which has no point there, it was refused. The same for the use
@@ -844,7 +839,6 @@ mod mapped_tests {
         assert!(!solidcore_ops::pcurve::trim_overhang_within(&rim(-1e-6), &quarter, true, 0.0, 1e-6));
     }
 
->>>>>>> nguyenhien
     /// A trim already on its edge is left as it is.
     #[test]
     fn a_trim_on_its_edge_is_unchanged() {
@@ -1188,25 +1182,6 @@ mod long_spline_tests {
         for budget in [f64::NAN, f64::INFINITY, 0.0, -1.0, 1e-322] {
             assert!(long_spline::within_cap(curve.clone(), None, [0.0, 1.0], budget).is_err(), "{budget}");
         }
-<<<<<<< HEAD
-        // the budget too small to reach the cap with is refused with its reason
-        let e = long_spline::within_cap(helix_chain(1401, [0.0, 1.0]), None, [0.0, 1.0], 1e-300).err().unwrap();
-        assert!(e.to_string().contains("cannot be reduced"), "{e}");
-    }
-
-    /// A budget too small for the cap is refused with how far the curve that reaches the cap is
-    /// from the trace, a distance past the budget: what it would take, not a smaller step's.
-    #[test]
-    fn a_budget_too_small_is_refused_with_the_distance_it_would_take() {
-        let curve = helix_chain(1401, [0.0, 1.0]);
-        let needed = long_spline::within_cap(curve.clone(), None, [0.0, 1.0], 2e-3).unwrap().bound;
-        assert!(needed > 0.0, "{needed}");
-        let budget = needed / 2.0;
-        let e = long_spline::within_cap(curve, None, [0.0, 1.0], budget).err().unwrap().to_string();
-        assert!(e.contains("cannot be reduced"), "{e}");
-        let said: f64 = e.rsplit(' ').next().map(|w| w.trim_end_matches(')')).and_then(|w| w.parse().ok()).unwrap();
-        assert!(said > budget && said == needed, "{e}");
-=======
     }
 
     /// A trace that cannot come down to the cap within its budget is kept as it is, its tolerance
@@ -1235,7 +1210,6 @@ mod long_spline_tests {
         assert!(e.contains("cannot be reduced") && e.contains(&format!("the {} the record holds", b::MAX_SPLINE_CONTROLS)), "{e}");
         let said: f64 = e.rsplit(' ').next().map(|w| w.trim_end_matches(')')).and_then(|w| w.parse().ok()).unwrap();
         assert!(said > budget, "{e}");
->>>>>>> nguyenhien
     }
 
     /// A corner of the trace is kept, and a trace within the cap is left as it is.

@@ -1,13 +1,7 @@
 use crate::{
-<<<<<<< HEAD
-    AsIdSalt, Context, Id, IdSalt, InnerResponse, NumExt as _, Rect, Response, Role, Sense,
-    TextStyle, TextWrapMode, Ui, UiBuilder, UiKind, UiStackInfo, WidgetInfo, WidgetText, emath,
-    epaint, pos2, remap, remap_clamp, vec2,
-=======
     AsIdSalt, Atom, AtomExt as _, Atoms, Context, Frame, Id, IdSalt, InnerResponse, IntoAtoms,
     Margin, NumExt as _, Rect, Response, Role, Sense, TextStyle, TextWrapMode, Ui, UiBuilder,
     UiKind, UiStackInfo, WidgetAtom, WidgetInfo, pos2, remap, remap_clamp, vec2,
->>>>>>> nguyenhien
 };
 use emath::GuiRounding as _;
 use epaint::StrokeKind;
@@ -376,13 +370,8 @@ pub type IconPainter = Box<dyn FnOnce(&mut Ui, f32, &Response)>;
 ///
 /// If you want to customize the header contents, see [`CollapsingState::show_header`].
 #[must_use = "You should call .show()"]
-<<<<<<< HEAD
-pub struct CollapsingHeader {
-    text: WidgetText,
-=======
 pub struct CollapsingHeader<'a> {
     atoms: Atoms<'a>,
->>>>>>> nguyenhien
     default_open: bool,
     open: Option<bool>,
     id_salt: IdSalt,
@@ -391,22 +380,6 @@ pub struct CollapsingHeader<'a> {
     selected: bool,
     show_background: bool,
     icon: Option<IconPainter>,
-<<<<<<< HEAD
-}
-
-impl CollapsingHeader {
-    /// The [`CollapsingHeader`] starts out collapsed unless you call `default_open`.
-    ///
-    /// The label is used as an [`Id`] source.
-    /// If the label is unique and static this is fine,
-    /// but if it changes or there are several [`CollapsingHeader`] with the same title
-    /// you need to provide a unique id source with [`Self::id_salt`].
-    pub fn new(text: impl Into<WidgetText>) -> Self {
-        let text = text.into();
-        let id_salt = IdSalt::new(text.text());
-        Self {
-            text,
-=======
     wrap_mode: Option<TextWrapMode>,
 }
 
@@ -424,7 +397,6 @@ impl<'a> CollapsingHeader<'a> {
         let id_salt = atoms.salt();
         Self {
             atoms,
->>>>>>> nguyenhien
             default_open: false,
             open: None,
             id_salt,
@@ -433,20 +405,13 @@ impl<'a> CollapsingHeader<'a> {
             selected: false,
             show_background: false,
             icon: None,
-<<<<<<< HEAD
-=======
             wrap_mode: None,
->>>>>>> nguyenhien
         }
     }
 
     /// Show a collapsing header where you draw the header contents yourself.
     ///
-<<<<<<< HEAD
-    /// Unlike [`Self::new`], which only takes a text label, the header here is an
-=======
     /// Unlike [`Self::new`], which only takes non-interactive atoms, the header here is an
->>>>>>> nguyenhien
     /// arbitrary closure, so you can put e.g. checkboxes, buttons or several widgets
     /// next to the expand/collapse arrow. Only the arrow toggles the open state.
     ///
@@ -534,8 +499,6 @@ impl<'a> CollapsingHeader<'a> {
         self
     }
 
-<<<<<<< HEAD
-=======
     /// What to do with a header wider than the available space. Default: [`TextWrapMode::Extend`].
     ///
     /// With [`TextWrapMode::Truncate`] a long title is cut short with an ellipsis,
@@ -546,7 +509,6 @@ impl<'a> CollapsingHeader<'a> {
         self
     }
 
->>>>>>> nguyenhien
     /// Use the provided function to render a different [`CollapsingHeader`] icon.
     /// Defaults to a triangle that animates as the [`CollapsingHeader`] opens and closes.
     ///
@@ -577,11 +539,7 @@ struct Prepared {
     openness: f32,
 }
 
-<<<<<<< HEAD
-impl CollapsingHeader {
-=======
 impl CollapsingHeader<'_> {
->>>>>>> nguyenhien
     fn begin(self, ui: &mut Ui) -> Prepared {
         assert!(
             ui.layout().main_dir().is_vertical(),
@@ -589,11 +547,7 @@ impl CollapsingHeader<'_> {
         );
         let Self {
             icon,
-<<<<<<< HEAD
-            text,
-=======
             mut atoms,
->>>>>>> nguyenhien
             default_open,
             open,
             id_salt,
@@ -601,40 +555,6 @@ impl CollapsingHeader<'_> {
             selectable,
             selected,
             show_background,
-<<<<<<< HEAD
-        } = self;
-
-        // TODO(emilk): horizontal layout, with icon and text as labels. Insert background behind using Frame.
-
-        let id = ui.make_persistent_id(id_salt);
-        let button_padding = ui.spacing().button_padding;
-
-        let available = ui.available_rect_before_wrap();
-        let text_pos = available.min + vec2(ui.spacing().indent, 0.0);
-        let wrap_width = available.right() - text_pos.x;
-        let galley = text.into_galley(
-            ui,
-            Some(TextWrapMode::Extend),
-            wrap_width,
-            TextStyle::Button,
-        );
-        let text_max_x = text_pos.x + galley.size().x;
-
-        let mut desired_width = text_max_x + button_padding.x - available.left();
-        if ui.visuals().collapsing_header_frame {
-            desired_width = desired_width.max(available.width()); // fill full width
-        }
-
-        let mut desired_size = vec2(desired_width, galley.size().y + 2.0 * button_padding.y);
-        desired_size = desired_size.at_least(ui.spacing().interact_size);
-        let (_, rect) = ui.allocate_space(desired_size);
-
-        let mut header_response = ui.interact(rect, id, Sense::click());
-        let text_pos = pos2(
-            text_pos.x,
-            header_response.rect.center().y - galley.size().y / 2.0,
-        );
-=======
             wrap_mode,
         } = self;
 
@@ -666,7 +586,6 @@ impl CollapsingHeader<'_> {
 
         let mut header_response = prepared.response.clone();
         let rect = header_response.rect;
->>>>>>> nguyenhien
 
         let mut state = CollapsingState::load_with_default_open(ui.ctx(), id, default_open);
         if let Some(open) = open {
@@ -679,14 +598,9 @@ impl CollapsingHeader<'_> {
             header_response.mark_changed();
         }
 
-<<<<<<< HEAD
-        header_response.widget_info(|| {
-            WidgetInfo::labeled(Role::DisclosureTriangle, ui.is_enabled(), galley.text())
-=======
         header_response.widget_info(|| match &text {
             Some(text) => WidgetInfo::labeled(Role::DisclosureTriangle, ui.is_enabled(), text),
             None => WidgetInfo::new(Role::DisclosureTriangle),
->>>>>>> nguyenhien
         });
 
         ui.ctx().accesskit_node_builder(header_response.id, |node| {
@@ -735,13 +649,9 @@ impl CollapsingHeader<'_> {
                 }
             }
 
-<<<<<<< HEAD
-            ui.painter().galley(text_pos, galley, visuals.text_color());
-=======
             let mut prepared = prepared;
             prepared.container.fallback_text_color = visuals.text_color();
             prepared.paint(ui);
->>>>>>> nguyenhien
         }
 
         Prepared {

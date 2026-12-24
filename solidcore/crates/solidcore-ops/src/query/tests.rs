@@ -877,8 +877,6 @@ fn cylinder_axial_extent_and_angle_in_v_read_a_tube_face() {
         "{ext:?}"
     );
 }
-<<<<<<< HEAD
-=======
 
 /// `sharp_edge_side` distinguishes outward, inward, and unreadable/unclassifiable edges instead of
 /// collapsing failures and smooth edges into inward.
@@ -929,4 +927,3 @@ fn sharp_edge_side_classifies_outward_inward_and_unreadable() {
         assert_eq!(qt.sharp_edge_side(e, 0.05, 1e-6), None, "tube edge {e}");
     }
 }
->>>>>>> nguyenhien

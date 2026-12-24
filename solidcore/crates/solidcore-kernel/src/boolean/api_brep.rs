@@ -626,11 +626,7 @@ struct SplitEndJoins {
 fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
     use crate::nurbs::crv_deviation::norm_up;
     use crate::topology::{edge, vertex, VertexId};
-<<<<<<< HEAD
-    use std::collections::{BTreeMap, BTreeSet};
-=======
     use std::collections::{BTreeMap, BTreeSet, HashMap};
->>>>>>> nguyenhien
 
     const OP: &str = "boolean::api_brep::split_end_joins";
     let none = || SplitEndJoins {
@@ -648,45 +644,6 @@ fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
         }
         points.push((p, tol, tolerance_scale(tol, p), v));
     }
-<<<<<<< HEAD
-    let scales: BTreeSet<Option<i32>> = points.iter().map(|&(_, _, s, _)| s).collect();
-    // each scale's grid holds the vertices of that scale and of every coarser one
-    let mut grids: BTreeMap<Option<i32>, BTreeMap<[i64; 3], Vec<usize>>> = BTreeMap::new();
-    for (i, &(p, _, own, _)) in points.iter().enumerate() {
-        for &s in scales.iter().filter(|&&s| s <= own) {
-            grids
-                .entry(s)
-                .or_default()
-                .entry(grid_cell(s, p))
-                .or_default()
-                .push(i);
-        }
-    }
-    // the coincident vertex pairs (lower index first)
-    let mut close: BTreeSet<(VertexId, VertexId)> = BTreeSet::new();
-    for (i, &(p, tp, own, v)) in points.iter().enumerate() {
-        k.check_cancelled(OP)?;
-        let Some(grid) = grids.get(&own) else {
-            continue;
-        };
-        let [cx, cy, cz] = grid_cell(own, p);
-        let reach: i64 = i64::from(own.is_some());
-        for dx in -reach..=reach {
-            for dy in -reach..=reach {
-                for dz in -reach..=reach {
-                    let key = [
-                        cx.saturating_add(dx),
-                        cy.saturating_add(dy),
-                        cz.saturating_add(dz),
-                    ];
-                    for &j in grid.get(&key).into_iter().flatten() {
-                        let Some(&(q, tq, _, w)) = points.get(j) else {
-                            continue;
-                        };
-                        if j == i {
-                            continue;
-                        }
-=======
     if points.is_empty() {
         return Ok(none());
     }
@@ -737,7 +694,6 @@ fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
                         let Some(&(q, tq, _, w)) = points.get(j) else {
                             continue;
                         };
->>>>>>> nguyenhien
                         let Some(d) = norm_up(q.x - p.x, q.y - p.y, q.z - p.z) else {
                             continue;
                         };
@@ -746,8 +702,6 @@ fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
                         }
                     }
                 }
-<<<<<<< HEAD
-=======
                 if own.is_some() {
                     let [cx, cy, cz] = cell;
                     for [dx, dy, dz] in FORWARD_OFFSETS {
@@ -819,7 +773,6 @@ fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
                         }
                     }
                 }
->>>>>>> nguyenhien
             }
         }
     }
@@ -1222,16 +1175,11 @@ fn merge_boolean_by(
         method,
         crate::boolean::merge::p3::DependencyMerge::carrying_attributes(),
     )
-<<<<<<< HEAD
-}
-
-=======
     .map(|(outcome, edges, _)| (outcome, edges))
 }
 
 type MergeOutcome = (BooleanOutcome, Vec<EdgeId>, Option<BooleanFailure>);
 
->>>>>>> nguyenhien
 fn merge_boolean_with_driver(
     k: &mut Kernel,
     mut brep1: Brep,
@@ -1240,23 +1188,8 @@ fn merge_boolean_with_driver(
     options: Option<MergeOptions>,
     method: MergeMethod,
     driver: crate::boolean::merge::p3::DependencyMerge,
-<<<<<<< HEAD
-) -> Result<(BooleanOutcome, Vec<EdgeId>)> {
-    use crate::geom::tol::{MODEL_SIZE_ESTIMATE, UNINIT_TOL, USE_DEFAULT, ZONE_TOL_3D};
-
-    struct RestoreZone<'a> {
-        kernel: &'a mut Kernel,
-        previous: f64,
-    }
-    impl Drop for RestoreZone<'_> {
-        fn drop(&mut self) {
-            self.kernel.tolerances.zone_tol_3d = self.previous;
-        }
-    }
-=======
 ) -> Result<MergeOutcome> {
     use crate::geom::tol::{MODEL_SIZE_ESTIMATE, USE_DEFAULT, ZONE_TOL_3D};
->>>>>>> nguyenhien
 
     // A model with its own finer scale can supply the scale of a default operand
     // that cuts it. Leave the sizing of two default operands to the caller.
@@ -1273,8 +1206,6 @@ fn merge_boolean_with_driver(
         crate::boolean::operand_tolerances::size_default_peer(k, &mut brep1, &mut brep2)?;
     }
 
-<<<<<<< HEAD
-=======
     // Only snapshot operands when one carries a sub-default tolerance strictly finer than the
     // other's: ordinary booleans pay no snapshot cost, and only a `FaceLoopsTouch` refusal
     // retries after tightening the coarser operand to the finer one's tolerance.
@@ -1354,7 +1285,6 @@ fn run_merge_boolean_with_driver(
         }
     }
 
->>>>>>> nguyenhien
     // Curve intersection and trim classification use the kernel's zone for
     // temporary geometry. The system default can collapse a shallow transverse
     // cut onto an edge of a finer operand. Use the larger stored zone of the two
@@ -1374,12 +1304,6 @@ fn run_merge_boolean_with_driver(
     // edges are fitted tightly where a loose fit would raise the edge again
     // (`Caches::refit_loose_trims`)
     scope.kernel.with_loose_trim_refit(|k| {
-<<<<<<< HEAD
-        merge_boolean_with_driver_in(k, brep1, brep2, operation, options, method, driver)
-    })
-}
-
-=======
         // (not upstream, tangency-labs/solidcraft#24694) a boolean refused because a merged
         // vertex would reach a vertex it does not bound, on an operand with a loose vertex,
         // runs once more with a curve meeting such a vertex only within half its tolerance of
@@ -1459,7 +1383,6 @@ fn merged_vertex_reaches(error: &SolidError) -> bool {
         })
 }
 
->>>>>>> nguyenhien
 /// [`merge_boolean_with_driver`] in its trim refit mode.
 fn merge_boolean_with_driver_in(
     k: &mut Kernel,
@@ -1469,11 +1392,7 @@ fn merge_boolean_with_driver_in(
     options: Option<MergeOptions>,
     method: MergeMethod,
     mut driver: crate::boolean::merge::p3::DependencyMerge,
-<<<<<<< HEAD
-) -> Result<(BooleanOutcome, Vec<EdgeId>)> {
-=======
 ) -> Result<MergeOutcome> {
->>>>>>> nguyenhien
     // SmMerge sMerge(*pContext, pBrep1, pBrep2) (or 0, 0, &sOptions): tolerance and
     // angle 0, both computed by the constructor.
     use crate::boolean::merge::p3::BooleanDriver;
@@ -1482,11 +1401,8 @@ fn merge_boolean_with_driver_in(
     // (not upstream: WR-754) the operands' self-touch edge copies glued first
     glue_self_touching_edges(k, &mut brep1)?;
     glue_self_touching_edges(k, &mut brep2)?;
-<<<<<<< HEAD
-=======
     let primary_orig_slots = u32::try_from(brep1.faces().slot_count()).unwrap_or(u32::MAX);
     let other_orig_slots = u32::try_from(brep2.faces().slot_count()).unwrap_or(u32::MAX);
->>>>>>> nguyenhien
     let mut primary = Some(brep1);
     let mut other = Some(brep2);
     driver.construct(k, &mut primary, &mut other, 0.0, 0.0, options.as_ref())?;
@@ -1498,11 +1414,7 @@ fn merge_boolean_with_driver_in(
     // m_bManifoldBoolean and m_vTI's lamina-edge control of the constructed merge
     let mut manifold = true;
     let mut lamina_edges = 0;
-<<<<<<< HEAD
-    let result = if manifold_solids {
-=======
     let outcome = if manifold_solids {
->>>>>>> nguyenhien
         driver.manifold_boolean(
             k,
             &mut primary,
@@ -1511,11 +1423,7 @@ fn merge_boolean_with_driver_in(
             &mut lamina_edges,
             operation,
             None,
-<<<<<<< HEAD
-        )?
-=======
         )
->>>>>>> nguyenhien
     } else {
         crate::boolean::merge::p3::non_manifold_boolean(
             k,
@@ -1525,9 +1433,6 @@ fn merge_boolean_with_driver_in(
             &mut manifold,
             &mut lamina_edges,
             operation,
-<<<<<<< HEAD
-        )?
-=======
         )
     };
     let result = match outcome {
@@ -1542,7 +1447,6 @@ fn merge_boolean_with_driver_in(
                 other_orig_slots,
             ));
         }
->>>>>>> nguyenhien
     };
     let mut result = result.ok_or_else(|| {
         SolidError::boolean_null_defect(
@@ -1563,12 +1467,6 @@ fn merge_boolean_with_driver_in(
         .unwrap_or_default();
     move_seams_off_new_edges(k, &mut result, &edges)?;
     if manifold_solids {
-<<<<<<< HEAD
-        solid_result_holds(k, &mut result, operation)?;
-        faces_loops_apart(k, &mut result, &edges)?;
-    }
-    Ok((BooleanOutcome { result, other }, edges))
-=======
         if let Err(err) = solid_result_holds(k, &mut result, operation) {
             return Err(maybe_operand_self_intersects(
                 k,
@@ -1680,7 +1578,6 @@ fn maybe_operand_self_intersects(
         }
     }
     err
->>>>>>> nguyenhien
 }
 
 /// Not upstream (tangency-labs/solidcraft#4280): the seam of each periodic face along the
@@ -1864,8 +1761,6 @@ pub fn boolean(
     merge_boolean(k, brep1, brep2, operation, None)
 }
 
-<<<<<<< HEAD
-=======
 /// Runs a Boolean for a caller that can refute an empty result from the original operands.
 /// A found crossing is evidence for that refusal and never turns an empty result into an error.
 ///
@@ -1891,7 +1786,6 @@ pub fn boolean_with_empty_crossing_diagnostic(
     .map(|(outcome, _, crossing)| (outcome.result, crossing))
 }
 
->>>>>>> nguyenhien
 /// Unites two B-reps (`SmApiBooleanUnion`); `brep2` is consumed.
 ///
 /// # Errors
@@ -1921,11 +1815,7 @@ pub fn boolean_union_constrained(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Re
         crate::boolean::merge::p3::DependencyMerge::carrying_attributes()
             .with_constrain_mated_regions(true),
     )
-<<<<<<< HEAD
-    .map(|(o, _)| o.result)
-=======
     .map(|(o, _, _)| o.result)
->>>>>>> nguyenhien
 }
 
 /// Combines non-empty mutually disjoint closed manifold solids sharing the same B-rep tolerance
@@ -3813,8 +3703,6 @@ mod tests {
             .collect();
         assert_eq!(edge_tags, expected_edges);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn split_end_joins_single_and_multi_scale_match_exact_pairs() {
@@ -3877,5 +3765,4 @@ mod tests {
             Err(SolidError::OutOfFuel { .. })
         ));
     }
->>>>>>> nguyenhien
 }

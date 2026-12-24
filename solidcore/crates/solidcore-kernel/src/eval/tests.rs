@@ -2668,8 +2668,6 @@ fn a_parameter_line_uses_the_end_span_and_leaves_an_interior_knot_to_its_caller(
     assert!(s.spline_line_derivatives([0.0, 0.0], [1.0, -1.0]).is_none());
 }
 
-<<<<<<< HEAD
-=======
 /// Spline knots retain their own domain when a trim window is unwrapped by a period.
 #[test]
 fn spline_revolution_trim_box_uses_the_retained_profile_domain() {
@@ -2723,7 +2721,6 @@ fn spline_revolution_trim_box_uses_the_retained_profile_domain() {
     }
 }
 
->>>>>>> nguyenhien
 /// A point off a surface along its normal has its foot where it left it; one moved sideways as
 /// well (by 0.5, far past the 1e-9 reach) has not, so a projection clamped onto a boundary is
 /// told from a true foot. Read on a cylinder at a general (u, v): the normal there is

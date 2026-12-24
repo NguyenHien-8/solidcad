@@ -742,8 +742,6 @@ fn a_finish_judge_runs_as_the_blend_runs_and_never_refuses_a_valid_result() {
     assert_eq!(b.counts().unwrap()[0], 6, "the body as it was");
 }
 
-<<<<<<< HEAD
-=======
 /// tangency-labs/solidcraft#31451: a refused round's size is judged as the caller keeps its build,
 /// and the refusal is the blend's still. A wall 30 x 2 x 10, both its top edges rounded 1.5: the
 /// two rounds overlap on the 2 wide top, where each has 1 by hand: the size named builds and is
@@ -794,7 +792,6 @@ fn a_judge_of_the_size_named_leaves_the_refusal_as_it_was() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn unequal_upright_and_bottom_rounds_close_all_four_corners() {
     use solidcore_ops::continuity::ContinuityTolerances;
@@ -2747,8 +2744,6 @@ fn a_rim_round_runs_through_a_near_tangent_corner() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A block 20 x 20 x 10 whose top is the plane z = 10 running on tangentially into a cylinder of
 /// radius 20 that curves down to the bottom: their seam is the line through (`x0`, 0, 10) turned
 /// 30 degrees about z off the y axis, toward -x along +y, so the top's front edge (y = 0) meets
@@ -3377,7 +3372,6 @@ fn a_round_is_split_where_a_mitred_end_turns_its_rail() {
     }
 }
 
->>>>>>> nguyenhien
 /// The plate of [`a_window_rim_round_runs_through_its_near_tangent_joins`]: 240 x 10 x 160
 /// (y 0..10), a window cut through it along y whose outline, in (x, z), is two cubic splines
 /// of nine control points each on clamped uniform knots, meeting at x = 0 at z = 60 and
@@ -3542,8 +3536,6 @@ fn arc_past_chord(a: [f64; 2], b: [f64; 2], c: [f64; 2], half: f64) -> (Curve, f
     (arc, radius)
 }
 
-<<<<<<< HEAD
-=======
 /// Half a disc of radius 10 extruded 10, its top's arc and straight edge rounded
 /// curvature-continuously in one call: the two rounds turn round each other at the ends of
 /// the straight edge, where the arc meets it square, on the top face they share. Their walls
@@ -3739,7 +3731,6 @@ fn curvature_rounds_on_a_sheet_that_turns_are_mirror_images() {
     }
 }
 
->>>>>>> nguyenhien
 /// #30357: a U-channel, its walls 20 thick, its outline lines and quarter arcs (R 40 inside,
 /// R 60 outside), the inner arcs drawn through three points so that each meets its two lines
 /// `kink` degrees off tangent: past it (`kink` > 0) or short of it. The inner
@@ -5231,11 +5222,7 @@ fn a_variable_round_of_a_rim_narrowing_to_a_point_is_refused_without_a_stalled_t
     eprintln!("polled {:?}", token.polls());
     let e = r.unwrap_err();
     assert!(
-<<<<<<< HEAD
-        matches!(e, Error::FaceClosesToPoint { at: Some(_) }),
-=======
         matches!(e, Error::FaceClosesToPoint { at: Some(_), .. }),
->>>>>>> nguyenhien
         "{e:?}"
     );
     assert!(
@@ -6401,18 +6388,6 @@ fn nearest_edge(b: &Body, p: [f64; 3]) -> usize {
 
 /// A tangent chain chamfered 1 and 2 is one chamfer: the tilted cylinder's elliptical rim, in
 /// two arcs whose middles have different wedges (the kernel case
-<<<<<<< HEAD
-/// `2893-chamfer-two-distances-elliptical-rim`), measured at the narrowest wedge at which no
-/// station folds: the wedge opens to 90 degrees plus the tilt at the rim's far tip, inside an
-/// arc, and the smallest setback there keeps 1000 edge tolerances. Its one pair of offsets
-/// puts the ball's centre on the cylinder of radius 5 less the wall's offset, at the
-/// top's offset under the plane z = 10, so the top's rail is that cylinder's ellipse there,
-/// lifted to the plane: semi-axes `R` along y and `R sqrt(5) / 2` along x, centred at
-/// x = 10 less half the top's offset (the axis runs 1 along x to 2 along z).
-#[test]
-#[allow(clippy::disallowed_methods)] // the test's closed form, not ops computing geometry
-fn a_tangent_chain_is_one_chamfer_measured_where_no_station_folds() {
-=======
 /// `2893-chamfer-two-distances-elliptical-rim`), held at every station (#36151: the arcs are
 /// each other's mirror image, so their narrowest wedges agree though the wedge runs from 63.4
 /// to 116.6 degrees along each). The rim is the ellipse in z = 10 centred at x = 10, with
@@ -6425,7 +6400,6 @@ fn a_tangent_chain_is_one_chamfer_measured_where_no_station_folds() {
 /// within that.
 #[test]
 fn a_tangent_chain_is_one_chamfer_held_at_every_station() {
->>>>>>> nguyenhien
     const SQRT_5: f64 = 2.236_067_977_499_79;
     all_fixes();
     let case = concat!(
@@ -6460,30 +6434,6 @@ fn a_tangent_chain_is_one_chamfer_held_at_every_station() {
         assert!(rel(t.1, 1.0) < 1e-12);
         top = t.0;
     }
-<<<<<<< HEAD
-    let (_k, before) = kernel_copy(&b);
-    let tolerance = rim
-        .iter()
-        .map(|&e| edge::tolerance(&before, before.edge_list()[e]).unwrap())
-        .fold(0.0, f64::max);
-    // At the widest wedge cos w = -1 / sqrt 5, sin w = 2 / sqrt 5. The kernel encloses it from
-    // above, its normals' cosine within a gap of `tolerance / (1 + 2)`, so the cos w it uses lies
-    // in [cos w - gap, cos w]; `unfolded_wedge`'s bound at each end of that range gives the rail's
-    // ellipse at each end, and the built one lies between.
-    let gap = tolerance / 3.0;
-    let ellipse = |cos_w: f64| {
-        let sin_w = (1.0 - cos_w * cos_w).sqrt();
-        let c = (1.0 + 2.0 * cos_w - 1000.0 * tolerance * sin_w) / (2.0 + cos_w);
-        let s = det::sin(det::acos(c));
-        let (r_top, r_wall) = ((2.0 - c) / s, (1.0 - 2.0 * c) / s);
-        let radius = 5.0 - r_wall;
-        let half_x = radius * SQRT_5 / 2.0;
-        let middle = 10.0 - r_top / 2.0;
-        [radius, middle + half_x, middle - half_x]
-    };
-    let ends = [ellipse(-1.0 / SQRT_5), ellipse(-1.0 / SQRT_5 - gap)];
-=======
->>>>>>> nguyenhien
     chamfer_sides(&b, &rim, &[top, top], 1.0, ChamferSecond::Distance(2.0)).unwrap();
     let report = b.check(CheckLevel::All).unwrap();
     assert!(report.is_valid(), "{report:?}");
@@ -6496,17 +6446,6 @@ fn a_tangent_chain_is_one_chamfer_held_at_every_station() {
             ((bx.min().z - 10.0).abs() < 1e-9 && (bx.max().z - 10.0).abs() < 1e-9).then_some(bx)
         })
         .unwrap();
-<<<<<<< HEAD
-    // each measure between its values at the two ends, to 1e-8 of it
-    let between = |got: f64, i: usize| {
-        let (a, b) = (ends[0][i], ends[1][i]);
-        got >= a.min(b) - 1e-8 * a.abs() && got <= a.max(b) + 1e-8 * a.abs()
-    };
-    assert!(between(bx.max().y, 0), "{} {ends:?}", bx.max().y);
-    assert!(between(-bx.min().y, 0), "{} {ends:?}", bx.min().y);
-    assert!(between(bx.max().x, 1), "{} {ends:?}", bx.max().x);
-    assert!(between(bx.min().x, 2), "{} {ends:?}", bx.min().x);
-=======
     let half_x = 5.0 * SQRT_5 / 2.0 - 1.0;
     let bend = 2.0 * 2.0 / (2.0 * 5.0);
     // the rail lies within the made body's edge tolerance of its curve
@@ -6526,7 +6465,6 @@ fn a_tangent_chain_is_one_chamfer_held_at_every_station() {
             "{got}, not {want} to {within}"
         );
     }
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -7349,8 +7287,6 @@ fn a_round_on_an_arc_shorter_than_its_diameter_meets_the_next_side_at_its_own_cr
     assert!(nearest(crossing(1.0)) > 1.0, "{}", nearest(crossing(1.0)));
 }
 
-<<<<<<< HEAD
-=======
 /// The circle through (0, 10), (-7.5, 5) and (0, 0), #33590's three-point arc: its centre is
 /// `(ARC_X, 5)` and its radius `ARC_R`. The arc left of its chord covers 225.24 degrees and
 /// leaves 134.76 open.
@@ -7474,7 +7410,6 @@ fn a_blend_past_the_arc_it_ends_on_is_refused_as_too_large() {
     }
 }
 
->>>>>>> nguyenhien
 /// solidcore#2250's box: 40 x 30 x 20, its top back edge chamfered 5 (V0 23500); A, the
 /// chamfer's top edge (a 135 degree wedge), and B, the bottom front edge (90 degrees), rounded
 /// curvature-continuously r 2 in one call, in either order. Each round takes off its own ball's
@@ -8022,8 +7957,6 @@ fn collinear_chamfers_either_side_of_a_groove_run_out_together() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A 40 x 30 x 20 box whose top edge at x = 0 is interrupted by round notches 8 deep from the
 /// top, shallower than the blend is wide: all pieces of the edge blended together take off what
 /// the blend of the whole edge does, less what the notches had taken there. The pieces lie on one
@@ -8086,7 +8019,6 @@ fn pieces_of_an_edge_whose_bands_meet_behind_a_round_notch_blend_together() {
     }
 }
 
->>>>>>> nguyenhien
 /// The run-out plan of the groove's top front edges: one prism for the two at one size; none
 /// for two sizes, or where the front face right of the groove's middle is tilted 30 degrees
 /// about their line (the two prisms would cut into each other's band), though each alone has one.
@@ -8146,8 +8078,6 @@ fn collinear_edges_share_a_run_out_only_as_one_prism() {
     assert_eq!(planned(&tilted, &[l, r], &[0.5, 0.5]), None);
 }
 
-<<<<<<< HEAD
-=======
 /// A shelf at z = 12 meets a wall at x = 25. An optional rib crosses its foot
 /// from y = 7 to 11. Each 30° bore of radius 3 cuts the shelf in an ellipse
 /// reaching 1.35 past the foot, between the two round sizes tested below.
@@ -8723,7 +8653,6 @@ fn a_round_picked_either_side_of_a_bore_builds_alike_in_either_order() {
     }
 }
 
->>>>>>> nguyenhien
 /// The kernel rig's fix set (SolidCraft's preset, `solidcraft_fixes.rs`), as the rig runs its
 /// entries.
 fn rig_fixes() {
@@ -11910,8 +11839,6 @@ fn an_upright_round_after_a_drafted_pocket_s_floor_round_is_the_same_at_every_co
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What a ball of radius `r` rolling inside a frustum 14 tall cannot reach along one of its
 /// corner edges, once the frustum's narrow face is rounded at `big_r` > `r` all round: the
 /// volume a round of `r` takes off there. The walls lean in by `draft` degrees, about lines 4
@@ -12427,7 +12354,6 @@ fn a_smaller_round_at_an_obtuse_leaning_corner_runs_on_along_the_mitre() {
     assert_eq!(one.counts().unwrap()[0], 12);
 }
 
->>>>>>> nguyenhien
 /// tangency-labs/solidcore#3441: a block 100 x 60 x 80 whose upright edge at x = y = 0 is
 /// chamfered 30, cut by a hole of radius 12 square to the chamfer face (axis (1, 1, 0) through
 /// (6, -16, 50)). The hole's rim crosses the chamfer's edge with the side face y = 0 at
@@ -15091,8 +15017,6 @@ fn a_chamfer_of_a_rim_through_a_spheres_poles_is_measured_along_the_sphere() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What a circle of radius `rho` has past a straight line `h` from its centre.
 fn circle_past_line(rho: f64, h: f64) -> f64 {
     rho * rho * (h / rho).acos() - h * (rho * rho - h * h).sqrt()
@@ -15526,7 +15450,6 @@ fn two_parts_of_a_turn_read_as_one_split_wall_only_on_one_cylinder() {
     );
 }
 
->>>>>>> nguyenhien
 /// The volume and area of a ball of radius 5 about the origin with a bore of radius 2 along z,
 /// its upper rim E = (2, sqrt 21) chamfered `on_ball` on the ball and `down_bore` down the
 /// bore, each the straight line from the edge to its foot in the plane through the axis. In
@@ -17242,19 +17165,6 @@ fn what_is_not_a_plate_s_full_round_stays_refused() {
         "plate r 3.01",
         blend(&b, Blend::Round, &e, &[3.01], &[], Corners::Filled),
     ));
-<<<<<<< HEAD
-    let (b, e) = all([6.0, 6.0, 6.0]);
-    got.push((
-        "cube 6 r 3",
-        blend(&b, Blend::Round, &e, &[3.0], &[], Corners::Filled),
-    ));
-    let (b, e) = all([6.0, 6.0, 40.0]);
-    got.push((
-        "bar 6 x 6 x 40 r 3",
-        blend(&b, Blend::Round, &e, &[3.0], &[], Corners::Filled),
-    ));
-=======
->>>>>>> nguyenhien
     let (b, e) = all(plate);
     got.push((
         "plate chamfer 3",
@@ -17319,32 +17229,15 @@ fn what_is_not_a_plate_s_full_round_stays_refused() {
     // as main refuses each (main 23ccfa4da21); the leaning parallelogram reaches the
     // squareness check
     // and the swept turns the request's own
-<<<<<<< HEAD
-    let want: [(&str, FitKind, Option<solidcore_ops::RoomReason>); 10] = [
-=======
     // (the cube and the bar at half their width, refused here before, are the ball and the
     // capsule: `a_cube_or_a_bar_rounded_at_half_its_width_is_a_ball_or_a_capsule`)
     let want: [(&str, FitKind, Option<solidcore_ops::RoomReason>); 8] = [
->>>>>>> nguyenhien
         (
             "plate r 3.01",
             FitKind::Radius,
             Some(solidcore_ops::RoomReason::FaceConsumed),
         ),
         (
-<<<<<<< HEAD
-            "cube 6 r 3",
-            FitKind::Radius,
-            Some(solidcore_ops::RoomReason::FaceConsumed),
-        ),
-        (
-            "bar 6 x 6 x 40 r 3",
-            FitKind::Radius,
-            Some(solidcore_ops::RoomReason::FaceConsumed),
-        ),
-        (
-=======
->>>>>>> nguyenhien
             "plate chamfer 3",
             FitKind::Distance,
             Some(solidcore_ops::RoomReason::FaceConsumed),
@@ -17410,8 +17303,6 @@ fn what_is_not_a_plate_s_full_round_stays_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Every edge of a cube 6 across rounded at 3, half its side, leaves the ball of 3 about its
 /// centre: each face is taken whole to its centre, each edge's two corner balls are one, so every
 /// round has no length. A 6 x 6 x 40 bar at 3 leaves the capsule: the long edges' rounds are one
@@ -17534,7 +17425,6 @@ fn an_uneven_bar_rounded_at_its_sections_circle_is_a_capsule_over_its_whole_heig
     }
 }
 
->>>>>>> nguyenhien
 /// #30470: an L of a 136.2 x 180.2 x 4 plate and a 4 x 180.2 x 40 tab along its x = 0 side,
 /// the plate's outer top and bottom edges, its two upright corner edges and the tab's outer
 /// bottom edge rounded at half the plate's thickness, builds. The tab's bottom round meets the
@@ -18891,8 +18781,6 @@ fn delete_fillet_chain_takes_separate_rounds_off_together() {
     assert!(rel(v, want) < 1e-9, "{v} {want}");
 }
 
-<<<<<<< HEAD
-=======
 /// Three rounds of one radius meeting at a cube's corner, their corner a ball's patch, taken
 /// off together: each round's sharp edge runs on to the third face, where the three meet, and
 /// the corner's three vertices close to that point. The cube comes back, 8000, with its 6 faces
@@ -18987,7 +18875,6 @@ fn delete_fillet_chain_takes_a_pockets_rounds_off_with_their_ball_corners() {
     assert!(rel(v, want) < 1e-9, "{v} {want}");
 }
 
->>>>>>> nguyenhien
 /// A round taken off a cube whose planes are only as large as their faces, as a STEP file's
 /// planes come in: each plane face's domain shrunk to the box of its loops. The new sharp edge
 /// is where the two tangent planes meet, past both faces' edges (where the round stood); the
@@ -19059,8 +18946,6 @@ fn spandrel(r: f64) -> (f64, f64) {
     )
 }
 
-<<<<<<< HEAD
-=======
 /// The top and front of a box share one edge. The app supplies that edge alone
 /// (#36397). The other six edges of the two faces remain sharp, though four
 /// shorten by the radius. Test interior points clear of those shortened ends.
@@ -19110,7 +18995,6 @@ fn one_shared_edge_round_leaves_the_other_six_boundaries_sharp() {
     }
 }
 
->>>>>>> nguyenhien
 /// Resize the round made at native faces `made` of `b` (the first picked) to `r`, checked as a
 /// closed valid solid: its volume, and how many faces the chain held.
 fn resized(b: &Body, made: &[usize], r: f64) -> (f64, usize, usize) {
@@ -19218,14 +19102,6 @@ fn resize_blend_takes_a_pockets_floor_chain() {
     }
 }
 
-<<<<<<< HEAD
-/// Three rounds of one radius meeting at a cube's corner, their corner a ball: one picked
-/// grows to the three and the ball, which the kernel's removal does not take yet (a three-sided
-/// corner face in the chain). It is refused, typed, with the kernel's reason, and the body given
-/// is left as it was.
-#[test]
-fn resize_blend_refuses_rounds_meeting_at_a_ball_corner_typed() {
-=======
 /// Three rounds of one radius meeting at a cube's corner, their corner a ball's patch: one picked
 /// grows to the three and the patch (a ball's patch is a round of its radius). Taken off, the
 /// sharp cube (8000); resized to 3 and back to 2, the rounded cube's closed form: near the
@@ -19233,7 +19109,6 @@ fn resize_blend_refuses_rounds_meeting_at_a_ball_corner_typed() {
 /// `L^3 - 3 (1 - pi/4) r^2 (L - r) - r^3 (1 - pi/6)`.
 #[test]
 fn resize_blend_takes_rounds_meeting_at_a_ball_corner() {
->>>>>>> nguyenhien
     all_fixes();
     let l = 20.0;
     let cube = make_box([0.0; 3], [l; 3]).unwrap();
@@ -19244,18 +19119,6 @@ fn resize_blend_takes_rounds_meeting_at_a_ball_corner() {
     let made = blend(&cube, Blend::Round, &edges, &[2.0; 3], &[], Corners::Filled)
         .unwrap()
         .made;
-<<<<<<< HEAD
-    let before = cube.volume(1e-10).unwrap();
-    let order = cube.own_order();
-    match blend::resize_blend(&cube, &order, &made[..1], 3.0) {
-        Err(blend::ResizeRefusal::NotABlend {
-            why: blend::NotABlendWhy::NotRemovable { reason },
-            ..
-        }) => assert!(reason.contains("AdjacentEdgesTangent"), "{reason}"),
-        other => panic!("{other:?}"),
-    }
-    assert_eq!(cube.volume(1e-10).unwrap().to_bits(), before.to_bits());
-=======
     let order = cube.own_order();
     let removed = blend::remove_blends(&cube, &order, &made[..1]).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(removed.chain.len(), 4);
@@ -19268,7 +19131,6 @@ fn resize_blend_takes_rounds_meeting_at_a_ball_corner() {
         assert_eq!(taken, 4, "r {r}");
         assert!(rel(v, want) < 1e-9, "r {r}: {v} {want}");
     }
->>>>>>> nguyenhien
 }
 
 /// Delete on imported rounds gives the sharp body back: a 20 mm cube with its four upright
@@ -19709,8 +19571,6 @@ fn delete_fillet_chain_takes_a_floor_chain_off_a_corner_cylinder_just_off_true()
     assert!(rel(v, want) < 1e-9, "{v} {want}");
 }
 
-<<<<<<< HEAD
-=======
 /// A round on a round: a 20 x 20 x 10 boss on a 40 x 40 x 5 plate, its upright corners rounded
 /// 2, then its root rounded 2 all round (four straight rounds and four tori, one tangent chain).
 /// Each torus rolls on the plate and on an upright corner round of the same radius, tangent to it
@@ -19757,7 +19617,6 @@ fn resize_blend_keeps_a_round_it_rolls_on_out_of_its_chain() {
     }
 }
 
->>>>>>> nguyenhien
 /// The record faces of `b` that `keep` takes, with the record and its order.
 fn record_faces_where(
     b: &Body,
@@ -20105,8 +19964,6 @@ fn a_short_ridge_end_rounds_and_chamfers_past_twice_its_length() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #14073's tray: the 100 x 70 rectangle about the origin extruded 10 up with its walls
 /// leaning out by `draft` degrees, its four upright edges rounded R10, then its bottom loop
 /// chamfered 3. With a draft the chamfer's flat and curved pieces meet along a seam that is
@@ -20333,7 +20190,6 @@ fn a_round_along_a_chamfer_round_a_drafted_rounded_tray_builds() {
     }
 }
 
->>>>>>> nguyenhien
 /// An ellipse of half-axes `a` along x and `b` along y about the z axis at z = `height`,
 /// four rational quadratic quarters (the middle weight cos 45 degrees), extruded `height`
 /// down with every wall leaning out by `taper` degrees: the top is the ellipse, the wall
@@ -20619,8 +20475,6 @@ fn a_wing_through_its_cusps_rolls_over_alike_on_either_side() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The plate of tangency-labs/solidcore#3750 (a public test case from the in-app reporter): its
 /// kernel case's operand `b250` and the edges the case's blend picks, every edge of the plate's
 /// top face.
@@ -20774,7 +20628,6 @@ fn check_slotted_plate(radius: f64) {
     }
 }
 
->>>>>>> nguyenhien
 fn auto_turn_options() -> BlendOptions {
     BlendOptions {
         turn: Turn::Auto,
@@ -21615,11 +21468,7 @@ fn a_round_of_a_rim_touching_another_edge_is_refused_on_every_side() {
             for &size in rounds {
                 let case = format!("{name} at ({dx}, {dy}), round {size}");
                 match blend(&body, Blend::Round, &chain, &[size], &[], Corners::Filled) {
-<<<<<<< HEAD
-                    Err(Error::FaceClosesToPoint { at: Some(p) }) => {
-=======
                     Err(Error::FaceClosesToPoint { at: Some(p), .. }) => {
->>>>>>> nguyenhien
                         let off = p.iter().zip(touch).map(|(a, b)| (a - b).abs());
                         if off.fold(0.0, f64::max) > 0.05 {
                             wrong.push(format!("{case}: refused at {p:?}"));
@@ -23874,8 +23723,6 @@ fn a_round_ends_on_a_taller_wall_held_as_two_faces() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #29160 (point 2 of #24512): a round ends on a taller cylinder that its edge's arc misses
 /// tangency with by an angle the tangent chain still takes as tangent.
 ///
@@ -24051,7 +23898,6 @@ fn a_round_ends_on_a_taller_wall_its_arc_misses_tangency_with_by_a_small_angle()
     assert_eq!(rounded(1e-4), [tangent[0], tangent[1] + 1, tangent[2] + 1]);
 }
 
->>>>>>> nguyenhien
 /// #29160 (point 1 of #24512): a round whose contact line stays under the taller wall past the
 /// chain's last edge ends on that wall as the single-edge round does, trimmed along its crease
 /// with the wall carried down.
@@ -24153,17 +23999,10 @@ fn a_round_whose_contact_line_stays_under_the_taller_wall_past_the_last_edge_end
     assert_eq!(made.dropped, [false, false]);
     let report = body.check(CheckLevel::All).unwrap();
     assert!(report.is_valid(), "{}", report.text);
-<<<<<<< HEAD
-    // the arc's round in two faces (the piece at the touch point and the rest), the straight
-    // edge's, and the cylinder's wall carried down
-    assert_eq!(body.counts().unwrap()[0], 12);
-    assert_eq!(made.made.len(), 4);
-=======
     // the arc's round (merged into one face across the touch-point wedge and the rest), the
     // straight edge's round, and the cylinder's wall carried down
     assert_eq!(body.counts().unwrap()[0], 11);
     assert_eq!(made.made.len(), 3);
->>>>>>> nguyenhien
     let removed = before - volume(&body);
     assert!(
         (removed - expected).abs() < 1e-6,
@@ -24406,11 +24245,7 @@ fn a_round_under_a_taller_wall_that_misses_the_touch_vertex_by_microns_builds() 
         assert_eq!(made.dropped, [false, false], "proud {proud}");
         let report = body.check(CheckLevel::All).unwrap();
         assert!(report.is_valid(), "proud {proud}: {}", report.text);
-<<<<<<< HEAD
-        assert_eq!(made.made.len(), 4, "proud {proud}");
-=======
         assert_eq!(made.made.len(), 3, "proud {proud}");
->>>>>>> nguyenhien
         let removed = before - volume(&body);
         assert!(
             (removed - 9.515_955_459_281).abs() < 1e-4,
@@ -24543,11 +24378,7 @@ fn a_round_under_a_taller_wall_that_runs_out_of_fuel_says_so() {
         });
         match made {
             Ok(made) => {
-<<<<<<< HEAD
-                assert_eq!(made.made.len(), 4, "limit {limit}");
-=======
                 assert_eq!(made.made.len(), 3, "limit {limit}");
->>>>>>> nguyenhien
                 break;
             }
             Err(Error::OutOfFuel { .. }) => out += 1,
@@ -25259,10 +25090,6 @@ fn smooth_end_across_sloped_step_builds_without_crossed_faces() {
     }
 }
 
-<<<<<<< HEAD
-#[test]
-fn adjacent_rounds_at_four_edge_step_corner_refuse_as_corner_unsupported() {
-=======
 // Test change: an End square to a straight edge preserves its cross-section to the
 // end plane. For exterior turn phi, a round removes r²(tan(phi/2) - phi/2),
 // and a chamfer with setback d removes d² sin(phi)/2. The two disjoint prisms
@@ -25439,35 +25266,10 @@ fn concave_step_corner_builds_independent_ends() {
 /// Both orders give the same volume to its last digits.
 #[test]
 fn a_step_corners_rounds_build_the_same_whichever_edge_is_picked_first() {
->>>>>>> nguyenhien
     all_fixes();
     let part = make_sloped_step_part(false);
     let e1 = edge_at(&part, [8.0, 0.0, 0.0]);
     let e2 = edge_at(&part, [18.0, 0.0, 0.0]);
-<<<<<<< HEAD
-    for r in [3.0, 5.0, 15.0] {
-        let b = part.copy().unwrap();
-        let err = blend(&b, Blend::Round, &[e1, e2], &[r, r], &[], Corners::Filled).unwrap_err();
-        match err {
-            Error::CornerUnsupported {
-                why: Some(why),
-                at: Some(at),
-            } => {
-                assert!(
-                    why.contains("two rounds side by side round a vertex of four edges would meet in a step there"),
-                    "r={r}: unexpected reason: {why}"
-                );
-                assert!(
-                    (at[0] - 16.0).abs() < 1e-6 && at[1].abs() < 1e-6 && at[2].abs() < 1e-6,
-                    "r={r}: unexpected location: {at:?}"
-                );
-            }
-            other => panic!("r={r}: expected CornerUnsupported, got {other:?}"),
-        }
-    }
-}
-
-=======
     for r in [3.0, 15.0] {
         let volumes = [[e1, e2], [e2, e1]].map(|edges| {
             let b = part.copy().unwrap();
@@ -25532,7 +25334,6 @@ fn two_separate_step_corners_are_each_ordered_on_their_own() {
     assert!(rel(volumes[0], volumes[1]) < 1e-12, "{volumes:?}");
 }
 
->>>>>>> nguyenhien
 /// SolidCraft #24772: a slot cut into a ring using an intersection with a wide planar slab
 /// (±2000 or asymmetric [-500, 3500]) tilted at 60° produces exact-class fillets supported by
 /// that wide plane. Re-importing the filleted body through its record must keep the plane's
@@ -26316,11 +26117,6 @@ fn a_crease_that_leaves_a_round_before_the_face_between_is_refused_in_words() {
 /// acos(1.5 / 20.056) = 85.7 degrees. Both pieces lie on the one upright line, so on the
 /// sloped face their rounds' rails are upright lines too, r cot(175.7 / 2) = 0.04 r and
 /// r cot(85.7 / 2) = 1.08 r from it: side by side, never crossing. There is no mitre; the
-<<<<<<< HEAD
-/// step between the two rounds is not built, and the refusal says so in words.
-#[test]
-fn rounds_running_on_into_each_other_past_a_pocket_floor_are_refused_in_words() {
-=======
 /// step consists of two Ends in z = 2.5, with no mitre.
 /// Test change: each upright span removes its constant section up to the floor:
 /// r²(tan(phi/2) - phi/2) for a round, d² sin(phi)/2 for a chamfer.
@@ -26328,7 +26124,6 @@ fn rounds_running_on_into_each_other_past_a_pocket_floor_are_refused_in_words() 
 /// their lengths are 2.5 and 1.5. These derive the removed volume without a replay.
 #[test]
 fn rounds_running_on_into_each_other_past_a_pocket_floor_build_independent_ends() {
->>>>>>> nguyenhien
     use solidcore_ops::{boolean::boolean, BooleanOp};
     rig_fixes();
     let outline = [
@@ -26363,16 +26158,6 @@ fn rounds_running_on_into_each_other_past_a_pocket_floor_build_independent_ends(
         edge_at(&body, [30.0, 15.0, 1.0]),
         edge_at(&body, [30.0, 15.0, 3.0]),
     ];
-<<<<<<< HEAD
-    match blend(&body, Blend::Round, &edges, &[0.15], &[], Corners::Filled) {
-        Err(Error::CornerUnsupported {
-            why: Some(why),
-            at: Some(at),
-        }) if why.contains(
-            "two rounds side by side round a vertex of four edges would meet in a step there",
-        ) && at == [30.0, 15.0, 2.5] => {}
-        other => panic!("refused as {other:?}"),
-=======
     for kind in [Blend::Round, Blend::Chamfer] {
         for reverse in [false, true] {
             let b = body.copy().unwrap();
@@ -26390,13 +26175,10 @@ fn rounds_running_on_into_each_other_past_a_pocket_floor_build_independent_ends(
             assert!(b.check(CheckLevel::All).unwrap().is_valid());
             assert_no_crossed_planar_face_loops(&b);
         }
->>>>>>> nguyenhien
     }
     assert_eq!(volume(&body), before);
 }
 
-<<<<<<< HEAD
-=======
 /// A half cylinder (x >= 0, radius 10, height 4) whose upper 1.5 keeps only
 /// x + y >= 10. At (0, 10, 2.5) the two upright edges run on with the cylinder
 /// as common support and a planar floor between their different planar walls.
@@ -26473,7 +26255,6 @@ fn step_corner_on_a_cylinder_builds_independent_ends() {
     }
 }
 
->>>>>>> nguyenhien
 /// The blend of radius `r` on `edges` of `body` is refused as a corner not supported, at `at`,
 /// in words that hold `words`, and leaves the body as it was.
 fn refused_at_the_corner_in_words(body: &Body, edges: &[usize], r: f64, at: [f64; 3], words: &str) {
@@ -33284,8 +33065,6 @@ fn issue_31695_boss_foot_runs_out_over_round_disc_rim() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// tangency-labs/solidcore#3314 (T-391): a block 100 x 100 x 50 with a slot cut from its top
 /// (x 40..60, 20 deep), whose front edge of the slot's floor has a 30 mm round down to the
 /// block's bottom, then a 5 mm round along the block's bottom front edge. That edge runs on
@@ -33641,7 +33420,6 @@ fn a_round_beside_a_hole_out_of_its_band_keeps_the_hole_whole() {
     assert!(rel(v, want) < 1e-9, "{v} {want}");
 }
 
->>>>>>> nguyenhien
 /// #33398: equal-radius flange-foot fillet across prior hub-to-bar corner blends
 /// (NIST MBE PMI CTC-05 geometry: R = 11 in flange, R = 6 in hub, 5.5 in cross-bar,
 /// all rounds R = 0.25 in = 6.35 mm).
@@ -33844,8 +33622,6 @@ fn issue_33398_equal_radius_flange_foot_fillet_across_prior_hub_bar_blends() {
     all_fixes();
 }
 
-<<<<<<< HEAD
-=======
 /// #33409: rounding the four vertical inner corners of a pocket at the same radius (`R = 2 mm`)
 /// as an earlier round on the rectangular top pocket rim must produce a valid closed solid
 /// instead of failing with `trim_leaks`. At each top corner `(8, 8, 18)` both walls continue
@@ -33978,7 +33754,6 @@ fn issue_33409_pocket_vertical_corners_fillet_at_equal_radius_to_rim() {
     );
 }
 
->>>>>>> nguyenhien
 /// A block 10 wide and 30 tall, 10 deep, grooved by the half round of radius 5 about the middle
 /// of its top, which takes the whole top: the groove meets each side wall tangentially, two
 /// knife edges. Chamfered 3 on both faces, each distance is the straight line from the edge to
@@ -34426,8 +34201,6 @@ fn a_refused_round_names_the_size_a_search_for_the_largest_builds() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// T-5710: a rib whose end face (y = 30) is tangent to a boss's cylinder (radius 30 about z),
 /// both standing on a plate, so the two walls touch along the boss's ruling x = 0 and the plate's
 /// top between them is a crevice that narrows to nothing there: at the rib's corners (x = ±3) it
@@ -34584,7 +34357,6 @@ fn a_round_beside_two_walls_touching_along_a_line_names_the_touch_and_the_gap() 
     }
 }
 
->>>>>>> nguyenhien
 /// tangency-labs/solidcore#3466 (T-7053): a round of a boss's foot where the boss's side
 /// touches the rim of the plate it stands on, tangent, so the plate's top beside the foot
 /// narrows to a point there. Within the round's reach of that point the top is narrower than
@@ -34761,8 +34533,6 @@ mod pinched_floor {
         assert!(rel(v, 3_044.572_788) < 1e-7, "{v}");
     }
 
-<<<<<<< HEAD
-=======
     /// tangency-labs/solidcraft#33623: chamfering the top rims, left end arc, and post foot of a
     /// rounded bar with a flush end post must not depend on where the post cylinder's seam lies
     /// (`+x`, `+y`, `-x`, `-y`).
@@ -34818,7 +34588,6 @@ mod pinched_floor {
         }
     }
 
->>>>>>> nguyenhien
     /// tangency-labs/solidcraft#34105: rounding all three edges meeting at a top corner of a
     /// `10 x 10 x 3` block must succeed past the block thickness (`r = 3.5, 4, 5`) as well as
     /// below it (`r = 2, 2.9`), with the two top cylinders and corner sphere patch clipped at
@@ -34896,8 +34665,6 @@ mod pinched_floor {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A slab whose end at x = 4 is an upright cylinder of `radius` round an axis `off` to the side,
 /// with a tunnel lofted along x through it and its floor: an arch over sides that lean 4.7
 /// degrees off upright at the back and lean the other way at the front, so they meet the arch at
@@ -35330,7 +35097,6 @@ fn a_half_pocket_s_floor_rounds_past_its_wall_onto_the_rim_round_wherever_the_se
     }
 }
 
->>>>>>> nguyenhien
 /// T-6526: a concave round where a cylinder R11 stands out of a block's front face, the
 /// cylinder's ends rounded R3 into the block's end faces. The round's chain runs along the
 /// cylinder, then on along each end's rim round (a torus) down to the end face x = -50 (and
@@ -35606,8 +35372,6 @@ fn a_cavity_walls_foot_rounded_past_a_pocket_touching_it_runs_on_across_the_pock
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Every top edge of a block rounded or chamfered at the size that takes the top whole: half its
 /// width. The top shrinks to a ridge (30 x 20, size 10) or an apex (30 x 30, size 15), and the
 /// blends build there as the limiting topology: the top gone, the blends meeting along the ridge
@@ -36295,7 +36059,6 @@ fn a_round_that_keeps_a_hole_in_its_band_is_built() {
     );
 }
 
->>>>>>> nguyenhien
 /// A ball of radius `r` about the origin with everything above z = `top` cut away: a hemisphere
 /// at `top` 0, a ball segment elsewhere. Its flat face's rim is the circle of radius
 /// `sqrt(r^2 - top^2)` at z = `top`.
@@ -36738,36 +36501,22 @@ fn a_chamfer_to_the_centre_named_along_a_face_not_of_its_edge_is_refused() {
 }
 
 /// T-7073: the block of [`an_open_edge_whose_wedge_varies_keeps_its_chamfer_setback_everywhere`],
-<<<<<<< HEAD
-/// its rim chamfered by `chamfer`, and the setbacks measured from 19 stations along the rim
-/// (clear of its ends) to the contact lines: `(low, high)` on the top, then on the cylinder.
-fn leaning_rim_setbacks(chamfer: impl Fn(&Body, usize)) -> ([f64; 2], [f64; 2]) {
-=======
 /// its hole's axis through (0, `middle`, 0) (20: on the side face, the rim open; 0: inside the
 /// block, the rim one closed edge), its rim chamfered by `chamfer`, and the setbacks measured
 /// from 19 stations along the rim (clear of its ends) to the contact lines: `(low, high)` on
 /// the top, then on the cylinder.
 fn leaning_rim_setbacks(middle: f64, chamfer: impl Fn(&Body, usize)) -> ([f64; 2], [f64; 2]) {
->>>>>>> nguyenhien
     use solidcore_ops::boolean::boolean;
     use solidcore_ops::BooleanOp;
 
     all_fixes();
     let block = make_box([-20.0, -20.0, -10.0], [40.0, 40.0, 10.0]).unwrap();
-<<<<<<< HEAD
-    let cutter = make_cylinder([0.0, 20.0, -30.0], 8.0, 60.0).unwrap();
-=======
     let cutter = make_cylinder([0.0, middle, -30.0], 8.0, 60.0).unwrap();
->>>>>>> nguyenhien
     cutter.transform(&turn_about(1, 30.0)).unwrap();
     let body = boolean(block, cutter, BooleanOp::Subtract)
         .unwrap()
         .unwrap();
-<<<<<<< HEAD
-    let rim = edge_at(&body, [0.0, 12.0, 0.0]);
-=======
     let rim = edge_at(&body, [0.0, middle - 8.0, 0.0]);
->>>>>>> nguyenhien
     // the rim before the chamfer: stations along it, clear of its ends
     let (k0, before) = kernel_copy(&body);
     let rim_id = before.edge_list()[rim];
@@ -36785,17 +36534,10 @@ fn leaning_rim_setbacks(middle: f64, chamfer: impl Fn(&Body, usize)) -> ([f64; 2
     let (k, after) = kernel_copy(&body);
     let order = body.own_order();
     let samples = body.edge_samples(&order, &[0.0, 0.5, 1.0]).unwrap();
-<<<<<<< HEAD
-    // the cylinder's axis: through (0, 20, 0) along (sin 30, 0, cos 30)
-    let axis = Vec3::new(0.5, 0.0, 3f64.sqrt() / 2.0);
-    let off_axis = |p: [f64; 3]| {
-        let v = Vec3::new(p[0], p[1] - 20.0, p[2]);
-=======
     // the cylinder's axis: through (0, middle, 0) along (sin 30, 0, cos 30)
     let axis = Vec3::new(0.5, 0.0, 3f64.sqrt() / 2.0);
     let off_axis = |p: [f64; 3]| {
         let v = Vec3::new(p[0], p[1] - middle, p[2]);
->>>>>>> nguyenhien
         (v - axis * v.dot(axis)).length()
     };
     // the contact lines: edges on the top (z = 0) and on the cylinder below it, not on the
@@ -36847,11 +36589,7 @@ fn leaning_rim_setbacks(middle: f64, chamfer: impl Fn(&Body, usize)) -> ([f64; 2
 /// offset for the edge, the setback ran with the wedge (0.58 to 1.72 on the top).
 #[test]
 fn an_open_edge_whose_wedge_varies_keeps_its_chamfer_setback_everywhere() {
-<<<<<<< HEAD
-    let (top, wall) = leaning_rim_setbacks(|body, rim| {
-=======
     let (top, wall) = leaning_rim_setbacks(20.0, |body, rim| {
->>>>>>> nguyenhien
         blend(body, Blend::Chamfer, &[rim], &[1.0], &[], Corners::Filled)
             .unwrap_or_else(|e| panic!("the chamfer does not build: {e:?}"));
     });
@@ -36874,11 +36612,7 @@ fn an_open_edge_whose_wedge_varies_keeps_its_chamfer_setback_everywhere() {
 /// degrees, where both offsets are positive (`0.75 > cos 60`).
 #[test]
 fn an_open_edge_whose_wedge_varies_keeps_both_its_chamfer_setbacks_everywhere() {
-<<<<<<< HEAD
-    let (top, wall) = leaning_rim_setbacks(|body, rim| {
-=======
     let (top, wall) = leaning_rim_setbacks(20.0, |body, rim| {
->>>>>>> nguyenhien
         chamfer_sides_facing(
             body,
             &[rim],
@@ -36901,8 +36635,6 @@ fn an_open_edge_whose_wedge_varies_keeps_both_its_chamfer_setbacks_everywhere() 
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #32149: an equal-distance chamfer around the closed top outline of an extruded rounded
 /// rectangle (60 x 30 mm, corner radius R = 8 mm) cut by a plane tilted `tilt_deg` about X
 /// through (0, 0, 140) builds cleanly for every setback below the rolling-ball fold limit
@@ -37137,7 +36869,6 @@ fn a_closed_rim_of_one_edge_keeps_its_chamfer_setbacks_everywhere() {
     }
 }
 
->>>>>>> nguyenhien
 /// A cancel while the chamfer through a bore is cut stands: the chamfer returns `Cancelled` and
 /// nothing polls the token after the poll that cancelled it (the executives are not run after
 /// the cone's cut was cancelled). The poll to cancel at is half of those the whole chamfer
@@ -37178,8 +36909,6 @@ fn a_cancel_during_the_chamfer_through_a_bore_stands() {
     assert_eq!(token.polls(), Some(m + 1), "polled after the cancel");
     assert_eq!(volume(&b), before, "cancelled, yet changed");
 }
-<<<<<<< HEAD
-=======
 
 /// The whole foot of a loft from a circle to a hexagon on a plate, rounded 1 mm
 /// (tangency-labs/solidcraft#36654). Neighbouring walls have knot lines 3e-7 apart in the
@@ -37951,4 +37680,3 @@ fn a_law_round_on_a_slot_boss_s_straight_foot_edge_builds() {
         );
     }
 }
->>>>>>> nguyenhien

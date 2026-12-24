@@ -43,9 +43,6 @@ fn units_schemas_and_the_key_check_agree() {
 
 #[test]
 fn units_strict_keeps_todays_errors() {
-<<<<<<< HEAD
-    assert_strict_keeps_todays_errors(&[("document.units", json!({})), ("document.units", json!({"units": "furlong"}))]);
-=======
     assert_strict_keeps_todays_errors(&[
         ("document.units", json!({})),
         ("document.units", json!({"units": "furlong"})),
@@ -54,7 +51,6 @@ fn units_strict_keeps_todays_errors() {
         ("document.units", json!({"units": 5})),
         ("document.units", json!({"units": ["in"]})),
     ]);
->>>>>>> nguyenhien
 }
 
 /// A change that keeps a parameter's value with the old unit, one that keeps none, and the same
@@ -204,11 +200,7 @@ fn browser_strict_keeps_todays_errors() {
         ("body.rename", json!({"bodies": ["Box", 5], "name": "X"})),
         ("body.rename", json!({"bodies": "Box", "name": "X"})),
         ("browser.group", json!({})),
-<<<<<<< HEAD
-        ("browser.group", json!({"folder": "components"})),
-=======
         ("browser.group", json!({"folder": "origin"})),
->>>>>>> nguyenhien
         ("browser.group", json!({"folder": null})),
         ("browser.group", json!({"folder": "bodies", "parent": "x"})),
         ("browser.group", json!({"folder": "bodies", "name": long})),
@@ -635,12 +627,6 @@ fn the_check_reads_each_key_as_the_handler_does() {
         issues("view.apply", json!({"camera": cam(json!({"up": "z"}))})),
         ["camera `up` is not supported: the up axis comes from the design settings"]
     );
-<<<<<<< HEAD
-    assert_eq!(issues("view.apply", json!({"camera": cam(json!({"roll": "x"}))})), ["camera `roll` must be a finite number in radians"]);
-    assert_eq!(issues("view.apply", json!({"camera": cam(json!({"pitch": 2}))})), ["camera `pitch` must be within ±π/2 radians (±90°)"]);
-    assert_eq!(issues("view.apply", json!({"camera": cam(json!({"distance": 0}))})), ["the camera must be finite with a positive distance"]);
-    assert_eq!(issues("view.apply", json!({"camera": cam(json!({"fov": -1}))})), ["the camera must be finite with a positive distance"]);
-=======
     assert_eq!(issues("view.apply", json!({"camera": cam(json!({"eye": "metadata", "position": [1, 2, 3]}))})), none);
     // Or by the point it looks from.
     assert_eq!(issues("view.apply", json!({"camera": {"eye": [80, -80, 60], "target": [0, 0, 0]}})), none);
@@ -664,7 +650,6 @@ fn the_check_reads_each_key_as_the_handler_does() {
             "fov {fov}"
         );
     }
->>>>>>> nguyenhien
     assert!(issues("view.apply", json!({"camera": {"yaw": 1}}))[0].starts_with("bad camera: missing field `target`"));
     // Neither: the handler's own message (the type leaves it to the handler).
     assert_eq!(issues("view.apply", json!({})), none);

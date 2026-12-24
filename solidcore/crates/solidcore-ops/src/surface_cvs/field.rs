@@ -10,16 +10,6 @@
 //! curve read on the displaced face against the face's) does not move, so its edge and the faces
 //! across it stay as they are (the field's locks keep continuity there as well). A side the field
 //! moves is followed by the faces across it as a control-point move is
-<<<<<<< HEAD
-//! ([`super::move_face_cvs`]); it needs the field made on the face's own net as it is now, since
-//! the points that move are named by the net.
-
-use solidcore::nurbs::b_spline_surface::BSplineSurface;
-use solidcore::nurbs::offset_field::{moved_sides, Locks, OffsetField};
-use solidcore_record::brep::Brep;
-
-use super::{control_net, face_sheet, first_side, follow_and_splice, kernel_surface, untrimmed};
-=======
 //! ([`super::move_face_cvs`]). Where the face's net is no longer the field's, the two are added on
 //! their combined knots; a side that moves is then taken as the new surface's edge only where no
 //! other face uses it, since the points of a neighbour's row are named by the net.
@@ -33,7 +23,6 @@ use super::{
     control_net, edge_sides, face_sheet, first_side, follow_and_splice, kernel_surface,
     sheet_sided_loop, splice, untrimmed, Edit,
 };
->>>>>>> nguyenhien
 use crate::error::status;
 use crate::session::run;
 use crate::surface::{record, sheet_starting};
@@ -103,14 +92,9 @@ pub fn field_of_moves(
 /// # Errors
 /// As [`face_sheet`] for the face (past the record's list, trimmed, with no exact NURBS form);
 /// [`Error::Unsupported`] for a field that moves a side of a face whose net changed since the
-<<<<<<< HEAD
-/// field was made; the kernel's refusal of the field (its net not matching its knots, a rational
-/// net other than the one it was made on) as its status; as [`super::move_face_cvs`] for the
-=======
 /// field was made, where another face uses that side's edge (or the face uses it twice, or the
 /// side has no one edge); the kernel's refusal of the field (its net not matching its knots, a
 /// rational net other than the one it was made on) as its status; as [`super::move_face_cvs`] for the
->>>>>>> nguyenhien
 /// faces that follow a moved side.
 pub fn field_face(body: &Brep, face: usize, field: &OffsetField) -> Result<Brep> {
     let sheet = face_sheet(body, face)?;
@@ -123,25 +107,14 @@ pub fn field_face(body: &Brep, face: usize, field: &OffsetField) -> Result<Brep>
     }))?;
     // The sides the field moved, read off the displaced face against the face, and the
     // boundary points of the displaced net on them.
-<<<<<<< HEAD
-    let [moves_u_min, moves_u_max, moves_v_min, moves_v_max] =
-        moved_sides(&original, &displaced).map_err(status)?;
-=======
     let sides = moved_sides(&original, &displaced).map_err(status)?;
     let [moves_u_min, moves_u_max, moves_v_min, moves_v_max] = sides;
->>>>>>> nguyenhien
     let mut picked = Vec::new();
     if moves_u_min || moves_u_max || moves_v_min || moves_v_max {
         let before = control_net(&sheet)?;
         let after = control_net(&made)?;
         if (after.rows, after.cols) != (before.rows, before.cols) {
-<<<<<<< HEAD
-            return Err(Error::Unsupported(
-                "the edit moves a side of a face whose net changed since it was made",
-            ));
-=======
             return onto_another_net(body, face, made, sides, (after.rows, after.cols));
->>>>>>> nguyenhien
         }
         let (last_i, last_j) = (after.rows.saturating_sub(1), after.cols.saturating_sub(1));
         for i in 0..after.rows {
@@ -158,8 +131,6 @@ pub fn field_face(body: &Brep, face: usize, field: &OffsetField) -> Result<Brep>
     }
     follow_and_splice(body, face, &sheet, made, &picked)
 }
-<<<<<<< HEAD
-=======
 
 /// [`field_face`]'s record where the displaced face's net (`dims`) is not the face's and the sides
 /// `moved` (`[u_min, u_max, v_min, v_max]`) move: their edges taken from `made`, the displaced
@@ -229,4 +200,3 @@ fn onto_another_net(
     };
     splice(body, &[edit], false)
 }
->>>>>>> nguyenhien

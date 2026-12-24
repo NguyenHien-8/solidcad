@@ -307,11 +307,6 @@ pub fn evaluate_1st_derivatives<S: SurfaceEvaluate + ?Sized>(
     u_side: Side,
     v_side: Side,
 ) -> Result<(Point3, Vec3, Vec3)> {
-<<<<<<< HEAD
-    if let Some([point, du, dv]) = surface.first_partials(k, uv)? {
-        return Ok((point, du, dv));
-    }
-=======
     if let Some([point, du, dv]) = surface.first_partials(k, uv, u_side, v_side)? {
         return Ok((point, du, dv));
     }
@@ -319,7 +314,6 @@ pub fn evaluate_1st_derivatives<S: SurfaceEvaluate + ?Sized>(
     if surface.evaluate_upper_into(k, uv, 1, side_flags(u_side, v_side, true), &mut out)? {
         return Ok((out[0][0], out[1][0], out[0][1]));
     }
->>>>>>> nguyenhien
     let m = surface.evaluate(k, uv, 1, 1, side_flags(u_side, v_side, true))?;
     Ok((
         at_checked(&m, 0, 0)?,
@@ -359,8 +353,6 @@ pub fn evaluate_2nd_derivatives<S: SurfaceEvaluate + ?Sized>(
     u_side: Side,
     v_side: Side,
 ) -> Result<SecondDerivatives> {
-<<<<<<< HEAD
-=======
     let mut fast = [[Vec3::ZERO; 3]; 3];
     if surface.second_partials_into(k, uv, u_side, v_side, true, &mut fast)? {
         let [[point, dv, dvv], [du, duv, _], [duu, _, _]] = fast;
@@ -373,7 +365,6 @@ pub fn evaluate_2nd_derivatives<S: SurfaceEvaluate + ?Sized>(
             dvv,
         });
     }
->>>>>>> nguyenhien
     let m = surface.evaluate(k, uv, 2, 2, side_flags(u_side, v_side, true))?;
     Ok(SecondDerivatives {
         point: at_checked(&m, 0, 0)?,
@@ -411,8 +402,6 @@ pub fn evaluate_directional_derivs<S: SurfaceEvaluate + ?Sized>(
     }
 
     // make the surface evaluation
-<<<<<<< HEAD
-=======
     let mut out = [[Vec3::ZERO; 4]; 4];
     if surface.evaluate_upper_into(
         k,
@@ -442,7 +431,6 @@ pub fn evaluate_directional_derivs<S: SurfaceEvaluate + ?Sized>(
         return Ok(vec![d0, d1, d2, d3]);
     }
 
->>>>>>> nguyenhien
     let m = surface.evaluate(
         k,
         uv,
@@ -3891,11 +3879,6 @@ pub fn base_is_degenerate_curve(
         }
         Ok(Some(out))
     };
-<<<<<<< HEAD
-    let flat = |d: &[[Vec3; 2]; 2]| d[1][0].is_parallel_to(d[0][1], angle_tol_deg);
-
-=======
->>>>>>> nguyenhien
     // Evaluate 1st derivatives at corner points
     let Some(d0) = eval4(&corners)? else {
         return Ok(false);
@@ -3904,8 +3887,6 @@ pub fn base_is_degenerate_curve(
     let mut d2: Option<[[[Vec3; 2]; 2]; 4]> = None;
     let mut d3: Option<[[Vec3; 2]; 2]> = None;
 
-<<<<<<< HEAD
-=======
     // pick a tangent tolerance: a derivative is zero within the caller's tolerance (at
     // least SM_EFF_ZERO), or within the scaled zero of the two corners when the length
     // it spans across the domain side, `|S_u| * u-side` or `|S_v| * v-side`, is too
@@ -3952,7 +3933,6 @@ pub fn base_is_degenerate_curve(
         short_span * sin_theta <= width_tol
     };
 
->>>>>>> nguyenhien
     // when the corner points are all dependentTangentPoints
     if d0.iter().all(flat) {
         // Evaluate 1st derivatives at sample points
@@ -3980,21 +3960,6 @@ pub fn base_is_degenerate_curve(
         }
     }
 
-<<<<<<< HEAD
-    // pick a tangent tolerance: a derivative is zero within the caller's tolerance (at
-    // least SM_EFF_ZERO), or within the scaled zero of the two corners when the length
-    // it spans across the domain side, `|S_u| * u-side` or `|S_v| * v-side`, is too
-    // (#18634: upstream takes the derivative alone against `max(tol, SM_EFF_ZERO * (1 +
-    // max |P|))`, which called a unit-speed side 5e3 long at 1e12 from the origin zero;
-    // every derivative zero here is zero upstream too)
-    let tol = opt_3d_tol.max(EFF_ZERO);
-    let tol_square = tol * tol;
-    let scaled_zero =
-        EFF_ZERO * (1.0 + d0[0][0][0].max_dimension().max(d0[2][0][0].max_dimension()));
-    let scaled_zero_square = scaled_zero * scaled_zero;
-
-=======
->>>>>>> nguyenhien
     // Surface degenerates to Curve when all Su (then all Sv) values are zero
     for (i, j) in [(1, 0), (0, 1)] {
         let side = if i == 1 {
@@ -4053,15 +4018,12 @@ pub fn base_is_degenerate_curve(
 /// two crossings of the boundary of `trim_domain` (`FindUVCurveIvlInDomain`): the
 /// curve is split at its intersections with the four domain sides (2D lines).
 ///
-<<<<<<< HEAD
-=======
 /// Not upstream (#36577): a curve that runs along a side, a hair outside it, passes the
 /// domain's corner just past the end of the next side, and no split is found there. The
 /// piece it is on then runs far out of the domain, and the edge was cut short at the last
 /// split before it. Such a piece is split again by the sides run on past the corners by the
 /// UV point tolerance ([`splits_past_corners`]).
 ///
->>>>>>> nguyenhien
 /// # Errors
 ///
 /// Those of the intersections; `SM_ERR` when no piece contains `param_inside`.
@@ -4137,20 +4099,6 @@ pub fn find_uv_curve_ivl_in_domain<O: SolutionObject>(
                 Ok(true)
             };
             let (mut first, mut last) = (lo, hi);
-<<<<<<< HEAD
-            if inside(lo, hi)? {
-                for &before in segments.get(..at).unwrap_or_default().iter().rev() {
-                    if !inside(before, first)? {
-                        break;
-                    }
-                    first = before;
-                }
-                for &after in segments.get(at + 2..).unwrap_or_default() {
-                    if !inside(last, after)? {
-                        break;
-                    }
-                    last = after;
-=======
             if !inside(lo, hi)? {
                 // the asked piece may itself run out past a corner: its part between the
                 // crossings there, where that lies inside
@@ -4195,7 +4143,6 @@ pub fn find_uv_curve_ivl_in_domain<O: SolutionObject>(
                         }
                     }
                     break;
->>>>>>> nguyenhien
                 }
             }
             let mut ivl = Extent1d::new();
@@ -4213,8 +4160,6 @@ pub fn find_uv_curve_ivl_in_domain<O: SolutionObject>(
     ))
 }
 
-<<<<<<< HEAD
-=======
 /// The least slope, against its own length, at which a UV curve leaves a domain's side for
 /// good ([`leaves_side`]): a trim's fitting noise along a side (1e-9 over 1e-2) is far below.
 const LEAVES_SIDE_SLOPE: f64 = 1.0e-3;
@@ -4284,7 +4229,6 @@ fn splits_past_corners<O: SolutionObject>(
     Ok(splits)
 }
 
->>>>>>> nguyenhien
 /// The normal section of a surface evaluation in `direction`
 /// (`smsurf_EvaluateNormalSection`): the unit tangent in that direction (the
 /// projection onto the principal directions; zero when it vanishes) and the
@@ -5829,8 +5773,6 @@ mod tests {
         assert!(!s.is_analytic().unwrap());
     }
 
-<<<<<<< HEAD
-=======
     /// #32979: a surface whose first derivatives are nearly parallel everywhere (below
     /// `EFF_ZERO_DEG`) still has real 2D area when its cross-span width exceeds the 3D
     /// tolerance, and must not be called degenerate. Nets collapsed onto a line or curve
@@ -6146,7 +6088,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn snap_and_seams() {
         let s = bilinear();

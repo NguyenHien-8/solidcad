@@ -24,10 +24,7 @@ pub(crate) mod export;
 mod first_sheet;
 pub(crate) mod gdt;
 pub(crate) mod insert_image;
-<<<<<<< HEAD
-=======
 mod margins;
->>>>>>> nguyenhien
 pub(crate) mod note;
 mod panels;
 pub(crate) mod parts_list;
@@ -48,10 +45,7 @@ pub struct State {
     sheets_override: Option<((u64, u64), bool)>,
     pub settings_open: bool,
     sheet_notice: Option<panels::SheetNotice>,
-<<<<<<< HEAD
-=======
     margins: Option<margins::Editor>,
->>>>>>> nguyenhien
     options: Option<Tool>,
     placement: Option<placement::Placement>,
     note: Option<note::Draft>,
@@ -73,11 +67,8 @@ pub struct State {
     dimension: Option<dimension::Draft>,
     edge_hover: Option<edge_pick::Hover>,
     dimension_edit: Option<panels::DimensionEdit>,
-<<<<<<< HEAD
-=======
     /// Only applies while the Dimension tool is in hand.
     prefer_hidden_dimension: bool,
->>>>>>> nguyenhien
     balloon: Option<balloon::Draft>,
     balloon_edit: Option<balloon::Edit>,
     /// The picture Insert Image places next (#19031).
@@ -100,14 +91,9 @@ pub struct State {
     delete: Option<(u64, u64, MenuRow)>,
     first_sheet: Option<first_sheet::BlankSheet>,
     /// The drawing that was open when New drawing… was chosen: its setup page's Back opens it
-<<<<<<< HEAD
-    /// again, and so does entering Drawing again with no drawing made.
-    return_to: Option<u64>,
-=======
     /// again, and so does entering Drawing again with no drawing made. `pub(crate)` so the
     /// `drawing.close` view effect can tell this flow apart from a plain close (#31548).
     pub(crate) return_to: Option<u64>,
->>>>>>> nguyenhien
     strip: Option<Rect>,
     strip_sizes: [Option<egui::Vec2>; 2],
     settings: Option<Rect>,
@@ -157,10 +143,7 @@ pub fn enter(app: &mut SolveApp, drawing: bool) -> Result<(), String> {
         swap_selection(app);
         sync_history(app);
         app.drawing_workspace.options = None;
-<<<<<<< HEAD
-=======
         app.drawing_workspace.margins = None;
->>>>>>> nguyenhien
         app.drawing_workspace.placement = None;
         app.drawing_workspace.note = None;
         app.drawing_workspace.revision_tag = None;
@@ -170,10 +153,7 @@ pub fn enter(app: &mut SolveApp, drawing: bool) -> Result<(), String> {
         app.drawing_workspace.section = None;
         app.drawing_workspace.breaks = None;
         app.drawing_workspace.dimension = None;
-<<<<<<< HEAD
-=======
         app.drawing_workspace.prefer_hidden_dimension = false;
->>>>>>> nguyenhien
         app.drawing_workspace.edge_hover = None;
         app.drawing_workspace.dimension_edit = None;
         app.drawing_workspace.centre_line = None;
@@ -256,14 +236,6 @@ pub(crate) fn show_drawing_file(app: &mut SolveApp, id: u64) {
 pub(crate) fn new_drawing(app: &mut SolveApp) {
     let Some(open) = app.session.open_drawing else { return };
     close_panel(app);
-<<<<<<< HEAD
-    match app.run("drawing.close", serde_json::json!({})) {
-        Ok(_) => {
-            app.drawing_workspace.return_to = Some(open);
-            app.session.selection.retain(|item| !matches!(item, solidcraft_engine::Sel::Drawing { .. }));
-        }
-        Err(error) => app.set_status(error, true),
-=======
     // `return_to` is set before the close, so the close's window effect (#31548) knows this is
     // New drawing… and keeps the drawing's Sheet views for the setup page to show in.
     app.drawing_workspace.return_to = Some(open);
@@ -275,7 +247,6 @@ pub(crate) fn new_drawing(app: &mut SolveApp) {
             app.drawing_workspace.return_to = None;
             app.set_status(error, true);
         }
->>>>>>> nguyenhien
     }
 }
 
@@ -481,8 +452,6 @@ pub(crate) fn clear_picks(app: &mut SolveApp) -> bool {
     dimension::clear_picks(app) || balloon::clear_picks(app) || centre_line::clear_picks(app)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a command works on a drawing's sheet: the drawing's own commands, and the design
 /// windows its ribbon also opens (Bill of Materials, Flat Pattern, Design Properties). The command
 /// search offers these on a sheet, and their shortcut keys run there.
@@ -490,7 +459,6 @@ pub(crate) fn runs_on_sheet(id: &str) -> bool {
     id.starts_with("drawing.") || matches!(id, "assembly.bom" | "sheet.flat_pattern" | "document.metadata")
 }
 
->>>>>>> nguyenhien
 /// The Drawing tool that does on a sheet what the sketch tool `command` does in a sketch, if
 /// there is one: it starts from that tool's key, so the key learnt in a sketch works here.
 pub(crate) fn counterpart(command: &'static str) -> Option<&'static str> {
@@ -551,30 +519,12 @@ fn run_for_the_sheet(app: &mut SolveApp, id: &str) {
         return;
     };
     let reply = match id {
-<<<<<<< HEAD
-        "drawing.update.planned" => app.run("drawing.update", serde_json::json!({})),
-        "drawing.check.planned" => app.run("drawing.check", serde_json::json!({})),
-        _ => app.run("drawing.table.add", serde_json::json!({"sheet": encode(sheet), "kind": "revision"})),
-    };
-    match reply {
-        Err(why) => app.set_status(why, true),
-        Ok(answer) if id == "drawing.check.planned" => {
-            let found = answer["findings"].as_array().map_or(0, Vec::len);
-            let text = match found {
-                0 => app.tr("ui.drawing_ribbon.check_clean").to_string(),
-                n => app.tr("ui.drawing_ribbon.check_found").replace("{count}", &n.to_string()),
-            };
-            app.set_status(text, false);
-        }
-        Ok(_) => {}
-=======
         "drawing.check.planned" => return crate::drawing_check_job::start(app),
         "drawing.update.planned" => app.run("drawing.update", serde_json::json!({})),
         _ => app.run("drawing.table.add", serde_json::json!({"sheet": encode(sheet), "kind": "revision"})),
     };
     if let Err(why) = reply {
         app.set_status(why, true);
->>>>>>> nguyenhien
     }
 }
 
@@ -611,10 +561,7 @@ pub fn close_panel(app: &mut SolveApp) -> bool {
         || app.drawing_workspace.first_sheet.is_some()
         || app.drawing_workspace.table_window.is_some();
     app.drawing_workspace.settings_open = false;
-<<<<<<< HEAD
-=======
     app.drawing_workspace.margins = None;
->>>>>>> nguyenhien
     app.drawing_workspace.sheet_menu = None;
     app.drawing_workspace.rename_sheet = None;
     app.drawing_workspace.rename_view = None;
@@ -629,10 +576,7 @@ pub fn close_panel(app: &mut SolveApp) -> bool {
     app.drawing_workspace.breaks = None;
     app.drawing_workspace.export = None;
     app.drawing_workspace.dimension = None;
-<<<<<<< HEAD
-=======
     app.drawing_workspace.prefer_hidden_dimension = false;
->>>>>>> nguyenhien
     app.drawing_workspace.edge_hover = None;
     app.drawing_workspace.dimension_edit = None;
     app.drawing_workspace.centre_line = None;
@@ -741,19 +685,12 @@ pub fn start_from(app: &mut SolveApp, id: &str, opener: Option<Rect>) -> bool {
         }
         return true;
     }
-<<<<<<< HEAD
-    // Revision Table puts the drawing's revision table on the sheet shown.
-    if id == "drawing.revision_table" && active(app) && app.session.open_drawing.is_some() {
-        let sheet = active_sheet(app).map(solidcraft_engine::doc::ids::encode);
-        if let Err(error) = app.run(id, serde_json::json!({"sheet": sheet})) {
-=======
     // Revision Table puts the drawing's revision table on the sheet shown, and a drawing with no
     // revision yet gets its first: First Issue, dated today, Drawn the name last given.
     if id == "drawing.revision_table" && active(app) && app.session.open_drawing.is_some() {
         let sheet = active_sheet(app).map(solidcraft_engine::doc::ids::encode);
         let first = crate::revision_dialog::first_row(app);
         if let Err(error) = app.run(id, serde_json::json!({"sheet": sheet, "first": first})) {
->>>>>>> nguyenhien
             app.set_status(error, true);
         }
         return true;
@@ -1006,12 +943,8 @@ pub(crate) fn title_cell_at(
 ) -> Option<&solidcraft_engine::geom::title_block::Cell> {
     use solidcraft_engine::geom::title_block::CellKind;
     let record = drawing.sheets.iter().find(|record| record.id == sheet)?;
-<<<<<<< HEAD
-    let placed = record.title_block_layout().ok()??;
-=======
     // The block where it is drawn: on an explicit-ASME sheet the zones move it (#26830).
     let placed = drawing.sheet_title_block_layout(record).ok()??;
->>>>>>> nguyenhien
     let block = record.title_block.as_ref()?;
     let (cell, _) = block.cells.iter().zip(&placed.cells).find(|(_, placed)| placed.rect.contains(point))?;
     matches!(cell.kind, CellKind::Text(_)).then_some(cell)
@@ -1486,15 +1419,9 @@ fn paint_sheet_thumbnail(
     painter.rect_filled(page, t.radius_sm, t.paper_white);
     let at = |mm: Vec2| pos2(page.left() + (mm.x * scale) as f32, page.bottom() - (mm.y * scale) as f32);
     let stroke = Stroke::new(t.space_2 * 0.5, t.paper_ink);
-<<<<<<< HEAD
-    if let Some(border) = &sheet.border
-        && let Ok(layout) = border.layout(&sheet.sheet)
-    {
-=======
     let resolved = drawing.resolved_sheet(sheet).ok();
     let sheet = resolved.as_deref().unwrap_or(sheet);
     if let Ok(Some(layout)) = sheet.border_layout() {
->>>>>>> nguyenhien
         painter.rect_stroke(Rect::from_two_pos(at(layout.drawing_border.min), at(layout.drawing_border.max)), 0.0, stroke, egui::StrokeKind::Inside);
     }
     if let Ok(Some(block)) = sheet.title_block_outline() {
@@ -1900,11 +1827,6 @@ pub(crate) fn inspector_title(app: &SolveApp) -> &str {
 pub(crate) fn inspector_contents(app: &mut SolveApp, ui: &mut egui::Ui) {
     let top = ui.next_widget_position().y;
     let body = egui::ScrollArea::vertical().id_salt("drawing_inspector").min_scrolled_height(0.0).show(ui, |ui| panel_fields(app, ui));
-<<<<<<< HEAD
-    crate::panel_runtime::report_content_extent(ui, top, body.content_size.y, false);
-}
-
-=======
     publish_body(&body);
     crate::panel_runtime::report_content_extent(ui, top, body.content_size.y, false);
 }
@@ -1917,7 +1839,6 @@ fn publish_body<R>(body: &egui::scroll_area::ScrollAreaOutput<R>) {
     crate::scenario::publish_count("drawing:panel:body:content_height", f64::from(body.content_size.y));
 }
 
->>>>>>> nguyenhien
 fn panel_body(app: &mut SolveApp, ui: &mut egui::Ui) {
     let options = app.drawing_workspace.options;
     ui.horizontal(|ui| {
@@ -1936,12 +1857,8 @@ fn panel_body(app: &mut SolveApp, ui: &mut egui::Ui) {
         });
     }
     ui.separator();
-<<<<<<< HEAD
-    egui::ScrollArea::vertical().show(ui, |ui| panel_fields(app, ui));
-=======
     let body = egui::ScrollArea::vertical().show(ui, |ui| panel_fields(app, ui));
     publish_body(&body);
->>>>>>> nguyenhien
 }
 
 /// `add` inset by the panel's standard margin, without a frame of its own (the panel draws it).
@@ -2014,8 +1931,6 @@ mod tests {
     use super::*;
     use crate::scenario::Harness;
 
-<<<<<<< HEAD
-=======
     /// A key bound to a command the sheet has runs it on the sheet, as in the model: Design
     /// Properties on a plain key, the Bill of Materials on a Ctrl chord. A model command's key
     /// still runs nothing there, so it can't change the design behind the drawing.
@@ -2049,7 +1964,6 @@ mod tests {
         assert!(h.app.bom.is_some(), "the Bill of Materials opens from its chord on the sheet");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn inline_sheet_object_editors_finish_the_previous_sketch_at_entry() {
         use serde_json::json;
@@ -4020,18 +3934,11 @@ mod tests {
 
         h.app.ui.tab = "DRAWING PARTS".into();
         h.frames(2);
-<<<<<<< HEAD
-=======
         h.app.preferences.revision_drawn_last = "R. Brown".into();
->>>>>>> nguyenhien
         crate::test_support::click(&mut h, "button:drawing.revision_table");
         assert_eq!(tables(&h), 1, "a revision table on the open sheet");
         let sheet = drawing(&h).sheets[0].id;
         assert!(drawing(&h).tables.iter().all(|t| t.sheet == sheet));
-<<<<<<< HEAD
-        h.app.run("edit.undo", json!({})).unwrap();
-        assert_eq!(tables(&h), 0, "in one undo step");
-=======
         // Its first row comes with it: revision 1, First Issue, dated today, Drawn the last name given.
         let rows = |h: &Harness| drawing(h).revisions.rows().to_vec();
         let first = rows(&h);
@@ -4047,7 +3954,6 @@ mod tests {
         assert_eq!(rows(&h).iter().map(|r| r.field("description").unwrap_or_default().to_string()).collect::<Vec<_>>(), ["Made earlier"]);
         h.app.run("edit.undo", json!({})).unwrap();
         h.app.run("edit.undo", json!({})).unwrap();
->>>>>>> nguyenhien
 
         h.app.ui.tab = "DRAWING REVIEW".into();
         h.frames(2);
@@ -4073,8 +3979,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The Check Drawing button checks beside the window (#33686): the click answers nothing yet
     /// and the check is an operations row, its answer said once it is in. A drawing changed
     /// meanwhile is checked again; closing it, or the row's X, drops the check.
@@ -4191,7 +4095,6 @@ mod tests {
         assert!(said.starts_with("Check Drawing found"), "{said}");
     }
 
->>>>>>> nguyenhien
     fn app_width(h: &Harness) -> f32 {
         h.app.preferences.drawing_panel_width
     }

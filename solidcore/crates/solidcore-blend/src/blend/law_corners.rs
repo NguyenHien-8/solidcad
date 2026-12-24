@@ -59,10 +59,7 @@ use crate::curve::curve::Curve;
 use crate::error::blend::trace::defect;
 use crate::error::blend::{SolverFailure, TraceFailure};
 use crate::error::{Result, SolidError};
-<<<<<<< HEAD
-=======
 use crate::eval::vec::VecExt;
->>>>>>> nguyenhien
 use crate::geom::vector2d::Point2;
 use crate::kernel::Kernel;
 use crate::math::{Point3, Vec3, EFF_ZERO, EFF_ZERO_SQRT};
@@ -344,17 +341,11 @@ pub fn has_built_law_corners(kept: &[LawCornerPieces]) -> bool {
 ///
 /// # Errors
 ///
-<<<<<<< HEAD
-/// `SM_ERR` where `one` and `two` coincide, an arc point inverts onto `Q`, the wedge is a
-/// half turn or more, or a weight is not positive; those of `CreateCanonical` and
-/// [`BallPatch::create`] (a centre not finite or a radius not positive).
-=======
 /// `SM_ERR` where a point is not finite (an invalid-input cause), `one` and `two` coincide,
 /// an arc point is at either pole (it inverts onto `Q`, or it is `one` and has no image),
 /// the wedge is a half turn or more, or a weight is not positive; those of
 /// `CreateCanonical` and [`BallPatch::create`] (a centre not finite or a radius not
 /// positive).
->>>>>>> nguyenhien
 pub fn sphere_zone(
     centre: Point3,
     radius: f64,
@@ -364,8 +355,6 @@ pub fn sphere_zone(
     on_second: Point3,
 ) -> Result<BallPatch> {
     let k2 = (two - one).dot(two - one);
-<<<<<<< HEAD
-=======
     // A NaN passes every `<=` refusal below and builds a NaN net, so a point that is not
     // finite is refused here. `k2` finite means `one` and `two` are.
     if !(k2.is_finite() && on_first.is_finite() && on_second.is_finite()) {
@@ -374,7 +363,6 @@ pub fn sphere_zone(
             TraceFailure::ZonePointNotFinite,
         ));
     }
->>>>>>> nguyenhien
     if k2 <= EFF_ZERO {
         return Err(SolidError::blend_trace(
             OP_ZONE,
@@ -383,15 +371,6 @@ pub fn sphere_zone(
             },
         ));
     }
-<<<<<<< HEAD
-    let invert = |x: Point3| {
-        let d = x - one;
-        one + d * (k2 / d.dot(d))
-    };
-    let q = invert(two);
-    let mut first = invert(on_first) - q;
-    let mut second = invert(on_second) - q;
-=======
     // `None` for a point at `one`, the pole of the inversion: `|x - one|` is 0 (or so
     // small that `k2` over its square overflows) and the point has no image.
     let invert = |x: Point3| {
@@ -404,7 +383,6 @@ pub fn sphere_zone(
     let q = invert(two).ok_or_else(foot_at_pole)?;
     let mut first = invert(on_first).ok_or_else(foot_at_pole)? - q;
     let mut second = invert(on_second).ok_or_else(foot_at_pole)? - q;
->>>>>>> nguyenhien
     if first.length() <= EFF_ZERO || second.length() <= EFF_ZERO {
         return Err(SolidError::blend_trace(
             OP_ZONE,
@@ -509,8 +487,6 @@ mod tests {
         assert_eq!(error.sm_status(), Some(crate::error::SM_ERR));
         assert_eq!(error.upstream_status(), Some(crate::error::SM_ERR));
     }
-<<<<<<< HEAD
-=======
 
     /// #35660: a foot at either pole of the zone is refused with `ZoneFootAtPole`. A foot
     /// at `one`, the pole of the inversion, has no image: its inversion divided by zero and
@@ -563,5 +539,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

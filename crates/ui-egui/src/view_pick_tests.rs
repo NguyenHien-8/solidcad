@@ -309,8 +309,6 @@ fn the_mouse_picker_stops_at_a_section_cap() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Orbit around the cursor, for a mouse drag and for the 3D mouse: with the pointer on a section's
 /// cut face, the view turns around the point of the cut under the pointer. The mouse picker
 /// answers no hit on the cut face, so the turn counted as one over empty space and went around
@@ -352,7 +350,6 @@ fn the_point_to_orbit_around_on_a_section_cap_is_the_point_under_the_pointer() {
     assert!(at(faded, [1.5, 5.0, 8.0]), "{faded:?}");
 }
 
->>>>>>> nguyenhien
 /// A closed profile lying on the section's own plane (#20638) stays pickable for a feature, and is
 /// drawn where it is: the section's cut face does not take the pick, and the profile's fill is
 /// not lifted off the plane, where the section would clip it or the cut face hide it.

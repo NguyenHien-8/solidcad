@@ -11,14 +11,10 @@
 //! not captured (a free move, or an exploded view that leaves the grabbed part in place), whose
 //! shown frames would start from where the design has the parts, one in a design with more joints
 //! than the release's `from` takes, and one with the assembly's Move handles open or a component
-<<<<<<< HEAD
-//! active in its place.
-=======
 //! active in its place. With contact sets on, a frame checks at most [`FRAME_CHECKS`] positions
 //! for contact: where the pointer is further ahead, the part goes part of the way and trails it, and
 //! the next frames, run at once with the pointer still, go on until it catches up. Letting go leaves
 //! it where the last frame put it.
->>>>>>> nguyenhien
 //! A part a shown exploded view moves apart still drags where it is drawn: the grabbed point is
 //! taken with the shown placement, and the reach asks for the pointer's point less the shift the
 //! view adds (#25873).
@@ -64,13 +60,10 @@ pub struct Drag {
     pivot: Option<Pivot>,
     /// Where the pointer was in the plane last frame.
     pointer: Vec3,
-<<<<<<< HEAD
-=======
     /// For a part turning about its pivot, the turn the last frame reached for and stopped short
     /// of on its contact checks ([`FRAME_CHECKS`]): the next frames reach for it, and the pointer's
     /// moves turn on from it.
     ahead: Option<Aim>,
->>>>>>> nguyenhien
     /// How its frames reach the design.
     frames: Frames,
     /// Which joints of its chain move (the Navigation Bar's Drag, as the drag began).
@@ -89,14 +82,10 @@ enum Frames {
     /// the step off and puts it back, so while it is the drag's it stays on top: when it no longer
     /// is (an undo took it back), the drag ends. The length tells it from an earlier step that goes
     /// back to the same design: hiding or showing something leaves the design as it was.
-<<<<<<< HEAD
-    Applied { step: Option<(usize, Arc<Document>)> },
-=======
     /// `behind`: the last frame moved the part but ran out of its contact checks short of the
     /// pointer ([`FRAME_CHECKS`]), or of the intersections or work its drive may make: the next frame
     /// goes on without waiting for the pointer.
     Applied { step: Option<(usize, Arc<Document>)>, behind: bool },
->>>>>>> nguyenhien
 }
 
 /// A drag whose frames are shown before the release applies the last.
@@ -231,12 +220,8 @@ pub fn start(app: &mut SolveApp, proj: &Proj, p: Pos2) -> bool {
             normal,
             pivot: None,
             pointer: at,
-<<<<<<< HEAD
-            frames: Frames::Applied { step: None },
-=======
             ahead: None,
             frames: Frames::Applied { step: None, behind: false },
->>>>>>> nguyenhien
             scope: crate::drag_scope::reach_scope(app),
         });
         return true;
@@ -295,11 +280,7 @@ pub fn start(app: &mut SolveApp, proj: &Proj, p: Pos2) -> bool {
     let revision = app.session.design_revision();
     let s = &app.session;
     let frames = if on_the_design(app) {
-<<<<<<< HEAD
-        Frames::Applied { step: None }
-=======
         Frames::Applied { step: None, behind: false }
->>>>>>> nguyenhien
     } else {
         Frames::Shown(Box::new(Shown {
             design: s.doc.clone(),
@@ -319,12 +300,8 @@ pub fn start(app: &mut SolveApp, proj: &Proj, p: Pos2) -> bool {
     // frame gets to it, so the drag's first frame is already drawn by moving the bodies.
     app.viewport.hover = None;
     let scope = crate::drag_scope::reach_scope(app);
-<<<<<<< HEAD
-    app.viewport.joint_drag = Some(Drag { occurrence, path: Vec::new(), shown_path, local, origin: at, normal, pivot, pointer, frames, scope });
-=======
     app.viewport.joint_drag =
         Some(Drag { occurrence, path: Vec::new(), shown_path, local, origin: at, normal, pivot, pointer, ahead: None, frames, scope });
->>>>>>> nguyenhien
     true
 }
 
@@ -369,20 +346,6 @@ fn moves(design: &Document, pose: &Document) -> BTreeMap<u64, Mat> {
 
 /// What a frame reaches for with the pointer at `target` in the drag's plane, the part placed by
 /// `world` now: the point under the pointer, or, for a part that only turns about a pivot, the
-<<<<<<< HEAD
-/// pointer's move across the line from the pivot as a turn on a sphere about it. `None` when the
-/// pointer's move turns nothing.
-fn aim(d: &Drag, world: &Mat, target: Vec3) -> Option<Aim> {
-    let Some(pv) = d.pivot else { return Some(Aim { to: target, z: None }) };
-    let arm = apply_point(world, d.local) - pv.at;
-    let out = arm.normalized()?;
-    let moved = target - d.pointer;
-    let across = moved - out * moved.dot(out);
-    let angle = across.len() / arm.len().max(pv.radius);
-    let k = out.cross(across).normalized().filter(|_| angle.is_finite() && angle > 0.0)?;
-    let z = turned(apply_vector(world, Vec3::Z), k, angle).normalized()?;
-    Some(Aim { to: pv.at + turned(arm, k, angle), z: Some(z) })
-=======
 /// pointer's move across the line from the pivot as a turn on a sphere about it, on from the turn
 /// the last frame stopped short of ([`Drag::ahead`]) if it did. `None` when the pointer's move
 /// turns nothing and no turn is left to reach.
@@ -424,7 +387,6 @@ fn frame_checks() -> usize {
     #[cfg(not(test))]
     let checks = FRAME_CHECKS;
     checks
->>>>>>> nguyenhien
 }
 
 /// `joint.reach`'s parameters for a frame of a drag: the occurrence's point now at `at` (world)
@@ -482,11 +444,7 @@ pub fn to(app: &mut SolveApp, proj: &Proj, p: Pos2) {
     // Frames run on the design keep the drag's one undo step on top of the history. Once it is no
     // longer on top (an undo took it back), the drag ends where the design is: its next frame
     // would take the step on top, an earlier edit's, for its own and fold the drag into it.
-<<<<<<< HEAD
-    if let Frames::Applied { step: Some((len, doc)) } = &d.frames
-=======
     if let Frames::Applied { step: Some((len, doc)), .. } = &d.frames
->>>>>>> nguyenhien
         && !(app.session.undo.len() == *len && app.session.undo.last().is_some_and(|s| Arc::ptr_eq(&s.doc, doc)))
     {
         return;
@@ -520,15 +478,6 @@ pub fn to(app: &mut SolveApp, proj: &Proj, p: Pos2) {
         if let Some(aimed) = aimed {
             if let Frames::Shown(sh) = &mut d.frames {
                 show(app, d.occurrence, &d.path, d.local, d.scope, sh, aimed);
-<<<<<<< HEAD
-            } else if let Frames::Applied { step } = &mut d.frames {
-                let pushed = apply(app, reach_params(d.occurrence, &d.path, apply_point(&world, d.local), aimed, d.scope), step.is_some());
-                // The step the first frame that moved put on top; later frames put that one back.
-                let undo = &app.session.undo;
-                *step = if pushed { step.take().or_else(|| undo.last().map(|s| (undo.len(), s.doc.clone()))) } else { None };
-            }
-        }
-=======
             } else if let Frames::Applied { step, behind } = &mut d.frames {
                 let mut params = reach_params(d.occurrence, &d.path, apply_point(&world, d.local), aimed, d.scope);
                 if app.session.doc.assembly.contact_enabled {
@@ -551,7 +500,6 @@ pub fn to(app: &mut SolveApp, proj: &Proj, p: Pos2) {
         // A view edge-on to the drag's plane runs no frame either: none is left to go on with
         // until the pointer can aim at the plane again.
         *behind = false;
->>>>>>> nguyenhien
     }
     app.viewport.joint_drag = Some(d);
 }
@@ -586,28 +534,18 @@ fn show(app: &mut SolveApp, occurrence: u64, path: &[u64], local: Vec3, scope: j
 /// Run one frame on the design: `joint.reach` with `params`. One undo step for the whole drag:
 /// the first frame's, kept on top while the others run (not truncated by depth, which a full
 /// history would make lose its oldest steps frame by frame). `pushed`: that step is on top
-<<<<<<< HEAD
-/// already; returns whether it is now.
-fn apply(app: &mut SolveApp, params: Value, pushed: bool) -> bool {
-=======
 /// already; returns whether it is now, and whether the frame moved the part and stopped short on
 /// its `frame_checks` or on the intersections or work one drive may make ([`stopped_short`]), so
 /// that the next goes on from there.
 fn apply(app: &mut SolveApp, params: Value, pushed: bool) -> (bool, bool) {
->>>>>>> nguyenhien
     let own = if pushed { app.session.undo.pop() } else { None };
     // A frame that changes the design adds an undo step (a full history drops its oldest for it,
     // so its length says nothing).
     let before = app.session.doc.clone();
-<<<<<<< HEAD
-    let moved = app.run("joint.reach", params).is_ok() && !Arc::ptr_eq(&before, &app.session.doc);
-    match own {
-=======
     let reply = app.run("joint.reach", params);
     let moved = reply.is_ok() && !Arc::ptr_eq(&before, &app.session.doc);
     let behind = moved && reply.as_ref().is_ok_and(|r| r["moved"] == true && stopped_short(r));
     let pushed = match own {
->>>>>>> nguyenhien
         Some(step) => {
             if moved {
                 app.session.undo.pop();
@@ -616,9 +554,6 @@ fn apply(app: &mut SolveApp, params: Value, pushed: bool) -> (bool, bool) {
             true
         }
         None => moved,
-<<<<<<< HEAD
-    }
-=======
     };
     (pushed, behind)
 }
@@ -639,7 +574,6 @@ fn stopped_short(reply: &Value) -> bool {
 /// on with the pointer where it is.
 pub fn behind(app: &SolveApp) -> bool {
     app.viewport.joint_drag.as_ref().is_some_and(|d| matches!(d.frames, Frames::Applied { behind: true, .. }))
->>>>>>> nguyenhien
 }
 
 /// Let go: one `joint.reach` puts the design where the last frame showed it. It starts `from` the
@@ -842,8 +776,6 @@ mod tests {
         play(h);
     }
 
-<<<<<<< HEAD
-=======
     /// A frame that ran out of its contact checks goes on with the pointer still, and so does one
     /// that ran out of the intersections or the work one drive may make once it got past its start;
     /// one that got nowhere, or stopped for anything else, waits for the pointer.
@@ -860,7 +792,6 @@ mod tests {
         assert!(!super::stopped_short(&json!({"moved": true})));
     }
 
->>>>>>> nguyenhien
     fn release(h: &mut Harness, b: egui::Pos2) {
         h.app.synthetic.push(egui::Event::PointerButton {
             pos: b,
@@ -1509,8 +1440,6 @@ mod tests {
         h.app.viewport.palette.lock().unwrap().slots(name).map_or(0, |s| s.motion)
     }
 
-<<<<<<< HEAD
-=======
     /// W73: a weld bead on a dragged part keeps its texture. The frames of the drag move the arm's
     /// bodies on the GPU without building the scene again, so each triangle of the bead's picture
     /// names the bead's own slot in the motion table, which the drag moves.
@@ -1563,7 +1492,6 @@ mod tests {
         release(&mut h, b);
     }
 
->>>>>>> nguyenhien
     /// #6325: on a GPU viewport the frames of a drag move the arm on the GPU. The world shown
     /// stays the one the drag began on (nothing is placed again, and no scene is built again),
     /// the arm's motion puts it where the frame's solve has it, the view's extent follows it, and
@@ -1820,8 +1748,6 @@ mod tests {
         assert!(super::on_the_design(&h.app), "joints that can move past the limit run the frames on the design");
     }
 
-<<<<<<< HEAD
-=======
     /// With contact sets on, a frame checks a few positions for contact at most ([`super::FRAME_CHECKS`],
     /// one here): a pointer that jumps far ahead in one move takes the arm on over several frames
     /// with the pointer still, each asking to be drawn at once, until it stops at the blocker where a
@@ -1995,7 +1921,6 @@ mod tests {
         assert!(ball_at(&h, corner).dist(there.1) < 1e-9, "the release leaves the ball where the last frame put it");
     }
 
->>>>>>> nguyenhien
     /// While the view shows a move not captured yet (`occurrence.move` with `capture: false`, an
     /// exploded view that leaves the dragged part in place), shown frames would solve from where
     /// the design has the parts, not where the view shows them. A drag begun then runs its frames

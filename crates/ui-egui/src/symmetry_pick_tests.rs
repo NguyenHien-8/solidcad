@@ -791,19 +791,6 @@ fn a_body_edge_pick_is_numbered_where_it_was_picked() {
     h.app.cam.target = cad_values::Vec3::new(20.0, 20.0, 20.0);
     h.app.cam.distance = 200.0;
     h.settle();
-<<<<<<< HEAD
-    h.app.start("sketch.constraint.coincident");
-    // The box's top edge at x = 40, away from its middle, picked first: Coincident waits for q.
-    click_world(&mut h, [40.0, 5.0, 20.0]);
-    h.frames(2);
-    assert_eq!(held_picks(&h), 1, "the edge is held as the first pick: {:?}", h.app.status);
-    // Beside the place on the edge the pick holds, which is where its highlight ring is drawn.
-    let pick: serde_json::Value = serde_json::from_str(&h.app.tool.as_ref().unwrap().picks[0]).unwrap();
-    let want = h.call("ui.at", json!({"world": pick["edge"]}))["result"].clone();
-    let want = [want[0].as_f64().unwrap(), want[1].as_f64().unwrap()];
-    let one = number_centre(1);
-    assert!((one[0] - want[0]).det_hypot(one[1] - want[1]) < 40.0, "1 is beside the edge where it was picked: {one:?} vs {want:?} ({pick})");
-=======
     // The box's top edge at x = 40, away from its middle (y = 15) and at it, picked first:
     // Coincident waits for q.
     for y in [5.0, 15.0] {
@@ -820,7 +807,6 @@ fn a_body_edge_pick_is_numbered_where_it_was_picked() {
         let one = number_centre(1);
         assert!((one[0] - want[0]).det_hypot(one[1] - want[1]) < 40.0, "1 is beside the edge where it was picked: {one:?} vs {want:?} ({pick})");
     }
->>>>>>> nguyenhien
 }
 
 /// #28169: a pick the view no longer shows suppresses the numbers for the whole set. Numbering only
@@ -877,11 +863,7 @@ fn a_picks_number_takes_the_first_free_place_around_the_pick_or_none() {
     let view = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(200.0, 200.0));
     // Where the number's middle is from the pick: [right, down].
     let spot = |x: f32, y: f32, taken: &dyn Fn(egui::Rect) -> bool| {
-<<<<<<< HEAD
-        super::chip_spot(egui::pos2(x, y), view, taken).map(|r| [r.center().x - x, r.center().y - y])
-=======
         super::chip_spot(egui::pos2(x, y), 1, view, taken).map(|r| [r.center().x - x, r.center().y - y])
->>>>>>> nguyenhien
     };
     let (under, over, right, left) = ([0.0, 16.0], [0.0, -16.0], [20.0, 0.0], [-20.0, 0.0]);
     assert_eq!(spot(100.0, 100.0, &|_| false), Some(under));
@@ -912,8 +894,6 @@ fn the_numbers_of_two_picks_with_one_middle_do_not_cover_each_other() {
         [1, 2].map(|n| crate::scenario::rect_of(&format!("viewport:constraint_pick:{n}")).unwrap_or_else(|| panic!("pick {n} is numbered")));
     assert!(!one.intersects(two), "1 at {one:?} and 2 at {two:?} cover each other");
 }
-<<<<<<< HEAD
-=======
 
 /// Starts `tool` and clicks the sketch at `points`, in that order; the picks it then holds are drawn.
 fn hold(h: &mut Harness, tool: &'static str, points: &[[f64; 2]]) {
@@ -1036,4 +1016,3 @@ fn two_digit_numbers_of_close_picks_do_not_cover_each_other() {
         assert!(chips[i + 1..].iter().all(|other| !one.intersects(*other)), "{} is covered by a later number: {chips:?}", i + 1);
     }
 }
->>>>>>> nguyenhien

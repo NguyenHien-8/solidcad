@@ -72,8 +72,6 @@ fn walls_thinner_than_the_rib_keep_main_s_volumes() {
         );
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The mirror case (tangency-labs/solidcraft#34359): the rib's own side x = 1 open, shelled by
 /// its width t = 1. The inset of the other wall, x = 0 (the block's whole side, flush with
@@ -96,4 +94,3 @@ fn a_rib_shelled_by_its_width_with_its_own_side_open_is_solid() {
     let got = b.volume(1e-10).unwrap();
     assert!((got - 1822.0).abs() < 1e-7, "{got} against 1822");
 }
->>>>>>> nguyenhien

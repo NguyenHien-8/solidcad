@@ -417,8 +417,6 @@ fn a_fixed_face_revolve_from_the_top_level_cuts_the_picked_faces_body() {
     assert!((body_volume(&s, "Base") - 2000.0).abs() < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// A revolve's `direction` is `symmetric` or `positive`, in any case, or nothing (#33324). With
 /// the parameter check off, any other text or a number is refused by name and adds no feature.
 /// `symmetric` splits the angle; `positive`, `null` and no `direction` turn one way.
@@ -462,7 +460,6 @@ fn a_revolve_refuses_a_direction_it_does_not_know() {
     }
 }
 
->>>>>>> nguyenhien
 /// #5679 for Loft (and Sweep, through the same join target): with the top level active, a loft
 /// from a circle on the turned part's top face to one 5 mm above joins the part, in one piece.
 #[test]
@@ -539,8 +536,6 @@ fn a_sketch_on_a_top_level_body_beside_a_turned_part_cuts_only_that_body() {
     assert!((body_volume(&s, "Stock") - 1000.0).abs() < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// A box given both `corner` and `center` that are not the same box, and a scale given `factor`
 /// beside `factors`: one was used and the other dropped without a word.
 #[test]
@@ -578,7 +573,6 @@ fn a_box_or_scale_given_two_ways_that_disagree_is_refused() {
     assert!(e.contains("factor") && e.contains("factors"), "{e}");
 }
 
->>>>>>> nguyenhien
 fn run(s: &mut Session, id: &str, p: Value) -> Value {
     match s.execute(id, &p) {
         Ok(v) => v,
@@ -672,8 +666,6 @@ fn rib_to_the_next_face_fills_the_corner() {
     assert!(rel(volume(&mut s), 7500.0 + 400.0) < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// A straight wall 20 long, from z = 15 down to a plate at z = 5. Each side inclines
 /// independently, with 2 mm at the sketch and 2 + 20 tan(a) at the root for a +Z pull.
 /// The ends stay square. A crossing web's overlap is the integral of the squared width.
@@ -977,7 +969,6 @@ fn rib_draft_refuses_bad_angles_and_directions_without_adding_a_wall() {
     }
 }
 
->>>>>>> nguyenhien
 /// A rib's or a web's depth, or an Align's turn, given as no number or expression (a number past
 /// 1e9, `true`, a list) is refused naming it, never read as left out: before, a rib with
 /// `depth: 1e10` was built to the next face and an Align with `angle: true` moved without a turn,
@@ -1143,8 +1134,6 @@ fn rib_meets_a_curved_face_across_its_whole_thickness() {
     assert!(!class([8.25, 6.5, 20.0]));
 }
 
-<<<<<<< HEAD
-=======
 /// The walls end at the top of the unchanged plate. Two crossing walls share the
 /// 2 by 2 square where they intersect, counted only once (#36492).
 #[test]
@@ -1240,7 +1229,6 @@ fn drafted_and_separate_walls_are_saved_together() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn rib_with_a_depth_and_web() {
     let mut s = bracket();
@@ -1432,8 +1420,6 @@ fn rib_symmetric_grows_to_both_sides_of_its_curves() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A floor and a wall, and a slanted line above them run on to both (#32930). The line's other
 /// side faces no body, so a symmetric rib grows toward the floor and the wall alone: it is the
 /// one-sided rib, face for face. It had a point of its outline for every sample along the line
@@ -1488,7 +1474,6 @@ fn a_symmetric_rib_saved_by_0_64_0_says_it_came_out_differently() {
     assert_eq!(kernel_counts(&mut opened), (11, 27));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn rib_along_the_sketch_normal_reaches_the_body() {
     // A 20 x 20 x 10 box; a line along X on a sketch 10 in front of it (y = -10), whose plane
@@ -1855,8 +1840,6 @@ fn projected_emboss_on_a_full_revolve_changes_only_the_sketch_side() {
     assert_eq!(s.model.state().body("Dome").unwrap().body.shell_count(), 1);
 }
 
-<<<<<<< HEAD
-=======
 /// #34092: a turned barrel's side, an arc of radius 50 whose centre lies 30 past the axis, is read
 /// as a torus with a negative ring radius (a lemon), where before it had no analytic surface. An
 /// emboss of a 6 by 4 mm mark on it still takes the slab cropped under the mark (#21347), not the
@@ -1911,7 +1894,6 @@ fn emboss_on_a_turned_barrels_side_adds_what_it_did_before_it_was_read_as_a_toru
     assert!((added - on_main).abs() <= 1e-7 * on_main, "added {added}, main added {on_main}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn projected_emboss_keeps_a_tilted_profile_that_already_fit() {
     use cad_values::Vec3;
@@ -2032,8 +2014,6 @@ fn emboss_on_a_tangent_ring_refused_by_the_round_under_the_text_says_why() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_deboss_reaching_the_edge_of_a_cylinder_wall_cuts_its_notch() {
     // #32011: a sunk profile that runs onto or past the wall face's ends, or a partial wall's
     // side, is cut from the body as its wrapped cavity, as a deboss on a planar face is: 6 mm round
@@ -2096,7 +2076,6 @@ fn a_deboss_reaching_the_edge_of_a_cylinder_wall_cuts_its_notch() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn emboss_on_a_face_picked_elsewhere_on_a_tangent_ring_takes_the_face_under_the_text() {
     // #22845: a slot-shaped side (two half cylinders joined by two flat sides, all tangent) is one
     // smooth ring. Text on the back half cylinder, with the face picked on the back wall, on a
@@ -2687,16 +2666,10 @@ fn emboss_placement_on_a_partial_cylinder_wall() {
 
 /// #34336, the report's own case: a D-shaped bar 20 high, its round side of radius 7.25 over a
 /// 10 chord, so 2 x 7.25 x asin(5 / 7.25) = 11.035 round. A mark from 5 to 15 up, centred on the
-<<<<<<< HEAD
-/// tangent line, debosses while narrower than that; a wider one, or one moved past a side edge,
-/// clear of both ends, is refused as running past the side edge with the two widths, not as
-/// crossing a seam or an endcap, and leaves the design as it was.
-=======
 /// tangent line, debosses while narrower than that. Sunk, a wider one, or one moved past a side
 /// edge, cuts its cavity where it lies in the bar (#32011); raised, it is refused as running past
 /// the side edge with the two widths, not as crossing a seam or an endcap, and leaves the design
 /// as it was.
->>>>>>> nguyenhien
 #[test]
 fn emboss_past_the_side_edge_of_a_partial_cylinder_wall_says_so() {
     let d_bar = |x0: f64, x1: f64| {
@@ -2718,8 +2691,6 @@ fn emboss_past_the_side_edge_of_a_partial_cylinder_wall_says_so() {
         run(&mut s, "solid.emboss", deboss.clone());
         assert!(volume(&mut s) < before, "{half}");
     }
-<<<<<<< HEAD
-=======
     // The cavity sunk 1 deep: the ring between radii 6.25 and R = 7.25 about x = 14.75 over the
     // profile's angles w / R, 10 high, less what lies outside the bar. Within the wall's angle
     // t0 = asin(5 / R) all of the ring is in the bar, ½ (R² − 6.25²) per radian. Past it the ring is
@@ -2748,16 +2719,11 @@ fn emboss_past_the_side_edge_of_a_partial_cylinder_wall_says_so() {
         assert!(s.model.state().bodies[0].body.validity().is_empty(), "{x0}..{x1}");
     }
     let emboss = json!({"sketch": "Mark", "face": [22, 0, 10], "mode": "emboss", "depth": "1"});
->>>>>>> nguyenhien
     for (x0, x1, fix) in [(-5.6, 5.6, "make the profile narrower"), (-6.0, 6.0, "make the profile narrower"), (2.0, 10.0, "move the profile round")] {
         let mut s = d_bar(x0, x1);
         let saved = s.doc.to_json();
         let before = volume(&mut s);
-<<<<<<< HEAD
-        let e = s.execute("solid.emboss", &deboss).unwrap_err().to_string();
-=======
         let e = s.execute("solid.emboss", &emboss).unwrap_err().to_string();
->>>>>>> nguyenhien
         let wide = format!("it is {:.2} mm wide round the wall, and the wall 11.03 mm", x1 - x0);
         assert!(e.contains("runs past a side edge") && e.contains(&wide) && e.contains(fix), "{x0}..{x1}: {e}");
         assert!(!e.contains("seam or endcap"), "{x0}..{x1}: {e}");
@@ -3804,8 +3770,6 @@ fn a_loft_to_a_point_takes_a_tangent_tip() {
     assert_eq!(s.doc.to_json(), before);
 }
 
-<<<<<<< HEAD
-=======
 /// #15860: a loft of three or more sections may start or end at a sketch point. Sections that all
 /// lie on one cone or pyramid with that point as its apex loft into that solid exactly: each wall
 /// runs through its piece of every section, placed along the loft by the distance between the
@@ -4047,7 +4011,6 @@ fn a_loft_to_a_point_through_sections_makes_one_wall_per_drawn_curve() {
     assert_eq!(faces("Railed") - 1, 1, "walls of the railed loft to the point: one per drawn curve, not per span");
 }
 
->>>>>>> nguyenhien
 /// #21216: a flat face of a body is a loft section, as it is Extrude's profile. The 20 mm square
 /// top of `Low` (z = 10) to the 10 mm square bottom of `High` (z = 30): a frustum of square
 /// sections, h/3 · (A₁ + A₂ + √(A₁A₂)) = 20/3 · (400 + 100 + 200). The section follows its face:
@@ -4292,8 +4255,6 @@ fn a_coil_of_no_pitch_or_too_few_turns_is_refused_saying_so() {
     run(&mut s, "solid.coil", json!({"diameter": 40, "revolutions": 0.001, "pitch": 8, "section_size": 4}));
 }
 
-<<<<<<< HEAD
-=======
 /// Revolutions, height and pitch all given: the height must be their product. It used to be
 /// dropped, so a coil asked to be 30 mm tall came out 20 mm.
 #[test]
@@ -4326,7 +4287,6 @@ fn a_coil_given_all_three_reads_bare_lengths_in_the_design_units() {
     assert_eq!(s.doc.features.len(), 1, "only the agreeing coil was made");
 }
 
->>>>>>> nguyenhien
 /// A 3 mm shelled basin (100 x 60 x 30, open top) with a fall lofted from its whole outline
 /// 10 up down to a drain pad (`pad`: corners, 1 up), in either section order. The loft's top
 /// edges lie on the outer walls; the cut used to fail for one order of the sections (an
@@ -5953,8 +5913,6 @@ fn coil_from_a_sketch_profile_sweeps_its_plane() {
     assert!((b["max"][2].as_f64().unwrap_or(f64::NAN) - 24.5).abs() < 1e-6, "{m}");
 }
 
-<<<<<<< HEAD
-=======
 /// Refs #4393: a modelled shaft thread must leave the head and its round exact.
 #[test]
 fn modelled_shaft_thread_keeps_the_filleted_head_curved() {
@@ -5997,7 +5955,6 @@ fn modelled_shaft_thread_keeps_the_filleted_head_curved() {
     assert!(v < unthreaded, "thread must remove material from the rounded part: {b}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn coil_from_a_sketch_cuts_a_thread_groove() {
     use std::f64::consts::PI;
@@ -7338,8 +7295,6 @@ fn a_two_sided_chamfer_refusal_names_the_size_that_is_wrong() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A fillet or chamfer size the kernel does not take because it is too big or too small (it takes
 /// 0.000001 mm up to 1000000 mm) is refused with that range. It was refused as "must be positive"
 /// (or "positive and finite"), which a size of 2000000 or 0.0000001 is. A size that is not
@@ -7376,7 +7331,6 @@ fn a_blend_size_outside_the_kernels_range_says_the_range() {
     }
 }
 
->>>>>>> nguyenhien
 /// #12906: a pick as near to two edges that do not meet there was refused as a point "where 2
 /// edges meet". Here the two long top edges of a window through a wall 3 mm thick, picked from
 /// the middle of the wall 5 mm below them: 1.5 mm across and 5 mm up to each, √27.25 = 5.220 mm.
@@ -7902,8 +7856,6 @@ fn a_dome_on_a_box_top_adds_two_thirds_of_its_base_times_its_height_and_survives
     assert!((body_volume(&loaded, "Stock") - want).abs() < 1e-3, "{}", body_volume(&loaded, "Stock"));
 }
 
-<<<<<<< HEAD
-=======
 /// `dome-lens-cut-in-half-0.69.0.sc`, saved by the 0.69.0 release CLI: a lens of two arcs of half
 /// chord `c` and rise `s`, its tips rounded `f`, 2 high, with a dome of `h` on it, then everything
 /// at x > 0 cut away. The outline's arcs and rounds are pieces with different end weights, which
@@ -7943,7 +7895,6 @@ fn a_dome_on_a_rounded_lens_saved_by_0_69_0_gets_its_volume_and_keeps_the_cut_af
     assert!(bodies[0].body.validity().is_empty());
 }
 
->>>>>>> nguyenhien
 /// #19532: the dome's face is the box top whatever the box's height is, so changing the height
 /// parameter rebuilds the dome on the new top.
 #[test]
@@ -8568,8 +8519,6 @@ fn draft_on_extruded_hollow_rectangle_keeps_the_open_section() {
     assert!(body.validity().is_empty(), "{:?}", body.validity());
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn issue_33018_draft_cutting_shallowly_into_hole_on_shifted_block() {
     // Refs #33018: 60000 x 40000 x 25000 block with a through-hole of radius 5000,
@@ -8635,7 +8584,6 @@ fn issue_33018_draft_cutting_shallowly_into_hole_on_shifted_block() {
     }
 }
 
->>>>>>> nguyenhien
 // ---- Emboss and deboss on any body whose target face is a cylinder or plane patch ----
 
 /// A cylinder r = 10, h = 20 named `Sleeve` with `n` 1 x 1 pockets (5 faces each) cut 3 mm into its top.
@@ -9534,8 +9482,6 @@ fn a_loft_connector_turns_the_square_to_circle_walls_and_none_change_nothing() {
 }
 
 #[cfg(feature = "solidcore")]
-<<<<<<< HEAD
-=======
 /// One of the four ruled patches of an oloid (#30146): R = 30, circle 1 about (-R/2, 0, 0) in the
 /// XZ plane, circle 2 about (R/2, 0, 0) in the XY plane. The patch is ruled between the arc of
 /// circle 1 from t = 60 to 180 degrees and the arc of circle 2 from s = 0 to 120 degrees; its
@@ -9648,7 +9594,6 @@ fn an_oloid_lofted_mirrored_and_stitched_is_one_closed_solid_of_its_volume() {
 }
 
 #[cfg(feature = "solidcore")]
->>>>>>> nguyenhien
 /// An end angle of 20 degrees at the square turns the walls outwards where they leave it: a
 /// valid solid that holds more than the plain loft (#16528).
 #[test]
@@ -9767,8 +9712,6 @@ fn a_loft_s_continuity_defaults_to_g0_and_is_kept() {
     assert_eq!(rim_seam(&mut s).0, "g2");
 }
 
-<<<<<<< HEAD
-=======
 /// To [`stock_and_small_circle`], `Rail` on XZ: the arc `bow` from Stock's top rim at
 /// (10, 0, 10) to the small circle at (5, 0, 30), leaving the rim straight up (its centre at
 /// (C, 0, 10) with C = 10 − R, and through (5, 0, 30): (R − 5)² + 20² = R², so R = 42.5), and
@@ -9858,7 +9801,6 @@ fn a_loft_along_a_rail_meets_the_extrusion_below_with_the_continuity_asked() {
     }
 }
 
->>>>>>> nguyenhien
 /// A loft end above g0 on a body's face follows the faces beside it (#20545). Straight walls
 /// square to the face (a disc's cylinder, an ellipse's splines extruded along the face's
 /// normal) take g1 to g3 as the face's extrusion does. Walls drafted at one angle (a disc and a
@@ -10131,8 +10073,6 @@ fn a_loft_given_last_section_first_builds_the_same_shaped_body() {
     assert_eq!(body.face_count(), a.1);
 }
 
-<<<<<<< HEAD
-=======
 fn dome_with_a_mark_sketch(s: &mut Session) {
     run(s, "sketch.create", json!({"plane": {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}, "name": "Profile"}));
     run(s, "sketch.spline.control_point", json!({"points": [[24, 0], [24, 18], [12, 28], [0, 28]]}));
@@ -10242,7 +10182,6 @@ fn emboss_refuses_a_face_point_on_a_mesh_body() {
     assert!(e.contains("lies on no face of the target bodies"), "{e}");
 }
 
->>>>>>> nguyenhien
 // #28212: `snap_point`'s `edge_mid` samples a body's edges only while the box that holds them is
 // no farther from the point than the nearest edge found so far. The midpoint it snaps to is the
 // one the full scan found, bit for bit, at every point.
@@ -10732,8 +10671,6 @@ fn the_tip_a_block_leaves_of_a_cone_is_measured() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A draft the kernel refuses at a face says which: the four walls of a post 10 × 10 × 50
 /// drafted 20° about its bottom meet before the top, and the kernel names the -X wall, whose
 /// edge closes to nothing. The error lists it (body, face, name, the feature that made it, its
@@ -10875,7 +10812,6 @@ fn a_refused_face_is_listed_on_the_new_name_of_its_body() {
     assert_eq!(on(&s), "Column");
 }
 
->>>>>>> nguyenhien
 /// A wedge whose top face slopes across the axis of a Ø4.2 x 15 hole at the origin, the hole
 /// naming the wedge alone, and `Block`, another body, inside the wedge beside the entry point:
 /// from y = -1 out and up to 0.5 mm over the entry face's plane.
@@ -11146,8 +11082,6 @@ mod dome_emboss {
         assert_eq!(classes, [PointClass::Inside, PointClass::Outside]);
     }
 
-<<<<<<< HEAD
-=======
     /// An emboss that takes the slab cropped under its profiles names the offset family in its saved
     /// tag, as one that offsets the whole face does (#34218): the slab is an offset of the face's
     /// pieces, so a build whose offset makes another evaluates the emboss again. The dome's face
@@ -11164,7 +11098,6 @@ mod dome_emboss {
         assert!(tag.iter().any(|(family, _)| *family == "offset"), "{tag:?}");
     }
 
->>>>>>> nguyenhien
     /// Over the pole, the dome's emboss is refused by name.
     #[test]
     fn an_emboss_over_a_dome_s_pole_is_refused_by_name() {
@@ -11385,8 +11318,6 @@ fn a_rib_reads_its_chain_however_its_curves_were_drawn_and_listed() {
         assert!((v - 1760.).abs() < 1e-3, "{curves:?}: {v}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #34691: a triangle whose sides are 40, 70 and 30 lies flat. The extrude is warned, as the
 /// sliver it makes is only what the solver's tolerance leaves, at any size and however the profile
@@ -11563,4 +11494,3 @@ fn a_combine_join_of_a_shown_tool_into_a_hidden_target_shows_the_result() {
     run(&mut s, "solid.combine", json!({"target": "bottom_plate", "tools": ["post"], "operation": "join"}));
     assert_eq!(shown_bodies(&s), [("bottom_plate".to_string(), true), ("top_plate".to_string(), false)]);
 }
->>>>>>> nguyenhien

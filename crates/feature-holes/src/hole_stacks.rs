@@ -1256,8 +1256,6 @@ fn apart(a: &Bore, b: &Bore) -> f64 {
     at(a.t[0]).max(at(a.t[1])).max(at(b0)).max(at(b1))
 }
 
-<<<<<<< HEAD
-=======
 /// `bores` with each of `whole` in place of the pieces of it: a bore the faces give only in
 /// part (a modelled thread's groove breaks its wall into strips) is given by the caller whole.
 /// The round bores of its diameter on its line that meet it are those pieces; their extent
@@ -1282,7 +1280,6 @@ pub fn with_whole(mut bores: Vec<Bore>, whole: &[Bore]) -> Vec<Bore> {
     bores
 }
 
->>>>>>> nguyenhien
 /// Whether a slot lies along the line through `p` along `axis`: parallel, within `tol` across.
 fn line_takes_slot(sl: &Bore, axis: Vec3, p: Vec3, tol: f64) -> bool {
     #[cfg(test)]

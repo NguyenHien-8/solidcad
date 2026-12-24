@@ -1045,16 +1045,6 @@ fn toast_stays_in_free_content_above_history_and_navigation() {
                         view.max.y = (view.bottom() - clearance).max(view.top());
                     }
                     let free = corner_free(view, &obstacles);
-<<<<<<< HEAD
-                    if let Some(toast) = crate::scenario::rect_of("toast") {
-                        assert!(toast.is_finite() && toast.is_positive());
-                        assert!(content.contains_rect(toast), "{mode:?}, {scale}, {width}x{height}: {toast:?}");
-                        for obstacle in obstacles {
-                            assert!(!toast.intersect(obstacle).is_positive(), "{toast:?} intersects {obstacle:?}");
-                        }
-                        assert!((toast.right() - free.right()).abs() < 0.01, "against the column's right: {toast:?} {free:?}");
-                        assert!((toast.bottom() - free.bottom()).abs() < 0.01);
-=======
                     // Under a tool's window that ends above the corner, the corner itself where
                     // the toast fits there (#27918).
                     let band = super::corner_band(view, &obstacles);
@@ -1066,7 +1056,6 @@ fn toast_stays_in_free_content_above_history_and_navigation() {
                         }
                         let at = |f: Rect| (toast.right() - f.right()).abs() < 0.01 && (toast.bottom() - f.bottom()).abs() < 0.01;
                         assert!(at(free) || band.is_some_and(at), "against the column's right and bottom: {toast:?} {free:?} {band:?}");
->>>>>>> nguyenhien
                     } else {
                         assert!(free.width() < 200.0 || free.height() < 40.0, "toast unexpectedly absent: {free:?}");
                     }
@@ -1121,8 +1110,6 @@ fn toast_card_uses_shell_tokens_wraps_and_rejects_hostile_rects() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A 3D line's end picked for a constraint is ringed where it stands in the world, as a planar
 /// sketch point is.
 #[test]
@@ -1182,7 +1169,6 @@ fn a_3d_point_picked_by_click_for_a_constraint_is_ringed() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn sketch_previews_selection_band_and_number_focus_follow_sketch_accent() {
     for mode in [LayoutMode::Floating, LayoutMode::Docked] {
@@ -3925,8 +3911,6 @@ fn viewport_overlay_describes_the_anchored_status_fixture_and_render_message() {
     assert_eq!(preparing["hints"]["anchor"], json!({"viewport":"centre"}));
 }
 
-<<<<<<< HEAD
-=======
 /// #29997 review: two windows share one egui context, and the agent's chip with its Stop button
 /// is kept per window. A chip drawn in a narrow window at the place where a wider window has a
 /// dimension's value takes no press of the wider window, and still takes those of its own.
@@ -3943,7 +3927,6 @@ fn the_agent_chip_takes_presses_only_in_the_window_it_was_drawn_in() {
     assert!(agent_chip_at(&ctx, narrow, p), "a chip drawn in the other window leaves this one's");
 }
 
->>>>>>> nguyenhien
 /// #7961: an edge's highlight looked up the normals beside it with one pass over every vertex of
 /// the body's mesh per edge (a thread's edge of 296 pieces held a hover 7.6 s). With the mesh's
 /// lookup kept ([`edge_normals_of`]), every edge of a box costs no further pass, and each gets
@@ -3962,8 +3945,6 @@ fn a_kept_lookup_lights_every_edge_of_a_mesh_from_one_pass() {
     assert_eq!(MESH_PASSES.with(std::cell::Cell::get), 1, "one pass for every edge");
     assert_eq!(kept, fresh, "the same normals as the one-edge lookup");
 }
-<<<<<<< HEAD
-=======
 
 /// A tool's window at the right edge that ends above the corner leaves the toasts in the corner,
 /// under it, as without the window (#27918): the strip beside the window is the column's largest
@@ -4014,4 +3995,3 @@ fn corner_toasts_stay_in_the_corner_under_a_window_that_ends_above_it() {
         }
     }
 }
->>>>>>> nguyenhien

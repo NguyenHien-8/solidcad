@@ -333,8 +333,6 @@ pub struct AddParams {
     #[serde(default)]
     #[schemars(with = "StepParams")]
     pub params: Option<StepParams>,
-<<<<<<< HEAD
-=======
     /// The design format the feature is written in, as a design file's `format` names it
     /// (`solidcraft/N`). The format steps between it and this build's run on the feature, as they
     /// run on a design of that format as it opens, so a feature recorded by an older build keeps
@@ -348,7 +346,6 @@ pub struct AddParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(length(max = 1000))]
     pub format_pending: Option<Vec<String>>,
->>>>>>> nguyenhien
 }
 
 /// What `timeline.add` returns.
@@ -413,10 +410,6 @@ pub struct ScriptStep {
 pub struct ScriptAbout {
     /// The design's name.
     pub design: String,
-<<<<<<< HEAD
-    /// The design file format the `timeline.add` steps hold features in.
-    pub format: String,
-=======
     /// The design file format the `timeline.add` steps hold features in. Replaying the script runs
     /// the format steps from it to the replaying build's on each of them (#34235).
     pub format: String,
@@ -424,7 +417,6 @@ pub struct ScriptAbout {
     /// left out when there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub format_pending: Vec<String>,
->>>>>>> nguyenhien
     /// How to replay the script.
     pub replay: String,
     /// The version of SolidCraft that wrote it.

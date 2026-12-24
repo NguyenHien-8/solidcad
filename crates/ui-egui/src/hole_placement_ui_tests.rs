@@ -1204,8 +1204,6 @@ fn hole_presets_dirty_invalid_active_scalars_refuse_overwrite() {
         assert!(preset_dirty_save_enabled(&h));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #36842: a click on an outside curved face lands on the mesh, inside the material.
 #[test]
@@ -1224,4 +1222,3 @@ fn a_pick_just_inside_a_round_boss_drills_on_its_face() {
     h.frames(4);
     assert_eq!(h.app.session.doc.features.len(), 2, "the hole is drilled");
 }
->>>>>>> nguyenhien

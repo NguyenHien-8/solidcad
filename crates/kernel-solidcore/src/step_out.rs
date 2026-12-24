@@ -31,11 +31,7 @@ fn product_header(h: &StepHeader) -> product::Header {
         author: h.author.clone(),
         organization: h.organization.clone(),
         description: if h.description.is_empty() { "SolidCraft model".into() } else { h.description.clone() },
-<<<<<<< HEAD
-        preprocessor_version: "SolidCraft".into(),
-=======
         preprocessor_version: product::PREPROCESSOR.into(),
->>>>>>> nguyenhien
         originating_system: "SolidCraft".into(),
     }
 }
@@ -106,8 +102,6 @@ pub fn step_export_bodies_with_face_names(
     header: &StepHeader,
     face_name: impl Fn(usize, usize) -> String,
 ) -> Result<StepExport> {
-<<<<<<< HEAD
-=======
     export_bodies_keeping(bodies, header, face_name, |_, _| false)
 }
 
@@ -119,18 +113,12 @@ fn export_bodies_keeping(
     face_name: impl Fn(usize, usize) -> String,
     keep_edge: impl Fn(usize, usize) -> bool,
 ) -> Result<StepExport> {
->>>>>>> nguyenhien
     let _span = solidcraft_profile::span("kernel", "step_export_bodies");
     for b in bodies {
         b.body.require_brep("STEP export")?;
     }
-<<<<<<< HEAD
-    let written =
-        product::bodies_with_face_names(bodies.iter().map(export_body).collect(), &product_header(header), face_name).map_err(kernel_error)?;
-=======
     let written = product::bodies_keeping_edges(bodies.iter().map(export_body).collect(), &product_header(header), face_name, keep_edge)
         .map_err(kernel_error)?;
->>>>>>> nguyenhien
     let face_ids = written.face_ids.into_iter().next().ok_or_else(|| KernelError::Failed("STEP export omitted its product face map".into()))?;
     let edge_ids = written.edge_ids.into_iter().next().ok_or_else(|| KernelError::Failed("STEP export omitted its product edge map".into()))?;
     let vertex_ids = written.vertex_ids.into_iter().next().ok_or_else(|| KernelError::Failed("STEP export omitted its product vertex map".into()))?;
@@ -147,16 +135,10 @@ pub fn step_export_bodies_with_pmi(
     face_name: impl Fn(usize, usize) -> String,
     pmi: &StepPmi,
 ) -> Result<StepExport> {
-<<<<<<< HEAD
-    let written = step_export_bodies_with_face_names(bodies, header, face_name)?;
-    let _span = solidcraft_profile::span("kernel", "step_export_pmi");
-    let records: Vec<&Brep> = bodies.iter().map(|b| b.body.record()).collect();
-=======
     let records: Vec<&Brep> = bodies.iter().map(|b| b.body.record()).collect();
     let kept = pmi::edges_named(&records, pmi);
     let written = export_bodies_keeping(bodies, header, face_name, |body, edge| kept.contains(&(body, edge)))?;
     let _span = solidcraft_profile::span("kernel", "step_export_pmi");
->>>>>>> nguyenhien
     let text = pmi::write_pmi(&written.text, &records, &written.face_ids, &written.edge_ids, &written.vertex_ids, pmi)?;
     Ok(StepExport { text, ..written })
 }
@@ -232,8 +214,6 @@ mod tests {
         assert_eq!(text.matches("BREP_WITH_VOIDS").count(), 1, "{text}");
     }
 
-<<<<<<< HEAD
-=======
     /// #36258: whole spheres are written with a pole for their boundary instead of the seam run
     /// out and back, wherever they are: a ball, a hollow ball and a ball void in a box. Each reads
     /// back with its faces, volume and area, closed. A sphere face with a hole in it keeps its
@@ -322,7 +302,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// The uncertainty a file states covers every edge and vertex of its bodies (#11997): STEP
     /// keeps no tolerance per edge, so the context's is the only place an edge's deviation goes.
     /// A body whose edge may lie 3e-3 mm off its faces (its tolerance) was written with its
@@ -1318,8 +1297,6 @@ mod tests {
             assert!(matches!(try_with(edit), Err(KernelError::Invalid(_))), "{what}");
         }
     }
-<<<<<<< HEAD
-=======
 
     /// A closed surface (a full turn of a profile from the axis back to the axis, as a surface:
     /// a can's side and both lids with nothing inside) is written as a surface, a
@@ -1396,7 +1373,6 @@ mod tests {
         assert!(iges.contains("514,"), "closed surface must write IGES 514 shell:\n{iges}");
         assert!(iges.lines().any(|l| l.len() >= 73 && &l[72..73] == "D" && l.starts_with("     514")), "missing 514 directory entry");
     }
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]

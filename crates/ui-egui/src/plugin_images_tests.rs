@@ -112,13 +112,8 @@ fn swatches_keep_pixels_and_cached_textures_until_the_package_is_reloaded() {
     save([137, 61, 23, 128]);
     let images = read_swatches(&dir, &entries);
     let swatch = &images.swatches["oak.png"];
-<<<<<<< HEAD
-    assert_eq!(swatch.image.size, [128, 64]);
-    assert_eq!(swatch.image.pixels[0], egui::Color32::from_rgba_unmultiplied(137, 61, 23, 128));
-=======
     assert_eq!(swatch.image.resolution(), [128, 64]);
     assert_eq!(swatch.image.pixels()[0], egui::Color32::from_rgba_unmultiplied(137, 61, 23, 128));
->>>>>>> nguyenhien
     let ctx = crate::fonts::test_context();
     let texture = swatch.texture(&ctx);
     assert_eq!(swatch.texture(&ctx).id, texture.id);
@@ -430,8 +425,6 @@ fn panel_button_package_icons_load_and_missing_or_refused_images_show_label_alon
     let _ = std::fs::remove_dir_all(root);
     let _ = std::fs::remove_dir_all(cap_dir);
 }
-<<<<<<< HEAD
-=======
 
 /// An RGBA PNG of one colour.
 fn png(width: u32, height: u32) -> Vec<u8> {
@@ -532,4 +525,3 @@ fn a_panel_picture_is_read_off_the_window_thread_and_again_after_an_update() {
     assert!(kept.lock().unwrap().0.len() <= MAX_PANEL_PICTURES);
     let _ = std::fs::remove_dir_all(dir);
 }
->>>>>>> nguyenhien

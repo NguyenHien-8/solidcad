@@ -175,8 +175,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn sided_profile_picks_bound_nonempty_lists_and_total_curve_entries() {
         let valid = |pick: Value| validate_raw(&json!({"features":[{"type":"extrude","profiles":pick}]})).is_ok();
         // An empty curves pick had no side data and remains readable.
@@ -198,7 +196,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_whole_boundary_loop_is_accepted_in_any_written_order() {
         // Any start and either direction of one closed loop name the same region (#6499).
         for curves in
@@ -342,10 +339,7 @@ mod tests {
             outputs: vec!["offset".into()],
             distance: 1.,
             closed: true,
-<<<<<<< HEAD
-=======
             free_ends: false,
->>>>>>> nguyenhien
             topology: None,
         });
         let mut document = Document::new("legacy offset circles");

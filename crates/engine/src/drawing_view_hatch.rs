@@ -23,10 +23,7 @@
 use std::collections::BTreeMap;
 use std::f64::consts::FRAC_PI_4;
 
-<<<<<<< HEAD
-=======
 use cad_geom::vec_geom::{run_along, side_on};
->>>>>>> nguyenhien
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use solidcraft_doc::drawing::hatch::Pattern;
 use solidcraft_doc::drawing::view::Cut;
@@ -37,13 +34,8 @@ use solidcraft_geom::prelude::*;
 use solidcraft_geom::{ArcMap, EPS, Similarity2};
 use solidcraft_kernel::api::record::profile::line_family::LineFamily;
 use solidcraft_kernel::hatch::Mark;
-<<<<<<< HEAD
-use solidcraft_kernel::history::{EdgeOrigin, FaceOrigin, History};
-use solidcraft_kernel::hlr::SilhouetteClip;
-=======
 use solidcraft_kernel::history::{EdgeOrigin, EdgeProv, FaceOrigin, History};
 use solidcraft_kernel::hlr::{SilhouetteClip, Source};
->>>>>>> nguyenhien
 use solidcraft_kernel::{Body, EdgeCurveKind, PlanarPiece};
 use solidcraft_viewport::hatch::{CutPart, HATCH_COLOURS, hatches as pick, seed};
 
@@ -494,8 +486,6 @@ fn traced(section: &Body) -> Option<&History> {
     section.history().filter(|h| h.operands == CUTTER + 1)
 }
 
-<<<<<<< HEAD
-=======
 /// What a section's cut body draws of the part it was cut from, line by line (#33758). The cut is a
 /// new body whose edges and faces are numbered afresh, but a pick on the view names the part's own,
 /// as every command reads it on the whole part.
@@ -616,7 +606,6 @@ pub(crate) mod part_names_made {
     }
 }
 
->>>>>>> nguyenhien
 /// Whether face `index` of `body` is planar, lies in `plane` (within `tol`) and faces against its
 /// normal, out of the side a section keeps.
 fn facing_out_on(body: &Body, index: usize, plane: &Plane, tol: f64) -> bool {
@@ -929,9 +918,6 @@ mod tests {
         let mut state = ModelState::default();
         state.bodies = model_bodies;
         let state = Arc::new(state);
-<<<<<<< HEAD
-        let set = ShownSet { state, bodies: shown_bodies, uncut: None, closed: None, cut: cut_map, section_edges: BTreeMap::new() };
-=======
         let set = ShownSet {
             state,
             bodies: shown_bodies,
@@ -941,7 +927,6 @@ mod tests {
             section_edges: BTreeMap::new(),
             part_names: Default::default(),
         };
->>>>>>> nguyenhien
         let frame = ViewFrame::new(plane, "1:1".parse().unwrap(), Vec2::new(150.0, 10.0), Vec2::new(200.0, 150.0)).unwrap();
 
         let parallel = hatches(&set, &cut, &frame, LineGroup::DEFAULT);

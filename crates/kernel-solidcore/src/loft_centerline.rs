@@ -17,18 +17,11 @@ use solidcraft_geom::prelude::*;
 
 use crate::body::Body;
 use crate::build::PathSeg;
-<<<<<<< HEAD
-use crate::{KernelError, Result};
-
-/// A centerline segment as solidcore's path piece: a line, or an arc turning the positive way
-/// about its axis. Splines wait for the kernel's frame along a spline.
-=======
 use crate::history::FaceOrigin;
 use crate::{KernelError, Result};
 
 /// A centerline segment as solidcore's path piece: a line, or an arc turning the positive way
 /// about its axis, or an exact rational spline.
->>>>>>> nguyenhien
 fn piece(seg: &PathSeg) -> Result<Piece> {
     match *seg {
         PathSeg::Line { a, b } => Ok(Piece::Line { a: a.into(), b: b.into() }),
@@ -37,36 +30,24 @@ fn piece(seg: &PathSeg) -> Result<Piece> {
             Ok(Piece::Arc { centre: center.into(), axis: axis.into(), start: a.into(), angle })
         }
         PathSeg::Curve { .. } | PathSeg::Bezier(_) => {
-<<<<<<< HEAD
-            Err(KernelError::Invalid("not supported yet: a spline in a loft's centerline (it takes lines and arcs)".into()))
-=======
             use solidcore_ops::sweep::Curve;
             match crate::smlib_sweeps::path_curve(seg)? {
                 Curve::Nurbs { degree, points, knots } => Ok(Piece::Spline { degree, points, knots }),
                 Curve::Line { start, end } => Ok(Piece::Line { a: start, b: end }),
                 _ => Err(KernelError::Invalid("a centerline curve needs a line, arc or rational spline representation".into())),
             }
->>>>>>> nguyenhien
         }
     }
 }
 
 /// A loft through `sections` (2…50 closed loops, in order) that follows `centerline`, a chain
-<<<<<<< HEAD
-/// of lines and arcs meeting tangent that crosses the plane of every section once, in the
-/// sections' order.
-pub fn loft_along_centerline(sections: &[(Plane, Loop2)], centerline: &[PathSeg]) -> Result<Body> {
-=======
 /// of lines, arcs and splines meeting tangent that crosses the plane of every section once, in the
 /// sections' order. `homogeneous_spacing` as [`crate::LoftShape::homogeneous_spacing`].
 pub fn loft_along_centerline(sections: &[(Plane, Loop2)], centerline: &[PathSeg], homogeneous_spacing: bool) -> Result<Body> {
->>>>>>> nguyenhien
     let _span = solidcraft_profile::span("kernel", "loft_along_centerline");
     if centerline.is_empty() || centerline.len() > 1000 {
         return Err(KernelError::Invalid("a loft's centerline needs 1…1000 curves".into()));
     }
-<<<<<<< HEAD
-=======
     let context = |e: String| {
         if centerline.iter().any(|s| matches!(s, PathSeg::Curve { .. } | PathSeg::Bezier(_))) {
             KernelError::Invalid(format!("a spline in a loft's centerline: {e}"))
@@ -74,17 +55,12 @@ pub fn loft_along_centerline(sections: &[(Plane, Loop2)], centerline: &[PathSeg]
             KernelError::Invalid(e)
         }
     };
->>>>>>> nguyenhien
     let pieces = centerline.iter().map(piece).collect::<Result<Vec<_>>>()?;
     let planes: Vec<Plane> = sections.iter().map(|(p, _)| *p).collect();
     // A section is at the crossing of its plane nearest its middle (the two ends of a U bend
     // lie in one plane).
     let middles: Vec<[f64; 3]> = sections.iter().map(|(p, l)| p.to_world(l.centroid()).into()).collect();
-<<<<<<< HEAD
-    let straight = straightened_planes(&pieces, &planes, &middles).map_err(|e| KernelError::Invalid(e.to_string()))?;
-=======
     let straight = straightened_planes(&pieces, &planes, &middles).map_err(|e| context(e.to_string()))?;
->>>>>>> nguyenhien
     if straight.len() != sections.len() {
         return Err(KernelError::Invalid("loft sections".into()));
     }
@@ -101,9 +77,6 @@ pub fn loft_along_centerline(sections: &[(Plane, Loop2)], centerline: &[PathSeg]
             planes.get(given).map(|p| (*p, section)).ok_or_else(|| KernelError::Invalid("loft sections".into()))
         })
         .collect::<Result<Vec<_>>>()?;
-<<<<<<< HEAD
-    crate::smlib_sweeps::loft_centerline(&matched, first, &pieces)
-=======
     crate::smlib_sweeps::loft_centerline(&matched, first, &pieces, homogeneous_spacing)
 }
 
@@ -131,7 +104,6 @@ pub fn loft_sheet_along_centerline(sections: &[(Plane, Loop2)], centerline: &[Pa
     // The walls' history over the loft's sections, not over the solid they were taken from.
     let history = crate::boolean_record::through(&sheet, 0, solid.history());
     Ok(sheet.with_checked_history(history, &[]))
->>>>>>> nguyenhien
 }
 
 /// Whether `rail` (a polyline) runs through the middle of every one of `sections` (closed loops

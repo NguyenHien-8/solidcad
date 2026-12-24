@@ -154,11 +154,7 @@ fn clip_at_fold(major: f64, radius: f64, lo: f64, hi: f64) -> Option<(f64, f64)>
     let mut parts = [(-fold, fold), (360.0 - fold, 360.0 + fold)]
         .into_iter()
         .map(|(a, b)| (lo.max(a), hi.min(b)))
-<<<<<<< HEAD
-        .filter(|(a, b)| a <= b);
-=======
         .filter(|(a, b)| a < b);
->>>>>>> nguyenhien
     match (parts.next(), parts.next()) {
         (Some(part), None) => Some(part),
         _ => None,
@@ -419,8 +415,6 @@ mod tests {
         Kernel::default()
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn a_fold_boundary_touch_has_no_width() {
         let fold = atan2(3.0_f64.sqrt(), -1.0).to_degrees();
@@ -436,7 +430,6 @@ mod tests {
         assert_eq!(part, Some((50.0, fold)));
     }
 
->>>>>>> nguyenhien
     /// The support's point at each of 9 parameter pairs and its offset pipe's point, with the
     /// pipe's distance from the edge (`radius` for the pipe).
     fn check_support(

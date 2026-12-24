@@ -640,11 +640,7 @@ fn move_and_hole_recall_rebuild_the_inputs_of_the_remembered_mode() {
     remember(&mut h.app, &rotate);
     let recalled = Dialog::for_command(&h.app, "solid.move").unwrap();
     let labels: Vec<&str> = recalled.inputs.iter().map(|i| i.label).collect();
-<<<<<<< HEAD
-    assert!(labels.contains(&"Axis") && !labels.contains(&"Pivot"), "{labels:?}");
-=======
     assert_eq!(labels, ["Selection", "Axis", "Pivot"], "Rotate's own inputs: its Pivot is the optional one");
->>>>>>> nguyenhien
 
     let mut hole = Dialog::for_command(&h.app, "solid.hole").unwrap();
     if let Kind::Hole { opts, .. } = &mut hole.kind {
@@ -829,11 +825,7 @@ fn extrude_target_bodies_follow_operation_in_the_form() {
             *op = operation;
             *auto_op = false;
         }
-<<<<<<< HEAD
-        super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, operation);
-=======
         super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, operation, true);
->>>>>>> nguyenhien
         for _ in 0..2 {
             scenario::clear_handles();
             let mut out = h.ctx.run_ui(
@@ -913,11 +905,7 @@ fn pick_boxes_open_under_the_control_that_shows_them() {
             *operation = 1;
         }
         d.op_auto.manual = true;
-<<<<<<< HEAD
-        super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, 1);
-=======
         super::targets::set_input(&mut d.inputs, &mut d.active, &mut d.extra, 1, true);
->>>>>>> nguyenhien
     };
     let cases: [(&str, &str, &str, Set); 16] = [
         ("solid.extrude", "dialog:row:Extent Type", TO_OBJECT, to_object),
@@ -1152,11 +1140,7 @@ fn control_role(command: &str, label: &str) -> Option<egui::accesskit::Role> {
         "thread.series" | "Hand" | "thread.interleaved_grooves" | "Extent" | "Chamfer" | "End" if command == "solid.thread" => Role::ComboBox,
         "Automatic size" | "Reverse" | "Other side" | "All Lines" | "Mirror" => Role::CheckBox,
         "Flip alternate cells" if command == "solid.cell_grid" => Role::CheckBox,
-<<<<<<< HEAD
-        "Offset" if command == "frame.end_cap" => Role::CheckBox,
-=======
         "Edge Offset" if command == "frame.end_cap" => Role::CheckBox,
->>>>>>> nguyenhien
         "Through all" if command == "solid.cell_grid" => Role::CheckBox,
         "Mode" | "Clip" | "Keep-out clip" | "Dot grid" if command == "solid.cell_grid" => Role::ComboBox,
         "Animate" => Role::Button,
@@ -1237,11 +1221,7 @@ fn living_hinge_cleared_anchor_drops_the_stored_anchor() {
     assert!(args(&h.app, &d).get("anchor").is_none(), "{:?}", d.extra);
 }
 form_case!(mirror, "solid.mirror", ["Operation"]);
-<<<<<<< HEAD
-form_case!(end_cap, "frame.end_cap", ["Thickness", "Direction", "Offset", "Corner Chamfer"]);
-=======
 form_case!(end_cap, "frame.end_cap", ["Thickness", "Direction", "Edge Offset", "Corner Chamfer"]);
->>>>>>> nguyenhien
 form_case!(gusset, "frame.gusset", ["Outline", "First Leg", "Second Leg", "Thickness", "Corner Relief", "Joint Offset", "Thickness Placement"]);
 
 /// The Motion Study's and Motion Trace's hints read in the user's language: the dialogs drew them
@@ -1382,8 +1362,6 @@ fn rectangular_pattern_takes_features_from_every_history_layout() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #32080: Object Type Faces in Rectangular Pattern sends the picked faces and their body, Path
 /// offers no Faces, and Edit Feature shows the picks again.
 #[test]
@@ -1432,7 +1410,6 @@ fn a_rectangular_pattern_takes_picked_faces_and_edits_them() {
     assert_eq!(d.inputs[0].label, "Objects", "a path pattern copies no faces");
 }
 
->>>>>>> nguyenhien
 /// #13170: with the History in the Browser, a click on one of its feature rows goes to the open
 /// Pattern or Mirror dialog like a click in the bottom or left History.
 #[test]
@@ -1662,8 +1639,6 @@ fn a_new_rib_starts_with_extend_ends_off() {
         assert!(matches!(&d.kind, Kind::Rib { extend: false, .. }), "{command}");
     }
 }
-<<<<<<< HEAD
-=======
 #[test]
 fn rib_and_web_default_to_join_and_can_keep_a_new_body() {
     let h = Harness::new();
@@ -1687,7 +1662,6 @@ fn rib_and_web_send_the_new_body_option() {
     }
 }
 
->>>>>>> nguyenhien
 form_case!(web, "solid.web", ["Direction", "Thickness", "Depth"]);
 form_case!(emboss, "solid.emboss", ["Depth", "Type", "Offset X", "Offset Y", "Angle"]);
 form_case!(
@@ -2291,11 +2265,7 @@ form_case!(surface_ruled, "surface.ruled", ["Distance", "Type", "Corners"]);
 form_case!(surface_stitch, "surface.stitch", ["Tolerance"]);
 form_case!(surface_fair, "surface.fair", ["ui.fair_strength", "ui.fair_iterations", "Tolerance"]);
 form_case!(surface_match, "surface.match", ["Continuity"]);
-<<<<<<< HEAD
-form_case!(surface_fillet, "surface.fillet", ["Radius", "ui.trim"]);
-=======
 form_case!(surface_fillet, "surface.fillet", ["Type", "Radius", "ui.trim"]);
->>>>>>> nguyenhien
 form_case!(surface_chamfer, "surface.chamfer", ["Chamfer Type", "Distance", "ui.trim"]);
 form_case!(thicken, "surface.thicken", ["Thickness", "Direction", "Operation"]);
 form_case!(surface_extend, "surface.extend", ["Extent Type", "Distance", "Continuity"]);
@@ -2918,8 +2888,6 @@ fn trim_editor_keeps_a_fixed_plane_on_a_sheet_in_another_component() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Edit Feature, from the root, of a trim of three sheets (#34049) that sit in a moved part:
 /// the third sheet's point to keep is saved in the trimmed sheet's frame, as the first other
 /// sheet's is, and the window sends it back where it is shown. OK without a change keeps the
@@ -2977,7 +2945,6 @@ fn trim_editor_keeps_the_further_sheets_points_in_a_moved_part() {
     }
 }
 
->>>>>>> nguyenhien
 /// Trim's kept fixed plane is dropped when another tool is picked, by a click or a box, so
 /// deselecting the replacement does not bring the old plane back.
 #[test]
@@ -3613,8 +3580,6 @@ fn transform_face_accepts_a_curved_display_pick_and_disables_ok_for_invalid_fiel
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #33734: a face of a mesh body in the Transform Face dialog gets a message that names the body
 /// and Convert Mesh, not one that asks for another point.
 #[test]
@@ -3632,7 +3597,6 @@ fn transform_face_on_a_mesh_body_names_convert_mesh() {
     assert_eq!(scenario::count_of("dialog:ok:enabled"), Some(0.0));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn draft_rejects_faces_from_different_bodies() {
     let h = Harness::new();
@@ -3793,13 +3757,8 @@ fn path_pattern_dialog_edit_keeps_an_older_designs_orientation() {
 }
 
 /// The Rectangular Pattern dialog shows each direction as its own group, with its pick, Quantity,
-<<<<<<< HEAD
-/// Spacing and (for features) Alignment in the same order for both directions, under a heading
-/// that separates the two (#9634).
-=======
 /// Spacing and Alignment in the same order for both directions, for bodies and features alike
 /// (#36068), under a heading that separates the two (#9634).
->>>>>>> nguyenhien
 #[test]
 fn rectangular_pattern_groups_each_direction_in_the_same_order() {
     let mut h = Harness::new();
@@ -3815,13 +3774,7 @@ fn rectangular_pattern_groups_each_direction_in_the_same_order() {
         let group = |n: &str, rows: [&str; 3]| {
             let mut keys = vec![format!("dialog:section:Direction {n}")];
             keys.extend(rows.iter().map(|row| format!("dialog:row:{row}")));
-<<<<<<< HEAD
-            if features {
-                keys.push(format!("dialog:row:{}", if n == "1" { "Alignment" } else { "Alignment 2" }));
-            }
-=======
             keys.push(format!("dialog:row:{}", if n == "1" { "Alignment" } else { "Alignment 2" }));
->>>>>>> nguyenhien
             keys
         };
         let mut order = vec![format!("dialog:row:{objects}")];
@@ -6307,8 +6260,6 @@ fn a_new_pattern_of_a_components_first_placement_is_a_timeline_feature() {
     assert!(p.get("components").is_none(), "{p}");
 }
 
-<<<<<<< HEAD
-=======
 /// #34451: the Pattern window says two placements of one part are placed once only when the
 /// engine places them once: not at the root, where they are one pattern, but with a component
 /// placed moved active, where the engine keeps no pattern of picked placements. A part's first
@@ -6386,7 +6337,6 @@ fn editing_the_quantity_of_a_pattern_of_a_placement_in_a_subassembly_keeps_its_c
     assert_eq!(listed(&h), (components, 3), "the pattern keeps its component and places one more copy");
 }
 
->>>>>>> nguyenhien
 /// Editing a body pattern can switch it to a component: OK redefines the same feature, without
 /// the body copies' options (#22942).
 #[test]
@@ -7109,8 +7059,6 @@ fn editing_a_surface_offset_keeps_its_tolerance() {
     assert_eq!(app.session.doc.feature(id).unwrap().kind, before);
 }
 
-<<<<<<< HEAD
-=======
 /// A refusal's head line is the short sentence of the agreed design, not the kernel's words:
 /// "Can't draft one face at 20°.", the count for more than one, the angle without trailing zeros.
 #[test]
@@ -7143,7 +7091,6 @@ fn a_refused_face_is_found_again_by_its_name() {
     assert_eq!(crate::dialogs::refused_face_now(&h.app, "Nothing", before, "F1:-x"), None);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn loft_cylinder_top_and_offset_circle_keep_sections_not_hidden_origin() {
     let mut h = Harness::new();

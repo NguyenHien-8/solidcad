@@ -106,8 +106,6 @@ pub const DEPTH: usize = 32;
 /// How many windows, each four times the last, [`Curve::crossing_reach`] tries.
 pub const CROSSING_WINDOWS: usize = 8;
 
-<<<<<<< HEAD
-=======
 /// How many 1.5x steps [`Curve::crossing_reach`] tries on each one-sided exit search.
 const EXIT_WIDTH_STEPS: usize = 24;
 
@@ -120,7 +118,6 @@ const EXIT_SUBDIV_DEPTH: usize = 6;
 /// Maximum tube evaluations per [`point_past_curve`] check.
 const EXIT_MAX_PIECES: usize = 64;
 
->>>>>>> nguyenhien
 /// The most pieces tried for one bound.
 pub const MAX_PIECES: usize = 4096;
 
@@ -390,13 +387,9 @@ fn spline_breaks_observed(
         });
         charge_optional(Some(work), cost)?;
     }
-<<<<<<< HEAD
-    let (unique, _) = c.knots(None)?;
-=======
     let nurb = c.nurb_ref()?;
     let knt = nurb.knot_vector()?;
     let raw = knt.knots();
->>>>>>> nguyenhien
     let mut logical = 0;
     let mut out = if work.is_some() {
         let mut values = Vec::new();
@@ -406,17 +399,6 @@ fn spline_breaks_observed(
     } else {
         vec![a]
     };
-<<<<<<< HEAD
-    // Iterator order and cut values remain the existing ones.
-    let inside = unique.into_iter().filter(|&t| t > a && t < b);
-    if work.is_some() {
-        for t in inside {
-            crate::curve::curve::p2::proof_vec_capacity(work, &mut out, &mut logical, 1, 8, OP)?;
-            out.push(t);
-        }
-    } else {
-        out.extend(inside);
-=======
     if crate::curve::length_bound::raw_knots_exact(raw) {
         let mut prev: Option<f64> = None;
         for &t in raw {
@@ -457,7 +439,6 @@ fn spline_breaks_observed(
         } else {
             out.extend(inside);
         }
->>>>>>> nguyenhien
     }
     crate::curve::curve::p2::proof_vec_capacity(work, &mut out, &mut logical, 1, 8, OP)?;
     out.push(b);
@@ -495,8 +476,6 @@ fn spline_piece_connected(c: &BSplineCurve, a: f64, b: f64) -> Result<bool> {
     Ok(true)
 }
 
-<<<<<<< HEAD
-=======
 /// Builds a [`Tube`] from its hull control points and rounding bound.
 fn tube_from_hull(pts: &[Vec3], rounding: f64) -> Option<Tube> {
     let (Some(&first), Some(&last)) = (pts.first(), pts.last()) else {
@@ -523,7 +502,6 @@ fn ball_from_tube(tube: Tube) -> Option<(Vec3, f64)> {
     radius.is_finite().then_some((centre, radius))
 }
 
->>>>>>> nguyenhien
 impl Form<'_> {
     /// The parameters to cut `[a, b]` at so that each piece lies in one knot span.
     fn breaks(&self, a: f64, b: f64) -> Result<Vec<f64>> {
@@ -561,8 +539,6 @@ impl Form<'_> {
                 }))
             }
             Form::Spline(c) => {
-<<<<<<< HEAD
-=======
                 if work.is_none() && a < b {
                     if let Ok(nurb) = c.nurb_ref() {
                         if let Ok(knt) = nurb.knot_vector() {
@@ -581,7 +557,6 @@ impl Form<'_> {
                         }
                     }
                 }
->>>>>>> nguyenhien
                 if let Some(work) = work {
                     let cost = proof_spline_counts(c)
                         .and_then(|(k, _, _)| k.checked_mul(4)?.checked_add(1));
@@ -625,21 +600,6 @@ impl Form<'_> {
                     points.extend(pts);
                     rounding = rounding.max(e);
                 }
-<<<<<<< HEAD
-                let (Some(&first), Some(&last)) = (points.first(), points.last()) else {
-                    return Ok(None);
-                };
-                charge_optional(work, u64::try_from(points.len()).ok())?;
-                let reach = points
-                    .iter()
-                    .fold(0.0_f64, |m, &p| m.max(segment_distance(p, first, last)));
-                let rho = reach + 2.0 * sqrt3 * rounding;
-                Ok(rho.is_finite().then_some(Tube {
-                    a: first,
-                    b: last,
-                    rho,
-                }))
-=======
                 if points.is_empty() {
                     return Ok(None);
                 }
@@ -803,7 +763,6 @@ impl<'c> PieceBallPrep<'c> {
                     .hull_with(x, y, tube_from_hull)
                     .flatten()
                     .and_then(ball_from_tube))
->>>>>>> nguyenhien
             }
         }
     }
@@ -827,8 +786,6 @@ fn angle(a: Vec3, b: Vec3) -> f64 {
     det::atan2(a.cross(b).length(), a.dot(b))
 }
 
-<<<<<<< HEAD
-=======
 /// A cone of the directions in which a curve's points beside one of them are seen from it
 /// ([`Curve::chord_cone`]).
 #[derive(Debug, Clone, Copy)]
@@ -883,7 +840,6 @@ fn control_pieces(form: &Form<'_>, a: f64, b: f64) -> Result<Option<Vec<Piece>>>
     Ok(Some(pieces))
 }
 
->>>>>>> nguyenhien
 impl Curve {
     /// Proves that two native curves have no common point. Each parameter rectangle
     /// is discarded only when outward native hull boxes separate it on a coordinate axis.
@@ -911,11 +867,7 @@ impl Curve {
     ///
     /// # Errors
     /// The kernel's cancellation.
-<<<<<<< HEAD
-    pub(crate) fn proved_apart(
-=======
     pub fn proved_apart(
->>>>>>> nguyenhien
         &self,
         k: &Kernel,
         interval: Extent1d,
@@ -1012,51 +964,16 @@ impl Curve {
         let Some(form) = form(self) else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        let sqrt3 = 3.0_f64.sqrt();
-        // the pieces' control points, each piece with the rounding of its points
-        let mut pieces: Vec<(Vec<Vec3>, f64)> = Vec::new();
-        match &form {
-            Form::Line(l) => {
-                let Some([(p, ep), (q, eq)]) = l.segment_over(&Extent1d::from_min_max(a, b)) else {
-                    return Ok(None);
-                };
-                pieces.push((vec![p, q], ep.max(eq)));
-            }
-            Form::Spline(c) => {
-                let Some(cuts) = soft(spline_breaks(c, a, b))? else {
-                    return Ok(None);
-                };
-                for w in cuts.windows(2) {
-                    let [x, y] = *w else { continue };
-                    if y <= x {
-                        continue;
-                    }
-                    let Some(hull) =
-                        soft(Span::of(c, 0.5 * (x + y)))?.and_then(|span| span.hull(x, y))
-                    else {
-                        return Ok(None);
-                    };
-                    pieces.push(hull);
-                }
-            }
-        }
-=======
         let Some(pieces) = control_pieces(&form, a, b)? else {
             return Ok(None);
         };
->>>>>>> nguyenhien
         let (Some(first), Some(last)) = (
             pieces.first().and_then(|(p, _)| p.first().copied()),
             pieces.last().and_then(|(p, _)| p.last().copied()),
         ) else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        let rounding = pieces.iter().fold(0.0_f64, |m, (_, e)| m.max(*e)) * sqrt3;
-=======
         let rounding = pieces.iter().fold(0.0_f64, |m, (_, e)| m.max(*e)) * 3.0_f64.sqrt();
->>>>>>> nguyenhien
         let chord = last - first;
         let length = chord.length();
         if length.is_nan() || length <= 2.0 * rounding {
@@ -1125,15 +1042,7 @@ impl Curve {
         let Some(tube) = soft(form.tube(a, b))?.flatten() else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        let centre = (tube.a + tube.b) * 0.5;
-        let half = 0.5 * (tube.b - tube.a).length();
-        let size = tube.a.length() + tube.b.length();
-        let radius = (half + tube.rho + gamma(4) * size) * (1.0 + gamma(4));
-        Ok(radius.is_finite().then_some((centre, radius)))
-=======
         Ok(ball_from_tube(tube))
->>>>>>> nguyenhien
     }
 
     /// Not upstream (#19680): a segment and a radius that enclose the piece of this curve
@@ -1156,8 +1065,6 @@ impl Curve {
             .filter(|t| t.rho.is_finite())
             .map(|t| ([t.a, t.b], t.rho)))
     }
-<<<<<<< HEAD
-=======
 }
 
 /// Certified lower bound on the Euclidean distance from `q` to any point on the segment
@@ -1291,7 +1198,6 @@ impl Curve {
         let d = (p1 - p0).length();
         Ok(d.is_finite() && d > 2.0 * tol)
     }
->>>>>>> nguyenhien
 
     /// How far along `edge` the crossing of this curve with it is known, enclosed: this
     /// curve at parameter `t` and `edge` at `s` meet at `p`, each known to `tolerance`
@@ -1303,11 +1209,6 @@ impl Curve {
     /// stay in a cone of half angle `alpha` about an axis leaves its window no nearer `p`
     /// than its window's end times `cos alpha`; an end of the curve's own domain covers
     /// everything). `theta` is the angle between the two cones' axes (as lines) less both
-<<<<<<< HEAD
-    /// half angles ([`Curve::tangent_cone`]). Returns the reach; `None` where no window
-    /// proves one: the curves may run along each other, or have no hull. How far `edge`
-    /// strays from its tangent line within the reach is [`Curve::stray_from_line`].
-=======
     /// half angles ([`Curve::tangent_cone`]).
     ///
     /// When the symmetric tangent-cone window does not prove a reach (for instance a curved
@@ -1320,7 +1221,6 @@ impl Curve {
     /// where no window proves one: the curves may run along or graze each other within
     /// `tolerance`, or have no hull. How far `edge` strays from its tangent line within the
     /// reach is [`Curve::stray_from_line`].
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -1334,23 +1234,6 @@ impl Curve {
         p: Vec3,
         tolerance: f64,
     ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-        if !(tolerance > 0.0 && tolerance.is_finite() && t.is_finite() && s.is_finite()) {
-            return Ok(None);
-        }
-        let domains = [self.natural_interval(), edge.natural_interval()];
-        // the window's first half width on each curve: a few tolerances of length
-        let speed = |c: &Self, at: f64| -> Result<Option<f64>> {
-            Ok(soft(c.evaluate(k, at, 1, true, false))?
-                .and_then(|d| d.get(1).map(|v| v.length()))
-                .filter(|v| v.is_finite() && *v > 0.0))
-        };
-        let (Some(v_c), Some(v_e)) = (speed(self, t)?, speed(edge, s)?) else {
-            return Ok(None);
-        };
-        let mut width = 4.0 * tolerance;
-        for _ in 0..CROSSING_WINDOWS {
-=======
         self.crossing_reach_within(k, t, edge, s, p, tolerance, None)
     }
 
@@ -1407,18 +1290,13 @@ impl Curve {
         };
         let mut width = 4.0 * tolerance;
         'symmetric: for _ in 0..CROSSING_WINDOWS {
->>>>>>> nguyenhien
             k.check_cancelled(OP)?;
             let mut cones = Vec::new();
             for (c, at, v, domain) in [(self, t, v_c, domains[0]), (edge, s, v_e, domains[1])] {
                 let h = width / v;
                 let (lo, hi) = ((at - h).max(domain.min()), (at + h).min(domain.max()));
                 let Some(cone) = c.tangent_cone(lo, hi)? else {
-<<<<<<< HEAD
-                    return Ok(None);
-=======
                     break 'symmetric;
->>>>>>> nguyenhien
                 };
                 // how far from `p` the window is sure to hold the curve
                 let cos = det::cos(cone.half_angle);
@@ -1435,11 +1313,7 @@ impl Curve {
                 cones.push((cone, covered));
             }
             let [(cone_c, covered_c), (cone_e, covered_e)] = cones.as_slice() else {
-<<<<<<< HEAD
-                return Ok(None);
-=======
                 break;
->>>>>>> nguyenhien
             };
             // the angle between the two axes as lines, less both cones
             let between = angle(cone_c.axis, cone_e.axis);
@@ -1453,11 +1327,6 @@ impl Curve {
             }
             width *= 4.0;
         }
-<<<<<<< HEAD
-        Ok(None)
-    }
-
-=======
         self.crossing_reach_by_exit(
             k,
             t,
@@ -1909,7 +1778,6 @@ impl Curve {
         )
     }
 
->>>>>>> nguyenhien
     /// How far this curve strays from the line through `p` along `along` (a tangent of the
     /// curve at parameter `s`, `p` a point near the curve there), enclosed over the curve
     /// from `s` out to `reach` from `p` either way. On each side of `s` a parameter window
@@ -2913,8 +2781,6 @@ mod tests {
         assert_eq!(reach(0.0), None);
     }
 
-<<<<<<< HEAD
-=======
     /// A line that cuts a shallow cap of depth `d` off a circle of radius 0.08 crosses it twice,
     /// `2 h` apart, `h = sqrt(2 r d - d^2)` (tangency-labs/solidcraft#32231). Going from a
     /// crossing towards the other, the circle is `sqrt(r^2 - (h - x)^2) - (r - d)` off the line
@@ -3028,7 +2894,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A unit circle strays from its tangent line at its top by `1 - cos a` at the angle
     /// `a` from it: over a reach of 1e-3 the stray enclosed is at least the 5e-7 of the
     /// circle's points there (the point at 5e-4 rad is 1.25e-7 off, which a stray of zero
@@ -3703,8 +3568,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn piece_ball_prep_matches_curve_piece_ball_bit_for_bit() {
@@ -3811,5 +3674,4 @@ mod tests {
         // 5. Unloaded span entries stay compact (no inline `Span` array reserved per span).
         assert!(size_of::<SpanState>() <= 16);
     }
->>>>>>> nguyenhien
 }

@@ -77,8 +77,6 @@ fn patterned_sphere_cut_matches_two_separate_cuts() {
     let b = volume(&k, &mut separate).unwrap();
     assert!((a - b).abs() <= 1e-9 * a.abs().max(b.abs()), "{a} vs {b}");
 }
-<<<<<<< HEAD
-=======
 
 /// A small honeycomb from #2495. All hexagons
 /// are disjoint and inside the plate: 24 prisms remove area 3 sqrt(3) R^2 / 2
@@ -138,4 +136,3 @@ fn honeycomb_6_by_4_plate_cuts_at_and_away_from_origin() {
         );
     }
 }
->>>>>>> nguyenhien

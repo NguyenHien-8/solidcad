@@ -58,8 +58,6 @@ const MAX_KNOTS: usize = 1 << 18;
 const MAX_COORDINATE: f64 = 1e12;
 /// Below this, in mm, an edge's ends share a place round a cylinder's axis (an axial side).
 const AXIAL_NEAR: f64 = 1e-6;
-<<<<<<< HEAD
-=======
 /// Sample intervals along a curved edge when classifying its dihedral turn.
 const SHARP_EDGE_SAMPLES: usize = 16;
 
@@ -81,7 +79,6 @@ enum EdgeTurnAt {
     /// Faces meet within `min_angle_rad` (tangent or smooth at this sample).
     Smooth,
 }
->>>>>>> nguyenhien
 
 /// The axial extent of a cylinder face's boundary along its axis, measured from its frame's
 /// origin ([`Query::cylinder_axial_extent`]).
@@ -140,11 +137,8 @@ pub enum Loop {
 /// A face of a [`Record`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Face {
-<<<<<<< HEAD
-=======
     /// Certified distance from the parameter net to the definition; absent if unknown.
     pub deviation: Option<f64>,
->>>>>>> nguyenhien
     /// The surface the face's parameters are on: its NURBS form where it has one (`None` where it
     /// could not be read).
     pub parameters: Option<Surface>,
@@ -526,8 +520,6 @@ impl Query {
         accept: f64,
         reach: f64,
     ) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
-<<<<<<< HEAD
-=======
         self.ray_known_with_enclosure(o, d, accept, reach, |_| None)
     }
 
@@ -552,7 +544,6 @@ impl Query {
         reach: f64,
         enclosure: impl Fn(usize) -> Option<(Vec3, Vec3)>,
     ) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
->>>>>>> nguyenhien
         let Some(d) = d.normalized() else {
             return (Vec::new(), None);
         };
@@ -564,14 +555,10 @@ impl Query {
         let mut untested = None;
         for (f, face) in self.record.faces.iter().enumerate() {
             let Some(surface) = face.surface.as_ref() else {
-<<<<<<< HEAD
-                untested = untested.or(Some(f));
-=======
                 if enclosure(f).is_none_or(|(lo, hi)| ray_reaches_box(o, d, lo, hi, accept, reach))
                 {
                     untested = untested.or(Some(f));
                 }
->>>>>>> nguyenhien
                 continue;
             };
             let Some(met) = ray_surface(surface, o, d) else {
@@ -817,8 +804,6 @@ impl Query {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Manifold setup for an edge whose two adjacent faces' dihedral turn is read: each face
     /// `(face_index, face_forward, use_forward)`, the edge's finite increasing interval, and
     /// whether both faces are planes.
@@ -904,7 +889,6 @@ impl Query {
         }
     }
 
->>>>>>> nguyenhien
     /// Whether edge `e` at parameter `t` meets its two adjacent faces (`face0`, `face1`, each
     /// `(face_index, face_forward, use_forward)`) convexly by more than the angle whose cosine is
     /// `cos_max`.
@@ -917,29 +901,6 @@ impl Query {
         cos_max: f64,
         accept: f64,
     ) -> Option<bool> {
-<<<<<<< HEAD
-        let (f0, f0_fwd, u0_fwd) = face0;
-        let (f1, f1_fwd, u1_fwd) = face1;
-        let (pt, deriv) = self.edge_at(e, t)?;
-        let tang = deriv.normalized()?;
-        let n0 = self
-            .face_uv(f0, pt, accept)
-            .and_then(|uv| self.face_normal(f0, uv))?;
-        let n1 = self
-            .face_uv(f1, pt, accept)
-            .and_then(|uv| self.face_normal(f1, uv))?;
-        if n0.dot(n1) >= cos_max {
-            return Some(false);
-        }
-        // In-face direction from edge `e` into each face: `natural_normal x loop_tangent`.
-        let nat0 = if f0_fwd { n0 } else { -n0 };
-        let nat1 = if f1_fwd { n1 } else { -n1 };
-        let u0 = if u0_fwd { tang } else { -tang };
-        let u1 = if u1_fwd { tang } else { -tang };
-        let in0 = nat0.cross(u0);
-        let in1 = nat1.cross(u1);
-        Some(in0.dot(n1) < 0.0 && in1.dot(n0) < 0.0)
-=======
         match self.edge_turn_at(e, face0, face1, t, cos_max, accept)? {
             EdgeTurnAt::Outward => Some(true),
             EdgeTurnAt::Inward | EdgeTurnAt::Smooth => Some(false),
@@ -996,7 +957,6 @@ impl Query {
             (false, true) => Some(false),
             _ => None,
         }
->>>>>>> nguyenhien
     }
 
     /// Parameter spans `[t_lo, t_hi]` along manifold edges of the body whose two adjacent faces
@@ -1005,10 +965,6 @@ impl Query {
     /// full interval; varying curved edges return only their sharp convex parameter spans.
     #[must_use]
     pub fn sharp_convex_edges(&self, min_angle_rad: f64, accept: f64) -> Vec<(usize, [f64; 2])> {
-<<<<<<< HEAD
-        const SAMPLES: usize = 16;
-=======
->>>>>>> nguyenhien
         if !(min_angle_rad.is_finite()
             && min_angle_rad > 0.0
             && min_angle_rad < std::f64::consts::PI)
@@ -1017,65 +973,12 @@ impl Query {
         }
         let cos_max = det::cos(min_angle_rad);
         let mut out = Vec::new();
-<<<<<<< HEAD
-        for (e, edge) in self.record.edges.iter().enumerate() {
-            // Collect up to two distinct adjacent faces.
-            let mut f0: Option<usize> = None;
-            let mut f1: Option<usize> = None;
-            let mut more = false;
-            for &f in &edge.faces {
-                if f0 == Some(f) || f1 == Some(f) {
-                    continue;
-                }
-                if f0.is_none() {
-                    f0 = Some(f);
-                } else if f1.is_none() {
-                    f1 = Some(f);
-                } else {
-                    more = true;
-                    break;
-                }
-            }
-            let (Some(f0), Some(f1)) = (f0, f1) else {
-                continue;
-            };
-            if more {
-                continue;
-            }
-            let Some(u0_fwd) = self.unique_edge_use_forward(f0, e) else {
-                continue;
-            };
-            let Some(u1_fwd) = self.unique_edge_use_forward(f1, e) else {
-                continue;
-            };
-            let Some(f0_fwd) = self.record.faces.get(f0).and_then(|f| f.forward) else {
-                continue;
-            };
-            let Some(f1_fwd) = self.record.faces.get(f1).and_then(|f| f.forward) else {
-                continue;
-            };
-            let [t0, t1] = edge.interval;
-            if !(t0.is_finite() && t1.is_finite() && t1 > t0) {
-                continue;
-            }
-            let face0 = (f0, f0_fwd, u0_fwd);
-            let face1 = (f1, f1_fwd, u1_fwd);
-            let both_planes = matches!(
-                (
-                    self.record.faces.get(f0).and_then(|f| f.surface.as_ref()),
-                    self.record.faces.get(f1).and_then(|f| f.surface.as_ref()),
-                ),
-                (Some(Surface::Plane { .. }), Some(Surface::Plane { .. }))
-            );
-            if both_planes {
-=======
         for e in 0..self.record.edges.len() {
             let Some(pair) = self.sharp_edge_pair(e) else {
                 continue;
             };
             let (face0, face1, [t0, t1]) = (pair.face0, pair.face1, pair.interval);
             if pair.both_planes {
->>>>>>> nguyenhien
                 let mid = 0.5 * (t0 + t1);
                 if self.edge_sharp_convex_at(e, face0, face1, mid, cos_max, accept) == Some(true) {
                     out.push((e, [t0, t1]));
@@ -1085,22 +988,10 @@ impl Query {
             // Curved face pair: sample across `[t0, t1]` (including near both endpoints) so
             // varying-dihedral edges emit only their sharp convex spans rather than whole edges.
             let dt = t1 - t0;
-<<<<<<< HEAD
-            let mut flags = [false; SAMPLES + 1];
-            let mut evaluated = 0usize;
-            for (k, slot) in flags.iter_mut().enumerate() {
-                let frac = match k {
-                    0 => 1e-3,
-                    SAMPLES => 1.0 - 1e-3,
-                    _ => k as f64 / SAMPLES as f64,
-                };
-                let t = t0 + dt * frac;
-=======
             let mut flags = [false; SHARP_EDGE_SAMPLES + 1];
             let mut evaluated = 0usize;
             for (k, slot) in flags.iter_mut().enumerate() {
                 let t = t0 + dt * Self::sharp_edge_sample_frac(k);
->>>>>>> nguyenhien
                 if let Some(sharp) = self.edge_sharp_convex_at(e, face0, face1, t, cos_max, accept)
                 {
                     evaluated += 1;
@@ -1115,42 +1006,25 @@ impl Query {
                 continue;
             }
             let mut k = 0usize;
-<<<<<<< HEAD
-            while k <= SAMPLES {
-=======
             while k <= SHARP_EDGE_SAMPLES {
->>>>>>> nguyenhien
                 if !flags.get(k).copied().unwrap_or(false) {
                     k += 1;
                     continue;
                 }
                 let start_k = k;
-<<<<<<< HEAD
-                while k < SAMPLES && flags.get(k + 1).copied().unwrap_or(false) {
-=======
                 while k < SHARP_EDGE_SAMPLES && flags.get(k + 1).copied().unwrap_or(false) {
->>>>>>> nguyenhien
                     k += 1;
                 }
                 let end_k = k;
                 let lo = if start_k == 0 {
                     t0
                 } else {
-<<<<<<< HEAD
-                    t0 + dt * ((start_k as f64 - 0.5) / SAMPLES as f64)
-                };
-                let hi = if end_k == SAMPLES {
-                    t1
-                } else {
-                    t0 + dt * ((end_k as f64 + 0.5) / SAMPLES as f64)
-=======
                     t0 + dt * ((start_k as f64 - 0.5) / SHARP_EDGE_SAMPLES as f64)
                 };
                 let hi = if end_k == SHARP_EDGE_SAMPLES {
                     t1
                 } else {
                     t0 + dt * ((end_k as f64 + 0.5) / SHARP_EDGE_SAMPLES as f64)
->>>>>>> nguyenhien
                 };
                 if hi > lo {
                     out.push((e, [lo, hi]));
@@ -1529,8 +1403,6 @@ impl Query {
         Some(within_tolerance)
     }
 
-<<<<<<< HEAD
-=======
     /// A parameter net's convex hull, widened by its certified deviation, encloses
     /// the definition only when the face's domain
     /// is contained in the net's domain. This remains useful when its exact surface
@@ -1570,7 +1442,6 @@ impl Query {
         .then_some((lo, hi))
     }
 
->>>>>>> nguyenhien
     /// Whether `uv` lies inside face `f`, decided on its pcurves themselves by the even–odd rule
     /// over all its edge loops. Each loop is the planar loop of its pcurves' Bézier pieces
     /// ([`planar`]), which the kernel says holds a point or not exactly, or refuses
@@ -2776,8 +2647,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn an_unreadable_face_only_affects_rays_that_reach_its_parameter_net() {
         // The unknown patch is in [10,11] x [0,1] with z in [1,2]. It cannot block
         // the wall segment at x=0, but must remain unknown at x=10.5.
@@ -2890,7 +2759,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_ray_meeting_a_faces_plane_off_its_net_misses_it() {
         // A face on the plane z = 1 whose parameter net covers only x = 2 to 3 (y = 0 to 1): the
         // ray up from x = 0 meets the plane, but off the net, so off the face: a definite miss,
@@ -2911,10 +2779,7 @@ mod tests {
         let q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(net),
                 surface: Some(plane),
                 domain: [[0., 1.], [0., 1.]],
@@ -2954,10 +2819,7 @@ mod tests {
         let q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(net),
                 surface: Some(plane),
                 domain: [[0., 1.], [0., 1.]],
@@ -2990,10 +2852,7 @@ mod tests {
         let q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(ball.clone()),
                 surface: Some(ball),
                 domain: [
@@ -3021,10 +2880,7 @@ mod tests {
         let open = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(plane.clone()),
                 surface: Some(plane),
                 domain: [[-1., 1.], [-1., 1.]],
@@ -3056,10 +2912,7 @@ mod tests {
                 faces: vec![0],
             }],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(plane.clone()),
                 surface: Some(plane),
                 domain: [[-1., 1.], [-1., 1.]],
@@ -3093,10 +2946,7 @@ mod tests {
         let q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: None,
                 surface: Some(plane),
                 domain: [[-1., 1.], [-1., 1.]],
@@ -3220,10 +3070,7 @@ mod tests {
         let standard = Query::new(Record {
             edges: vec![seam.clone()],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(cyl.clone()),
                 surface: Some(cyl.clone()),
                 domain: [[0., std::f64::consts::TAU], [0., 4.]],
@@ -3249,10 +3096,7 @@ mod tests {
         let swapped = Query::new(Record {
             edges: vec![seam.clone()],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(cyl.clone()),
                 surface: Some(cyl.clone()),
                 domain: [[0., 4.], [0., std::f64::consts::TAU]],
@@ -3285,10 +3129,7 @@ mod tests {
         let nurbs_q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(nurbs_height_in_u),
                 surface: Some(cyl.clone()),
                 domain: [[0., 1.], [0., 1.]],
@@ -3307,10 +3148,7 @@ mod tests {
         let plane_q = Query::new(Record {
             edges: Vec::new(),
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(plane.clone()),
                 surface: Some(plane),
                 domain: [[0., 1.], [0., 1.]],
@@ -3371,10 +3209,7 @@ mod tests {
             let q = Query::new(Record {
                 edges: vec![bottom.clone(), top],
                 faces: vec![Face {
-<<<<<<< HEAD
-=======
                     deviation: Some(0.0),
->>>>>>> nguyenhien
                     parameters: Some(cyl.clone()),
                     surface: Some(cyl.clone()),
                     domain: [[0., 220.], [0., std::f64::consts::TAU]],
@@ -3425,10 +3260,7 @@ mod tests {
         let q_nurbs = Query::new(Record {
             edges: vec![bottom, nurbs_top],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(cyl.clone()),
                 surface: Some(cyl),
                 domain: [[0., 220.], [0., std::f64::consts::TAU]],
@@ -3502,10 +3334,7 @@ mod tests {
         let q = Query::new(Record {
             edges: vec![bottom.clone(), capped_top],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(cyl.clone()),
                 surface: Some(cyl.clone()),
                 domain: [[0., 12.], [0., std::f64::consts::TAU]],
@@ -3541,10 +3370,7 @@ mod tests {
                 },
             ],
             faces: vec![Face {
-<<<<<<< HEAD
-=======
                 deviation: Some(0.0),
->>>>>>> nguyenhien
                 parameters: Some(cyl.clone()),
                 surface: Some(cyl),
                 domain: [[0., 10.], [0., std::f64::consts::TAU]],

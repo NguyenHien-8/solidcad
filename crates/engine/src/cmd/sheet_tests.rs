@@ -943,8 +943,6 @@ fn a_library_material_flattens_by_its_closed_form_bend_allowance() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A library pick whose radius is under the material's published minimum says so in the design's length unit: 6061-T6 at
 /// 16 ga is 0.0508 in (1.29032 mm) thick with a minimum of twice that, which an inch design says in inches and a
 /// millimetre design in millimetres.
@@ -967,7 +965,6 @@ fn the_note_about_a_radius_under_the_minimum_names_its_lengths_in_the_designs_un
     );
 }
 
->>>>>>> nguyenhien
 #[test]
 fn library_rules_keep_the_values_given_beside_them_and_refuse_what_the_library_lacks() {
     let mut s = Session::default();
@@ -1082,8 +1079,6 @@ fn a_bend_radius_of_0_is_refused_wherever_it_is_given() {
     assert_eq!(s.doc.to_json(), before, "contour");
 }
 
-<<<<<<< HEAD
-=======
 /// A negative bend radius on an edge flange or a path flange is refused for what it is, as it is on a fold, a jog
 /// and a contour flange, and not as a joint that "turns more than 0 and at most a half turn, round a radius of 0 or
 /// more". A radius of 0 keeps its own refusal. Each refusal leaves the design as it was.
@@ -1122,7 +1117,6 @@ fn a_negative_bend_radius_on_an_edge_or_path_flange_is_refused_as_negative() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
->>>>>>> nguyenhien
 /// A bend's angle, radius, gap or setback given as no number or expression (a number past 1e9,
 /// `true`, a list) is refused naming it, never read as left out. Before, an angle of 1e10 bent a
 /// flange or a fold to the default 90° and a radius of `true` took the rule's. Each refusal leaves
@@ -2242,8 +2236,6 @@ fn a_cut_corner_a_hair_from_a_bend_line_refolds() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #35449: after unfolding a slanted-edge flange (`material_outside`, 5 mm sheet, R 20, K 0.44,
 /// 89.3°), cutting across the curved end of the bend zone and refolding must keep the 89.3° R20
 /// bend on one closed solid shell with the cut's material removed, instead of silently dropping
@@ -2284,7 +2276,6 @@ fn a_flat_cut_across_the_curved_bend_end_of_a_slanted_flange_refolds() {
     assert!(body.body.validity().is_empty(), "refolded sheet must be valid: {:?}", body.body.validity());
 }
 
->>>>>>> nguyenhien
 /// #7278 (#2009): a 40 mm inside wall on a 100 x 60 base, its top cut to a slant from z 40 at
 /// x 0 to z 20 at x 100, then a 20 mm edge flange picked on the slanted edge, inside and outside:
 /// the flange runs along that edge, end to end. T 1, R 1, K 0.5, so the folded volume is the flat
@@ -2737,12 +2728,9 @@ fn an_older_designs_fold_gets_its_side_once_as_it_opens_and_keeps_it() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The last design format before folds kept their side (`fold-side-as-before`, format 97).
 const BEFORE_FOLD_SIDE: u32 = 96;
 
->>>>>>> nguyenhien
 /// A fold saved before folds kept their side, with no fixed point, folds the side it folded then
 /// as the design opens (#10606): the larger side of the base itself (x < 60 here), though a tall
 /// flange on the other side holds more of the sheet, which a fold made now keeps.
@@ -2760,20 +2748,11 @@ fn an_older_designs_fold_keeps_the_side_the_build_that_saved_it_kept() {
     assert_eq!(fold_stays(&s), Some(Right));
     let made = bbox(&mut s);
     let volume_made = volume(&mut s);
-<<<<<<< HEAD
-    // The file such a build saved: no side on the fold, and a format before this change's.
-    let mut file: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    strip_stays(&mut file);
-    // The migration is now a released format-97 step, so reproduce a format-96
-    // document instead of editing a pending list that may no longer exist.
-    file["format"] = json!(solidcraft_doc::format::format_string(96));
-=======
     // The file such a build saved: no side on the fold, and a format before this change's (the
     // last without `fold-side-as-before`, which 0.69.0 folded into format 97).
     let mut file: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     strip_stays(&mut file);
     file["format"] = json!(solidcraft_doc::format::format_string(BEFORE_FOLD_SIDE));
->>>>>>> nguyenhien
     file.as_object_mut().unwrap().remove("format_pending");
     let older = solidcraft_doc::Document::from_json(&file.to_string()).unwrap();
     assert!(as_before(&older));
@@ -4317,8 +4296,6 @@ fn edge_flanges_on_either_side_of_a_notch_span_the_side_they_were_picked_on() {
     assert!(e.contains("no free edge of the sheet lies at (100.000, 0.000, 2.000)"), "{e}");
 }
 
-<<<<<<< HEAD
-=======
 /// A hole cut in the flat that only just crosses the line a bend starts at folds with the sheet. Its edge in
 /// the bend starts and ends on that line, and rounding took it for one before the bend: about half the holes
 /// 0.02 to 0.3 mm past the line were refused ("no exact pcurve"). At K 0.5 the hole takes its area times the
@@ -4344,7 +4321,6 @@ fn a_hole_that_only_just_crosses_a_bend_line_folds() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn an_edge_flange_beside_a_ledge_as_tall_as_its_setback_or_a_little_taller_folds() {
     // A 100 x 60 plate (2 mm, K 0.5) with a ledge 3 wide beside the right end of its bottom edge,
@@ -6856,8 +6832,6 @@ fn fold_raises_a_collar_round_an_opening_tab_by_tab() {
     assert!(rel(volume(&mut s), before) < 1e-9, "unfolded {} vs {before}", volume(&mut s));
 }
 
-<<<<<<< HEAD
-=======
 /// #32955: the first fold leaves a notch across its bend and up the standing flange.
 /// Its top is 30 + 5 − (2.5 + 0.44 × 2.5) π/4 = 32.17257 mm above the base.
 /// A return with inside radius 6.2 needs another (6.2 + 0.44 × 2.5) π/4 above it.
@@ -6940,7 +6914,6 @@ fn fold_across_the_two_strips_of_a_notched_flange() {
     assert!((volume(&mut s) - 13000.0).abs() < 0.01);
 }
 
->>>>>>> nguyenhien
 /// The collar as #11903 draws it, each slit ending on the bend line: the slit's end lies in the
 /// bend zone, so the fold is refused naming that corner and how far to move the line, whichever
 /// side the fixed point lies on (on the tab's side, the other side's own reason, not that the
@@ -10195,8 +10168,6 @@ fn an_edge_flange_too_short_for_its_height_datum_or_with_an_unknown_one_is_refus
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn an_edge_flange_on_a_base_shallower_than_its_bends_setback_is_refused() {
     // #34690. T = 2, R = 3, K = 0.5; a 100 × L base and a 90° flange 20 high from the outer
     // sharp, inside position, on the edge y = L. The bend starts (R + T)·tan 45° = 5 in from the
@@ -10260,7 +10231,6 @@ fn a_flange_on_a_base_too_shallow_for_its_bend_saved_by_0_69_0_is_kept_when_open
 }
 
 #[test]
->>>>>>> nguyenhien
 fn an_edge_flange_measured_from_the_tangent_does_not_jump_as_its_angle_passes_90_degrees() {
     // T = 2, R = 2, K = 0.4, height 20 from the tangent, inside position. Before the leg:
     // (R + T)·tan(θ/2) up to 90° (the outer sharp), R + T past it; at 90° both are 4, so the leg,
@@ -12665,20 +12635,12 @@ fn flange_segments_refuse_what_is_not_a_partition() {
             json!({"type":"base","sketch":"Base","segments":[{"from":0,"to":1}]}),
             "segments is only for edge flanges (a base or contour flange has no edge to divide)",
         ),
-<<<<<<< HEAD
-        (edge(json!("x")), "edges[0].segments must list segments {from, to, angle?, height?, flip?}"),
-=======
         (edge(json!("x")), "edges[0].segments must list segments {from, to, angle?, height?, flip?, relief?}"),
->>>>>>> nguyenhien
         (edge(json!([])), "edges[0].segments must list 1…64 segments"),
         (edge(Value::Array(many)), "edges[0].segments must list 1…64 segments"),
         (
             edge(json!([{"from":0,"to":0.5,"radius":"1 mm"},{"from":0.5,"to":1}])),
-<<<<<<< HEAD
-            "edges[0].segments[0]: unknown key `radius` (a segment takes from, to, angle, height and flip)",
-=======
             "edges[0].segments[0]: unknown key `radius` (a segment takes from, to, angle, height, flip and relief)",
->>>>>>> nguyenhien
         ),
         (edge(json!([{"to":0.5},{"from":0.5,"to":1}])), "edges[0].segments[0].from must be a fraction from 0 to 1"),
         (edge(json!([{"from":-0.1,"to":0.5},{"from":0.5,"to":1}])), "edges[0].segments[0].from must be a fraction from 0 to 1"),
@@ -12735,8 +12697,6 @@ fn flange_segments_refuse_what_is_not_a_partition() {
     assert_eq!(error.to_string(), "not supported yet: segments on a curved edge (pick a straight edge of the sheet)");
 }
 
-<<<<<<< HEAD
-=======
 /// Every way a junction relief can be wrong is refused with a message naming the edge and segment,
 /// and the design stays as it was: a relief is a request for a manufacturable flat pattern, so one
 /// that cannot be cut refuses the feature rather than shipping an unrelieved part (FR-13).
@@ -12793,7 +12753,6 @@ fn flange_segment_reliefs_refuse_what_cannot_be_cut() {
     }
 }
 
->>>>>>> nguyenhien
 /// The spec's example: three segments (90°/20 mm, 90°/15 mm, 45°/15 mm) on one edge. Three bends,
 /// the base stepped where the angles differ, and the numbers the spec derives.
 #[test]
@@ -13347,11 +13306,7 @@ fn flange_segments_a_sliver_only_edge_builds_the_whole_edge() {
             let solidcraft_doc::FeatureKind::SheetFlange { edges, .. } = &mut f.kind else { continue };
             for e in edges.iter_mut() {
                 if !e.segments.is_empty() {
-<<<<<<< HEAD
-                    let at = |from: f64, to: f64| solidcraft_doc::FlangeSegment { from, to, angle: None, height: None, flip: None };
-=======
                     let at = |from: f64, to: f64| solidcraft_doc::FlangeSegment { from, to, angle: None, height: None, flip: None, relief: None };
->>>>>>> nguyenhien
                     e.segments = vec![at(0.0, 2.5e-10), at(2.5e-10, 5e-10), at(5e-10, 7.5e-10), at(7.5e-10, 1e-9)];
                 }
             }
@@ -13411,11 +13366,7 @@ fn flange_segments_stored_bounds_outside_the_partition_are_refused() {
                     if !e.segments.is_empty() {
                         e.segments = list
                             .iter()
-<<<<<<< HEAD
-                            .map(|&(from, to)| solidcraft_doc::FlangeSegment { from, to, angle: None, height: None, flip: None })
-=======
                             .map(|&(from, to)| solidcraft_doc::FlangeSegment { from, to, angle: None, height: None, flip: None, relief: None })
->>>>>>> nguyenhien
                             .collect();
                     }
                 }
@@ -14940,8 +14891,6 @@ fn flange_set_backs_follow_parameters_and_bad_ones_are_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A 100 x 60 plate drawn with `hole` (a closed polyline, or a circle by center and radius) near its
 /// edge along y 0, and a 26 mm flange set inside on that edge (2 mm sheet, R 2, K 0.44). The bend's
 /// axis lies R + T = 4 inside both surfaces, at y 4, z −2: the plate's surface (its top) meets the
@@ -15069,7 +15018,6 @@ fn a_slot_under_a_bend_saved_by_0_66_0_says_it_came_out_differently() {
     }
 }
 
->>>>>>> nguyenhien
 /// `sheet.flat_pattern` reports the blank's own length × width (`blank_size_mm`), the
 /// counter-clockwise turn (`blank_angle_deg`, kept to 0.01°) that brings its length horizontal,
 /// and how its axes were chosen (`blank_axes`: `"bends"` or `"min_area"`), while keeping
@@ -15895,8 +15843,6 @@ fn a_return_flange_on_a_slightly_skewed_upstand_builds_and_unfolds() {
     // small corner-mitre difference on the slightly longer skewed upstand/return.
     assert!((skew_vol - rect_vol - 36.0).abs() < 1.0, "skew {skew_vol} vs rect {rect_vol}");
 }
-<<<<<<< HEAD
-=======
 
 /// #34871: an outside edge flange on the far edge of a mitred 90° flange (closed against a 45°
 /// flange) must end where that far edge meets the mitre, leaving one solid instead of a loose
@@ -16151,4 +16097,3 @@ fn a_cut_beside_a_bend_end_keeps_the_strip_it_leaves() {
     run(&mut s, "edit.undo", json!({}));
     holds(&mut s, "rebuilt", cut, 2, ["inside", "outside"]);
 }
->>>>>>> nguyenhien

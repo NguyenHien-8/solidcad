@@ -211,15 +211,6 @@ fn close_button(ui: &egui::Ui, rect: Rect, id: egui::Id, left: Option<f32>) -> e
     response.backing_on_hover_text(label)
 }
 
-<<<<<<< HEAD
-/// The toast: its text in a card at the bottom of `free` (`place` says where), led by `lead`, and,
-/// below the text, a wrapping row of buttons (`actions`, kit buttons), with what `extras` adds (a
-/// close (×) at the top right with its countdown ring, hover texts, a click on the card). Returns
-/// the card, which button was clicked, if any, and where each button is (for handles); `None`
-/// where `free` has no room for it. The buttons and the × are not live while input is blocked
-/// ([`crate::input_blocked`]); none is laid outside the card, whose width is bounded by `free`.
-pub fn show(ui: &egui::Ui, free: Rect, place: Place, text: String, lead: Lead, actions: &[(&str, Action)], extras: Extras<'_>) -> Option<Shown> {
-=======
 /// A toast laid out in `free`, ready to paint: what [`show`] draws.
 struct Laid {
     painter: egui::Painter,
@@ -235,7 +226,6 @@ struct Laid {
 
 /// [`show`]'s layout, nothing drawn: `None` where `free` has no room for the toast.
 fn lay_out(ui: &egui::Ui, free: Rect, place: Place, text: String, actions: &[(&str, Action)], extras: &Extras<'_>) -> Option<Laid> {
->>>>>>> nguyenhien
     // Rects no screen has are rejected too: the corner layout anchors to `free`'s right edge.
     if !free.is_finite() || !free.is_positive() || free.width() <= 40.0 || free.max.x.abs().max(free.max.y.abs()) > 1.0e7 {
         return None;
@@ -286,8 +276,6 @@ fn lay_out(ui: &egui::Ui, free: Rect, place: Place, text: String, actions: &[(&s
     if !size.is_finite() || size.x > free.width() || size.y > free.height() {
         return None;
     }
-<<<<<<< HEAD
-=======
     Some(Laid { painter, galley, sizes, spots, size, row_width, gap, inset, radius })
 }
 
@@ -307,7 +295,6 @@ pub fn show(ui: &egui::Ui, free: Rect, place: Place, text: String, lead: Lead, a
     let Laid { painter, galley, sizes, spots, size, row_width, gap, inset, radius } = lay_out(ui, free, place, text, actions, &extras)?;
     let t = Tokens::get();
     let corner = place == Place::Corner;
->>>>>>> nguyenhien
     let x = if corner { free.right() - size.x * 0.5 } else { free.center().x };
     let r = Rect::from_center_size(pos2(x, free.bottom() - size.y * 0.5), size);
     if !r.is_finite() {

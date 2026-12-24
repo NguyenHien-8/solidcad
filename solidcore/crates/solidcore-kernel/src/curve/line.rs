@@ -2300,17 +2300,12 @@ impl Line {
     }
 
     /// Scales (about the origin, per axis) and then rotates and moves the line
-<<<<<<< HEAD
-    /// (`Transform`); point, unit vector and scale are rebuilt from the images of the
-    /// STEP points at 0 and 1, and an existing NURB is transformed.
-=======
     /// (`Transform`), and transforms an existing NURB. A line used only between its STEP
     /// points at 0 and 1 is rebuilt from their images: each of its points is a mean of the
     /// two, so no further off than they are. Not upstream (tangency-labs/solidcraft#34135):
     /// any other line has its point moved as a point and its step as a vector. Upstream takes
     /// the images there too, and at step `t` their rounding, an ulp of the coordinates, comes
     /// `|1 - t| + |t|` times over (1e-11 at 2e5 grew to 2e-8 on a cone's generator).
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -2324,16 +2319,6 @@ impl Line {
             return Ok(());
         }
 
-<<<<<<< HEAD
-        // Get Anal StartPoint and Line(1.0) point.
-        let mut start = self.point;
-        let mut end = self.evaluate_step_point(1.0);
-
-        // scale the points
-        if let Some(s) = scale {
-            start = start.multiply(s);
-            end = end.multiply(s);
-=======
         // Get Anal StartPoint and Line(1.0) point, and the step between them.
         let mut start = self.point;
         let mut end = self.evaluate_step_point(1.0);
@@ -2344,7 +2329,6 @@ impl Line {
             start = start.multiply(s);
             end = end.multiply(s);
             step = step.multiply(s);
->>>>>>> nguyenhien
         }
 
         // rotate and move the points
@@ -2352,10 +2336,6 @@ impl Line {
         end = rotate_n_move.transform_point(end);
 
         // reset the analytic parameters
-<<<<<<< HEAD
-        self.point = start;
-        self.vector = end - start;
-=======
         let between_the_points = self.anal_domain.min() >= 0.0 && self.anal_domain.max() <= 1.0;
         self.point = start;
         self.vector = if between_the_points {
@@ -2363,7 +2343,6 @@ impl Line {
         } else {
             rotate_n_move.transform_vector(step)
         };
->>>>>>> nguyenhien
         self.scale = self.vector.length();
         self.vector = self.vector.unitize_or_z();
 
@@ -3158,8 +3137,6 @@ mod tests {
         assert_eq!(l.line_vector(), Vec3::new(-1.0, 0.0, 0.0));
     }
 
-<<<<<<< HEAD
-=======
     /// tangency-labs/solidcraft#34135: a move turns an unbounded line's direction and leaves
     /// its length, however far the line is from the origin: a translation keeps both, and a
     /// quarter turn about z takes `(-0.6 c, -0.6 s, 0.8)` to `(0.6 s, -0.6 c, 0.8)`. Read off
@@ -3213,7 +3190,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn segment_requires_distinct_points() {
         assert!(Line::create_line_segment(3, Vec3::ZERO, Vec3::ZERO, None).is_err());

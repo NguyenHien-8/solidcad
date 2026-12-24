@@ -594,11 +594,6 @@ fn collapsed_pole_limit(
         (None, Some((bit, sign))) => Some((bit, (false, sign))),
         _ => None,
     };
-<<<<<<< HEAD
-    let across = match across {
-        Some((bit, across))
-            if ignored(base_singularities(k, surface))?.is_some_and(|s| s & bit != 0) =>
-=======
     // (#28776) and, where the base reads a net, the net proves that side one point
     // ([`net_collapses`]): a short boundary that does not collapse is recorded as collapsed
     // too, and keeps the normal of its actual tangents
@@ -615,7 +610,6 @@ fn collapsed_pole_limit(
         Some((bit, across))
             if ignored(base_singularities(k, surface))?.is_some_and(|s| s & bit != 0)
                 && net_collapses(k, surface, domain, side_of(bit))? != Some(false) =>
->>>>>>> nguyenhien
         {
             Some(across)
         }
@@ -1198,8 +1192,6 @@ impl OffsetSurface {
         extended.copy_and_add_analytics(k)
     }
 
-<<<<<<< HEAD
-=======
     /// `surface` ([`Self::continues_as_itself`]) continued as itself round its axis until it
     /// closes its turn, and along its generator over at least `over`
     /// ([`Self::continue_as_itself`]); `None` for one that closes it already.
@@ -1232,7 +1224,6 @@ impl OffsetSurface {
         Self::continue_as_itself(k, surface, lo, hi).map(Some)
     }
 
->>>>>>> nguyenhien
     /// Exact evaluation copy (no knot fix-up) that takes the current extension, pending
     /// or stored, as main's copy does; the caller validates the complete geometry graph
     /// first.
@@ -2191,23 +2182,6 @@ impl OffsetSurface {
         let cond_uuv = (only_upper_half && hod >= 3) || (!only_upper_half && hu >= 2 && hv >= 1);
         let cond_uvv = (only_upper_half && hod >= 3) || (!only_upper_half && hu >= 1 && hv >= 2);
 
-<<<<<<< HEAD
-        // Exact order-1 L'Hôpital limit at a verified smooth collapsed boundary pole where:
-        // 1. the actual tangents' cross product is below upstream's degeneracy threshold
-        //    (`|bu x bv| < tol`) and negligible compared to the first-order cross-limit
-        //    (`|bu x bv| <= 10 * EFF_ZERO * |N1| * inward_span`), so regular points always
-        //    keep the normal from their actual tangents;
-        // 2. `uv` lies on a boundary verified as collapsed by `base_singularities(k, surface)`
-        //    (fresh even after `reverse`, `swap_uv`, `trim_with_domain`, or extension),
-        //    supplying the exact inward parameter sign `s` (+1 at min, -1 at max);
-        // 3. the collapsed direction satisfies `S_t == S_tt == 0` with non-zero first-order
-        //    cross-limit `N1`; and
-        // 4. the limiting unit normal is constant along the collapsed boundary
-        //    (`||dn/dt|| * span <= 10 * EFF_ZERO`), restricting this path to smooth common-tangent-
-        //    plane poles; sharp cones and non-planar apexes take the limit along the evaluated
-        //    parameter line below (#13610).
-        // For `Simple` evaluation, falling through to `evaluate_1st_derivatives` replaces
-=======
         // Exact order-1 L'Hôpital limit ([`order_one_pole_limit`]) at a smooth collapsed boundary
         // pole where:
         // 1. the actual tangents' cross product is below upstream's degeneracy threshold
@@ -2233,26 +2207,12 @@ impl OffsetSurface {
         // or one this limit declines, takes #13610's limit below ([`collapsed_pole_limit`]),
         // under the same proof that the boundary is one point.
         // Without this, falling through to `evaluate_1st_derivatives` on a smooth pole replaces
->>>>>>> nguyenhien
         // `m_len = |bu x bv|` with an arbitrary ~tol step-off norm and amplifies floating-point
         // noise in `cu`/`cv` into ~1e-5 garbage tangents, hiding the offset surface's pole from
         // `get_singularities` and `is_singularity`. For non-Simple evaluation (`!do_eval_simple`,
         // e.g. `IsoCurve` approximation during `lift_curve` or `local_point_solve`), upstream's
         // linear extrapolation `2 P(h) - P(2 h)` from `h ~ 5e-4` introduces a systematic
         // `-h^2 O''(0)` position error (tens of micrometres at a curved ellipsoid pole),
-<<<<<<< HEAD
-        // breaking seam-loop closure and pushing Newton solvers off the pole; using the exact
-        // limit point, exact non-collapsed tangent, and limiting tangent direction avoids that
-        // bias whenever the offset's non-collapsed tangent stays regular and non-inverted
-        // (while still using step-off extrapolation for 2nd/3rd derivatives when `hod >= 2`).
-        let n0_len = bu.cross(bv).length();
-        let mut exact_pole: Option<(Vec3, Option<Vec3>, Option<Vec3>)> = None;
-        if (!do_eval_simple || (hod <= 1 && !cond_uv))
-            && ((bu_len < tol) ^ (bv_len < tol))
-            && n0_len < tol
-        {
-            let u_degen = bu_len < tol;
-=======
         // breaking seam-loop closure and pushing Newton solvers off the pole; the exact limit
         // point and the exact derivative across the boundary (where it does not vanish) avoid
         // that bias, as does the derivative along the collapsed boundary (`d n'`, or its exact
@@ -2269,165 +2229,11 @@ impl OffsetSurface {
             && ((bu_len < tol) ^ (bv_len < tol))
             && n0_len < tol
         {
->>>>>>> nguyenhien
             let eval_domain = if use_ext {
                 surface.natural_uv_domain_with_nurb(k)?
             } else {
                 domain
             };
-<<<<<<< HEAD
-            let u_tol = 10.0 * EFF_ZERO * (1.0 + eval_domain.x_length());
-            let v_tol = 10.0 * EFF_ZERO * (1.0 + eval_domain.y_length());
-            let boundary = if u_degen {
-                if eval_domain.y_length() > 0.0 && (uv.y - eval_domain.v_min()).abs() <= v_tol {
-                    Some((SS_VMIN, 1.0_f64, eval_domain.y_length()))
-                } else if eval_domain.y_length() > 0.0
-                    && (uv.y - eval_domain.v_max()).abs() <= v_tol
-                {
-                    Some((SS_VMAX, -1.0_f64, eval_domain.y_length()))
-                } else {
-                    None
-                }
-            } else if eval_domain.x_length() > 0.0 && (uv.x - eval_domain.u_min()).abs() <= u_tol {
-                Some((SS_UMIN, 1.0_f64, eval_domain.x_length()))
-            } else if eval_domain.x_length() > 0.0 && (uv.x - eval_domain.u_max()).abs() <= u_tol {
-                Some((SS_UMAX, -1.0_f64, eval_domain.x_length()))
-            } else {
-                None
-            };
-            if let Some((side_bit, s, inward_span)) = boundary {
-                if let Some(base_sing) = ignored(base_singularities(k, surface))? {
-                    if (base_sing & side_bit) != 0 {
-                        if let Some(m3) = ignored(surface.evaluate_simple(
-                            k,
-                            uv,
-                            3,
-                            3,
-                            EvaluateFlags {
-                                u_side: base_u_side,
-                                v_side: base_v_side,
-                                only_upper_half: true,
-                                non_zero_tangents: false,
-                            },
-                        ))? {
-                            let second_zero = if u_degen {
-                                at(&m3, 2, 0)?.length() < tol
-                            } else {
-                                at(&m3, 0, 2)?.length() < tol
-                            };
-                            let buv = at(&m3, 1, 1)?;
-                            let n1 = if u_degen {
-                                buv.cross(bv)
-                            } else {
-                                bu.cross(buv)
-                            };
-                            let n1_len = n1.length();
-                            if second_zero
-                                && n1_len >= tol
-                                && n0_len <= 10.0 * EFF_ZERO * n1_len * inward_span
-                            {
-                                let n = (s * n1) / n1_len;
-                                let (collapsed_dn, collapsed_span) = if u_degen {
-                                    let buuv = at(&m3, 2, 1)?;
-                                    let sn1_u = s * buuv.cross(bv);
-                                    ((sn1_u - n.dot(sn1_u) * n) / n1_len, eval_domain.x_length())
-                                } else {
-                                    let buvv = at(&m3, 1, 2)?;
-                                    let sn1_v = s * bu.cross(buvv);
-                                    ((sn1_v - n.dot(sn1_v) * n) / n1_len, eval_domain.y_length())
-                                };
-                                if collapsed_dn.length() * collapsed_span <= 10.0 * EFF_ZERO {
-                                    if u_degen {
-                                        let ov = if hv >= 1 || (!do_eval_simple && hu >= 1) {
-                                            let bvv = at(&m3, 0, 2)?;
-                                            let buvv = at(&m3, 1, 2)?;
-                                            let n2 = buvv.cross(bv) + 2.0 * buv.cross(bvv);
-                                            let nv = (0.5 * s) * (n2 - n.dot(n2) * n) / n1_len;
-                                            Some(bv + offset_distance * nv)
-                                        } else {
-                                            None
-                                        };
-                                        let non_simple_ok = if do_eval_simple {
-                                            true
-                                        } else {
-                                            let ov_ok = ov.is_none_or(|v| v.length() >= tol);
-                                            let ou_ok = hu == 0
-                                                || (buv.length() > EFF_ZERO
-                                                    && ov.is_some_and(|v| {
-                                                        (s * buv).cross(v).dot(n) > 0.0
-                                                    }));
-                                            ov_ok && ou_ok
-                                        };
-                                        if non_simple_ok {
-                                            let exact_ou = if hu >= 1 {
-                                                Some(if do_eval_simple {
-                                                    offset_distance * collapsed_dn
-                                                } else {
-                                                    (s * buv).unitize()? * (tol * 1.1)
-                                                })
-                                            } else {
-                                                None
-                                            };
-                                            exact_pole = Some((
-                                                b + offset_distance * n,
-                                                exact_ou,
-                                                if hv >= 1 { ov } else { None },
-                                            ));
-                                        }
-                                    } else {
-                                        let ou = if hu >= 1 || (!do_eval_simple && hv >= 1) {
-                                            let buu = at(&m3, 2, 0)?;
-                                            let buuv = at(&m3, 2, 1)?;
-                                            let n2 = bu.cross(buuv) + 2.0 * buu.cross(buv);
-                                            let nu = (0.5 * s) * (n2 - n.dot(n2) * n) / n1_len;
-                                            Some(bu + offset_distance * nu)
-                                        } else {
-                                            None
-                                        };
-                                        let non_simple_ok = if do_eval_simple {
-                                            true
-                                        } else {
-                                            let ou_ok = ou.is_none_or(|u| u.length() >= tol);
-                                            let ov_ok = hv == 0
-                                                || (buv.length() > EFF_ZERO
-                                                    && ou.is_some_and(|u| {
-                                                        u.cross(s * buv).dot(n) > 0.0
-                                                    }));
-                                            ou_ok && ov_ok
-                                        };
-                                        if non_simple_ok {
-                                            let exact_ov = if hv >= 1 {
-                                                Some(if do_eval_simple {
-                                                    offset_distance * collapsed_dn
-                                                } else {
-                                                    (s * buv).unitize()? * (tol * 1.1)
-                                                })
-                                            } else {
-                                                None
-                                            };
-                                            exact_pole = Some((
-                                                b + offset_distance * n,
-                                                if hu >= 1 { ou } else { None },
-                                                exact_ov,
-                                            ));
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if hod <= 1 && !cond_uv {
-            if let Some((pt, exact_ou, exact_ov)) = exact_pole {
-                put(out, 0, pt)?;
-                if let Some(ou) = exact_ou {
-                    put(out, hv + 1, ou)?;
-                }
-                if let Some(ov) = exact_ov {
-                    put(out, 1, ov)?;
-=======
             let limit = order_one_pole_limit(
                 k,
                 surface,
@@ -2493,14 +2299,10 @@ impl OffsetSurface {
                     if hu >= 1 {
                         put(out, hv + 1, bu + offset_distance * pole.regular_dn(bu)?)?;
                     }
->>>>>>> nguyenhien
                 }
                 return Ok(());
             }
         }
-<<<<<<< HEAD
-
-=======
         // (#28776, #30453) a plain evaluation's nonzero derivative along a smooth pole, taken
         // before the step-off below, which borrows the extension the base is read from: the
         // exact one, `d n'`, where it is no shorter than the step-off's threshold (#28777
@@ -2584,7 +2386,6 @@ impl OffsetSurface {
                 }
             }
         }
->>>>>>> nguyenhien
         // only use approx values at poles when not doing a Simple evaluation
         if !do_eval_simple && (bu_len < tol || bv_len < tol) {
             if depth >= MAX_STEPOFF_DEPTH {
@@ -2649,27 +2450,6 @@ impl OffsetSurface {
                 Ok(v0)
             };
 
-<<<<<<< HEAD
-            let (pt, exact_ou, exact_ov) = match exact_pole {
-                Some((pt, ou, ov)) => (pt, ou, ov),
-                None => (extrapolate(0)?, None, None),
-            };
-            put(out, 0, pt)?;
-            if hu >= 1 {
-                let idx = hv + 1;
-                let ou = match exact_ou {
-                    Some(v) => v,
-                    None => extrapolate_tangent(idx)?,
-                };
-                put(out, idx, ou)?;
-            }
-            if hv >= 1 {
-                let ov = match exact_ov {
-                    Some(v) => v,
-                    None => extrapolate_tangent(1)?,
-                };
-                put(out, 1, ov)?;
-=======
             put(out, 0, extrapolate(0)?)?;
             if hu >= 1 {
                 let idx = hv + 1;
@@ -2677,7 +2457,6 @@ impl OffsetSurface {
             }
             if hv >= 1 {
                 put(out, 1, extrapolate_tangent(1)?)?;
->>>>>>> nguyenhien
             }
             if hu >= 2 {
                 let idx = 2 * (hv + 1);
@@ -2705,8 +2484,6 @@ impl OffsetSurface {
             if hv >= 3 {
                 put(out, 3, extrapolate(3)?)?;
             }
-<<<<<<< HEAD
-=======
             // (not upstream, #28776) at a verified smooth pole the point and the derivative
             // across the boundary are the exact limits, not the step-off's extrapolations. The
             // derivative along the collapsed boundary is `d n'` (zero where the normal is constant
@@ -2737,7 +2514,6 @@ impl OffsetSurface {
                     put(out, if pole.u_degen { hv + 1 } else { 1 }, t)?;
                 }
             }
->>>>>>> nguyenhien
             return Ok(());
         }
 
@@ -2770,9 +2546,6 @@ impl OffsetSurface {
         // the base normal's numerator N = Bu x Bv
         let mut n = bu.cross(bv);
         let mut l = n.length();
-<<<<<<< HEAD
-        if l < tol {
-=======
         // (not upstream, #28776) a short numerator is only degenerate where it vanishes: one
         // the base's net proves nonzero ([`proved_base_normal`]) is the regular normal's,
         // where the base's repaired tangents would take a pole's limit (a short boundary
@@ -2811,7 +2584,6 @@ impl OffsetSurface {
             bu = d(1, 0)?;
             bv = d(0, 1)?;
         } else if l < tol {
->>>>>>> nguyenhien
             if let Some((_pnt, du, dv)) =
                 ignored(surface.evaluate_1st_derivatives(k, uv, true, true))?
             {
@@ -2828,16 +2600,12 @@ impl OffsetSurface {
         if !do_eval_simple {
             let bu_length = bu.length();
             let bv_length = bv.length();
-<<<<<<< HEAD
-            let lt = min3(l, bu_length, bv_length);
-=======
             // (#28776) a proved normal stays; only a short tangent is replaced
             let lt = if proved.is_some() {
                 bu_length.min(bv_length)
             } else {
                 min3(l, bu_length, bv_length)
             };
->>>>>>> nguyenhien
             if lt < tol {
                 let norm = surface.evaluate_normal(k, uv, u_side, v_side)?;
                 n = norm;
@@ -2855,11 +2623,7 @@ impl OffsetSurface {
         }
 
         // Leave this tol at SM_EFF_ZERO: that's where output becomes invalid.
-<<<<<<< HEAD
-        if l < EFF_ZERO {
-=======
         if l < EFF_ZERO && proved.is_none() {
->>>>>>> nguyenhien
             return Err(SolidError::surface(OP_EVAL, SurfaceFailure::NoNormal));
         }
 
@@ -3648,15 +3412,9 @@ fn le(a: f64, b: f64) -> bool {
 
 /// A control point and its weight (the fork's `sm_CPt`).
 #[derive(Debug, Clone, Copy)]
-<<<<<<< HEAD
-struct WeightedPoint {
-    p: Point3,
-    w: f64,
-=======
 pub(super) struct WeightedPoint {
     pub(super) p: Point3,
     pub(super) w: f64,
->>>>>>> nguyenhien
 }
 
 /// `x` turned by `t` (radians) about the line through `o` along unit `a` (the fork's
@@ -3670,9 +3428,6 @@ fn turn_about(x: Point3, o: Point3, a: Vec3, t: f64) -> Point3 {
 /// the line through `o` along unit `a`, the circle that ends at `e`: middle, end, middle,
 /// end, ... (the fork's `sm_ArcSpans`; the rational quadratic arc, its middle point where
 /// the end tangents meet at weight `cos(angle / 2)` times the end's).
-<<<<<<< HEAD
-fn arc_spans(e: WeightedPoint, o: Point3, a: Vec3, n: usize, angle: f64) -> Vec<WeightedPoint> {
-=======
 pub(super) fn arc_spans(
     e: WeightedPoint,
     o: Point3,
@@ -3680,7 +3435,6 @@ pub(super) fn arc_spans(
     n: usize,
     angle: f64,
 ) -> Vec<WeightedPoint> {
->>>>>>> nguyenhien
     let c = det::cos(0.5 * angle);
     let foot = o + a * a.dot(e.p - o);
     let mut out = Vec::new();
@@ -4768,8 +4522,6 @@ fn extend_surface(
     extend_from_base(k, surface, uv, current, periodic, singularities)
 }
 
-<<<<<<< HEAD
-=======
 /// The limit of the base's unit normal at a verified order-1 pole ([`order_one_pole_limit`]),
 /// with what the offset's derivatives there are made from.
 struct PoleLimit {
@@ -5242,7 +4994,6 @@ impl PoleLimit {
     }
 }
 
->>>>>>> nguyenhien
 /// `sm_FindNonsingularStepoff`: at a pole of `surface` (a first derivative shorter than
 /// `tol`), the parameter step towards the domain middle (first along the
 /// non-degenerate direction, then along the degenerate one; `0.001`, `0.01`, `0.1` of
@@ -8074,8 +7825,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #28776: a plain evaluation (`evaluate`, which never returns a vanishing first derivative)
     /// of the offset of a smooth order-1 polar cap gives the exact limit point at every parameter
     /// of the pole row, and the limit derivative across it, as the simple evaluation does. It
@@ -8138,7 +7887,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// Regression test (PR #24407 review): a regular parameter `(u, v) = (0, 3/4)` on
     /// `S(u, v) = (a (1/4 + v) u, 100 (v - 3/4), 0)` with `a = EFF_ZERO` has `|S_u| < tol` and
     /// `S_uu = 0`, yet is regular with normal `+Z` (`S_u x S_v = (0, 0, 100 a)`). `evaluate_simple`
@@ -8216,8 +7964,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// #28776 review: a boundary that is short but does not collapse is not a pole. On
     /// `S(u, v) = (u f(v), v, 0)`, `f(v) = 2^-71 - 2^-34 v + 4 v^2` (positive, so the normal is
     /// `+Z` everywhere), `(0, 0)` has `|S_u| = 2^-71` and `N0 = 2^-71 Z` beside the cross limit
@@ -8696,7 +8442,6 @@ mod tests {
         assert_eq!(exact + typed, 8);
     }
 
->>>>>>> nguyenhien
     /// Regression for #30042: `signed_offset_along` recovers the exact signed offset distance
     /// along the base surface's unit normal without adding and subtracting large base-point
     /// coordinates (which loses ULP precision far from the origin).

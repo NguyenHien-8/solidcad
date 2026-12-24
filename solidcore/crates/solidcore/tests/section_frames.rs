@@ -702,8 +702,6 @@ fn closed_or_malformed_sections_are_not_turned() {
         vec![false, false]
     );
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn outward_frames_read_material_span_at_interior_knot_on_trimmed_face() {
@@ -859,4 +857,3 @@ fn outward_frames_read_material_span_at_interior_knot_on_trimmed_face() {
         corner.bend_change
     );
 }
->>>>>>> nguyenhien

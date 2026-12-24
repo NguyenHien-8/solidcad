@@ -235,8 +235,6 @@ impl Vec3Geom for Vec3 {
 /// The squared length under which a line's direction is taken as no direction.
 const NO_DIRECTION_SQ: f64 = 1.0e-24;
 
-<<<<<<< HEAD
-=======
 /// A point's distance to a polyline: the nearest of its segments' own distances.
 #[must_use]
 pub fn polyline_distance(point: Vec3, points: &[Vec3]) -> f64 {
@@ -258,7 +256,6 @@ pub fn moved_distance(from: &[Vec3], to: &[Vec3]) -> f64 {
         .fold(0.0, f64::max)
 }
 
->>>>>>> nguyenhien
 /// The distance of `point` from the line through `line_point` along `line_dir` (not necessarily
 /// a unit vector): its distance from its foot on the line. A direction whose squared length is
 /// below `1e-24` is no direction, and the line's start is the foot. Numbers that are not finite
@@ -275,8 +272,6 @@ pub fn line_point_distance(line_point: Vec3, line_dir: Vec3, point: Vec3) -> f64
     foot.distance(point)
 }
 
-<<<<<<< HEAD
-=======
 /// The point of the line through `through` along `axis` nearest the line of the ray from
 /// `origin` along `direction`, no farther than `reach` from `through`: where a pointer's ray
 /// through the view crosses an axis line drawn through a point. `axis` and `direction` need not
@@ -309,7 +304,6 @@ pub fn axis_line_nearest_ray(
     (s.is_finite() && reach.is_finite()).then(|| through + a * s.clamp(-reach.abs(), reach.abs()))
 }
 
->>>>>>> nguyenhien
 /// The key of the point of `points` nearest `to` (each given with its key): of points equally
 /// near, the first; points whose distance is not finite are passed over. None when none is left.
 #[must_use]
@@ -517,8 +511,6 @@ pub fn end_directions(points: &[Vec2], chord: Vec2) -> (Vec2, Vec2) {
     (first.unwrap_or(chord * -1.0), last.unwrap_or(chord))
 }
 
-<<<<<<< HEAD
-=======
 /// `dir`, or its reverse when `to` lies behind `from` along it (by more than [`EPS`]): the way of
 /// `dir` that points from `from` toward `to`. A `to` level with `from` keeps `dir`.
 #[must_use]
@@ -551,13 +543,10 @@ pub fn run_along(start: Vec3, end: Vec3, points: &[Vec3]) -> Option<f64> {
     Some(high.min(length) - low.max(0.0))
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// The Z line through (1, 2, 3), seen by a ray along -Y from (5, 10, 7): the nearest point
     /// of the line is level with the ray, (1, 2, 7). Held to a reach of 2 it stops at (1, 2, 5).
     /// A ray along Z sees the line end on; so does one within the cosine limit of it.
@@ -580,7 +569,6 @@ mod tests {
         assert_eq!(near(v(f64::NAN, 10., 7.), v(0., -1., 0.), 1e6), None);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_polyline_breaks_only_where_it_enters_the_padded_rectangle() {
         let p = Vec2::new;
@@ -754,8 +742,6 @@ mod tests {
         assert_eq!(nearest_on_polylines(&[], Vec2::new(4.0, 7.0)), None);
     }
 
-<<<<<<< HEAD
-=======
     /// `toward` keeps a direction that points from one point to the other, reverses one that points
     /// away, and keeps it for points level along it (within EPS).
     #[test]
@@ -809,7 +795,6 @@ mod tests {
         assert_eq!(run_along(a, a, &[v(1., 0., 0.)]), None);
     }
 
->>>>>>> nguyenhien
     /// A 100 by 60 rectangle: a vertical line through (40, 20) leaves it at y 0 and y 60, the
     /// stretch between them; a point outside reaches back to the far side; a horizontal line meets
     /// the two upright sides only, not the sides it runs along.

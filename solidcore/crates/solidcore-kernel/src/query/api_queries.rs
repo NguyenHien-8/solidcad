@@ -27,10 +27,7 @@
 //! | [`face_normal_at_point`], [`face_parameters_at_point`], [`face_normal_at_uv`], [`face_normal_at_clamped_uv`], [`face_normal_at_vertex`] | not upstream: trimmed-face membership and the normal in the chosen use's sense |
 //! | [`material_points`] | not upstream: points strictly inside a solid's material, one under each of its faces (a hollow body's too) |
 //! | [`box_max_distance_to_point`] | not upstream: [`Extent3d::max_distance_to_point`] of a box given by two corners |
-<<<<<<< HEAD
-=======
 //! | [`farthest_from_plane`], [`farthest_from_box`] | not upstream: the farthest of some points from a plane or a box, the least an extension from them runs to reach it |
->>>>>>> nguyenhien
 //! | [`face_reach_box`] | not upstream: a face's loose box grown by its tolerance, for ruling faces out of a closest-point search |
 //! | `count_contained_samples`, `edge_piece_points`, `point_in_solid`, `target_curve_crossings` (private) | `sm_CountContainedSamples`, `sm_PointInSolid`, its `BrepCurveSolve` |
 //! | `solution_point` (private) | `SmSolution::GetPoint` |
@@ -934,14 +931,6 @@ pub fn face_bounding_box(k: &Kernel, brep: &Brep, face: FaceId, tight: bool) -> 
 /// Those of [`face_bounding_box`]; [`SolidError::NotFound`] for a dangling id.
 pub fn face_reach_box(k: &Kernel, brep: &Brep, face: FaceId) -> Result<Extent3d> {
     let mut x = face_bounding_box(k, brep, face, false)?;
-<<<<<<< HEAD
-    x.expand_absolute(
-        crate::topology::face::tolerance(brep, face)?.max(crate::geom::tol::ZONE_TOL_3D),
-    );
-    Ok(x)
-}
-
-=======
     x.expand_absolute(face_reach_tolerance(brep, face)?);
     Ok(x)
 }
@@ -1022,7 +1011,6 @@ pub fn face_cylinder_band(
     }))
 }
 
->>>>>>> nguyenhien
 /// Interior face point (`SmApiFaceInternalPoint`). The face's line classifications run
 /// on `brep` in place, so the lazy edits upstream's `const` query makes (UV trim
 /// curves, gap caches, tolerance growth) stay on it. Errors from the face query
@@ -1322,16 +1310,6 @@ pub fn closest_to_points(
 ) -> Result<Vec<Result<MembersClosest>>> {
     let face_keys: Vec<FaceKey> = faces.iter().map(|f| (id, *f)).collect();
     let shape = Shape::new(k, &(id, &*brep), &[], &face_keys, &[], &[])?;
-<<<<<<< HEAD
-    let query = qbrep::BrepQuery::of_brep(brep);
-    let identity = query.effective_identity();
-    let objects = qbrep::LiveBrepObjects::new(brep, &identity, None)?;
-    let k = &*k;
-    let mut found = Vec::new();
-    for &point in points {
-        let options = solve_options(k, SolutionRequested::Single);
-        let one = TopologySolver::shape_point_solve(k, &objects, &shape, point, options).and_then(
-=======
     solve_each(k, brep, points.iter().map(|&point| (&shape, point)))
 }
 
@@ -1371,7 +1349,6 @@ fn solve_each<'s>(
     for (shape, point) in probes {
         let options = solve_options(k, SolutionRequested::Single);
         let one = TopologySolver::shape_point_solve(k, &objects, shape, point, options).and_then(
->>>>>>> nguyenhien
             |solutions| first_members_closest(k, &objects, &solutions, 0, Probe::Point(point)),
         );
         match one {
@@ -2540,8 +2517,6 @@ pub fn box_max_distance_to_point(a: Point3, b: Point3, point: Point3) -> Result<
         .ok_or_else(|| SolidError::invalid_input(OP, "non-finite point"))
 }
 
-<<<<<<< HEAD
-=======
 /// The farthest of the points `from` from the plane through `origin` square to `normal` (any
 /// length): how long an extension from them must be, at the least, to reach the plane from
 /// each, a path on a surface being never shorter than the straight distance (not upstream).
@@ -2627,7 +2602,6 @@ pub fn farthest_from_box(from: &[Point3], a: Point3, b: Point3) -> Result<f64> {
     }
 }
 
->>>>>>> nguyenhien
 /// The distance from vertex `id`'s point to `point`, as [`point_distance`] (not
 /// upstream; the point picks' vertex distance).
 ///
@@ -3425,8 +3399,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Each point is measured against its own face alone, all in one call; a stop is the call's
     /// error, never one pair's.
     #[test]
@@ -3470,7 +3442,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A stop that comes while a point is solved ends the call with the stop: it is never one
     /// point's error beside measured points, at whichever of the call's polls it comes.
     #[test]
@@ -5170,8 +5141,6 @@ mod tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     /// Three points off the plane x = 2 (normal given 3 long), the farthest 5 from it; off the box
     /// [0, 1]³, the farthest the corner point (4, 5, 1), 5 from (1, 1, 1); a point inside is 0.
@@ -5238,5 +5207,4 @@ mod tests {
         )
         .is_err());
     }
->>>>>>> nguyenhien
 }

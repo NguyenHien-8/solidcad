@@ -19,8 +19,6 @@ struct Face {
     smoothing: u32,
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a line is a data line (a vertex, normal, texture coordinate or element) that ends in a
 /// backslash, which the format reads as continuing on the next line. A name line is not one:
 /// a name may end in a backslash.
@@ -48,7 +46,6 @@ fn join_continued<'a>(first: &str, rest: &mut impl Iterator<Item = &'a str>) -> 
     joined
 }
 
->>>>>>> nguyenhien
 fn index(token: &str, len: usize) -> Option<u32> {
     let value: i64 = token.parse().ok()?;
     let len = i64::try_from(len).ok()?;
@@ -75,12 +72,6 @@ pub fn read_obj(bytes: &[u8], default_name: &str) -> Result<(Vec<MeshObject>, Ve
     // Elements that are not faces: polylines, points, and free-form curves and surfaces.
     let (mut polylines, mut points, mut free_form) = (0usize, 0usize, 0usize);
     let mut triangles = 0usize;
-<<<<<<< HEAD
-    let mut named_by_o = false;
-    let mut normals = Vec::<Vec3>::new();
-    let mut smoothing = 0u32;
-    for raw in text.lines() {
-=======
     // Face lines read, usable or not.
     let mut face_lines = 0usize;
     let mut named_by_o = false;
@@ -95,7 +86,6 @@ pub fn read_obj(bytes: &[u8], default_name: &str) -> Result<(Vec<MeshObject>, Ve
         } else {
             first
         };
->>>>>>> nguyenhien
         let line = raw.split('#').next().unwrap_or("").trim();
         let mut it = line.split_whitespace();
         match it.next() {
@@ -159,10 +149,7 @@ pub fn read_obj(bytes: &[u8], default_name: &str) -> Result<(Vec<MeshObject>, Ve
                 }
             }
             Some("f") => {
-<<<<<<< HEAD
-=======
                 face_lines += 1;
->>>>>>> nguyenhien
                 let corners: Option<Vec<Corner>> = it
                     .map(|tok| {
                         let mut fields = tok.split('/');
@@ -267,9 +254,6 @@ pub fn read_obj(bytes: &[u8], default_name: &str) -> Result<(Vec<MeshObject>, Ve
         out.push(MeshObject { name, positions: mesh.positions, triangles: mesh.triangles, corner_normals, fan_diagonals, ..Default::default() });
     }
     if out.is_empty() {
-<<<<<<< HEAD
-        return Err(IoError::Invalid("OBJ has no faces".into()));
-=======
         // Faces that were all left out are not a file without faces: say what was wrong with them.
         return Err(IoError::Invalid(if face_lines > 0 && bad_lines > 0 {
             format!(
@@ -278,7 +262,6 @@ pub fn read_obj(bytes: &[u8], default_name: &str) -> Result<(Vec<MeshObject>, Ve
         } else {
             "OBJ has no faces".into()
         }));
->>>>>>> nguyenhien
     }
     Ok((out, warnings))
 }
@@ -433,8 +416,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A file whose faces are all unreadable is not a file with no faces: the error says how many
     /// lines could not be read and why they can fail. A file with no face lines keeps its message.
     #[test]
@@ -483,7 +464,6 @@ mod tests {
         assert_eq!(objs[0].triangles.len(), 1);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn hostile_obj_never_panics() {
         for src in [

@@ -39,15 +39,11 @@ fn checked(h: &mut Harness) {
 fn op(h: &mut Harness) -> usize {
     match h.app.dialog.as_mut().map(|d| &mut d.kind) {
         Some(
-<<<<<<< HEAD
-            Kind::Extrude { operation, .. } | Kind::Revolve { operation, .. } | Kind::Primitive { operation, .. } | Kind::Loft { operation, .. },
-=======
             Kind::Extrude { operation, .. }
             | Kind::Revolve { operation, .. }
             | Kind::Sweep { operation, .. }
             | Kind::Primitive { operation, .. }
             | Kind::Loft { operation, .. },
->>>>>>> nguyenhien
         ) => *operation,
         other => panic!("a feature window: {other:?}"),
     }
@@ -588,8 +584,6 @@ fn extrude_cut_at_all_leaves_a_mesh_as_it_is() {
     assert!(st.bodies.iter().any(|b| b.body.is_mesh()), "the scan stays a mesh");
 }
 
-<<<<<<< HEAD
-=======
 /// A Deboss with a body hidden names the shown solid as its target, not the mesh body shown beside
 /// it, which a cut that names it is refused for (#33717).
 #[test]
@@ -615,7 +609,6 @@ fn a_deboss_beside_a_mesh_names_only_the_solid() {
     assert_eq!(cmds[0].1["targets"], json!(["Block"]));
 }
 
->>>>>>> nguyenhien
 /// Pipe and Thicken have Target Bodies too: two 20 mm boxes, the second hidden, a path through
 /// both at half height. At All a Cut cuts both, the hidden one too, as an Extrude's does; with
 /// the shown box picked there it cuts that one alone, and an edit keeps it as the one target.
@@ -1011,8 +1004,6 @@ fn a_shown_sketch_is_drawn_through_the_model_before_during_and_after_an_extrude(
     let (tested, on_top) = lines(&h);
     assert!(tested == 0 && on_top > 0, "the shown sketch inside the body is drawn through it: {tested} tested, {on_top} on top");
 }
-<<<<<<< HEAD
-=======
 
 /// #35310: automatic operation choice must use the same target scope regardless of whether the
 /// dialog currently stands in New Body, Join or Cut. Otherwise Revolve, Sweep and sketch-on-face
@@ -1160,4 +1151,3 @@ fn an_extrude_join_names_the_hidden_bodies_it_takes_in() {
         assert_eq!(bodies(&h).len(), if reaches { 1 } else { 2 }, "{distance}: {:?}", bodies(&h));
     }
 }
->>>>>>> nguyenhien

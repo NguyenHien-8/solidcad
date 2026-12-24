@@ -205,8 +205,6 @@ fn turning_a_shifted_gear_into_a_ring_drops_the_shift_and_a_fraction_of_flank_po
     assert_eq!(s.doc.gears, before);
 }
 
-<<<<<<< HEAD
-=======
 /// #33178: a hole drilled after inserting a gear belongs to the user. Rebuilding the
 /// outline must leave both the hole's face pick and the feature that pick names in place.
 #[test]
@@ -335,7 +333,6 @@ fn edit_gear_keeps_a_hole_under_a_plane_picked_on_the_flat_end() {
     assert!(s.model.results.iter().all(|r| r.error.is_none() && r.warning.is_none()));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn edit_gear_refuses_when_the_component_holds_features_that_are_not_the_gears() {
     let mut s = crate::session();

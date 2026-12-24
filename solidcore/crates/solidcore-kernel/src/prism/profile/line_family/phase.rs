@@ -24,10 +24,7 @@ pub(super) struct Param {
     lo: f64,
     hi: f64,
     nearest: f64,
-<<<<<<< HEAD
-=======
     exact: Dyadic,
->>>>>>> nguyenhien
 }
 
 impl Param {
@@ -42,8 +39,6 @@ impl Param {
     pub fn nearest(self) -> f64 {
         self.nearest
     }
-<<<<<<< HEAD
-=======
 
     /// Doubles whose sum is the exact parameter, smallest first: its coefficient in pieces of 53
     /// bits. `None` when a piece is below the normal doubles.
@@ -70,7 +65,6 @@ impl Param {
         }
         Some(terms)
     }
->>>>>>> nguyenhien
 }
 
 impl Dyadic {
@@ -175,10 +169,7 @@ impl Dyadic {
                 lo: 0.0,
                 hi: 0.0,
                 nearest: 0.0,
-<<<<<<< HEAD
-=======
                 exact: self,
->>>>>>> nguyenhien
             });
         }
         let magnitude = u128::try_from(self.coefficient.checked_abs().ok_or(PARAMETER)?)
@@ -236,20 +227,14 @@ impl Dyadic {
                 lo: -upper,
                 hi: -lower,
                 nearest: -rounded,
-<<<<<<< HEAD
-=======
                 exact: self,
->>>>>>> nguyenhien
             }
         } else {
             Param {
                 lo: lower,
                 hi: upper,
                 nearest: rounded,
-<<<<<<< HEAD
-=======
                 exact: self,
->>>>>>> nguyenhien
             }
         };
         if !param.lo.is_finite()

@@ -342,13 +342,9 @@ pub fn emboss_project_pieces(body: &Body, face: usize, at: Vec3, plane: &Plane, 
             let sheet = solidcraft_kernel::surfaces::offset_faces(body, &[face], lo, (body.size() * 1e-7).max(1e-7))?;
             projected(solidcraft_kernel::thicken(&sheet, hi - lo, false)?)
         };
-<<<<<<< HEAD
-        if solidcraft_kernel::face_surface(body, face).is_some() {
-=======
         // A lemon (a turned barrel's side, #34092) had no analytic surface before it was read as a
         // torus, so it takes the cropped slab below, as it did then.
         if solidcraft_kernel::face_surface(body, face).is_some_and(|s| !s.is_lemon()) {
->>>>>>> nguyenhien
             return whole();
         }
         // A freeform face's offset is certified patch by patch and never at a pole, so only the
@@ -840,16 +836,12 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             }
             return emboss_full_bands(&rec, body, fi, o, axis, radial, tangent, r, rr, outside, depth > 0.0, &bands, tol);
         }
-<<<<<<< HEAD
-        for region in &unoriented {
-=======
         // A sunk profile that runs onto or past the face's ends, or a partial wall's sides, is cut
         // from the body as its wrapped cavity (#32011), as a deboss on a planar face is: what it
         // sinks past the face is outside the body, so it cuts nothing there.
         let mut opens = false;
         for region in &unoriented {
             let mut region_opens = false;
->>>>>>> nguyenhien
             for lp in region.loops() {
                 for s in &lp.segs {
                     // The whole curve, not only its ends, stays clear of the seam and endcaps.
@@ -870,8 +862,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                     if curved {
                         return Err(fail(REACHES_CURVED_CUT));
                     }
-<<<<<<< HEAD
-=======
                     // A complete wall's seam is still crossed only by turning the body (above).
                     if !clear
                         && depth < 0.0
@@ -882,7 +872,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                         region_opens = true;
                         continue;
                     }
->>>>>>> nguyenhien
                     if !clear {
                         if whole.is_some()
                             && outline.is_none()
@@ -924,8 +913,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                     }
                 }
             }
-<<<<<<< HEAD
-=======
             // An opening profile still lies partly on the face: one wholly past it would cut
             // nothing, and the emboss would go without it.
             if region_opens {
@@ -941,7 +928,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                 }
                 opens = true;
             }
->>>>>>> nguyenhien
             // Every profile, not only the first, lies on this face.
             if let Some(edges) = &outline {
                 let found: Vec<Option<bool>> = std::iter::once(region.interior_point())
@@ -997,11 +983,7 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             })
             .collect();
         let mut broad = false;
-<<<<<<< HEAD
-        if whole.is_none() && reached.is_empty() {
-=======
         if whole.is_none() && reached.is_empty() && !opens {
->>>>>>> nguyenhien
             broad = meets(body, &wall_sector(o, axis, radial, tangent, r, rr, &mapped)?, raised)?;
         }
         let mut asm = Assembly::from_record(&rec)?;
@@ -1022,9 +1004,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), (l, h)| (a.min(l.x), b.max(h.x)));
         // Past the seams the footprint lies on the planes: the wall's own part is centred.
         let (x_lo, x_hi) = if reached.is_empty() { (x_lo, x_hi) } else { (x_lo.max(alo * r), x_hi.min(ahi * r)) };
-<<<<<<< HEAD
-        let wall_form = wall_form.map(|w| w.centred(0.5 * (x_lo + x_hi), r));
-=======
         // A sunk profile running past the face's box (#32011) is cut against the wall's bare
         // cylinder: the face's own form covers only that box, so its footprint takes only lines
         // along the axis or round the wall, exact on the cylinder whatever that form's arcs.
@@ -1041,7 +1020,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             return Err(fail("a sunk profile running past the cylindrical face's edge takes only lines along the axis or round the wall"));
         }
         let wall_form = if past_face { None } else { wall_form.map(|w| w.centred(0.5 * (x_lo + x_hi), r)) };
->>>>>>> nguyenhien
         let cap_form = OnForm {
             delta: 0.0,
             sigma: 1.0,
@@ -1135,8 +1113,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             added_history.push(solidcraft_kernel::api::history::cap(true));
             swept_pieces.push((footprint, start..added.len()));
         }
-<<<<<<< HEAD
-=======
         // Each profile's cavity, from its footprint on the wall's surface down to the floor, cut
         // from the body.
         if opens {
@@ -1164,7 +1140,6 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             }
             return Ok(EmbossOutcome::Body(result));
         }
->>>>>>> nguyenhien
         // The sector over every profile met the body: each profile's own solid, exactly as raised
         // or sunk, must not (so text either side of a post, clear of it, is kept).
         if broad {
@@ -4589,13 +4564,10 @@ mod tests {
         assert!((volume(&sunk) - volume(&slotted_bore) - want).abs() < 1e-6 * 30., "{}", volume(&sunk) - volume(&slotted_bore));
         let e = emboss_cylinder(&slotted_bore, &plane(), &[rect(-1., 1., 5., 10.)], -1.).unwrap_err();
         assert!(e.to_string().contains("breaks through"), "{e}");
-<<<<<<< HEAD
-=======
         // Beside a profile reaching the wall's end (cut as its cavity, #32011), the one over the
         // slot is still refused.
         let e = emboss_cylinder(&slotted_bore, &plane(), &[rect(-1., 1., 5., 10.), rect(3., 6., 0., 2.)], -1.).unwrap_err();
         assert!(e.to_string().contains("breaks through"), "{e}");
->>>>>>> nguyenhien
         // Two walls of radius 10 either side of a groove: the pick chooses.
         let ring = solidcraft_kernel::boolean(
             &solidcraft_kernel::cylinder(Vec3::Z * 14., Vec3::Z, 11., 2.).unwrap(),

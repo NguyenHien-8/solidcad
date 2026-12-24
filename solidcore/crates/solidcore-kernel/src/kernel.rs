@@ -36,11 +36,7 @@
 //! chosen for each point), so a result never depends on the calls before it.
 
 use core::cell::{Cell, RefCell};
-<<<<<<< HEAD
-use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-=======
 use core::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
->>>>>>> nguyenhien
 use std::sync::{Arc, Mutex};
 
 use crate::error::SolidError;
@@ -132,8 +128,6 @@ impl Rng {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How an intersection reads a contact at which two surfaces stay within the tolerance of each
 /// other around a point and part beyond it on both sides (not upstream,
 /// tangency-labs/solidcraft#36480): `z = x^4` on a plane touches it along a line, and a spline
@@ -272,7 +266,6 @@ impl ContactReadings {
     }
 }
 
->>>>>>> nguyenhien
 /// Memoisation caches owned by a [`Kernel`] (upstream `SmCacheMgr*`).
 ///
 /// Clearing must never change results, only speed.
@@ -319,15 +312,12 @@ pub struct Caches {
     /// which so takes `bValidateOnly` as its argument instead of setting and restoring the
     /// flag on the body it checks. Crate-private: not a kernel option.
     pub(crate) hold_trim_raise: Cell<bool>,
-<<<<<<< HEAD
-=======
     /// Magnitude of the temporary world-coordinate origin shift currently active during a
     /// boolean (`TemporaryBrepTransform::shift_scale`), or `0.0` when operands were not
     /// shifted. Coordinates shifted from distance `S` back to the origin still carry
     /// quantization rounding proportional to `S`; parallel-cylinder tangent membership
     /// accounts for that rounding rather than testing solely against shifted magnitude.
     pub(crate) origin_shift_scale: Cell<f64>,
->>>>>>> nguyenhien
     /// Not upstream (tangency-labs/solidcore#3399): whether a UV trim built now that would
     /// raise its edge's tolerance is fitted again, tighter, before it does
     /// (`topology::edgeuse::p3::refit_raising_trim`). Set only while a boolean's cleanup tests
@@ -369,8 +359,6 @@ pub struct Caches {
     /// second; every other trim keeps the bound it had. A [`Cell`] as
     /// [`Self::refit_raising_trims`]. Crate-private: not a kernel option.
     pub(crate) close_trim_proofs_at_largest_gap: Cell<bool>,
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#24694): whether a curve meets a loose vertex
     /// (one whose edges end more than a quarter of its tolerance from its point) only
     /// within half its tolerance of those ends as well
@@ -385,7 +373,6 @@ pub struct Caches {
     /// could be a touching line or a narrow coincident strip, and what they read
     /// ([`Kernel::set_contact_readings`]).
     pub(crate) contacts: ContactReadings,
->>>>>>> nguyenhien
 }
 
 impl Default for Caches {
@@ -398,20 +385,14 @@ impl Default for Caches {
             layer_memo: Arc::default(),
             prove_lazy_trim_raise: true,
             hold_trim_raise: Cell::new(false),
-<<<<<<< HEAD
-=======
             origin_shift_scale: Cell::new(0.0),
->>>>>>> nguyenhien
             refit_raising_trims: Cell::new(false),
             refit_loose_trims: Cell::new(false),
             cover_across_sweeps: Cell::new(false),
             cover_spline_by_analytic: Cell::new(false),
             close_trim_proofs_at_largest_gap: Cell::new(false),
-<<<<<<< HEAD
-=======
             loose_vertex_reach: Cell::new(false),
             contacts: ContactReadings::default(),
->>>>>>> nguyenhien
         }
     }
 }
@@ -423,10 +404,7 @@ impl Caches {
         *self = Self {
             prove_lazy_trim_raise: self.prove_lazy_trim_raise,
             hold_trim_raise: Cell::new(self.hold_trim_raise.get()),
-<<<<<<< HEAD
-=======
             origin_shift_scale: Cell::new(self.origin_shift_scale.get()),
->>>>>>> nguyenhien
             refit_raising_trims: Cell::new(self.refit_raising_trims.get()),
             refit_loose_trims: Cell::new(self.refit_loose_trims.get()),
             cover_across_sweeps: Cell::new(self.cover_across_sweeps.get()),
@@ -434,22 +412,15 @@ impl Caches {
             close_trim_proofs_at_largest_gap: Cell::new(
                 self.close_trim_proofs_at_largest_gap.get(),
             ),
-<<<<<<< HEAD
-=======
             loose_vertex_reach: Cell::new(self.loose_vertex_reach.get()),
             contacts: self.contacts.clone(),
->>>>>>> nguyenhien
             ..Self::default()
         };
     }
 }
 
 /// How many counters [`WorkCounters`] holds.
-<<<<<<< HEAD
-const COUNTERS: usize = 84;
-=======
 const COUNTERS: usize = 92;
->>>>>>> nguyenhien
 
 /// Counts taken from a kernel's [`WorkCounters`] ([`WorkCounters::take_counted`]): each
 /// counter that was not zero, by its place in the struct, with its count. Kept per answer
@@ -457,8 +428,6 @@ const COUNTERS: usize = 92;
 #[derive(Debug, Default)]
 pub(crate) struct Counted(Vec<(u8, u64)>);
 
-<<<<<<< HEAD
-=======
 /// Not upstream (tangency-labs/solidcraft#37129): whether the insets of two plane faces that share
 /// an edge are cut where they cross again further along its line, and whether any were. Only a
 /// shell asks for it: one that cut some and is refused is made again without those cuts.
@@ -487,7 +456,6 @@ impl InsetCrossings {
     }
 }
 
->>>>>>> nguyenhien
 /// Counts of the work done by the steps of a boolean, a blend or a tight box whose cost once
 /// grew with the square of the body's size, so a test can check how that work grows: the same
 /// on every machine, where a ratio of times is not (the SolidCraft fork's `SmWorkCounters`,
@@ -564,13 +532,10 @@ pub struct WorkCounters {
     band_face_solves: Cell<u64>,
     band_edge_solves: Cell<u64>,
     band_pairs_sampled: Cell<u64>,
-<<<<<<< HEAD
-=======
     tangent_rollover_tests: Cell<u64>,
     fillet_record_visits: Cell<u64>,
     rollover_edge_visits: Cell<u64>,
     meeting_target_reads: Cell<u64>,
->>>>>>> nguyenhien
     shells: Cell<u64>,
     booleans: Cell<u64>,
     cylinder_rings: Cell<u64>,
@@ -591,13 +556,10 @@ pub struct WorkCounters {
     boundary_solve_cache_copies: Cell<u64>,
     derived_cache_tree_builds: Cell<u64>,
     face_trim_domains: Cell<u64>,
-<<<<<<< HEAD
-=======
     flat_wall_snapshots: Cell<u64>,
     heal_candidate_snapshots: Cell<u64>,
     heal_candidate_checks: Cell<u64>,
     inner_shell_ray_solves: Cell<u64>,
->>>>>>> nguyenhien
 }
 
 impl WorkCounters {
@@ -1126,8 +1088,6 @@ impl WorkCounters {
         self.band_pairs_sampled.get()
     }
 
-<<<<<<< HEAD
-=======
     /// Edges asked whether the faces beside them meet tangentially, for a blend's rail to
     /// roll over them (`blend::fillet_solver::test_manifold_tangent_rollover`). Not the
     /// fork's (#6478).
@@ -1158,7 +1118,6 @@ impl WorkCounters {
         self.meeting_target_reads.get()
     }
 
->>>>>>> nguyenhien
     /// Shells made of a whole body (`offset::offset_executive::p2::shell_brep_simple`), built
     /// or refused: an inward shell refused for a thin feature makes one more for each step
     /// that takes features off (`offset::thin_features`), each as costly as the first. Not
@@ -1331,8 +1290,6 @@ impl WorkCounters {
         self.face_trim_domains.get()
     }
 
-<<<<<<< HEAD
-=======
     /// Snapshots of a skin's B-rep that its pass making flat walls planes took
     /// (`flat_walls_as_planes`, #32999): one for the pass when every flat wall is replaced, so
     /// this grows with the skins made, not with their walls. Not the fork's.
@@ -1366,7 +1323,6 @@ impl WorkCounters {
         self.inner_shell_ray_solves.get()
     }
 
->>>>>>> nguyenhien
     /// Zeroes every count (`SmWorkCounters::Reset`).
     pub fn reset(&self) {
         self.face_pairs.set(0);
@@ -1433,13 +1389,10 @@ impl WorkCounters {
         self.band_face_solves.set(0);
         self.band_edge_solves.set(0);
         self.band_pairs_sampled.set(0);
-<<<<<<< HEAD
-=======
         self.tangent_rollover_tests.set(0);
         self.fillet_record_visits.set(0);
         self.rollover_edge_visits.set(0);
         self.meeting_target_reads.set(0);
->>>>>>> nguyenhien
         self.shells.set(0);
         self.booleans.set(0);
         self.cylinder_rings.set(0);
@@ -1460,13 +1413,10 @@ impl WorkCounters {
         self.boundary_solve_cache_copies.set(0);
         self.derived_cache_tree_builds.set(0);
         self.face_trim_domains.set(0);
-<<<<<<< HEAD
-=======
         self.flat_wall_snapshots.set(0);
         self.heal_candidate_snapshots.set(0);
         self.heal_candidate_checks.set(0);
         self.inner_shell_ray_solves.set(0);
->>>>>>> nguyenhien
     }
 
     /// Counts one solve of an edge curve's tight box.
@@ -1530,8 +1480,6 @@ impl WorkCounters {
             .set(self.band_pairs_sampled.get().saturating_add(1));
     }
 
-<<<<<<< HEAD
-=======
     /// Counts one edge asked whether a rail may roll over it.
     pub fn add_tangent_rollover_test(&self) {
         self.tangent_rollover_tests
@@ -1559,7 +1507,6 @@ impl WorkCounters {
         );
     }
 
->>>>>>> nguyenhien
     /// Counts one shell of a whole body.
     pub fn add_shell(&self) {
         self.shells.set(self.shells.get().saturating_add(1));
@@ -1817,8 +1764,6 @@ impl WorkCounters {
             .set(self.face_trim_domains.get().saturating_add(1));
     }
 
-<<<<<<< HEAD
-=======
     /// Counts one snapshot a pass making a skin's flat walls planes took.
     pub fn add_flat_wall_snapshot(&self) {
         self.flat_wall_snapshots
@@ -1843,7 +1788,6 @@ impl WorkCounters {
             .set(self.inner_shell_ray_solves.get().saturating_add(1));
     }
 
->>>>>>> nguyenhien
     /// Counts one evaluation of a mass-property iso-curve integrand.
     pub(crate) fn add_mass_iso_evaluation(&self) {
         self.mass_iso_evaluations
@@ -1930,13 +1874,10 @@ impl WorkCounters {
             band_face_solves,
             band_edge_solves,
             band_pairs_sampled,
-<<<<<<< HEAD
-=======
             tangent_rollover_tests,
             fillet_record_visits,
             rollover_edge_visits,
             meeting_target_reads,
->>>>>>> nguyenhien
             shells,
             booleans,
             cylinder_rings,
@@ -1957,13 +1898,10 @@ impl WorkCounters {
             boundary_solve_cache_copies,
             derived_cache_tree_builds,
             face_trim_domains,
-<<<<<<< HEAD
-=======
             flat_wall_snapshots,
             heal_candidate_snapshots,
             heal_candidate_checks,
             inner_shell_ray_solves,
->>>>>>> nguyenhien
         } = self;
         [
             face_pairs,
@@ -2030,13 +1968,10 @@ impl WorkCounters {
             band_face_solves,
             band_edge_solves,
             band_pairs_sampled,
-<<<<<<< HEAD
-=======
             tangent_rollover_tests,
             fillet_record_visits,
             rollover_edge_visits,
             meeting_target_reads,
->>>>>>> nguyenhien
             shells,
             booleans,
             cylinder_rings,
@@ -2057,13 +1992,10 @@ impl WorkCounters {
             boundary_solve_cache_copies,
             derived_cache_tree_builds,
             face_trim_domains,
-<<<<<<< HEAD
-=======
             flat_wall_snapshots,
             heal_candidate_snapshots,
             heal_candidate_checks,
             inner_shell_ray_solves,
->>>>>>> nguyenhien
         ]
     }
 
@@ -2320,8 +2252,6 @@ macro_rules! upstream_fixes {
                     _ => None,
                 }
             }
-<<<<<<< HEAD
-=======
 
             /// Calls `emit` for each 64-bit word of packed flag bits (in the sorted field
             /// order of [`Self::NAMES`]) and returns the total number of flags.
@@ -2345,7 +2275,6 @@ macro_rules! upstream_fixes {
                 }
                 flags.len()
             }
->>>>>>> nguyenhien
         }
     };
 }
@@ -2436,10 +2365,6 @@ pub struct CancelToken {
     /// Not upstream: the polls counted, and the one it turns cancelled at
     /// ([`Self::after_polls`]); `None` for a token that counts nothing.
     polls: Option<Arc<PollCount>>,
-<<<<<<< HEAD
-    /// Private query view; ordinary public tokens retain their old polling behavior.
-    proof_observer: Option<crate::geom::context::ProofWork>,
-=======
     /// Optional work observes the caller's stop without advancing its poll count.
     observer: Option<CancelObserver>,
 }
@@ -2448,7 +2373,6 @@ pub struct CancelToken {
 enum CancelObserver {
     Diagnostic,
     Proof(crate::geom::context::ProofWork),
->>>>>>> nguyenhien
 }
 
 /// The polls a [`CancelToken::after_polls`] or [`CancelToken::with_fuel`] token counts.
@@ -2539,16 +2463,10 @@ impl CancelToken {
     /// [`Self::after_polls`], [`Self::with_fuel`], or a proof observer), here or in a token
     /// it was joined with: work polled on several threads at once would count its polls in
     /// another order, so such work runs on one thread.
-<<<<<<< HEAD
-    pub(crate) fn counts_polls(&self) -> bool {
-        self.polls.is_some()
-            || self.proof_observer.is_some()
-=======
     #[must_use]
     pub fn counts_polls(&self) -> bool {
         self.polls.is_some()
             || self.observer.is_some()
->>>>>>> nguyenhien
             || self.also.as_deref().is_some_and(CancelToken::counts_polls)
     }
 
@@ -2568,13 +2486,7 @@ impl CancelToken {
     /// change a counted work budget, including either component of a token.
     pub(crate) fn requires_work_polls(&self) -> bool {
         std::iter::successors(Some(self), |token| token.also.as_deref()).any(|token| {
-<<<<<<< HEAD
-            token.flag.load(Ordering::Relaxed)
-                || token.polls.is_some()
-                || token.proof_observer.is_some()
-=======
             token.flag.load(Ordering::Relaxed) || token.polls.is_some() || token.observer.is_some()
->>>>>>> nguyenhien
         })
     }
 
@@ -2591,11 +2503,7 @@ impl CancelToken {
             })),
             // a poll of the joined token is a poll of self: counted, and cancelling, as self's
             polls: self.polls.clone(),
-<<<<<<< HEAD
-            proof_observer: self.proof_observer.clone(),
-=======
             observer: self.observer.clone(),
->>>>>>> nguyenhien
         }
     }
 
@@ -2609,25 +2517,17 @@ impl CancelToken {
             flag: Arc::clone(&self.flag),
             also: self.also.clone(),
             polls: self.polls.clone(),
-<<<<<<< HEAD
-            proof_observer: Some(work.clone()),
-=======
             observer: Some(CancelObserver::Proof(work.clone())),
->>>>>>> nguyenhien
         })
     }
 
     // Visit the original flat chain without incrementing any PollCount. Real
     // cancellation dominates already-spent fuel, as stopped_error does normally.
     fn observed_stop(&self, operation: &'static str) -> Option<SolidError> {
-<<<<<<< HEAD
-        let work = self.proof_observer.as_ref()?;
-=======
         let work = match self.observer.as_ref()? {
             CancelObserver::Diagnostic => None,
             CancelObserver::Proof(work) => Some(work),
         };
->>>>>>> nguyenhien
         let mut token = Some(self);
         let mut fuel = None;
         let mut counted_stop = false;
@@ -2635,11 +2535,7 @@ impl CancelToken {
             if current.flag.load(Ordering::Relaxed) {
                 return Some(SolidError::Cancelled { operation });
             }
-<<<<<<< HEAD
-            if !work.charge(Some(1)) {
-=======
             if let Some(work) = work.filter(|work| !work.charge(Some(1))) {
->>>>>>> nguyenhien
                 // Real stop signals remain observable after optional analysis stops.
                 return Some(if current.is_explicitly_cancelled() {
                     SolidError::Cancelled { operation }
@@ -2690,11 +2586,7 @@ impl CancelToken {
     #[must_use]
     #[inline]
     pub fn is_cancelled(&self) -> bool {
-<<<<<<< HEAD
-        if self.proof_observer.is_some() {
-=======
         if self.observer.is_some() {
->>>>>>> nguyenhien
             return self.observed_stop("kernel::optional_proof_poll").is_some();
         }
         let counted = self.polls.as_deref().is_some_and(PollCount::poll);
@@ -2712,11 +2604,7 @@ impl CancelToken {
     /// [`SolidError::OutOfFuel`] when the token's fuel ran out.
     #[inline]
     pub fn check(&self, operation: &'static str) -> crate::Result<()> {
-<<<<<<< HEAD
-        if self.proof_observer.is_some() {
-=======
         if self.observer.is_some() {
->>>>>>> nguyenhien
             return self.observed_stop(operation).map_or(Ok(()), Err);
         }
         if self.is_cancelled() {
@@ -2726,20 +2614,12 @@ impl CancelToken {
     }
 }
 
-<<<<<<< HEAD
-/// Not upstream: the derived (`Debug`) text of the last curve memo key a memo digest wrote,
-/// with that key ([`Kernel::memo_key_text`]). Opaque: only the memo digests read or fill it;
-/// the key is held as `Any`, so this base layer names no curve type.
-#[derive(Debug, Default)]
-pub struct MemoKeyText(pub(crate) RefCell<Option<(Box<dyn core::any::Any + Send>, String)>>);
-=======
 /// Not upstream: legacy holder retained for public [`Kernel::memo_key_text`] compatibility;
 /// curve memo keys now hash their fields directly in structured binary form.
 #[derive(Debug, Default)]
 pub struct MemoKeyText(
     #[allow(dead_code)] pub(crate) RefCell<Option<(Box<dyn core::any::Any + Send>, String)>>,
 );
->>>>>>> nguyenhien
 
 /// Per-session kernel state passed to operations (upstream `SmContext`).
 ///
@@ -2874,19 +2754,14 @@ pub struct Kernel {
     /// the steps of a boolean or a blend whose cost once grew with the square of the body's
     /// size, for tests and profiling. They change no result.
     pub work_counters: WorkCounters,
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#37129): how a shell's insets of two plane faces
     /// that share an edge are taken where they cross again further along it.
     pub inset_crossings: InsetCrossings,
->>>>>>> nguyenhien
     /// Not upstream (tangency-labs/solidcore#2489): while `Some`, each fillet session that
     /// finishes filleting appends the faces it made in its target, each with what made it
     /// ([`crate::blend::definition_check`]), for the check that every blend face is a
     /// definition. `None` (the default) marks and keeps nothing; it changes no result.
     pub blend_face_log: Option<crate::blend::definition_check::BlendFaceLog>,
-<<<<<<< HEAD
-=======
     /// Not upstream: while a round's seam split pass runs (`blend::contact_crossings`), the
     /// creases of the round's faces that the ball's contacts lie past, each edge with its turn
     /// (radians) as the roll-over's tangency test measures it. That test takes such an edge as
@@ -2895,7 +2770,6 @@ pub struct Kernel {
     /// tangent too, as the rails that end there do. Every other edge keeps its tolerance. Empty
     /// (the default) changes nothing.
     pub rolled_creases: Vec<(crate::topology::EdgeId, f64)>,
->>>>>>> nguyenhien
     /// Not upstream; diagnostic, tests only: while `Some`, each Coons corner patch made
     /// tangent to its sides appends the record of its refinement (every candidate, its
     /// stations and side angles, and the one kept), for tests that replay the choice.
@@ -2935,12 +2809,8 @@ pub(crate) struct StripProbe {
 
 /// One run of [`StripProbe`]: the drop at tolerance `tol`, with `extra` added to the
 /// strip's enclosure, the dropped curve's gap and N's piece's gap (in that order), and,
-<<<<<<< HEAD
-/// with `event_on_n`, a synthetic interval end on N at the middle of its piece.
-=======
 /// with `event_on_n`, a synthetic interval end on N at the middle of its piece; with
 /// `split`, each curve of one interval split beside its start on an edge.
->>>>>>> nguyenhien
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct StripProbeRun {
@@ -2950,12 +2820,9 @@ pub(crate) struct StripProbeRun {
     pub(crate) extra: [f64; 3],
     /// A synthetic interval end on N inside its piece.
     pub(crate) event_on_n: bool,
-<<<<<<< HEAD
-=======
     /// Each curve of one interval that starts on an edge is split a millionth of the way
     /// along it, at a point classified where the start is (a curve that comes back to it).
     pub(crate) split: bool,
->>>>>>> nguyenhien
 }
 
 impl Default for Kernel {
@@ -3064,13 +2931,10 @@ impl Kernel {
                 close_trim_proofs_at_largest_gap: Cell::new(
                     k.caches.close_trim_proofs_at_largest_gap.get(),
                 ),
-<<<<<<< HEAD
-=======
                 // (a boolean's workers classify as the boolean does)
                 loose_vertex_reach: Cell::new(k.caches.loose_vertex_reach.get()),
                 // (a boolean's workers read contacts as the boolean does, into its record)
                 contacts: k.caches.contacts.clone(),
->>>>>>> nguyenhien
                 ..Caches::default()
             },
             context: context.metadata_copy(),
@@ -3107,17 +2971,12 @@ impl Kernel {
             )),
             // (building cache trees does none of the counted work)
             work_counters: WorkCounters::default(),
-<<<<<<< HEAD
-            // (building cache trees makes no blend faces)
-            blend_face_log: None,
-=======
             // (building cache trees insets no face)
             inset_crossings: InsetCrossings::default(),
             // (building cache trees makes no blend faces)
             blend_face_log: None,
             // (building cache trees rolls no round)
             rolled_creases: Vec::new(),
->>>>>>> nguyenhien
             // (building cache trees makes no corner patches)
             coons_tangency_log: RefCell::new(None),
             // (the caller's profiler: the copy's scopes record into its tree)
@@ -3148,8 +3007,6 @@ impl Kernel {
         view.context.set_proof_work(Some(work.clone()));
         Some(view)
     }
-<<<<<<< HEAD
-=======
 
     /// Runs a bounded diagnostic query with the caller's cancellation signals and spent
     /// budget visible. Polls inside the diagnostic do not spend the operation's fuel.
@@ -3167,7 +3024,6 @@ impl Kernel {
         view.cancel = Some(observer);
         query(&view)
     }
->>>>>>> nguyenhien
 }
 
 impl Kernel {
@@ -3261,13 +3117,9 @@ impl Kernel {
             certificates: Arc::default(),
             blend_operation_scopes: Arc::default(),
             work_counters: WorkCounters::default(),
-<<<<<<< HEAD
-            blend_face_log: None,
-=======
             inset_crossings: InsetCrossings::default(),
             blend_face_log: None,
             rolled_creases: Vec::new(),
->>>>>>> nguyenhien
             coons_tangency_log: RefCell::new(None),
             #[cfg(feature = "profile")]
             profiler: crate::profile::Profiler::default(),
@@ -3309,8 +3161,6 @@ impl Kernel {
         out
     }
 
-<<<<<<< HEAD
-=======
     /// Runs `f` with a curve meeting a loose vertex only within half its tolerance of its
     /// edges' ends as well ([`Caches::loose_vertex_reach`]), then restores the previous mode,
     /// whether `f` returns a value or an error (tangency-labs/solidcraft#24694).
@@ -3333,7 +3183,6 @@ impl Kernel {
         self.caches.contacts = readings;
     }
 
->>>>>>> nguyenhien
     /// Runs `f` with each new UV trim's distance proof closing its pieces at the largest gap
     /// it has evaluated ([`Caches::close_trim_proofs_at_largest_gap`]), then restores the
     /// previous mode, whether `f` returns a value or an error (T349).
@@ -3372,8 +3221,6 @@ impl Kernel {
         f(self)
     }
 
-<<<<<<< HEAD
-=======
     /// Magnitude of the temporary origin shift currently active on this kernel (`0.0` when
     /// none).
     #[must_use]
@@ -3381,7 +3228,6 @@ impl Kernel {
         self.caches.origin_shift_scale.get()
     }
 
->>>>>>> nguyenhien
     /// What the profiler recorded since the last call (feature `profile`;
     /// [`crate::profile::Profiler::take`]); the records then start afresh.
     #[cfg(feature = "profile")]
@@ -3857,8 +3703,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn diagnostic_query_observes_external_cancel_without_spending_fuel() {
         let fuel = CancelToken::with_fuel(1);
         let stop = CancelToken::new();
@@ -3885,7 +3729,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn extracted_ordinary_metadata_view_keeps_its_existing_polling_behavior() {
         let token = CancelToken::with_fuel(3);
         let mut original = Kernel::default();

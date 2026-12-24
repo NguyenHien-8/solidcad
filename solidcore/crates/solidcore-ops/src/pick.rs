@@ -10,11 +10,8 @@
 //!   surface continues.
 //! - [`stored_face`] and [`stored_edge`]: whether a saved record index and approximate hit
 //!   still name that exact face or edge, without choosing a replacement entity.
-<<<<<<< HEAD
-=======
 //! - [`chain_gap`]: where picked edges stop running on from one another, and the unpicked edges
 //!   that join them across the gap.
->>>>>>> nguyenhien
 //!
 //! The rule is one for both. A point picks the entity nearest it. It picks none
 //! ([`Miss::None`]) when that entity is farther than the tolerance asked. It is ambiguous
@@ -571,8 +568,6 @@ pub fn edge_end(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Where a pick of edges that do not run on from one another breaks ([`chain_gap`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChainGap {
@@ -678,7 +673,6 @@ pub fn chain_gap(
     }))
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

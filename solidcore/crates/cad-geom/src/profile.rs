@@ -373,11 +373,7 @@ pub fn regions_apart(regions: &[Region2], gap: f64) -> bool {
 }
 
 /// The distance between segments `ab` and `cd` (0 where they cross).
-<<<<<<< HEAD
-fn segment_distance(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> f64 {
-=======
 pub(crate) fn segment_distance(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> f64 {
->>>>>>> nguyenhien
     let side = |p: Vec2, q: Vec2, r: Vec2| (q - p).cross(r - p);
     let (d1, d2, d3, d4) = (side(c, d, a), side(c, d, b), side(a, b, c), side(a, b, d));
     if ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0))
@@ -479,8 +475,6 @@ pub trait Seg2Geom {
     fn distance_to(&self, p: Vec2) -> f64 {
         self.point_at(self.closest_param(p)).dist(p)
     }
-<<<<<<< HEAD
-=======
     /// The pieces of the segment that none of `covers` runs along, in order along it, each longer
     /// than `tol`. A cover runs along the segment when its start, middle and end are all within
     /// `tol` of the segment as drawn ([`Seg2Geom::distance_to`]): one that only crosses it, or
@@ -516,7 +510,6 @@ pub trait Seg2Geom {
         }
         pieces
     }
->>>>>>> nguyenhien
     /// The two halves of the segment (same kind, exact).
     fn split_half(&self) -> (Seg2, Seg2);
     /// Contribution to the loop's signed area (shoelace integral ½∮(x dy − y dx)).
@@ -1524,8 +1517,6 @@ pub fn cubic_cleanup_chord(points: [Vec2; 4], tolerance: f64, others: &[Vec<Seg2
     })
 }
 
-<<<<<<< HEAD
-=======
 // A pair of outward-rounded coordinates. Every subdivision below encloses the
 // exact restriction of the input cubic, including de Casteljau rounding.
 #[derive(Clone, Copy)]
@@ -1932,7 +1923,6 @@ pub fn cubic_cleanup_corners(
     Some(out)
 }
 
->>>>>>> nguyenhien
 /// An oriented planar boundary curve, independent of a kernel's topology.
 pub enum BoundaryCurve {
     /// A straight edge, in traversal order.
@@ -2003,8 +1993,6 @@ pub fn boundary_area_and_probes(
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     #[test]
     fn text_curvature_corners_have_a_certified_height_bound() {
         // Our own narrow arch, monotone in x: at t=1/2, v=(0.015,0)
@@ -2194,7 +2182,6 @@ mod tests {
         assert!(cubic_cleanup_corners(invalid, 0.024, 1e-4, &[], TextCorner::Pointed).is_none());
     }
 
->>>>>>> nguyenhien
     fn square(x: f64, y: f64, size: f64) -> Loop2 {
         Loop2::polygon(&[
             Vec2::new(x, y),
@@ -2636,8 +2623,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The parts of a segment that no cover runs along: a line half covered leaves its other half,
     /// an arc covered at both ends leaves the middle, covers that overlap count once, a cover that
     /// only crosses or touches the segment covers nothing, and nothing covered leaves it whole.
@@ -2713,7 +2698,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A point's distance from a segment is from the segment as drawn: past a line's end or an
     /// arc's end it is the distance to that end, not to the rest of the line or circle.
     #[test]

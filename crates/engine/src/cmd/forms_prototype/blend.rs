@@ -55,10 +55,7 @@ fn definition(object: &Object, file: &str) -> Definition {
         profile: None,
         pipe: None,
         frozen: Default::default(),
-<<<<<<< HEAD
-=======
         result: None,
->>>>>>> nguyenhien
     }
 }
 pub(super) fn import(s: &mut Session, p: &Value) -> Result<Value> {

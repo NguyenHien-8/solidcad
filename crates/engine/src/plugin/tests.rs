@@ -222,8 +222,6 @@ fn edit_form_accepts_approximate_pick_coordinates_without_substituting_indices()
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn edit_form_takes_vertex_picks_on_a_body_that_exists() {
     let mut s = Session::default();
     s.execute("solid.box", &json!({"length":20,"width":10,"height":5,"body_name":"Plate"})).unwrap();
@@ -249,7 +247,6 @@ fn edit_form_takes_vertex_picks_on_a_body_that_exists() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn deferred_forms_are_scoped_to_interactive_plugin_entries_and_rollback() {
     let mut host = SolidCraftHost {
         user_data: None,
@@ -1177,13 +1174,9 @@ fn every_built_command_is_reachable_and_sensitive_ones_need_their_group() {
         ("parameters.change", None),
         ("file.save", Some("file")),
         ("file.export_step", Some("file")),
-<<<<<<< HEAD
-        ("sketch.insert_dxf", Some("file")),
-=======
         ("sketch.insert_dxf", None),
         ("sketch.insert_svg", None),
         ("sketch.insert_airfoil", None),
->>>>>>> nguyenhien
         ("canvas.insert", Some("file")),
         ("library.export", Some("file")),
         ("library.places.add", Some("app")),
@@ -1210,8 +1203,6 @@ fn every_built_command_is_reachable_and_sensitive_ones_need_their_group() {
     assert!(parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").is_ok());
 }
 
-<<<<<<< HEAD
-=======
 /// #34836: `sketch.insert_*` with inline `text` and no file `path` is an in-memory operation and
 /// needs no `file` permission; passing a `path` still requires `file`.
 #[test]
@@ -1276,7 +1267,6 @@ fn sketch_insert_inline_text_needs_no_file_permission_but_path_does() {
     host.commit_transaction().unwrap();
 }
 
->>>>>>> nguyenhien
 #[test]
 fn plugin_log_messages_accumulate_with_levels_and_appear_in_run_result() {
     let mut host = SolidCraftHost {
@@ -1516,8 +1506,6 @@ fn file_commands_name_files_in_granted_folders_by_the_grants_name() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
-<<<<<<< HEAD
-=======
 /// #33495: drawing template, image, logo, export and print commands accept `grant:<name>/<path>`
 /// inside granted folders under the `file` group, with read-only grants serving readers and
 /// read-write grants required for writes, while `drawing.create` with no file template still
@@ -1629,7 +1617,6 @@ fn drawing_file_commands_use_granted_folders_with_read_and_write_scopes() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
->>>>>>> nguyenhien
 /// A plugin keeps the designs it links current, as it inserts them: List Links, Update Links,
 /// Relink Source and Replace with Link read designs in its folders, named by `grant:`, under a
 /// read-only grant. A design outside them is refused, and so is a plugin without `file`.
@@ -2340,8 +2327,6 @@ mod native {
         assert_eq!(s.undo.len(), history);
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn plugin_surface_analysis_stays_on_after_the_run() {
         let f = Fixture::new("call $box");
@@ -2386,7 +2371,6 @@ mod native {
         assert_eq!(s.execute("inspect.analysis", &json!({})).unwrap()["active"], "inspect.draft");
     }
 
->>>>>>> nguyenhien
     /// A 0.41 plugin runs as before, alone and with a background shader added.
     #[test]
     fn a_commands_plugin_from_041_installs_and_runs_unchanged_beside_shaders() {
@@ -4628,8 +4612,6 @@ mod native {
         assert_eq!((s.document_id.as_str(), s.path.as_deref(), s.doc.features.len()), (id_before.as_str(), Some(file.as_str()), 1));
     }
 
-<<<<<<< HEAD
-=======
     /// #34836: a plugin calling `sketch.insert_dxf` with inline `text` needs no `file` permission;
     /// calling it with `path` is refused unless `file` is requested and granted.
     #[test]
@@ -4687,7 +4669,6 @@ mod native {
         }
     }
 
->>>>>>> nguyenhien
     /// `plugin.check` finds what Install and a call would refuse, with a fix for each, and runs
     /// no plugin code: the fixture's component would trap if it ran.
     #[test]
@@ -5223,8 +5204,6 @@ mod native {
         assert_eq!(s.undo.len(), 1);
     }
 
-<<<<<<< HEAD
-=======
     /// #35773: an undo puts back an older id counter, and the next edit raises it before it runs
     /// (#28014). That is no change of the design: a form opened after the undo runs at once. One
     /// opened before a real edit is reviewed once, and runs with the revision the review gave.
@@ -5261,7 +5240,6 @@ mod native {
         assert!(reply.get("form_validation").is_none(), "reviewed once: {reply}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn edit_form_apply_replaces_storage_once_and_stale_inputs_are_revalidated() {
         let f = Fixture::new("call $box");
@@ -5786,10 +5764,7 @@ fn command_effects_are_explicit_and_independent_of_undo() {
         "document.inspect",
         "timeline.inspect",
         "inspect.classify_points",
-<<<<<<< HEAD
-=======
         "inspect.distance_to_body",
->>>>>>> nguyenhien
         "inspect.measure",
         "sketch.inspect",
         "sketch.solve",
@@ -5821,11 +5796,8 @@ fn command_effects_are_explicit_and_independent_of_undo() {
     assert_eq!(queried["results"][0]["class"], "inside");
     assert_eq!(queried["results"][1]["class"], "on");
     assert_eq!(queried["results"][1]["normal"], json!([-1., 0., 0.]));
-<<<<<<< HEAD
-=======
     let distances = host.run_command("inspect.distance_to_body", &json!({"body":"Block", "points":[[0.5,1,1]]})).unwrap();
     assert_eq!(distances["results"][0]["distance_mm"], -0.5);
->>>>>>> nguyenhien
     host.commit_transaction().unwrap();
     assert_eq!(host.session.doc, before);
     // A test-only command: its id goes through a variable so the icon audit, which reads command ids
@@ -6327,8 +6299,6 @@ mod importers {
         std::fs::remove_dir_all(root).unwrap();
     }
 
-<<<<<<< HEAD
-=======
     /// #32000: selecting an importer's file again allows Update Links to read
     /// that file in this session, even if the insertion only adds a placement.
     #[test]
@@ -6401,7 +6371,6 @@ mod importers {
         std::fs::remove_dir_all(root).unwrap();
     }
 
->>>>>>> nguyenhien
     /// A design that came from elsewhere may name any file: an importer's link outside the design's
     /// folder is not read, not even hashed, and no plugin runs, until its folder is allowed.
     #[test]
@@ -6434,8 +6403,6 @@ mod importers {
         std::fs::remove_dir_all(root).unwrap();
     }
 
-<<<<<<< HEAD
-=======
     /// A nested importer link inside a linked subassembly follows the same consent rule, judged
     /// against the open design's folder rather than the subassembly's: outside the open design's
     /// folder and not yet allowed, Update Links does not hash it or warn about it; once its
@@ -6478,7 +6445,6 @@ mod importers {
         std::fs::remove_dir_all(root).unwrap();
     }
 
->>>>>>> nguyenhien
     /// An importer's link reads the file the path really opens: a link in the design's folder that
     /// is a symlink to a file outside it is not read and runs no plugin, and a folder alias that
     /// stays inside is read.
@@ -7048,8 +7014,6 @@ mod importers {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The files beside an import leave out the names every other file access of a plugin does.
     #[test]
     fn an_import_reads_no_hidden_folder_beside_its_file() {
@@ -7075,7 +7039,6 @@ mod importers {
         }
     }
 
->>>>>>> nguyenhien
     /// A session that keeps its grants in the store of `plugins`, as the command line's do.
     fn stored_session(plugins: &Path) -> Session {
         let mut s = Session::default();

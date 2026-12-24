@@ -67,15 +67,12 @@ pub struct RailLoft {
     pub max_wires: usize,
     /// Whether the loft is capped into a solid (the sections closed).
     pub cap: bool,
-<<<<<<< HEAD
-=======
     /// Whether stations warped along three or more rails lean, as in lofts made before that was
     /// mended ([`RailLoftOptions::leaning_warp`]).
     pub leaning_warp: bool,
     /// Whether the sections and stations are spaced as before tangency-labs/solidcraft#33625
     /// ([`super::LoftOptions::homogeneous_spacing`]).
     pub homogeneous_spacing: bool,
->>>>>>> nguyenhien
 }
 
 impl RailLoft {
@@ -88,11 +85,8 @@ impl RailLoft {
             tolerance: Tolerance::Absolute(tolerance),
             max_wires: DEFAULT_MAX_WIRES,
             cap: true,
-<<<<<<< HEAD
-=======
             leaning_warp: false,
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         }
     }
 
@@ -159,11 +153,8 @@ pub fn loft_rails(sections: &[RailSection], rails: &[Curve], how: &RailLoft) -> 
             cap: how.cap,
             tolerance: how.tolerance,
             max_wires: how.max_wires,
-<<<<<<< HEAD
-=======
             leaning_warp: how.leaning_warp,
             homogeneous_spacing: how.homogeneous_spacing,
->>>>>>> nguyenhien
         };
         match kernel_loft_rails(k, &kernel_sections, &rail_refs, &opts) {
             Ok(made) => finish_closed(
@@ -234,11 +225,8 @@ pub fn loft_rails_space(
             cap: how.cap,
             tolerance: how.tolerance,
             max_wires: how.max_wires,
-<<<<<<< HEAD
-=======
             leaning_warp: how.leaning_warp,
             homogeneous_spacing: how.homogeneous_spacing,
->>>>>>> nguyenhien
         };
         match kernel_loft_rails_space(k, &kernel_sections, &rail_refs, &opts) {
             Ok(made) => finish_closed(
@@ -274,12 +262,8 @@ pub fn refine_for_rails(
 /// them, as the kernel's railed loft warps its own stations
 /// ([`solidcore::sweep::loft_rails::warp_rail_station`]): `pairs` holds each guided point, at
 /// wire parameter `gs` (a curve's index plus the fraction of its parameter range), with its
-<<<<<<< HEAD
-/// rail's point; `normal` is the station's plane's normal and `size` the loft's size.
-=======
 /// rail's point; `normal` is the station's plane's normal, `size` the loft's size and `leaning`
 /// [`RailLoft::leaning_warp`].
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// [`Error::Refused`] in the kernel's words: counts that disagree, a value not finite, rails
@@ -290,18 +274,11 @@ pub fn warp_rail_station(
     pairs: &[([f64; 3], [f64; 3])],
     normal: [f64; 3],
     size: f64,
-<<<<<<< HEAD
-) -> Result<Vec<super::LoftCurve>> {
-    let v = |p: [f64; 3]| Vec3::new(p[0], p[1], p[2]);
-    let pairs: Vec<(Vec3, Vec3)> = pairs.iter().map(|(p, q)| (v(*p), v(*q))).collect();
-    solidcore::sweep::loft_rails::warp_rail_station(station, gs, &pairs, v(normal), size)
-=======
     leaning: bool,
 ) -> Result<Vec<super::LoftCurve>> {
     let v = |p: [f64; 3]| Vec3::new(p[0], p[1], p[2]);
     let pairs: Vec<(Vec3, Vec3)> = pairs.iter().map(|(p, q)| (v(*p), v(*q))).collect();
     solidcore::sweep::loft_rails::warp_rail_station(station, gs, &pairs, v(normal), size, leaning)
->>>>>>> nguyenhien
         .map_err(refused)
 }
 

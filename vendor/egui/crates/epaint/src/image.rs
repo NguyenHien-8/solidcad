@@ -19,20 +19,6 @@ pub enum ImageData {
 }
 
 impl ImageData {
-<<<<<<< HEAD
-    pub fn size(&self) -> [usize; 2] {
-        match self {
-            Self::Color(image) => image.size,
-        }
-    }
-
-    pub fn width(&self) -> usize {
-        self.size()[0]
-    }
-
-    pub fn height(&self) -> usize {
-        self.size()[1]
-=======
     /// Image resolution in texels.
     #[inline]
     pub fn resolution(&self) -> [usize; 2] {
@@ -54,7 +40,6 @@ impl ImageData {
     /// Image height in texels.
     pub fn height(&self) -> usize {
         self.resolution()[1]
->>>>>>> nguyenhien
     }
 
     pub fn bytes_per_pixel(&self) -> usize {
@@ -71,28 +56,6 @@ impl ImageData {
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct ColorImage {
     /// width, height in texels.
-<<<<<<< HEAD
-    pub size: [usize; 2],
-
-    /// Size of the original SVG image (if any), or just the texel size of the image.
-    pub source_size: Vec2,
-
-    /// The pixels, row by row, from top to bottom.
-    pub pixels: Vec<Color32>,
-}
-
-impl ColorImage {
-    /// Create an image filled with the given color.
-    pub fn new(size: [usize; 2], pixels: Vec<Color32>) -> Self {
-        debug_assert!(
-            size[0] * size[1] == pixels.len(),
-            "size: {size:?}, pixels.len(): {}",
-            pixels.len()
-        );
-        Self {
-            size,
-            source_size: Vec2::new(size[0] as f32, size[1] as f32),
-=======
     resolution: [usize; 2],
 
     /// Size of the original SVG image (if any), or just the texel resolution of the image.
@@ -115,107 +78,57 @@ impl ColorImage {
         Self {
             resolution,
             source_size: Vec2::new(resolution[0] as f32, resolution[1] as f32),
->>>>>>> nguyenhien
             pixels,
         }
     }
 
     /// Create an image filled with the given color.
-<<<<<<< HEAD
-    pub fn filled(size: [usize; 2], color: Color32) -> Self {
-        Self {
-            size,
-            source_size: Vec2::new(size[0] as f32, size[1] as f32),
-            pixels: vec![color; size[0] * size[1]],
-        }
-=======
     pub fn filled(resolution: [usize; 2], color: Color32) -> Self {
         Self::new(resolution, vec![color; resolution[0] * resolution[1]])
->>>>>>> nguyenhien
     }
 
     /// Create a [`ColorImage`] from flat un-multiplied RGBA data.
     ///
     /// This is usually what you want to use after having loaded an image file.
     ///
-<<<<<<< HEAD
-    /// Panics if `size[0] * size[1] * 4 != rgba.len()`.
-=======
     /// Panics if `resolution[0] * resolution[1] * 4 != rgba.len()`.
->>>>>>> nguyenhien
     ///
     /// ## Example using the [`image`](crates.io/crates/image) crate:
     /// ``` ignore
     /// fn load_image_from_path(path: &std::path::Path) -> Result<egui::ColorImage, image::ImageError> {
     ///     let image = image::io::Reader::open(path)?.decode()?;
-<<<<<<< HEAD
-    ///     let size = [image.width() as _, image.height() as _];
-    ///     let image_buffer = image.to_rgba8();
-    ///     let pixels = image_buffer.as_flat_samples();
-    ///     Ok(egui::ColorImage::from_rgba_unmultiplied(
-    ///         size,
-=======
     ///     let resolution = [image.width() as _, image.height() as _];
     ///     let image_buffer = image.to_rgba8();
     ///     let pixels = image_buffer.as_flat_samples();
     ///     Ok(egui::ColorImage::from_rgba_unmultiplied(
     ///         resolution,
->>>>>>> nguyenhien
     ///         pixels.as_slice(),
     ///     ))
     /// }
     ///
     /// fn load_image_from_memory(image_data: &[u8]) -> Result<ColorImage, image::ImageError> {
     ///     let image = image::load_from_memory(image_data)?;
-<<<<<<< HEAD
-    ///     let size = [image.width() as _, image.height() as _];
-    ///     let image_buffer = image.to_rgba8();
-    ///     let pixels = image_buffer.as_flat_samples();
-    ///     Ok(ColorImage::from_rgba_unmultiplied(
-    ///         size,
-=======
     ///     let resolution = [image.width() as _, image.height() as _];
     ///     let image_buffer = image.to_rgba8();
     ///     let pixels = image_buffer.as_flat_samples();
     ///     Ok(ColorImage::from_rgba_unmultiplied(
     ///         resolution,
->>>>>>> nguyenhien
     ///         pixels.as_slice(),
     ///     ))
     /// }
     /// ```
-<<<<<<< HEAD
-    pub fn from_rgba_unmultiplied(size: [usize; 2], rgba: &[u8]) -> Self {
-        assert_eq!(
-            size[0] * size[1] * 4,
-            rgba.len(),
-            "size: {:?}, rgba.len(): {}",
-            size,
-=======
     pub fn from_rgba_unmultiplied(resolution: [usize; 2], rgba: &[u8]) -> Self {
         assert_eq!(
             resolution[0] * resolution[1] * 4,
             rgba.len(),
             "resolution: {:?}, rgba.len(): {}",
             resolution,
->>>>>>> nguyenhien
             rgba.len()
         );
         let pixels = rgba
             .chunks_exact(4)
             .map(|p| Color32::from_rgba_unmultiplied(p[0], p[1], p[2], p[3]))
             .collect();
-<<<<<<< HEAD
-        Self::new(size, pixels)
-    }
-
-    pub fn from_rgba_premultiplied(size: [usize; 2], rgba: &[u8]) -> Self {
-        assert_eq!(
-            size[0] * size[1] * 4,
-            rgba.len(),
-            "size: {:?}, rgba.len(): {}",
-            size,
-=======
         Self::new(resolution, pixels)
     }
 
@@ -225,35 +138,17 @@ impl ColorImage {
             rgba.len(),
             "resolution: {:?}, rgba.len(): {}",
             resolution,
->>>>>>> nguyenhien
             rgba.len()
         );
         let pixels = rgba
             .chunks_exact(4)
             .map(|p| Color32::from_rgba_premultiplied(p[0], p[1], p[2], p[3]))
             .collect();
-<<<<<<< HEAD
-        Self::new(size, pixels)
-=======
         Self::new(resolution, pixels)
->>>>>>> nguyenhien
     }
 
     /// Create a [`ColorImage`] from flat opaque gray data.
     ///
-<<<<<<< HEAD
-    /// Panics if `size[0] * size[1] != gray.len()`.
-    pub fn from_gray(size: [usize; 2], gray: &[u8]) -> Self {
-        assert_eq!(
-            size[0] * size[1],
-            gray.len(),
-            "size: {:?}, gray.len(): {}",
-            size,
-            gray.len()
-        );
-        let pixels = gray.iter().map(|p| Color32::from_gray(*p)).collect();
-        Self::new(size, pixels)
-=======
     /// Panics if `resolution[0] * resolution[1] != gray.len()`.
     pub fn from_gray(resolution: [usize; 2], gray: &[u8]) -> Self {
         assert_eq!(
@@ -265,26 +160,11 @@ impl ColorImage {
         );
         let pixels = gray.iter().map(|p| Color32::from_gray(*p)).collect();
         Self::new(resolution, pixels)
->>>>>>> nguyenhien
     }
 
     /// Alternative method to `from_gray`.
     /// Create a [`ColorImage`] from iterator over flat opaque gray data.
     ///
-<<<<<<< HEAD
-    /// Panics if `size[0] * size[1] != gray_iter.len()`.
-    #[doc(alias = "from_grey_iter")]
-    pub fn from_gray_iter(size: [usize; 2], gray_iter: impl Iterator<Item = u8>) -> Self {
-        let pixels: Vec<_> = gray_iter.map(Color32::from_gray).collect();
-        assert_eq!(
-            size[0] * size[1],
-            pixels.len(),
-            "size: {:?}, pixels.len(): {}",
-            size,
-            pixels.len()
-        );
-        Self::new(size, pixels)
-=======
     /// Panics if `resolution[0] * resolution[1] != gray_iter.len()`.
     #[doc(alias = "from_grey_iter")]
     pub fn from_gray_iter(resolution: [usize; 2], gray_iter: impl Iterator<Item = u8>) -> Self {
@@ -297,7 +177,6 @@ impl ColorImage {
             pixels.len()
         );
         Self::new(resolution, pixels)
->>>>>>> nguyenhien
     }
 
     /// A view of the underlying data as `&[u8]`
@@ -317,15 +196,6 @@ impl ColorImage {
     /// This is what you want to use after having loaded an image file (and if
     /// you are ignoring the alpha channel - considering it to always be 0xff)
     ///
-<<<<<<< HEAD
-    /// Panics if `size[0] * size[1] * 3 != rgb.len()`.
-    pub fn from_rgb(size: [usize; 2], rgb: &[u8]) -> Self {
-        assert_eq!(
-            size[0] * size[1] * 3,
-            rgb.len(),
-            "size: {:?}, rgb.len(): {}",
-            size,
-=======
     /// Panics if `resolution[0] * resolution[1] * 3 != rgb.len()`.
     pub fn from_rgb(resolution: [usize; 2], rgb: &[u8]) -> Self {
         assert_eq!(
@@ -333,18 +203,13 @@ impl ColorImage {
             rgb.len(),
             "resolution: {:?}, rgb.len(): {}",
             resolution,
->>>>>>> nguyenhien
             rgb.len()
         );
         let pixels = rgb
             .chunks_exact(3)
             .map(|p| Color32::from_rgb(p[0], p[1], p[2]))
             .collect();
-<<<<<<< HEAD
-        Self::new(size, pixels)
-=======
         Self::new(resolution, pixels)
->>>>>>> nguyenhien
     }
 
     /// An example color image, useful for tests.
@@ -371,16 +236,6 @@ impl ColorImage {
         self
     }
 
-<<<<<<< HEAD
-    #[inline]
-    pub fn width(&self) -> usize {
-        self.size[0]
-    }
-
-    #[inline]
-    pub fn height(&self) -> usize {
-        self.size[1]
-=======
     /// Image resolution in texels.
     #[inline]
     pub fn resolution(&self) -> [usize; 2] {
@@ -438,7 +293,6 @@ impl ColorImage {
         } else {
             false
         }
->>>>>>> nguyenhien
     }
 
     /// Create a new image from a patch of the current image.
@@ -461,11 +315,7 @@ impl ColorImage {
         let width = max_x - min_x;
         let height = max_y - min_y;
         let mut output = Vec::with_capacity(width * height);
-<<<<<<< HEAD
-        let row_stride = self.size[0];
-=======
         let row_stride = self.resolution[0];
->>>>>>> nguyenhien
 
         for row in min_y..max_y {
             output.extend_from_slice(
@@ -512,11 +362,7 @@ impl core::ops::Index<(usize, usize)> for ColorImage {
 
     #[inline]
     fn index(&self, (x, y): (usize, usize)) -> &Color32 {
-<<<<<<< HEAD
-        let [w, h] = self.size;
-=======
         let [w, h] = self.resolution;
->>>>>>> nguyenhien
         assert!(x < w && y < h, "x: {x}, y: {y}, w: {w}, h: {h}");
         &self.pixels[y * w + x]
     }
@@ -525,11 +371,7 @@ impl core::ops::Index<(usize, usize)> for ColorImage {
 impl core::ops::IndexMut<(usize, usize)> for ColorImage {
     #[inline]
     fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut Color32 {
-<<<<<<< HEAD
-        let [w, h] = self.size;
-=======
         let [w, h] = self.resolution;
->>>>>>> nguyenhien
         assert!(x < w && y < h, "x: {x}, y: {y}, w: {w}, h: {h}");
         &mut self.pixels[y * w + x]
     }
@@ -552,11 +394,7 @@ impl From<Arc<ColorImage>> for ImageData {
 impl core::fmt::Debug for ColorImage {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ColorImage")
-<<<<<<< HEAD
-            .field("size", &self.size)
-=======
             .field("resolution", &self.resolution)
->>>>>>> nguyenhien
             .field("pixel-count", &self.pixels.len())
             .finish_non_exhaustive()
     }

@@ -38,10 +38,7 @@ use crate::error::{Result, SolidError};
 use crate::eval::{Curve as Record, Curve2 as Record2, Frame};
 use crate::geom::axis2_placement::{axes_are_orthonormal, Axis2Placement};
 use crate::geom::extent1d::{Extent1d, ExtentPointType};
-<<<<<<< HEAD
-=======
 use crate::geom::tol::scaled_zero2;
->>>>>>> nguyenhien
 use crate::geom::vector3d::{Point3, Vec3};
 use crate::kernel::Kernel;
 use crate::math::EFF_ZERO;
@@ -561,14 +558,10 @@ fn spline_record(c: &BSplineCurve) -> Result<Record> {
 /// edge's record interval), so the knots are mapped affinely from one onto the other (copied
 /// as they are where the two are the same, the knots at the trim's ends set to `to`'s where
 /// they are `from`'s), without the control points whose basis function has no support (as
-<<<<<<< HEAD
-/// [`spline_record`]); the points are scaled by `scale` in u and v (the record's parameters
-=======
 /// [`spline_record`]). Leaving those out can end the trim a hair inside its edge (a last span
 /// shorter than the scaled zero of its end knots is one knot to the kernel's fix-up): an end
 /// that close to the edge's is the edge's, so the pcurve covers the edge's whole interval, its
 /// points the same. The points are scaled by `scale` in u and v (the record's parameters
->>>>>>> nguyenhien
 /// of a plane face, distances along its unit axes, are its kernel parameters times its
 /// scales; `[1, 1]` elsewhere, copied).
 ///
@@ -595,15 +588,6 @@ pub fn record_trim(
     if !(f1 > f0 && t1 > t0) {
         return Err(bad("an interval has no length"));
     }
-<<<<<<< HEAD
-    let knots: Vec<f64> = if (f0, f1) == (t0, t1) {
-        nurb.knots().to_vec()
-    } else {
-        let s = (t1 - t0) / (f1 - f0);
-        nurb.knots()
-            .iter()
-            .map(|&t| {
-=======
     let mut knots = nurb.knots().to_vec();
     let one = scaled_zero2(&f0, &f1);
     let (p, n) = (nurb.degree(), nurb.cpts().len());
@@ -620,7 +604,6 @@ pub fn record_trim(
         knots = knots
             .into_iter()
             .map(|t| {
->>>>>>> nguyenhien
                 if t == f0 {
                     t0
                 } else if t == f1 {
@@ -629,13 +612,8 @@ pub fn record_trim(
                     t0 + (t - f0) * s
                 }
             })
-<<<<<<< HEAD
-            .collect()
-    };
-=======
             .collect();
     }
->>>>>>> nguyenhien
     let [su, sv] = scale;
     let same = su == 1.0 && sv == 1.0;
     let polynomial = nurb.cpts().iter().all(|p| p.w == NOW || p.w == 1.0);

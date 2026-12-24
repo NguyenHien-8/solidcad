@@ -35,8 +35,6 @@ pub fn validate_built(b: &Brep) -> Result<()> {
     geometry(b)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether every use's pcurve is given over all of its edge's interval, so that it can be read
 /// at each of the edge's parameters.
 #[must_use]
@@ -53,7 +51,6 @@ pub fn pcurves_cover_edges(b: &Brep) -> bool {
     })
 }
 
->>>>>>> nguyenhien
 /// Every edge's and face's geometric records ([`curve`], [`surface`]). Call on a record its
 /// structural validation accepted.
 ///

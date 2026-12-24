@@ -18,16 +18,10 @@ Prints and optionally appends to $GITHUB_OUTPUT:
 A changed file maps to the package whose directory holds it. The packages that depend on those
 (directly or not, dev-dependencies included) are added. Test data under tests/ maps to the
 packages that read it, a vendored crates.io patch (vendor/, see VENDOR_USES) to the packages
-<<<<<<< HEAD
-that use it, and a root file or folder a crate embeds to that crate. Anything that can change
-every package (the vendored kernel in `solidcore/`, a vendored tree no mapping names), or that no
-package owns,
-=======
 that use it, and a root file or folder a crate embeds or reads at runtime to that crate. A change in a crate of the
 vendored kernel (`solidcore/crates/`) maps to the packages that use that crate, directly or
 through other solidcore crates (see SOLIDCORE below). Anything that can change every package
 (solidcore's workspace manifest, a vendored tree no mapping names), or that no package owns,
->>>>>>> nguyenhien
 selects the full workspace. Documentation,
 packaging, the other workflows and the GitHub bots' scripts are ignored: when only those change,
 nothing is selected and full is false, which CI reads as "no code changed" (on pull requests and
@@ -40,22 +34,6 @@ selected package has one ("no library targets found in package"), as for the app
 """
 import argparse
 import json
-<<<<<<< HEAD
-import subprocess
-import sys
-
-# Changes here can affect every package. The CI workflow itself is one; other workflows are not.
-FULL_PREFIXES = (".cargo/", ".config/", "scripts/")
-FULL_FILES = ("Cargo.toml", "Cargo.lock", ".github/workflows/ci.yml")
-# Changes here affect no code: documentation, packaging, the other workflows and GitHub settings,
-# and the GitHub bots' scripts (tested in the repository checks). Root *.md files too, unless
-# embedded (below). The TypeScript client (typescript/) is no Rust package: Select checks'
-# `typescript` runs its own tests for it.
-IGNORED_PREFIXES = ("docs/", "packaging/", ".github/", "scripts/claim/", "scripts/triage/", "typescript/")
-IGNORED_FILES = ("vendor/README.md",)
-# Root files that a crate embeds (include_str!), so they are not ignorable documentation.
-EMBEDDED = {
-=======
 import os
 import re
 import subprocess
@@ -74,7 +52,6 @@ IGNORED_PREFIXES = ("docs/", "packaging/", ".github/", "scripts/claim/", "script
 IGNORED_FILES = ("vendor/README.md",)
 # The engine and UI read these distribution documents at runtime, including in their tests.
 RUNTIME_DOCS = {
->>>>>>> nguyenhien
     "ATTRIBUTION.md": "solidcraft-ui-egui",
     "LICENSE-MIT": "solidcraft-engine",
     "LICENSE-APACHE": "solidcraft-engine",
@@ -88,11 +65,8 @@ EMBEDDED_PREFIXES = {
     "skills/": ("solidcraft-mcp",),
     ".agents/skills/": ("xtask",),
     ".claude/skills": ("xtask",),
-<<<<<<< HEAD
-=======
     # The pending attribution notes: xtask checks and folds them (xtask pending, assets).
     "attribution/": ("xtask",),
->>>>>>> nguyenhien
 }
 # Test data and the package directories whose tests (or xtask) read it. Any other folder under
 # tests/ selects the full workspace.
@@ -102,13 +76,6 @@ TEST_DATA = {
     "tests/taper/": ("crates/engine/",),
     "tests/oracle/": ("apps/solidcraft-cli/", "xtask/"),
     "tests/action_matrix/": ("apps/solidcraft-cli/", "crates/engine/", "xtask/"),
-<<<<<<< HEAD
-}
-# Vendored crates.io patches (vendor/<tree>/) and the dependency names through which workspace
-# packages reach them: egui's tree (vendor/egui/, git subtree) through any of its crates. A vendored tree no entry names, such
-# as the kernel in `solidcore/`, selects the full workspace: a kernel change reaches every
-# package, so a change to it is not narrowed to the packages that depend on one crate.
-=======
     "tests/units/": ("crates/engine/",),
     # The kernel cases (and their EXEMPT list): the kernel rig grades them in its own job; these
     # packages' tests read them too.
@@ -137,7 +104,6 @@ SOLIDCORE_READERS = {
     "solidcore/Cargo.lock": "crates/io/",
     "solidcore/public-crates.txt": "xtask/",
 }
->>>>>>> nguyenhien
 EGUI_CRATES = ("ecolor", "eframe", "egui", "egui-wgpu", "egui-winit", "egui_glow", "emath", "epaint",
                "epaint_default_fonts")
 VENDOR_USES = {
@@ -172,8 +138,6 @@ def package_dirs(meta):
     return root, pkgs
 
 
-<<<<<<< HEAD
-=======
 def solidcore_crates(root):
     """({crate dir under solidcore/crates/ with a trailing `/`: crate name}, {crate name: the solidcore
     crates that depend on it}) read from solidcore's manifests, or None when root has no solidcore/."""
@@ -289,7 +253,6 @@ def solidcore_owners(meta, paths):
     return full, hit
 
 
->>>>>>> nguyenhien
 def owners(meta, paths):
     """Return (full, set of the package names the paths themselves change), without the
     packages that depend on those. The set holds the owners of the other paths when full too:
@@ -305,13 +268,10 @@ def owners(meta, paths):
         return {p["name"] for p in meta["packages"] if any(uses(d["name"]) for d in p["dependencies"])}
 
     full, hit = False, set()
-<<<<<<< HEAD
-=======
     sc_paths = [p for p in paths if p.startswith(SOLIDCORE)]
     if sc_paths:
         full, hit = solidcore_owners(meta, sc_paths)
         paths = [p for p in paths if not p.startswith(SOLIDCORE)]
->>>>>>> nguyenhien
     for path in paths:
         if path in FULL_FILES or path.startswith("rust-toolchain"):
             full = True
@@ -335,13 +295,8 @@ def owners(meta, paths):
             hit.update(readers)
         elif dirs:
             hit.add(by_dir[max(dirs, key=len)])
-<<<<<<< HEAD
-        elif path in EMBEDDED:
-            hit.add(EMBEDDED[path])
-=======
         elif path in RUNTIME_DOCS:
             hit.add(RUNTIME_DOCS[path])
->>>>>>> nguyenhien
         elif any(path.startswith(p) for p in EMBEDDED_PREFIXES):
             hit.update(next(v for p, v in EMBEDDED_PREFIXES.items() if path.startswith(p)))
         elif "/" not in path and path.endswith(".md"):

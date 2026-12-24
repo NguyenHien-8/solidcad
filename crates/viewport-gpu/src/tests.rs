@@ -26,8 +26,6 @@ fn ok<T, E: std::fmt::Debug>(r: std::result::Result<T, E>) -> T {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// wgpu creates an empty layout while opening a device. Older Intel Vulkan drivers crashed
 /// when its descriptor pool had no sizes (#10670, gfx-rs/wgpu#9845). Set WGPU_BACKEND=vulkan,
 /// VIEWPORT_TEST_GPU=hardware and VIEWPORT_TEST_REQUIRE_GPU=1 to require hardware Vulkan.
@@ -44,7 +42,6 @@ fn a_headless_device_can_allocate_an_empty_bind_group() {
     assert_eq!(caught(scopes), None);
 }
 
->>>>>>> nguyenhien
 /// Several scopes catch errors: running out of memory is reported in preference to the validation
 /// errors a refused buffer causes (#4791), and `buffer_init` pads like `create_buffer_init`.
 #[test]

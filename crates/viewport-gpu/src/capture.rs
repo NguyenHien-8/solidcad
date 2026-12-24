@@ -1595,8 +1595,6 @@ mod tests {
         assert!(differ(&unmoved, &only_blue) > 20, "the motion shows");
     }
 
-<<<<<<< HEAD
-=======
     /// A picture laid on a body (a weld bead's texture, [`crate::view::GpuImage::moved_by`]) moves
     /// with it: where the frame's motion moves the body, the picture covers it as it covers the
     /// body built there, and none of it stays where the body was. A picture that names no motion
@@ -1654,7 +1652,6 @@ mod tests {
         assert!(reds(&left) > 50 && greens(&left) > 50, "a picture that names no motion stays where it was built");
     }
 
->>>>>>> nguyenhien
     /// A part drawn as placements of shared triangles moves with the motion its palette entry
     /// names, flat or smooth: placed outside the view, then tilted and moved into it, it is drawn
     /// (and lit) as the model scene draws it with the placement itself tilted and moved.

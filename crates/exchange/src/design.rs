@@ -252,12 +252,6 @@ fn checked_tolerance(t: Tolerance) -> Result<Tolerance> {
     if ok {
         Ok(t)
     } else {
-<<<<<<< HEAD
-        Err(Error::Invalid(format!(
-            "chord tolerance {t:?} is out of range (relative {:e} to {}, absolute {MIN_TOLERANCE_MM} to {MAX_TOLERANCE_MM} mm)",
-            RELATIVE_TOLERANCE.0, RELATIVE_TOLERANCE.1
-        )))
-=======
         // The value as it was given, with its unit and the range that applies to it: not the enum's debug
         // text (`Absolute(0.0)`), which names neither.
         Err(Error::Invalid(match t {
@@ -266,6 +260,5 @@ fn checked_tolerance(t: Tolerance) -> Result<Tolerance> {
             }
             Tolerance::Absolute(a) => format!("chord tolerance {a} mm is out of range: {MIN_TOLERANCE_MM} to {MAX_TOLERANCE_MM} mm"),
         }))
->>>>>>> nguyenhien
     }
 }

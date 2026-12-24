@@ -95,8 +95,6 @@ fn a_tolerance_or_width_not_finite_and_positive_is_refused() {
         assert!(refused(e.clone()), "{bad}: {e:?}");
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_pin_inside_a_through_bore_only_meets_the_ring_within_reach() {
@@ -119,4 +117,3 @@ fn a_pin_inside_a_through_bore_only_meets_the_ring_within_reach() {
     let tangent = make_cylinder([0.25, 0.0, 1.5], 4.0, 3.0).unwrap();
     assert!(ring.meets(&tangent, 0.003).unwrap());
 }
->>>>>>> nguyenhien

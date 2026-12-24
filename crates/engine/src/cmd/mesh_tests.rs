@@ -424,11 +424,7 @@ fn bad_calls_are_refused_and_change_nothing() {
         p
     };
     for (p, says) in [
-<<<<<<< HEAD
-        (xy(json!({"body": "Solid"})), "select a mesh body"),
-=======
         (xy(json!({"body": "Solid"})), "`Solid` is a solid body, not a mesh body"),
->>>>>>> nguyenhien
         (xy(json!({"body": "Nope"})), "no body `Nope`"),
         (json!({"plane": "XY", "spacing": 5}), "select a mesh body"),
         (json!({"body": "Mesh", "spacing": 5}), "`plane` is required"),
@@ -694,8 +690,6 @@ fn a_range_outside_the_body_is_refused() {
     assert!(why.contains("0 mm to 30 mm"), "{why}");
 }
 
-<<<<<<< HEAD
-=======
 /// What a refused stack says about lengths is in the design's own unit: the body reaches 25.4 mm along Z, which an inch
 /// design calls 1 in, and a millimetre design still says 25.4 mm.
 #[test]
@@ -726,7 +720,6 @@ fn a_refused_stack_names_its_lengths_in_the_designs_unit() {
     assert!(why.contains("only 0.00005906 in thick") && !why.contains("mm"), "{why}");
 }
 
->>>>>>> nguyenhien
 /// A thin last slab runs on through the end plane only where the mesh goes on there. Two boxes
 /// (z 0…6.5 and 15…20) cut from 0.001 to 7 every 3 mm: the planes are 0.001, 3.001, 6.001 and 7,
 /// and 7 misses the mesh (in the gap). The slab of 6.001 stops at 7 (0.999 mm), not 3.999 mm on

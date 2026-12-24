@@ -9,11 +9,7 @@
 #   build always has them.
 # Each step builds only its own packages (`-p`, whose features resolve for those packages alone).
 # Schedule and Run workflow only: these builds are not what a pull request changes, and each is a
-<<<<<<< HEAD
-# build of its own.
-=======
 # build of its own. The OCCT backend's tests (`backend-occt`) need OCCT and stay out by design.
->>>>>>> nguyenhien
 name: Feature builds nightly
 
 on:

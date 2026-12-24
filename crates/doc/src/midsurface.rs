@@ -17,17 +17,11 @@
 //! ([`JointKind::Open`]): a flat wall along a round wall's axis (a rib on a tube) or across it at
 //! a slant, a flat wall square to a round wall that does not go all the way round its axis (half
 //! a tube: the joint is an arc), and round walls meeting round walls. Flat walls are joined on the
-<<<<<<< HEAD
-//! line their halfway planes meet in; [`flat_joints`] lists those joints (a corner, a T, an X) as
-//! the build's own joining makes them, with each line's ends, and the ones it does not make, with
-//! why (walls meeting at a slant are not always joined yet). Every decision is made on
-=======
 //! line their halfway planes meet in, at whatever angle they meet; a flat sheet's side that no
 //! other wall's sheet meets ends on the line its halfway plane meets the face closing the wall
 //! in (a bevelled top, a cut end). [`flat_joints`] lists those joints (a corner, a T, an X) as
 //! the build's own joining makes them, with each line's ends, and the ones it does not make, with
 //! why. Every decision is made on
->>>>>>> nguyenhien
 //! the exact faces: the overlap is an exact region boolean, "is anything in between?" an exact
 //! ray, a rim's width the exact points of its edges against the wall (solidcore's
 //! `mid_sheet::wall_holds`). The geometry itself (facing faces, joints and the curves they lie on,
@@ -41,25 +35,16 @@ use solidcraft_kernel::api::record::brep::Loop as Bounds;
 use solidcraft_kernel::api::{OffsetWall, WallLimits, WallRelation};
 pub use solidcraft_kernel::midsurface::WallsMeet;
 use solidcraft_kernel::midsurface::{
-<<<<<<< HEAD
-    self as ms, CylinderFace, DraftedPlanes, Frame, JointCircle, Line, Meeting, MidRefused, OutwardPlane, PlaneCylinder, SheetOnPlane, Wall,
-    along_axis_to_plane, axial_range_in, drafted_contact_offset, drafted_planes, drafted_thickness, drafted_thickness_gradient, ellipse_in_frame,
-    facing_cylinders, facing_planes, inset, join_on_circles, joint_lines, material_toward_axis, move_edge_onto_line, onto_cylinder,
-=======
     self as ms, Along, CylinderFace, DraftedPlanes, EdgeMove, Frame, JointCircle, Line, Meeting, MidRefused, OutwardPlane, PlaneCylinder,
     SheetOnPlane, Wall, along_axis_to_plane, axial_range_in, drafted_contact_offset, drafted_planes, drafted_thickness, drafted_thickness_gradient,
     ellipse_in_frame, facing_cylinders, facing_planes, inset, join_on_circles, joint_lines, material_toward_axis, move_edge_onto_line, onto_cylinder,
->>>>>>> nguyenhien
     plane_meets_cylinder, planes_angle, planes_meeting, round_directions, wall_steps,
 };
 use solidcraft_kernel::{
     Body, BoolOp, ExtendLimit, ExtendMode, ExtendOptions, FaceSurface, KernelError, extend_surface, face_surface, offset_surface, patch_region,
     planar_regions_boolean, smooth_picks, split_sheet_where_it_cuts, stitch,
 };
-<<<<<<< HEAD
-=======
 use std::collections::{HashMap, HashSet};
->>>>>>> nguyenhien
 
 use crate::sheet_surface_convert::{cylinder_chart, cylinder_chart_in, face_region, planar_face};
 use crate::{DocError, Result};
@@ -1312,13 +1297,9 @@ fn free_pair(look: &Look, w: &OffsetWall) -> Result<FreeRead> {
     // The sheet is one face offset by half the wall, fitted within a quarter of the tolerance;
     // an analytic face's offset is analytic, exact, with no fit.
     // (`face_surface` gives a face's analytic surface, and nothing for any other)
-<<<<<<< HEAD
-    let analytic = faces.iter().all(|f| face_surface(body, *f).is_some());
-=======
     // A lemon (a turned barrel's side, #34092) is held as a spline and is fitted, as before it was
     // read as a torus.
     let analytic = faces.iter().all(|f| face_surface(body, *f).is_some_and(|s| !s.is_lemon()));
->>>>>>> nguyenhien
     let fit = if exact && analytic { 0.0 } else { free_fit(w.tolerance) };
     // Built only when the sheet, fit included, is proved within the tolerance itself.
     let deviation = relation.map(|(_, bound)| 0.5 * bound + fit).filter(|d| *d <= w.tolerance);
@@ -2405,19 +2386,11 @@ impl<'a> Airs<'a> {
     }
 }
 
-<<<<<<< HEAD
-/// The kernel's exact ray from `o` along `d` to `reach` ([`Query::ray_known`]): the meetings
-/// with every face it meets exactly, nearest first, and the first face it could not test, if any.
-/// A face met is certain, whatever face was left untested (a torus whose box holds the start).
-fn ray_answered(q: &Query, o: Vec3, d: Vec3, accept: f64, reach: f64) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
-    q.ray_known(o, d, accept, reach)
-=======
 /// The kernel's exact ray from `o` along `d` to `reach` ([`Query::ray_known_in_segment`]): the meetings
 /// with every face it meets exactly, nearest first, and the first face it could not test, if any.
 /// A face met is certain, whatever face was left untested (a torus whose box holds the start).
 fn ray_answered(q: &Query, o: Vec3, d: Vec3, accept: f64, reach: f64) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
     q.ray_known_in_segment(o, d, accept, reach)
->>>>>>> nguyenhien
 }
 
 /// The pair of `a` (face `faces[0]`) and `b`, or `None` when they share no area. The sheet covers
@@ -3188,19 +3161,6 @@ fn near(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
     a.iter().zip(b).all(|(x, y)| (x - y).abs() <= tol)
 }
 
-<<<<<<< HEAD
-/// The side of a polygon (`corners`, in order) that runs from `e0` to `e1`, either way, each end
-/// within `tol`: its first corner's index (a comparison, no geometry).
-fn edge_along(corners: &[[f64; 3]], e0: [f64; 3], e1: [f64; 3], tol: f64) -> Option<usize> {
-    let count = corners.len();
-    (0..count).find(|k| {
-        let (Some(c0), Some(c1)) = (corners.get(*k).copied(), corners.get((*k + 1) % count).copied()) else { return false };
-        (near(c0, e0, tol) && near(c1, e1, tol)) || (near(c0, e1, tol) && near(c1, e0, tol))
-    })
-}
-
-=======
->>>>>>> nguyenhien
 /// The circle joints of flat pair `i` among `pairs`, read in its frame: each the round pair (an
 /// index into the pairs read) and the circle (its centre, the halfway radius, the round wall's
 /// inner and outer radii).
@@ -3452,11 +3412,7 @@ enum Run {
 #[derive(Default)]
 struct FlatJoining {
     /// For each two flat pairs that meet (owner, other): whether the owner's sheet was joined to
-<<<<<<< HEAD
-    /// the other's along some edge.
-=======
     /// the other's, on some edge or with a side on the line their halfway planes meet in.
->>>>>>> nguyenhien
     meets: Vec<(usize, usize, bool)>,
     /// Each two flat pairs whose sheets were tried on an edge, once, with the line their halfway
     /// planes meet in.
@@ -3464,11 +3420,6 @@ struct FlatJoining {
     /// In a survey: the joints the kernel refused, (pair, pair, why), the lower index first, each
     /// two pairs once, in the order the survey met them (a build fails at the first instead).
     failed: Vec<(usize, usize, String)>,
-<<<<<<< HEAD
-    /// The flat pairs whose sheet is said not to be joined to another flat pair it meets, (owner,
-    /// other), each once ([`unjoined`]): the build's note on the owner's sheet.
-    unjoined: Vec<(usize, usize)>,
-=======
     /// The joints whose move the kernel did not make, and why ([`Side::Kept`]): (owner, other,
     /// why), each once. The note of the joint, if the owner's sheet is not joined to the other's.
     kept: Vec<(usize, usize, &'static str)>,
@@ -3479,7 +3430,6 @@ struct FlatJoining {
     /// The flat pairs whose sheet is said not to be joined to another flat pair it meets, (owner,
     /// other, why), each once ([`unjoined`]): the build's note on the owner's sheet.
     unjoined: Vec<(usize, usize, &'static str)>,
->>>>>>> nguyenhien
 }
 
 impl FlatJoining {
@@ -3491,8 +3441,6 @@ impl FlatJoining {
             self.failed.push((lo, hi, why));
         }
     }
-<<<<<<< HEAD
-=======
 
     /// The owner's sheet was moved off its joint with `other` by a later move, for `why`
     /// ([`MOVED_OFF`], [`CLOSED_BESIDE`]): not joined there, unless a side of it lies on their
@@ -3518,7 +3466,6 @@ impl FlatJoining {
             self.kinks.push((lo, hi, degrees));
         }
     }
->>>>>>> nguyenhien
 }
 
 /// The sheets of `pairs`, each with its pair (an index into `pairs`), and what their flat joints
@@ -3756,18 +3703,6 @@ fn make_sheets(body: &Body, pairs: &[Pair], build: &Build, run: Run) -> Result<(
             ));
         }
     }
-<<<<<<< HEAD
-    // The joints: solid edges between faces of two pairs. Each edge is matched against the
-    // sheets' corners as they were before any joint moved them (at a corner where three walls
-    // meet, the first joint moves the corner the second's edge ends at); the move is made on the
-    // corners as they are now, at the same place (a move keeps the number of corners).
-    let FlatPass { original, mut joining } = join_flat(body, &q, pairs, &mut built, matching, matches!(run, Run::Survey))?;
-    // A wall no taller than the plate it stands in (a rib between slots) has both its edges moved
-    // onto the plate's halfway line: nothing is left of it, and the plate already holds that
-    // material. Only a sheet a joint moved: a small plate no joint touched keeps its sheet.
-    for ((_, sheet), before) in built.iter_mut().zip(&original) {
-        if !sheet.curved && sheet.corners != *before && ms::corners_area(&sheet.corners).map_err(ops_err("a sheet's area"))? <= matching * matching {
-=======
     // The joints, and the faces closing the walls ([`join_flat`]).
     let FlatPass { original, mut joining, by_joint } = join_flat(body, &q, pairs, &mut built, [tol, matching], matches!(run, Run::Survey))?;
     // A wall no taller than the plate it stands in (a rib between slots) has both its edges moved
@@ -3776,7 +3711,6 @@ fn make_sheets(body: &Body, pairs: &[Pair], build: &Build, run: Run) -> Result<(
     // does one only moved onto the face closing its wall (no wall holds it).
     for (((_, sheet), before), joint) in built.iter_mut().zip(&original).zip(&by_joint) {
         if !sheet.curved && absorbed(sheet, before, *joint, matching)? {
->>>>>>> nguyenhien
             sheet.collapsed = true;
             sheet.notes.push("its edges met on the joint lines: it lies within the walls it joins and is absorbed into them".to_string());
         }
@@ -3813,15 +3747,6 @@ fn make_sheets(body: &Body, pairs: &[Pair], build: &Build, run: Run) -> Result<(
             sheet.notes.push(format!("a joint with the round wall of faces {round_faces:?} was not made: {why}"));
         }
     }
-<<<<<<< HEAD
-    // Never silent: a wall that meets another but whose sheet was joined to it along no edge (a
-    // wall absorbed into the other needs no joint of its own).
-    joining.unjoined = unjoined(&joining.meets, &built);
-    for (owner, other) in &joining.unjoined {
-        let Some(theirs) = pairs.get(*other).map(|p| p.faces) else { continue };
-        if let Some((_, sheet)) = built.iter_mut().find(|(i, s)| i == owner && !s.curved && !s.collapsed) {
-            sheet.notes.push(unjoined_note(theirs));
-=======
     // Never silent: a wall that meets another but whose sheet was not joined to it (a wall
     // absorbed into the other needs no joint of its own), with why.
     joining.unjoined = unjoined(&joining, &built);
@@ -3838,18 +3763,11 @@ fn make_sheets(body: &Body, pairs: &[Pair], build: &Build, run: Run) -> Result<(
             if let Some((_, sheet)) = built.iter_mut().find(|(i, s)| *i == owner && !s.curved && !s.collapsed) {
                 sheet.notes.push(kink_note(theirs, *degrees));
             }
->>>>>>> nguyenhien
         }
     }
     Ok((built, joining))
 }
 
-<<<<<<< HEAD
-/// The build's note on a flat sheet joined along no edge to the sheet of faces `theirs` it meets
-/// ([`unjoined`]); [`flat_joints`] gives the same words as a joint's warning.
-fn unjoined_note(theirs: [usize; 2]) -> String {
-    format!("a joint with the sheet of faces {theirs:?} was not made: no edge of this sheet lies along it, so the two sheets may not meet")
-=======
 /// Why a joint is not made when no side of the owner's sheet lies along it.
 const NO_EDGE: &str = "no edge of this sheet lies along it, so the two sheets may not meet";
 
@@ -3916,7 +3834,6 @@ fn kink_why(degrees: f64) -> String {
 /// onto the line the face meets its halfway plane in, for `why`.
 fn rim_note(face: usize, why: &str) -> String {
     format!("its edge where face {face} closes the wall was not moved onto that face: {why}")
->>>>>>> nguyenhien
 }
 
 /// Why [`flat_joints`] lists two flat pairs not joined when the build moved their sheets onto the
@@ -3927,16 +3844,6 @@ const NO_STRETCH: &str = "the two sheets share no stretch of the line their half
 /// Puts the build's note of each joint not made in `unjoined` (owner, other) on every joint made
 /// in `out` that holds both pairs, as its warning: the note word for word, after the faces of the
 /// owner's sheet it is on (`faces` gives a pair's faces). Returns the ones no joint made holds.
-<<<<<<< HEAD
-fn warn_unjoined(out: &mut [FlatJoint], unjoined: &[(usize, usize)], faces: impl Fn(usize) -> Option<[usize; 2]>) -> Vec<(usize, usize)> {
-    let mut lone = Vec::new();
-    for (owner, other) in unjoined {
-        let (Some(mine), Some(theirs)) = (faces(*owner), faces(*other)) else {
-            lone.push((*owner, *other));
-            continue;
-        };
-        let said = format!("on the sheet of faces {mine:?}: {}", unjoined_note(theirs));
-=======
 fn warn_unjoined(
     out: &mut [FlatJoint],
     unjoined: &[(usize, usize, &'static str)],
@@ -3949,7 +3856,6 @@ fn warn_unjoined(
             continue;
         };
         let said = format!("on the sheet of faces {mine:?}: {}", unjoined_note(theirs, why));
->>>>>>> nguyenhien
         let mut on_line = false;
         for j in out.iter_mut().filter(|j| j.pairs.contains(owner) && j.pairs.contains(other)) {
             if let FlatJointKind::Made { warning, .. } = &mut j.kind {
@@ -3961,11 +3867,7 @@ fn warn_unjoined(
             }
         }
         if !on_line {
-<<<<<<< HEAD
-            lone.push((*owner, *other));
-=======
             lone.push((*owner, *other, *why));
->>>>>>> nguyenhien
         }
     }
     lone
@@ -3990,14 +3892,6 @@ fn standing(built: &[(usize, Sheet)], i: usize) -> bool {
     built.iter().any(|(j, s)| *j == i && !s.curved && !s.collapsed)
 }
 
-<<<<<<< HEAD
-/// The flat pairs `meets` (owner, other, joined) says are not joined to another flat pair they
-/// meet, (owner, other), each once: both sheets stand ([`standing`]; a wall absorbed into the
-/// other needs no joint of its own) and the owner's sheet was joined to the other's along no
-/// edge. The build names each on the owner's sheet.
-fn unjoined(meets: &[(usize, usize, bool)], built: &[(usize, Sheet)]) -> Vec<(usize, usize)> {
-    meets.iter().filter(|(o, w, joined)| !joined && standing(built, *o) && standing(built, *w)).map(|(o, w, _)| (*o, *w)).collect()
-=======
 /// The flat pairs the joining's `meets` (owner, other, joined) says are not joined to another
 /// flat pair they meet, (owner, other, why), each once: both sheets stand ([`standing`]; a wall
 /// absorbed into the other needs no joint of its own) and the owner's sheet was not joined to
@@ -4012,7 +3906,6 @@ fn unjoined(joining: &FlatJoining, built: &[(usize, Sheet)]) -> Vec<(usize, usiz
         .filter(|(o, w, joined)| !joined && standing(built, *o) && standing(built, *w))
         .map(|(o, w, _)| (*o, *w, why(*o, *w)))
         .collect()
->>>>>>> nguyenhien
 }
 
 /// What [`join_flat`] did: the sheets' corners as they were before any flat joint moved them,
@@ -4020,50 +3913,6 @@ fn unjoined(joining: &FlatJoining, built: &[(usize, Sheet)]) -> Vec<(usize, usiz
 struct FlatPass {
     original: Vec<Vec<[f64; 3]>>,
     joining: FlatJoining,
-<<<<<<< HEAD
-}
-
-/// Edge `k` of the sheet `sheet` (its corners `before` any joint moved it) moved onto `joint`,
-/// unless an earlier joint closed the sheet up; whether the sheet is joined there.
-fn join_side(sheet: &mut Sheet, before: &[[f64; 3]], k: usize, joint: &Line, matching: f64) -> Result<bool> {
-    // A sheet its earlier joints already closed up (a rib as tall as the plate) has no edge left
-    // to move: it is absorbed, and needs no more joints.
-    if sheet.corners != *before && ms::corners_area(&sheet.corners).map_err(ops_err("a sheet's area"))? <= matching * matching {
-        return Ok(true);
-    }
-    let moved =
-        move_edge_onto_line(&sheet.corners, k, joint).map_err(|e| ops_error(format!("moving an edge of the sheet of faces {:?}", sheet.faces), e))?;
-    Ok(match moved {
-        Some(moved) => {
-            sheet.corners = moved;
-            true
-        }
-        None => false,
-    })
-}
-
-/// The joints between flat walls: solid edges between faces of two flat pairs. Each edge is
-/// matched against the sheets' corners as they were before any joint moved them (at a corner
-/// where three walls meet, the first joint moves the corner the second's edge ends at); the move
-/// is made on the corners as they are now, at the same place (a move keeps the number of
-/// corners). In a `survey` a joint the kernel refuses is recorded and the others are made; in a
-/// build the refusal is the error. Work that was stopped ([`stopped`]) is the error in both.
-fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)], matching: f64, survey: bool) -> Result<FlatPass> {
-    let original: Vec<Vec<[f64; 3]>> = built.iter().map(|(_, s)| s.corners.clone()).collect();
-    let mut out = FlatJoining::default();
-    for e in 0..body.edge_count() {
-        let on = q.edge_faces(e);
-        let [fa, fb] = on.as_slice() else { continue };
-        let ends = q.edge_interval(e).and_then(|[t0, t1]| Some((q.edge_at(e, t0)?.0, q.edge_at(e, t1)?.0)));
-        // Whether flat pair `i`'s sheet, as it was before any joint, has an edge along this one
-        // seen on its halfway plane.
-        let runs_along = |i: usize| {
-            let (Some(p), Some((p0, p1))) = (pairs.get(i), ends) else { return false };
-            let (Ok(e0), Ok(e1)) = (ms::onto_plane(&p.mid, array(p0)), ms::onto_plane(&p.mid, array(p1))) else { return false };
-            p.round.is_none()
-                && built.iter().zip(&original).any(|((j, s), before)| *j == i && !s.curved && edge_along(before, e0, e1, matching).is_some())
-        };
-=======
     /// Whether a joint moved each sheet (a move onto the face closing its wall alone does not
     /// count): only such a sheet can be absorbed into the walls it joins.
     by_joint: Vec<bool>,
@@ -4313,16 +4162,11 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
         let sides_of = |n: usize| on_edge.iter().find(|(m, _)| *m == n).map_or(none, |(_, ks)| ks.as_slice());
         // Whether flat pair `i`'s sheet has a side along this edge.
         let runs_along = |i: usize| sheets_of.get(i).map_or(none, Vec::as_slice).iter().any(|n| !sides_of(*n).is_empty());
->>>>>>> nguyenhien
         // The pairs holding a face. A face in several (a skin split by the walls behind it): the
         // ones whose sheets run along the edge meet there, whatever the pairs' order; the others
         // cover another part of the face. When none does, each is tried, and says so.
         let owners = |f: &usize| -> Vec<usize> {
-<<<<<<< HEAD
-            let all: Vec<usize> = pairs.iter().enumerate().filter(|(_, p)| p.faces.contains(f)).map(|(i, _)| i).collect();
-=======
             let all = pairs_of.get(*f).cloned().unwrap_or_default();
->>>>>>> nguyenhien
             if all.len() < 2 {
                 return all;
             }
@@ -4348,10 +4192,6 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
                 }
                 Err(e) => return Err(ops_error(format_args!("joint of pairs {ia} and {ib}"), e)),
             };
-<<<<<<< HEAD
-            let Some(joint) = joint else { continue };
-            let Some((p0, p1)) = ends else { continue };
-=======
             let Some(joint) = joint else {
                 // Two walls (not one split by others: no face in common) within the angular
                 // tolerance of one plane but not parallel: a slight kink, said.
@@ -4367,24 +4207,10 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
             if !has_ends {
                 continue;
             }
->>>>>>> nguyenhien
             // Only the survey reads the meetings tried ([`flat_joints`]); a build does not keep them.
             if survey && !out.tried.iter().any(|(_, x, y)| (*x, *y) == (ia, ib) || (*x, *y) == (ib, ia)) {
                 out.tried.push((joint, ia, ib));
             }
-<<<<<<< HEAD
-            for (owner_index, other, plane) in [(ia, ib, &pa.mid), (ib, ia, &pb.mid)] {
-                let mut joined = false;
-                // The edge seen on this pair's halfway plane.
-                if let (Ok(e0), Ok(e1)) = (ms::onto_plane(plane, array(p0)), ms::onto_plane(plane, array(p1))) {
-                    for ((_, sheet), before) in built.iter_mut().zip(&original).filter(|((i, s), _)| *i == owner_index && !s.curved) {
-                        if before.len() != sheet.corners.len() {
-                            continue;
-                        }
-                        let Some(k) = edge_along(before, e0, e1, matching) else { continue };
-                        match join_side(sheet, before, k, &joint, matching) {
-                            Ok(made) => joined |= made,
-=======
             for (owner_index, other) in [(ia, ib), (ib, ia)] {
                 let mut joined = false;
                 for n in sheets_of.get(owner_index).map_or(none, Vec::as_slice).iter().copied() {
@@ -4405,7 +4231,6 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
                             Ok(Side::Joined) => joined = true,
                             Ok(Side::Apart) => out.keep(owner_index, other, NOT_PARALLEL),
                             Ok(Side::Kept(_)) => waiting.push(Waiting { n, k, line: joint, on: WaitingFor::Joint(owner_index, other) }),
->>>>>>> nguyenhien
                             Err(e) if survey && !stopped(&e) => out.refused(ia, ib, e.to_string()),
                             Err(e) => return Err(e),
                         }
@@ -4417,10 +4242,6 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
                 }
             }
         }
-<<<<<<< HEAD
-    }
-    Ok(FlatPass { original, joining: out })
-=======
         // The faces closing a wall: a plane in no pair across this edge from one of a flat
         // pair's faces, bordering both of them. Square to the halfway plane it already holds the
         // side (nothing moves); at a slant the side moves onto the line they meet in.
@@ -4553,7 +4374,6 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
         }
     }
     Ok(FlatPass { original, joining: out, by_joint })
->>>>>>> nguyenhien
 }
 
 /// The joints a build of every pair of `analysis` (as `include_review_pairs` builds) makes
@@ -4564,12 +4384,7 @@ fn join_flat(body: &Body, q: &Query, pairs: &[Pair], built: &mut [(usize, Sheet)
 /// A joint the kernel refuses to make fails the whole build: then every flat joint is listed not
 /// made, each two pairs once with the lower index first, the first refusal with the build's
 /// error. A joint the build makes is listed made whatever the angle between the walls; one it
-<<<<<<< HEAD
-/// does not make between walls not square to each other says they meet at a slant (the build
-/// does not make every such joint yet, issue #24285). The build's note of a joint not made is
-=======
 /// does not make says why, as the build does. The build's note of a joint not made is
->>>>>>> nguyenhien
 /// the warning of every joint made that holds both its pairs. Two standing sheets the build
 /// moved onto a line but that share no stretch of it are listed not made. A build of fewer pairs makes only the
 /// joints between the pairs it builds, and their ends may then lie elsewhere.
@@ -4592,27 +4407,8 @@ pub fn flat_joints(body: &Body, analysis: &Analysis) -> Result<Vec<FlatJoint>> {
             return Ok(meeting_anywhere(body, pairs, &FlatJointKind::Open(why)));
         }
     };
-<<<<<<< HEAD
-    // A joint not made, `a` and `b` in the order given. Walls not square to each other: the build
-    // does not make every joint of walls meeting at a slant yet (#24285), and the entry says so.
-    let open = |a: usize, b: usize, why: String| -> Result<FlatJoint> {
-        // (only two flat walls have halfway planes to measure)
-        let slant = pairs.get(a).zip(pairs.get(b)).filter(|(pa, pb)| pa.is_flat() && pb.is_flat()).map(|(pa, pb)| planes_angle(&pa.mid, &pb.mid));
-        let why = match slant {
-            Some(Ok(angle)) if !angle.square => format!(
-                "the walls meet at a slant ({:.1} degrees, not square), where the build does not make every joint yet (issue #24285); {why}",
-                angle.angle.to_degrees()
-            ),
-            Some(Err(e)) if stops(&e) => return Err(ops_error("the angle between the walls", e)),
-            Some(Err(e)) => format!("the angle between the walls could not be read ({e}); {why}"),
-            _ => why,
-        };
-        Ok(FlatJoint { pairs: vec![a, b], kind: FlatJointKind::Open(why) })
-    };
-=======
     // A joint not made, `a` and `b` in the order given.
     let open = |a: usize, b: usize, why: String| FlatJoint { pairs: vec![a, b], kind: FlatJointKind::Open(why) };
->>>>>>> nguyenhien
     // The build stops at the first joint the kernel refuses: no joint is made at all. Each two
     // pairs once, the lower index first; the first holds the build's error.
     if let Some((fa, fb, _)) = joining.failed.first() {
@@ -4620,23 +4416,14 @@ pub fn flat_joints(body: &Body, analysis: &Analysis) -> Result<Vec<FlatJoint>> {
         let mut out: Vec<FlatJoint> = Vec::new();
         for (n, (a, b, why)) in joining.failed.iter().enumerate() {
             out.push(match n {
-<<<<<<< HEAD
-                0 => open(*a, *b, format!("the build fails here: {why}"))?,
-                _ => open(*a, *b, format!("{fails} (this joint is refused too: {why})"))?,
-=======
                 0 => open(*a, *b, format!("the build fails here: {why}")),
                 _ => open(*a, *b, format!("{fails} (this joint is refused too: {why})")),
->>>>>>> nguyenhien
             });
         }
         for (_, a, b) in &joining.tried {
             let (lo, hi) = (*a.min(b), *a.max(b));
             if !out.iter().any(|j| j.pairs == [lo, hi]) {
-<<<<<<< HEAD
-                out.push(open(lo, hi, fails.clone())?);
-=======
                 out.push(open(lo, hi, fails.clone()));
->>>>>>> nguyenhien
             }
         }
         return Ok(out);
@@ -4679,14 +4466,6 @@ pub fn flat_joints(body: &Body, analysis: &Analysis) -> Result<Vec<FlatJoint>> {
     // The build's notes of joints not made: on every joint line both pairs are on (a floor the
     // line runs across, whose sheet has no edge there), the build's warning about it, word for
     // word; otherwise a joint not made.
-<<<<<<< HEAD
-    for (owner, other) in warn_unjoined(&mut out, &joining.unjoined, |i| pairs.get(i).map(|p| p.faces)) {
-        out.push(open(
-            owner,
-            other,
-            "no edge of the first pair's sheet lies along the second's, so the build leaves it its own edge there and says the joint was not made (the two sheets may not meet)".to_string(),
-        )?);
-=======
     for (owner, other, why) in warn_unjoined(&mut out, &joining.unjoined, |i| pairs.get(i).map(|p| p.faces)) {
         out.push(open(
             owner,
@@ -4697,14 +4476,10 @@ pub fn flat_joints(body: &Body, analysis: &Analysis) -> Result<Vec<FlatJoint>> {
                 format!("the build does not move the first pair's sheet onto the line the two halfway planes meet in, and says the joint was not made: {why}")
             },
         ));
->>>>>>> nguyenhien
     }
     // Two walls the build joined on both sides whose sheets share no stretch of the line: not
     // joined, though the build says nothing.
     for (a, b) in unlisted(&joining.tried, &out, |i| standing(&built, i)) {
-<<<<<<< HEAD
-        out.push(open(a, b, NO_STRETCH.to_string())?);
-=======
         out.push(open(a, b, NO_STRETCH.to_string()));
     }
     // Two walls meeting at a slight kink: the build makes no joint line between them and says so
@@ -4713,7 +4488,6 @@ pub fn flat_joints(body: &Body, analysis: &Analysis) -> Result<Vec<FlatJoint>> {
         if standing(&built, *a) && standing(&built, *b) && !out.iter().any(|j| j.pairs.contains(a) && j.pairs.contains(b)) {
             out.push(open(*a, *b, kink_why(*degrees)));
         }
->>>>>>> nguyenhien
     }
     // Two walls the build tried to join where a sheet has curved edges: the joint lines are not
     // read from it, so how the walls meet there is not known.
@@ -5115,9 +4889,6 @@ pub fn report_chosen(analysis: &Analysis, chosen: &[Pair], sheets: &[Sheet]) -> 
         for note in s.notes.iter().filter(|n| n.starts_with("filled over")) {
             out.push(format!("the sheet of faces {:?} {note}", s.faces));
         }
-<<<<<<< HEAD
-        for note in s.notes.iter().filter(|n| n.starts_with("a joint")) {
-=======
         // A joint not made, a slight kink between two walls, a face closing the wall the sheet
         // was not moved onto: each keeps the sheet's own edge there.
         for note in s
@@ -5125,7 +4896,6 @@ pub fn report_chosen(analysis: &Analysis, chosen: &[Pair], sheets: &[Sheet]) -> 
             .iter()
             .filter(|n| n.starts_with("a joint") || n.starts_with("it meets the sheet of faces") || n.starts_with("its edge where face"))
         {
->>>>>>> nguyenhien
             out.push(format!("the sheet of faces {:?}: {note}", s.faces));
         }
         // A tapered wall's shell carries one thickness: the analyst decides whether that will do.
@@ -7378,8 +7148,6 @@ mod tests {
                     assert!(lo < hi && standing(lo).next().is_some() && standing(hi).next().is_some(), "{j:?}");
                     assert!(!says_not_made(lo, hi) && !says_not_made(hi, lo), "{j:?}");
                 }
-<<<<<<< HEAD
-=======
                 // Two walls at a slight kink: both sheets say so, the lower index first.
                 FlatJointKind::Open(why) if why.starts_with(SLIGHT_KINK) => {
                     let [lo, hi] = j.pairs[..] else { panic!("{j:?}") };
@@ -7389,7 +7157,6 @@ mod tests {
                     };
                     assert!(lo < hi && says_kink(lo, hi) && says_kink(hi, lo), "{j:?}");
                 }
->>>>>>> nguyenhien
                 FlatJointKind::Open(_) => {
                     let [owner, other] = j.pairs[..] else { panic!("{j:?}") };
                     assert!(says_not_made(owner, other), "{j:?}");
@@ -7524,26 +7291,16 @@ mod tests {
         // so that wall is two pairs. The rib stands on the floor in a T on y = 20, z = 1 from the
         // wall's halfway plane x = 1 to its free end x = 40, and on the wall in a T on x = 1,
         // y = 20 from z = 1 to 20; its end at x = 40 meets nothing. The eight corners stay.
-<<<<<<< HEAD
-        // The build also says four joints were not made: each half of the x = 0 wall with the y
-        // wall at its far end (the halves share the wall's outside, whose corner edge meets each y
-        // wall, and only the half next to it runs along it). Listed as the build says them.
-=======
         // The build also says two joints were not made: each half of the x = 0 wall with the y
         // wall at its far end (the halves share the wall's outside, whose corner edge meets each y
         // wall, and only the half next to it runs along it). Each y wall's sheet ends on the line
         // its halfway plane meets the x = 0 wall's in, which both halves share, so it is joined
         // to both halves. Listed as the build says them.
->>>>>>> nguyenhien
         let part = union(&tray(), &cuboid([2.0, 18.5, 0.0], [40.0, 21.5, 20.0]));
         let a = analyze(&part, &opts(5.0)).unwrap();
         assert_eq!(a.pairs.len(), 7, "{:?}", a.pairs);
         let listed = flat_joints_as_built(&part, &a);
-<<<<<<< HEAD
-        assert_eq!((listed.len(), made_count(&listed)), (14, 10), "{listed:?}");
-=======
         assert_eq!((listed.len(), made_count(&listed)), (12, 10), "{listed:?}");
->>>>>>> nguyenhien
         let floor = pairs_where(&a, |p| p.mid.outward[2].abs() > 0.5);
         let rib = pairs_where(&a, |p| (p.thickness - 3.0).abs() < 1e-9);
         let west = pairs_where(&a, |p| p.mid.outward[0].abs() > 0.5 && (p.mid.point[0] - 1.0).abs() < 1e-9);
@@ -7592,13 +7349,8 @@ mod tests {
             kind: FlatJointKind::Made { meet, ends: [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]], warning: None },
         };
         let mut out = vec![made(vec![0, 1, 2], WallsMeet::Tee), made(vec![0, 1, 2, 3], WallsMeet::Cross), made(vec![0, 2], WallsMeet::Corner)];
-<<<<<<< HEAD
-        let lone = warn_unjoined(&mut out, &[(0, 1), (4, 2)], |i| Some([2 * i, 2 * i + 1]));
-        assert_eq!(lone, vec![(4, 2)]);
-=======
         let lone = warn_unjoined(&mut out, &[(0, 1, NO_EDGE), (4, 2, NO_EDGE)], |i| Some([2 * i, 2 * i + 1]));
         assert_eq!(lone, vec![(4, 2, NO_EDGE)]);
->>>>>>> nguyenhien
         let note = "on the sheet of faces [0, 1]: a joint with the sheet of faces [2, 3] was not made: no edge of this sheet lies along it, so the two sheets may not meet";
         let warnings: Vec<Option<&str>> = out
             .iter()
@@ -7610,11 +7362,7 @@ mod tests {
         assert_eq!(warnings, vec![Some(note), Some(note), None]);
         // Two notes on one line are joined by "; ".
         let mut one = vec![made(vec![0, 1], WallsMeet::Tee)];
-<<<<<<< HEAD
-        assert!(warn_unjoined(&mut one, &[(0, 1), (1, 0)], |i| Some([2 * i, 2 * i + 1])).is_empty());
-=======
         assert!(warn_unjoined(&mut one, &[(0, 1, NO_EDGE), (1, 0, NO_EDGE)], |i| Some([2 * i, 2 * i + 1])).is_empty());
->>>>>>> nguyenhien
         let FlatJointKind::Made { warning: Some(both), .. } = &one[0].kind else { panic!("{one:?}") };
         assert_eq!(
             both,
@@ -7731,11 +7479,7 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-    fn a_wall_leaning_at_a_slant_is_listed_as_the_build_joins_it_and_says_why_where_it_fails() {
-=======
     fn a_wall_leaning_at_a_slant_is_listed_as_the_build_joins_it_and_built_past_the_floors_edge() {
->>>>>>> nguyenhien
         // A wall 3 thick across its faces, leaning 15 degrees from upright, standing through the
         // floor (its foot 3 / cos 15 wide on the floor's bottom, centred on x = 0, its top at
         // z = 24). Its halfway plane, x = z tan 15, meets the floor's z = 2 at 75 degrees, on
@@ -7751,12 +7495,7 @@ mod tests {
             union(&floor_with(&[]), &wall)
         };
         // From y = -50 to 50, as wide as the floor: the build joins it, a T from y = -50 to 50
-<<<<<<< HEAD
-        // with the floor's two pairs and the wall's on it, listed made whatever the angle, with
-        // the warning the build still gives about it.
-=======
         // with the floor's two pairs and the wall's on it, listed made whatever the angle.
->>>>>>> nguyenhien
         let part = leaning(50.0);
         let a = analyze(&part, &opts(5.0)).unwrap();
         assert_eq!(a.pairs.len(), 3, "{:?}", a.pairs);
@@ -7764,36 +7503,18 @@ mod tests {
         assert_eq!(listed.len(), 1, "{listed:?}");
         let x = 0.535_898_384_862_245_4;
         assert_eq!(made_between(&listed, [x, -50.0, 2.0], [x, 50.0, 2.0]), (WallsMeet::Tee, vec![0, 1, 2]));
-<<<<<<< HEAD
-        // From y = -50 to 100, running on 50 past the floor's edge: the build fails moving the
-        // leaning sheet's edge (joints of walls meeting at a slant, issue #24285). Every joint is
-        // listed not made, each saying the walls meet at a slant, the first with the build's own
-        // error.
-=======
         // From y = -50 to 100, running on 50 past the floor's edge, where it stands on the floor's
         // bottom face: the floor's pairs both hold that face, neither sheet runs along the wall's
         // foot there, so each is tried (its foot moved onto the floor's halfway plane too). The
         // side at the floor's edge closes up between the two moves. The build is made (before
         // #24285 it failed moving an edge beside that side): the same T over the floor, from
         // y = -50 to 50, the floor's two pairs and the wall's on it.
->>>>>>> nguyenhien
         let part = leaning(100.0);
         let a = analyze(&part, &opts(5.0)).unwrap();
         assert_eq!(a.pairs.len(), 3, "{:?}", a.pairs);
         let listed = flat_joints_as_built(&part, &a);
-<<<<<<< HEAD
-        assert_eq!(made_count(&listed), 0, "{listed:?}");
-        assert!(!listed.is_empty(), "{:?}", a.pairs);
-        for j in &listed {
-            let FlatJointKind::Open(why) = &j.kind else { panic!("{j:?}") };
-            assert!(why.starts_with("the walls meet at a slant (75.0 degrees, not square)") && why.contains("issue #24285"), "{why}");
-        }
-        let FlatJointKind::Open(first) = &listed[0].kind else { panic!("{listed:?}") };
-        assert!(first.contains("the build fails here: "), "{first}");
-=======
         assert_eq!(made_between(&listed, [x, -50.0, 2.0], [x, 50.0, 2.0]), (WallsMeet::Tee, vec![0, 1, 2]));
         assert!(sheets(&part, &a.pairs).is_ok());
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -7909,11 +7630,6 @@ mod tests {
         assert!(c.accounts_for_every_face(), "{c:?}");
         // The sheet lies on the bisector, its normal half the draft off the y axis, and carries
         // the mean thickness and says the range.
-<<<<<<< HEAD
-        let s = sheets(&body, &a.pairs).unwrap();
-        assert_eq!(s.len(), 1, "{s:?}");
-        assert!((area(&s[0].corners) - p.overlap_area).abs() < 1e-3, "{s:?}");
-=======
         // The sheet runs from end to end: its sides there on the lines the bisector meets the end
         // faces x = 0 and 60 in, half the draft off square to it, 60 / cos(d / 2) apart, more
         // than the faces share (their ends seen on the bisector lie inside the ends).
@@ -7925,7 +7641,6 @@ mod tests {
         // x = 60.
         let on_end = |x: f64| s[0].corners.iter().filter(|c| (c[0] - x).abs() < 1e-9).count();
         assert_eq!((on_end(0.0), on_end(len)), (2, 2), "{s:?}");
->>>>>>> nguyenhien
         let n = s[0].normal;
         assert!((n[2]).abs() < 1e-12 && (n[0].abs() - (d / 2.0).det_sin()).abs() < 1e-9, "{n:?}");
         assert!((s[0].thickness - p.thickness).abs() < 1e-12);
@@ -9027,8 +8742,6 @@ mod tests {
         assert!(now.contains("High"), "{now}");
         assert_eq!((asks_before, asks_now), (16, 1));
     }
-<<<<<<< HEAD
-=======
 
     /// #24285: a rib `t` thick standing along y (y -50 to 50), its halfway plane through x = 0 on
     /// the floor's top (z = `tf`) leaning `deg` toward +x, x = (z - tf) tan deg; its section is cut
@@ -9650,5 +9363,4 @@ mod tests {
             assert!(six.iter().any(|f| half.notes.iter().any(|n| n.contains(&format!("{f} was not made")))), "{:?}", half.notes);
         }
     }
->>>>>>> nguyenhien
 }

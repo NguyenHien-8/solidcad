@@ -1,10 +1,6 @@
 //! A drawing view's line of sight and its turn in the paper plane, from the view's paper basis.
-<<<<<<< HEAD
-//! The basis is paper x and paper y; the view looks along `y × x`.
-=======
 //! The basis is paper x and paper y; the view looks along `y × x`. Also the orbit angles of a
 //! camera given by the point it looks from ([`eye_angles`]).
->>>>>>> nguyenhien
 
 use cad_values::{Vec2, Vec3};
 
@@ -39,8 +35,6 @@ pub fn in_plane_degrees(y: Vec3, base_x: Vec3, base_y: Vec3) -> f64 {
     det::atan2(y.dot(base_x), y.dot(base_y)).to_degrees()
 }
 
-<<<<<<< HEAD
-=======
 /// A horizontal sight shorter than this (in a unit direction) looks straight up or down: the
 /// heading is then 0.
 const VERTICAL_SIGHT: f64 = 1e-10;
@@ -121,7 +115,6 @@ pub fn eye_angles(eye: Vec3, target: Vec3, up: Option<Vec3>) -> Result<EyeAngles
     })
 }
 
->>>>>>> nguyenhien
 /// Why a requested line alignment cannot be resolved.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AlignmentRefused(pub &'static str);
@@ -206,8 +199,6 @@ mod tests {
         assert_eq!(up, Vec3::Z);
         assert_eq!(in_plane_degrees(up, Vec3::X, Vec3::Z), 0.0);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn an_eye_gives_the_orbit_angles_of_its_view() {
@@ -257,7 +248,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn line_alignment_keeps_the_nearest_half_turn_and_existing_quarter_turn() {
         let edge = [Vec2::ZERO, Vec2::new(1.0, 1.0)];

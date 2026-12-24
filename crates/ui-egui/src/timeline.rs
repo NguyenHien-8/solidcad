@@ -414,13 +414,10 @@ pub(crate) fn picked_feature(app: &SolveApp) -> Option<u64> {
         | Sel::ExternalSketchPoint { sketch, .. }
         | Sel::PlacedSketchPoint { sketch, .. }
         | Sel::SketchCurve { sketch: Some(sketch), .. } => sketch_feature(app, *sketch),
-<<<<<<< HEAD
-=======
         // A point of the open sketch named with it, as a 3D point of it always is.
         Sel::SketchPoint { id } if Sel::point_sketch(id).is_some_and(|(sketch, _)| app.session.active_sketch == Some(sketch)) => {
             app.session.active_sketch.and_then(|sketch| sketch_feature(app, sketch))
         }
->>>>>>> nguyenhien
         item if of_open_sketch(item) => app
             .tree
             .open_sketch_pick
@@ -441,12 +438,6 @@ pub(crate) fn from_view(app: &SolveApp) -> [Option<u64>; 2] {
 
 /// Whether `item` is a curve, point, midpoint or constraint of the open sketch that names no
 /// sketch: it means whichever sketch is open, and a pick of it outlives Finish Sketch (a command
-<<<<<<< HEAD
-/// started from it takes it).
-fn of_open_sketch(item: &solidcraft_engine::Sel) -> bool {
-    use solidcraft_engine::Sel;
-    matches!(item, Sel::SketchCurve { sketch: None, .. } | Sel::SketchPoint { .. } | Sel::SketchMidpoint { .. } | Sel::SketchConstraint { .. })
-=======
 /// started from it takes it). A point Finish Sketch left named with its sketch is not one.
 fn of_open_sketch(item: &solidcraft_engine::Sel) -> bool {
     use solidcraft_engine::Sel;
@@ -455,7 +446,6 @@ fn of_open_sketch(item: &solidcraft_engine::Sel) -> bool {
         Sel::SketchCurve { sketch: None, .. } | Sel::SketchMidpoint { .. } | Sel::SketchConstraint { .. } => true,
         _ => false,
     }
->>>>>>> nguyenhien
 }
 
 /// Note which sketch was open when the picks of open-sketch geometry were made. The same picks
@@ -570,11 +560,7 @@ pub(crate) fn icon_of(k: &FeatureKind) -> &'static str {
         FeatureKind::SurfaceTspline { .. } => "surface_tspline",
         FeatureKind::SurfaceMatch { .. } => "continuity",
         FeatureKind::SurfaceFair { .. } => "surface_fair",
-<<<<<<< HEAD
-        FeatureKind::SurfaceRebuild { .. } => "surface_fair",
-=======
         FeatureKind::SurfaceRebuild { .. } | FeatureKind::SurfaceFromNet { .. } => "surface_fair",
->>>>>>> nguyenhien
         FeatureKind::EditFace { .. } => "surface_fair",
         FeatureKind::SurfaceMorph { .. } => "surface_morph",
         FeatureKind::Revolve { .. } => "revolve",
@@ -955,10 +941,7 @@ pub(crate) fn feature_items(app: &SolveApp, id: u64) -> Vec<Item> {
     if !rule.many {
         v.extend(convert_blend_items(&feature.kind, id));
         v.extend(transfer_items(&feature.kind, id));
-<<<<<<< HEAD
-=======
         v.extend(kept_items(doc, id));
->>>>>>> nguyenhien
     }
     v.extend([
         Item::sep(),
@@ -1293,10 +1276,7 @@ pub(crate) fn tick_open_rebuild(app: &mut SolveApp, ctx: &egui::Context) {
     let said = app.session.settle_recheck(false);
     if !said.is_empty() {
         app.set_status(said.join(" "), false);
-<<<<<<< HEAD
-=======
         app.status_use_rebuilt = rebuilt_to_use(app);
->>>>>>> nguyenhien
     }
     if app.session.recheck_waiting() {
         // A design edited while it rebuilt is rebuilt again from a later idle frame, which nothing
@@ -1305,8 +1285,6 @@ pub(crate) fn tick_open_rebuild(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a body of the design is kept as it was saved and there is a rebuilt one to use, for each
 /// of those the message names.
 fn rebuilt_to_use(app: &SolveApp) -> bool {
@@ -1379,7 +1357,6 @@ pub(crate) fn kept_items(doc: &Document, id: u64) -> Vec<Item> {
         .collect()
 }
 
->>>>>>> nguyenhien
 /// SMLib's check of an import's parts runs on after the design shows (#17697). When it ends,
 /// what it found joins the import's result, so its History chip warns, and a part to repair is
 /// said on the status line, once per import, in history order.
@@ -1424,8 +1401,6 @@ pub(crate) fn import_summary(report: &ImportReport) -> String {
     let counted =
         |key: &str, n: usize| solidcraft_ui_text::format(&format!("{key}_{}", if n == 1 { "one" } else { "other" }), &[("count", &n.to_string())]);
     let mut out = Vec::new();
-<<<<<<< HEAD
-=======
     // The unit is each file's own: in an assembly the sentence names the files, the first few.
     let files_of = |kind: IssueKind| {
         let files: Vec<&str> = report.issues.iter().filter(|i| i.kind == kind && !i.part.is_empty()).map(|i| i.part.as_str()).collect();
@@ -1441,7 +1416,6 @@ pub(crate) fn import_summary(report: &ImportReport) -> String {
     if let Some(files) = files_of(IssueKind::PositionUnitAssumed) {
         out.push(tr!("import_report.unit_assumed_positions", files = &files));
     }
->>>>>>> nguyenhien
     if report.parts > 1 && report.solids < report.parts {
         out.push(tr!("import_report.solids", solids = &report.solids.to_string(), parts = &report.parts.to_string()));
     }
@@ -2100,14 +2074,10 @@ impl history_bar::Contents for BarSteps<'_> {
             let sketch_state = matches!(kind, TimelineKind::Sketch).then(|| sketch_states.get(*id)).flatten();
             let res = results.get(&app.session.model, at, *id);
             let rolled = i >= self.marker_view;
-<<<<<<< HEAD
-            let transfer = || app.session.doc.feature(*id).and_then(|f| transfer_tip(&app.session.doc, &f.kind));
-=======
             let transfer = || {
                 let doc = &app.session.doc;
                 doc.feature(*id).and_then(|f| transfer_tip(doc, &f.kind)).or_else(|| kept_tip(doc, *id))
             };
->>>>>>> nguyenhien
             let tip = || feature_tooltip(name, ty, res, rolled, sketch_state, transfer());
             let display_name = crate::i18n::tr_name(name);
             let rect = s.step(&history_bar::Step {
@@ -2569,8 +2539,6 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(super::import_summary(&repaired), "Small flaws were repaired in 1 part.");
-<<<<<<< HEAD
-=======
         // A unit the reader does not know: the sentence says so and how to put the size right.
         let assumed = ImportReport { issues: vec![issue(IssueKind::UnitAssumed, None, 0, "…")], ..repaired };
         assert_eq!(
@@ -2591,7 +2559,6 @@ mod tests {
             super::import_summary(&named),
             "Length unit not recognized in TOP.asm: the positions of the parts it places were taken as millimeters."
         );
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -2672,11 +2639,7 @@ mod tests {
             ("two_edges", PointDef::TwoEdges { a: point(), b: point() }),
             ("three_planes", PointDef::ThreePlanes { a: point(), b: point(), c: point() }),
             ("center", PointDef::Center { of: point() }),
-<<<<<<< HEAD
-            ("edge_plane", PointDef::EdgeAndPlane { edge: point(), plane: point() }),
-=======
             ("edge_plane", PointDef::EdgeAndPlane { edge: point(), plane: point(), other_side: false }),
->>>>>>> nguyenhien
             ("along_path", PointDef::AlongPath { path: point(), t: "0.5".into(), chain: false }),
             ("average", PointDef::Average { points: vec![point(), point()] }),
         ] {
@@ -2687,11 +2650,7 @@ mod tests {
             ("axis_point", PlaneRef::AxisPoint { axis: reference(), point: reference() }),
             ("two_edges", PlaneRef::TwoEdges { a: reference(), b: reference() }),
             ("three_points", PlaneRef::ThreePoints { a: reference(), b: reference(), c: reference() }),
-<<<<<<< HEAD
-            ("tangent", PlaneRef::Tangent { face: reference(), at: Vec3::ZERO, reference: None, angle: None }),
-=======
             ("tangent", PlaneRef::Tangent { face: reference(), at: Vec3::ZERO, reference: None, angle: None, point: None }),
->>>>>>> nguyenhien
             ("along_path", PlaneRef::AlongPath { path: reference(), t: "0.5".into(), chain: false, lie_along: false }),
             ("perpendicular", PlaneRef::Perpendicular { plane: reference(), line: reference() }),
         ] {
@@ -2721,13 +2680,10 @@ mod tests {
                 "surface.rebuild",
                 json!({"type":"surface_rebuild", "body":"A", "faces":[[0,0,0]], "degree":{"u":3,"v":3}, "spans":{"u":4,"v":4}, "tolerance":"0.01"}),
             ),
-<<<<<<< HEAD
-=======
             (
                 "surface.from_net",
                 json!({"type":"surface_from_net", "net":{"degree":{"u":1,"v":1}, "control_points":[[[0,0,0],[0,1,0]],[[1,0,0],[1,1,0]]]}}),
             ),
->>>>>>> nguyenhien
             ("solid.rib", json!({"type":"rib", "sketch":0, "curves":[], "thickness":"2"})),
             ("solid.web", json!({"type":"rib", "sketch":0, "curves":[], "thickness":"2", "web":true})),
             ("solid.finger_joint", json!({"type":"finger_joint", "bodies":["A","B"], "count":3, "clearance":"0"})),
@@ -2743,11 +2699,8 @@ mod tests {
     fn a_path_pattern_keeps_its_path_icon_in_history() {
         use solidcraft_engine::doc::{FeatureKind, PatternKind};
         let feature = FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
             faces: Vec::new(),
             faces_body: None,
->>>>>>> nguyenhien
             body_name_template: None,
             body_name_start: None,
             features: Vec::new(),
@@ -3844,8 +3797,6 @@ mod tests {
         assert_eq!(crate::timeline::picked_feature(&h.app), None, "the next sketch is not lit for the last one's pick");
     }
 
-<<<<<<< HEAD
-=======
     /// A point named with its sketch (a 3D point of a sketch always is) lights that sketch while
     /// it is open, and nothing once another sketch is.
     #[test]
@@ -3862,7 +3813,6 @@ mod tests {
         assert_eq!(crate::timeline::picked_feature(&h.app), None, "the second sketch is not lit for a point of the first");
     }
 
->>>>>>> nguyenhien
     /// A face picked in the view lights the feature that made it, the hole rather than the block
     /// it was cut into, and scrolls both timelines to it once; hovering finds the same feature.
     #[test]

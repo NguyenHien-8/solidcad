@@ -99,20 +99,13 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
 pub mod ball_regular;
 pub mod band_cuts;
 mod blend_face_log;
-<<<<<<< HEAD
-mod classification;
-=======
 pub(crate) mod classification;
->>>>>>> nguyenhien
 mod cliff_overflow;
 mod concave_nxn;
 mod corner_marks;
 mod ease;
 mod edge_refusals;
-<<<<<<< HEAD
-=======
 mod end_rib_knees;
->>>>>>> nguyenhien
 pub(crate) mod finish;
 pub mod fit_size;
 mod keep_features;
@@ -130,10 +123,7 @@ mod tangent_rollover;
 mod touching_rails;
 mod trace_reach;
 mod trim_at_creases;
-<<<<<<< HEAD
-=======
 pub(in crate::blend) use trim_at_creases::straight_seam;
->>>>>>> nguyenhien
 mod two_offsets;
 
 thread_local! {
@@ -557,13 +547,10 @@ struct SessionObjects<'target> {
     /// face beside a blended edge closing to a point
     /// ([`crate::blend::fillet_corner::p3::face_closes_to_a_point`]).
     narrowing_vertex: Option<crate::math::Point3>,
-<<<<<<< HEAD
-=======
     /// Not upstream (T-5710): where the face closing at [`Self::narrowing_vertex`] lies between
     /// two walls that touch along a line through it, the widest that face is beside the blend
     /// ([`crate::blend::fillet_corner::p3::walls_touch_beside_closing_face`]).
     narrowing_walls_gap: Option<f64>,
->>>>>>> nguyenhien
     /// Not upstream (T-5606): the corners step asked the blend corner for a swept Turn where
     /// the choice was Auto ([`FilletSession::auto_turn_asked`]).
     auto_turn_asked: bool,
@@ -600,12 +587,9 @@ struct SessionObjects<'target> {
     /// station, which main keeps on one offset: the held chamfer's room checks
     /// (`check_station_room`) are theirs alone.
     open_held_chamfers: Vec<EdgeId>,
-<<<<<<< HEAD
-=======
     /// (not upstream, #36730) The edges beside a curved face that keep their own offset where
     /// their chain's edges between planes have another (`steady_beside_planes`).
     own_offset_chamfers: Vec<EdgeId>,
->>>>>>> nguyenhien
     /// (not upstream) How knife edges take a chamfer's distances
     /// ([`FilletSession::set_chamfers_as_before`]).
     measure: ChamferMeasure,
@@ -1575,8 +1559,6 @@ fn end_passing_over_end_face(
     Ok(failure.into_error())
 }
 
-<<<<<<< HEAD
-=======
 /// The approximation tolerance of the live solver `id`.
 ///
 /// # Errors
@@ -1654,7 +1636,6 @@ fn end_missing_its_closed_end_face(
     Ok(failure.caused_by(error).into_error())
 }
 
->>>>>>> nguyenhien
 /// Not the fork's (#3465): the failure `error` of End `failed`'s edges, where it is no refusal
 /// already and a rail of the End runs past the end of its side edge onto the face its end face
 /// runs on into tangentially ([`end_face_runs_on_past_a_side_edge`]), as the refusal of a
@@ -2207,8 +2188,6 @@ fn replay_corner_error(
 /// One actual executive and its live target, pseudo-B-rep, solvers and corners.
 #[derive(Debug)]
 pub struct FilletSession<'target> {
-<<<<<<< HEAD
-=======
     riser_traced: bool,
     #[cfg(test)]
     ordinary_corners_entered: bool,
@@ -2216,7 +2195,6 @@ pub struct FilletSession<'target> {
     pub(crate) riser_trace_times: Vec<std::time::Duration>,
     consumed_riser: Option<crate::blend::paired_riser::ConsumedRiser>,
     consumed_riser_installed: bool,
->>>>>>> nguyenhien
     executive: FilletExecutive<FilletObject>,
     objects: SessionObjects<'target>,
     /// The fork's `SmFilletExecutive::m_sGnScope` (b8ec238, smlib#109): the blend
@@ -2348,8 +2326,6 @@ impl<'target> FilletSession<'target> {
             },
         );
         Ok(Self {
-<<<<<<< HEAD
-=======
             riser_traced: false,
             #[cfg(test)]
             ordinary_corners_entered: false,
@@ -2357,7 +2333,6 @@ impl<'target> FilletSession<'target> {
             riser_trace_times: Vec::new(),
             consumed_riser: None,
             consumed_riser_installed: false,
->>>>>>> nguyenhien
             executive,
             objects: SessionObjects {
                 target,
@@ -2389,10 +2364,7 @@ impl<'target> FilletSession<'target> {
                 roll_over_ends: Vec::new(),
                 rolled_ends_unbuilt: Vec::new(),
                 narrowing_vertex: None,
-<<<<<<< HEAD
-=======
                 narrowing_walls_gap: None,
->>>>>>> nguyenhien
                 auto_turn_asked: false,
                 met_a_turn: false,
                 set_back_vertices: Vec::new(),
@@ -2404,10 +2376,7 @@ impl<'target> FilletSession<'target> {
                 band_cut_cache: None,
                 knife_chamfers: Vec::new(),
                 open_held_chamfers: Vec::new(),
-<<<<<<< HEAD
-=======
                 own_offset_chamfers: Vec::new(),
->>>>>>> nguyenhien
                 measure: ChamferMeasure::Exact,
                 bands_crossing_past_ends: Vec::new(),
                 run_ons_along_rails: Vec::new(),
@@ -2627,8 +2596,6 @@ impl<'target> FilletSession<'target> {
         self.typed_unblendable(k, prepared)
     }
 
-<<<<<<< HEAD
-=======
     #[cfg(test)]
     pub(crate) fn test_riser_event(
         &mut self,
@@ -2722,7 +2689,6 @@ impl<'target> FilletSession<'target> {
         crate::blend::paired_riser::trace(k, self.objects.target, &edges, &radii)
     }
 
->>>>>>> nguyenhien
     /// `SetDoGlobalMerge(TRUE)` then the per-edge `SetFilletParameters` overload
     /// (`SmFilletExecutive.cpp:865`) with constant-radius solvers, as
     /// `SmApiFilletEdgesPerEdge` does: one cross-section type and radius per edge
@@ -3052,8 +3018,6 @@ impl<'target> FilletSession<'target> {
         self.typed_unblendable(k, prepared)
     }
 
-<<<<<<< HEAD
-=======
     /// The run-on step pairs among the loaded corners, classified by the same rails and
     /// tangency test as the end-face mitre. No corner topology is built here.
     ///
@@ -3133,7 +3097,6 @@ impl<'target> FilletSession<'target> {
         Ok(pairs)
     }
 
->>>>>>> nguyenhien
     /// Create and retain the actual corners in native executive order.
     ///
     /// # Errors
@@ -3145,8 +3108,6 @@ impl<'target> FilletSession<'target> {
         error_info: Option<&mut ErrorInfo<FilletObject>>,
     ) -> Result<()> {
         crate::profile::profile_scope!(k, "blend::session::create_corners");
-<<<<<<< HEAD
-=======
         if self.consumed_riser.is_some() {
             return Ok(());
         }
@@ -3154,7 +3115,6 @@ impl<'target> FilletSession<'target> {
         {
             self.ordinary_corners_entered = true;
         }
->>>>>>> nguyenhien
         // solvers loaded since the last sync (`SetFilletParameters`) read the handler
         // during the corners' traces
         self.sync_self_intersection_handler();
@@ -3176,10 +3136,7 @@ impl<'target> FilletSession<'target> {
             roll_overs,
             roll_over_ends,
             narrowing_vertex,
-<<<<<<< HEAD
-=======
             narrowing_walls_gap,
->>>>>>> nguyenhien
             auto_turn_asked,
             met_a_turn,
             ..
@@ -3192,10 +3149,7 @@ impl<'target> FilletSession<'target> {
         let set_back_vertices = &*set_back_vertices;
         let set_back_fills = &*set_back_fills;
         let expected_corners = self.executive.filleted_vertices.len();
-<<<<<<< HEAD
-=======
         let split_ends_at_notches = self.executive.split_ends_at_notches;
->>>>>>> nguyenhien
         let mut completed_corners = 0;
         let mut unclassified_roll_over = false;
         let mut roll_over_refusal = None;
@@ -3412,8 +3366,6 @@ impl<'target> FilletSession<'target> {
                         };
                     if closes {
                         *narrowing_vertex = crate::topology::vertex::point(target, vertex).ok();
-<<<<<<< HEAD
-=======
                         // two walls touching along a line pinch that face: how wide it gets
                         // beside the blend, for the refusal's remedy (a walk the test cannot
                         // make notes nothing)
@@ -3429,7 +3381,6 @@ impl<'target> FilletSession<'target> {
                                 Err(e) if e.is_cancelled() => return Err(e),
                                 Err(_) => None,
                             };
->>>>>>> nguyenhien
                         if every_edge_blended {
                             made = None;
                             let step = crate::error::blend::CornerStep::EndFaceMitreEdgesTurnBack;
@@ -3453,11 +3404,8 @@ impl<'target> FilletSession<'target> {
                 // chain meets the cliff, looks for rail ends across the cliff's tangent seam;
                 // its other corners are made as in any pass
                 corner.roll_over = roll_over_ends.contains(&vertex);
-<<<<<<< HEAD
-=======
                 // (#34108) the End split along a notch's line, as the session's caller asked
                 corner.split_at_notch = split_ends_at_notches;
->>>>>>> nguyenhien
                 // #22151: the Mixed corner of a round is a Coons fill, no rolling ball's
                 // surface: refused at its vertex, and noted as the Roll-over's cusp, which the
                 // caller builds in two passes, B1 first (`rollover::classify_cusp`). Two
@@ -4242,8 +4190,6 @@ impl<'target> FilletSession<'target> {
         self.objects.narrowing_vertex
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (T-5710): where the face closing to a point at [`Self::narrowing_vertex`]
     /// lies between two walls that touch along a line through that vertex, the widest that face
     /// is beside the blend (the far ends of its two edges from the other edge); `None` otherwise.
@@ -4252,7 +4198,6 @@ impl<'target> FilletSession<'target> {
         self.objects.narrowing_walls_gap
     }
 
->>>>>>> nguyenhien
     /// Not upstream (T-5606): whether the corners step built a Turn corner whose choice was
     /// Auto other than as the Mitre: swept, or stopped by the swept construction's failure.
     /// `false` where every such corner fell back to the Mitre, or there was none: the session
@@ -4326,8 +4271,6 @@ impl<'target> FilletSession<'target> {
         self.objects.roll_over_ends = ends;
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream: the session builds the pieces of edges split where their ball's contact
     /// crosses a tangent seam ([`crate::blend::contact_crossings`]). Only then do its solvers
     /// take the roll-over's and corners' handling of a piece's end on that seam
@@ -4338,7 +4281,6 @@ impl<'target> FilletSession<'target> {
         self.executive.seam_split = on;
     }
 
->>>>>>> nguyenhien
     /// Not the fork's (owner 2026-12-06: overflow builds): whether a concave blend (one that
     /// adds material) whose rail runs off its face across convex rims is trimmed by the
     /// planar walls beyond them (keep-surface overflow) instead of refused as a concave
@@ -4367,8 +4309,6 @@ impl<'target> FilletSession<'target> {
         self.executive.keep_edges = keep;
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#34108): whether an Nx1 End whose two side edges
     /// lie on two faces meeting at the vertex along a straight notch edge is built split along
     /// the notch's line, each part of its cap on its own face. Off (the default): the End keeps
@@ -4387,7 +4327,6 @@ impl<'target> FilletSession<'target> {
         self.executive.tolerance_factor = factor;
     }
 
->>>>>>> nguyenhien
     /// Whether chamfers are made as designs saved before their sizes were measured exactly were
     /// built (`on`): a knife edge's chamfer is the chord between the contacts of the ball of
     /// radius its distance, equal distances only. Off (the default), the sizes asked: a knife
@@ -4409,8 +4348,6 @@ impl<'target> FilletSession<'target> {
         self.executive.took_concave_overflow_trim
     }
 
-<<<<<<< HEAD
-=======
     /// Whether a rail of this session's blends crosses a gap in its face that the blend ends at,
     /// or runs on past ([`Self::set_run_on_past_gaps`]), whatever the session's outcome.
     #[must_use]
@@ -4418,7 +4355,6 @@ impl<'target> FilletSession<'target> {
         self.executive.crossed_gap
     }
 
->>>>>>> nguyenhien
     /// How chamfers meeting at a vertex where every edge is chamfered close the corner
     /// (the blend corner's chamfer event, WR-716): the Mitre (the chamfer planes run on to
     /// meet each other) or the Facet (one plane through the rails' crossings), refused
@@ -4588,8 +4524,6 @@ impl<'target> FilletSession<'target> {
         self.executive.fit_open_limit()
     }
 
-<<<<<<< HEAD
-=======
     /// Not the fork's: whether the blends were refused for taking polygon faces whole
     /// exactly at their limit ([`FilletExecutive::polygons_at_their_limit`]): every such face
     /// a point or a segment within the edges' tolerance, none taken past it.
@@ -4606,7 +4540,6 @@ impl<'target> FilletSession<'target> {
         self.executive.polygons_near_their_limit
     }
 
->>>>>>> nguyenhien
     /// `GetFitRadius`, `GetFitEdge`, `GetFitKind` (the fork's, tangency-labs/smlib#79
     /// a3d6d81): with a refusal as too large ([`ErrorInfo::no_room_reason`]), the largest
     /// size that builds the refused blend and its edge, computed from the refusal's cause;
@@ -4698,8 +4631,6 @@ impl<'target> FilletSession<'target> {
         self.executive.options.piecewise_merge = do_piecewise_merge;
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream: whether `DoFilleting` also keeps the pins and holes standing in the band
     /// of a concave round, which fills the corner over them: a pin's own walls cut the round,
     /// and a hole's walls are continued up to it. Without it such a feature is left to the
@@ -4717,7 +4648,6 @@ impl<'target> FilletSession<'target> {
         self.executive.options.run_on_past_gaps = run_on;
     }
 
->>>>>>> nguyenhien
     /// `SmEdge::GetBlendEdgeuse` of a target edge.
     ///
     /// # Errors
@@ -4843,8 +4773,6 @@ impl<'target> FilletSession<'target> {
 const OP_NOTE_OPEN_END: &str = "blend::fillet_executive::session::note_open_end";
 
 impl CornerEdgeAccess<FilletObject> for SessionObjects<'_> {
-<<<<<<< HEAD
-=======
     fn edges_reach_rail_ends(&mut self, k: &Kernel) -> Result<bool> {
         let Self {
             target,
@@ -4870,7 +4798,6 @@ impl CornerEdgeAccess<FilletObject> for SessionObjects<'_> {
             reached => reached,
         }
     }
->>>>>>> nguyenhien
     fn edges_adjust_tangent(
         &mut self,
         _k: &mut Kernel,
@@ -4970,9 +4897,6 @@ impl CornerEdgeAccess<FilletObject> for SessionObjects<'_> {
                 if !exact {
                     use crate::blend::blend_corner::section_mitre;
                     if let Some(pair) = section_mitre::section_pair(k, pseudo, e)? {
-<<<<<<< HEAD
-                        section_mitre::section_mitre_curve(k, target, pseudo, corner, e, pair)?;
-=======
                         // a G2 pair keeps its trace, as on main, wherever the section mitre
                         // is not made (not proved, or any other failure but a cancel: pseudo
                         // is written only once the mitre is made)
@@ -4982,7 +4906,6 @@ impl CornerEdgeAccess<FilletObject> for SessionObjects<'_> {
                             Err(err) if g2 && !err.is_cancelled() => {}
                             made => made?,
                         }
->>>>>>> nguyenhien
                     }
                 }
             }
@@ -5206,10 +5129,7 @@ impl CornerEdgeAccess<FilletObject> for SessionObjects<'_> {
                 executive.options.global_merge = true;
             }
         }
-<<<<<<< HEAD
-=======
         corner.place_run_into_end_face(target, pseudo)?;
->>>>>>> nguyenhien
         let mut context = SessionCornerEdgeContext {
             k: &mut *k,
             target,
@@ -6956,9 +6876,6 @@ impl FaceShrinkAccess<FilletObject> for SessionObjects<'_> {
             .intermediate
             .as_mut()
             .ok_or_else(|| invalid("intermediate body is not allocated"))?;
-<<<<<<< HEAD
-        crate::topology::brep::p3::seed_records(&mut self.notification_records, body, &key_of);
-=======
         crate::topology::brep::p3::seed_records_since(
             &mut self.notification_records,
             body,
@@ -6966,7 +6883,6 @@ impl FaceShrinkAccess<FilletObject> for SessionObjects<'_> {
         );
         k.work_counters
             .add_fillet_record_visits(self.notification_records.take_visits());
->>>>>>> nguyenhien
         crate::topology::brep::p3::with_lent_context(k, |k, context| {
             let mut env = crate::topology::edge::NotifyEnv {
                 records: &mut self.notification_records,
@@ -7889,9 +7805,6 @@ impl SessionObjects<'_> {
             .notify_serial()
             .ok_or_else(|| invalid("intermediate body has no kernel identity"))?;
         let key_of = |entity| crate::topology::brep::p3::topology_ref(serial, entity);
-<<<<<<< HEAD
-        crate::topology::brep::p3::seed_records(&mut self.notification_records, body, &key_of);
-=======
         crate::topology::brep::p3::seed_records_since(
             &mut self.notification_records,
             body,
@@ -7899,7 +7812,6 @@ impl SessionObjects<'_> {
         );
         k.work_counters
             .add_fillet_record_visits(self.notification_records.take_visits());
->>>>>>> nguyenhien
         crate::topology::brep::p3::with_lent_context(k, |k, context| {
             let mut env = crate::topology::edge::NotifyEnv {
                 records: &mut self.notification_records,
@@ -7960,12 +7872,9 @@ impl crate::blend::fillet_solver::p5::RailClassificationContext for SessionRollO
     fn trims_concave_overflow(&self) -> bool {
         self.executive.concave_overflow_trim
     }
-<<<<<<< HEAD
-=======
     fn runs_on_past_gaps(&self) -> bool {
         self.executive.options.run_on_past_gaps
     }
->>>>>>> nguyenhien
     fn continued_cliff(&self, vertex: VertexId, edge: EdgeId) -> Option<FaceId> {
         use crate::blend::blend_corner::BlendCornerEvent;
         let corner = session_corner_of_vertex(self.executive, vertex)?;
@@ -10714,11 +10623,7 @@ impl FilletParametersAccess<FilletObject> for SessionObjects<'_> {
 ///
 /// # Errors
 /// Those of the topology walks and the seam and tangency tests.
-<<<<<<< HEAD
-pub(crate) fn runs_on_across_seams(
-=======
 pub fn runs_on_across_seams(
->>>>>>> nguyenhien
     k: &Kernel,
     target: &mut Brep,
     edges: &[EdgeId],
@@ -12109,11 +12014,7 @@ impl CornerVertexAccess<FilletObject> for SessionObjects<'_> {
                     extended_surfaces,
                     ..
                 } = self;
-<<<<<<< HEAD
-                Err(end_passing_over_end_face(
-=======
                 let e = end_passing_over_end_face(
->>>>>>> nguyenhien
                     k,
                     target,
                     pseudo,
@@ -12124,8 +12025,6 @@ impl CornerVertexAccess<FilletObject> for SessionObjects<'_> {
                     true,
                     executive,
                     e,
-<<<<<<< HEAD
-=======
                 )?;
                 Err(end_missing_its_closed_end_face(
                     k,
@@ -12137,7 +12036,6 @@ impl CornerVertexAccess<FilletObject> for SessionObjects<'_> {
                     id.0 as usize,
                     executive,
                     e,
->>>>>>> nguyenhien
                 )?)
             }
             result => result,

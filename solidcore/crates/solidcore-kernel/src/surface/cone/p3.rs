@@ -18,13 +18,8 @@
 //! passes the base `SmSurface::GlobalSurfaceIntersect`); it receives every original
 //! argument. The coincident-cylinder `IntersectSurfaceBoundaries` calls run
 //! [`Surface::intersect_surface_boundaries`] on the caller's common surfaces when
-<<<<<<< HEAD
-//! dispatched through `Surface`, else on bare copies of the cones. When the caller
-//! omits a tolerance, those boundary curves use the system approximation tolerance (UB-123).
-=======
 //! dispatched through `Surface`, else on bare copies of the cones; an absent
 //! tolerance there (UB-123, a native null dereference) is `InvalidInput`.
->>>>>>> nguyenhien
 //! Bounding boxes are those of
 //! bare geometry (no face owner), with upstream's zone-tolerance expansion.
 //! A generator solve with no solution explicitly writes EXTERIOR upstream:
@@ -82,11 +77,7 @@ use crate::geom::geom_utility::p1::{
 };
 use crate::geom::geom_utility::p2::segment_segment_intersect;
 use crate::geom::tol::{
-<<<<<<< HEAD
-    approx_tol3d, are_same_to_tol, contact_tol_3d, is_zero, within_contact_tol, USE_DEFAULT,
-=======
     approx_tol3d, are_same_to_tol, contact_tol_3d, is_zero, within_contact_tol,
->>>>>>> nguyenhien
 };
 use crate::geom::vector2d::Point2;
 use crate::geom::vector3d::{sqrt, Point3, Vec3};
@@ -227,10 +218,6 @@ fn boundary_intersections(
     other_domain: &Extent2d,
     approx_tol: Option<f64>,
 ) -> Result<SurfaceIntersection> {
-<<<<<<< HEAD
-    // Resolve the omitted tolerance using the same system default as SmApproxTol3d.
-    let tol = approx_tol3d(k, approx_tol.unwrap_or(USE_DEFAULT));
-=======
     // Upstream passes `*pdOptApproxTol3d` here, dereferencing an absent tolerance
     // (UB-123); the FFI refuses that input.
     let Some(tol) = approx_tol else {
@@ -239,7 +226,6 @@ fn boundary_intersections(
             "coincident cylinders without an approximation tolerance (UB-123)",
         ));
     };
->>>>>>> nguyenhien
     let found = this.intersect_surface_boundaries(k, domain, other, other_domain, tol)?;
     let count = found.curves_3d.len();
     Ok(SurfaceIntersection {
@@ -479,16 +465,6 @@ fn section_touching_a_rim(
         3,
     ));
     let pieces = plane.trim_curve_to_plane_domain(k, other_domain, &curve, tol)?;
-<<<<<<< HEAD
-    for piece in &pieces {
-        if !resolves_its_vertex(piece.natural_interval(), u_range, a, b) {
-            return Ok(None);
-        }
-    }
-    let mut out = SurfaceIntersection::default();
-    for piece in pieces {
-        add(&mut out, piece, TsectCurveType::Crossing);
-=======
     // Not upstream (#33610): a point piece (the trim's touch, where the hyperbola grazes a
     // side of the plane's domain from outside) is a touch, typed as the sphere's, the
     // surface of revolution's and the extrusion's plane sections type theirs. Its interval
@@ -506,7 +482,6 @@ fn section_touching_a_rim(
     let mut out = SurfaceIntersection::default();
     for (piece, kind) in pieces.into_iter().zip(kinds) {
         add(&mut out, piece, kind);
->>>>>>> nguyenhien
     }
     Ok(Some(out))
 }
@@ -1201,11 +1176,8 @@ impl Cone {
                 max = other_max;
             }
             if distance <= tol {
-<<<<<<< HEAD
-=======
                 // (the boundary calls take the clamped `*pdOptApproxTol3d`)
                 let boundary_tol = approx_tol.map(|t| approx_tol3d(k, t));
->>>>>>> nguyenhien
                 let (own_this, own_other);
                 let this_surface = if let Some(s) = surfaces[0] {
                     s
@@ -1225,11 +1197,7 @@ impl Cone {
                     domain,
                     other_surface,
                     other_domain,
-<<<<<<< HEAD
-                    approx_tol,
-=======
                     boundary_tol,
->>>>>>> nguyenhien
                 ))? {
                     append(out, first);
                 }
@@ -1239,11 +1207,7 @@ impl Cone {
                     other_domain,
                     this_surface,
                     domain,
-<<<<<<< HEAD
-                    approx_tol,
-=======
                     boundary_tol,
->>>>>>> nguyenhien
                 );
                 // Upstream overwrites the first status/needs-more with the second.
                 let second = second?;
@@ -1302,12 +1266,8 @@ impl Cone {
                 // planar line (a record read with `planar_generator` off), for which the
                 // closed form answers `None`: each surface on its own, as upstream. The
                 // sweep and the face domains below still decide whether a line is kept.
-<<<<<<< HEAD
-                let zero = EFF_ZERO * (1.0 + line_point.max_dimension());
-=======
                 let zero =
                     EFF_ZERO * (1.0 + line_point.max_dimension()) + shifted_origin_rounding(k);
->>>>>>> nguyenhien
                 let invert = |cone: &Self, point: Point3| -> Result<Option<ConeStepInversion>> {
                     let built_on = if on_both {
                         cone.step_parameters_built_on(k, point, zero)?
@@ -1446,8 +1406,6 @@ impl Cone {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// World-coordinate rounding allowance when a boolean shifted far-from-origin operands back
 /// near the origin (`TemporaryBrepTransform::shift_scale`):
 ///
@@ -1462,7 +1420,6 @@ fn shifted_origin_rounding(k: &Kernel) -> f64 {
     crate::nurbs::math::gamma(32) * k.origin_shift_scale()
 }
 
->>>>>>> nguyenhien
 /// Not upstream (#31988): the walls of two cylinders whose axes are not parallel, both bounding
 /// faces, that overlap past touching from outside by no more than the contact tolerance
 /// (`within_contact_tol`, as parallel walls are read, WR-787) touch at one point: on the
@@ -1669,11 +1626,7 @@ fn parallel_walls_in_contact(
     };
     // Both walls must hold the touch: its heights are the faces' own, so only where it lies
     // round each axis is left to decide, to the tolerance the heights were matched with.
-<<<<<<< HEAD
-    let zero = EFF_ZERO * (1.0 + test_point.max_dimension());
-=======
     let zero = EFF_ZERO * (1.0 + test_point.max_dimension()) + shifted_origin_rounding(k);
->>>>>>> nguyenhien
     let (Some(inv), Some(other_inv)) = (
         intersection_inversion(cone, k, test_point, zero)?,
         intersection_inversion(other, k, test_point, zero)?,
@@ -3185,8 +3138,6 @@ mod tests {
             out.curve_types
         );
     }
-<<<<<<< HEAD
-=======
 
     /// Two externally tangent cylinders shifted back to the origin from `1e5` keep their
     /// tangent line across the `~5e-12` coordinate quantization rounding when the kernel
@@ -3331,5 +3282,4 @@ mod tests {
             assert_eq!(*kind, TsectCurveType::Crossing);
         }
     }
->>>>>>> nguyenhien
 }

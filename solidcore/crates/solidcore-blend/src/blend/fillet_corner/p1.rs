@@ -146,13 +146,8 @@ use crate::blend::fillet_corner::p2::{
     no_rail_curve, no_surface, patch_miss,
 };
 use crate::blend::fillet_corner::p3::{
-<<<<<<< HEAD
-    CornerEnv, CornerPatchEnv, ExecutiveErrorObject, FilletCorner, FilletCornerKind,
-    FilletExecutiveData,
-=======
     CornerEnv, CornerFilletBrep, CornerPatchEnv, ExecutiveErrorObject, FilletCorner,
     FilletCornerKind, FilletExecutiveData,
->>>>>>> nguyenhien
 };
 use crate::blend::fillet_corner::topology::{
     corner_input, no_original_face, set_up, shape_not_built,
@@ -184,10 +179,7 @@ use crate::geom::extent2d::Extent2d;
 use crate::geom::geom_utility::p1::line_closest_point;
 use crate::geom::global_solver::{SolutionRequested, SolverOperation};
 use crate::geom::matrix::Matrix;
-<<<<<<< HEAD
-=======
 use crate::geom::object::ObjectRef;
->>>>>>> nguyenhien
 use crate::geom::vector2d::Point2;
 use crate::intersect::point_class::PointClassType;
 use crate::intersect::surface_intersector::p1::{IntersectionPointType, SrfIndex, TsectPnt};
@@ -200,19 +192,12 @@ use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use crate::nurbs::knots::Side;
 use crate::query::brep::{BrepFaceServices, FaceCaches};
-<<<<<<< HEAD
-=======
 use crate::surface::implicit::AnalyticSupport;
->>>>>>> nguyenhien
 use crate::surface::plane::Plane;
 use crate::surface::procedural_blend::corner::CornerDefinition;
 use crate::surface::surface::p4::NoObject;
 use crate::surface::surface::p5::DropPointOptions;
-<<<<<<< HEAD
-use crate::surface::surface::Surface;
-=======
 use crate::surface::surface::{Surface, SurfaceKind};
->>>>>>> nguyenhien
 use crate::topology::brep::p7::{make_face_with_curves, FaceCurvesInput};
 use crate::topology::brep_cache::CacheObject;
 use crate::topology::edgeuse::{p1 as eu1, p3 as eu3};
@@ -1178,8 +1163,6 @@ pub fn check_nx1_degeneracy_status(
     corner_vert: VertexId,
     fil_edgeuse: EdgeuseId,
 ) -> Result<Result<bool, SolidError>> {
-<<<<<<< HEAD
-=======
     check_nx1_degeneracy_status_tol(k, b, corner_vert, fil_edgeuse, EFF_ZERO_SQRT)
 }
 
@@ -1198,7 +1181,6 @@ pub(crate) fn check_nx1_degeneracy_status_tol(
     fil_edgeuse: EdgeuseId,
     ang_tol_deg: f64,
 ) -> Result<Result<bool, SolidError>> {
->>>>>>> nguyenhien
     let null = || SolidError::invalid_input(OP_NX1, NULL_DEREF);
     // Get adjacent edgeuses of filleted edgeuse
     let side_eu1 = eu1::cw_edgeuse(b, fil_edgeuse)?.ok_or_else(null)?;
@@ -1269,19 +1251,11 @@ pub(crate) fn check_nx1_degeneracy_status_tol(
     // from the vertex and the fillet ends there as at any other corner
     if k.fixes.fillet_knife_edge_rounds {
         // (`bAntiParallel` starts FALSE; `IsParallelTo` leaves it for a zero vector)
-<<<<<<< HEAD
-        let (parallel, anti) = faceuse_normal1.parallel_sense(faceuse_normal2, EFF_ZERO_SQRT);
-        return Ok(Ok(parallel && !anti.unwrap_or(false)));
-    }
-    Ok(Ok(
-        faceuse_normal1.is_parallel_to(faceuse_normal2, EFF_ZERO_SQRT)
-=======
         let (parallel, anti) = faceuse_normal1.parallel_sense(faceuse_normal2, ang_tol_deg);
         return Ok(Ok(parallel && !anti.unwrap_or(false)));
     }
     Ok(Ok(
         faceuse_normal1.is_parallel_to(faceuse_normal2, ang_tol_deg)
->>>>>>> nguyenhien
     ))
 }
 
@@ -1307,8 +1281,6 @@ fn end_face_not_made(cause: SolidError) -> SolidError {
     .into_error()
 }
 
-<<<<<<< HEAD
-=======
 /// The analytic surface (plane, cylinder, cone, sphere or torus) the face `face` carries, if
 /// any: what [`end_patch_surface`] reads an End's patch on its extension as.
 ///
@@ -1455,7 +1427,6 @@ fn end_patch_choice(
     }
 }
 
->>>>>>> nguyenhien
 /// Not upstream (#2488): an End's patch keeps its
 /// definition ([`CornerDefinition::end`]): its support face's surface `support` (the face's
 /// or its extension) and the patch's boundary, the corner's edges' curves; re-certified at
@@ -1472,9 +1443,6 @@ fn keep_end_definition(
     support: &Surface,
     net: &mut Surface,
 ) -> Result<()> {
-<<<<<<< HEAD
-    let mut boundary = Vec::with_capacity(edges.len());
-=======
     keep_end_definition_of(k, &edge_curves(pseudo, edges)?, support, net)
 }
 
@@ -1485,7 +1453,6 @@ fn keep_end_definition(
 /// [`SolidError::invalid_input`] for an edge without a curve.
 fn edge_curves(pseudo: &Brep, edges: &[EdgeId]) -> Result<Vec<Curve>> {
     let mut boundary = Vec::new();
->>>>>>> nguyenhien
     for &e in edges {
         let curve = pseudo
             .edge(e)?
@@ -1494,11 +1461,7 @@ fn edge_curves(pseudo: &Brep, edges: &[EdgeId]) -> Result<Vec<Curve>> {
             .ok_or_else(|| SolidError::invalid_input(OP_END_PATCH, NULL_DEREF))?;
         boundary.push(curve.clone());
     }
-<<<<<<< HEAD
-    keep_end_definition_of(k, &boundary, support, net)
-=======
     Ok(boundary)
->>>>>>> nguyenhien
 }
 
 /// [`keep_end_definition`] of a patch bounded by `curves` (not upstream, #10876: a part of a
@@ -2284,10 +2247,7 @@ impl FilletCorner {
     /// [`CornerInput::EdgeWithoutCurve`] (`SM_ERR_NULL_POINTER`) for a processed edge
     /// without curve; those of the squeeze.
     pub fn calc_corner_edge_geom(&mut self, env: &mut CornerEnv<'_>) -> Result<()> {
-<<<<<<< HEAD
-=======
         self.place_run_into_end_face(env.target, env.pseudo)?;
->>>>>>> nguyenhien
         if self.drop_end_rib_for_global_merge(env.k, env.target, env.pseudo)? {
             env.exec.do_global_merge = true;
         }
@@ -2729,9 +2689,6 @@ impl FilletCorner {
 
             // Add a copy of this surface to the FilletCorner->m_vSurfaces array
             // Copy pSurface, when possible as an analytic surface
-<<<<<<< HEAD
-            let mut new_surface = surface.copy_and_add_analytics(env.k)?;
-=======
             let analytic = analytic_surface_of_face(env.target, face)?;
             let boundary = edge_curves(env.pseudo.brep(), &self.edges)?;
             let copy = surface.copy_and_add_analytics(env.k)?;
@@ -2740,7 +2697,6 @@ impl FilletCorner {
             let mut new_surface = end_patch_choice(copy, on_face, |s| {
                 env.with_patch_env(|env| self.end_patch_builds_on(env, s))
             })?;
->>>>>>> nguyenhien
             keep_end_definition(
                 env.k,
                 env.pseudo.brep(),
@@ -2784,8 +2740,6 @@ impl FilletCorner {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/scx#79): whether this End's patch face builds on `surface`
     /// ([`FilletCorner::make_face_brep_with`]), tried on a scratch B-rep, with a kernel of its
     /// own, so that a face that does not build leaves nothing behind (the face builder keeps
@@ -2853,7 +2807,6 @@ impl FilletCorner {
         }
     }
 
->>>>>>> nguyenhien
     /// [`FilletCorner::create_end_patch`] against any [`CornerPatchEnv`]:
     /// `extended_surface` resolves the executive's extended surface of an original
     /// face, and the environment's face-error note is the caller's
@@ -2916,9 +2869,6 @@ impl FilletCorner {
             };
 
             // Copy pSurface, when possible as an analytic surface
-<<<<<<< HEAD
-            let mut new_surface = surface.copy_and_add_analytics(env.k)?;
-=======
             let analytic = analytic_surface_of_face(env.target, face)?;
             let boundary = edge_curves(env.pseudo.brep(), &self.edges)?;
             let copy = surface.copy_and_add_analytics(env.k)?;
@@ -2926,7 +2876,6 @@ impl FilletCorner {
                 end_patch_surface(env.k, analytic, copy.clone(), &boundary, self.approx_tol_3d)?;
             let mut new_surface =
                 end_patch_choice(copy, on_face, |s| self.end_patch_builds_on(env, s))?;
->>>>>>> nguyenhien
             keep_end_definition(
                 env.k,
                 env.pseudo.brep(),
@@ -3251,8 +3200,6 @@ impl FilletCorner {
                 break;
             }
         }
-<<<<<<< HEAD
-=======
         // Not upstream (#34108): W is the corner's vertex, where a side edge ends (a notch
         // between two end faces): the cap is split there, the side edge whole on W's one side
         if cut.is_none() {
@@ -3271,25 +3218,10 @@ impl FilletCorner {
                 }
             }
         }
->>>>>>> nguyenhien
         // the seam does not meet the cap's side edges
         let (cut_at, cut_curve, t_w) =
             cut.ok_or_else(|| patch_miss(OP, CornerPatchMiss::SeamPointOffSideEdges))?;
         let ivl = cut_curve.natural_interval();
-<<<<<<< HEAD
-        let mut head = cut_curve.copy(env.k)?;
-        head.trim(
-            env.k,
-            &mut Extent1d::from_min_max(ivl.min(), t_w),
-            TrimMode::Notify,
-        )?;
-        let mut tail = cut_curve;
-        tail.trim(
-            env.k,
-            &mut Extent1d::from_min_max(t_w, ivl.max()),
-            TrimMode::Notify,
-        )?;
-=======
         let at_end = t_w >= ivl.max();
         let mut head = cut_curve.copy(env.k)?;
         if !at_end {
@@ -3310,7 +3242,6 @@ impl FilletCorner {
             )?;
             Some(tail)
         };
->>>>>>> nguyenhien
         let s_point = env.pseudo.vertex_point(cap.split_vertex)?;
         let w_point = head.evaluate_point(env.k, head.natural_interval().max())?;
         // first part: S, the edges up to the cut, the head, then W back to S; second: S to W,
@@ -3340,12 +3271,8 @@ impl FilletCorner {
         };
         first.push(head.copy(env.k)?);
         first.push(seam_side(w_point, s_point)?);
-<<<<<<< HEAD
-        let mut second: Vec<Curve> = vec![seam_side(s_point, w_point)?, tail];
-=======
         let mut second: Vec<Curve> = vec![seam_side(s_point, w_point)?];
         second.extend(tail);
->>>>>>> nguyenhien
         second.extend(rest);
         let first_on_end = first_faces.contains(&cap.end_face);
         let (end_part, wall_part) = if first_on_end {
@@ -3892,12 +3819,6 @@ impl FilletCorner {
             };
             let mapped = record.fillet_brep_edges();
             for &edge in &mapped {
-<<<<<<< HEAD
-                let mut curve = context.capture_managed_curve(edge)?;
-                if !context.has_attribute_edge(edge)? {
-                    continue;
-                }
-=======
                 // Inserting the rails and side cuts can already have consumed
                 // this edge. Check the live attribute before looking up its curve,
                 // as the geometry insertion does.
@@ -3905,7 +3826,6 @@ impl FilletCorner {
                     continue;
                 }
                 let mut curve = context.capture_managed_curve(edge)?;
->>>>>>> nguyenhien
                 let faces = context.managed_edge_faces(edge)?;
                 let [managed_face] = faces.as_slice() else {
                     continue;
@@ -3937,11 +3857,7 @@ pub trait CornerInsertionContext {
     /// # Errors
     /// Missing actual insertion context.
     fn begin_corner(&mut self) -> Result<()>;
-<<<<<<< HEAD
-    /// Capture the managed edge's current curve before attribute filtering.
-=======
     /// Capture the surviving managed edge's current curve.
->>>>>>> nguyenhien
     /// # Errors
     /// Missing actual edge or curve authority.
     fn capture_managed_curve(&mut self, edge: EdgeId) -> Result<Option<Self::CurveBinding>>;
@@ -4248,8 +4164,6 @@ pub enum EndRibDrop {
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// tangency-labs/scx#79, krev: an End's patch is built on its face's analytic only where
     /// its face builds there; a face that does not build on it (forced here) is built on the
     /// spline copy main builds it on, never refused for it. A copy that is already the
@@ -4399,7 +4313,6 @@ mod tests {
         ));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn edge_failure_retains_completed_prefix_and_reads_live_merge_flag() {
         use crate::blend::fillet_geom::p1::FilletCornerId;

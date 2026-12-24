@@ -299,8 +299,6 @@ fn sketches_with_later_bodies() -> (Harness, Vec<u64>) {
     (h, sketches)
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn palette_plane_finish_waits_behind_another_job_and_opens_the_picker() {
     let (mut h, sketches) = sketches_with_later_bodies();
@@ -351,7 +349,6 @@ fn palette_plane_finish_does_not_survive_cancellation() {
     }
 }
 
->>>>>>> nguyenhien
 /// #5435: switching editors must not leave a background restore from the first sketch that
 /// moves the second editor's marker, or make Finish restore to the first sketch's rollback.
 #[test]
@@ -378,8 +375,6 @@ fn switching_sketches_keeps_the_original_marker_with_background_rebuilds() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #35580: Edit Feature from its key while a Cancel Sketch is still rebuilding the history waits
 /// and says so, rather than opening the editor on the sketch as it was: the sketch's changes stay
 /// cancelled.
@@ -430,7 +425,6 @@ fn a_history_bar_edit_waits_for_a_pending_sketch_cancel() {
     assert_eq!(h.app.dialog.as_ref().and_then(|d| d.editing).map(|(f, _)| f), Some(last), "once settled, it edits");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn finishing_a_sketch_in_the_background_restores_the_design_and_its_undo_snapshot() {
     let (mut h, sketches) = sketches_with_later_bodies();

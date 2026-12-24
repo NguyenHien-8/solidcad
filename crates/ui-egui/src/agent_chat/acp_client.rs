@@ -43,15 +43,6 @@ impl Restart {
     fn stop(self, wait: bool) {
         self.cancelled.store(true, Ordering::Release);
         if wait {
-<<<<<<< HEAD
-            let _ = self.worker.join();
-            if let Ok(Ok(mut proc)) = self.result.try_recv() {
-                proc.shutdown(true);
-            }
-        }
-        // Otherwise dropping the receiver disposes of a replacement already queued or sent
-        // later. AgentProcess::drop ends its process tree off the window thread.
-=======
             self.finish();
         } else if let Some(cleanup) = crate::worker::spawn_or_run("agent restart cleanup", move || self.finish()) {
             // Off the window thread, and quit waits for it: the worker may still be ending the old
@@ -66,7 +57,6 @@ impl Restart {
         if let Ok(Ok(mut proc)) = self.result.try_recv() {
             proc.shutdown(true);
         }
->>>>>>> nguyenhien
     }
 }
 
@@ -587,19 +577,7 @@ pub fn test_agent(argv: &[String], cwd: &std::path::Path) -> Result<String, Test
 mod tests {
     use super::*;
     use crate::agent_chat::backend::StartContext;
-<<<<<<< HEAD
-
-    fn alive(pid: u32) -> bool {
-        #[cfg(target_os = "linux")]
-        if let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) {
-            return !stat.rsplit(')').next().is_some_and(|s| s.trim_start().starts_with('Z'));
-        }
-        let Ok(pid) = i32::try_from(pid) else { return false };
-        nix::sys::signal::kill(nix::unistd::Pid::from_raw(pid), None).is_ok()
-    }
-=======
     use crate::agent_chat::process::{alive, finish_cleanups};
->>>>>>> nguyenhien
 
     #[test]
     fn a_new_chat_releases_the_previous_agents_helpers() {
@@ -758,24 +736,13 @@ done
                 backend.shutdown(wait);
                 assert!(backend.restart.is_none() && backend.pid().is_none());
                 if !wait {
-<<<<<<< HEAD
-                    let deadline = Instant::now() + Duration::from_secs(8);
-                    while pids.iter().copied().any(alive) && Instant::now() < deadline {
-                        std::thread::sleep(Duration::from_millis(20));
-                    }
-                }
-                assert!(pids.iter().copied().all(|pid| !alive(pid)), "disconnect left a process alive: {pids:?}");
-=======
                     finish_cleanups();
                 }
                 assert!(pids.iter().copied().all(|pid| !alive(pid)), "disconnect left a process alive: {pids:?}; queued={queued}, wait={wait}");
->>>>>>> nguyenhien
             }
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Disconnecting while the old agent is still being ended leaves that to a thread. Quitting right
     /// after waits for it: an agent that ignores its closed input and the request to stop would
     /// otherwise outlive the app.
@@ -799,7 +766,6 @@ done
         assert!(!alive(old), "the old agent outlived the app");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn an_unresponsive_cancel_disconnects_the_agent() {
         let mut backend = ready_backend().unwrap();

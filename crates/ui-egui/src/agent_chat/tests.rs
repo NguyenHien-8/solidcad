@@ -918,8 +918,6 @@ fn file_actions_wait_for_the_user() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// #34299: a request from the bridged MCP server names its own folders (recovery, scratch), yet
 /// the Assistant may still save into a subfolder of its working folder; a save elsewhere is still
 /// refused, and the refusal names Preferences > Assistant > Allowed folders as well as the flag.
@@ -976,7 +974,6 @@ fn the_bridge_is_started_with_the_chat_working_folder() {
     assert_eq!(bridge_allow_paths(&[work]), vec![working_dir()], "listed once");
 }
 
->>>>>>> nguyenhien
 /// Crash reports and app methods never run for the agent, requests outside a message don't
 /// either, and a message stops taking changes at the limit.
 #[test]
@@ -3703,12 +3700,6 @@ done
         .collect();
     assert_eq!(sessions.len(), 2);
     let notes = [acp::SYSTEM_NOTE.to_string(), acp::system_note("Print flat side down.")];
-<<<<<<< HEAD
-    for (session, note) in sessions.iter().zip(&notes) {
-        assert_eq!(session.pointer("/params/systemPrompt/content/0/text").and_then(Value::as_str), Some(note.as_str()));
-        assert_eq!(session["params"]["cwd"], dir.to_string_lossy().as_ref());
-        assert_eq!(session["params"]["mcpServers"], json!([bridge.to_json()]));
-=======
     // New chat starts the bridge with the chat's working folder as well (#34299).
     let renewed = acp::McpBridge { allow_paths: bridge_allow_paths(&[]), ..bridge.clone() };
     let bridges = [bridge.to_json(), renewed.to_json()];
@@ -3716,7 +3707,6 @@ done
         assert_eq!(session.pointer("/params/systemPrompt/content/0/text").and_then(Value::as_str), Some(note.as_str()));
         assert_eq!(session["params"]["cwd"], dir.to_string_lossy().as_ref());
         assert_eq!(session["params"]["mcpServers"], json!([bridge]));
->>>>>>> nguyenhien
     }
     disconnect(&mut app);
     let _ = std::fs::remove_dir_all(&dir);
@@ -7411,11 +7401,7 @@ fn attached_pictures_of_any_format_are_decoded_in_the_background() {
         h.frames(2);
         assert!(until_decoded(&mut h, &picture), "{format:?} was decoded");
         let texture = picture.decode.texture.get().and_then(|t| t.as_ref()).unwrap_or_else(|| panic!("{format:?} is a texture"));
-<<<<<<< HEAD
-        assert_eq!(texture.size()[0], width as usize, "{format:?} keeps its width");
-=======
         assert_eq!(texture.resolution()[0], width as usize, "{format:?} keeps its width");
->>>>>>> nguyenhien
         assert!(solidcraft_ui_registry::handle_at("agent_chat:picture:0:0").is_some(), "{format:?} has its thumbnail");
     }
     // Bytes that are no picture: the name where the thumbnail would be, and nothing breaks.
@@ -9250,11 +9236,7 @@ fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
     assert_eq!(allowed_reply["ok"], true, "configured allowed folder succeeds: {allowed_reply}");
 
     // New chat refreshes the backend's bridge allow_paths before starting the next session,
-<<<<<<< HEAD
-    // dropping any folder removed in Preferences.
-=======
     // dropping any folder removed in Preferences; the chat's working folder always comes first.
->>>>>>> nguyenhien
     let (mut app2, script2, _ctx2) = app_with_script();
     app2.preferences.agent_allowed_paths = vec![a_str.clone(), b_str.clone()];
     new_chat(&mut app2);
@@ -9264,14 +9246,10 @@ fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
     assert_eq!(script2.calls(), vec!["new_session".to_string(), "new_session".to_string()]);
     assert_eq!(
         script2.allow_paths(),
-<<<<<<< HEAD
-        vec![vec![std::path::PathBuf::from(&a_str), std::path::PathBuf::from(&b_str)], vec![std::path::PathBuf::from(&b_str)]]
-=======
         vec![
             vec![working_dir(), std::path::PathBuf::from(&a_str), std::path::PathBuf::from(&b_str)],
             vec![working_dir(), std::path::PathBuf::from(&b_str)]
         ]
->>>>>>> nguyenhien
     );
 
     let _ = std::fs::remove_dir_all(&dir);
@@ -11776,25 +11754,16 @@ fn assistant_follow_opened_tabs_off_keeps_active_tab_on_document_activate_and_ta
 }
 
 /// `document.activate` that leaves the design behind (Follow tabs opened by the Assistant off) says
-<<<<<<< HEAD
-/// so: a plain ok made the next `component.insert_design`'s refusal look like a contradiction.
-=======
 /// so: a plain ok made a later foreground-only command's refusal look like a contradiction.
->>>>>>> nguyenhien
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind() {
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-follow-off-activate-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-<<<<<<< HEAD
-    let part = dir.join("part.solidcraft");
-    save_box_design(&part, 10.0);
-=======
     let mesh = dir.join("plate.stl");
     std::fs::write(&mesh, "solid p\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 20 0 0\nvertex 0 20 0\nendloop\nendfacet\nendsolid p\n")
         .unwrap();
->>>>>>> nguyenhien
 
     let (mut app, script, ctx) = app_with_script();
     let (tx, rx) = channel();
@@ -11810,11 +11779,7 @@ fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind(
     crate::documents::open_tab(&mut app, second).unwrap();
     crate::documents::switch(&mut app, 0);
 
-<<<<<<< HEAD
-    send(&mut app, &ctx, "insert a part into the other design".into());
-=======
     send(&mut app, &ctx, "insert a mesh into the other design".into());
->>>>>>> nguyenhien
     let activated = chat_tool(&mut app, &tx, &ctx, "engine.execute", json!({"command": "document.activate", "params": {"document_id": doc_b}}));
     assert_eq!(activated["ok"], true, "{activated}");
     assert_eq!(app.session.document_id, doc_a, "the design shown stays shown");
@@ -11823,52 +11788,24 @@ fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind(
     let note = activated["result"]["note"].as_str().unwrap_or_default();
     assert!(
         note.contains("Follow tabs opened by the Assistant")
-<<<<<<< HEAD
-            && note.contains("component.insert_design")
-=======
             && !note.contains("component.insert_design")
             && note.contains("inserting a file")
->>>>>>> nguyenhien
             && note.contains("turn that setting on and then send document.activate again"),
         "{activated}"
     );
 
-<<<<<<< HEAD
-    // What the note announces: the insert needs the design on screen.
-    let inserted = chat_tool(
-        &mut app,
-        &tx,
-        &ctx,
-        "engine.execute",
-        json!({"command": "component.insert_design", "params": {"path": part}, "allow_paths": [&dir]}),
-    );
-=======
     // What the note announces: inserting a mesh file still needs the design on screen.
     let inserted =
         chat_tool(&mut app, &tx, &ctx, "engine.execute", json!({"command": "file.insert_mesh", "params": {"path": mesh}, "allow_paths": [&dir]}));
->>>>>>> nguyenhien
     assert_eq!(inserted["ok"], false, "{inserted}");
     assert!(inserted["error"].as_str().is_some_and(|e| e.contains("requires the design tab to be active")), "{inserted}");
     assert_eq!(app.docs.slot(1).unwrap().session.doc.features.len(), 1, "nothing was inserted");
 
-<<<<<<< HEAD
-    // Turning the setting on alone leaves the turn on the background tab: the insert is still
-    // refused until `document.activate` is sent again.
-    app.preferences.agent_follow_opened_tabs = true;
-    let still_refused = chat_tool(
-        &mut app,
-        &tx,
-        &ctx,
-        "engine.execute",
-        json!({"command": "component.insert_design", "params": {"path": part}, "allow_paths": [&dir]}),
-    );
-=======
     // Turning the setting on alone leaves the turn on the background tab: the file insert is still
     // refused until `document.activate` is sent again.
     app.preferences.agent_follow_opened_tabs = true;
     let still_refused =
         chat_tool(&mut app, &tx, &ctx, "engine.execute", json!({"command": "file.insert_mesh", "params": {"path": mesh}, "allow_paths": [&dir]}));
->>>>>>> nguyenhien
     assert_eq!(still_refused["ok"], false, "{still_refused}");
     assert!(still_refused["error"].as_str().is_some_and(|e| e.contains("requires the design tab to be active")), "{still_refused}");
 
@@ -11878,8 +11815,6 @@ fn assistant_follow_opened_tabs_off_activate_reply_says_the_design_stays_behind(
     assert_eq!(app.session.document_id, doc_b);
     assert!(shown["result"].get("background").is_none() && shown["result"].get("note").is_none(), "{shown}");
 
-<<<<<<< HEAD
-=======
     let inserted =
         chat_tool(&mut app, &tx, &ctx, "engine.execute", json!({"command": "file.insert_mesh", "params": {"path": mesh}, "allow_paths": [&dir]}));
     assert_eq!(inserted["ok"], true, "{inserted}");
@@ -12015,7 +11950,6 @@ fn assistant_follow_opened_tabs_off_insert_design_runs_on_new_unsaved_background
     assert_eq!(app.session.document_id, doc_a);
     assert!(app.docs.slot(1).unwrap().session.path.is_none());
 
->>>>>>> nguyenhien
     let inserted = chat_tool(
         &mut app,
         &tx,
@@ -12025,9 +11959,6 @@ fn assistant_follow_opened_tabs_off_insert_design_runs_on_new_unsaved_background
     );
     assert_eq!(inserted["ok"], true, "{inserted}");
     assert!(inserted["result"]["component"].as_u64().is_some(), "{inserted}");
-<<<<<<< HEAD
-    assert!(app.session.doc.features.len() > 1, "the part was inserted into the now-active design");
-=======
 
     assert_eq!(app.docs.active, 0);
     assert_eq!(app.session.document_id, doc_a);
@@ -12039,15 +11970,12 @@ fn assistant_follow_opened_tabs_off_insert_design_runs_on_new_unsaved_background
     assert!(bg.path.is_none(), "unsaved background tab still has no saved path");
     assert_eq!(bg.doc.links.len(), 1, "absolute link recorded in unsaved background tab");
     assert!(bg.is_dirty());
->>>>>>> nguyenhien
 
     ended(&script, "");
     frame(&mut app);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// Targeting a background tab via an explicit `document:` selector executes `component.insert_design`
 /// directly on that background tab without switching focus away from the shown tab.
 #[cfg(not(target_arch = "wasm32"))]
@@ -12197,7 +12125,6 @@ fn assistant_follow_opened_tabs_off_background_turn_undo_coalesces_and_reverts_i
     assert_eq!(app.session.undo.len(), undo_b_before);
 }
 
->>>>>>> nguyenhien
 /// An Assistant turn working in a tab behind the shown one asks `document.list`: it names the
 /// design the turn's commands act on as active, as `document.revision` does, and the shown design
 /// as `shown_document_id`. A client at the window still gets the shown design as active.
@@ -12392,16 +12319,12 @@ fn assistant_follow_opened_tabs_off_open_reply_says_the_design_opened_behind() {
             assert_eq!((app.docs.active, &app.session.document_id), (0, &origin_doc), "the shown design stays shown (shared={shared})");
             assert_eq!(resp["result"]["background"], true, "the reply must say the design opened behind (shared={shared}): {resp}");
             let note = resp["result"]["note"].as_str().unwrap_or_default();
-<<<<<<< HEAD
-            assert!(note.contains("Follow tabs opened by the Assistant") && note.contains("component.insert_design"), "{resp}");
-=======
             assert!(
                 note.contains("Follow tabs opened by the Assistant")
                     && !note.contains("component.insert_design")
                     && note.contains("inserting a file"),
                 "{resp}"
             );
->>>>>>> nguyenhien
             // What the note says: the turn goes on with the opened design, behind.
             assert_eq!(chat_tool(&mut app, &tx, &ctx, "engine.execute", boxed(130.0))["ok"], true);
             assert_eq!(app.session.doc.features.len(), 1, "the shown design is untouched (shared={shared})");
@@ -12731,10 +12654,7 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
 
     let mut assy = solidcraft_engine_app::session();
     assy.execute("component.insert_design", &json!({"path": plate_path})).unwrap();
-<<<<<<< HEAD
-=======
     let assy_feature_id = assy.doc.features.first().expect("insert_design adds a timeline feature").id;
->>>>>>> nguyenhien
     assy.doc_mut().name = "MasterAssy".into();
     assy.execute("file.save_as", &json!({"path": assy_path})).unwrap();
     let assy_doc_id = assy.document_id.clone();
@@ -12776,11 +12696,6 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
     assert_eq!(refused["ok"], false, "{refused}");
     assert!(refused["error"].as_str().unwrap_or_default().contains("Linked design"), "{refused}");
 
-<<<<<<< HEAD
-    // Read-only inspection of MasterAssy still succeeds while reserved.
-    let read_ok = pump(&mut app, ask(&mcp_tx, "document.inspect", json!({"document": assy_doc_id, "measure": false})));
-    assert_eq!(read_ok["ok"], true, "{read_ok}");
-=======
     // Read-only inspection of MasterAssy still succeeds while reserved (including #35341:
     // `timeline.inspect` and the other pure record-read engine commands).
     let read_ok = pump(&mut app, ask(&mcp_tx, "document.inspect", json!({"document": assy_doc_id, "measure": false})));
@@ -12796,7 +12711,6 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
         let ok = pump(&mut app, ask(&mcp_tx, "engine.execute", json!({"document": assy_doc_id, "command": command, "params": params})));
         assert_eq!(ok["ok"], true, "{command}: {ok}");
     }
->>>>>>> nguyenhien
 
     // Finish the sketch; MasterAssy is now unreserved and mutating succeeds.
     app.run("sketch.finish", json!({})).unwrap();
@@ -12810,8 +12724,6 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn visible_models_switches_active_session_on_restore_and_settings_sync() {
     let (mut app, script, ctx) = app_with_script();
     app.agent_chat.running_id = "antigravity".into();
@@ -12896,7 +12808,6 @@ fn visible_models_switches_active_session_on_restore_and_settings_sync() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn background_tab_releases_kernel_forms_only_after_assistant_turn_and_jobs_finish() {
     // 1. Per-tab session: switching away during an active turn keeps forms; `poll` releases them
     //    when the background turn ends.

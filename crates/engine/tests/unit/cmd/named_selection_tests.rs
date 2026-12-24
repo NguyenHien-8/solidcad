@@ -302,8 +302,6 @@ fn a_removed_pattern_copy_is_not_replaced_by_a_copy_given_its_name() {
     assert_eq!((applied["selected"].as_u64(), applied["skipped"].as_u64()), (Some(1), Some(0)), "{applied}");
     assert_eq!(s.selection, [Sel::Body { name: "Base (3)".into() }]);
 }
-<<<<<<< HEAD
-=======
 
 /// A saved feature or construction plane whose feature is deleted: applying skips it and reports
 /// it, rather than counting a selection of something that is not in the design.
@@ -381,4 +379,3 @@ fn a_drawing_item_is_saved_only_when_its_object_is_in_the_open_drawing() {
     assert!(updated.is_err(), "updated to an object the drawing has not got: {updated:?}");
     assert_eq!(s.doc.named_selections.len(), 1);
 }
->>>>>>> nguyenhien

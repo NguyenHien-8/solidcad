@@ -1231,8 +1231,6 @@ fn viewport_menu_items_cost_by_selected_bodies() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #34268: the highlight scene of a design with a large imported mesh body (a closed ball of
 /// some 356,000 triangles, as the report's 356,098; the count is printed as `mesh_triangles`)
@@ -1495,4 +1493,3 @@ fn faceted_mesh_highlight_cost() {
         }
     }
 }
->>>>>>> nguyenhien

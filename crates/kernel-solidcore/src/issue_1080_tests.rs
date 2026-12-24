@@ -186,33 +186,6 @@ fn chamfers_meeting_at_a_corner_still_build() {
     assert!((v - want).abs() < 1e-6 * want, "{v} vs {want}");
 }
 
-<<<<<<< HEAD
-/// A round that would cut through the wall above a closed cavity into it is refused as too large,
-/// naming where it opens; a smaller one builds. The 40 × 20 × 20 block's cavity (x 30 to 38,
-/// y 2 to 18, z 10 to 18) has its corner edge 2 mm in from both faces of the top edge at x = 40:
-/// in the section the round's centre is at (40 − r, 20 − r), and its arc reaches the corner
-/// (38, 18) where (r − 2)² · 2 = r², r = 4 + 2√2 ≈ 6.83, at the middle of the 16 mm the corner
-/// runs along. The cavity's other corners and the block's own edges open only much later
-/// (r ≈ 18 and beyond), so a small round classifies none of their points.
-#[test]
-fn a_round_through_the_wall_into_a_cavity_is_refused_and_a_smaller_one_builds() {
-    let b = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(40.0, 20.0, 20.0)).unwrap();
-    let hollow = cut(&b, [30.0, 2.0, 10.0], [38.0, 18.0, 18.0]);
-    let why = too_large(crate::fillet(&hollow, &[EDGE], 7.0));
-    // solidcore's own refusal, at the edge, naming a radius it built below the 4 + 2√2 the wall
-    // opens at
-    assert!(why.contains("the blend would break through a wall into the hollow behind it"), "{why}");
-    let named = crate::named_fit(&why).unwrap_or_else(|| panic!("{why}"));
-    assert!(named < 4.0 + 2.0 * std::f64::consts::SQRT_2 && why.contains("it builds at a radius of "), "{why}");
-    // Well under the radius it opens at it builds, the round removing
-    // (1 − π/4) r² of section along the 20 mm edge.
-    let r = 5.0;
-    let f = crate::fillet(&hollow, &[EDGE], r).unwrap();
-    assert!(f.validity().is_empty(), "{:?}", f.validity());
-    let want = 16000.0 - 8.0 * 16.0 * 8.0 - (1.0 - std::f64::consts::FRAC_PI_4) * r * r * 20.0;
-    let v = crate::measure(&f).unwrap().volume;
-    assert!((v - want).abs() < 1e-6 * want, "{v} vs {want}");
-=======
 /// A round that cuts through the wall above a closed cavity opens into it. The 40 × 20 × 20
 /// block's cavity (x 30 to 38, y 2 to 18, z 10 to 18) has its corner edge 2 mm in from both faces
 /// of the top edge at x = 40: in the section the round's centre is at (40 − r, 20 − r), and its arc
@@ -254,7 +227,6 @@ fn a_chamfer_through_the_wall_into_a_cavity_opens_into_it() {
         let v = crate::measure(&f).unwrap().volume;
         assert!((v - want).abs() < 1e-6, "{c}: {v} vs {want}");
     }
->>>>>>> nguyenhien
 }
 
 /// A chamfer at the foot of a ring standing on a plate (major radius 17, minor 3, its centre on

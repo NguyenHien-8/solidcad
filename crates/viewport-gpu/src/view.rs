@@ -19,10 +19,7 @@ use crate::environment::Environment;
 use crate::pbr;
 
 mod ao;
-<<<<<<< HEAD
-=======
 pub mod bead_texture;
->>>>>>> nguyenhien
 pub use ao::GroundAo;
 mod cell_occlusion;
 mod clouds;
@@ -134,26 +131,6 @@ pub struct Material {
     pub turn: Option<[[f32; 3]; 2]>,
     /// The face is a sphere about `turn`'s point: its grooves are rings of latitude about the axis.
     pub sphere: bool,
-<<<<<<< HEAD
-    /// A texture that follows a long face: its pattern in numbers (`strip_look` in
-    /// `viewport.wgsl`), drawn where the triangles carry their places on the face
-    /// ([`strip_value`]). It takes the rows of a PBR finish, so an entry has one or the other.
-    pub strip: Option<[f32; 12]>,
-}
-
-/// Steps a millimetre along a face is cut into in [`strip_value`].
-const STRIP_STEPS: f32 = 64.0;
-
-/// A corner's place on a long face as the word its vertex carries ([`TRI_VALUE_AT`]): `along` it
-/// in millimetres (21 bits, to 32 m) and `across` it, -1 to 1 (11 bits). `viewport.wgsl` reads it
-/// back (`strip_at`) where the corner's palette entry has a [`Material::strip`].
-pub fn strip_value([along, across]: [f32; 2]) -> u32 {
-    let s = (along * STRIP_STEPS).round().clamp(0.0, 2_097_151.0) as u32;
-    // at most 2046, so the word is never all ones ([`NO_VALUE`])
-    let x = ((across.clamp(-1.0, 1.0) + 1.0) * 1023.0).round() as u32;
-    s << 11 | x
-=======
->>>>>>> nguyenhien
 }
 
 /// Texel rows a palette row of materials takes in the material texture ([`Material::texels`]).
@@ -172,25 +149,12 @@ impl Material {
             two_sided: false,
             turn: None,
             sphere: false,
-<<<<<<< HEAD
-            strip: None,
-=======
->>>>>>> nguyenhien
         }
     }
 
     /// Its texels in the material texture: base and flag, the optical parameters, then the turn
-<<<<<<< HEAD
-    /// axis's point (w 1 when there is one) and direction. With a strip's pattern: flag -1, then
-    /// the pattern's twelve numbers.
-    fn texels(&self) -> [[f32; 4]; MATERIAL_TEXEL_ROWS as usize] {
-        if let Some([a, b, c, d, e, f, g, h, i, j, k, l]) = self.strip {
-            return [[0.0, 0.0, 0.0, -1.0], [a, b, c, d], [e, f, g, h], [i, j, k, l]];
-        }
-=======
     /// axis's point (w 1 when there is one) and direction.
     fn texels(&self) -> [[f32; 4]; MATERIAL_TEXEL_ROWS as usize] {
->>>>>>> nguyenhien
         let [at, along] = self.turn.unwrap_or_default();
         [
             [self.base[0], self.base[1], self.base[2], if self.pbr { 1.0 } else { 0.0 }],
@@ -1067,13 +1031,10 @@ pub struct GpuScene {
     /// that comes back unchanged keeps its buffers: a design changing one body at a time (an
     /// agent adding bodies over MCP) uploads only the blocks that changed, not the whole model.
     pub blocks: Vec<SceneBlock>,
-<<<<<<< HEAD
-=======
     /// Pictures laid on this scene's faces the way reference images are, placed with the scene
     /// (a dragged layer's move with it): the weld beads' process textures ([`bead_texture`]).
     /// Uploaded with the scene, so drawing a frame costs no upload.
     pub images: Vec<GpuImage>,
->>>>>>> nguyenhien
 }
 
 impl GpuScene {
@@ -1395,14 +1356,6 @@ impl BlockBuilder {
         self.triangle_words(p, n, values.map(f32::to_bits), c, class);
     }
 
-<<<<<<< HEAD
-    /// [`BlockBuilder::triangle`] with its corners' places on a long face ([`strip_value`]).
-    pub fn triangle_strip(&mut self, p: [[f32; 3]; 3], n: [[f32; 3]; 3], places: [u32; 3], c: PaletteIndex, class: TriClass) {
-        self.triangle_words(p, n, places, c, class);
-    }
-
-=======
->>>>>>> nguyenhien
     fn triangle_words(&mut self, p: [[f32; 3]; 3], n: [[f32; 3]; 3], values: [u32; 3], c: PaletteIndex, class: TriClass) {
         let at = u32::try_from(self.vertices.len() / TRI_SIZE).unwrap_or(u32::MAX);
         let mut record = [0u8; 3 * TRI_SIZE];
@@ -1511,13 +1464,6 @@ impl GpuScene {
     pub fn tri_value(&mut self, p: [f32; 3], n: [f32; 3], c: PaletteIndex, value: f32) {
         push_tri(&mut self.tris, p, n, c, value.to_bits());
     }
-<<<<<<< HEAD
-    /// [`GpuScene::tri`] with its place on a long face ([`strip_value`]).
-    pub fn tri_strip(&mut self, p: [f32; 3], n: [f32; 3], c: PaletteIndex, place: u32) {
-        push_tri(&mut self.tris, p, n, c, place);
-    }
-=======
->>>>>>> nguyenhien
     /// [`GpuScene::open_tri`] with a value.
     pub fn open_tri_value(&mut self, p: [f32; 3], n: [f32; 3], c: PaletteIndex, value: f32) {
         push_tri(&mut self.open_tris, p, n, c, value.to_bits());
@@ -1673,8 +1619,6 @@ pub struct GpuImage {
     /// and up the left edge). A decal's face, without a hole cut after it (#25562). `None`: the
     /// whole quad.
     pub region: Option<Arc<Vec<[[f32; 5]; 3]>>>,
-<<<<<<< HEAD
-=======
     /// The motion slot of the body under each triangle of `region`, in their order: a picture on a
     /// body the frame draws moved ([`Frame::motions`]) moves with it. Empty: none of it moves.
     pub moved_by: Vec<u32>,
@@ -1682,7 +1626,6 @@ pub struct GpuImage {
     /// [`bead_texture`]), drawn with mip levels so it fades, not shimmers, as it gets smaller.
     /// Off: a reference image, clamped to its edges.
     pub tiled: bool,
->>>>>>> nguyenhien
 }
 
 /// Texture dimensions are adapter limits, independently of the source image's tracing grid.
@@ -1690,13 +1633,8 @@ fn canvas_image_bytes_fit([w, h]: [u32; 2], bytes: usize, limit: u32) -> bool {
     w != 0 && h != 0 && w <= limit && h <= limit && (w as usize).checked_mul(h as usize).and_then(|pixels| pixels.checked_mul(4)) == Some(bytes)
 }
 
-<<<<<<< HEAD
-/// Image vertex: position (3 × f32), uv (2 × f32), opacity (f32).
-const IMG_SIZE: usize = 24;
-=======
 /// Image vertex: position (3 × f32), uv (2 × f32), opacity (f32), motion slot (u32).
 const IMG_SIZE: usize = 28;
->>>>>>> nguyenhien
 
 /// An image's triangles as vertices ([`IMG_SIZE`] bytes each): its whole quad on its four
 /// corners as given (a plugin screen's tile on a curved face need not be flat), or the triangles
@@ -1710,19 +1648,11 @@ fn image_vertices(img: &GpuImage) -> Vec<u8> {
             for v in c[k].iter().chain(&uv[k]).chain(std::iter::once(&img.opacity)) {
                 bytes.extend_from_slice(&v.to_le_bytes());
             }
-<<<<<<< HEAD
-=======
             bytes.extend_from_slice(&UNMOVED_SLOT.to_le_bytes());
->>>>>>> nguyenhien
         }
         return bytes;
     };
     let mut bytes = Vec::with_capacity(tris.len() * 3 * IMG_SIZE);
-<<<<<<< HEAD
-    for [x, y, z, s, t] in tris.iter().flatten() {
-        for v in [*x, *y, *z, *s, 1.0 - t, img.opacity] {
-            bytes.extend_from_slice(&v.to_le_bytes());
-=======
     for (i, tri) in tris.iter().enumerate() {
         let motion = img.moved_by.get(i).copied().unwrap_or(UNMOVED_SLOT);
         for [x, y, z, s, t] in tri {
@@ -1730,7 +1660,6 @@ fn image_vertices(img: &GpuImage) -> Vec<u8> {
                 bytes.extend_from_slice(&v.to_le_bytes());
             }
             bytes.extend_from_slice(&motion.to_le_bytes());
->>>>>>> nguyenhien
         }
     }
     bytes
@@ -2826,11 +2755,8 @@ struct GlassSource {
 
 #[derive(Default, Clone)]
 struct Batches {
-<<<<<<< HEAD
-=======
     /// The scene's own images ([`GpuScene::images`]).
     images: Vec<SceneImage>,
->>>>>>> nguyenhien
     projection: Option<Arc<ground_shadow::Projection>>,
     /// The scene key whose last upload was refused by the device, and why: the same key is not
     /// retried on every repaint frame (preventing a tight-loop GPU OOM storm), and a later failure
@@ -3025,8 +2951,6 @@ impl Batches {
         {
             self.uploads = UploadStats::default();
             self.projection = sc.projected_shadow.clone();
-<<<<<<< HEAD
-=======
             // A picture that comes back with its id and version keeps its texture.
             let before = std::mem::take(&mut self.images);
             for img in &sc.images {
@@ -3040,7 +2964,6 @@ impl Batches {
             if upload_refused() {
                 return;
             }
->>>>>>> nguyenhien
             self.shadow_fallback = sc.projected_shadow.as_ref().and_then(|p| upload(device, "sc_shadow_fallback", &p.fallback, TRI_SIZE));
             if upload_refused() {
                 return;
@@ -4197,8 +4120,6 @@ pub(crate) struct Group0 {
     /// Group 3 of the instanced edge pipelines (their segments), where the renderer draws
     /// instanced edges ([`edges`]).
     pub edges: Option<wgpu::BindGroupLayout>,
-<<<<<<< HEAD
-=======
     /// Group 1 of the image pipeline and its samplers (clamped, repeating along): what a scene's
     /// own images ([`GpuScene::images`]) are bound with.
     pub image: ImageBinding,
@@ -4268,7 +4189,6 @@ struct SceneImage {
     version: u64,
     bind: wgpu::BindGroup,
     quad: Batch,
->>>>>>> nguyenhien
 }
 
 impl Group0 {
@@ -4504,18 +4424,10 @@ impl Renderer {
                     },
                     count: None,
                 },
-<<<<<<< HEAD
-                // The palette's PBR materials (read with `textureLoad`, never filtered); a strip's
-                // pattern is read per fragment.
-                wgpu::BindGroupLayoutEntry {
-                    binding: 2,
-                    visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-=======
                 // The palette's PBR materials (read with `textureLoad`, never filtered).
                 wgpu::BindGroupLayoutEntry {
                     binding: 2,
                     visibility: wgpu::ShaderStages::VERTEX,
->>>>>>> nguyenhien
                     ty: wgpu::BindingType::Texture {
                         sample_type: wgpu::TextureSampleType::Float { filterable: false },
                         view_dimension: wgpu::TextureViewDimension::D2,
@@ -4716,11 +4628,7 @@ impl Renderer {
             bind_group_layouts: &[Some(&bgl), Some(&image_bgl)],
             immediate_size: 0,
         });
-<<<<<<< HEAD
-        const IA: [wgpu::VertexAttribute; 3] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Float32];
-=======
         const IA: [wgpu::VertexAttribute; 4] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Float32, 3 => Uint32];
->>>>>>> nguyenhien
         let image = || {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some("sc_image"),
@@ -4887,8 +4795,6 @@ impl Renderer {
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
-<<<<<<< HEAD
-=======
         // A weld bead's picture repeats along the bead and is mip mapped ([`GpuImage::tiled`]).
         let tile_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("sc_image_tiled"),
@@ -4898,7 +4804,6 @@ impl Renderer {
             mipmap_filter: wgpu::MipmapFilterMode::Linear,
             ..Default::default()
         });
->>>>>>> nguyenhien
         let ss_module =
             device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_ssaa"), source: wgpu::ShaderSource::Wgsl(SS_SHADER.into()) });
         let ss_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -5225,13 +5130,8 @@ impl Renderer {
                 frames: 0,
                 lowered: false,
                 image: image.join(),
-<<<<<<< HEAD
-                image_bgl,
-                sampler,
-=======
                 image_bgl: image_bgl.clone(),
                 sampler: sampler.clone(),
->>>>>>> nguyenhien
                 textures: Default::default(),
                 quads: Vec::new(),
                 cloud_pipes: cloud_pipes.join(),
@@ -5291,10 +5191,7 @@ impl Renderer {
                     environment: environment.clone(),
                     motions: motions.view().clone(),
                     edges: edge_layout.clone(),
-<<<<<<< HEAD
-=======
                     image: ImageBinding { layout: image_bgl.clone(), clamped: sampler.clone(), tiled: tile_sampler },
->>>>>>> nguyenhien
                 },
                 motions,
                 bind,
@@ -5783,10 +5680,7 @@ fn picture_key(cb: &Frame, temporal_occlusion: bool) -> u64 {
         img.size.hash(&mut h);
         img.corners.iter().flatten().for_each(|v| v.to_bits().hash(&mut h));
         img.opacity.to_bits().hash(&mut h);
-<<<<<<< HEAD
-=======
         img.tiled.hash(&mut h);
->>>>>>> nguyenhien
         match &img.region {
             Some(r) => {
                 r.len().hash(&mut h);
@@ -6112,42 +6006,8 @@ impl Renderer {
         res.textures.retain(|id, _| cb.images.iter().any(|i| i.id == *id));
         res.quads.clear();
         for img in &cb.images {
-<<<<<<< HEAD
-            let [w, h] = img.size;
-            if !canvas_image_bytes_fit(img.size, img.rgba.len(), device.limits().max_texture_dimension_2d) {
-                continue;
-            }
-            if res.textures.get(&img.id).is_none_or(|t| t.0 != img.version) {
-                let size = wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 };
-                let tex = device.create_texture(&wgpu::TextureDescriptor {
-                    label: Some("sc_image"),
-                    size,
-                    mip_level_count: 1,
-                    sample_count: 1,
-                    dimension: wgpu::TextureDimension::D2,
-                    format: wgpu::TextureFormat::Rgba8Unorm,
-                    usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-                    view_formats: &[],
-                });
-                queue.write_texture(
-                    wgpu::TexelCopyTextureInfo { texture: &tex, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
-                    &img.rgba,
-                    wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(4 * w), rows_per_image: Some(h) },
-                    size,
-                );
-                let view = tex.create_view(&Default::default());
-                let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("sc_image"),
-                    layout: &res.image_bgl,
-                    entries: &[
-                        wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
-                        wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&res.sampler) },
-                    ],
-                });
-=======
             if res.textures.get(&img.id).is_none_or(|t| t.0 != img.version) {
                 let Some(bind) = res.uniform_bgl.image.bind(device, queue, img) else { continue };
->>>>>>> nguyenhien
                 res.textures.insert(img.id, (img.version, bind));
             }
             let bytes = image_vertices(img);
@@ -6651,8 +6511,6 @@ impl Renderer {
                 }
             }
         }
-<<<<<<< HEAD
-=======
         // The scenes' own images (weld beads' textures), each with its scene's bind: a dragged
         // layer's are placed with it. In a product picture too: they are the beads' look.
         let moved = res.pic.moving_on.then(|| (&res.pic.moving, scene_bind(&res.pic.moving, &res.moving_bind)));
@@ -6672,7 +6530,6 @@ impl Renderer {
                 }
             }
         }
->>>>>>> nguyenhien
         pass.set_bind_group(0, scene_bind(pv, &res.bind), &[]);
         tris(pass, &res.ghost, &pv.ghost);
         pass.set_bind_group(0, scene_bind(m, &res.bind), &[]);
@@ -8485,9 +8342,6 @@ mod tests {
     }
 
     fn image(version: u64) -> super::GpuImage {
-<<<<<<< HEAD
-        super::GpuImage { id: 1, version, size: [2, 2], rgba: std::sync::Arc::new(vec![0; 16]), corners: [[0.0; 3]; 4], opacity: 1.0, region: None }
-=======
         super::GpuImage {
             id: 1,
             version,
@@ -8499,7 +8353,6 @@ mod tests {
             moved_by: Vec::new(),
             tiled: false,
         }
->>>>>>> nguyenhien
     }
 
     /// An image draws its whole quad, or only the triangles of its region, each corner at its
@@ -8509,10 +8362,7 @@ mod tests {
         let floats = |bytes: Vec<u8>| -> Vec<[f32; 6]> {
             let (vertices, rest) = bytes.as_chunks::<{ super::IMG_SIZE }>();
             assert!(rest.is_empty(), "whole vertices only");
-<<<<<<< HEAD
-=======
             assert!(vertices.iter().all(|v| v[24..] == [0; 4]), "a picture on no moving body names no motion");
->>>>>>> nguyenhien
             vertices.iter().map(|v| std::array::from_fn(|k| f32::from_le_bytes([v[4 * k], v[4 * k + 1], v[4 * k + 2], v[4 * k + 3]]))).collect()
         };
         let mut img = image(1);
@@ -9260,69 +9110,6 @@ mod glass_tests {
         assert_eq!([3, 4, 5].map(|k| word(k, TRI_VALUE_AT)), [NO_VALUE; 3]);
     }
 
-<<<<<<< HEAD
-    /// A long face's place along and across it goes to the vertex and back, and never reads as no
-    /// value.
-    #[test]
-    fn a_strip_place_survives_its_packing() {
-        for [along, across] in [[0.0, -1.0], [12.5, 0.0], [31_999.0, 1.0], [1e9, 7.0]] {
-            let word = strip_value([along, across]);
-            assert_ne!(word, NO_VALUE);
-            let (s, x) = ((word >> 11) as f32 / STRIP_STEPS, (word & 2047) as f32 / 1023.0 - 1.0);
-            assert!((s - along.min(2_097_151.0 / STRIP_STEPS)).abs() <= 1.0 / STRIP_STEPS, "{along}: {s}");
-            assert!((x - across.min(1.0)).abs() < 1e-3, "{across}: {x}");
-        }
-    }
-
-    /// W73: a face with a strip's pattern draws it: darker on a ripple's stop line, in its bands'
-    /// colour with bands; a triangle without places is drawn plain. Skipped without a GPU.
-    #[test]
-    fn a_strip_s_pattern_is_drawn_where_the_triangles_carry_their_places() {
-        let scene = |strip: Option<[f32; 12]>, places: bool| {
-            let p = [[-20.0, -20.0, 0.0], [20.0, -20.0, 0.0], [0.0, 20.0, 0.0]];
-            let mut b = BlockBuilder::default();
-            if places {
-                // the middle of the picture at 98.4 mm, 0.92 of the way through a 20 mm ripple
-                let at = [78.4, 118.4, 98.4].map(|s| strip_value([s, 0.0]));
-                b.triangle_strip(p, [[0.0, 0.0, 1.0]; 3], at, PaletteIndex(0), TriClass::Opaque);
-            } else {
-                b.triangle(p, [[0.0, 0.0, 1.0]; 3], PaletteIndex(0), TriClass::Opaque);
-            }
-            let material = Material { strip, ..Default::default() };
-            GpuScene {
-                palette: Arc::new(Palette::with_stable(vec![[47, 111, 191, 255]]).with_materials(vec![material])),
-                blocks: vec![SceneBlock { key: 3, bytes: b.freeze() }],
-                ..GpuScene::default()
-            }
-        };
-        let Some(plain) = middle_pixel(scene(None, false), false) else {
-            eprintln!("skipping: no GPU adapter");
-            return;
-        };
-        let pixel = |strip: [f32; 12], places: bool| middle_pixel(scene(Some(strip), places), false).unwrap_or_default();
-        let ripple = [1.0, 20.0, 0.0, 0.0, 0.0, 3.0, 1.0, 0.0, 0.0, 0.0, 0.35, 10.0];
-        let line = pixel(ripple, true);
-        assert!(line[2] + 20 < plain[2], "the stop line is darker: {line:?}, plain {plain:?}");
-        let red = 0xE0_20_20 as f32;
-        let bands = [7.0, red, red, red, red, red, red, red, 0.0, 0.0, 0.35, 10.0];
-        let banded = pixel(bands, true);
-        assert!(banded[0] > banded[2], "the middle takes the bands' colour: {banded:?}");
-        assert_eq!(pixel(bands, false), plain, "no places, no pattern");
-        // see-through and highlighted faces (a ghost preview, a lit bead) show it too
-        let lit = |places: bool| {
-            let mut sc = GpuScene::default();
-            let palette = Arc::make_mut(&mut sc.palette);
-            let slot = palette.own_entry([255, 214, 10, 150]).unwrap();
-            palette.set_material(slot, Material { strip: Some(ripple), ..Default::default() });
-            for (p, s) in [([-20.0, -20.0, 0.0], 78.4), ([20.0, -20.0, 0.0], 118.4), ([0.0, 20.0, 0.0], 98.4)] {
-                let place = if places { strip_value([s, 0.0]) } else { NO_VALUE };
-                sc.tri_strip(p, [0.0, 0.0, 1.0], slot, place);
-            }
-            middle_pixel(sc, false).unwrap_or_default()
-        };
-        let (with, without) = (lit(true), lit(false));
-        assert!(with[0] + 20 < without[0], "the stop line shows through: {with:?}, without {without:?}");
-=======
     /// W73: a weld bead's texture is a picture laid over its face the way a decal is
     /// ([`GpuScene::images`], [`bead_texture`]): darker on a ripple's stop line, in its bands'
     /// colour with bands; a face without it is drawn plain; a see-through face (a ghost preview)
@@ -9395,7 +9182,6 @@ mod glass_tests {
         let [s1, t1] = tile.uv([3.0 + tile.length_mm, 0.25]);
         assert!((s1 - s0 - 1.0).abs() < 1e-5 && t0 == t1, "{s0} {s1}");
         assert!((t0 - 0.625).abs() < 1e-6);
->>>>>>> nguyenhien
     }
 
     /// A product scene whose PBR material changes (the same blocks, another material table)
@@ -9421,10 +9207,6 @@ mod glass_tests {
             two_sided: false,
             turn: None,
             sphere: false,
-<<<<<<< HEAD
-            strip: None,
-=======
->>>>>>> nguyenhien
         };
         let scene = |m: Material| GpuScene {
             palette: Arc::new(Palette::with_stable(vec![[180, 120, 70, 255]]).with_materials(vec![m])),
@@ -9444,8 +9226,6 @@ mod glass_tests {
         assert_eq!(edited.palette, u64::from(MATERIAL_TEXEL_ROWS * PALETTE_WIDTH * 16), "one row of materials (its texel rows): {edited:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// A PBR face takes its own material whatever row of the palette its entry is in: past the
     /// first row (2048 entries) it is drawn as it is in the first, as built triangles and as a
     /// placement of shared ones, and not as the entry in the same column of the first row.
@@ -9501,7 +9281,6 @@ mod glass_tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #20870: what a section's crossing count, fill and cap draw of a block
     /// ([`BlockBytes::closed`]) is every opaque and see-through triangle of its closed bodies,
     /// so a see-through body's cut is capped and a body with faces of both kinds still closes;

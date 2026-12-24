@@ -68,14 +68,6 @@
 //! basis values, then one division).
 
 use super::polynomial_pieces::{
-<<<<<<< HEAD
-    add_scaled, curve_taylor, inverse_factorial, magnitude, mul, range, stored_nurbs, zero, Poly,
-};
-use super::OP;
-use crate::blend::fillet_section::certificate::NurbsCurve;
-use crate::blend::fillet_section::interval::Ivl;
-use crate::blend::fillet_section::station::{ders_basis, knot, span, Nurbs};
-=======
     add_scaled, curve_taylor_with_ders, inverse_factorial, magnitude, mul, range, square_poly,
     stored_nurbs, with_ders_basis, zero, Poly,
 };
@@ -84,7 +76,6 @@ use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::blend::fillet_section::interval::{sin_cos_certified, Ivl};
 use crate::blend::fillet_section::series::V3;
 use crate::blend::fillet_section::station::{knot, span, Nurbs};
->>>>>>> nguyenhien
 use crate::curve::ellipse::Ellipse;
 use crate::geom::certificates::{self, Proof, Rigor};
 use crate::geom::content::{Content, ContentId, Digest};
@@ -717,24 +708,6 @@ pub(super) fn cone_curve_gap_bound(
     Ok((covered && worst.is_finite()).then_some(worst))
 }
 
-<<<<<<< HEAD
-/// The `j`-th basis of the span `k` (degree `p`) as a polynomial about `m`.
-fn basis_polys(knots: &[f64], k: usize, p: usize, m: f64) -> Vec<Poly> {
-    let ders = ders_basis(knots, k, p, Ivl::from(m), p);
-    (0..=p)
-        .map(|i| {
-            (0..=p)
-                .map(|d| {
-                    ders.get(d)
-                        .and_then(|r| r.get(i))
-                        .copied()
-                        .unwrap_or_else(zero)
-                        * inverse_factorial(d)
-                })
-                .collect()
-        })
-        .collect()
-=======
 /// Reusable scratch buffers carried across pieces of [`enclose`] / [`bisect`] so
 /// [`Setup::piece`], [`Setup::events`], and [`Setup::linear_span`] avoid per-piece heap
 /// allocations while keeping every floating-point operation bit-for-bit identical.
@@ -768,16 +741,11 @@ fn basis_polys_into(knots: &[f64], k: usize, p: usize, m: f64, out: &mut Vec<Pol
             out.push(poly);
         }
     });
->>>>>>> nguyenhien
 }
 
 /// `Σ_k e_k c_k` of three polynomials.
 fn combine(c: &[Poly], e: &[Ivl; 3]) -> Poly {
-<<<<<<< HEAD
-    let mut out = Vec::new();
-=======
     let mut out = Poly::new();
->>>>>>> nguyenhien
     for (ck, &ek) in c.iter().zip(e) {
         add_scaled(&mut out, ck, ek);
     }
@@ -804,25 +772,6 @@ impl Setup<'_> {
 
     /// The angle hull, angle error and the circle's `|a|` at a piece: `None` where the piece
     /// must be cut (the hull or the evaluation's accuracy not proved), else `(θ hull in
-<<<<<<< HEAD
-    /// degrees, |a|_lo, |a|_hi, a's polynomials, the inversion's error in degrees)`.
-    #[allow(clippy::type_complexity)]
-    fn angle(&self, kp: usize, m: f64, rho: f64) -> Option<([f64; 2], f64, f64, [Poly; 2], f64)> {
-        let cp = &self.polar;
-        let tp = curve_taylor(cp, kp, m);
-        let [px, py, pz, wp] = &tp;
-        let rel: Vec<Poly> = [px, py, pz]
-            .iter()
-            .zip(&self.c)
-            .map(|(pk, &ck)| {
-                let mut d = (*pk).clone();
-                add_scaled(&mut d, wp, Ivl::from(0.0) - ck);
-                d
-            })
-            .collect();
-        let ax = combine(&rel, &self.xc);
-        let mut ay = Vec::new();
-=======
     /// degrees, |a|_lo, |a|_hi, a's polynomials, |a|² polynomial, the inversion's error in
     /// degrees)`.
     #[allow(clippy::type_complexity)]
@@ -848,7 +797,6 @@ impl Setup<'_> {
         ];
         let ax = combine(&rel, &self.xc);
         let mut ay = Poly::new();
->>>>>>> nguyenhien
         add_scaled(&mut ay, &combine(&rel, &self.yc), Ivl::from(self.f));
         let w = range(wp, rho);
         if !(w.lo > 0.0 && w.is_finite()) {
@@ -860,17 +808,10 @@ impl Setup<'_> {
         if !(rx.is_finite() && ry.is_finite()) || (rx == 0.0 && ry == 0.0) {
             return None;
         }
-<<<<<<< HEAD
-        let mut cr = Vec::new();
-        add_scaled(&mut cr, &ay, Ivl::from(rx));
-        add_scaled(&mut cr, &ax, Ivl::from(-ry));
-        let mut dt = Vec::new();
-=======
         let mut cr = Poly::new();
         add_scaled(&mut cr, &ay, Ivl::from(rx));
         add_scaled(&mut cr, &ax, Ivl::from(-ry));
         let mut dt = Poly::new();
->>>>>>> nguyenhien
         add_scaled(&mut dt, &ax, Ivl::from(rx));
         add_scaled(&mut dt, &ay, Ivl::from(ry));
         let (cr, dt) = (range(&cr, rho), range(&dt, rho));
@@ -889,16 +830,10 @@ impl Setup<'_> {
         let theta = (Ivl::new(base - 9.0e-16, base + 9.0e-16) + phi_ivl) * Ivl::from(180.0) / pi();
         let norm_ref = (Ivl::from(rx) * Ivl::from(rx) + Ivl::from(ry) * Ivl::from(ry)).sqrt();
         let a_lo = (dt / norm_ref).lo;
-<<<<<<< HEAD
-        let a_hi = (range(&mul(&ax, &ax), rho) + range(&mul(&ay, &ay), rho))
-            .sqrt()
-            .hi;
-=======
         let mut aa = square_poly(&ax);
         let ay2 = square_poly(&ay);
         let a_hi = (range(&aa, rho) + range(&ay2, rho)).sqrt().hi;
         add_scaled(&mut aa, &ay2, Ivl::from(1.0));
->>>>>>> nguyenhien
         if !(a_lo > 0.0 && theta.is_finite() && a_hi.is_finite()) {
             return None;
         }
@@ -942,11 +877,7 @@ impl Setup<'_> {
         // atan2, the turn and degrees
         let a2 = (Ivl::from(60.0) * delta / a_euclid * Ivl::from(1.03)).hi;
         let inversion = a2 + 3.0e-13;
-<<<<<<< HEAD
-        Some(([theta.lo, theta.hi], a_lo, a_hi, [ax, ay], inversion))
-=======
         Some(([theta.lo, theta.hi], a_lo, a_hi, [ax, ay], aa, inversion))
->>>>>>> nguyenhien
     }
 
     /// Whether `[s0, s1]` meets the window `|σ − c| ≤ w`.
@@ -985,9 +916,6 @@ impl Setup<'_> {
     /// The constants the conversion may output over the piece instead of the inverted angle,
     /// and the largest angle magnitude it may give: `(farthest constant from θ, angles' size,
     /// whether cutting the piece can narrow the farthest)`.
-<<<<<<< HEAD
-    fn events(&self, piece: [f64; 2], theta: [f64; 2], inversion: f64) -> (f64, f64, bool) {
-=======
     fn events(
         &self,
         piece: [f64; 2],
@@ -995,7 +923,6 @@ impl Setup<'_> {
         inversion: f64,
         scratch: &mut PieceScratch,
     ) -> (f64, f64, bool) {
->>>>>>> nguyenhien
         let z = EFF_ZERO_DEG * (1.0 + 1.0e-9) + self.a4;
         let [a0, a1] = self.angular;
         let e = self.a4;
@@ -1005,32 +932,17 @@ impl Setup<'_> {
         // modulo 360 (`atan2` made positive: `[0, 360]` up to its rounding; kept where
         // within `EFF_ZERO_DEG` of the domain, else wrapped into `[a0, a0 + 360]` or a turn
         // below)
-<<<<<<< HEAD
-        let mut xs: Vec<[f64; 2]> = Vec::new();
-=======
         scratch.xs.clear();
->>>>>>> nguyenhien
         // (`Extent1d::contains_periodic_value`: an angle within `EFF_ZERO_DEG` of the domain
         // is output as it is; any other is wrapped into `[a0, a0 + 360)`, then output there
         // when within `EFF_ZERO_DEG` of the domain, or a turn down from near `a0 + 360`, into
         // `[a0 − z, a1 + z]`, or else as wrapped, outside the domain)
-<<<<<<< HEAD
-        let mut vs = Vec::new();
-        representatives(psi, [-e, 360.0 + e], &mut vs);
-=======
         scratch.vs.clear();
         representatives(psi, [-e, 360.0 + e], &mut scratch.vs);
->>>>>>> nguyenhien
         let outside = [
             a1 + EFF_ZERO_DEG - 2.0 * e,
             a0 + 360.0 - EFF_ZERO_DEG + 2.0 * e,
         ];
-<<<<<<< HEAD
-        for [lo, hi] in vs {
-            let (ilo, ihi) = (lo.max(a0 - z), hi.min(a1 + z));
-            if ilo <= ihi {
-                xs.push([ilo, ihi]);
-=======
         // `PolarConverter::convert_to_polar_parameter` (#34632) shifts an angle wrapped above
         // `a1` down by 360° whenever `a0 - (x - 360) < x - a1`, keeping it on the nearer side
         // of `[a0, a1]` (so linear clamping in `Cone::evaluate_step_into` clamps to `a0` instead
@@ -1054,34 +966,19 @@ impl Setup<'_> {
             let (ilo, ihi) = (lo.max(a0 - z), hi.min(a1 + z));
             if ilo <= ihi {
                 scratch.xs.push([ilo, ihi]);
->>>>>>> nguyenhien
             }
             let below = [lo, hi.min(a0 - EFF_ZERO_DEG + e)];
             let above = [lo.max(a1 + EFF_ZERO_DEG - e), hi];
             for part in [below, above] {
                 if part[0] <= part[1] {
-<<<<<<< HEAD
-                    representatives(part, [a0 - z, a1 + z], &mut xs);
-                    representatives(part, outside, &mut xs);
-=======
                     representatives(part, [a0 - z, a1 + z], &mut scratch.xs);
                     for range in outside_ranges {
                         representatives(part, range, &mut scratch.xs);
                     }
->>>>>>> nguyenhien
                 }
             }
         }
         // the constants the conversion outputs exactly: the end snaps
-<<<<<<< HEAD
-        let mut constants: Vec<f64> = Vec::new();
-        let [start, end] = self.nat;
-        if Self::meets(piece, start, Self::snap_window(start)) {
-            constants.push(self.snaps[0]);
-        }
-        if Self::meets(piece, end, Self::snap_window(end)) {
-            constants.push(self.snaps[1]);
-=======
         scratch.constants.clear();
         let [start, end] = self.nat;
         if Self::meets(piece, start, Self::snap_window(start)) {
@@ -1089,7 +986,6 @@ impl Setup<'_> {
         }
         if Self::meets(piece, end, Self::snap_window(end)) {
             scratch.constants.push(self.snaps[1]);
->>>>>>> nguyenhien
         }
         // the seam: the snap needs the evaluated point within the approximation tolerance of
         // the domain end's, so its output `a0` is at most the turn's gap `a0 − a1` and the
@@ -1109,41 +1005,15 @@ impl Setup<'_> {
         }
         // the turns at the table's ends (the angle modulo 360 kept): an inverted angle within
         // `EFF_ZERO_DEG` of a table end moved a turn, an exact output moved likewise
-<<<<<<< HEAD
-        let mut exact: Vec<f64> = constants.iter().copied().chain(seam_out).collect();
-=======
         scratch.exact.clear();
         scratch.exact.extend(scratch.constants.iter().copied());
         if let Some(s) = seam_out {
             scratch.exact.push(s);
         }
->>>>>>> nguyenhien
         for (kt, a, shift) in self.turns {
             if !Self::meets(piece, kt, self.turn_window(kt)) {
                 continue;
             }
-<<<<<<< HEAD
-            let mut turned = Vec::new();
-            for &[lo, hi] in &xs {
-                if lo <= a + z && hi >= a - z {
-                    turned.push([lo.max(a - z) + shift - e, hi.min(a + z) + shift + e]);
-                }
-            }
-            let mut shifted = Vec::new();
-            for &c in &exact {
-                if (c - a).abs() <= z {
-                    shifted.push(c + shift);
-                }
-            }
-            xs.extend(turned);
-            exact.extend(shifted);
-        }
-        let mut big = 0.0_f64;
-        for &[lo, hi] in &xs {
-            big = big.max(lo.abs()).max(hi.abs());
-        }
-        for &c in &exact {
-=======
             scratch.turned.clear();
             for &[lo, hi] in &scratch.xs {
                 if lo <= a + z && hi >= a - z {
@@ -1166,7 +1036,6 @@ impl Setup<'_> {
             big = big.max(lo.abs()).max(hi.abs());
         }
         for &c in &scratch.exact {
->>>>>>> nguyenhien
             big = big.max(c.abs());
         }
         if !big.is_finite() {
@@ -1175,63 +1044,35 @@ impl Setup<'_> {
         // the clamp into the cone's domain: an inverted angle below `cmin` (above `cmax`)
         // output as `cmin` (`cmax`), at most its farthest from the angles it replaces plus
         // their error from `θ`; an exact output clamped, at most its farthest from `θ`
-<<<<<<< HEAD
-        let mut clamps: Vec<f64> = Vec::new();
-        if let Some(([cmin, cmax], _)) = self.clamp {
-            for &[lo, hi] in &xs {
-                if lo < cmin {
-                    clamps.push(
-=======
         scratch.clamps.clear();
         if let Some(([cmin, cmax], _)) = self.clamp {
             for &[lo, hi] in &scratch.xs {
                 if lo < cmin {
                     scratch.clamps.push(
->>>>>>> nguyenhien
                         farthest(cmin, theta).min(farthest(cmin, [lo, hi.min(cmin)]) + err + e),
                     );
                 }
                 if hi > cmax {
-<<<<<<< HEAD
-                    clamps.push(
-=======
                     scratch.clamps.push(
->>>>>>> nguyenhien
                         farthest(cmax, theta).min(farthest(cmax, [lo.max(cmax), hi]) + err + e),
                     );
                 }
             }
-<<<<<<< HEAD
-            for &c in &exact {
-                if c < cmin {
-                    constants.push(cmin);
-                }
-                if c > cmax {
-                    constants.push(cmax);
-=======
             for &c in &scratch.exact {
                 if c < cmin {
                     scratch.constants.push(cmin);
                 }
                 if c > cmax {
                     scratch.constants.push(cmax);
->>>>>>> nguyenhien
                 }
             }
             big = big.min(cmin.abs().max(cmax.abs()));
         }
         let (mut far, mut narrows) = seam;
-<<<<<<< HEAD
-        for f in clamps {
-            far = far.max(f);
-        }
-        for &c in &constants {
-=======
         for &f in &scratch.clamps {
             far = far.max(f);
         }
         for &c in &scratch.constants {
->>>>>>> nguyenhien
             let (f, n) = (farthest(c, theta), nearest(c, theta));
             far = far.max(f);
             // cutting the piece can bring this constant's farthest down to its nearest
@@ -1242,13 +1083,8 @@ impl Setup<'_> {
 
     /// The bound over the sweep piece `[s0, s1]` (inside one span of the net's rows and of
     /// the polar circle) and the whole linear direction.
-<<<<<<< HEAD
-    fn piece(&self, [s0, s1]: [f64; 2], can_split: bool) -> Piece {
-        let m = 0.5 * (s0 + s1);
-=======
     fn piece(&self, [s0, s1]: [f64; 2], can_split: bool, scratch: &mut PieceScratch) -> Piece {
         let m = if s0 == s1 { s0 } else { 0.5 * (s0 + s1) };
->>>>>>> nguyenhien
         let rho = (Ivl::from(s1) - Ivl::from(m))
             .hi
             .max((Ivl::from(m) - Ivl::from(s0)).hi);
@@ -1260,66 +1096,6 @@ impl Setup<'_> {
         let Some(kp) = span_holding(cp, m, [s0, s1]) else {
             return Piece::Loose;
         };
-<<<<<<< HEAD
-        let Some((theta, a_lo, a_hi, [ax, ay], inversion)) = self.angle(kp, m, rho) else {
-            return if can_split {
-                Piece::Split
-            } else {
-                Piece::Loose
-            };
-        };
-        let (far, big, narrows) = self.events([s0, s1], theta, inversion);
-        let base = inversion + self.a4;
-        if far > 2.0 * base && narrows && can_split && s1 - s0 > 4.0 * EFF_ZERO * (1.0 + m.abs()) {
-            return Piece::Split;
-        }
-        let alpha_deg = base.max(far + self.a4);
-        let chord = (Ivl::from(alpha_deg) * pi() / Ivl::from(180.0)).hi.min(2.0);
-        // the rows
-        let Some(first) = self.rows.first() else {
-            return Piece::Loose;
-        };
-        let Some(ks) = span_holding(first, m, [s0, s1]) else {
-            return Piece::Loose;
-        };
-        let aa = {
-            let mut s = mul(&ax, &ax);
-            add_scaled(&mut s, &mul(&ay, &ay), Ivl::from(1.0));
-            s
-        };
-        let mut rows = Vec::new();
-        for row in &self.rows {
-            let Some(r) = self.row(row, ks, m, rho, &ax, &ay, &aa, a_lo, a_hi) else {
-                return Piece::Loose;
-            };
-            rows.push(r);
-        }
-        // the linear direction's spans
-        let (lk, q, nl) = self.lam;
-        let (e0, e1) = (knot(lk, q as isize), knot(lk, nl as isize));
-        let mut worst = 0.0_f64;
-        let mut k = q;
-        while k < nl {
-            let (l0, l1) = (knot(lk, k as isize), knot(lk, k as isize + 1));
-            k += 1;
-            if !(l0 < l1 && l0 >= e0 && l1 <= e1) {
-                continue;
-            }
-            match self.linear_span(&rows, k - 1, [l0, l1], rho, chord, big) {
-                Some(b) => worst = worst.max(b),
-                None => return Piece::Loose,
-            }
-        }
-        if worst.is_finite() {
-            Piece::Bound(worst)
-        } else {
-            Piece::Loose
-        }
-    }
-
-    /// One row's polynomials and bounds at a piece.
-    #[allow(clippy::too_many_arguments)]
-=======
         with_ders_basis(
             &cp.u,
             kp,
@@ -1426,37 +1202,18 @@ impl Setup<'_> {
     /// sharing identical `(bx, by, w)` reuse `t3` directly without recomputing `cross`,
     /// `dotp`, `dotp²`, `c²`, and `aa * c²`.
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
->>>>>>> nguyenhien
     fn row(
         &self,
         row: &NurbsCurve,
         ks: usize,
-<<<<<<< HEAD
-        m: f64,
-=======
         ders: &[Ivl],
         stride: usize,
->>>>>>> nguyenhien
         rho: f64,
         ax: &[Ivl],
         ay: &[Ivl],
         aa: &[Ivl],
         a_lo: f64,
         a_hi: f64,
-<<<<<<< HEAD
-    ) -> Option<Row> {
-        let tr = curve_taylor(row, ks, m);
-        let [nx, ny, nz, w] = &tr;
-        let d: Vec<Poly> = [nx, ny, nz]
-            .iter()
-            .zip(&self.o)
-            .map(|(nk, &ok)| {
-                let mut d = (*nk).clone();
-                add_scaled(&mut d, w, Ivl::from(0.0) - ok);
-                d
-            })
-            .collect();
-=======
         prev_cyl: Option<&(Poly, Poly, Poly, f64)>,
     ) -> Option<(Row, Option<(Poly, Poly, Poly, f64)>)> {
         let tr = curve_taylor_with_ders(row, ks, ders, stride);
@@ -1471,7 +1228,6 @@ impl Setup<'_> {
             shift_coord(ny, self.o[1]),
             shift_coord(nz, self.o[2]),
         ];
->>>>>>> nguyenhien
         let w_lo = range(w, rho).lo;
         let positive = w_lo > 0.0;
         if !positive {
@@ -1482,32 +1238,6 @@ impl Setup<'_> {
             combine(&d, &self.y),
             combine(&d, &self.z),
         );
-<<<<<<< HEAD
-        // across: cross(a, b_j)
-        let mut cross = mul(ax, &by);
-        add_scaled(&mut cross, &mul(ay, &bx), Ivl::from(-1.0));
-        let perp = range(&cross, rho).mag();
-        // along: dot(a, b_j) − |a| c_j, through dot² − |a|² c²
-        let mut dotp = mul(ax, &bx);
-        add_scaled(&mut dotp, &mul(ay, &by), Ivl::from(1.0));
-        let mut c = Vec::new();
-        add_scaled(&mut c, w, Ivl::from(self.r0));
-        add_scaled(&mut c, &zz, Ivl::from(self.t));
-        let mut diff = mul(&dotp, &dotp);
-        add_scaled(&mut diff, &mul(aa, &mul(&c, &c)), Ivl::from(-1.0));
-        let big_m = size(&diff, rho);
-        let (dr, crr) = (range(&dotp, rho), range(&c, rho));
-        let mut e = (Ivl::from(dr.mag()) + Ivl::from(a_hi) * Ivl::from(crr.mag())).hi;
-        let same = (dr.lo >= 0.0 && crr.lo >= 0.0) || (dr.hi <= 0.0 && crr.hi <= 0.0);
-        if same && big_m.is_finite() {
-            e = e.min(Ivl::from(big_m).sqrt().hi);
-            let den = Ivl::from(dr.mig()) + Ivl::from(a_lo) * Ivl::from(crr.mig());
-            if den.lo > 0.0 {
-                e = e.min((Ivl::from(big_m) / den).hi);
-            }
-        }
-        let t3 = ((Ivl::from(perp) + Ivl::from(e)) / (Ivl::from(a_lo) * Ivl::from(w_lo))).hi;
-=======
         let is_cyl = self.t == 0.0;
         let cached_t3 = if is_cyl {
             prev_cyl.and_then(|(pbx, pby, pw, pt3)| {
@@ -1544,7 +1274,6 @@ impl Setup<'_> {
             }
             ((Ivl::from(perp) + Ivl::from(e)) / (Ivl::from(a_lo) * Ivl::from(w_lo))).hi
         };
->>>>>>> nguyenhien
         let reach = d
             .iter()
             .fold(zero(), |acc, dk| {
@@ -1553,22 +1282,6 @@ impl Setup<'_> {
             })
             .sqrt();
         let to_origin = (reach / Ivl::from(w_lo)).hi;
-<<<<<<< HEAD
-        (t3.is_finite() && to_origin.is_finite()).then_some(Row {
-            w: w.clone(),
-            zz,
-            w_lo,
-            t3,
-            to_origin,
-        })
-    }
-
-    /// The bound over a sweep piece (`rows`, `rho`, the chord of its angle error and the
-    /// angles' size) and the linear span `k` over `[l0, l1]`.
-    fn linear_span(
-        &self,
-        rows: &[Row],
-=======
         if !(t3.is_finite() && to_origin.is_finite()) {
             return None;
         }
@@ -1590,7 +1303,6 @@ impl Setup<'_> {
     fn linear_span(
         &self,
         scratch: &mut PieceScratch,
->>>>>>> nguyenhien
         k: usize,
         [l0, l1]: [f64; 2],
         rho: f64,
@@ -1602,17 +1314,6 @@ impl Setup<'_> {
         let rl = (Ivl::from(l1) - Ivl::from(lm))
             .hi
             .max((Ivl::from(lm) - Ivl::from(l0)).hi);
-<<<<<<< HEAD
-        let basis = basis_polys(lk, k, q, lm);
-        let h_mid = self.map.at(Ivl::from(lm));
-        let h_poly: Poly = vec![h_mid, self.map.slope()];
-        // G = Σ_j B_j (h W_j − zz_j), by powers of μ
-        let mut g: Vec<Poly> = vec![Vec::new(); q + 2];
-        let (mut w_lo, mut t3, mut to_origin) = (f64::INFINITY, 0.0_f64, 0.0_f64);
-        for (i, b) in basis.iter().enumerate() {
-            let j = (k + i).checked_sub(q)?;
-            let row = rows.get(j)?;
-=======
         basis_polys_into(lk, k, q, lm, &mut scratch.basis);
         let h_mid = self.map.at(Ivl::from(lm));
         let h_poly = Poly::from_slice(&[h_mid, self.map.slope()]);
@@ -1628,16 +1329,11 @@ impl Setup<'_> {
         for (i, b) in scratch.basis.iter().enumerate() {
             let j = (k + i).checked_sub(q)?;
             let row = scratch.rows.get(j)?;
->>>>>>> nguyenhien
             w_lo = w_lo.min(row.w_lo);
             t3 = t3.max(row.t3);
             to_origin = to_origin.max(row.to_origin);
             let bh = mul(b, &h_poly);
-<<<<<<< HEAD
-            for (pw, slot) in g.iter_mut().enumerate() {
-=======
             for (pw, slot) in scratch.g.iter_mut().take(g_len).enumerate() {
->>>>>>> nguyenhien
                 if let Some(&c) = bh.get(pw) {
                     add_scaled(slot, &row.w, c);
                 }
@@ -1648,11 +1344,7 @@ impl Setup<'_> {
         }
         let mut g_size = zero();
         let mut power = Ivl::from(1.0);
-<<<<<<< HEAD
-        for slot in &g {
-=======
         for slot in scratch.g.iter().take(g_len) {
->>>>>>> nguyenhien
             g_size = g_size + Ivl::from(size(slot, rho)) * power;
             power = power * Ivl::from(rl);
         }
@@ -2033,10 +1725,7 @@ fn enclose(
         partition.into_iter().rev().partition(|p| !reaches_past(*p));
     let mut worst = 0.0_f64;
     let mut pieces = inside.len() + ends.len();
-<<<<<<< HEAD
-=======
     let mut scratch = PieceScratch::default();
->>>>>>> nguyenhien
     for piece in inside.into_iter().chain(ends) {
         if k.check_cancelled(OP).is_err() {
             *cancelled = true;
@@ -2069,9 +1758,6 @@ fn enclose(
         }
         let before = pieces;
         k.work_counters.add_cone_residual_piece();
-<<<<<<< HEAD
-        let (b, budget_cut) = bisect(k, &setup, piece, sweep, worst, &mut pieces, cancelled)?;
-=======
         let (b, budget_cut) = bisect(
             k,
             &setup,
@@ -2082,7 +1768,6 @@ fn enclose(
             &mut scratch,
             cancelled,
         )?;
->>>>>>> nguyenhien
         worst = worst.max(b);
         if let (Some([bound_key, cuts_key]), false) = (keys, budget_cut) {
             certificates::keep_proved(k, bound_key, b);
@@ -2104,10 +1789,7 @@ fn enclose(
 /// Also whether the budget may have stopped a cut: some piece was bounded with the count at the
 /// budget, so the answer may differ from one with room left. `None` (and `cancelled` set)
 /// where the kernel was cancelled.
-<<<<<<< HEAD
-=======
 #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
 fn bisect(
     k: &Kernel,
     setup: &Setup<'_>,
@@ -2115,10 +1797,7 @@ fn bisect(
     sweep: Option<[f64; 2]>,
     floor: f64,
     pieces: &mut usize,
-<<<<<<< HEAD
-=======
     scratch: &mut PieceScratch,
->>>>>>> nguyenhien
     cancelled: &mut bool,
 ) -> Option<(f64, bool)> {
     // a piece meets the window's sweep range (closed), or there is none
@@ -2142,32 +1821,6 @@ fn bisect(
             continue;
         }
         k.work_counters.add_cone_residual_evaluation();
-<<<<<<< HEAD
-        let m = 0.5 * (s0 + s1);
-        budget_cut |= *pieces + 1 >= MAX_PIECES;
-        let can_split = depth < MAX_DEPTH && *pieces + 1 < MAX_PIECES && s0 < m && m < s1;
-        let (b, cut_cap) = match setup.piece([s0, s1], can_split) {
-            Piece::Bound(b) if can_split && reaches_past([s0, s1]) => (None, cap.min(b)),
-            Piece::Bound(b) => (Some(b), cap),
-            Piece::Loose => (Some(setup.loose), cap),
-            Piece::Split => (None, cap),
-        };
-        if let Some(b) = b {
-            worst = worst.max(b.min(cap));
-        } else {
-            *pieces += 1;
-            // (the last pushed is taken first: a half inside the range is bounded before one
-            // reaching past it, so its bound can end the other's halving sooner; the answer is
-            // the largest bound, whatever the order)
-            let halves = if reaches_past([m, s1]) && !reaches_past([s0, m]) {
-                [[m, s1], [s0, m]]
-            } else {
-                [[s0, m], [m, s1]]
-            };
-            for half in halves {
-                if meets(half) {
-                    stack.push((half, depth + 1, cut_cap));
-=======
         let m = if s0 == s1 { s0 } else { 0.5 * (s0 + s1) };
         budget_cut |= *pieces + 1 >= MAX_PIECES;
         let can_split = depth < MAX_DEPTH && *pieces + 1 < MAX_PIECES && s0 < m && m < s1;
@@ -2209,7 +1862,6 @@ fn bisect(
                     if meets(half) {
                         stack.push((half, depth + 1, cap));
                     }
->>>>>>> nguyenhien
                 }
             }
         }
@@ -2326,8 +1978,6 @@ fn loose_bound(setup: &Setup<'_>, net: &Nurbs) -> Option<f64> {
     total.is_finite().then_some(total.hi)
 }
 
-<<<<<<< HEAD
-=======
 /// Certified same-parameter (and therefore Hausdorff) gap bound `sup_{t in [lo, hi]}
 /// |C_comp(t) - S_eval(W_comp(t))|` for a [`crate::surface::surface::SurfaceKind::Cone`] along a
 /// constant-sweep end-snap ruling (e.g. a cylinder/cone seam edge at `u = u_min` or `u = u_max`),
@@ -2622,7 +2272,6 @@ pub(super) fn cone_ruling_affine_gap_from_endpoints(
     (total.is_finite() && total >= 0.0).then_some(total)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::super::{net_to_surface_bound, NetSurface};
@@ -3477,8 +3126,6 @@ mod tests {
         }
         assert!(checked > 0, "some cone's residual was found");
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn cone_ruling_affine_fast_path_certifies_seams_and_rejects_adversarial_trims() {
@@ -3826,5 +3473,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

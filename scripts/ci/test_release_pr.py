@@ -129,13 +129,6 @@ class ReleasePrTest(unittest.TestCase):
             self.r.check(self.base, head, "release-0.6.0")
 
     def test_no_version_change_is_not_a_release(self):
-<<<<<<< HEAD
-        self.r.git("checkout", "-q", "-b", "release-0.5.0", self.base)
-        self.r.write("README.md", "Release 0.5.0\n")
-        head = self.r.commit("Release 0.5.0: version bump and format fold")
-        with self.assertRaisesRegex(release_pr.NotRelease, "stays"):
-            self.r.check(self.base, head, "release-0.5.0")
-=======
         # Same version and no fold: an ordinary edit on a release-looking branch. The base has pending
         # files, so the replayed fold moves them and the README edit is what fails the match.
         self.r.git("checkout", "-q", "-b", "release-0.5.0-notes", self.base)
@@ -189,7 +182,6 @@ class ReleasePrTest(unittest.TestCase):
         head = self.release()
         with self.assertRaisesRegex(release_pr.NotRelease, "branch"):
             self.r.check(self.base, head, "release-0.6.0-extra")
->>>>>>> nguyenhien
 
     def test_bump_lock_leaves_registry_packages(self):
         out = release_pr.bump_lock(LOCK, "0.5.0", "0.6.0")

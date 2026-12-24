@@ -304,9 +304,6 @@ impl PolarConversion {
             | ExtentPointType::Inside => {
                 // use a conversion based arcTan2 (EvaluatePoint status ignored)
                 let point = ignored(curve.base.evaluate_point(nurbs_param))?.unwrap_or(Vec3::UNDEF);
-<<<<<<< HEAD
-                curve.step_inversion(k, point, false, 0.0).0
-=======
                 let mut angle = curve.step_inversion(k, point, false, 0.0).0;
                 // Not upstream (#34632): `step_inversion` wraps an angle just below `anal_ivl.min()`
                 // past `EFF_ZERO_DEG` into `[anal_ivl.min(), anal_ivl.min() + 360)`, leaving it
@@ -321,7 +318,6 @@ impl PolarConversion {
                     }
                 }
                 angle
->>>>>>> nguyenhien
             }
         };
 

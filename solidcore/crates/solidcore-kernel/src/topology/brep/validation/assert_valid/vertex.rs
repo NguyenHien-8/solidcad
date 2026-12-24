@@ -13,16 +13,11 @@
 //! its sector tests once while the B-rep is unwritten (`vertexuse::UvPoints`).
 
 use super::{base, class, seams, Cx};
-<<<<<<< HEAD
-use crate::error::{EntityRef, Result};
-use crate::kernel::Kernel;
-=======
 use crate::curve::curve::CurveKind;
 use crate::error::{EntityRef, Result};
 use crate::kernel::Kernel;
 use crate::surface::surface::SurfaceKind;
 use crate::topology::edgeuse::p1 as eu1;
->>>>>>> nguyenhien
 use crate::topology::{vertexuse as tvu, Brep, VertexId, VertexuseId, VertexuseOwner};
 
 /// `SmVertex::AssertValid(SM_NO_WALK)`.
@@ -74,8 +69,6 @@ pub(super) fn vertex(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, v: VertexId)
     Ok(rtn)
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (under `Kernel::memoize_curve_caches`): proves Vertexuse Test 5
 /// (`is_sector_missing_seam_with` -> `false`) without computing the UV sector when `vu`
 /// lies on a `Plane` face (`Plane::is_on_seam` is unconditionally `(false, Neither)`),
@@ -147,7 +140,6 @@ fn planar_vertexuse_cannot_miss_seam(k: &Kernel, b: &Brep, vu: VertexuseId) -> R
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// `SmVertexuse::AssertValid(SM_NO_WALK)`.
 fn vertexuse(
     k: &mut Kernel,
@@ -181,13 +173,9 @@ fn vertexuse(
     }
 
     // 5: Vertexuse->Sector contains a FaceSrf->Seam not marked by SeamEdge
-<<<<<<< HEAD
-    let missing_seam = geo && tvu::is_sector_missing_seam_with(k, b, vu, true, points)?.missing;
-=======
     let missing_seam = geo
         && !planar_vertexuse_cannot_miss_seam(k, b, vu)?
         && tvu::is_sector_missing_seam_with(k, b, vu, true, points)?.missing;
->>>>>>> nguyenhien
     rtn &= cx
         .rep
         .this_bool(b, C, this, 5, !cx.rep.need(0) || !missing_seam)?;

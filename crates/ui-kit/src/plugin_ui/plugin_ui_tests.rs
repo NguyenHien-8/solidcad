@@ -1,26 +1,16 @@
 use serde_json::{Value, json};
 
 use super::*;
-<<<<<<< HEAD
-use crate::test_support::{context, frame, pointer};
-
-const ENTRIES: &[&str] = &["post", "set-peck", "set-depth"];
-=======
 use crate::test_support::{context, frame, frame_output, pointer, text_shapes};
 
 const ENTRIES: &[&str] = &["post", "set-peck", "set-depth", "set-notes"];
->>>>>>> nguyenhien
 
 fn declared(name: &str) -> bool {
     ENTRIES.contains(&name)
 }
 
-<<<<<<< HEAD
-fn panel() -> Value {
-=======
 /// A UI version 2 panel, in the old hand-written vocabulary.
 fn v2_panel() -> Value {
->>>>>>> nguyenhien
     json!({"control": "column", "id": "drill", "children": [
         {"control": "label", "id": "title", "text": "Peck drilling", "role": "heading"},
         {"control": "checkbox", "id": "peck", "label": "Peck", "value": {"bind": "/peck"}, "on_change": "set-peck"},
@@ -32,8 +22,6 @@ fn v2_panel() -> Value {
     ]})
 }
 
-<<<<<<< HEAD
-=======
 /// The same panel as kit calls, plus what #35913 asked for (a paragraph, a heading, a picture)
 /// and a control nobody wrote a plugin mapping for (`text_area`).
 fn kit_panel() -> Value {
@@ -54,7 +42,6 @@ fn kit_panel() -> Value {
     ]})
 }
 
->>>>>>> nguyenhien
 fn data(path: &str) -> Option<Value> {
     match path {
         "/peck" => Some(json!(false)),
@@ -63,19 +50,6 @@ fn data(path: &str) -> Option<Value> {
     }
 }
 
-<<<<<<< HEAD
-/// `SOLIDCRAFT_WRITE_PLUGIN_UI=1` (what `cargo xtask plugin-ui` sets) rewrites the files.
-#[test]
-fn generated_plugin_ui_files_are_current() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin-ui");
-    let write = std::env::var_os("SOLIDCRAFT_WRITE_PLUGIN_UI").is_some();
-    if write {
-        std::fs::create_dir_all(&dir).unwrap();
-    }
-    let mut stale = Vec::new();
-    for (name, contents) in generate::files() {
-        let path = dir.join(&name);
-=======
 fn host<'a>(prefix: &'a str, data: &'a dyn Fn(&str) -> Option<Value>) -> Host<'a> {
     Host { prefix, data, pictures: None }
 }
@@ -107,7 +81,6 @@ fn generated_plugin_ui_files_are_current() {
     let mut stale = Vec::new();
     for (name, contents) in files {
         let path = dir.join(name);
->>>>>>> nguyenhien
         if write {
             std::fs::write(&path, &contents).unwrap();
         } else if std::fs::read_to_string(&path).ok().as_deref() != Some(contents.as_str()) {
@@ -118,47 +91,6 @@ fn generated_plugin_ui_files_are_current() {
 }
 
 #[test]
-<<<<<<< HEAD
-fn a_tree_outside_the_vocabulary_is_refused_by_name() {
-    assert_eq!(check(&panel(), &declared), Ok(()));
-    let refused = |tree: Value| check(&tree, &declared).unwrap_err();
-    assert_eq!(refused(json!({"control": "webview", "id": "a"})), Refusal::UnknownControl { control: "webview".into() });
-    assert_eq!(
-        refused(json!({"control": "button", "id": "a", "label": "Go", "color": "red"})),
-        Refusal::UnknownProp { control: "button".into(), prop: "color".into() }
-    );
-    assert_eq!(
-        refused(json!({"control": "button", "id": "a", "label": "Go", "tone": "danger"})),
-        Refusal::UnknownValue { control: "button".into(), prop: "tone".into(), value: "danger".into() }
-    );
-    assert_eq!(refused(json!({"control": "button", "id": "a"})), Refusal::MissingProp { id: "a".into(), prop: "label".into() });
-    assert!(matches!(refused(json!({"control": "button", "id": "a", "label": 3})), Refusal::BadValue { .. }));
-    // A fixed prop shapes the control, so it can't come from data.
-    assert!(matches!(refused(json!({"control": "button", "id": "a", "label": "Go", "tone": {"bind": "/tone"}})), Refusal::BadValue { .. }));
-    assert_eq!(
-        refused(json!({"control": "button", "id": "a", "label": "Go", "on_press": "format_disk"})),
-        Refusal::UnknownEntry { id: "a".into(), entry: "on_press=format_disk".into() }
-    );
-    assert_eq!(refused(json!({"control": "button", "id": "a", "label": "Go", "children": []})), Refusal::NoChildren { control: "button".into() });
-    assert_eq!(refused(json!({"control": "line", "id": "a", "children": [{"control": "line", "id": "a"}]})), Refusal::DuplicateId { id: "a".into() });
-    let mut deep = json!({"control": "label", "id": "leaf", "text": "x"});
-    for level in 0..MAX_DEPTH {
-        deep = json!({"control": "column", "id": format!("c{level}"), "children": [deep]});
-    }
-    assert_eq!(refused(deep), Refusal::TooDeep);
-    let many: Vec<Value> = (0..MAX_NODES).map(|index| json!({"control": "label", "id": format!("l{index}"), "text": "x"})).collect();
-    assert_eq!(refused(json!({"control": "column", "id": "all", "children": many})), Refusal::TooMany);
-}
-
-#[test]
-fn a_drawn_tree_sends_presses_and_changes_by_node_id() {
-    let ctx = context();
-    let tree = panel();
-    let host = Host { prefix: "plugin-panel:drill:main", data: &data };
-    let mut fired = Vec::new();
-    let mut step = |events: Vec<egui::Event>| {
-        frame(&ctx, events, |ui| fired.extend(draw(ui, &tree, &host, &declared).unwrap()));
-=======
 fn a_tree_outside_the_kit_is_refused_by_name() {
     assert_eq!(check(&kit_panel(), &declared), Ok(()));
     assert_eq!(checked(&v2_panel(), 2, "plugin-panel:drill:main", &declared).map(drop), Ok(()));
@@ -200,7 +132,6 @@ fn presses_and_changes(tree: &Value, version: u32) -> Vec<Fired> {
     let mut fired = Vec::new();
     let mut step = |events: Vec<egui::Event>| {
         frame(&ctx, events, |ui| fired.extend(draw(ui, tree, version, &host, &declared).unwrap()));
->>>>>>> nguyenhien
     };
     step(Vec::new());
     for id in ["title", "peck", "depth", "post"] {
@@ -213,15 +144,6 @@ fn presses_and_changes(tree: &Value, version: u32) -> Vec<Fired> {
     let peck = solidcraft_ui_registry::rect_of("plugin-panel:drill:main:peck").unwrap().left_center() + egui::vec2(6.0, 0.0);
     step(pointer(peck, true));
     step(pointer(peck, false));
-<<<<<<< HEAD
-    assert_eq!(
-        fired,
-        vec![
-            Fired { id: "post".into(), kind: EventKind::Press, entry: "post".into(), value: None },
-            Fired { id: "peck".into(), kind: EventKind::Change, entry: "set-peck".into(), value: Some(json!(true)) },
-        ]
-    );
-=======
     step(Vec::new());
     fired
 }
@@ -234,21 +156,14 @@ fn a_version_2_tree_draws_with_the_kit_and_sends_the_same_events() {
     ];
     assert_eq!(presses_and_changes(&v2_panel(), 2), expected);
     assert_eq!(presses_and_changes(&kit_panel(), VERSION), expected);
->>>>>>> nguyenhien
 }
 
 #[test]
 fn a_refused_tree_draws_nothing_and_sends_nothing() {
     let ctx = context();
     let tree = json!({"control": "column", "id": "a", "children": [{"control": "iframe", "id": "b"}]});
-<<<<<<< HEAD
-    let host = Host { prefix: "plugin-panel:x:y", data: &data };
-    let mut result = None;
-    frame(&ctx, Vec::new(), |ui| result = Some(draw(ui, &tree, &host, &declared)));
-=======
     let mut result = None;
     frame(&ctx, Vec::new(), |ui| result = Some(draw(ui, &tree, VERSION, &host("plugin-panel:x:y", &data), &declared)));
->>>>>>> nguyenhien
     assert_eq!(result, Some(Err(Refusal::UnknownControl { control: "iframe".into() })));
     assert!(solidcraft_ui_registry::rect_of("plugin-panel:x:y:a").is_none());
 }
@@ -256,21 +171,6 @@ fn a_refused_tree_draws_nothing_and_sends_nothing() {
 #[test]
 fn toolbar_flags_resolve_with_disabled_missing_data() {
     let data = |path: &str| match path {
-<<<<<<< HEAD
-        "/yes" => Some(serde_json::json!(true)),
-        "/no" => Some(serde_json::json!(false)),
-        "/text" => Some(serde_json::json!("true")),
-        _ => None,
-    };
-    for (value, expected) in [
-        (serde_json::json!({"bind": "/yes"}), true),
-        (serde_json::json!({"bind": "/no"}), false),
-        (serde_json::json!({"bind": "/missing"}), false),
-        (serde_json::json!({"bind": "/text"}), false),
-        (serde_json::json!({"bind": "bad"}), false),
-        (serde_json::json!(false), false),
-        (serde_json::json!(true), true),
-=======
         "/yes" => Some(json!(true)),
         "/no" => Some(json!(false)),
         "/text" => Some(json!("true")),
@@ -284,14 +184,11 @@ fn toolbar_flags_resolve_with_disabled_missing_data() {
         (json!({"bind": "bad"}), false),
         (json!(false), false),
         (json!(true), true),
->>>>>>> nguyenhien
     ] {
         assert_eq!(super::resolve_flag(Some(&value), &data, true, false), expected, "{value}");
     }
     assert!(super::resolve_flag(None, &data, true, false));
 }
-<<<<<<< HEAD
-=======
 
 /// The `ui_version` 2 plugin manifest in `plugin-ui/v2-plugin.json`: every version 2 control and
 /// prop (`column`, `line`, `label` in each role, `checkbox`, `slider`, `button` with `tone` and
@@ -721,4 +618,3 @@ fn a_screen_readers_step_is_sent_without_the_keyboard_focus() {
     assert_eq!(fired.len(), 1, "{fired:?}");
     assert_eq!((fired[0].id.as_str(), fired[0].entry.as_str()), ("depth", "set-depth"));
 }
->>>>>>> nguyenhien

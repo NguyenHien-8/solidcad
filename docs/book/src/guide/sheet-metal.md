@@ -361,20 +361,12 @@ thing). Consecutive segments that match in angle, height and side make one bend;
 a bend each, with its own setback, leg and side, so the base's outline steps where their angles
 differ and the flange's far edge steps where their heights differ. A segment's `flip` replaces the
 feature's `flip` outright: `false` is the default direction and `true` the other one, whatever the
-<<<<<<< HEAD
-feature's `flip` is, so it is not a turn relative to the feature. No bend relief is cut where two
-segments meet, and
-where the two stretches bend to opposite sides the blank is cut along their junction, from the inner
-bend line out to the nearer stretch's far edge, in the flat pattern and the DXF: a blank still joined
-there cannot fold one stretch up and the next down, while same-side stretches stay one piece.
-=======
 feature's `flip` is, so it is not a turn relative to the feature. No relief is cut where two segments meet unless the segment before
 the junction asks for one (`relief`, below), and
 where the two stretches bend to opposite sides the blank is cut along their junction, from the inner
 bend line out to the nearer stretch's far edge, in the flat pattern and the DXF: a blank still joined
 there cannot fold one stretch up and the next down, while same-side stretches stay one piece unless
 that segment asks for a `tear`, which is the junction's own cut.
->>>>>>> nguyenhien
 Stretches at different angles have different setbacks, so their bend lines are offset: the cut starts
 at the inner of the two, so it covers the strip between the bend lines, over which the folded part
 separates. Its outer end is the nearer far edge: past that only the longer stretch's material
@@ -404,9 +396,6 @@ edge the design already split), removing a stretch keeps the edge whole (the gap
 the stretches beside it, never from the removed row, so a boundary the user did not touch does not
 move, or the whole edge when it was the only one), and editing a feature keeps every
 edge's fractions, angle, height and side, an explicit `flip: false` included. The dialog refuses
-<<<<<<< HEAD
-`then` on a split edge by name, rather than dropping the chain.
-=======
 `then` on a split edge by name, rather than dropping the chain. Each segment row also has a
 **Relief** choice (`None`, `Notch`, `Straight`, `Rectangular`, `Obround`, `Tear`) with its own
 **Relief width** and **Relief depth**, which the build cuts at the junction after that stretch;
@@ -439,7 +428,6 @@ the part FR-13 exists to remove. The flat pattern and the DXF carry the notch on
 `obround` as one `ARC`), the junction's zero-width cut is dropped where a notch parts it, and both
 bends of that junction come out shorter by half the notch width in the bend table; no layer,
 entity or bend-table column is added.
->>>>>>> nguyenhien
 
 ```json
 {"command":"sheet.flange","params":{"type":"edge","edges":[{"point":[100,0,2],"segments":[

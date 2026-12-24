@@ -2,16 +2,10 @@
 //! undo step. It is the one move a drag on the sheet makes, of one thing or of a selection, and what
 //! a script or an agent calls to do the same. Each kind of thing says how its place moves: a view's
 //! centre (the views lined up with it follow, and what sits on it goes with it), a dimension's text
-<<<<<<< HEAD
-//! (as `drawing.dimension.edit`'s `text_to_mm` drags it), a note's, a balloon's, a frame's, a datum
-//! feature's, a revision tag's and a placed symbol's point, a table's corner (an anchored table keeps
-//! its anchor, its offset moved), an image's rectangle and a view label's middle.
-=======
 //! (as `drawing.dimension.edit`'s `text_to_mm` drags it) or a chain's or a set's line (as its
 //! `line_through_mm` does), a note's, a balloon's, a frame's, a datum feature's, a revision tag's and a
 //! placed symbol's point, a table's corner (an anchored table keeps its anchor, its offset moved), an
 //! image's rectangle and a view label's middle.
->>>>>>> nguyenhien
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -27,11 +21,7 @@ use crate::schema::drawing_object::{MoveParams, MoveResult, NotMoved};
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{EngineError, Result, Session};
 
-<<<<<<< HEAD
-const MOVE: &str = "drawing.object.move";
-=======
 pub(super) const MOVE: &str = "drawing.object.move";
->>>>>>> nguyenhien
 const MOVE_CONTRACT: TypedContract<MoveParams> = TypedContract::new();
 
 /// The most a call moves: the things of a busy sheet, and a bit.
@@ -50,16 +40,10 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec::new(MOVE, "Move on Sheet", 
          feature control frames, datum features, tables, revision tags, placed symbols, images; labels?: ids of views whose label moves \
          (the view stays); by_mm: [x, y] on paper → {moved: [ids], not_moved?: [{object, why}]}. Each moves its own place by by_mm: a \
          view its centre (a view lined up with its parent moves along the line only, and the views lined up with it follow); what sits on \
-<<<<<<< HEAD
-         a view asked for goes with it, once, and a thing asked for on a view that only followed still ends by_mm from where it was; a dimension its text, as drawing.dimension.edit's text_to_mm drags it; an anchored table \
-         keeps its anchor. What can't move stays and says why in not_moved: a centre mark, line or pitch circle sits on what it marks, a sheet sketch \
-         or fill moves by editing its sketch, a chain's or a set's texts sit on its members, a note of the sheet's format stays as its template placed it. One undo step for them all, none when \
-=======
          a view asked for goes with it, once, and a thing asked for on a view that only followed still ends by_mm from where it was; a dimension its text, as drawing.dimension.edit's text_to_mm drags it, and a chain or a set its line across, as \
          line_through_mm drags it; an anchored table \
          keeps its anchor. What can't move stays and says why in not_moved: a centre mark, line or pitch circle sits on what it marks, a sheet sketch \
          or fill moves by editing its sketch, a chain's or a set's texts sit on its members, a set's line stands outside what it measures, a note of the sheet's format stays as its template placed it. One undo step for them all, none when \
->>>>>>> nguyenhien
          nothing moves; no model is evaluated.",
     )];
 
@@ -78,14 +62,6 @@ fn shifted(at: [f64; 2], by: Vec2) -> [f64; 2] {
     [at[0] + by.x, at[1] + by.y]
 }
 
-<<<<<<< HEAD
-fn move_objects(s: &mut Session, p: &Value) -> Result<Value> {
-    let request: MoveParams = crate::schema::read(MOVE, p)?;
-    let by = Vec2::new(request.by_mm[0], request.by_mm[1]);
-    if !by.is_finite() || by.x.abs() > FURTHEST_MM || by.y.abs() > FURTHEST_MM {
-        return Err(bad(MOVE, format!("`by_mm` is a finite way on paper, at most {FURTHEST_MM} mm either way")));
-    }
-=======
 /// `by_mm` as a way a move takes, for `cmd`: finite, and at most [`FURTHEST_MM`] either way.
 /// `drawing.dimension.snaps` asks it too, so it never answers for a move this refuses.
 pub(crate) fn check_way(cmd: &str, by_mm: [f64; 2]) -> Result<()> {
@@ -99,7 +75,6 @@ fn move_objects(s: &mut Session, p: &Value) -> Result<Value> {
     let request: MoveParams = crate::schema::read(MOVE, p)?;
     check_way(MOVE, request.by_mm)?;
     let by = Vec2::new(request.by_mm[0], request.by_mm[1]);
->>>>>>> nguyenhien
     if request.objects.len() + request.labels.len() > MOST_OBJECTS {
         return Err(bad(MOVE, format!("at most {MOST_OBJECTS} things a call")));
     }
@@ -149,11 +124,7 @@ fn move_objects(s: &mut Session, p: &Value) -> Result<Value> {
         let went = if let Some(dimension) = original.dimension(id) {
             match way(Some(dimension.view)) {
                 None => true,
-<<<<<<< HEAD
-                Some(way) => match super::drawing_dimension::text_moved(s, &staged, id, way, MOVE) {
-=======
                 Some(way) => match super::drawing_dimension::DimensionDrag::of(s, &staged, id, MOVE).and_then(|drag| drag.place(way)) {
->>>>>>> nguyenhien
                     Ok(placed) => {
                         texts.push((id, placed));
                         true

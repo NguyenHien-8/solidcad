@@ -81,11 +81,7 @@ use crate::curve::curve::p2::CurvePropertyType;
 use crate::curve::curve::p4::is_degenerate_base;
 use crate::curve::curve::p5::local_property_analysis;
 use crate::curve::curve::p8::CurveIntersectOptions;
-<<<<<<< HEAD
-use crate::curve::curve::Curve;
-=======
 use crate::curve::curve::{Curve, CurveKind};
->>>>>>> nguyenhien
 use crate::curve::ellipse::{Ellipse, EllipseOptions, PolarConversion};
 use crate::curve::iso_curve::IsoCurve;
 use crate::error::surface::{AnalyticCheck, SurfaceFailure};
@@ -100,11 +96,7 @@ use crate::geom::global_solver::{
 use crate::geom::solution_array::{
     ObjectKind, Solution, SolutionArray, SolutionObject, SolutionType, SortKey,
 };
-<<<<<<< HEAD
-use crate::geom::tol::{are_same, contact_tol_3d};
-=======
 use crate::geom::tol::{are_same, contact_tol_3d, is_degenerate_curve};
->>>>>>> nguyenhien
 use crate::geom::vector2d::Point2;
 use crate::geom::vector3d::{Point3, Vec3};
 use crate::kernel::Kernel;
@@ -140,8 +132,6 @@ const OP_ISECT: &str =
 /// `ANALYTIC_TOL_SCALE` (`SmConfig.h`).
 const ANALYTIC_TOL_SCALE: f64 = 100.0;
 
-<<<<<<< HEAD
-=======
 fn set_trimmed_generator_intervals(
     k: &Kernel,
     gen: &mut Curve,
@@ -153,7 +143,6 @@ fn set_trimmed_generator_intervals(
     ignore_status(base.scale_knot_vector(nurb.min(), nurb.max()))
 }
 
->>>>>>> nguyenhien
 /// A surface derived from `SmSurfOfRevolution` (the plain surface, and `SmCone` /
 /// `SmSphere` / `SmTorus` once ported), as the other operand of the intersections.
 pub trait Revolved {
@@ -496,20 +485,11 @@ impl SurfOfRevolution {
         self.anal_uv_domain.add_point(min_anal_uv);
         self.anal_uv_domain.add_point(max_anal_uv);
 
-<<<<<<< HEAD
-        // set GenCurve analytic domain from V part of new surface domain
-        let v_ivl = self.anal_uv_domain.v_interval();
-=======
         let step = self.anal_uv_domain.v_interval();
->>>>>>> nguyenhien
         let gen = self
             .gen_curve
             .as_mut()
             .ok_or_else(|| SolidError::surface(OP_GEN, SurfaceFailure::SurfaceWithoutGenerator))?;
-<<<<<<< HEAD
-        gen_adjust_step_interval(k, gen, &v_ivl)?;
-=======
->>>>>>> nguyenhien
 
         // make sure m_pGenCurve Nurb domain matches crNewNurbsDomain (status ignored)
         let gen_ivl = if self.swap_uv {
@@ -517,11 +497,6 @@ impl SurfOfRevolution {
         } else {
             new_nurbs_domain.v_interval()
         };
-<<<<<<< HEAD
-        let base = gen_base_mut(gen).ok_or_else(not_b_spline)?;
-        ignore_status(base.scale_knot_vector(gen_ivl.min(), gen_ivl.max()))?;
-        Ok(())
-=======
         set_trimmed_generator_intervals(k, gen, &step, &gen_ivl)
     }
 
@@ -548,7 +523,6 @@ impl SurfOfRevolution {
             is_degenerate_curve(k, Some(&trimmed), &trimmed.natural_interval(), None)?;
         Ok(trimmed_degenerates
             && !is_degenerate_curve(k, Some(gen), &gen.natural_interval(), None)?)
->>>>>>> nguyenhien
     }
 
     // ---- parameter conversion -------------------------------------------------------

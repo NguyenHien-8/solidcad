@@ -60,10 +60,7 @@ pub(crate) fn paint_model_value(painter: &egui::Painter, r: Rect, galley: Arc<eg
     painter.galley(r.min + MODEL_VALUE_PAD, galley, col);
 }
 
-<<<<<<< HEAD
-=======
 mod auto_place;
->>>>>>> nguyenhien
 mod gap;
 mod name_prompt;
 pub(crate) mod tap_size;
@@ -126,8 +123,6 @@ struct Drawn {
     driven: Option<String>,
     text: Rect,
     segs: Vec<[Pos2; 2]>,
-<<<<<<< HEAD
-=======
     /// The arrowheads' sides: Automatic placement keeps a value clear of them, but a press on
     /// them is not a press on the dimension (its target stays the text and the lines, #29997
     /// review).
@@ -135,7 +130,6 @@ struct Drawn {
     /// How many of `segs`, from the first, belong to extension lines (Automatic placement lets
     /// extension lines cross each other, nothing else, #29994).
     extension_segs: usize,
->>>>>>> nguyenhien
     /// Text centre in sketch coordinates.
     at: Vec2,
 }
@@ -301,8 +295,6 @@ struct DimensionDraft {
 }
 
 impl DimensionDraft {
-<<<<<<< HEAD
-=======
     /// The kind of the dimension this draft adds, as its preview holds it: found by its
     /// parameter `key`, or for a driven one (which has none) by its id.
     fn kind(&self, key: &str) -> Option<ConstraintKind> {
@@ -311,7 +303,6 @@ impl DimensionDraft {
         solved.sketch.constraints.iter().find(ours).map(|c| c.kind.clone())
     }
 
->>>>>>> nguyenhien
     fn valid(&self, app: &SolveApp) -> bool {
         Arc::ptr_eq(&self.baseline, &app.session.doc)
             && app.session.active_sketch == Some(self.sketch)
@@ -396,18 +387,6 @@ pub(crate) fn close_live() {
     name_prompt::close_alone();
     PLACEMENT.with(|preview| *preview.borrow_mut() = None);
     RADIAL_MODE.with(|mode| mode.set(None));
-<<<<<<< HEAD
-    CONSUMED_OUTSIDE_PRESS.set(false);
-    MENU_OVER_PLACEMENT.set(false);
-    PAD_AT.set(None);
-    PALETTE_ORIENTATION_RECT.with(|r| r.set(None));
-    window::forget();
-    AXIS.with(|axis| *axis.borrow_mut() = None);
-}
-
-std::thread_local! {
-    static CONSUMED_OUTSIDE_PRESS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-=======
     CONSUMED_OUTSIDE_PRESS.set(None);
     MENU_OVER_PLACEMENT.set(false);
     PAD_AT.set(None);
@@ -425,21 +404,12 @@ std::thread_local! {
     /// press is the editor's until Primary is up in that window. Another window's idle frame
     /// does not retire it (#29997 review).
     static CONSUMED_OUTSIDE_PRESS: std::cell::Cell<Option<egui::ViewportId>> = const { std::cell::Cell::new(None) };
->>>>>>> nguyenhien
     /// The view's right-click menu is open over the value box of a dimension being placed on a
     /// circle or arc (decided as the box is drawn, before it takes its edit out of `EDIT`): the
     /// box stays open under the menu, and the menu has the pointer and Esc (#26649).
     static MENU_OVER_PLACEMENT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-<<<<<<< HEAD
-pub(crate) fn consumed_outside_press() -> bool {
-    CONSUMED_OUTSIDE_PRESS.get()
-}
-
-pub(crate) fn clear_consumed_outside_press() {
-    CONSUMED_OUTSIDE_PRESS.set(false);
-=======
 /// Whether the press held in window `viewport` is the one that accepted the value editor there.
 /// A press of another window is not (#29997 review).
 pub(crate) fn consumed_outside_press(viewport: egui::ViewportId) -> bool {
@@ -451,21 +421,15 @@ pub(crate) fn clear_consumed_outside_press(viewport: egui::ViewportId) {
     if CONSUMED_OUTSIDE_PRESS.get() == Some(viewport) {
         CONSUMED_OUTSIDE_PRESS.set(None);
     }
->>>>>>> nguyenhien
 }
 
 /// Accept the open dimension editor on a left-click outside in the viewport (`e.live.is_none()`).
 /// Returns true if the click was consumed by accepting (or releasing a press that accepted).
-<<<<<<< HEAD
-pub fn accept_outside_click(app: &mut SolveApp) -> bool {
-    if CONSUMED_OUTSIDE_PRESS.replace(false) {
-=======
 /// The release that ends the accepting press is consumed only in the window of that press: a
 /// click in another window is a click of its own (#29997 review).
 pub fn accept_outside_click(app: &mut SolveApp, viewport: egui::ViewportId) -> bool {
     if consumed_outside_press(viewport) {
         CONSUMED_OUTSIDE_PRESS.set(None);
->>>>>>> nguyenhien
         return true;
     }
     // The name prompt answers with its own buttons and keys: a click in the view does nothing.
@@ -536,8 +500,6 @@ pub fn begin_dimension(app: &mut SolveApp, entities: Vec<String>, at: Vec2, orie
         PLACEMENT.with(|preview| *preview.borrow_mut() = None);
         RADIAL_MODE.with(|mode| mode.set(None));
         let mut params = json!({"entities": entities_value(&draft.entities), "text_at": [at.x, at.y], "driven": true});
-<<<<<<< HEAD
-=======
         // Added at once, so where Automatic placement showed it is where it goes (#29994), but
         // only a spot chosen for this very dimension, and for an angle in the sector clicked: a
         // click in another sector, handled before the preview is laid out again, has the same
@@ -561,7 +523,6 @@ pub fn begin_dimension(app: &mut SolveApp, entities: Vec<String>, at: Vec2, orie
         if draft.kind(&param).is_some_and(|kind| auto_spot_is_for(&param, &kind, |stored, pointer| in_clicked_sector(&kind, stored, pointer))) {
             apply_auto_spot(&param, &mut params, |k| unsolved_frame(app, k));
         }
->>>>>>> nguyenhien
         if let Some(diameter) = draft.radial_diameter {
             params["type"] = json!(if diameter { "diameter" } else { "radius" });
         }
@@ -1132,14 +1093,11 @@ fn placement_preview(app: &SolveApp) -> Option<(String, DimensionDraft)> {
 
 thread_local! {
     static DRAWN: RefCell<Vec<Drawn>> = const { RefCell::new(Vec::new()) };
-<<<<<<< HEAD
-=======
     /// What each view (`View`: its window and canvas, and its tile) drew the last time it
     /// painted: with Model tiles side by side, or two windows, another view paints between a
     /// view's press and its own paint, so `DRAWN` then holds that view's values, not the pressed
     /// one's (#29994).
     static DRAWN_IN: RefCell<Vec<(View, Option<u64>, Vec<Drawn>)>> = const { RefCell::new(Vec::new()) };
->>>>>>> nguyenhien
     /// What a drag moves: each item and where it was, the undo depth at the start and where the
     /// pointer pressed (sketch, or paper for a drawing's).
     static DRAG: RefCell<Option<Drag>> = const { RefCell::new(None) };
@@ -1158,8 +1116,6 @@ thread_local! {
     static MODEL: RefCell<Vec<ModelDim>> = const { RefCell::new(Vec::new()) };
     /// The value box of the dimension being placed or typed, as drawn this frame.
     static DRAFT_TEXT: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
-<<<<<<< HEAD
-=======
     /// The same box when Automatic placement chose it (the Dimension tool's draft, the option
     /// on): only then do the constraint glyphs keep off it (#29997 review). The pointer ring reads
     /// `DRAFT_TEXT` in both modes, as on main.
@@ -1172,34 +1128,20 @@ thread_local! {
     /// its parameter (or constraint id, when driven), the spot in stored (frame-relative) form,
     /// what the dimension measures, and the orientation it showed.
     static AUTO_SPOT: RefCell<Option<AutoSpot>> = const { RefCell::new(None) };
->>>>>>> nguyenhien
     /// The hovered sketch dimension's tooltip text, as drawn this frame (#25276).
     static HOVER_TIP: RefCell<Option<String>> = const { RefCell::new(None) };
     /// Explicit radius (`Some(false)`) or diameter (`Some(true)`) choice while placing a radial
     /// dimension in the Dimension tool (`None` keeps circle=diameter / arc=radius default).
     static RADIAL_MODE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
     /// Bounds of the Dimension orientation row in the Sketch Palette, with its list while open (#26398).
-<<<<<<< HEAD
-    static PALETTE_ORIENTATION_RECT: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
-=======
     static PALETTE_ORIENTATION_RECTS: std::cell::RefCell<Vec<Rect>> = const { std::cell::RefCell::new(Vec::new()) };
     /// The first of `PALETTE_ORIENTATION_RECTS`, the orientation row itself (#26398), apart from
     /// the More header and the Automatic placement row this PR adds.
     static PALETTE_ORIENTATION_ROW: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
->>>>>>> nguyenhien
 }
 
 /// Record the Sketch Palette's orientation row (and its open list) so clicking it does not close an open
 /// dimension value box before the click is handled (#26398).
-<<<<<<< HEAD
-pub(crate) fn set_palette_orientation_rect(rect: Option<Rect>) {
-    PALETTE_ORIENTATION_RECT.with(|r| r.set(rect));
-}
-
-/// Whether `pos` lies on the Sketch Palette's Dimension orientation row or its open list (#26398).
-pub(crate) fn over_orientation_control(pos: Pos2) -> bool {
-    PALETTE_ORIENTATION_RECT.with(|r| r.get().is_some_and(|rect| rect.expand(2.0).contains(pos)))
-=======
 pub(crate) fn set_palette_orientation_rects(row: Option<Rect>, options: Vec<Rect>) {
     PALETTE_ORIENTATION_ROW.with(|r| r.set(row));
     PALETTE_ORIENTATION_RECTS.with(|r| *r.borrow_mut() = row.into_iter().chain(options).collect());
@@ -1215,7 +1157,6 @@ fn over_orientation_row(pos: Pos2) -> bool {
 /// or on its Automatic placement row (#29994): a click there leaves a value being typed open.
 pub(crate) fn over_orientation_control(pos: Pos2) -> bool {
     PALETTE_ORIENTATION_RECTS.with(|r| r.borrow().iter().any(|rect| rect.expand(2.0).contains(pos)))
->>>>>>> nguyenhien
 }
 
 /// Whether `tool` (the Dimension tool) is choosing or measuring a linear distance whose
@@ -1343,15 +1284,12 @@ pub(crate) fn draft_text() -> Option<Rect> {
     DRAFT_TEXT.with(std::cell::Cell::get)
 }
 
-<<<<<<< HEAD
-=======
 /// Where Automatic placement put the value being placed this frame, for the constraint glyphs to
 /// keep off; `None` when the option is off or the draft is not the Dimension tool's.
 pub(crate) fn draft_obstacle() -> Option<Rect> {
     DRAFT_OBSTACLE.with(std::cell::Cell::get)
 }
 
->>>>>>> nguyenhien
 /// A shown dimension of a finished sketch, as drawn in the model view (screen space).
 #[derive(Clone, Debug)]
 pub(crate) struct ModelDim {
@@ -1450,8 +1388,6 @@ fn seg_dist(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     p.distance(a + ab * t)
 }
 
-<<<<<<< HEAD
-=======
 /// A view: the window it is in and its canvas. Two windows can have canvases at the same place
 /// in their own coordinates, so the canvas alone does not tell them apart.
 pub(crate) type View = (egui::ViewportId, Rect);
@@ -1478,7 +1414,6 @@ fn set_drawn_in(view: View, tile: Option<u64>, drawn: Vec<Drawn>) {
     DRAWN.with(|d| *d.borrow_mut() = drawn);
 }
 
->>>>>>> nguyenhien
 /// The dimension whose value text is under a screen position (its id).
 pub fn hit_text(pos: Pos2) -> Option<String> {
     DRAWN.with(|d| d.borrow().iter().find(|x| x.text.expand(2.0).contains(pos)).map(|x| x.id.clone()))
@@ -1513,8 +1448,6 @@ pub fn text_at(param: &str) -> Option<Pos2> {
     DRAWN.with(|d| d.borrow().iter().find(|x| x.param.as_deref() == Some(param) || x.id == param).map(|x| x.text.center()))
 }
 
-<<<<<<< HEAD
-=======
 /// Where the value of the dimension driven by `param` (or with id `param`) was drawn last in
 /// each Model tile shown (the tile, the screen centre), for tests of drags in a tiled window.
 #[cfg(test)]
@@ -1530,7 +1463,6 @@ pub(crate) fn text_in_tiles(param: &str) -> Vec<(u64, Pos2)> {
     })
 }
 
->>>>>>> nguyenhien
 /// Dimension text boxes drawn last frame (for box selection).
 pub fn text_rects() -> Vec<(String, Rect)> {
     DRAWN.with(|d| d.borrow().iter().map(|x| (x.id.clone(), x.text)).collect())
@@ -1556,16 +1488,6 @@ fn open_editor(app: &mut SolveApp, id: Option<String>) -> bool {
     open_drawn_editor(app, d, false)
 }
 
-<<<<<<< HEAD
-fn open_drawn_editor(app: &mut SolveApp, d: Drawn, show_when_hidden: bool) -> bool {
-    // A dimension a closed group holds changes only with Edit Group Contents.
-    let holder = app
-        .session
-        .active_sketch
-        .and_then(|s| app.session.doc.sketch(s).ok())
-        .and_then(|sk| sk.groups.iter().find(|b| b.held.contains(&d.id)).map(crate::sketch_group_tree::label));
-    if let Some(name) = holder {
-=======
 /// The label of the closed group of the active sketch that holds the dimension `id`, if any.
 fn holding_group(app: &SolveApp, id: &str) -> Option<String> {
     app.session
@@ -1582,7 +1504,6 @@ fn held_by_closed_group(app: &SolveApp, id: &str) -> bool {
 fn open_drawn_editor(app: &mut SolveApp, d: Drawn, show_when_hidden: bool) -> bool {
     // A dimension a closed group holds changes only with Edit Group Contents.
     if let Some(name) = holding_group(app, &d.id) {
->>>>>>> nguyenhien
         app.set_status(solidcraft_ui_text::format("ui.group_held_dimension", &[("name", &name)]), false);
         return true;
     }
@@ -1730,11 +1651,7 @@ fn freed(app: &SolveApp, constraint: &str) -> Option<(String, String)> {
 /// (`sketch.toggle_driven`), then takes the value (`parameters.change`), in one undo step. When
 /// the value is refused the design goes back to the checkpoint taken first, so it stays driven.
 fn make_driving(app: &mut SolveApp, constraint: &str, typed: &str) -> Result<serde_json::Value, String> {
-<<<<<<< HEAD
-    let depth = app.session.undo.len();
-=======
     let start = crate::undo_merge::GestureStart::of(&app.session.undo);
->>>>>>> nguyenhien
     let checkpoint = app.run("edit.checkpoint", json!({}))?["checkpoint"].clone();
     let result = app
         .run("sketch.toggle_driven", json!({"constraint": constraint, "driven": false}))
@@ -1750,11 +1667,7 @@ fn make_driving(app: &mut SolveApp, constraint: &str, typed: &str) -> Result<ser
     let forget = result.is_ok();
     let _ = app.run("edit.restore_checkpoint", json!({"checkpoint": checkpoint, "forget": forget}));
     if forget {
-<<<<<<< HEAD
-        app.session.undo.truncate(depth + 1);
-=======
         start.fold(&mut app.session.undo);
->>>>>>> nguyenhien
     }
     result
 }
@@ -1792,11 +1705,7 @@ fn dimension_value_or_definition(
 /// alone, unless it is the expression the dimension already has. One undo step takes both back;
 /// when either is refused the design goes back to the checkpoint taken first.
 fn with_parameters(app: &mut SolveApp, e: &Edit, changes: serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
-<<<<<<< HEAD
-    let depth = app.session.undo.len();
-=======
     let start = crate::undo_merge::GestureStart::of(&app.session.undo);
->>>>>>> nguyenhien
     let checkpoint = app.run("edit.checkpoint", json!({}))?["checkpoint"].clone();
     let unchanged = e.driven.is_none() && app.session.doc.param(&e.param).is_some_and(|p| p.expr.trim() == e.expr.trim());
     let result = app.run("parameters.change", json!({"changes": changes})).map_err(|err| shown_error("parameters.change", &err)).and_then(|_| {
@@ -1811,11 +1720,7 @@ fn with_parameters(app: &mut SolveApp, e: &Edit, changes: serde_json::Map<String
     let forget = result.is_ok();
     let _ = app.run("edit.restore_checkpoint", json!({"checkpoint": checkpoint, "forget": forget}));
     if forget {
-<<<<<<< HEAD
-        app.session.undo.truncate(depth + 1);
-=======
         start.fold(&mut app.session.undo);
->>>>>>> nguyenhien
     }
     result
 }
@@ -1937,29 +1842,21 @@ pub(crate) enum Dragged {
 #[derive(Clone, Debug)]
 struct Drag {
     items: Vec<(Dragged, Vec2)>,
-<<<<<<< HEAD
-    depth: usize,
-    press: Vec2,
-=======
     /// The undo history before the drag, whose steps fold into one.
     start: crate::undo_merge::GestureStart,
     press: Vec2,
     /// How far a drawing's objects have moved (`drawing.object.move` goes by steps); in a preview
     /// drag, the pointer's whole way.
->>>>>>> nguyenhien
     moved: Vec2,
     /// Shown where it goes ([`begin_preview_drag`]): `moved` is then the pointer's whole way, of
     /// which `applied` has moved so far, while the pointer rested ([`PAUSE`]). The rest moves on
     /// release.
     preview: bool,
-<<<<<<< HEAD
-=======
     /// Whether a drag shown where it goes moves there while the pointer rests: one that shows a
     /// dimension laid out where it goes doesn't, and moves only on release.
     rests: bool,
     /// How far the pointer has moved what is dragged, all kinds (a preview drag: what moved while
     /// the pointer rested): where a rebase carries on from.
->>>>>>> nguyenhien
     applied: Vec2,
     /// Frames the pointer has stayed where it is.
     still: u8,
@@ -1968,8 +1865,6 @@ struct Drag {
     owned: (usize, usize),
     /// The preview drag has an undo step of its own.
     stepped: bool,
-<<<<<<< HEAD
-=======
     /// The view the drag started in and its camera at the drag's last step: a camera that
     /// differs at the next step moved the view, not the value.
     view: Option<(View, solidcraft_viewport::Camera)>,
@@ -2151,7 +2046,6 @@ fn linear_orientation(kind: &ConstraintKind) -> Option<&'static str> {
         ConstraintKind::SlotOverallLength { .. } => Some("aligned"),
         _ => None,
     }
->>>>>>> nguyenhien
 }
 
 impl Drag {
@@ -2159,15 +2053,12 @@ impl Drag {
     fn on_top(&self, app: &SolveApp) -> bool {
         self.owned == undo_top(app)
     }
-<<<<<<< HEAD
-=======
 
     /// Where the steps this drag adds next fold to ([`fold_above`]): into its own step while that is
     /// still on top, else into the first new step, above whatever ran since.
     fn fold_point(&self, app: &SolveApp) -> (usize, usize) {
         if self.stepped && self.on_top(app) { (self.owned.1, 0) } else { (undo_top(app).1, 1) }
     }
->>>>>>> nguyenhien
 }
 
 /// The undo depth, and which step is on top (by the design it keeps).
@@ -2176,10 +2067,6 @@ fn undo_top(app: &SolveApp) -> (usize, usize) {
     (undo.len(), undo.last().map_or(0, |step| Arc::as_ptr(&step.doc) as usize))
 }
 
-<<<<<<< HEAD
-/// Frames a sheet drag's pointer rests before what the drag shows moves there: while it rests the
-/// sheet shows the real result, and while it moves the drag runs nothing.
-=======
 /// Drops the undo steps above the one that keeps `design` (an [`undo_top`]'s second; 0: the
 /// history was empty), all but the first `keep` of them. Steps are found by the design they keep,
 /// not by depth: a command run in between stays below them, and a full history, which drops its
@@ -2195,24 +2082,10 @@ fn fold_above(app: &mut SolveApp, design: usize, keep: usize) {
 /// Frames a sheet drag's pointer rests before what the drag shows moves there, when the drag rests
 /// ([`begin_preview_drag`]): while it rests the sheet shows the real result, and while it moves the
 /// drag runs nothing.
->>>>>>> nguyenhien
 const PAUSE: u8 = 2;
 
 /// Start dragging the text of the dimension under `press` (true: a dimension took the drag).
 /// Its lines take it only off sketch geometry (`on_geometry`: a point or curve is under `press`).
-<<<<<<< HEAD
-pub fn drag_start(app: &SolveApp, press: Pos2, press_sketch: Vec2, on_geometry: bool) -> bool {
-    let Some(d) = DRAWN.with(|d| {
-        let id = hit_text(press).or_else(|| if on_geometry { None } else { hit(press) })?;
-        d.borrow().iter().find(|x| x.id == id).cloned()
-    }) else {
-        return false;
-    };
-    begin_drag(app, Dragged::Sketch(d.id), d.at, press_sketch);
-    true
-}
-
-=======
 pub fn drag_start(app: &SolveApp, view: View, press: Pos2, press_sketch: Vec2, on_geometry: bool) -> bool {
     // The values of the view pressed in (`view`, painted as this tile of its window), not of
     // whichever view painted last: a view resized and not drawn since drags what it last showed,
@@ -2283,7 +2156,6 @@ pub(crate) fn drag_view_moved(cam: solidcraft_viewport::Camera) -> bool {
     })
 }
 
->>>>>>> nguyenhien
 /// Start dragging `dragged`'s text, which is at `text` now, from the pointer at `press` (both in
 /// the sketch's coordinates, or on paper for a drawing's).
 pub(crate) fn begin_drag(app: &SolveApp, dragged: Dragged, text: Vec2, press: Vec2) {
@@ -2293,33 +2165,11 @@ pub(crate) fn begin_drag(app: &SolveApp, dragged: Dragged, text: Vec2, press: Ve
 /// Start dragging several things at once, each from where it is now (`items`), by the pointer's
 /// way from `press`: a drawing's selection moves together, one undo step for the whole drag.
 pub(crate) fn begin_group_drag(app: &SolveApp, items: Vec<(Dragged, Vec2)>, press: Vec2) {
-<<<<<<< HEAD
-    begin(app, items, press, false);
-=======
     begin(app, items, press, false, false);
->>>>>>> nguyenhien
 }
 
 /// Start dragging things on a drawing's sheet as a view drags: the sheet shows them where they go
 /// ([`preview`]) and nothing changes until the pointer lets go ([`drag_finish`]), so a drag costs
-<<<<<<< HEAD
-/// one command however long it is.
-pub(crate) fn begin_preview_drag(app: &SolveApp, items: Vec<(Dragged, Vec2)>, press: Vec2) {
-    begin(app, items, press, true);
-}
-
-fn begin(app: &SolveApp, items: Vec<(Dragged, Vec2)>, press: Vec2, preview: bool) {
-    if items.is_empty() {
-        return;
-    }
-    let depth = app.session.undo.len();
-    let owned = undo_top(app);
-    DRAG.with(|g| {
-        *g.borrow_mut() = Some(Drag { items, depth, press, moved: Vec2::ZERO, preview, applied: Vec2::ZERO, still: 0, owned, stepped: false })
-    });
-}
-
-=======
 /// one command however long it is. With `rests`, what the sheet shows also moves there while the
 /// pointer rests ([`PAUSE`]), in the drag's one undo step.
 pub(crate) fn begin_preview_drag(app: &SolveApp, items: Vec<(Dragged, Vec2)>, press: Vec2, rests: bool) {
@@ -2378,7 +2228,6 @@ pub(crate) fn drag_screen() -> Option<Pos2> {
     DRAG.with(|g| g.borrow().as_ref().and_then(|d| d.screen))
 }
 
->>>>>>> nguyenhien
 /// Is a dimension text being dragged?
 pub fn dragging() -> bool {
     DRAG.with(|g| g.borrow().is_some())
@@ -2396,20 +2245,12 @@ pub fn drag_to(app: &mut SolveApp, to: Vec2) {
     let by = to - drag.press;
     if drag.preview {
         // While the pointer moves, only the way: the sheet shows it. Once it rests, the way so far
-<<<<<<< HEAD
-        // moves, in the drag's one undo step.
-=======
         // moves, in the drag's one undo step, unless the drag doesn't rest.
->>>>>>> nguyenhien
         let still = if by == drag.moved { drag.still.saturating_add(1) } else { 0 };
         let mut drag = drag;
         // A provisional design (its tab still rebuilding) queues commands to run after the
         // rebuild, where Esc can't take them back: only the release moves it, once.
-<<<<<<< HEAD
-        if still == PAUSE && by != drag.applied && !app.session.provisional && move_sheet_items(app, &mut drag, by, false) {
-=======
         if drag.rests && still == PAUSE && by != drag.applied && !app.session.provisional && move_sheet_items(app, &mut drag, by, false) {
->>>>>>> nguyenhien
             drag.applied = by;
         }
         DRAG.with(|g| {
@@ -2470,10 +2311,6 @@ pub fn drag_to(app: &mut SolveApp, to: Vec2) {
             }
         });
     }
-<<<<<<< HEAD
-    // Each step keeps the design as it was before it: the first, from before the drag, undoes it all.
-    app.session.undo.truncate(drag.depth + 1);
-=======
     DRAG.with(|g| {
         if let Some(going) = g.borrow_mut().as_mut() {
             going.applied = by;
@@ -2481,7 +2318,6 @@ pub fn drag_to(app: &mut SolveApp, to: Vec2) {
     });
     // Each step keeps the design as it was before it: the first, from before the drag, undoes it all.
     drag.start.fold(&mut app.session.undo);
->>>>>>> nguyenhien
 }
 
 /// Start dragging the text of the annotation plane dimension under `press` in the model view, or
@@ -2532,14 +2368,6 @@ pub(crate) fn on_plane(proj: &Proj, plane: &solidcraft_kernel::api::record::Plan
     plane.intersect_ray(o, d).map(|w| plane.to_local(w))
 }
 
-<<<<<<< HEAD
-/// Stop dragging, with no more commands: a drag shown as a preview leaves everything where it was
-/// (Esc, or navigation taking the pointer).
-pub fn drag_end() {
-    DRAG.with(|g| *g.borrow_mut() = None);
-}
-
-=======
 thread_local! {
     /// The window whose press under way was found off every value (see [`decline_value_drag`]).
     static VALUE_DRAG_DECLINED: std::cell::Cell<Option<egui::ViewportId>> = const { std::cell::Cell::new(None) };
@@ -2607,7 +2435,6 @@ pub(crate) fn finish_drag_with(app: &mut SolveApp, command: &str, params: &serde
     done
 }
 
->>>>>>> nguyenhien
 /// What a sheet drag shown as a preview moves, each from where it was when the drag began, how much
 /// further than the sheet now draws it the pointer has gone, and the pointer's whole way.
 pub(crate) fn preview() -> Option<(Vec<(Dragged, Vec2)>, Vec2, Vec2)> {
@@ -2644,14 +2471,9 @@ pub(crate) fn drag_finish(app: &mut SolveApp) {
 /// step, that step is no longer on top: this move is a step of its own, and the other command's
 /// stays.
 fn move_sheet_items(app: &mut SolveApp, drag: &mut Drag, to: Vec2, report: bool) -> bool {
-<<<<<<< HEAD
-    // The undo depth this move's steps fold back to, keeping one step for the drag.
-    let base = if drag.on_top(app) && drag.stepped { drag.owned.0.saturating_sub(1) } else { app.session.undo.len() };
-=======
     // Where this move's steps fold to, keeping one step for the drag.
     let before = undo_top(app);
     let (design, keep) = drag.fold_point(app);
->>>>>>> nguyenhien
     let encode = solidcraft_engine::doc::ids::encode;
     let run = |app: &mut SolveApp, id: &str, params: serde_json::Value| match app.run(id, params) {
         Ok(_) => true,
@@ -2680,13 +2502,8 @@ fn move_sheet_items(app: &mut SolveApp, drag: &mut Drag, to: Vec2, report: bool)
         moved &= run(app, "drawing.object.move", json!({"objects": objects, "labels": labels, "by_mm": [step.x, step.y]}));
     }
     // Each move keeps the design as it was before the drag: one undo step for the whole drag.
-<<<<<<< HEAD
-    app.session.undo.truncate(base + 1);
-    drag.stepped |= app.session.undo.len() > base;
-=======
     fold_above(app, design, keep);
     drag.stepped |= undo_top(app) != before;
->>>>>>> nguyenhien
     drag.owned = undo_top(app);
     moved
 }
@@ -2760,10 +2577,7 @@ pub(crate) fn canvas_label(label: String, design_unit: &str, hide_design_unit: b
 /// Draw the active sketch's dimensions and remember where they are for picking.
 pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &Proj) {
     DRAFT_TEXT.with(|d| d.set(None));
-<<<<<<< HEAD
-=======
     DRAFT_OBSTACLE.with(|d| d.set(None));
->>>>>>> nguyenhien
     HOVER_TIP.with(|t| *t.borrow_mut() = None);
     let mut drawn = Vec::new();
     let editor_draft = EDIT.with(|edit| {
@@ -2813,11 +2627,7 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
     let draft = editor_draft.or_else(|| placing.then(|| placement_preview(app)).flatten());
     let st = typed.clone().unwrap_or_else(|| crate::open_meshing::shown_world(app));
     let Some(ss) = app.session.active_sketch.and_then(|s| st.sketch(s)) else {
-<<<<<<< HEAD
-        DRAWN.with(|d| d.borrow_mut().clear());
-=======
         set_drawn_in((ui.ctx().viewport_id(), proj.rect), app.viewport.tile, Vec::new());
->>>>>>> nguyenhien
         // Only a finished sketch's dimension edited from the model view stays open, at its text.
         let model = EDIT.with(|e| {
             let mut e = e.borrow_mut();
@@ -2839,8 +2649,6 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         }
         return;
     };
-<<<<<<< HEAD
-=======
     // The spot Automatic placement chose is the view's the pointer is in, where the click will
     // land: another view drawing the same sketch (a second Model view, a passive tile) painted
     // between the preview and the click neither clears it nor replaces it with a spot chosen at
@@ -2849,7 +2657,6 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
     if pointer_here {
         AUTO_SPOT.with(|s| *s.borrow_mut() = None);
     }
->>>>>>> nguyenhien
     // Editing a sketch closes a value opened from the model view.
     EDIT.with(|e| {
         let mut e = e.borrow_mut();
@@ -2859,11 +2666,7 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
     });
     let sk = &ss.sketch;
     if sk.view.hide_dimensions {
-<<<<<<< HEAD
-        DRAWN.with(|d| d.borrow_mut().clear());
-=======
         set_drawn_in((ui.ctx().viewport_id(), proj.rect), app.viewport.tile, Vec::new());
->>>>>>> nguyenhien
         // The dimension a name was being asked for is no longer shown: its prompt goes with it,
         // or it would wait unseen and keep clicks from the view.
         name_prompt::close_alone();
@@ -2876,12 +2679,8 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         }
     }
     let tk = Tokens::get();
-<<<<<<< HEAD
-    let curves = gap::Curves::new(curve_lines(app, ss, typed.is_some(), proj));
-=======
     let curve_polys = curve_lines(app, ss, typed.is_some(), proj);
     let curves = gap::Curves::new(&curve_polys);
->>>>>>> nguyenhien
     let is_sel = |id: &str| app.session.selection.iter().any(|s| matches!(s, Sel::SketchConstraint { id: x } if x == id));
     let hover =
         ui.input(|i| i.pointer.hover_pos()).filter(|_| !crate::viewport::sketch_dragging(app) && ui.rect_contains_pointer(proj.rect)).and_then(hit);
@@ -2950,8 +2749,6 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         let away = first_point(sk, &c.kind).and_then(|p| centres.get(p).copied()).unwrap_or(anchor);
         let reach = dim_reach(sk, &c.kind);
         let mut text = c.text.or_else(|| default_text(&frame, away, px, half));
-<<<<<<< HEAD
-=======
         // Automatic placement (#29994): the dimension being placed takes the most readable spot
         // on the pointer's side, against everything drawn before it (it is drawn last), and
         // that spot is what Enter or the check adds.
@@ -3013,7 +2810,6 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
                 None => {}
             }
         }
->>>>>>> nguyenhien
         let mut lay = dim_layout_reaching(&frame, text, px, half, reach);
         // #44: a text that would land on an already-drawn dimension's text steps to the next
         // row — across the dimension line for a linear one, out from the centre for the rest —
@@ -3034,23 +2830,16 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         let stroke = Stroke::new(1.0, col);
         let rim = app.preferences.dimension_rim.then_some(tk.sketch_halo);
         let mut segs = Vec::new();
-<<<<<<< HEAD
-        for line in &lay.lines {
-=======
         let mut marks = Vec::new();
         let mut extension_segs = 0;
         for (index, line) in lay.lines.iter().enumerate() {
->>>>>>> nguyenhien
             let pts: Vec<Pos2> = line.iter().filter_map(|q| to(*q)).collect();
             for w in pts.windows(2) {
                 segs.push([w[0], w[1]]);
             }
-<<<<<<< HEAD
-=======
             if index < lay.extensions {
                 extension_segs = segs.len();
             }
->>>>>>> nguyenhien
             // The lines stop short of the sketch's curves, so no edge looks broken (#25124).
             for run in curves.clear_runs(&pts) {
                 if let Some(rim) = rim {
@@ -3061,14 +2850,11 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         }
         for (tip, dir) in &lay.arrows {
             if let (Some(t), Some(back)) = (to(*tip), to(*tip - *dir * px)) {
-<<<<<<< HEAD
-=======
                 // The arrowhead's two sides, so a value placed later keeps clear of it too.
                 let at = |p: Pos2| Vec2::new(f64::from(p.x), f64::from(p.y));
                 let screen = |v: Vec2| egui::pos2(v.x as f32, v.y as f32);
                 let sides = cad_geom::label_place::arrowhead_sides(at(t), at(back), 9.0, 3.0);
                 marks.extend(sides.map(|[a, b]| [screen(a), screen(b)]));
->>>>>>> nguyenhien
                 match rim {
                     Some(rim) => crate::icons::markers::dimension_arrow_rimmed(painter, t, back, col, rim),
                     None => crate::icons::markers::dimension_arrow(painter, t, back, col),
@@ -3079,15 +2865,12 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         let r = Rect::from_center_size(tc, size);
         if is_draft {
             DRAFT_TEXT.with(|d| d.set(Some(r)));
-<<<<<<< HEAD
-=======
             // Only a value Automatic placement placed makes the glyphs keep off it: with the
             // option off, or for a quick-size draft (which skips the chooser), the glyphs stay
             // where they are until the value is committed, as on main (#29997 review).
             if auto_place() && app.tool.as_ref().is_some_and(|t| t.kind == crate::tools::Kind::Dimension) {
                 DRAFT_OBSTACLE.with(|d| d.set(Some(r)));
             }
->>>>>>> nguyenhien
         }
         placed.push(r);
         painter.rect_filled(r, tk.radius_sm / 2, tk.viewport_top.gamma_multiply(0.85));
@@ -3110,11 +2893,7 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
             });
         } else if !is_draft {
             let driven = c.driven.then(|| c.driven_param.clone()).flatten();
-<<<<<<< HEAD
-            drawn.push(Drawn { id: c.id.clone(), param: c.param.clone(), driven, text: r, segs, at: lay.text });
-=======
             drawn.push(Drawn { id: c.id.clone(), param: c.param.clone(), driven, text: r, segs, marks, extension_segs, at: lay.text });
->>>>>>> nguyenhien
         }
     }
     // #25276: the hovered dimension names its parameter and expression, so it can be reused
@@ -3139,11 +2918,7 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
         painter.rect_filled(chip, tk.radius_sm.saturating_sub(1), tk.panel);
         painter.with_clip_rect(chip.intersect(painter.clip_rect())).galley(chip.min + vec2(3.0, 3.0), g, tk.text);
     }
-<<<<<<< HEAD
-    DRAWN.with(|d| *d.borrow_mut() = drawn);
-=======
     set_drawn_in((ui.ctx().viewport_id(), proj.rect), app.viewport.tile, drawn);
->>>>>>> nguyenhien
     window::paint(app, painter, proj);
     edit_box(app, ui.ctx());
 }
@@ -3566,12 +3341,8 @@ pub(crate) fn grip(ui: &egui::Ui, band: Rect) -> (egui::Vec2, bool) {
 
 fn edit_box(app: &mut SolveApp, ctx: &egui::Context) {
     if !ctx.input(|i| i.pointer.any_down() || i.pointer.primary_clicked() || i.pointer.primary_released()) {
-<<<<<<< HEAD
-        CONSUMED_OUTSIDE_PRESS.set(false);
-=======
         // only this window's press: another window's idle frame leaves it (#29997 review)
         clear_consumed_outside_press(ctx.viewport_id());
->>>>>>> nguyenhien
     }
     let menu_was_over = MENU_OVER_PLACEMENT.replace(crate::context_menu::open_while_placing_radial(app));
     name_prompt::show_alone(app, ctx);
@@ -3750,10 +3521,6 @@ fn edit_box(app: &mut SolveApp, ctx: &egui::Context) {
                         // leaves the keyboard focus to the menu.
                     } else if e.fresh > 0
                         || on_pad
-<<<<<<< HEAD
-                        || (lost_or_outside_press && press_on_reference)
-                        || (r.lost_focus() && pointer_pos.is_some_and(over_orientation_control))
-=======
                         // The click that places a value being typed lands where the value is to
                         // go, which with Automatic placement is not under its box (#29994): it
                         // places the value, it does not close it. Only a click: Tab also takes
@@ -3770,7 +3537,6 @@ fn edit_box(app: &mut SolveApp, ctx: &egui::Context) {
                         || (r.lost_focus()
                             && pointer_pos.is_some_and(over_orientation_control)
                             && ui.input(|i| i.pointer.primary_pressed() || i.pointer.primary_released()))
->>>>>>> nguyenhien
                     {
                         if !r.has_focus() {
                             r.request_focus();
@@ -3778,11 +3544,7 @@ fn edit_box(app: &mut SolveApp, ctx: &egui::Context) {
                     } else if e.live.is_none() && lost_or_outside_press && left_click_outside {
                         done = Some(true);
                         if !ui.input(|i| i.pointer.primary_clicked()) {
-<<<<<<< HEAD
-                            CONSUMED_OUTSIDE_PRESS.set(true);
-=======
                             CONSUMED_OUTSIDE_PRESS.set(Some(ui.ctx().viewport_id()));
->>>>>>> nguyenhien
                         }
                     } else if r.lost_focus() {
                         done = Some(false);
@@ -3893,11 +3655,6 @@ fn settle(app: &mut SolveApp, mut e: Edit, done: Option<bool>, escaped: bool) {
                 change_sheet_text(app, target, &e.expr)
             } else if let Some(draft) = &e.draft {
                 if draft.valid(app) {
-<<<<<<< HEAD
-                    draft
-                        .evaluate(app, &submitted)
-                        .and_then(|_| app.run("sketch.dimension", draft.params(&submitted)).map_err(|err| shown_error("sketch.dimension", &err)))
-=======
                     let mut params = draft.params(&submitted);
                     // Only a spot kept for the dimension as the preview now holds it, the same
                     // test the preview uses to draw it: a value typed since (the pointer over a
@@ -3913,7 +3670,6 @@ fn settle(app: &mut SolveApp, mut e: Edit, done: Option<bool>, escaped: bool) {
                     draft
                         .evaluate(app, &submitted)
                         .and_then(|_| app.run("sketch.dimension", params).map_err(|err| shown_error("sketch.dimension", &err)))
->>>>>>> nguyenhien
                 } else {
                     Err("The sketch changed; place the dimension again".into())
                 }
@@ -4217,8 +3973,6 @@ pub fn drawn() -> Vec<(String, Pos2)> {
 
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-=======
     /// #29997 review: switching Automatic placement off forgets the spot it chose, so Enter adds
     /// the value where the manual preview now shows it. On the old code the spot stayed and
     /// `apply_auto_spot` still sent it.
@@ -4631,7 +4385,6 @@ mod tests {
         assert!(!drag_view_moved(h.app.cam), "a new drag does not compare with an ended one");
     }
 
->>>>>>> nguyenhien
     use super::*;
 
     #[test]
@@ -5375,8 +5128,6 @@ mod tests {
         cancel();
     }
 
-<<<<<<< HEAD
-=======
     /// #29994 review: an automatic spot for an ellipse's half-axis must keep the axis end the
     /// command takes from the text's side. For the major half-axis to (20, 0) of an ellipse
     /// centred at the origin, text at (24, 25) keeps that end and text at (-24, 25), across the
@@ -5415,7 +5166,6 @@ mod tests {
         cancel();
     }
 
->>>>>>> nguyenhien
     /// On an ellipse already sized, a half-axis is placed as a driven dimension at once on
     /// the click: it is the half-axis the preview showed, near the boundary too.
     #[test]

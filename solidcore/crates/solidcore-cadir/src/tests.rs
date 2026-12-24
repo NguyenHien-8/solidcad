@@ -1856,8 +1856,6 @@ fn a_solid_refused_for_several_faces_leaves_them_all_out_in_one_read() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// The unit cube with ten more faces in its shell, each on a cylinder with one circle for its only
 /// bound: a cylinder has no pole for such a face to end at, so none can be read. The refusal names
 /// them all, so one read again leaves the ten out and brings in the cube's six; named one at a
@@ -1951,7 +1949,6 @@ fn many_faces_with_one_bound_on_a_cylinder_are_left_out_together() {
     assert!(left[0].contains("(10 such faces: "), "{left:?}");
 }
 
->>>>>>> nguyenhien
 /// A refusal that names its face by the face's id in the model (as this reader names a face it
 /// cannot read: here its surface is missing) leaves that face out as one naming it by index does.
 #[test]

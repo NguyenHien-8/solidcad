@@ -143,26 +143,15 @@ impl TextureAtlas {
         &self.options
     }
 
-<<<<<<< HEAD
-    pub fn size(&self) -> [usize; 2] {
-        self.image.size
-=======
     pub fn resolution(&self) -> [usize; 2] {
         self.image.resolution()
->>>>>>> nguyenhien
     }
 
     /// Returns the locations and sizes of pre-rasterized discs (filled circles) in this atlas.
     pub fn prepared_discs(&self) -> Vec<PreparedDisc> {
-<<<<<<< HEAD
-        let size = self.size();
-        let inv_w = 1.0 / size[0] as f32;
-        let inv_h = 1.0 / size[1] as f32;
-=======
         let resolution = self.resolution();
         let inv_w = 1.0 / resolution[0] as f32;
         let inv_h = 1.0 / resolution[1] as f32;
->>>>>>> nguyenhien
         self.discs
             .iter()
             .map(|disc| {
@@ -258,11 +247,7 @@ impl TextureAtlas {
 
             self.cursor = (0, self.image.height() / 3); // Restart a bit down - the top of the atlas has too many important things in it
             self.overflowed = true; // this will signal the user that we need to recreate the texture atlas next frame.
-<<<<<<< HEAD
-        } else if resize_to_min_height(&mut self.image, required_height) {
-=======
         } else if self.image.grow_to_min_height(required_height) {
->>>>>>> nguyenhien
             self.dirty = Rectu::EVERYTHING;
         }
 
@@ -277,21 +262,3 @@ impl TextureAtlas {
         (pos, &mut self.image)
     }
 }
-<<<<<<< HEAD
-
-fn resize_to_min_height(image: &mut ColorImage, required_height: usize) -> bool {
-    while required_height >= image.height() {
-        image.size[1] *= 2; // double the height
-    }
-
-    if image.width() * image.height() > image.pixels.len() {
-        image
-            .pixels
-            .resize(image.width() * image.height(), Color32::TRANSPARENT);
-        true
-    } else {
-        false
-    }
-}
-=======
->>>>>>> nguyenhien

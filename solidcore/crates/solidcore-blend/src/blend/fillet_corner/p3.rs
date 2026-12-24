@@ -89,12 +89,8 @@ use crate::blend::blend_corner::{BlendCornerEvent, BlendEnd};
 use crate::blend::fillet_corner::p1;
 use crate::blend::fillet_corner::p2::find_concave_edgeuses;
 use crate::blend::fillet_corner::topology::{
-<<<<<<< HEAD
-    corner_input, no_original_face, set_up, shape_not_built,
-=======
     check_tangential_edgeuse_at_parameter, corner_input, is_tangent_seam_at_vertex,
     no_original_face, set_up, shape_not_built,
->>>>>>> nguyenhien
 };
 use crate::blend::fillet_executive::p3::ErrorInfo;
 use crate::blend::fillet_geom::p1::{
@@ -312,14 +308,11 @@ pub struct FilletCorner {
     /// The fork's `m_pEndCap` (smlib 41a39ec, WR-697): an End at a smooth vertex's plane
     /// square to its edge there (`GetEndCapSurface`), set by its topology.
     pub end_cap: Option<Surface>,
-<<<<<<< HEAD
-=======
     /// Not upstream: the End of a chamfer that runs on past its edge's tangent end into the
     /// earlier chamfer's face there
     /// ([`crate::blend::fillet_corner::topology::nx1_end::RunsIntoEndFace`]), placed once
     /// the rails' ends are.
     pub runs_into_end_face: Option<crate::blend::fillet_corner::topology::nx1_end::RunsIntoEndFace>,
->>>>>>> nguyenhien
     /// Not upstream (#32020): where this End's blend ends on the blend of the End facing it
     /// ([`BlendEnd::Met`]): the rail's end and the end of the rib on the end face. The facing
     /// End's are the same two points ([`blends_meet`](crate::blend::blend_corner::end::blends_meet)).
@@ -337,15 +330,12 @@ pub struct FilletCorner {
     /// is looked for across the cliff's tangent seam as well. Set only on the second pass's corner
     /// at V, where the concave chain meets the cliff.
     pub roll_over: bool,
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#34108): an Nx1 End at this corner whose two side
     /// edges lie on two faces meeting at the vertex along a straight notch edge is built split
     /// along the notch's line, each part of its cap on its own face
     /// ([`crate::blend::fillet_corner::topology::nx1_end`]'s `notch_split`). Set from the
     /// session's [`FilletSession::set_split_ends_at_notches`](crate::blend::fillet_executive::session::FilletSession::set_split_ends_at_notches).
     pub(crate) split_at_notch: bool,
->>>>>>> nguyenhien
     /// Not the fork's (tangency-labs/solidcraft#21940): a Join whose side seam on this face ends
     /// inside the band the round takes off (`join::seams_short_of_rails`): the rails never cross
     /// the seam, so the section's foot on this face keeps its name in the face's natural domain,
@@ -360,14 +350,11 @@ pub struct FilletCorner {
     /// (`finish_nx1_end`). The executive's extended surfaces are shared by all its corners, so
     /// a face having one does not make it this corner's end face.
     pub(crate) end_face: Option<FaceId>,
-<<<<<<< HEAD
-=======
     /// Not upstream: how this End's end face was continued by its topology, before its rails
     /// were traced
     /// ([`reach_rail_ends`](crate::blend::fillet_corner::topology::nx1_end::reach::reach_rail_ends)).
     pub(crate) end_extension:
         Option<crate::blend::fillet_corner::topology::nx1_end::reach::EndExtension>,
->>>>>>> nguyenhien
     /// Not upstream: the ring of the Mitre turn that ends on the end face between its side
     /// edges ([`crate::blend::blend_corner::end_face_mitre`]), set by its topology on the
     /// blend corner that is one (two blended edges next to each other round a vertex of
@@ -378,14 +365,11 @@ pub struct FilletCorner {
     /// has no length. Each side may be one face or several the blends' faces run on into
     /// smoothly (a periodic face's seam, one surface split in pieces). Set at classification.
     pub(crate) pinch: bool,
-<<<<<<< HEAD
-=======
     /// Not upstream (#14073): the angle (degrees) within which this two-blend corner's
     /// classification took a side edge's faces as tangent at the vertex (`classify`'s
     /// `join_tol_deg`: their sections stand within the B-rep's intersection tolerance).
     /// 0 where no two-blend classification ran: no side edge is tangent then.
     pub(crate) join_tol_deg: f64,
->>>>>>> nguyenhien
 }
 
 /// Not upstream (#10876): an Nx1 End whose rib and cap span the end face and the wall across
@@ -755,21 +739,11 @@ impl FilletCorner {
             support_ball: None,
             tight_corner: None,
             end_cap: None,
-<<<<<<< HEAD
-=======
             runs_into_end_face: None,
->>>>>>> nguyenhien
             met_at: None,
             turned_back_arcs: [None, None],
             continued_foot: None,
             roll_over: false,
-<<<<<<< HEAD
-            seam_short_of_rails: None,
-            seam_cap: None,
-            end_face: None,
-            end_face_mitre: None,
-            pinch: false,
-=======
             split_at_notch: false,
             seam_short_of_rails: None,
             seam_cap: None,
@@ -778,7 +752,6 @@ impl FilletCorner {
             end_face_mitre: None,
             pinch: false,
             join_tol_deg: 0.0,
->>>>>>> nguyenhien
         }
     }
 
@@ -1291,9 +1264,6 @@ impl FilletCorner {
                                     BlendCornerEvent::Join,
                                     BlendEnd::OnEndFace,
                                 ))
-<<<<<<< HEAD
-                            } else if p1::check_nx1_degeneracy(k, b, vertex, eu0)? {
-=======
                             } else if p1::check_nx1_degeneracy_status_tol(
                                 k,
                                 b,
@@ -1301,7 +1271,6 @@ impl FilletCorner {
                                 eu0,
                                 tan_tol_deg.min(crate::geom::tol::ANG_TOL_DEG),
                             )?? {
->>>>>>> nguyenhien
                                 // Not upstream (#16654): two edges of one pair of faces meet
                                 // at an angle only where those faces touch tangentially (two
                                 // tubes of one radius), and both blends shrink to the vertex
@@ -1419,13 +1388,6 @@ impl FilletCorner {
                                         reason: MIXED_CORNER_RAILS_CROSS,
                                     });
                                 }
-<<<<<<< HEAD
-                                // Not upstream (SolidCraft #23136): between planes, two
-                                // chamfers' corner is closed by the plane through its
-                                // three vertices
-                                let mut c = make(FilletCornerKind::ThreeByTwoMixed);
-                                c.chamfer = is_chamfer_corner && faces_are_planes(b, vertex)?;
-=======
                                 // Not upstream (SolidCraft #23136, #35737): two chamfers'
                                 // corner gets its closing face (`create_planar_surface` of
                                 // the start vertices of its fillet edges) where the faces at
@@ -1441,7 +1403,6 @@ impl FilletCorner {
                                         edge_of(b, eu0)?,
                                         edge_of(b, eu1_)?,
                                     )?;
->>>>>>> nguyenhien
                                 Some(c)
                             } else if pinched_across_smooth_edges(
                                 k,
@@ -1540,8 +1501,6 @@ impl FilletCorner {
                                     tan_tol_deg,
                                     join_deg,
                                 )?;
-<<<<<<< HEAD
-=======
                                 // Not the fork's: two blends rolled over (the whole edge,
                                 // `session/tangent_rollover.rs`) onto the faces the other runs
                                 // on, so that once rolled both run on the same two faces and
@@ -1564,7 +1523,6 @@ impl FilletCorner {
                                 {
                                     blend.event = BlendCornerEvent::Join;
                                 }
->>>>>>> nguyenhien
                                 if can_join_at_cliff && !blend.is_join() {
                                     if let Some(event) = super::topology::join::tangent_cliff_join(
                                         k, b, vertex, solver_eus, &all_eus, join_deg,
@@ -1574,10 +1532,7 @@ impl FilletCorner {
                                 }
                                 let mut c = make(FilletCornerKind::NByTwo);
                                 c.blend = Some(blend);
-<<<<<<< HEAD
-=======
                                 c.join_tol_deg = join_deg;
->>>>>>> nguyenhien
                                 Some(c)
                             }
                         }
@@ -2759,8 +2714,6 @@ impl FilletCorner {
                 .fillet_vertex_mut(adjust_vert)?
                 .set_status(FilStatus::Processed);
 
-<<<<<<< HEAD
-=======
             // Not upstream (#14073): where the side edge is a tangent seam (a drafted wall
             // running on smoothly into its upright round), its faces tangent at the vertex
             // within the angle the classification took a Join's side edges by, the larger
@@ -2792,7 +2745,6 @@ impl FilletCorner {
                     .set_tangent_end(tangent);
             }
 
->>>>>>> nguyenhien
             let vert_on_side_edge = adjust_vert;
 
             // Create new fillet vertex on the 'side' face
@@ -2980,14 +2932,6 @@ pub const MIXED_CORNER_OF_FOUR_EDGES: &str = "a convex and a concave round meeti
 pub const MIXED_CORNER_RAILS_CROSS: &str =
     "a corner whose edges differ in convexity, where the rails cross, is not supported (#2256)";
 
-<<<<<<< HEAD
-/// Not upstream (SolidCraft #23136): whether every face at `vertex` is a plane.
-///
-/// # Errors
-/// Those of the topology reads.
-fn faces_are_planes(b: &Brep, vertex: VertexId) -> Result<bool> {
-    for face in vertex_of::faces(b, vertex)? {
-=======
 /// Not upstream (SolidCraft #23136, #35737): whether the faces at `vertex` are planes,
 /// a face that both `edge1` and `edge2` bound (their common face) left out of the test.
 ///
@@ -3005,7 +2949,6 @@ fn faces_off_the_common_one_are_planes(
         if of1.contains(&face) && of2.contains(&face) {
             continue;
         }
->>>>>>> nguyenhien
         let surface = b.face(face)?.surface.as_ref();
         if !surface.is_some_and(|s| matches!(s.kind(), SurfaceKind::Plane(_))) {
             return Ok(false);
@@ -3182,8 +3125,6 @@ pub fn face_closes_to_a_point(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (T-5710): where [`face_closes_to_a_point`] finds a face closing to a cusp at
 /// `vertex` between two edges leaving it along one tangent, whether the faces across those
 /// two edges (the walls on either side of the closing face) themselves meet along another edge
@@ -3436,7 +3377,6 @@ fn rolled_onto_one_pair<'s>(
     test_g1_continuity(k, b, vertex, e1, e2, ang_tol_deg)
 }
 
->>>>>>> nguyenhien
 /// `sm_TestG1Continuity` (unit `blend.fillet_corner_p1`).
 fn test_g1_continuity(
     k: &Kernel,
@@ -3478,15 +3418,10 @@ fn pinched_across_smooth_edges(
             return Ok(false);
         }
     }
-<<<<<<< HEAD
-    for eu in blended {
-        if !p1::check_nx1_degeneracy_status(k, b, vertex, eu)?.unwrap_or(false) {
-=======
     let normal_tol_deg = tol_deg.min(crate::geom::tol::ANG_TOL_DEG);
     for eu in blended {
         if !p1::check_nx1_degeneracy_status_tol(k, b, vertex, eu, normal_tol_deg)?.unwrap_or(false)
         {
->>>>>>> nguyenhien
             return Ok(false);
         }
     }

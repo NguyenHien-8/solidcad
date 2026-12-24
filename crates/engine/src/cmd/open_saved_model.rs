@@ -19,13 +19,9 @@
 //! put to the exact closest-point solve against all of them. Both ways round, so a face or edge
 //! held another way (a plane by another of its points) still matches while a moved hole, a mirrored
 //! feature or a body turned in place does not. Members are found near a point through a grid of
-<<<<<<< HEAD
-//! their sample points, so the comparison stays near linear in the number of faces. Rounding that
-=======
 //! their sample points, so the comparison stays near linear in the number of faces. Last, the faces
 //! that are not the same surface in the same place must have the same area together, and a solid the
 //! same volume: a face folded over itself inside its own outline covers the same points. Rounding that
->>>>>>> nguyenhien
 //! differs between builds and operating systems stays far inside the tolerances.
 
 use cad_geom::det::DetMath;
@@ -35,10 +31,7 @@ use solidcraft_geom::Vec3Geom as _;
 
 use super::remove_history::{Frozen, FrozenPayload, freeze, moved};
 use crate::{Session, Snapshot};
-<<<<<<< HEAD
-=======
 use std::collections::BTreeMap;
->>>>>>> nguyenhien
 use std::sync::{Arc, Condvar, Mutex};
 
 /// The undo step's label: Undo gives the rebuilt bodies back.
@@ -83,9 +76,6 @@ pub(crate) fn difference(saved: &ModelBody, rebuilt: Option<&ModelBody>) -> Opti
     if let Some(what) = moved_edge(a, b, tol).or_else(|| changed_face(a, b, tol)) {
         return Some(with_volume(what, saved, rebuilt));
     }
-<<<<<<< HEAD
-    None
-=======
     changed_size(a, b, tol)
 }
 
@@ -122,7 +112,6 @@ fn changed_size(a: &solidcraft_kernel::Body, b: &solidcraft_kernel::Body, tol: f
     let (ma, mb) = (solidcraft_kernel::measure_mass(a).ok()?, solidcraft_kernel::measure_mass(b).ok()?);
     let volume_tol = tol * ma.area.max(mb.area) + 1e-6 * ma.volume.abs().max(mb.volume.abs()).max(1.0);
     ((ma.volume - mb.volume).abs() > volume_tol).then(|| format!("volume {:.3} mm³ saved, {:.3} mm³ rebuilt", ma.volume, mb.volume))
->>>>>>> nguyenhien
 }
 
 /// The vertices of `body` that only split one curve in two: two edges end there, each once, and
@@ -383,12 +372,8 @@ fn on_surface(body: &solidcraft_kernel::Body, face: usize, edges_of: &[Vec<usize
 /// Whether face `face` of `body` is a plane, cylinder, cone, sphere or torus: one that agrees with
 /// another of its kind at points spread over it is the same surface, and cannot bulge between them.
 fn analytic(body: &solidcraft_kernel::Body, face: usize) -> bool {
-<<<<<<< HEAD
-    matches!(solidcraft_kernel::face_surface_kind(body, face), solidcraft_kernel::FaceSurfaceKind::Analytic(_))
-=======
     // A lemon (a turned barrel's side, #34092) is held as a spline and is checked as one.
     matches!(solidcraft_kernel::face_surface_kind(body, face), solidcraft_kernel::FaceSurfaceKind::Analytic(s) if !s.is_lemon())
->>>>>>> nguyenhien
 }
 
 /// Whether face `i` of `a` and face `m` of `b` have the same area by the kernel's exact boundary
@@ -535,8 +520,6 @@ fn changed_face(a: &solidcraft_kernel::Body, b: &solidcraft_kernel::Body, tol: f
     None
 }
 
-<<<<<<< HEAD
-=======
 /// For each face of `a`, the face of `b` it has become: the one that holds the most of the points
 /// spread over it, on its surface and inside its loops. A face whose outline changed (a longer
 /// plate, a wider mouth of a bore) still finds it. `None` where no face of `b` holds any, or two
@@ -593,7 +576,6 @@ pub(super) fn lies_in(a: &solidcraft_kernel::Body, b: &solidcraft_kernel::Body) 
     !points.is_empty() && b.classify_points(&points).is_ok_and(|at| at.iter().all(|c| !matches!(c, solidcraft_kernel::PointClass::Outside)))
 }
 
->>>>>>> nguyenhien
 /// The bodies a design's saved model has, each with how the rebuild in `rebuilt` differs from it:
 /// those that differ only, in the saved model's order.
 fn differing<'a>(saved: &'a ModelState, rebuilt: &ModelState) -> Vec<(&'a ModelBody, Option<String>, bool)> {
@@ -663,16 +645,6 @@ fn linked_component(doc: &Document, body: &ModelBody) -> Option<String> {
 /// rebuild differs from it (see the module notes). Returns what the open says about it: nothing
 /// when every body matches.
 pub(crate) fn keep_saved_model(s: &mut Session, saved: &SavedModel) -> Vec<String> {
-<<<<<<< HEAD
-    let Ok(saved_state) = saved.final_state() else { return Vec::new() };
-    let rebuilt = s.model.state();
-    let changes = differing(&saved_state, &rebuilt);
-    // The press-in hardware of the sheets whose bodies match: said, and shown as rebuilt.
-    let differing_bodies: Vec<&str> = changes.iter().map(|(body, _, _)| body.name.as_str()).collect();
-    let hardware = hardware_differing(&saved_state, &rebuilt, &s.doc, &differing_bodies);
-    if changes.is_empty() {
-        return hardware;
-=======
     if !saved.supports_rib_draft(&s.doc) || !saved.supports_rib_new_body(&s.doc) {
         return Vec::new();
     }
@@ -796,7 +768,6 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
     let hardware = hardware_differing(saved_state, &rebuilt, &s.doc, &differing_bodies);
     if changes.is_empty() {
         return (hardware, BTreeMap::new());
->>>>>>> nguyenhien
     }
     let clean = !s.document_differs();
     let before = Snapshot::of(s, LABEL);
@@ -820,25 +791,18 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
             ));
             continue;
         }
-<<<<<<< HEAD
-=======
         // Its faces have other numbers than the design now uses: a joint on it would go to another face.
         if before.doc.faces_renumbered {
             warnings.push(not_kept(&body.name, &why, "faces something else in the design is on have new names"));
             continue;
         }
->>>>>>> nguyenhien
         match freeze(s, body) {
             Ok(frozen) => candidates.push((body, why, still_built, frozen)),
             Err(e) => warnings.push(not_kept(&body.name, &why, &e.to_string())),
         }
     }
     if candidates.is_empty() {
-<<<<<<< HEAD
-        return warnings;
-=======
         return (warnings, BTreeMap::new());
->>>>>>> nguyenhien
     }
     // Put them in the design as it opened; one whose saved shape does not come back keeps its
     // rebuild, and the rest are put in again from the design as it opened, so nothing of it
@@ -850,23 +814,7 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
         for (i, (body, why, still_built, frozen)) in candidates.iter().enumerate() {
             // Replacing the saved whole must also remove pieces that exist only
             // because this rebuild separated it. Bodies already saved separately stay.
-<<<<<<< HEAD
-            let mut removed = std::collections::BTreeSet::new();
-            removed.insert(body.name.clone());
-            for _ in 0..rebuilt.bodies.len() {
-                let mut changed = false;
-                for piece in &rebuilt.bodies {
-                    if saved_state.body(&piece.name).is_none() && piece.split_from.as_ref().is_some_and(|parent| removed.contains(parent)) {
-                        changed |= removed.insert(piece.name.clone());
-                    }
-                }
-                if !changed {
-                    break;
-                }
-            }
-=======
             let mut removed = with_pieces(saved_state, &rebuilt, &body.name);
->>>>>>> nguyenhien
             if !*still_built {
                 removed.remove(&body.name);
             }
@@ -882,11 +830,7 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
         if kept.is_empty() {
             s.set_doc((*before.doc).clone());
             s.refresh();
-<<<<<<< HEAD
-            return warnings;
-=======
             return (warnings, BTreeMap::new());
->>>>>>> nguyenhien
         }
         s.set_doc(doc);
         s.refresh();
@@ -912,11 +856,6 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
     let mut doc: Document = (*s.doc).clone();
     for k in &kept {
         let renamed: std::collections::BTreeMap<String, String> = k.map.iter().filter_map(|(old, new)| Some((old.clone(), new.clone()?))).collect();
-<<<<<<< HEAD
-        for note in doc.rebind_frozen_faces(&before.doc, &k.body, k.base_id, &renamed, &rebuilt, &now) {
-            warnings.push(format!("{}: {note}", k.body));
-        }
-=======
         if edited.is_some() {
             let _ = doc.rebind_frozen_faces(&before.doc, &k.body, k.base_id, &renamed, saved_state, &now);
         }
@@ -930,7 +869,6 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
             }
             continue;
         }
->>>>>>> nguyenhien
         let none = std::collections::BTreeMap::new();
         let none_bodies = std::collections::BTreeMap::new();
         let rename = |text: &str| -> Option<String> {
@@ -946,14 +884,11 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
                 warnings.push(format!("{}: a joint on it could not move to its saved faces: {e}", k.body));
             }
         }
-<<<<<<< HEAD
-=======
         for origin in &mut doc.assembly.origins {
             if let Err(e) = moved(origin, &rename) {
                 warnings.push(format!("{}: a joint origin on it could not move to its saved faces: {e}", k.body));
             }
         }
->>>>>>> nguyenhien
         for face in doc.appearances.faces.iter_mut().filter(|face| face.body == k.body) {
             if let Some(new) = face.name.as_deref().and_then(rename) {
                 face.name = Some(new);
@@ -962,8 +897,6 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
     }
     s.set_doc(doc);
     s.refresh();
-<<<<<<< HEAD
-=======
     let now = s.model.state();
     for k in &kept {
         if let (Some(was), Some(body)) = (saved_state.body(&k.body), now.body(&k.body))
@@ -972,22 +905,12 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
             warnings.push(format!("{}: {lost}", k.body));
         }
     }
->>>>>>> nguyenhien
     if s.read_only && clean {
         s.saved = s.doc.clone();
         s.forget_dirty_answer();
     }
     s.undo.push(before);
     s.trim_undo_history();
-<<<<<<< HEAD
-    for k in kept {
-        warnings.push(format!(
-            "{} came out differently when this version of SolidCraft rebuilt the design ({}). The body as it was saved is kept, as the base feature {}; Undo shows the rebuilt one instead",
-            k.body, k.why, k.base
-        ));
-    }
-    warnings
-=======
     let bases = kept.iter().map(|k| (k.body.clone(), k.base_id)).collect();
     for k in kept {
         warnings.push(format!(
@@ -996,7 +919,6 @@ fn keep_bodies(s: &mut Session, saved_state: &ModelState, edited: Option<&[(Stri
         ));
     }
     (warnings, bases)
->>>>>>> nguyenhien
 }
 
 /// A body kept as it was saved: its place among the candidates, its name, how its rebuild
@@ -1086,8 +1008,6 @@ pub struct Recheck {
     display: Arc<RebuiltDisplay>,
     /// Called once, on the rebuild's thread, when it ends: the window asks for a frame.
     on_end: Arc<Mutex<Option<Arc<dyn Fn() + Send + Sync>>>>,
-<<<<<<< HEAD
-=======
     /// The other build's model the design opened with, which this rebuild is compared with.
     saved: Option<Arc<SavedModel>>,
     /// Set when the design was edited before the rebuild of it as it opened had ended.
@@ -1095,7 +1015,6 @@ pub struct Recheck {
     /// Bodies the rebuild of the design as it opened found different from what it showed, and how,
     /// when the design was edited before that rebuild ended: said once the edited design's ends.
     told: Vec<(String, String)>,
->>>>>>> nguyenhien
     /// The rebuild until it starts ([`Session::begin_recheck`]): the window starts it once it
     /// is idle, so it never competes with what the user does first.
     waiting: Mutex<Option<Box<dyn FnOnce() + Send>>>,
@@ -1155,9 +1074,6 @@ struct Rebuilt {
     /// What came out differently in the sheets' press-in hardware, when no body is kept as saved
     /// ([`hardware_differing`]; [`keep_saved_model`] says it otherwise).
     hardware: Vec<String>,
-<<<<<<< HEAD
-    kept: Option<(Document, solidcraft_doc::Model, Vec<String>)>,
-=======
     kept: Option<KeptDesign>,
 }
 
@@ -1170,7 +1086,6 @@ struct KeptDesign {
     said: Vec<String>,
     /// For a design edited meanwhile: the rebuilt bodies from before the edit, by base feature.
     first: BTreeMap<u64, ModelBody>,
->>>>>>> nguyenhien
 }
 
 impl Drop for Recheck {
@@ -1191,8 +1106,6 @@ impl Recheck {
         shown: Arc<ModelState>,
         validation: solidcraft_kernel::Validation,
     ) -> Option<Arc<Recheck>> {
-<<<<<<< HEAD
-=======
         Recheck::start_after(doc, saved.map(Arc::new), None, shown, validation)
     }
 
@@ -1205,17 +1118,12 @@ impl Recheck {
         shown: Arc<ModelState>,
         validation: solidcraft_kernel::Validation,
     ) -> Option<Arc<Recheck>> {
->>>>>>> nguyenhien
         let progress = Arc::new(solidcraft_doc::progress::Progress::default());
         let done: Arc<(Mutex<Option<Option<Rebuilt>>>, Condvar)> = Default::default();
         let on_end: Arc<Mutex<Option<Arc<dyn Fn() + Send + Sync>>>> = Default::default();
         let display: Arc<RebuiltDisplay> = Arc::default();
-<<<<<<< HEAD
-        let (watched, design, ended, slot, against) = (progress.clone(), doc.clone(), on_end.clone(), done.clone(), saved);
-=======
         let (watched, design, ended, slot, against) = (progress.clone(), doc.clone(), on_end.clone(), done.clone(), saved.clone());
         let edited = early.clone();
->>>>>>> nguyenhien
         let drawn = display.clone();
         let rebuild = move || {
             // Evaluated as an open that rebuilds first evaluates it ([`Session::opened_validating`]),
@@ -1242,12 +1150,6 @@ impl Recheck {
                 // The bodies that differ are kept as saved here, not on the window's thread: the
                 // comparison, freezing each body and evaluating the features that keep it take
                 // seconds on a large design.
-<<<<<<< HEAD
-                let kept = against.as_ref().filter(|_| !differs.is_empty()).map(|saved| {
-                    let mut on = Session::with_model(design.clone(), solidcraft_doc::Visibility::default(), model.clone());
-                    let said = solidcraft_doc::progress::watch(watched.clone(), || keep_saved_model(&mut on, saved));
-                    ((*on.doc).clone(), on.model, said)
-=======
                 let keep = edited.is_some() || (against.is_some() && !differs.is_empty());
                 let kept = keep.then(|| {
                     let mut on = Session::with_model(design.clone(), solidcraft_doc::Visibility::default(), model.clone());
@@ -1257,17 +1159,12 @@ impl Recheck {
                         (None, None) => Default::default(),
                     });
                     KeptDesign { doc: (*on.doc).clone(), model: on.model, said, first }
->>>>>>> nguyenhien
                 });
                 let hardware = if kept.is_some() { Vec::new() } else { hardware_differing(&shown, &model.state(), &design, &[]) };
                 Rebuilt { model, realigned, differs, hardware, kept }
             });
             let rebuilt = rebuilt.filter(|_| !watched.is_cancelled());
-<<<<<<< HEAD
-            let state = rebuilt.as_ref().map(|r| r.kept.as_ref().map_or(&r.model, |(_, model, _)| model).state());
-=======
             let state = rebuilt.as_ref().map(|r| r.kept.as_ref().map_or(&r.model, |kept| &kept.model).state());
->>>>>>> nguyenhien
             if let Ok(mut done) = slot.0.lock() {
                 *done = Some(rebuilt);
             }
@@ -1294,9 +1191,6 @@ impl Recheck {
             }
         };
         let waiting: Box<dyn FnOnce() + Send> = Box::new(spawn);
-<<<<<<< HEAD
-        Some(Arc::new(Recheck { doc, progress, done, display, on_end, waiting: Mutex::new(Some(waiting)) }))
-=======
         Some(Arc::new(Recheck { doc, saved, early, progress, done, display, on_end, told: Vec::new(), waiting: Mutex::new(Some(waiting)) }))
     }
 
@@ -1309,7 +1203,6 @@ impl Recheck {
             }
             Err(shared) => shared,
         }
->>>>>>> nguyenhien
     }
 
     /// Start the rebuild, once.
@@ -1461,10 +1354,6 @@ impl Session {
         // Any change to the design meanwhile (a feature, a parameter, the timeline marker, a link)
         // can change what it builds, and the design the bodies were kept in is the one rebuilt.
         if !Arc::ptr_eq(&recheck.doc, &self.doc) && edited(&recheck.doc, &self.doc) {
-<<<<<<< HEAD
-            // Edited meanwhile: rebuilt again as it is now, compared with what it shows then.
-            self.recheck = Recheck::start(self.doc.clone(), None, self.model.state(), self.validation());
-=======
             // Edited meanwhile: what was worked out is of the design before the edit, and is not
             // taken. It is rebuilt again as it is now; of the bodies that came out differently,
             // those the edit leaves as they were are still kept as saved ([`keep_edited`]).
@@ -1485,7 +1374,6 @@ impl Session {
                 }
             }
             self.recheck = Recheck::start(self.doc.clone(), None, self.model.state(), self.validation()).map(|again| again.telling(told));
->>>>>>> nguyenhien
             return if wait { self.settle_recheck(true) } else { Vec::new() };
         }
         log::info!("the design rebuilt beside the window is taken ({} bodies)", rebuilt.state().bodies.len());
@@ -1499,11 +1387,7 @@ impl Session {
         // that build's bodies back as this build's model. They are evaluated again instead.
         self.forget_step_evaluations();
         let clean = !self.document_differs();
-<<<<<<< HEAD
-        if let Some((mut doc, model, said)) = kept {
-=======
         if let Some(KeptDesign { mut doc, model, said, first }) = kept {
->>>>>>> nguyenhien
             // Named after the file a save gave it meanwhile, as the design is now.
             doc.name.clone_from(&self.doc.name);
             // The bodies that differ, kept as saved on the rebuild's thread: one undo step that
@@ -1515,10 +1399,7 @@ impl Session {
                 self.commit_design_token();
             }
             self.take_model(model);
-<<<<<<< HEAD
-=======
             self.kept_watch.unedited(first);
->>>>>>> nguyenhien
             if self.read_only && clean {
                 self.saved = self.doc.clone();
                 self.forget_dirty_answer();
@@ -1536,10 +1417,6 @@ impl Session {
             self.saved = self.doc.clone();
             self.forget_dirty_answer();
         }
-<<<<<<< HEAD
-        differs
-            .into_iter()
-=======
         // Edited before the first rebuild ended: the saved shape is gone from the window, so the
         // file is the one place that has it.
         let state = self.model.state();
@@ -1549,15 +1426,11 @@ impl Session {
         differs
             .into_iter()
             .filter(|(body, _, _)| !told_of(body))
->>>>>>> nguyenhien
             .map(|(body, feature, why)| {
                 let feature = self.doc.feature(feature).map_or_else(|| format!("F{feature}"), |f| f.name.clone());
                 format!("{body} ({feature}) came out differently when this version of SolidCraft rebuilt the design ({why}): it is shown as rebuilt")
             })
-<<<<<<< HEAD
-=======
             .chain(told)
->>>>>>> nguyenhien
             .chain(hardware)
             .collect()
     }

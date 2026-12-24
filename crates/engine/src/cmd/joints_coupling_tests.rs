@@ -628,8 +628,6 @@ fn a_study_keying_the_ends_of_a_gear_chain_moves_the_far_gear() {
     let named: Vec<&str> = r["unmoved"].as_array().into_iter().flatten().filter_map(|u| u["name"].as_str()).collect();
     assert_eq!(named, ["G2", "G3"], "{r}");
 }
-<<<<<<< HEAD
-=======
 
 /// Two sliders on a grounded base, the follower tied 1:1 to the driver with the offset `Phase`
 /// (10 mm), the driver at 5 mm (#34095).
@@ -707,4 +705,3 @@ fn a_motion_link_offset_follows_a_renamed_parameter() {
     let err = s.execute("parameters.delete", &json!({"name": "Lead"})).unwrap_err().to_string();
     assert!(err.contains("joint FollowerSlide (link offset)"), "{err}");
 }
->>>>>>> nguyenhien

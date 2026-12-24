@@ -4,11 +4,7 @@
 use solidcore_ops::probe::{Classifier, Probe, SurfaceEvaluator, zone_tolerance_for_size};
 use solidcore_ops::wall_scan as ops_wall;
 use solidcore_record::brep::Surface;
-<<<<<<< HEAD
-use solidcraft_kernel_api::{BodyProbe, PointMaterial, ProbeHit, Probes, SplineNet, WallQuery, WallRun, WallScan, WallVerdict};
-=======
 use solidcraft_kernel_api::{BackendError, BodyProbe, PointMaterial, ProbeHit, Probes, SplineNet, WallQuery, WallRun, WallScan, WallVerdict};
->>>>>>> nguyenhien
 
 use super::Solidcore;
 use crate::body::Body;
@@ -89,8 +85,6 @@ impl PointMaterial for Material<'_> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A probe of a body another kernel holds, by that kernel ([`solidcraft_kernel_api::HeldBody::probe`]):
 /// its session on its own form, or the refusal "not supported" naming the kernel when it gives
 /// none. The body is never read back as a solidcore record to be probed here: that would answer
@@ -111,7 +105,6 @@ fn held_probe<T>(held: &dyn solidcraft_kernel_api::HeldBody, call: &'static str,
     }
 }
 
->>>>>>> nguyenhien
 impl Probes for Solidcore {
     type SurfaceEval = SurfaceEvaluator;
 
@@ -120,12 +113,9 @@ impl Probes for Solidcore {
     }
 
     fn probe<T>(&self, body: &Body, call: &'static str, f: impl FnOnce(&mut dyn BodyProbe) -> T) -> Result<T> {
-<<<<<<< HEAD
-=======
         if let Some(held) = body.held_body() {
             return held_probe(held, call, f);
         }
->>>>>>> nguyenhien
         let form = body.ops_body().ok_or_else(|| KernelError::Invalid(format!("{call}: the body has no exact form to probe")))?;
         let (ops, order) = &*form;
         ops.probe(order, call, |p| f(&mut Session(p))).map_err(|e| crate::body::ops_failure(call, e))

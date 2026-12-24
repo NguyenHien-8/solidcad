@@ -68,12 +68,8 @@
 //! form itself (the same B-spline family as any extension). Every other side asked is extended `distance` across it, capped (said so,
 //! [`SideExtension::UpToLimit`]):
 //! - **round the axis**, no farther than a quarter of the turn the source leaves open (the
-<<<<<<< HEAD
-//!   shell's rule for a round, WR-532), so it never laps itself;
-=======
 //!   shell's rule for a round, WR-532), so it never laps itself; farther only to hold the runs
 //!   the caller names (**Runs**, below);
->>>>>>> nguyenhien
 //! - **along the generator**, never past the cone's apex or the sphere's pole, and never past
 //!   the torus's full turn of its tube.
 //!
@@ -87,8 +83,6 @@
 //! extension's middle point to its end, or the ruling's chord. The extension parameter is
 //! solved for the distance (or the cap) by bisection on that closed form, met to `1e-12` of it.
 //!
-<<<<<<< HEAD
-=======
 //! **Runs.** A caller that knows how far round the axis its work goes names it as runs
 //! ([`AxisRun`], [`Surface::extended_sides_to_hold`]). Where every run ends within the turn the
 //! sides get without them, they change nothing. Where one does not, each side turns as far as its
@@ -98,18 +92,13 @@
 //! ([`turn_side`]), since the source's own conic continued holds less than half a turn. Runs that together take the whole open turn are refused
 //! ([`ExtendRefusal::OverATurn`]): the surface would lap itself.
 //!
->>>>>>> nguyenhien
 //! **Weights.** An extension whose weights are not all positive is refused
 //! ([`ExtendRefusal::WeightVanishes`]) naming the longest distance found whose weights are.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
 use super::ball::{knot_box, reach, source_iso, Built, Probe};
-<<<<<<< HEAD
-use super::sides::{round_the_axis, ExtendedSides, SideExtension};
-=======
 use super::sides::{round_the_axis, AxisRun, ExtendedSides, SideExtension};
->>>>>>> nguyenhien
 use super::{below_resolution, keeps, Continuity, ExtendRefusal, Local};
 use crate::error::surface::SurfaceFailure;
 use crate::error::{Result, SolidError};
@@ -124,19 +113,12 @@ use crate::nurbs::math::{gamma, NOW};
 use crate::nurbs::srf_basic::{Direction, Surface as Net};
 use crate::nurbs::srf_tool::p1::extract_iso_crv;
 use crate::surface::implicit::{lies_on, AnalyticSupport, Implicit};
-<<<<<<< HEAD
-use crate::surface::offset_surface::{generator_is_circle, OffsetSurface, SS_UNKNOWN};
-use crate::surface::side::{Across, BoxSide, Bracket};
-use crate::surface::surface::{Surface, SurfaceKind};
-use std::f64::consts::PI;
-=======
 use crate::surface::offset_surface::{
     arc_spans, generator_is_circle, OffsetSurface, WeightedPoint, SS_UNKNOWN,
 };
 use crate::surface::side::{Across, BoxSide, Bracket};
 use crate::surface::surface::{Surface, SurfaceKind};
 use std::f64::consts::{FRAC_PI_2, PI};
->>>>>>> nguyenhien
 
 const OP: &str = "surface::extend::analytic::analytic_extended_sides";
 
@@ -183,15 +165,9 @@ struct Frame {
 
 /// `s`, an analytic kind (cone, sphere, or a `Natural` torus; a plane with `planes`) or an
 /// offset surface of one, extended past the sides `asked` of its natural box by `distance`
-<<<<<<< HEAD
-/// (module docs); `None` for any other kind (including a torus asked for a non-`Natural`
-/// continuity, whose round-the-axis sides are handled by [`revolution_turned_on`] and whose
-/// tube sides are then extended as asked).
-=======
 /// and round the axis as far as `runs` ask (module docs); `None` for any other kind (including
 /// a torus asked for a non-`Natural` continuity, whose round-the-axis sides are handled by
 /// [`revolution_turned_on`] and whose tube sides are then extended as asked).
->>>>>>> nguyenhien
 pub(super) fn analytic_extended_sides(
     k: &Kernel,
     s: &Surface,
@@ -199,10 +175,7 @@ pub(super) fn analytic_extended_sides(
     how: Continuity,
     distance: f64,
     planes: bool,
-<<<<<<< HEAD
-=======
     runs: &[AxisRun],
->>>>>>> nguyenhien
 ) -> Result<Option<ExtendedSides>> {
     let mut offsets = Vec::new();
     let mut carrier = s;
@@ -316,11 +289,7 @@ pub(super) fn analytic_extended_sides(
         (carrier, &offsets),
         form,
         (implicit, frame, Some(along)),
-<<<<<<< HEAD
-        open,
-=======
         (open, runs),
->>>>>>> nguyenhien
         (asked, distance),
     )
     .map(Some)
@@ -328,15 +297,9 @@ pub(super) fn analytic_extended_sides(
 
 /// `s`, a torus or a surface of revolution whose generator is an arc of one circle, or an
 /// offset surface of one, with its sides round the axis among `asked` extended `distance` as
-<<<<<<< HEAD
-/// a torus's are (module docs: up to a quarter of the turn it leaves open); its other sides
-/// are left [`SideExtension::NotAsked`], for the caller to extend as asked. For a torus this
-/// is used on non-`Natural` continuities (`Ruled`, `Tangent`, `Curvature`), so its tube sides
-=======
 /// a torus's are (module docs: up to a quarter of the turn it leaves open, farther to hold
 /// `runs`); its other sides are left [`SideExtension::NotAsked`], for the caller to extend as
 /// asked. For a torus this is used on non-`Natural` continuities (`Ruled`, `Tangent`, `Curvature`), so its tube sides
->>>>>>> nguyenhien
 /// extend with the requested continuity just as a revolved circle arc's do. For a revolution,
 /// the torus is read off its generator's circle (`generator_is_circle`, whatever curve the
 /// generator was made from) and proved on its NURB form by [`lies_on`] first. `None` for any
@@ -351,10 +314,7 @@ pub(super) fn revolution_turned_on(
     s: &Surface,
     asked: &[BoxSide],
     distance: f64,
-<<<<<<< HEAD
-=======
     runs: &[AxisRun],
->>>>>>> nguyenhien
 ) -> Result<Option<ExtendedSides>> {
     let mut offsets = Vec::new();
     let mut carrier = s;
@@ -410,11 +370,7 @@ pub(super) fn revolution_turned_on(
             (carrier, &offsets),
             form,
             (implicit, frame, None),
-<<<<<<< HEAD
-            open,
-=======
             (open, runs),
->>>>>>> nguyenhien
             (asked, distance),
         )
         .map(Some);
@@ -483,11 +439,7 @@ pub(super) fn revolution_turned_on(
         (carrier, &offsets),
         form,
         (implicit, frame, None),
-<<<<<<< HEAD
-        open,
-=======
         (open, runs),
->>>>>>> nguyenhien
         (asked, distance),
     )
     .map(Some)
@@ -495,25 +447,16 @@ pub(super) fn revolution_turned_on(
 
 /// `s` with its carrier's `form` (the carrier `s` is under its `offsets`, outermost first)
 /// extended past the sides `asked` by `distance` on `implicit` in `frame`, the turn `open`
-<<<<<<< HEAD
-/// left round the axis, along its generator as `along` says; with no `along`, only the sides
-/// round the axis, the others left [`SideExtension::NotAsked`].
-=======
 /// left round the axis and the `runs` round it to hold, along its generator as `along` says;
 /// with no `along`, only the sides round the axis, the others left
 /// [`SideExtension::NotAsked`].
->>>>>>> nguyenhien
 fn extended_on(
     k: &Kernel,
     s: &Surface,
     (carrier, offsets): (&Surface, &[f64]),
     form: BSplineSurface,
     (implicit, frame, along): (Implicit, Frame, Option<Iso>),
-<<<<<<< HEAD
-    open: f64,
-=======
     (open, runs): (f64, &[AxisRun]),
->>>>>>> nguyenhien
     (asked, distance): (&[BoxSide], f64),
 ) -> Result<ExtendedSides> {
     // the size of the net's points from the origin, for the rounding of the closed forms
@@ -536,18 +479,11 @@ fn extended_on(
         ..frame
     };
     let dom_src = carrier.natural_uv_domain_with_nurb(k)?;
-<<<<<<< HEAD
-    let mut cur = form;
-    let mut sides = [SideExtension::NotAsked; 4];
-    let mut extension = 0.0_f64;
-    for (&side, done) in BoxSide::ALL.iter().zip(sides.iter_mut()) {
-=======
     let turns = turn_reaches(&form, carrier, &frame, open, distance, runs)?;
     let mut cur = form;
     let mut sides = [SideExtension::NotAsked; 4];
     let mut extension = 0.0_f64;
     for ((&side, done), turn) in BoxSide::ALL.iter().zip(sides.iter_mut()).zip(turns) {
->>>>>>> nguyenhien
         let round = round_the_axis(carrier, side) == Some(true);
         if !asked.contains(&side) || along.is_none() && !round {
             continue;
@@ -583,11 +519,6 @@ fn extended_on(
             Some(along) => along,
             None => continue,
         };
-<<<<<<< HEAD
-        let Some((grown, across, capped, bound)) =
-            extend_side(&cur, side, &frame, iso, &implicit, distance)?
-        else {
-=======
         let grown = match (iso, turn) {
             (Iso::Parallel, TurnReach::Past(turn)) => {
                 Some(turn_side(&cur, side, &frame, turn, distance)?)
@@ -597,7 +528,6 @@ fn extended_on(
             }
         };
         let Some((grown, across, capped, bound)) = grown else {
->>>>>>> nguyenhien
             *done = SideExtension::Unchanged;
             continue;
         };
@@ -818,11 +748,6 @@ pub(super) fn widened_across(
     )?))
 }
 
-<<<<<<< HEAD
-/// `cur` continued Natural past `side` by `distance` across it, capped (module docs): the
-/// result, its across length, whether the cap stopped it, and its construction bound;
-/// `None` where the (capped) distance is below the side's resolution ([`below_resolution`]).
-=======
 /// How far a side round the axis turns on, radians.
 #[derive(Debug, Clone, Copy)]
 enum TurnReach {
@@ -1064,16 +989,11 @@ fn transposed(net: &[Vec<CPoint>]) -> Vec<Vec<CPoint>> {
 /// axis at the turn `most`): the result, its across length, whether the cap stopped it, and its
 /// construction bound; `None` where the (capped) distance is below the side's resolution
 /// ([`below_resolution`]).
->>>>>>> nguyenhien
 fn extend_side(
     cur: &BSplineSurface,
     side: BoxSide,
     f: &Frame,
-<<<<<<< HEAD
-    iso: Iso,
-=======
     (iso, most): (Iso, f64),
->>>>>>> nguyenhien
     implicit: &Implicit,
     distance: f64,
 ) -> Result<Option<(BSplineSurface, Across, bool, f64)>> {
@@ -1118,19 +1038,10 @@ fn extend_side(
         } else {
             out
         };
-<<<<<<< HEAD
-        if !super::knot_fixup_preserves(out.u_knots())
-            || !super::knot_fixup_preserves(out.v_knots())
-        {
-            return Ok(Built::NotExact);
-        }
-        Ok(Built::Surface(BSplineSurface::from_gw_nurb(&out), bound))
-=======
         let Some(made) = super::extension_surface(net, &out) else {
             return Ok(Built::NotExact);
         };
         Ok(Built::Surface(made, bound))
->>>>>>> nguyenhien
     };
     // the iso across the side at its middle, from the side (0) to the extension's end (1)
     let from = side.at(&dom);
@@ -1187,11 +1098,7 @@ fn extend_side(
     };
     let x_in = cur.evaluate_point(inside)?;
     let cap = match iso {
-<<<<<<< HEAD
-        Iso::Parallel => radial(f, x_side).length() * f.quarter,
-=======
         Iso::Parallel => radial(f, x_side).length() * most,
->>>>>>> nguyenhien
         Iso::Meridian { radius } => {
             // toward the pole the latitude climbs to
             let (h0, h_in) = (f.axis.dot(x_side - f.origin), f.axis.dot(x_in - f.origin));

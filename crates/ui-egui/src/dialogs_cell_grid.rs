@@ -6,11 +6,7 @@ use crate::tool_form::Field;
 use crate::{
     SolveApp,
     dialogs::{Kind, shown_expr},
-<<<<<<< HEAD
-    selection::{BODIES, PROFILES, SelInput, SelectionExt as _},
-=======
     selection::{BODY_OR_FEATURE, PROFILES, SelInput, SelectionExt as _},
->>>>>>> nguyenhien
 };
 use cad_values::Vec3;
 use serde_json::{Map, Value, json};
@@ -181,11 +177,7 @@ const CELL_SKETCH: &str = "ui.cell_grid.cell_sketch";
 fn inputs() -> Vec<SelInput> {
     vec![
         SelInput::new("ui.profiles", PROFILES, true),
-<<<<<<< HEAD
-        SelInput::new("ui.bodies", BODIES, true),
-=======
         SelInput::new("ui.bodies", BODY_OR_FEATURE, true),
->>>>>>> nguyenhien
         // A short label keeps the form's label column narrow; the tip says what none means.
         SelInput::new("Anchor", ANCHOR_PICKS, false).tip("ui.cell_grid.anchor_tip"),
         // One profile: its sketch is the cell sketch. Shown with the Sketch shape only, under it.
@@ -415,12 +407,6 @@ pub fn commands(app: &SolveApp, c: &CellGrid, inputs: &[SelInput], extra: &Map<S
         if c.takes_margin() && !c.margin.trim().is_empty() {
             args.insert("margin".into(), json!(c.margin));
         }
-<<<<<<< HEAD
-        let bodies = crate::selection::items(inputs, BODIES_INPUT).body_names();
-        if !bodies.is_empty() {
-            args.insert("targets".into(), json!(bodies));
-        }
-=======
         let target_items = crate::selection::items(inputs, BODIES_INPUT);
         let bodies = target_items.body_names();
         if !bodies.is_empty() {
@@ -430,7 +416,6 @@ pub fn commands(app: &SolveApp, c: &CellGrid, inputs: &[SelInput], extra: &Map<S
         if !target_features.is_empty() {
             args.insert("target_features".into(), json!(target_features));
         }
->>>>>>> nguyenhien
         // Editing: the stored anchor stays as typed (it may follow parameters) while the field
         // still holds the point it was filled with, even if a parameter has moved the anchor
         // since; a new pick replaces it, an empty field is the sketch origin.
@@ -486,10 +471,7 @@ pub fn for_feature(app: &SolveApp, kind: &FeatureKind) -> Option<(Kind, Vec<SelI
         through_all,
         direction,
         targets,
-<<<<<<< HEAD
-=======
         target_features,
->>>>>>> nguyenhien
         ..
     } = kind
     else {
@@ -557,11 +539,7 @@ pub fn for_feature(app: &SolveApp, kind: &FeatureKind) -> Option<(Kind, Vec<SelI
         input.items = items.into_iter().take(1).map(|index| Sel::Profile { sketch: id.0, index }).collect();
     }
     if let Some(input) = inputs.get_mut(BODIES_INPUT) {
-<<<<<<< HEAD
-        input.items = targets.iter().map(|name| Sel::Body { name: name.to_string() }).collect();
-=======
         input.items = crate::dialogs::body_and_feature_sels(targets, target_features);
->>>>>>> nguyenhien
     }
     let mut extra = Map::new();
     // The cell's origin is not a field of the form: it stays as typed.

@@ -4,21 +4,14 @@
 //! the faces nearest some points moved along their normals with their neighbours following): it
 //! offsets the faces picked by index on their own and stitches the offsets within a tolerance.
 //! solidcore's version stays the one implementation, and the stub build keeps its stand-in
-<<<<<<< HEAD
-//! (`stub::body::surfaces`).
-=======
 //! (`stub::body::surfaces`). [`emboss_slab_under`] is solidcore's too, marked here with the family
 //! its result belongs to.
->>>>>>> nguyenhien
 
 pub use solidcraft_kernel_solidcore::surfaces::*;
 
 use crate::{Body, Result};
-<<<<<<< HEAD
-=======
 use solidcraft_kernel_api::refusals::NoCroppedSlab;
 use solidcraft_kernel_api::{Plane, Region2, Vec3};
->>>>>>> nguyenhien
 use solidcraft_kernel_solidcore::adopt;
 
 /// The faces `picked` of `body` (indices in its face order) offset one by one, each onto its
@@ -42,8 +35,6 @@ pub fn offset_faces(body: &Body, picked: &[usize], distance: f64, tolerance: f64
     let _ = crate::which(op);
     crate::held_kernel::reran(op.name(), || solidcraft_kernel_solidcore::surfaces::offset_faces(body, picked, distance, tolerance))
 }
-<<<<<<< HEAD
-=======
 
 /// The slab between offsets `lo` and `hi` of the part of face `face` of `body` under the
 /// `regions` ([`solidcraft_kernel_solidcore::surfaces::emboss_slab_under`]). Its sheet is an
@@ -66,4 +57,3 @@ pub fn emboss_slab_under(
     crate::result_versions::mark_family(crate::result_versions::Family::Offset);
     solidcraft_kernel_solidcore::surfaces::emboss_slab_under(body, face, at, plane, regions, lo, hi)
 }
->>>>>>> nguyenhien

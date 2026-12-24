@@ -119,8 +119,6 @@ fn a_thin_hole_revolved_far_from_the_origin_measures() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #29904: a hole whose rim ends a hair inside a round's edge. A round plate (radius 40 m, 8 m
 /// thick) with a tapered boss (radius 20 m to 14.6 m, 24 m high), its foot rounded to 4 m and its
 /// top rim to 3 m, which leaves a flat of radius 12200, drilled down the axis with a hole `ring`
@@ -203,7 +201,6 @@ fn ordinary_round_features_far_from_the_origin_still_build() {
     }
 }
 
->>>>>>> nguyenhien
 /// #29709: a post lofted from a 4 mm square at z 60 to a circle of radius 2 at z 76 stands on
 /// a body's top beside a 4.8 mm square pad; the closed shell of wall 2.4 was refused ("the wall
 /// is thicker than the face curves"), though the post, narrower than two walls, stays solid on
@@ -303,8 +300,6 @@ fn a_two_sided_cut_on_a_bore_half_filled_by_a_plate_clears_the_bore() {
     assert!((volume(&s, "Part") - want).abs() < 1e-6 * want, "{} vs {want}", volume(&s, "Part"));
 }
 
-<<<<<<< HEAD
-=======
 /// #35905, #35904: a tube of radius 1 swept 20 along x from a circle on a plane turned `deg` about
 /// z from square to the path, and a sphere of radius 1 joined at the path's far end, (20, 0, 0).
 /// At 0.5°, 0.75°, 1.5° and 2° the join reported success and left the ball alone, 4 pi / 3: the
@@ -372,7 +367,6 @@ fn a_ball_joined_on_the_end_of_a_tilted_tube_builds_or_leaves_the_tube() {
     }
 }
 
->>>>>>> nguyenhien
 /// #25935: a circle lofted to a 100 x 25 rectangle 100 mm above it, shelled 2 mm with both ends
 /// open, and a 70 x 25 x 29.5 block joined across its top: the block's top lies in the rim's
 /// plane and its sides through the rectangle's long top edges. A ruling of the loft's corner wall
@@ -6248,8 +6242,6 @@ fn spline_arc_seam_join_tongue_builds_one_solid() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #25632: original synthetic cubic walls, with a rim on the panel plane and
 /// a second shallow crossing, exercise spline/plane tangent-patch classification.
 /// This STEP is constructed here from our own square sections and control points;
@@ -7202,7 +7194,6 @@ END-ISO-10303-21;
     assert!((remaining - 106969.547419167).abs() < 0.05, "{remaining}");
 }
 
->>>>>>> nguyenhien
 /// Mirroring an open 5-face box across its open boundary plane with `combine: true` closes the
 /// shell into a watertight closed surface body (area 600, volume 0, 1 shell, 0 open edges)
 /// instead of failing with `portable B-rep: shell count`; `surface.stitch` then turns it into a
@@ -7614,8 +7605,6 @@ fn feature_body_selection_split_tool_body_features() {
     let loaded = solidcraft_doc::format::read(&saved).unwrap();
     assert_eq!(loaded.feature(feat_only_id).unwrap().kind.feature_body_ids(), vec![solidcraft_doc::FeatureId(pat_id)]);
 }
-<<<<<<< HEAD
-=======
 
 /// Runs `op` between a plate and a box flush with its lower side, and gives the total volume of
 /// the bodies left. The plate, `height` thick, lies between y 3 and the cubic spline through
@@ -7782,4 +7771,3 @@ fn a_hole_across_two_knots_with_a_fast_strip_between_them_is_still_cut() {
     let (volume, _) = imported_wall_drilled("fast-strip", wall, 17.254, 1.097);
     assert!((volume - 7913.565900279562).abs() < 1e-4, "{volume}");
 }
->>>>>>> nguyenhien

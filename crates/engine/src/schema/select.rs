@@ -94,11 +94,7 @@ impl JsonSchema for SelectItem {
                 variant("occurrence", "A placed component, by its path of occurrence ids.", serde_json::json!({"path": {"type": "array", "items": count()}}), &["path"]),
                 variant("feature", "A timeline feature, by id.", serde_json::json!({"id": count()}), &["id"]),
                 variant("sketch_curve", "A curve of the active sketch, by id; `sketch` names the sketch it is in.", serde_json::json!({"id": text(), "sketch": {"type": ["integer", "null"], "minimum": 0}}), &["id"]),
-<<<<<<< HEAD
-                variant("sketch_point", "A point of the active sketch, by id.", serde_json::json!({"id": text()}), &["id"]),
-=======
                 variant("sketch_point", "A point of the active sketch, by id; `sketch` names the sketch it is in.", serde_json::json!({"id": text(), "sketch": {"type": ["integer", "null"], "minimum": 0}}), &["id"]),
->>>>>>> nguyenhien
                 variant("sketch_midpoint", "The midpoint of a line of the active sketch, by id.", serde_json::json!({"id": text()}), &["id"]),
                 variant("external_sketch_curve", "A curve of another sketch.", serde_json::json!({"sketch": count(), "id": text()}), &["sketch", "id"]),
                 variant("external_sketch_point", "A point of another sketch.", serde_json::json!({"sketch": count(), "id": text()}), &["sketch", "id"]),
@@ -197,8 +193,6 @@ pub struct SharpEdgesParams {
     /// Add to the current selection instead of replacing it. Default: false.
     #[serde(default)]
     pub add: Option<bool>,
-<<<<<<< HEAD
-=======
     /// Which of the sharp edges: `convex` (an outward corner, the edges to break or round),
     /// `concave` (an inward corner, where faces meet in a valley) or `any`. Sharp edges that
     /// cannot be classified are in neither and are listed as `unclassified`. Default: any.
@@ -243,7 +237,6 @@ pub enum EdgeConvexity {
     Concave,
     /// Both (the default).
     Any,
->>>>>>> nguyenhien
 }
 
 /// Select the closed loop of edges around a face that holds one edge (#18094): the edges of that

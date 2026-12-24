@@ -686,24 +686,15 @@ pub fn continuity_over_surfaces(
 /// measured as [`continuity_over_surfaces`] measures an edge at `stations` even steps of the
 /// seam's parameter, its ends included: between the surface's two halves split across the middle
 /// of `closes` ([`split`]), each in the surface's own sense, along the first half's boundary row
-<<<<<<< HEAD
-/// at the start of `closes`. Each half meets the seam on one side only, so the drop of a seam
-=======
 /// at the start of `closes`. A rational surface is split and measured as it is (its weights
 /// carried by the split, the seam row a rational curve). Each half meets the seam on one side
 /// only, so the drop of a seam
->>>>>>> nguyenhien
 /// point lands on that side: the first half at its start, the second at its end.
 ///
 /// # Errors
 ///
-<<<<<<< HEAD
-/// [`SolidError::InvalidInput`] for a rational surface, [`Direction::UV`], knots that do
-/// not fit the net, or a domain of no length; those of the split and of
-=======
 /// [`SolidError::InvalidInput`] for [`Direction::UV`], knots that do not fit the net, or a
 /// domain of no length; those of the split and of
->>>>>>> nguyenhien
 /// [`continuity_over_surfaces`].
 pub fn closed_seam_along(
     k: &Kernel,
@@ -711,15 +702,6 @@ pub fn closed_seam_along(
     closes: Direction,
     stations: usize,
 ) -> Result<Vec<ContinuityStation>> {
-<<<<<<< HEAD
-    if surface.is_rational() {
-        return Err(SolidError::invalid_input(
-            OP,
-            "a rational surface's closed seam",
-        ));
-    }
-=======
->>>>>>> nguyenhien
     let (closing, running, degree) = match closes {
         Direction::U => (surface.u_knots(), surface.v_knots(), surface.q()),
         Direction::V => (surface.v_knots(), surface.u_knots(), surface.p()),
@@ -1134,8 +1116,6 @@ mod tests {
         }
         assert!(closed_seam_along(&k, &closed_tube(3), Direction::UV, 9).is_err());
     }
-<<<<<<< HEAD
-=======
 
     /// solidcraft#34063: a rational surface's seam is measured as any other's. The tube on a
     /// whole circle of radius 2 written as four rational quarter arcs (weights 1, √2/2) closes
@@ -1175,5 +1155,4 @@ mod tests {
             assert!(st.measure.jumps[0].abs() < 1e-6, "{st:?}");
         }
     }
->>>>>>> nguyenhien
 }

@@ -38,29 +38,6 @@ pub(crate) fn refine(s: &Face, d: usize, lines: &[f64], across: (f64, f64), rule
     split(lines, &Limits::new(s, d, across, rules, h), max_lines)
 }
 
-<<<<<<< HEAD
-/// Depth-first bisection of the intervals between `starts` until `limits` hold for each; from
-/// two ends, at most one line more than `max_lines`. Each interval starts at the line the one
-/// before it ended at, whose points on the surface it takes.
-fn split(starts: &[f64], limits: &Limits, max_lines: usize) -> Vec<f64> {
-    let Some((&first, ends)) = starts.split_first() else { return Vec::new() };
-    let mut out = vec![first];
-    let mut a = Line::at(first);
-    // `later`: the intervals between `starts` after this one.
-    for (later, &end) in (0..ends.len()).rev().zip(ends) {
-        let mut stack = vec![(Line::at(end), 0u32)];
-        while let Some((b, depth)) = stack.pop() {
-            if depth >= 20 || out.len() + stack.len() + later >= max_lines.max(2) || limits.hold(&a, &b) {
-                out.push(b.x);
-                a = b;
-            } else {
-                let m = 0.5 * (a.x + b.x);
-                stack.push((b, depth + 1));
-                stack.push((Line::at(m), depth + 1));
-            }
-        }
-    }
-=======
 /// Breadth-first bisection of the intervals between `starts` until `limits` hold for each; from
 /// two ends, at most one line more than `max_lines`. Neighbouring intervals share the [`Line`]
 /// where they meet so every line's surface points are evaluated once, and reaching `max_lines`
@@ -86,7 +63,6 @@ fn split(starts: &[f64], limits: &Limits, max_lines: usize) -> Vec<f64> {
     }
     let mut out: Vec<f64> = lines.into_iter().map(|l| l.x).collect();
     out.sort_by(f64::total_cmp);
->>>>>>> nguyenhien
     out
 }
 
@@ -288,8 +264,6 @@ mod tests {
         assert_eq!(refine(&s, 1, &lines, axis, &rules, f64::INFINITY, 10_000), lines);
         assert_eq!(s.evaluated(), kept, "{} lines", lines.len());
     }
-<<<<<<< HEAD
-=======
 
     /// #35050: when a division reaches `max_lines`, breadth-first bisection distributes its lines
     /// across the whole parameter range instead of spending all of them on the start.
@@ -310,5 +284,4 @@ mod tests {
             assert!(count >= 24, "quarter {i} starved: {quarters:?}");
         }
     }
->>>>>>> nguyenhien
 }

@@ -61,20 +61,12 @@ pub fn with_import_store<R>(store: Arc<dyn ImportStore>, f: impl FnOnce() -> R) 
     f()
 }
 
-<<<<<<< HEAD
-/// The installed store, with the key of `text` read selecting `body_index` and healing or not
-/// (`heal`) under this thread's rigor.
-pub(super) fn find(text: &str, body_index: Option<usize>, heal: bool) -> Option<(Arc<dyn ImportStore>, String)> {
-    let store = ON_THREAD.with(|s| s.borrow().clone()).or_else(|| STORE.read().unwrap_or_else(PoisonError::into_inner).clone())?;
-    let key = key(store.identity(), text, body_index, heal, &format!("{:?}", crate::rigor::rigor()));
-=======
 /// The installed store, with the key of `text` read selecting `body_index`, healing or not
 /// (`heal`), and reading closed-shell surface models as surfaces or solids
 /// (`closed_surface_models`) under this thread's rigor.
 pub(super) fn find(text: &str, body_index: Option<usize>, heal: bool, closed_surface_models: bool) -> Option<(Arc<dyn ImportStore>, String)> {
     let store = ON_THREAD.with(|s| s.borrow().clone()).or_else(|| STORE.read().unwrap_or_else(PoisonError::into_inner).clone())?;
     let key = key(store.identity(), text, body_index, heal, closed_surface_models, &format!("{:?}", crate::rigor::rigor()));
->>>>>>> nguyenhien
     Some((store, key))
 }
 
@@ -83,15 +75,9 @@ pub(super) fn find(text: &str, body_index: Option<usize>, heal: bool, closed_sur
 /// 4: bodies keep the material the file states, so an import kept before that is read again.
 const MAGIC: &[u8; 8] = b"SCSTEPI4";
 
-<<<<<<< HEAD
-fn key(identity: &str, text: &str, body_index: Option<usize>, heal: bool, rigor: &str) -> String {
-    let text = Sha256::digest(text.as_bytes());
-    let what = serde_json::json!([MAGIC.as_slice(), identity, format!("{text:x}"), body_index, heal, rigor]);
-=======
 fn key(identity: &str, text: &str, body_index: Option<usize>, heal: bool, closed_surface_models: bool, rigor: &str) -> String {
     let text = Sha256::digest(text.as_bytes());
     let what = serde_json::json!([MAGIC.as_slice(), identity, format!("{text:x}"), body_index, heal, rigor, closed_surface_models]);
->>>>>>> nguyenhien
     format!("{:x}", Sha256::digest(what.to_string().as_bytes()))
 }
 

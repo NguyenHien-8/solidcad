@@ -2534,8 +2534,6 @@ fn inner_copper_sits_inside_the_board_at_its_own_depth() {
     assert!(ys(body("Copper In2.Cu")).iter().any(|y| *y < -8.0), "the In2 pour is on In2");
 }
 
-<<<<<<< HEAD
-=======
 /// Each copper layer is as thick as the board's stackup says (KiCad 10's demo boards have 18 µm
 /// outer and 15.2 µm inner foils); a layer the stackup gives no usable thickness keeps 35 µm.
 #[test]
@@ -2637,7 +2635,6 @@ fn bare_pads_take_the_colour_of_the_board_finish() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn an_overlay_leaves_the_inner_copper_out_and_says_so() {
     let mut load = |_: &str| Err("not used".to_string());
@@ -3161,8 +3158,6 @@ fn a_project_finds_its_board_through_a_link() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
-<<<<<<< HEAD
-=======
 
 fn solder_mask_source(items: &str) -> String {
     format!(
@@ -3628,4 +3623,3 @@ fn embedded_step_components_keep_their_exact_body() {
     assert!(imp.bodies[0].closed && !imp.bodies[0].body.is_mesh());
     assert!((solidcraft_kernel::measure(&imp.bodies[0].body).unwrap().volume - 6000.0).abs() < 1e-6);
 }
->>>>>>> nguyenhien

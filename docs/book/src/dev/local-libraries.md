@@ -144,11 +144,7 @@ It is supplied metadata, not verified permission or a publisher signature. URLs 
 fetched. The default `LicenseRef-User-Provided` does not claim that user data is openly
 licensed. No external art/data is bundled in this slice. Catalog provenance/revisions stay
 in the catalog: values are copied into existing `Look`/`UserMaterial` records without a
-<<<<<<< HEAD
-persistent catalog-origin/update receipt. Card source records and property conditions
-=======
 receipt (a copy from a listed library keeps one: see Copies and receipts). Card source records and property conditions
->>>>>>> nguyenhien
 belong to the card and are copied exactly. Resource embedding and explicit update
 links remain separate work.
 
@@ -261,8 +257,6 @@ design's links follow. After a write the library is read again, as a scan reads 
 command sees the write. The writes are in the plugins' "file" group, and the in-app Assistant asks
 before each one.
 
-<<<<<<< HEAD
-=======
 ### Copies and receipts
 
 ```json
@@ -308,7 +302,6 @@ one list. Every entry copied into a design with `entry` goes first in `library_r
 with why, never left out or forgotten. `library.entry.list` marks a starred material entry
 `favorite: true`. Without the app (the CLI, a headless MCP server) nothing is kept.
 
->>>>>>> nguyenhien
 ## Scope
 
 The catalog carries the document's scalar/opaque `Look` and engineering-card values.

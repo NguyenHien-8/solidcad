@@ -32,11 +32,7 @@ pub trait Exchange: Backend {
 
 /// The record read from and written to STEP, for a kernel built outside this tree that cannot
 /// write the record itself ([`crate::HeldKernel::import`], [`crate::HeldBody::export`]): it
-<<<<<<< HEAD
-/// can cross as STEP instead. STEP stays with the kernel we
-=======
 /// crosses as STEP instead, as the Open CASCADE experiment does. STEP stays with the kernel we
->>>>>>> nguyenhien
 /// ship (`docs/design/kernel-layer.md` §2), so the router installs that kernel's crossing at start
 /// ([`set_step_crossing`]) and an adapter that depends on this crate alone reaches it through
 /// [`step_crossing`]. The crossing is lossy where STEP is (a blend's definition, tolerances per

@@ -61,11 +61,6 @@ pub struct Painted<'a> {
     pub toast: toast::Shown,
 }
 
-<<<<<<< HEAD
-pub fn stack<'a>(
-    ui: &Ui,
-    mut free: Rect,
-=======
 /// One notice of the stack, ready to lay out and draw.
 struct Card<'a> {
     node: &'a Node,
@@ -114,7 +109,6 @@ pub fn stack<'a>(
     ui: &Ui,
     free: Rect,
     fallback: Option<Rect>,
->>>>>>> nguyenhien
     place: toast::Place,
     module: &'a Described,
     sink: &IntentSink,
@@ -122,12 +116,7 @@ pub fn stack<'a>(
     remaining: impl Fn(&str) -> Option<f32>,
 ) -> (Vec<Painted<'a>>, bool) {
     let NodeKind::Feed { entries } = &module.root.kind else { return (Vec::new(), false) };
-<<<<<<< HEAD
-    let mut shown = Vec::new();
-    let mut activated = false;
-=======
     let mut cards = Vec::new();
->>>>>>> nguyenhien
     for name in ["safe_graphics", "stand_up", "usage_stats", "space_mouse_offer", "pen_offer", "wheel_hint", "placement", "status", "computing"] {
         if only.is_some_and(|one| one != name) {
             continue;
@@ -140,11 +129,7 @@ pub fn stack<'a>(
         let close_handle = close.map(|_| format!("toast:{name}:close"));
         let buttons: Vec<_> =
             actions.iter().filter(|n| !matches!(leaf(&n.id), "dismiss" | "messages")).filter_map(|n| Some((n, action(n)?))).collect();
-<<<<<<< HEAD
-        let labels: Vec<_> = buttons
-=======
         let labels = buttons
->>>>>>> nguyenhien
             .iter()
             .map(|(n, a)| {
                 let kind = if n.hints.emphasis == Some(Emphasis::Accent) {
@@ -157,23 +142,12 @@ pub fn stack<'a>(
                 (resolve(&a.label), kind)
             })
             .collect();
-<<<<<<< HEAD
-        let labels: Vec<_> = labels.iter().map(|(s, k)| (s.as_str(), *k)).collect();
-        let tips: Vec<_> = buttons.iter().map(|(_, a)| a.help.as_ref().map(resolve).unwrap_or_default()).collect();
-        let tips: Vec<_> = tips.iter().map(String::as_str).collect();
-=======
         let tips = buttons.iter().map(|(_, a)| a.help.as_ref().map(resolve).unwrap_or_default()).collect();
->>>>>>> nguyenhien
         let countdown = match lifetime {
             Lifetime::Timed { ms } => remaining(name).map(|left| (left, *ms as f64 / 1000.0)),
             Lifetime::Persistent => None,
         };
         let lead = if name == "computing" { toast::Lead::Spinner } else { toast::Lead::Dot(*severity == Severity::Error) };
-<<<<<<< HEAD
-        let extras = toast::Extras { close: close_handle.as_deref(), card_hint: card_hint.as_deref(), countdown, tips: &tips };
-        let painted = toast::show(ui, free, place, resolve(text), lead, &labels, extras);
-        match name {
-=======
         cards.push(Card {
             node,
             name,
@@ -221,21 +195,12 @@ pub fn stack<'a>(
         let kept = kept.filter(|room| cards.get(i..).is_some_and(|rest| fits(*room, rest)));
         let painted = toast::show(ui, kept.unwrap_or(free), place, card.text.clone(), card.lead, &labels, extras);
         match card.name {
->>>>>>> nguyenhien
             "computing" => ui.ctx().request_repaint_after(Duration::from_millis(100)),
             "stand_up" => ui.ctx().request_repaint_after(Duration::from_millis(500)),
             "space_mouse_offer" | "pen_offer" | "wheel_hint" if painted.is_some() => ui.ctx().request_repaint_after(Duration::from_millis(500)),
             _ => {}
         }
         let Some(toast) = painted else { continue };
-<<<<<<< HEAD
-        let clicked = if toast.closed {
-            close
-        } else if toast.card_clicked {
-            card
-        } else {
-            toast.clicked.and_then(|i| buttons.get(i).map(|b| b.0))
-=======
         ui.data_mut(|d| d.insert_temp(drawn, (toast.rect, frame)));
         let clicked = if toast.closed {
             card.close
@@ -243,19 +208,13 @@ pub fn stack<'a>(
             card.card
         } else {
             toast.clicked.and_then(|i| card.buttons.get(i).copied())
->>>>>>> nguyenhien
         };
         if let Some(target) = clicked {
             post(sink, module, &target.id);
             activated = true;
         }
-<<<<<<< HEAD
-        free.max.y = toast.rect.top() - Tokens::get().space_8;
-        shown.push(Painted { id: &node.id, toast });
-=======
         free.max.y = toast.rect.top() - gap;
         shown.push(Painted { id: &card.node.id, toast });
->>>>>>> nguyenhien
     }
     (shown, activated)
 }

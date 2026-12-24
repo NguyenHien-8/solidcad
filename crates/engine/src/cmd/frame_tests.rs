@@ -693,11 +693,7 @@ fn corner_settings_are_taken_and_saved() {
     assert_eq!((*corner, *flip), (CornerType::Butt, true));
     // Saved in the order today's rules lay them (the longer l1 runs through), with no `flip`.
     let members = vec![MemberRef { feature: None, line: l1 }, MemberRef { feature: None, line: l2 }];
-<<<<<<< HEAD
-    assert_eq!(*corners, [CornerOverride { members, kind: CornerType::Mitre, gap: None }]);
-=======
     assert_eq!(*corners, [CornerOverride { members, kind: CornerType::Mitre, gap: None, coped: None }]);
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -1358,8 +1354,6 @@ fn a_coped_box_tube_keeps_slivers_in_the_through_member_radii() {
     assert_eq!(bodies(&mut s).len(), 4);
 }
 
-<<<<<<< HEAD
-=======
 /// One corner coped on its own: an override's `coped` copes that butt only, and on a coped frame
 /// an override's `coped: false` leaves that butt plain. The left post meets the bottom rail at its
 /// start: coped there, its slivers fill the rail's outer radius down to y = 14, while its top end
@@ -1471,7 +1465,6 @@ fn an_auto_corner_fits_plain_by_its_own_coped() {
     assert!((left.2[1] - 20.0).abs() < 1e-3 && (left.3[1] - 386.0).abs() < 1e-3, "{r} {left:?}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_coped_round_tube_is_fishmouthed() {
     let mut s = Session::default();
@@ -7799,8 +7792,6 @@ fn groups_with_a_corner_type_finish_their_corners_together() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Under Auto, round tubes in two groups, the second turned a half turn, build as the same frame
 /// unturned: a round tube's section is the same at any turn, so only its seam could differ.
 #[test]
@@ -7830,7 +7821,6 @@ fn auto_corners_of_round_tubes_in_a_half_turned_group_build() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn copied_grouped_members_keep_global_names_and_the_surviving_groups_names() {
     let mut s = Session::default();
@@ -8507,8 +8497,6 @@ fn a_member_is_coped_to_a_body_and_reads_as_changed() {
     assert!(err.contains("changed after it was made"), "{err}");
 }
 
-<<<<<<< HEAD
-=======
 /// Coped with a gap to a surface body, the member is cut by the body's faces offset by the gap
 /// (`kernel::offset_surface`), so its result names the offset family (#33587): a change to what
 /// the offset makes reaches it. The body is two flat faces in x = 200 across the bar's way,
@@ -8605,7 +8593,6 @@ fn a_member_trimmed_to_a_member_with_a_gap_is_taken_from_its_save() {
     assert_eq!(solidcraft_doc::Model::adopt(&doc, &saved).expect("taken").last_recomputed, 0, "nothing made again");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_member_coped_to_a_channel_with_a_weld_gap_stands_off_every_face_it_meets() {
     // A channel rail with root rounds across the bar's way (given as a body: coped to, not butted against;

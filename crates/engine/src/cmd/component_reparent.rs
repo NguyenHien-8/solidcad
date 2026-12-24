@@ -153,11 +153,7 @@ pub(super) fn reparent(s: &mut Session, p: &Value) -> Result<Value> {
         c.parent = to;
     }
     // Reparenting can change the common ancestor of a feature and its cross-component profile
-<<<<<<< HEAD
-    // sketch; rebase stored `profile_frame` matrices so bodies keep their world position.
-=======
     // sketch (or a Boundary Fill's tools); rebase stored `profile_frame` matrices so bodies keep their world position.
->>>>>>> nguyenhien
     let new_placed = scratch.placed_document();
     let rebased_frames: Vec<(u64, solidcraft_doc::Mat)> = scratch
         .doc
@@ -165,12 +161,7 @@ pub(super) fn reparent(s: &mut Session, p: &Value) -> Result<Value> {
         .iter()
         .filter_map(|f| {
             let m = f.profile_frame?;
-<<<<<<< HEAD
-            let sketch_id = f.kind.constructor_profile_sketch()?;
-            let owner = old_placed.feature(sketch_id)?.component;
-=======
             let owner = solidcraft_doc::frame_source(&old_placed, &s.model.state_before(f.id), f.component, &f.kind)?.component;
->>>>>>> nguyenhien
             let old_lca = old_placed.common_ancestor(f.component, owner);
             let new_lca = new_placed.common_ancestor(f.component, owner);
             if old_lca == new_lca {
@@ -208,9 +199,6 @@ pub(super) fn reparent(s: &mut Session, p: &Value) -> Result<Value> {
                 rebase(&mut face.path);
                 rebase(&mut face.author_path);
             }
-<<<<<<< HEAD
-            FeatureKind::Sketch { plane, .. } | FeatureKind::ConstructionPlane { plane } => {
-=======
             FeatureKind::Sketch { plane, sketch } => {
                 // A projection link names its source placement by path from the design (#34741).
                 for link in &mut sketch.links {
@@ -225,7 +213,6 @@ pub(super) fn reparent(s: &mut Session, p: &Value) -> Result<Value> {
                 }
             }
             FeatureKind::ConstructionPlane { plane } => {
->>>>>>> nguyenhien
                 if let Some(anchor) = crate::cmd::sketch::face::anchor_mut(plane) {
                     rebase(&mut anchor.path);
                     rebase(&mut anchor.author_path);

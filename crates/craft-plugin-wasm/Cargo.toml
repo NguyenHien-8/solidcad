@@ -18,22 +18,12 @@ craft-plugin = { path = "../craft-plugin" }
 serde_json = { workspace = true }
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dependencies]
-<<<<<<< HEAD
-cap-std = "4"
-log = { workspace = true }
-wasmtime = { version = "48.0.12", default-features = false, features = ["call-hook", "component-model", "cranelift", "runtime", "cache", "parallel-compilation", "reexport-wasmparser", "std", "winch"] }
-=======
 cap-std = { workspace = true }
 log = { workspace = true }
 wasmtime = { workspace = true, default-features = false, features = ["call-hook", "component-model", "cranelift", "runtime", "cache", "parallel-compilation", "reexport-wasmparser", "std", "winch"] }
->>>>>>> nguyenhien
 
 [dev-dependencies]
 craft-plugin = { path = "../craft-plugin", features = ["test-support"] }
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dev-dependencies]
-<<<<<<< HEAD
-wat = "1"
-=======
 wat = { workspace = true }
->>>>>>> nguyenhien

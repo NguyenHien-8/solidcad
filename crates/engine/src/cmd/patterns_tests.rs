@@ -389,8 +389,6 @@ fn a_root_pattern_recuts_the_source_component_after_its_plate_grows() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A Circular Pattern of a feature in a component, made with the top level active about the Z
 /// axis, keeps its four copies when the component is moved afterwards, as one made with the
 /// component active does. Plate 120 x 120 x 10 centred on Z, a 20 x 10 x 4 pocket at x = 40.
@@ -972,7 +970,6 @@ fn a_top_level_circular_pattern_in_a_component_moved_without_capture_keeps_its_c
     assert_part_ring(&mut s, part, 4, "reverted");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn rectangular_hole_pattern_warns_for_copies_that_miss_and_clears_after_edit() {
     let mut s = Session::default();
@@ -1812,8 +1809,6 @@ fn rectangular_pattern_total_length_includes_seed_and_keeps_default_spacing() {
     check(&mut incomplete, &[5.0, 29.87, 54.74]);
 }
 
-<<<<<<< HEAD
-=======
 /// Reversed, a total length runs the other way from the original with the same spacing (#36068):
 /// 59.74 mm holding three 10 mm cubes steps by (59.74 - 10) / 2 = 24.87 mm, and 40 mm holding two
 /// steps by 30 mm. Each direction turns on its own, and the original stays where it is.
@@ -1845,7 +1840,6 @@ fn rectangular_pattern_total_length_reverses_each_direction_with_the_same_spacin
     }
 }
 
->>>>>>> nguyenhien
 /// A sphere is 10 mm wide in every direction. Its world AABB projected onto
 /// (3/5, 4/5, 0) would incorrectly give 14 mm; measure the rotated geometry instead.
 #[test]
@@ -2124,8 +2118,6 @@ fn rectangular_pattern_refuses_unusable_extents_atomically() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #9088: a spacing of zero, given with more than one copy, put every copy on the original: a
 /// rectangular pattern by count and spacing built with only a warning that its copies removed no
 /// material, and a path pattern built them all in one place. Both are refused when given, also
@@ -2183,7 +2175,6 @@ fn a_pattern_spacing_of_zero_is_refused() {
     run(&mut s, "solid.pattern.path", json!({"features": ["Hole1"], "path_sketch": "Path", "path": ["l1"], "count": 1, "spacing": 0}));
 }
 
->>>>>>> nguyenhien
 /// A construction axis picked in the dialog comes as its name (#2885): the copies turn about it,
 /// and follow it when it is edited.
 #[test]
@@ -4008,8 +3999,6 @@ fn copies_of_a_join_that_merged_its_targets_join_the_merged_body() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A separate rib is not a support for its own seed. Markers use its fitted height,
 /// and skipped placements reserve their numbers even for a newly fitted copy.
 #[test]
@@ -4043,7 +4032,6 @@ fn new_body_rib_pattern_reconstructs_the_seed_and_names_its_copies() {
     }
 }
 
->>>>>>> nguyenhien
 /// #4593: a rib is the source of a pattern or mirror. Each copy is built again where it is, its
 /// walls run until they meet the body there. An 80 × 80 × 5 plate with a 16 × 16 × 30 boss in the
 /// middle; the rib's triangle (8, 5)-(8, 25)-(30, 5) in the XZ plane, 4 thick, is 880 mm³.
@@ -5812,8 +5800,6 @@ fn circular_pattern_of_a_hole_and_its_chamfers_copies_all_of_them() {
     assert!((v - (v1 - 5.0 * hole)).abs() < 4e-7 * v1, "{v1} -> {v}, expected {}", v1 - 5.0 * hole);
 }
 
-<<<<<<< HEAD
-=======
 /// The volume of a disc r 24, 10 high, with `n` notches r 5 round centres 25 out, cut from
 /// z 2 up, each top edge chamfered 1 mm: the disc, less the notches (`n` lenses of the two
 /// circles, 8 deep) and the chamfers. A chamfer takes 6 - ρ above the point ρ from its notch's
@@ -5867,7 +5853,6 @@ fn a_ring_of_chamfered_notches_builds_when_the_teeth_are_narrower_than_the_chamf
     assert!(rel(v, expected) < 1e-8, "{v}, expected {expected}");
 }
 
->>>>>>> nguyenhien
 /// The features are copied in timeline order, not in the order they were picked in: a chamfer
 /// picked before its hole used to find no edge ("no edge near ...").
 #[test]
@@ -7975,8 +7960,6 @@ fn mirror_and_pattern_still_refuse_the_other_surface_features() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #36178: a pattern or mirror of a Scale is refused, saying to pattern or mirror the scaled body
 /// instead, and doing so works: a sphere of diameter 10 scaled by 2 is 4/3 π 10³ = 4188.79 mm³,
 /// and so is each copy of it.
@@ -8036,7 +8019,6 @@ fn a_refused_copy_of_a_scale_names_only_a_single_body_that_is_still_there() {
     }
 }
 
->>>>>>> nguyenhien
 /// #13278: a mirror of a Thread repeats it on the mirrored hole, whether the hole was mirrored
 /// earlier or is mirrored together with the thread.
 #[test]
@@ -8106,13 +8088,8 @@ fn copies_of_a_tapped_hole_are_threaded() {
             assert_eq!(s.world_state().unwrap().threads.len(), 2, "the hole's thread and its one cutting copy's");
         }
     }
-<<<<<<< HEAD
-    // A copy over a 3 mm thick step has a wall shorter than the thread depth: it is drilled,
-    // threaded along its whole wall with a warning (#30844), and the pattern still evaluates.
-=======
     // A copy over a 3 mm thick step is a through hole: it is drilled and threaded along its
     // whole wall, and that does not keep a warning (#34136). The pattern still evaluates.
->>>>>>> nguyenhien
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 40, "width": 30, "height": 12, "body_name": "Block"}));
     run(&mut s, "solid.box", json!({"length": 20, "width": 30, "height": 9, "corner": [20, 0, 3], "operation": "cut"}));
@@ -8120,17 +8097,11 @@ fn copies_of_a_tapped_hole_are_threaded() {
     run(&mut s, "solid.hole", hole);
     let r = run(&mut s, "solid.pattern.rectangular", json!({"features": ["Hole1"], "dir1": [1, 0, 0], "count1": 2, "spacing1": 20}));
     assert!(r["error"].is_null(), "{r}");
-<<<<<<< HEAD
-    assert!(r.to_string().contains("thread depth 6 mm is longer than the 3 mm wall; threaded along the whole wall"), "{r}");
-=======
     assert!(!r.to_string().contains("threaded along the whole wall"), "{r}");
->>>>>>> nguyenhien
     assert!(!r.to_string().contains("not threaded"), "{r}");
     assert_eq!(s.world_state().unwrap().threads.len(), 2, "the original hole's thread and its copy's");
 }
 
-<<<<<<< HEAD
-=======
 /// #34136: mirroring a through tapped hole whose thread is longer than the plate does not leave
 /// a lasting warning on the mirror. The thread runs the whole wall, which is the right result.
 #[test]
@@ -8158,7 +8129,6 @@ fn a_mirror_of_a_through_tapped_hole_does_not_keep_a_thread_warning() {
     assert_eq!(s.world_state().unwrap().threads.len(), 2, "the exact-depth hole and its mirror");
 }
 
->>>>>>> nguyenhien
 /// #27215: a tapped hole drilled over a bore that is already there removes nothing, and says so.
 /// A thread depth longer than that bore's wall threads the whole wall and says so too (#30844).
 #[test]
@@ -8183,14 +8153,9 @@ fn a_tapped_hole_that_removes_nothing_says_so_and_threads_the_bore_there_is() {
 }
 
 /// #27509: a Hole feature with several spots over bores that are already there says how many of
-<<<<<<< HEAD
-/// its holes remove no material. A spot whose wall is shorter than the thread depth is threaded
-/// along that whole wall, with a warning (#30844).
-=======
 /// its holes remove no material. A spot whose thread is longer than the wall, while the drill
 /// stops inside that wall, is threaded along the whole wall and says so (#30844). The sketch
 /// point sits on the plane above the step, so a 10 mm drill does not come out of the 3 mm wall.
->>>>>>> nguyenhien
 #[test]
 fn a_multi_spot_tapped_hole_threads_a_short_wall_with_a_warning() {
     let mut s = Session::default();
@@ -8204,14 +8169,9 @@ fn a_multi_spot_tapped_hole_threads_a_short_wall_with_a_warning() {
     run(&mut s, "sketch.finish", json!({}));
     // A bore through the 12 mm part and one through the 3 mm step.
     run(&mut s, "solid.hole", json!({"sketch": "Pts", "points": ["a", "b"], "direction": [0, 0, -1], "diameter": 3.3, "depth": 40, "name": "Bores"}));
-<<<<<<< HEAD
-    // Drilled 10 mm it removes nothing. 6 mm of thread: the thick wall takes it, the step's 3 mm
-    // wall is threaded whole.
-=======
     // Drilled 10 mm it removes nothing. 6 mm of thread: the thick wall takes it. The step's wall
     // is 3 mm and the drill, started on the plane above it, stops inside that wall, so the thread
     // past it is still noted.
->>>>>>> nguyenhien
     let r = run(
         &mut s,
         "solid.hole",
@@ -10172,16 +10132,6 @@ fn a_body_pattern_redefined_to_components_stays_in_the_timeline() {
     }
 }
 
-<<<<<<< HEAD
-/// A pattern of picked placements placed once (here two placements of one part) adds them again
-/// once and keeps no timeline feature, so a body pattern redefined into one says so instead of
-/// "did not make a feature" (#22942).
-#[test]
-fn a_body_pattern_redefined_to_picked_placements_says_why_it_is_refused() {
-    let mut s = Session::default();
-    let part = run(&mut s, "component.create", json!({"name": "Part"}));
-    let occurrence = part["occurrence"].as_u64().unwrap();
-=======
 /// A pattern of picked placements placed once (here a placement inside a subassembly's second
 /// placement) adds them again once and keeps no timeline feature, so a body pattern redefined into
 /// one says so instead of "did not make a feature" (#22942). Two placements of one part picked
@@ -10192,30 +10142,18 @@ fn a_body_pattern_redefined_to_picked_placements_says_why_it_is_refused() {
     let mut s = Session::default();
     run(&mut s, "component.create", json!({"name": "Sub"}));
     let part = run(&mut s, "component.create", json!({"name": "Part"}))["occurrence"].as_u64().unwrap();
->>>>>>> nguyenhien
     run(&mut s, "solid.box", json!({"length":10,"width":10,"height":10,"corner":[0,0,0],"body_name":"PartBox"}));
     run(&mut s, "component.activate", json!({"component": 0}));
     run(&mut s, "solid.box", json!({"length":10,"width":10,"height":10,"corner":[30,0,0],"body_name":"Block"}));
     run(&mut s, "solid.pattern.rectangular", json!({"bodies":["Block"],"dir1":[0,0,1],"count1":3,"spacing1":20,"name":"Pattern"}));
-<<<<<<< HEAD
-    // Two placements of one component are not what a pattern of components repeats.
-    let component = s.doc.occurrences.iter().find(|o| o.id == occurrence).unwrap().component;
-    let first = occurrence;
-    let occurrence = run(&mut s, "occurrence.copy", json!({"component": component, "translate": [0, 50, 0]}))["occurrence"].as_u64().unwrap();
-=======
     let sub = run(&mut s, "occurrence.copy", json!({"component": "Sub", "translate": [0, 0, 100]}))["occurrence"].as_u64().unwrap();
     // A placement inside a subassembly's second placement is not what a pattern of components repeats.
->>>>>>> nguyenhien
     let (doc, occurrences) = (s.doc.clone(), s.doc.occurrences.len());
     let err = s
         .execute(
             "timeline.redefine",
             &json!({"feature":"Pattern","command":"solid.pattern.rectangular","params":{
-<<<<<<< HEAD
-                "occurrences":[[first], [occurrence]],"dir1":[0,0,1],"count1":3,"spacing1":20}}),
-=======
                 "occurrences":[[sub, part]],"dir1":[0,0,1],"count1":3,"spacing1":20}}),
->>>>>>> nguyenhien
         )
         .unwrap_err()
         .to_string();
@@ -12162,8 +12100,6 @@ fn rectangular_pattern_zero_direction_gives_clear_error() {
     assert!(err2.contains("second pattern direction must be non-zero and finite"), "{err2}");
 }
 
-<<<<<<< HEAD
-=======
 /// Four identical separated cylinders are related by rigid quarter turns. Each rim
 /// removes the same volume, so four fillets must remove four times the seed's delta.
 #[test]
@@ -12678,7 +12614,6 @@ fn chamfer_pattern_edge_check_work_grows_with_the_copies() {
     assert!(many <= few * 6, "10 copies took {few} exact edge solves, 40 took {many}: more than {}x", 6);
 }
 
->>>>>>> nguyenhien
 /// #28849: `separate_placements` reads the design's frames and placements once, and again after
 /// each separation, instead of for every body; the answers stay the previous code's.
 mod combine_placement_reads {
@@ -12929,11 +12864,7 @@ fn rectangular_pattern_of_a_joined_boss_chamfers_every_copy_in_either_pick_order
 /// #29369: a pattern of a component's first, root-level placement picked by its path
 /// (`occurrences`, as the assistant sends it) is a pattern of that component, as the Pattern
 /// dialog makes it: a named timeline feature, whose copy moves with its seed when a joint moves
-<<<<<<< HEAD
-/// the seed. Two picks of one part are still placed once, and the reply says so.
-=======
 /// the seed. Two picks of one part are a pattern too (#34451), with a copy of each.
->>>>>>> nguyenhien
 #[test]
 fn a_pattern_of_a_first_placement_is_a_feature_whose_copy_follows_its_seed() {
     let mut s = Session::default();
@@ -12970,22 +12901,13 @@ fn a_pattern_of_a_first_placement_is_a_feature_whose_copy_follows_its_seed() {
     for (got, want) in moved.iter().zip([0.0, 50.0, 50.0, 50.0]) {
         assert!((got - want).abs() < 1e-6, "the plate, the seed and its copy move 50 mm: {moved:?}");
     }
-<<<<<<< HEAD
-    // Two placements of the part picked together are placed again once, with no feature, and the
-    // reply says so.
-=======
     // Two placements of the part picked together are a pattern of the part listed twice, one copy
     // of each placement (count 2), with no warning (#34451; before, they were placed once as free
     // placements and the reply said so).
->>>>>>> nguyenhien
     let second = run(&mut s, "occurrence.copy", json!({"component": component, "translate": [0, 0, 200]}))["occurrence"].as_u64().unwrap();
     let features = s.doc.features.len();
     let p = json!({"occurrences": [[shaft], [second]], "dir1": [1, 0, 0], "count1": 2, "spacing1": 40});
     let r = run(&mut s, "solid.pattern.rectangular", p);
-<<<<<<< HEAD
-    assert!(r.get("feature").is_none() && r["warning"].as_str().is_some_and(|w| w.contains("placed once")), "{r}");
-    assert_eq!((s.doc.features.len(), r["occurrences"].as_array().map(Vec::len)), (features, Some(2)));
-=======
     assert!(r["feature"].as_u64().is_some() && r["warning"].is_null(), "{r}");
     assert_eq!((s.doc.features.len(), r["occurrences"].as_array().map(Vec::len)), (features + 1, Some(2)));
 }
@@ -13098,7 +13020,6 @@ fn a_pattern_of_a_placement_in_a_subassembly_is_a_feature_like_a_pattern_of_its_
     let r = run(&mut s, "solid.pattern.rectangular", json!({"occurrences": [[again, inner]], "dir1": [1, 0, 0], "count1": 2, "spacing1": 50}));
     assert!(r["feature"].is_null() && r["warning"].as_str().is_some_and(|w| w.contains("placed once")), "{r}");
     assert_eq!(s.doc.features.len(), features);
->>>>>>> nguyenhien
 }
 
 /// #29369: with a component placed turned active, a picked first placement is placed once, where
@@ -13322,8 +13243,6 @@ fn delete_face_copies_on_split_sides_saved_by_0_63_0_say_they_came_out_different
     assert!(rel(rebuilt, 4000.0) < 1e-9 && faces == 6, "{rebuilt} in {faces} faces");
 }
 
-<<<<<<< HEAD
-=======
 /// `chamfer-copies-nearest-edges-0.65.0.sc` was saved by SolidCraft 0.65.0: a 120 x 40 x 4 plate with
 /// six 10 x 20 slots at a 16 mm pitch, a 1 mm chamfer around the first slot, and three copies of that
 /// chamfer at a 20 mm pitch, which 0.65.0 cut on whichever edges were nearest (42 faces). Opened now,
@@ -13353,7 +13272,6 @@ fn chamfer_pattern_copies_saved_by_0_65_0_on_the_nearest_edges_say_they_came_out
     }
 }
 
->>>>>>> nguyenhien
 /// A grounded `Frame`, a `Plate` on a slider joint `Rail` along X, and a `Shaft` part whose first
 /// placement stands free while its second, 200 mm higher, is joined rigidly to the plate. Returns
 /// the plate's placement, the shaft's component and its two placements.
@@ -13426,8 +13344,6 @@ fn a_pattern_of_a_later_placement_is_a_feature_whose_copy_follows_it() {
     assert!((placed_x(&s, copy) - at).abs() < 1e-9, "{} vs {at}", placed_x(&s, copy));
 }
 
-<<<<<<< HEAD
-=======
 /// #34451: one pattern of two placements of the same part (both picked by their paths) is one
 /// named timeline feature that lists the part once for each and copies each from its own
 /// placement: its copies follow the count parameter, and a placement's copies move with it when a
@@ -13543,7 +13459,6 @@ fn a_pattern_naming_a_part_twice_with_no_placement_picked_keeps_both_listings_co
     assert_eq!(listed(&s, 4), (vec![1, 1], 6), "a quantity change keeps both listings");
 }
 
->>>>>>> nguyenhien
 /// A pattern of a pattern that copies a later placement (a chained pattern, with no seeds of its
 /// own) follows that placement in the joint solve too: with the first placement grounded and the
 /// second on the slider, the chained copies have the second's one degree of freedom and move with
@@ -13584,8 +13499,6 @@ fn a_pattern_of_a_pattern_of_a_later_placement_follows_that_placement_in_the_joi
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #34451: a pattern of a part's two placements picked around another part's (`[Shaft, Plate,
 /// Shaft]`), redefined with a new spacing by the parts' names (as the Pattern dialog sends an edit,
 /// each part named once), keeps its listings in their order: its copies keep their ids, and a joint
@@ -13657,7 +13570,6 @@ fn a_pattern_of_a_pattern_of_two_placements_of_one_part_follows_each_in_the_join
     }
 }
 
->>>>>>> nguyenhien
 /// A pattern of first placements saves no `seeds`, so a design saved before them reads and places
 /// its copies as it did: the file of a pattern of a first placement, marked as saved by a build
 /// without this change, opens to the same design, with its copies in the same places.
@@ -14018,8 +13930,6 @@ fn copies_of_a_closed_surface_loft_stay_surface_bodies() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A 120 x 120 x 10 plate (144000 mm³, 6 faces), the start of the face pattern tests (#32080).
 fn a_face_pattern_plate() -> Session {
     let mut s = Session::default();
@@ -14456,7 +14366,6 @@ fn pattern_join_leaves_earlier_piece(touching: bool) {
     }
 }
 
->>>>>>> nguyenhien
 /// Scale changes the measured width from 10 to 20: pitch changes from 24.87 to
 /// 19.87, so the far face remains at 59.74 from the seed's near face.
 #[test]
@@ -14535,12 +14444,7 @@ fn rectangular_pattern_total_length_refuses_component_selectors() {
     assert_eq!(body_boxes(&mut s), before);
 }
 
-<<<<<<< HEAD
-/// An invalid legacy component pattern must not prevent a later pattern placing
-/// its copies: a 10 mm part at offsets 30 and 60 has its far face at 70.
-=======
 /// An invalid legacy component pattern must not prevent a later pattern placing its copies.
->>>>>>> nguyenhien
 #[test]
 fn rectangular_pattern_total_length_invalid_component_does_not_block_others() {
     let mut s = Session::default();
@@ -14556,12 +14460,6 @@ fn rectangular_pattern_total_length_invalid_component_does_not_block_others() {
         *distance1 = solidcraft_doc::PatternDistance::CountTotal;
         *extent1 = Some("59.74 mm".into());
     }
-<<<<<<< HEAD
-    let error = solidcraft_doc::reconcile_component_patterns(Arc::make_mut(&mut s.doc), &s.model.state()).unwrap_err();
-    assert!(error.to_string().contains("total length requires body or feature seeds"), "{error}");
-    let boxes = body_boxes(&mut s);
-    assert!((boxes.iter().map(|b| b[1][0]).fold(f64::NEG_INFINITY, f64::max) - 70.0).abs() < 1e-6, "{boxes:?}");
-=======
     // Through the app's own refresh: the next pattern places its copy at y = 50, and the design
     // keeps the seed, the failed pattern's copy at x = 20 and the sound one's at 30 and 60.
     let reply = run(&mut s, "solid.pattern.rectangular", json!({"components":["Part"],"dir1":[0,1,0],"count1":2,"spacing1":50}));
@@ -14572,7 +14470,6 @@ fn rectangular_pattern_total_length_invalid_component_does_not_block_others() {
     for (got, want) in corners.iter().zip(want) {
         assert!((got[0] - want[0]).abs() < 1e-6 && (got[1] - want[1]).abs() < 1e-6, "{corners:?}");
     }
->>>>>>> nguyenhien
 }
 
 /// Failed transforms must reach the command reply, including for the pre-existing
@@ -14600,8 +14497,6 @@ fn invalid_component_pattern_reports_transform_reason() {
     assert!(warning.contains(&format!("component pattern {id}:")), "{reply}");
     assert!(warning.contains("the pattern's extent must be greater than zero"), "{reply}");
 }
-<<<<<<< HEAD
-=======
 
 /// A round side (r 20, 10 high) with 18 round pockets (r 2.5) cut through it 20° apart by a
 /// circular pattern whose count is a parameter; Offset Faces moves every strip of the side left
@@ -14744,4 +14639,3 @@ fn offset_faces_on_every_strip_of_a_copied_ring_follow_a_lower_count() {
         assert!(rel(volume(&mut s), want) < 1e-6, "count {count}: {} mm³, expected {want} mm³", volume(&mut s));
     }
 }
->>>>>>> nguyenhien

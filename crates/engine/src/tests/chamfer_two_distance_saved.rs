@@ -110,8 +110,6 @@ fn chamfered_hole_cones_saved_by_0_67_1_open_and_recheck_as_saved() {
     assert!((volume(&mut opened) - saved_volume).abs() < 1e-6 * saved_volume, "kept: {}", volume(&mut opened));
 }
 
-<<<<<<< HEAD
-=======
 /// A radius-100, height-20 cylinder, a separate 20 x 20 x 0.01 plate, and a 2 x 1
 /// rectangle extruded radially from radius 90. The unnamed To point is at radius 100.4,
 /// angle 0.4, z=10; the plate's top is 0.4000001 below it. In 0.67.1 the display
@@ -136,7 +134,6 @@ fn an_unnamed_cylinder_limit_saved_by_0_67_1_says_it_came_out_differently() {
     assert!((volume(&mut opened) - rebuilt).abs() < 1e-6, "exact cylinder limit: {} vs {rebuilt}", volume(&mut opened));
 }
 
->>>>>>> nguyenhien
 /// The design of `root-round-conic-outline-run-out-0.67.1.sc` (#7794): a 60 x 60 x 4 plate with an
 /// upright 6 high on its top, the outline a straight wall from (-10, 0) to (10, 0), a short
 /// straight wall of 1 (narrower than the round) up to (10, 1), a conic arc (a parabola, apex

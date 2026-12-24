@@ -229,12 +229,9 @@ pub struct SkinnedSurfaceOptions<'a> {
     /// used where there are no rails (with rails, `intersections_with_rails` governs);
     /// `None` takes the chord-length parameters, as upstream.
     pub section_params: Option<&'a [f64]>,
-<<<<<<< HEAD
-=======
     /// Not upstream: chord-length parameters as before #33625
     /// ([`SkinBoundaryOptions::homogeneous_spacing`]).
     pub homogeneous_spacing: bool,
->>>>>>> nguyenhien
 }
 
 impl Default for SkinnedSurfaceOptions<'_> {
@@ -250,10 +247,7 @@ impl Default for SkinnedSurfaceOptions<'_> {
             deriv_surfs: None,
             degree: 3,
             section_params: None,
-<<<<<<< HEAD
-=======
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         }
     }
 }
@@ -696,13 +690,10 @@ fn evaluate_1st_derivatives(
     Ok((du, dv))
 }
 
-<<<<<<< HEAD
-=======
 fn surface_derivative_limit(point: Vec3) -> f64 {
     crate::surface::surface::p2::derivative_limit(point)
 }
 
->>>>>>> nguyenhien
 /// `SmCurve::LocalCurveIntersect(domain, other, other_domain, tol, guess, other_guess,
 /// ..)`: whether an intersection was found and its parameter on `rail` (the status is
 /// ignored upstream: a failure is no intersection; `Unported` is propagated).
@@ -1078,10 +1069,7 @@ impl BSplineSurface {
             deriv_surfs,
             degree,
             section_params,
-<<<<<<< HEAD
-=======
             homogeneous_spacing,
->>>>>>> nguyenhien
         } = opts;
         let num_sections = cross_sections.len();
 
@@ -1381,10 +1369,7 @@ impl BSplineSurface {
                     int_params.or_else(|| section_params.map(<[f64]>::to_vec))
                 },
                 kns: nl_knots,
-<<<<<<< HEAD
-=======
                 homogeneous_spacing,
->>>>>>> nguyenhien
             };
             match create_skin_srf_boundary_continuity_mapped(
                 &mut curves,
@@ -1694,8 +1679,6 @@ impl BSplineSurface {
         self.evaluate_impl(uv, highest_u_deriv, highest_v_deriv, flags, true, None)
     }
 
-<<<<<<< HEAD
-=======
     /// Zero-allocation upper-triangular evaluation (`D[i][j]` for `i + j <= order`,
     /// `order <= 3`, `flags.only_upper_half == true`), bit-for-bit identical to
     /// [`BSplineSurface::evaluate`]. Falls back to [`BSplineSurface::evaluate_impl`] only
@@ -1748,7 +1731,6 @@ impl BSplineSurface {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// Preserve the output written before zero-tangent correction reports failure.
     /// `SmSurfaceEval` accessors deliberately read that output after a failed eval.
     pub(crate) fn evaluate_with_partial_output(
@@ -1763,8 +1745,6 @@ impl BSplineSurface {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Stack-allocated fast path for [`BSplineSurface::evaluate`] at order `(1, 1)`
     /// (`only_upper_half = true`): returns `[P, Su, Sv]` without heap allocation on the
     /// common non-polynomial, non-degenerate-tangent path.
@@ -1892,7 +1872,6 @@ impl BSplineSurface {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// `Evaluate` for a caller that ignores its status (as `SmSurface::IsPeriodic`
     /// does): the derivative array as upstream leaves it in `aDerivatives`, also when
     /// the zero-tangent repair fails after the NLib evaluation wrote it (the raw or
@@ -2063,11 +2042,7 @@ impl BSplineSurface {
             let orig_du_len = orig_du.length();
             let orig_dv_len = orig_dv.length();
 
-<<<<<<< HEAD
-            let deriv_lim = crate::surface::surface::p2::derivative_limit(orig_pnt);
-=======
             let deriv_lim = surface_derivative_limit(orig_pnt);
->>>>>>> nguyenhien
 
             // test
             let zero_du = orig_du_len < deriv_lim;

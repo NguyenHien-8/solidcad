@@ -9,10 +9,7 @@
 //! |----------------------------------|---------------------------------------------------|
 //! | [`Curve::length_bound`]          | a line, a circular arc, a B-spline (rational or not) |
 //! | [`Curve::proved_length_at_most`] | the enclosure above, settled rather than narrowed |
-<<<<<<< HEAD
-=======
 //! | [`bspline_centroid_enclosure`]   | certified arc-length centroid box of a B-spline   |
->>>>>>> nguyenhien
 //!
 //! **Settling a limit.** [`Curve::proved_length_at_most`] asks the same enclosure whether the
 //! length is at most a limit, and it stops as soon as the pieces settle that: an enclosure whose
@@ -89,10 +86,7 @@
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::curve::CurveFailure;
-<<<<<<< HEAD
-=======
 use crate::error::query::QueryFailure;
->>>>>>> nguyenhien
 use crate::error::{Failure, Result, SolidError};
 use crate::geom::extent1d::Extent1d;
 use crate::geom::vector3d::Vec3;
@@ -102,10 +96,7 @@ use crate::math::PI;
 use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::math::{gamma, CPoint, NOW, NOZ};
 use crate::surface::side::Bracket;
-<<<<<<< HEAD
-=======
 use cad_geom::interval::{norm3_upper, round_up, Ivl};
->>>>>>> nguyenhien
 
 mod simpson;
 
@@ -342,11 +333,7 @@ impl Curve {
     /// line's [`Line::segment_over`](crate::curve::line::Line::segment_over), the
     /// B-spline-based kinds' evaluated ends within their degree's rounding; `None` for
     /// another kind or a line end without a bound.
-<<<<<<< HEAD
-    pub(super) fn ends_with_rounding(
-=======
     pub(crate) fn ends_with_rounding(
->>>>>>> nguyenhien
         &self,
         k: &Kernel,
         interval: &Extent1d,
@@ -463,8 +450,6 @@ struct H {
     w: f64,
 }
 
-<<<<<<< HEAD
-=======
 /// Maximum B-spline degree kept inline on the stack in [`Span`] (zero heap allocations for
 /// degree <= 7, covering all standard linear, quadratic, cubic, and quintic CAD curves).
 const SPAN_INLINE_P: usize = 7;
@@ -527,7 +512,6 @@ pub(crate) fn raw_knots_exact(raw: &[f64]) -> bool {
     true
 }
 
->>>>>>> nguyenhien
 /// The knot span `j` of a B-spline of degree `p` (rational or not): its control points in
 /// homogeneous difference form, `w_s (P_s - P_0)` and `w_s`, its local knots, and the
 /// rounding of the points and weights read off it by blossoming.
@@ -536,14 +520,6 @@ pub(crate) struct Span {
     /// The span's first control point `P_0`, Euclidean, which the difference form is taken
     /// from.
     origin: Vec3,
-<<<<<<< HEAD
-    /// The knots `t_(j-p+1) ..= t_(j+p)`.
-    knots: Vec<f64>,
-    /// The knot span `[t_j, t_(j+1)]`: a piece within it is blossomed to the rounding bound.
-    start: f64,
-    end: f64,
-    points: Vec<H>,
-=======
     /// Per-component rounding of `origin` (`gamma_1 |origin_k|` when `w0 != 1`, zero otherwise).
     origin_err: Vec3,
     /// The knots `t_(j-p+1) ..= t_(j+p)`.
@@ -552,7 +528,6 @@ pub(crate) struct Span {
     start: f64,
     end: f64,
     points: SpanPoints,
->>>>>>> nguyenhien
     /// The rounding of a homogeneous difference point read off the span (module docs).
     rounding: f64,
     /// The rounding of a weight read off the span.
@@ -573,17 +548,6 @@ fn difference_of_products(a: f64, b: f64, c: f64, d: f64) -> f64 {
 impl Span {
     /// The knot span of `c` that holds `mid`.
     pub(crate) fn of(c: &BSplineCurve, mid: f64) -> Result<Self> {
-<<<<<<< HEAD
-        let p = c.degree()?;
-        let cpts = c.control_points()?;
-        let (unique, mult) = c.knots(None)?;
-        let mut knots = Vec::new();
-        for (t, m) in unique.iter().zip(&mult) {
-            for _ in 0..*m {
-                knots.push(*t);
-            }
-        }
-=======
         let nurb = c.nurb_ref()?;
         let p = nurb.degree();
         let cpts = nurb.cpts();
@@ -603,7 +567,6 @@ impl Span {
             expanded_knots = v;
             &expanded_knots
         };
->>>>>>> nguyenhien
         let bad = || SolidError::invalid_input(OP, "a malformed B-spline");
         let last = cpts.len().checked_sub(1).ok_or_else(bad)?;
         let j = knots
@@ -611,8 +574,6 @@ impl Span {
             .rposition(|&t| t <= mid)
             .ok_or_else(bad)?
             .min(last);
-<<<<<<< HEAD
-=======
         Self::from_window(p, cpts, knots, j)
     }
 
@@ -620,7 +581,6 @@ impl Span {
     /// in already-expanded `knots` and `cpts`.
     fn from_window(p: usize, cpts: &[CPoint], knots: &[f64], j: usize) -> Result<Self> {
         let bad = || SolidError::invalid_input(OP, "a malformed B-spline");
->>>>>>> nguyenhien
         let first = j.checked_sub(p).ok_or_else(bad)?;
         let span = cpts.get(first..=j).ok_or_else(bad)?;
         let c0 = *span.first().ok_or_else(bad)?;
@@ -630,12 +590,7 @@ impl Span {
         }
         let z = |c: &CPoint| if c.z == NOZ { 0.0 } else { c.z };
         let w0 = if rational { c0.w } else { 1.0 };
-<<<<<<< HEAD
-        let mut points = Vec::new();
-        for c in span {
-=======
         let make_h = |c: &CPoint| -> Result<H> {
->>>>>>> nguyenhien
             let w = if rational { c.w } else { 1.0 };
             if !(w.is_finite() && w > 0.0) {
                 return Err(SolidError::invalid_input(OP, "a weight is not positive"));
@@ -646,21 +601,6 @@ impl Span {
                 difference_of_products(c.y, w0, c0.y, w) / w0,
                 difference_of_products(z(c), w0, z(&c0), w) / w0,
             );
-<<<<<<< HEAD
-            points.push(H { x, w });
-        }
-        let local = (j + 1)
-            .checked_sub(p)
-            .and_then(|s| knots.get(s..=j + p))
-            .ok_or_else(bad)?
-            .to_vec();
-        let size = points.iter().fold(0.0_f64, |m, h| m.max(h.x.length()));
-        let (w_min, w_max) = points.iter().fold((f64::INFINITY, 0.0_f64), |(lo, hi), h| {
-            (lo.min(h.w), hi.max(h.w))
-        });
-        // the knot span [t_j, t_(j+1)]: every level's knots l <= t_j and h >= t_(j+1)
-        let (Some(&start), Some(&end)) = (local.get(p.wrapping_sub(1)), local.get(p)) else {
-=======
             Ok(H { x, w })
         };
         let points = if span.len() <= SPAN_INLINE_PTS {
@@ -708,7 +648,6 @@ impl Span {
         // the knot span [t_j, t_(j+1)]: every level's knots l <= t_j and h >= t_(j+1)
         let (Some(&start), Some(&end)) = (local_slice.get(p.wrapping_sub(1)), local_slice.get(p))
         else {
->>>>>>> nguyenhien
             return Err(bad());
         };
         if !(start.is_finite() && end.is_finite() && end > start) {
@@ -728,11 +667,6 @@ impl Span {
         if !(w_min.is_finite() && w_min > 0.0) {
             return Err(bad());
         }
-<<<<<<< HEAD
-        Ok(Self {
-            p,
-            origin: Vec3::new(c0.x / w0, c0.y / w0, z(&c0) / w0),
-=======
         let origin = Vec3::new(c0.x / w0, c0.y / w0, z(&c0) / w0);
         if !(origin.x.is_finite() && origin.y.is_finite() && origin.z.is_finite()) {
             return Err(SolidError::query(OP, QueryFailure::BoundOverflows));
@@ -750,7 +684,6 @@ impl Span {
             p,
             origin,
             origin_err,
->>>>>>> nguyenhien
             knots: local,
             start,
             end,
@@ -761,36 +694,6 @@ impl Span {
         })
     }
 
-<<<<<<< HEAD
-    /// The blossom `b(u_1, .., u_p)` on this span (de Boor's levels with one parameter
-    /// each), homogeneous.
-    fn blossom(&self, u: &[f64]) -> H {
-        let p = self.p;
-        let mut d = self.points.clone();
-        for (r, &ur) in (1..=p).zip(u) {
-            for i in (r..=p).rev() {
-                // global i is j - p + i; its knots t_(j-p+i) and t_(j+1+i-r)
-                let (Some(&lo), Some(&hi)) = (self.knots.get(i - 1), self.knots.get(i + p - r))
-                else {
-                    continue;
-                };
-                let alpha = if hi > lo { (ur - lo) / (hi - lo) } else { 0.0 };
-                let (Some(&x), Some(&y)) = (d.get(i - 1), d.get(i)) else {
-                    continue;
-                };
-                if let Some(slot) = d.get_mut(i) {
-                    *slot = H {
-                        x: x.x * (1.0 - alpha) + y.x * alpha,
-                        w: x.w * (1.0 - alpha) + y.w * alpha,
-                    };
-                }
-            }
-        }
-        d.get(p).copied().unwrap_or(H {
-            x: Vec3::ZERO,
-            w: 1.0,
-        })
-=======
     /// The blossom `b(a, ..., a, b, ..., b)` (`a_count` copies of `a` followed by `p - a_count`
     /// copies of `b`) on this span (de Boor's levels), homogeneous, operating on a stack buffer
     /// for `p <= SPAN_INLINE_P`.
@@ -836,23 +739,11 @@ impl Span {
             let mut d = pts.to_vec();
             run(&mut d)
         }
->>>>>>> nguyenhien
     }
 
     /// The homogeneous Bezier control points of the curve on `[a, b]` within this span.
     fn bezier(&self, a: f64, b: f64) -> Vec<H> {
         (0..=self.p)
-<<<<<<< HEAD
-            .map(|i| {
-                let u: Vec<f64> = (0..self.p)
-                    .map(|s| if s < self.p - i { a } else { b })
-                    .collect();
-                self.blossom(&u)
-            })
-            .collect()
-    }
-
-=======
             .map(|i| self.blossom_ab(a, b, self.p - i))
             .collect()
     }
@@ -908,7 +799,6 @@ impl Span {
         finite.then(|| visit(&out, rounding))
     }
 
->>>>>>> nguyenhien
     /// The Euclidean Bezier control points of the curve on `[a, b]` within this span, whose
     /// convex hull holds the curve there, and the bound of each coordinate's rounding: the
     /// blossomed difference point's and weight's through the division (as
@@ -916,25 +806,7 @@ impl Span {
     /// the sum that puts it back. `None` for a piece outside the span or of no length,
     /// where the rounding bound does not hold, and for numbers not finite.
     pub(crate) fn hull(&self, a: f64, b: f64) -> Option<(Vec<Vec3>, f64)> {
-<<<<<<< HEAD
-        if !(self.start <= a && a < b && b <= self.end) {
-            return None;
-        }
-        let pts = self.bezier(a, b);
-        let (e, ew, wl) = (self.rounding, self.rounding_w, self.w_min);
-        let size = pts.iter().fold(0.0_f64, |m, h| m.max(h.x.length() / h.w));
-        let from = self.origin;
-        let origin = from.x.abs().max(from.y.abs()).max(from.z.abs());
-        let rounding = (e + size * ew) / wl + gamma(2) * size + gamma(2) * (origin + size);
-        let out: Vec<Vec3> = pts.iter().map(|h| from + h.x * (1.0 / h.w)).collect();
-        let finite = rounding.is_finite()
-            && out
-                .iter()
-                .all(|p| p.x.is_finite() && p.y.is_finite() && p.z.is_finite());
-        finite.then_some((out, rounding))
-=======
         self.hull_with(a, b, |pts, rounding| (pts.to_vec(), rounding))
->>>>>>> nguyenhien
     }
 
     /// The homogeneous controls of `[a, b]`, refused outside the span where the rounding
@@ -996,14 +868,6 @@ impl Span {
 
     /// The chord and tangent cone enclosure for the given homogeneous Bezier controls.
     fn cone_piece(&self, a: f64, b: f64, pts: &[H]) -> Piece {
-<<<<<<< HEAD
-        let open = |lower: f64| Piece {
-            a,
-            b,
-            lower,
-            upper: f64::INFINITY,
-            geometric: f64::INFINITY,
-=======
         self.cone_piece_with_phi(a, b, pts).0
     }
 
@@ -1021,7 +885,6 @@ impl Span {
                 },
                 f64::INFINITY,
             )
->>>>>>> nguyenhien
         };
         let (Some(&h0), Some(&h1)) = (pts.first(), pts.last()) else {
             return open(0.0);
@@ -1076,10 +939,7 @@ impl Span {
         // the inputs' rounding carried into a coefficient
         let input = pf * ((2.0 * e * w_max + dh_max * ew) + (e * dw_max + h_max * 2.0 * ew));
         let mut cos_phi = f64::INFINITY;
-<<<<<<< HEAD
-=======
         let mut max_phi = 0.0_f64;
->>>>>>> nguyenhien
         for kk in 0..=n {
             let norm = binom(n, kk);
             let mut v = Vec3::ZERO;
@@ -1124,19 +984,6 @@ impl Span {
                 return open(lower);
             }
             cos_phi = cos_phi.min(det::cos(phi));
-<<<<<<< HEAD
-        }
-        if !(cos_phi.is_finite() && cos_phi > 0.0) {
-            return open(lower);
-        }
-        Piece {
-            a,
-            b,
-            lower,
-            upper: (c + slack) / cos_phi * (1.0 + gamma(8)),
-            geometric: c / cos_phi - c,
-        }
-=======
             max_phi = max_phi.max(phi);
         }
         if !(cos_phi.is_finite() && cos_phi > 0.0 && max_phi.is_finite()) {
@@ -1405,7 +1252,6 @@ impl Span {
             key,
             narrowable,
         })
->>>>>>> nguyenhien
     }
 }
 
@@ -1644,8 +1490,6 @@ fn at_floor(bracket: Bracket, asked: f64, pieces: usize) -> Reached {
     });
     Reached { bracket, refusal }
 }
-<<<<<<< HEAD
-=======
 
 /// One piece `[a, b]` of a knot span for [`bspline_centroid_enclosure`].
 struct CentroidPiece {
@@ -2012,4 +1856,3 @@ mod tests {
         );
     }
 }
->>>>>>> nguyenhien

@@ -451,13 +451,6 @@ pub fn collect_edgeuses(b: &mut Brep, lu: LoopuseId, eu: Option<EdgeuseId>) -> R
         };
 
         // set pEdgeuse useType to SmLoopuse_TYPE and its BackPtr to this Loopuse
-<<<<<<< HEAD
-        let r = b.edgeuse_mut(this)?;
-        r.owner = EdgeuseOwner::Loopuse(Some(lu));
-
-        // quit when finished walking the circular linked list
-        if r.ccw == Some(start) {
-=======
         // Skip the mutable access (and its geometry write-log note) when `owner` already
         // points to `lu`, as on surviving edges during manifold-edge deletion.
         let (owner, next) = {
@@ -470,16 +463,11 @@ pub fn collect_edgeuses(b: &mut Brep, lu: LoopuseId, eu: Option<EdgeuseId>) -> R
 
         // quit when finished walking the circular linked list
         if next == Some(start) {
->>>>>>> nguyenhien
             break;
         }
 
         // increment to the next sibling Edgeuse
-<<<<<<< HEAD
-        cur = r.ccw;
-=======
         cur = next;
->>>>>>> nguyenhien
 
         // reality check - error past 100k edges
         count += 1;
@@ -2468,8 +2456,6 @@ mod tests {
             uv_corner_boundaries(&k, &mut b, LoopId::from_index(0), &domain, 1e-6).unwrap(),
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn collect_edgeuses_skips_unchanged_owner_writes_and_updates_changed_owners() {
@@ -2502,5 +2488,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

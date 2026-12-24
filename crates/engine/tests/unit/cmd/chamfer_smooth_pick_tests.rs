@@ -44,8 +44,6 @@ fn a_rounds_edge_on_a_spline_rim_is_skipped_beside_a_notchs_edges() {
     let took = before - volume(&mut s);
     assert!((took - want).abs() < 1e-4, "took {took}, expected {want}");
 }
-<<<<<<< HEAD
-=======
 
 /// `chamfer-post-seam-0.67.1.sc` was saved by the SolidCraft 0.67.1 release CLI: the rounded bar
 /// (`-25..25 × -10..10 × 0..10` with R10 end cylinders) joined to a height-20 R10 post extruded
@@ -75,4 +73,3 @@ fn a_chamfer_at_a_post_seam_saved_by_0_67_1_says_it_came_out_differently() {
     let (rebuilt_vol, rebuilt_faces) = measure(&mut opened);
     assert!((rebuilt_vol - 16230.653924441).abs() < 1e-3 && rebuilt_faces == 11, "rebuilt: {rebuilt_vol} ({rebuilt_faces} faces)");
 }
->>>>>>> nguyenhien

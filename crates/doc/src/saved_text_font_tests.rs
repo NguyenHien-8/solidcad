@@ -140,10 +140,7 @@ fn missing_font_static_with_curves_keeps_saved_outlines_while_expr_and_path_warn
         height: 6.0,
         angle: 0.0,
         font: None,
-<<<<<<< HEAD
-=======
         color: None,
->>>>>>> nguyenhien
         style: solidcraft_sketch::TextStyle { path: Some(path_id), ..Default::default() },
         exprs: Default::default(),
     };
@@ -165,10 +162,7 @@ fn adopting_saved_model_restores_missing_glyph_warning_without_reevaluation_or_d
         height: 6.0,
         angle: 0.0,
         font: None,
-<<<<<<< HEAD
-=======
         color: None,
->>>>>>> nguyenhien
         style: Default::default(),
         exprs: Default::default(),
     };

@@ -700,8 +700,6 @@ mod tests {
             assert!(count > 0);
         }
     }
-<<<<<<< HEAD
-=======
 
     /// #23996: measure the normal angle across every interior seam of a finished Form. A regular
     /// face gets an exact tensor patch, so its seams are smooth; a face touching a star point (a
@@ -786,7 +784,6 @@ mod tests {
         assert!(star_worst > 1.0, "a star-point seam still kinks today: {star_worst} deg");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn fixed_root_basis_is_linear_and_rechecks_the_geometry_independently() {
         use cad_values::Vec3;

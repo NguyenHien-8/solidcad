@@ -13,8 +13,6 @@ fn fail(why: &str) -> TessError {
     unsupported(format!("guided rectangular charts: {why}"))
 }
 
-<<<<<<< HEAD
-=======
 /// Bit key for exact IEEE-754 `==` on a UV pair: `-0.0` matches `+0.0`. Callers skip NaN.
 fn uv_key([u, v]: [f64; 2]) -> [u64; 2] {
     [
@@ -58,7 +56,6 @@ fn first_fixed_index(
     }
 }
 
->>>>>>> nguyenhien
 /// A full nonperiodic spline rectangle, certified from the actual oriented
 /// linear pcurves, not from a trim's bounding box or sampled proximity.
 fn rectangle(face: &brep::Face, surface: &EvalSurface) -> Result<[[f64; 2]; 2]> {
@@ -175,10 +172,7 @@ pub fn mesh_with_guides(
     let mut output = vec![Vec::new(); guides.len()];
     let mut total = 0usize;
     let mut native_curves = std::collections::BTreeMap::new();
-<<<<<<< HEAD
-=======
     let by_face = guides_by_face(guides, b.faces.len());
->>>>>>> nguyenhien
     for fp in &mut plan.faces {
         let fi = fp.face as usize;
         let face = b
@@ -202,23 +196,12 @@ pub fn mesh_with_guides(
                 spans[1][0] + point[1] * (spans[1][1] - spans[1][0]),
             ]
         };
-<<<<<<< HEAD
-        let indices: Vec<_> = guides
-            .iter()
-            .enumerate()
-            .filter(|(_, guide)| guide.face == fp.face)
-            .map(|(id, _)| id)
-            .collect();
-        let mut paths = Vec::with_capacity(indices.len());
-        for &id in &indices {
-=======
         let indices = by_face
             .get(fi)
             .ok_or_else(|| fail("missing planned face"))?;
         let mut paths = Vec::with_capacity(indices.len());
         let mut first_fixed = None;
         for &id in indices {
->>>>>>> nguyenhien
             let guide = guides.get(id).ok_or_else(|| fail("missing guide"))?;
             let mut path = Vec::with_capacity(guide.points.len());
             for point in &guide.points {
@@ -252,17 +235,9 @@ pub fn mesh_with_guides(
                             .ok_or_else(|| fail("pcurve station does not evaluate"))?;
                         // This exact parameter was merged before native planning,
                         // so it must already be a canonical fixed prefix node.
-<<<<<<< HEAD
-                        let node = fp
-                            .uv
-                            .iter()
-                            .take(fp.fixed.len())
-                            .position(|point| *point == uv)
-=======
                         let map = first_fixed
                             .get_or_insert_with(|| first_fixed_uv(&fp.uv, fp.fixed.len()));
                         let node = first_fixed_index(map, uv)
->>>>>>> nguyenhien
                             .ok_or_else(|| fail("guided station lost its shared fixed node"))?;
                         let native = b
                             .edges
@@ -336,11 +311,7 @@ pub fn mesh_with_guides(
         // fixed world values agree. A fixed/interior disagreement also refuses.
         let mut same = std::collections::BTreeMap::new();
         for (id, uv) in normalized.iter().enumerate() {
-<<<<<<< HEAD
-            let key = uv.map(|value| if value == 0.0 { 0 } else { value.to_bits() });
-=======
             let key = uv_key(*uv);
->>>>>>> nguyenhien
             let native_uv = *fp
                 .uv
                 .get(id)
@@ -501,8 +472,6 @@ fn qualify(
     }
     Ok(())
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -564,4 +533,3 @@ mod tests {
         );
     }
 }
->>>>>>> nguyenhien

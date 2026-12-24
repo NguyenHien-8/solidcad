@@ -116,12 +116,9 @@ const SMALL_NP: usize = 8;
 /// [`SMALL_NP`] for degrees up to cubic.
 const TINY_NP: usize = 4;
 
-<<<<<<< HEAD
-=======
 /// [`TINY_NP`] for degrees up to quadratic (cones, cylinders, spheres, tori, planes).
 const DEG2_NP: usize = 3;
 
->>>>>>> nguyenhien
 /// `NL_BASISFUNCTIONS` (`N = NP`, or `SMALL_NP` / `TINY_NP` for small degrees).
 type BasisFunctions<const N: usize> = [[f64; N]; N];
 
@@ -572,8 +569,6 @@ fn univariate_first<const N: usize>(
     Ok((ku, d0, d1))
 }
 
-<<<<<<< HEAD
-=======
 /// [`univariate_derivs`] for `dr < D` (`dr <= 3`) and degree `pu < N`, using `usize`
 /// stack tables with the exact same arithmetic in the exact same order.
 fn univariate_small<const N: usize, const D: usize>(
@@ -806,7 +801,6 @@ fn univariate_second<const N: usize>(
     Ok((ku, d0, d1, d2))
 }
 
->>>>>>> nguyenhien
 // ---- specialised point helpers ----------------------------------------------------
 
 /// `NI_VectorBlendCPt_specialized`: `b += alpha * a` with `z` / `w` dropped by the
@@ -827,13 +821,6 @@ fn blend_spec(noz: bool, now: bool, alpha: f64, a: CPoint, b: &mut CPoint) {
 }
 
 /// `NI_CPtToPtEuclid_specialized`.
-<<<<<<< HEAD
-fn to_euclid_spec(noz: bool, now: bool, pw: CPoint) -> Vec3 {
-    if !now {
-        let reciprocal_w = 1.0 / pw.w;
-        let z = if !noz { pw.z * reciprocal_w } else { 0.0 };
-        Vec3::new(pw.x * reciprocal_w, pw.y * reciprocal_w, z)
-=======
 #[inline]
 fn to_euclid_spec(noz: bool, now: bool, pw: CPoint) -> Vec3 {
     if !now {
@@ -846,7 +833,6 @@ fn to_euclid_spec(noz: bool, now: bool, pw: CPoint) -> Vec3 {
             let z = if !noz { pw.z * reciprocal_w } else { 0.0 };
             Vec3::new(pw.x * reciprocal_w, pw.y * reciprocal_w, z)
         }
->>>>>>> nguyenhien
     } else {
         let z = if !noz { pw.z } else { 0.0 };
         Vec3::new(pw.x, pw.y, z)
@@ -1242,8 +1228,6 @@ impl Surface {
             let [d0, d1] = sd;
             return Ok(vec![d0.to_vec(), d1.to_vec()]);
         }
-<<<<<<< HEAD
-=======
         if udr == 2 && vdr == 2 && pu <= MAX_DEGREE && qu <= MAX_DEGREE {
             let mut sd = [[Vec3::ZERO; 3]; 3];
             self.second_derivs_into(u, v, ufl, vfl, upper, &mut sd)?;
@@ -1261,7 +1245,6 @@ impl Surface {
                 .map(|row| row.get(..=udr).unwrap_or(&[]).to_vec())
                 .collect());
         }
->>>>>>> nguyenhien
         self.derivs_general(u, v, ufl, vfl, upper, udr, vdr)
     }
 
@@ -1398,12 +1381,9 @@ impl Surface {
                 )
             };
         }
-<<<<<<< HEAD
-=======
         if pu < DEG2_NP && qu < DEG2_NP {
             return span!(DEG2_NP, DEG2_NP);
         }
->>>>>>> nguyenhien
         match (size(pu), size(qu)) {
             (0, 0) => span!(TINY_NP, TINY_NP),
             (0, 1) => span!(TINY_NP, SMALL_NP),
@@ -1417,8 +1397,6 @@ impl Surface {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Upper-triangular surface derivatives `SD[k][l]` (`k + l <= order`, `order <= 3`)
     /// written into `sd` with zero heap allocation (bit-for-bit identical to
     /// [`Surface::derivs`] with `upper = true`, `udr = vdr = order`).
@@ -1813,7 +1791,6 @@ impl Surface {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// [`Surface::first_derivs_into`] for degrees below `N`, rational or not: the
     /// arithmetic of [`Surface::basis_derivs_n`] (its rational recurrence for orders
     /// `k, l <= 1`, each product and sum in its order) and of `derivative_matrix`, fused
@@ -1968,8 +1945,6 @@ impl Surface {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// [`Surface::derivs`] with `udr = vdr = 2` into the caller's 3x3 block `sd`
     /// (`SD[k][l]`, every entry written; entries with `k + l > 2` are zero when `upper`),
     /// with no heap allocation and the exact same arithmetic order (bit-for-bit identical
@@ -2232,7 +2207,6 @@ impl Surface {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// Min-max box of the Euclidean control net (`N_SrfGetBBox`).
     pub fn bbox(&self) -> Result<MinMaxBox> {
         let (n, m, _, _) = self.array_sizes();
@@ -2323,23 +2297,12 @@ impl Surface {
         ufl: Side,
         vfl: Side,
     ) -> Result<PtDerivNormal> {
-<<<<<<< HEAD
-        const OP: &str = "nurbs::srf_nurb::Surface::eval_pt_deriv_normal_fast";
-        // Compute surface derivatives.
-        let sd = self.derivs(u, v, ufl, vfl, true, 1, 1)?;
-
-        // Get point and tangents.
-        let p = sd_at(&sd, 0, 0, OP)?;
-        let su = sd_at(&sd, 1, 0, OP)?;
-        let sv = sd_at(&sd, 0, 1, OP)?;
-=======
         // Compute surface derivatives.
         let mut sd = [[Vec3::ZERO; 2]; 2];
         self.first_derivs_into(u, v, ufl, vfl, true, &mut sd)?;
 
         // Get point and tangents.
         let [[p, sv], [su, _]] = sd;
->>>>>>> nguyenhien
 
         // Get unit tangents and the normal.
         if su.length() <= 0.001 * MODEL_TOL {
@@ -3788,8 +3751,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn second_derivs_into_matches_derivs_bit_for_bit() {
         let surfaces = [
             spline(3, 1, 6, 4, false),
@@ -3865,7 +3826,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn normal_and_type_of_plane() {
         let s = flat();
         let r = s
@@ -4662,8 +4622,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn derivs_upper_into_matches_derivs_general_bit_for_bit() {
@@ -4813,5 +4771,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

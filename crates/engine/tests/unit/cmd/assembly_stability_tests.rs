@@ -47,8 +47,6 @@ fn a_box_on_its_four_corners() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_payload_mass_outside_the_limits_is_named_as_out_of_range_not_as_not_positive() {
     let mut s = Session::default();
     chassis(&mut s);
@@ -64,7 +62,6 @@ fn a_payload_mass_outside_the_limits_is_named_as_out_of_range_not_as_not_positiv
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_payload_moves_the_centre_of_mass() {
     let mut s = crate::session();
     chassis(&mut s);

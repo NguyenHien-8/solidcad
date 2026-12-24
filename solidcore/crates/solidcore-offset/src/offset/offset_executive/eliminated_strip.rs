@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-//! Not upstream: a plane strip between two plane faces (a chamfer) whose inset is empty,
-//! taken out of the offset with its two neighbours' offsets mated across it.
-=======
 //! Not upstream: a plane strip between two plane faces (a chamfer), a band or a sector of
 //! revolution, or a ball's strip across a corner of planes, whose inset is empty, taken out of
 //! the offset with its two neighbours' offsets mated across it.
->>>>>>> nguyenhien
 //!
 //! Upstream: none (solidcore-native).
 //!
@@ -13,10 +8,7 @@
 //! |------|----------|
 //! | [`rails`] | none |
 //! | [`band`] | none |
-<<<<<<< HEAD
-=======
 //! | [`spherical_strip_rails`] | none |
->>>>>>> nguyenhien
 //!
 //! **The event.** A plane face P of one loop, each edge shared with one other face,
 //! has two edges (its rails) on plane faces N1 and N2, both convex, the three planes
@@ -87,8 +79,6 @@
 //! the sector's arcs: the planes beside N1 are mated across it and the arc on N2 shrinks to
 //! their corner.
 //!
-<<<<<<< HEAD
-=======
 //! **Strips of a ball** (solidcraft#34026). A convex face of a ball (centre C, radius R) between
 //! four planes, such as what a ball leaves of a block's upright edge: two opposite planes N1 and
 //! N2 are its rails, the other two cap its ends. Its inset is the ball of radius R - d, and the
@@ -98,7 +88,6 @@
 //! enclosures of the rounding). A rail may be split at the ball's seam; an end may not, and such
 //! a face is offset as any other.
 //!
->>>>>>> nguyenhien
 //! Deviations: none (no upstream counterpart). No recursion.
 //!
 //! References: O. Aichholzer, F. Aurenhammer, D. Alberts, B. Gärtner, "A novel type of
@@ -124,11 +113,7 @@ use crate::query::api_queries::{brep_bounding_box, edge_bounding_box};
 use crate::surface::implicit::{lies_on, off_surface_bound, AnalyticSupport, Implicit};
 use crate::topology::brep::local_operation::{band_axis, Meridian};
 use crate::topology::edge;
-<<<<<<< HEAD
-use crate::topology::edgeuse::{p1 as eu, p2 as eu2};
-=======
 use crate::topology::edgeuse::{p1 as eu, p2 as eu2, p3 as eu3};
->>>>>>> nguyenhien
 use crate::topology::face::{p2 as face2, p4 as face4};
 use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId};
 use solidcore_kernel::eval::ray_tensor::{curve_value, Interval};
@@ -339,11 +324,7 @@ fn clipped_plane_rails(
 
 /// The face beyond edge use `u` of face `p`, where its edge lies on `p` and that one other
 /// face only.
-<<<<<<< HEAD
-fn neighbour(b: &Brep, p: FaceId, u: EdgeuseId) -> Result<Option<(EdgeId, FaceId)>> {
-=======
 pub(super) fn neighbour(b: &Brep, p: FaceId, u: EdgeuseId) -> Result<Option<(EdgeId, FaceId)>> {
->>>>>>> nguyenhien
     let Some(e) = eu::edge(b, u)? else {
         return Ok(None);
     };
@@ -362,12 +343,6 @@ fn is_cylinder(b: &Brep, f: FaceId) -> Result<bool> {
 }
 
 /// What an inset makes of a strip ([`rails`]) that is empty between its rails.
-<<<<<<< HEAD
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Eliminated {
-    /// The neighbours' offsets meet across it: mated along these rails.
-    Mated([EdgeId; 2]),
-=======
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Eliminated {
     /// The neighbours' offsets meet across it: mated along these rails.
@@ -378,7 +353,6 @@ pub(super) enum Eliminated {
         rails: [EdgeId; 2],
         extras: Vec<(EdgeId, EdgeId)>,
     },
->>>>>>> nguyenhien
     /// A sector on a cylinder as thin as the wall, which has no offset either: the corner is
     /// its other neighbours', and no edge runs along the strip's rails.
     WithItsCylinder,
@@ -698,15 +672,12 @@ pub(super) fn rails(
         return Ok(None);
     };
     let uses = eu::loopuse_edgeuses(b, *lu)?;
-<<<<<<< HEAD
-=======
     if matches!(
         face2::surface(b, p)?.map(crate::surface::surface::Surface::kind),
         Some(crate::surface::surface::SurfaceKind::Sphere(_))
     ) {
         return spherical_strip_rails(k, b, p, fu, &uses, d, tan_tol_deg, unmoved);
     }
->>>>>>> nguyenhien
     let [u0, u1, u2, u3] = uses.as_slice() else {
         if uses.len() > 4 && merge_results {
             return clipped_plane_rails(k, b, p, &uses, d, tan_tol_deg, unmoved);
@@ -728,13 +699,10 @@ pub(super) fn rails(
         if e1 == e2 || f1 == f2 || unmoved.contains(&f1) || unmoved.contains(&f2) {
             continue;
         }
-<<<<<<< HEAD
-=======
         // (solidcraft#37004) one of its corners is reentrant
         if super::short_wall::closes(k, b, p, [ua, ub], d, parallel)? {
             return Ok(Some(Eliminated::Mated([e1, e2])));
         }
->>>>>>> nguyenhien
         let (Some(strip), Some(n1), Some(n2)) = (plane(b, p)?, plane(b, f1)?, plane(b, f2)?) else {
             let Some(ridge) = closed_section(k, b, [p, f1, f2], d, tan_tol_deg)? else {
                 continue;
@@ -758,8 +726,6 @@ pub(super) fn rails(
     Ok(None)
 }
 
-<<<<<<< HEAD
-=======
 /// Encloses a stored coordinate by `f64::EPSILON * |x|` so decisions at large absolute
 /// coordinates (where 1 ULP can exceed model tolerance) fail acceptance when straddling.
 fn ivl_stored(x: f64) -> Interval {
@@ -1232,7 +1198,6 @@ fn spherical_strip_rails(
     Ok(None)
 }
 
->>>>>>> nguyenhien
 /// The line of face `f`'s meridian about the axis through `origin` along the unit `axis`,
 /// as a [`Plane`] of the half-plane (x the distance from the axis, z the height along it, y
 /// zero) with its normal out of the material; `None` for a face that is no plane, cylinder
@@ -2254,8 +2219,6 @@ mod tests {
         let got = closed_curved_section(strip, s2, s1, q1, q2, 2.0, parallel, tol).unwrap();
         assert!((got - 28.0_f64.sqrt()).abs() < 1e-12, "got={got}");
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn spherical_strip_eliminates_when_inset_ridge_enters_offset_ball() {
@@ -2431,5 +2394,4 @@ mod tests {
             "at 5e8, 1 ULP exceeds tol so the straddling enclosure must refuse certification"
         );
     }
->>>>>>> nguyenhien
 }

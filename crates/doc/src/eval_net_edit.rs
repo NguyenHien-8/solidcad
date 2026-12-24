@@ -1,12 +1,3 @@
-<<<<<<< HEAD
-//! Evaluation of the control-net edits: Rebuild Surface (`FeatureKind::SurfaceRebuild`,
-//! `kernel::nets::edit_nets`). The body keeps its name, its faces, edges and their names: only
-//! the surfaces of the picked faces, and the trims of the faces beside them, are made again.
-
-use super::*;
-use crate::{NetContinuity, NetCounts};
-use kernel::nets::{Continuity, EditLimits, FaceEdit, NetEdit, NetEditRefused};
-=======
 //! Evaluation of the control-net features: Rebuild Surface (`FeatureKind::SurfaceRebuild`,
 //! `kernel::nets::edit_nets`), whose body keeps its name, its faces, edges and their names (only
 //! the surfaces of the picked faces, and the trims of the faces beside them, are made again); and
@@ -16,7 +7,6 @@ use kernel::nets::{Continuity, EditLimits, FaceEdit, NetEdit, NetEditRefused};
 use super::*;
 use crate::{NetContinuity, NetCounts, NetData};
 use kernel::nets::{Continuity, EditLimits, FaceEdit, NetEdit, NetEditRefused, NetInput, NetSheetRefused};
->>>>>>> nguyenhien
 
 /// The largest tolerance a rebuild takes, in mm: a refit that may move a face farther is not a
 /// rebuild of it.
@@ -126,8 +116,6 @@ pub(super) fn eval(vals: &BTreeMap<String, Value>, f: &Feature, st: &mut ModelSt
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// A saved net as the kernel takes it: the points' coordinates and everything else as saved.
 pub(crate) fn net_input(net: &NetData) -> NetInput {
     NetInput {
@@ -177,16 +165,11 @@ pub(super) fn eval_from_net(f: &Feature, st: &mut ModelState) -> Result<()> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use crate::{DocError, FeatureKind};
     use solidcraft_kernel::KernelError;
-<<<<<<< HEAD
-    use solidcraft_kernel::nets::NetEditRefused;
-=======
     use solidcraft_kernel::nets::{NetEditRefused, NetSheetRefused};
->>>>>>> nguyenhien
 
     /// solidcraft#32569's review: a stopped rebuild is passed on as the kernel's stopped work, as
     /// midsurface passes it on; a refusal stays the design's invalid input, with its code.
@@ -200,8 +183,6 @@ mod tests {
         assert!(matches!(&refusal, DocError::Invalid(w) if w.contains("(argument)")), "{refusal:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// solidcraft#32946's review: a stopped sheet is passed on as the kernel's stopped work, as a
     /// stopped rebuild is; a refusal or a failure stays the design's invalid input, with its code.
     #[test]
@@ -216,7 +197,6 @@ mod tests {
         assert!(matches!(&failure, DocError::Invalid(w) if w.contains("(failed)")), "{failure:?}");
     }
 
->>>>>>> nguyenhien
     /// solidcraft#32569's review: a rebuild's picks are named, and moved back on replay, on its
     /// own body only, so a face of another body touching the pick never takes its name.
     #[test]

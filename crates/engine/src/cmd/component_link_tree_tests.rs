@@ -375,8 +375,6 @@ fn a_saved_assembly_reopens_with_its_subassemblies() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// A part a linked subassembly keeps has no link of its own here: Update Links asked for it
 /// names the subassembly to update, alone or in a list, and changes nothing.
 #[test]
@@ -396,7 +394,6 @@ fn update_links_on_a_part_of_a_linked_subassembly_names_the_subassembly() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn subassemblies_nest_in_subassemblies() {
     let dir = scratch("levels");
@@ -823,8 +820,6 @@ fn breaking_the_link_of_a_flexible_occurrence_keeps_the_components_and_makes_it_
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// Break Link on a linked subassembly says what it takes away (#34020): the joints a flexible
 /// occurrence had from its design, by name, and that the kept components, held by the link
 /// before (by its joints or as one rigid piece), are free to move on their own afterwards.
@@ -853,7 +848,6 @@ fn breaking_the_link_of_a_subassembly_names_the_joints_it_removes_and_frees_the_
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 /// A loop through a flexible occurrence closes by its design's joint: a lever of this design,
 /// turning about the hinge's axis and fixed to the hinge's arm, takes the arm with it, and the
 /// hinge's own joint follows. (A rigid occurrence would have to move as one, and could not.)
@@ -3315,8 +3309,6 @@ fn an_envelope_of_a_kept_component_is_refused_before_anything_is_evaluated() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// The warnings of an Update Links reply that say a linked design holds older bodies of a design
 /// it links itself.
 fn older_nested_notes(reply: &Value) -> Vec<String> {
@@ -3392,7 +3384,6 @@ fn update_links_names_no_older_part_of_a_subassembly_saved_without_linked_bodies
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 /// A part's quantity and part number may be built from its design's parameters. The design that
 /// links it has other parameters, so it takes the values: 2 x 500 + 50 = 1050 mm and `CAB-500`,
 /// then 2 x 700 + 50 = 1450 mm once the source says 700.
@@ -3536,8 +3527,6 @@ fn opening_settles_the_expressions_of_a_saved_old_link_and_update_links_keeps_th
     run(&mut reopened, "component.update_links", json!({}));
     assert_eq!(listed(&mut reopened), (json!("CAB-500"), json!(1050.0)));
 }
-<<<<<<< HEAD
-=======
 
 /// When the source file of a saved old link changed on disk, opening keeps the bodies the design
 /// was saved with and reports `changed: true` without marking the design dirty. Update Links then
@@ -3773,4 +3762,3 @@ fn opening_does_not_settle_link_replaced_between_digest_check_and_update_links_r
     assert!((volume(&mut reopened_top) - 1000.0).abs() < 1e-3);
     assert!(!reopened_top.is_dirty());
 }
->>>>>>> nguyenhien

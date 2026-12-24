@@ -261,11 +261,8 @@ pub(crate) struct PlacementIndex {
     state: std::sync::Arc<solidcraft_doc::ModelState>,
     /// The index into `doc.occurrences` of each (parent component, occurrence id).
     by_parent_id: std::collections::HashMap<(u64, u64), usize>,
-<<<<<<< HEAD
-=======
     /// The parent component of each occurrence id in `doc.occurrences`.
     parent_by_id: std::collections::HashMap<u64, u64>,
->>>>>>> nguyenhien
     /// The occurrence ids of each parent component's children, in document order.
     children: std::collections::HashMap<u64, Vec<u64>>,
     /// The source body names of each component.
@@ -330,17 +327,11 @@ const PLACEMENT_PATHS_CACHED: usize = solidcraft_doc::MAX_PLACEMENTS;
 impl PlacementIndex {
     fn new(doc: &std::sync::Arc<solidcraft_doc::Document>, state: &std::sync::Arc<solidcraft_doc::ModelState>) -> PlacementIndex {
         let mut by_parent_id = std::collections::HashMap::with_capacity(doc.occurrences.len());
-<<<<<<< HEAD
-        let mut children: std::collections::HashMap<u64, Vec<u64>> = std::collections::HashMap::new();
-        let inactive = doc.inactive_pattern_occurrences();
-        for (i, o) in doc.occurrences.iter().enumerate() {
-=======
         let mut parent_by_id = std::collections::HashMap::with_capacity(doc.occurrences.len());
         let mut children: std::collections::HashMap<u64, Vec<u64>> = std::collections::HashMap::new();
         let inactive = doc.inactive_pattern_occurrences();
         for (i, o) in doc.occurrences.iter().enumerate() {
             parent_by_id.entry(o.id).or_insert(o.parent);
->>>>>>> nguyenhien
             if inactive.contains(&o.id) {
                 continue;
             }
@@ -355,10 +346,7 @@ impl PlacementIndex {
             doc: doc.clone(),
             state: state.clone(),
             by_parent_id,
-<<<<<<< HEAD
-=======
             parent_by_id,
->>>>>>> nguyenhien
             children,
             bodies,
             components: doc.components.iter().map(|c| c.id).collect(),
@@ -522,8 +510,6 @@ impl Session {
         for name in self.doc.features.iter().flat_map(|f| f.body_names.iter().chain(&f.kept_names)) {
             gone.remove(name);
         }
-<<<<<<< HEAD
-=======
         self.forget_display_of(&gone);
     }
 
@@ -565,7 +551,6 @@ impl Session {
     }
 
     fn forget_display_of(&mut self, gone: &std::collections::BTreeSet<String>) {
->>>>>>> nguyenhien
         if gone.is_empty() {
             return;
         }
@@ -576,18 +561,12 @@ impl Session {
             before.hidden_bodies.retain(|n| !gone.contains(n));
             before.shown_bodies.retain(|n| !gone.contains(n));
         }
-<<<<<<< HEAD
-        for set in [&mut self.visibility.opacity, &mut self.opacity_base] {
-            let mut opacity = (**set).clone();
-            opacity.rename_bodies(&Default::default(), &gone);
-=======
         // Only the live percentages: a copy's start (`opacity_base`) keeps them, so that taking the
         // copy in sees the removal (`accept_computed`).
         {
             let set = &mut self.visibility.opacity;
             let mut opacity = (**set).clone();
             opacity.rename_bodies(&Default::default(), gone);
->>>>>>> nguyenhien
             if opacity != **set {
                 *set = std::sync::Arc::new(opacity);
             }
@@ -841,16 +820,6 @@ impl Session {
     /// Where component `component`'s first placement is shown: the design's own
     /// ([`solidcraft_doc::Document::component_transform`]) with a joint drag's shown frame over it
     /// ([`Session::drag_moves`]), so what is drawn in the component's frame (its construction
-<<<<<<< HEAD
-    /// geometry) follows the part while it is dragged.
-    pub fn shown_component_transform(&self, component: u64) -> Mat {
-        let moves = self.drag_moves();
-        if moves.is_empty() {
-            return self.doc.component_transform(component);
-        }
-        let mut world = IDENTITY;
-        for id in self.doc.first_path(component) {
-=======
     /// geometry) follows the part while it is dragged. While the active configuration suppresses
     /// that placement, the first one placed now
     /// ([`solidcraft_doc::Document::first_placed_path`]): the world has the component's
@@ -863,7 +832,6 @@ impl Session {
         }
         let mut world = IDENTITY;
         for id in path {
->>>>>>> nguyenhien
             let Some(o) = self.doc.occurrences.iter().find(|o| o.id == id) else { return self.doc.component_transform(component) };
             world = mat_mul(&world, moves.get(&id).unwrap_or(&o.transform));
         }
@@ -1268,14 +1236,10 @@ impl Session {
         out
     }
 
-<<<<<<< HEAD
-    /// Selected authoring placement, or the compatible first-placement frame.
-=======
     /// Selected authoring placement, or the compatible first-placement frame: that of the
     /// component's first placement that is placed now
     /// ([`solidcraft_doc::Document::first_placed_path`]), which is where its sketches are drawn
     /// while the active configuration suppresses its first placement.
->>>>>>> nguyenhien
     pub fn active_component_frame(&self) -> Mat {
         if let Some(path) = &self.active_occurrence_path
             && let Ok(p) = self.occurrence_placement(path)
@@ -1283,18 +1247,6 @@ impl Session {
         {
             return p.world;
         }
-<<<<<<< HEAD
-        let path = self.doc.first_path(self.active_component);
-        self.occurrence_placement(&path).map(|p| p.world).unwrap_or(IDENTITY)
-    }
-
-    /// The active component's placement as occurrence ids from the top: the one it was activated
-    /// at while that still leads to it, else its first. Empty for the design.
-    pub fn active_path(&self) -> Vec<u64> {
-        match &self.active_occurrence_path {
-            Some(path) if self.doc.path_placement(path).is_some_and(|(component, _)| component == self.active_component) => path.clone(),
-            _ => self.doc.first_path(self.active_component),
-=======
         let path = self.doc.first_placed_path(self.active_component);
         match self.occurrence_placement(&path) {
             Ok(p) => p.world,
@@ -1337,14 +1289,10 @@ impl Session {
         match &self.active_occurrence_path {
             Some(path) if self.doc.path_placement(path).is_some_and(|(component, _)| component == self.active_component) => path.clone(),
             _ => self.doc.first_placed_path(self.active_component),
->>>>>>> nguyenhien
         }
     }
 
     pub fn occurrence_visible(&self, path: &[u64]) -> bool {
-<<<<<<< HEAD
-        !self.visibility.hidden_occurrences.iter().any(|hidden| path.starts_with(hidden))
-=======
         !self.visibility.hidden_occurrences.iter().any(|hidden| path.starts_with(hidden)) && !self.occurrence_folder_hidden(path)
     }
 
@@ -1376,7 +1324,6 @@ impl Session {
             }
         }
         false
->>>>>>> nguyenhien
     }
 
     pub fn occurrence_hidden(&self, path: &[u64]) -> bool {
@@ -1578,31 +1525,19 @@ impl Session {
     }
 
     /// The placement a sketch or construction feature is drawn at: the active one while its
-<<<<<<< HEAD
-    /// component is being edited, else the component's first (empty for the design's own).
-=======
     /// component is being edited, else the component's first that is placed now, where the world
     /// state has it (empty for the design's own).
->>>>>>> nguyenhien
     pub fn feature_path(&self, component: u64) -> Vec<u64> {
         match &self.active_occurrence_path {
             _ if component == 0 => Vec::new(),
             Some(p) if self.active_component == component => p.clone(),
-<<<<<<< HEAD
-            _ => self.doc.first_path(component),
-=======
             _ => self.doc.first_placed_path(component),
->>>>>>> nguyenhien
         }
     }
 
     /// Is the placement a sketch or construction feature is drawn at shown?
     pub fn feature_placement_visible(&self, id: u64) -> bool {
-<<<<<<< HEAD
-        if self.visibility.hidden_occurrences.is_empty() {
-=======
         if self.visibility.hidden_occurrences.is_empty() && self.visibility.hidden_folders.is_empty() {
->>>>>>> nguyenhien
             return true;
         }
         let component = self.doc.feature(id).map_or(0, |f| f.component);
@@ -1957,19 +1892,14 @@ impl Session {
             .collect()
     }
 
-<<<<<<< HEAD
-=======
     /// Drops occurrence `id`'s pending move, its records and an exploded view's record of it, as
     /// [`Session::clear_pending_moves_of`] does for several.
->>>>>>> nguyenhien
     pub(crate) fn clear_pending_move(&mut self, id: u64) {
         self.pending_moves.remove(&id);
         self.exploded.remove(&id);
         self.pending_move_records.retain(|r| r.occurrence != id);
     }
 
-<<<<<<< HEAD
-=======
     /// Drops the pending moves of the occurrences `gone` names, and with them an exploded view's
     /// record of them ([`Session::exploded`]): a move made later is the user's own, even one that
     /// lands where the view would show the part (#31065).
@@ -1988,7 +1918,6 @@ impl Session {
     }
 
     /// Drops every pending move, and a shown exploded view's record of them with it.
->>>>>>> nguyenhien
     pub(crate) fn clear_pending_moves(&mut self) {
         self.pending_moves.clear();
         self.exploded.clear();
@@ -2061,10 +1990,7 @@ impl Session {
         if self.active_occurrence_path.as_ref().is_some_and(|p| self.occurrence_placement(p).map_or(true, |p| p.component != self.active_component)) {
             self.active_occurrence_path = None;
         }
-<<<<<<< HEAD
-=======
         self.settle_active_placement();
->>>>>>> nguyenhien
         let selection = std::mem::take(&mut self.selection);
         self.selection = selection.into_iter().filter(|s| !matches!(s, Sel::Occurrence {path} if self.occurrence_placement(path).is_err())).collect();
         // A selected body that is gone cannot be deleted, measured or shown: drop it, so a

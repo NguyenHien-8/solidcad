@@ -505,8 +505,6 @@ fn groups_are_searchable_by_name_and_kind_across_folders_and_placements() {
     assert!(found.iter().all(|row| row["kind"] == "group" && row["key"].as_str() == Some(hardware_key.as_str())));
     assert_eq!(found[0]["path"], json!([occ1]));
     assert_eq!(found[1]["path"], json!([occ2]));
-<<<<<<< HEAD
-=======
 
     // #28059: `"components"` groups are searchable by name and kind too.
     let comp_group = run(&mut s, "browser.group", json!({"folder": "components", "name": "Mounted Brackets", "items": [occ1.to_string()]}))["group"]
@@ -516,7 +514,6 @@ fn groups_are_searchable_by_name_and_kind_across_folders_and_placements() {
     assert_eq!(comp_found["total"], 1, "{comp_found}");
     assert_eq!(comp_found["found"][0]["key"], comp_group.to_string());
     assert_eq!(comp_found["found"][0]["path"], json!([]));
->>>>>>> nguyenhien
 }
 
 /// #28547: a grouped item says which groups hold it, and a key that names nothing in the

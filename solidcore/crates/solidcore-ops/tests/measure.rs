@@ -2842,8 +2842,6 @@ fn a_face_point_clear_of_edges_keeps_no_margin_from_a_seam() {
     assert!((q[0] - 5.0).abs() < 1e-6 && q[1].abs() < 1e-6, "{q:?}");
     assert_eq!(c.counts().unwrap(), [3, 3, 2]);
 }
-<<<<<<< HEAD
-=======
 
 /// Whether each face's normals turn past an angle from a pull (`Body::normals_past`, #35612) on
 /// a 40 × 30 × 20 block with a Ø6 hole through its middle along z, pulled along +z, past a
@@ -2911,4 +2909,3 @@ fn normals_past_an_angle_on_a_holed_block() {
         .normals_past(&order, &faces, [0.0, 0.0, 1.0], 4.0)
         .is_err());
 }
->>>>>>> nguyenhien

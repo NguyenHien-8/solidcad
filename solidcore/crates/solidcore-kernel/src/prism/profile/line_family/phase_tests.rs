@@ -500,8 +500,6 @@ fn failed_numeric_operations_still_consume_the_shared_work_budget() {
         Err(Invalid("geometry work budget exhausted"))
     );
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_parameters_terms_add_up_to_it_exactly() {
@@ -534,4 +532,3 @@ fn a_parameters_terms_add_up_to_it_exactly() {
     let least = dyadic(1, -1074).param(&mut Budget::default()).unwrap();
     assert_eq!(least.terms(), None);
 }
->>>>>>> nguyenhien

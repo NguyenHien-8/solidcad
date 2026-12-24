@@ -70,28 +70,18 @@ fn methods_per_installation() {
     }
 }
 
-<<<<<<< HEAD
-const BASE: &str = "https://github.com/NguyenHien-8/solidcad/releases/download/v9.9.9/";
-=======
 const BASE: &str = "https://github.com/bherbruck/solidcraft/releases/download/v9.9.9/";
->>>>>>> nguyenhien
 
 fn release_with(assets: &[(&str, usize)]) -> Release {
     Release {
         tag: "v9.9.9".into(),
         name: "SolidCraft v9.9.9".into(),
         notes: String::new(),
-<<<<<<< HEAD
-        page: "https://github.com/NguyenHien-8/solidcad/releases/tag/v9.9.9".into(),
-        assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
-        from_feed: false,
-=======
         page: "https://github.com/bherbruck/solidcraft/releases/tag/v9.9.9".into(),
         assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
         from_feed: false,
         translated_notes: None,
         notes_retry_after_s: None,
->>>>>>> nguyenhien
     }
 }
 
@@ -104,10 +94,7 @@ fn net(files: Vec<(String, Vec<u8>)>) -> Net {
     Net {
         feed: None,
         feed_url: None,
-<<<<<<< HEAD
-=======
         cap: None,
->>>>>>> nguyenhien
         get: Arc::new(move |url: &str| find(&files, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))),
         download: Arc::new(move |url: &str, to: &Path, progress: &dyn Fn(u64, Option<u64>) -> bool| {
             let body = find2(&f2, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))?;
@@ -169,10 +156,7 @@ fn an_appimage_is_replaced_only_when_it_verifies() {
     let n = Net {
         feed: None,
         feed_url: None,
-<<<<<<< HEAD
-=======
         cap: None,
->>>>>>> nguyenhien
         get: Arc::new(move |url: &str| {
             let body = find(&files, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))?;
             if url.ends_with(SUMS) {
@@ -205,11 +189,7 @@ fn an_appimage_is_replaced_only_when_it_verifies() {
 }
 
 #[test]
-<<<<<<< HEAD
-fn the_portable_zip_swaps_both_executables() {
-=======
 fn the_portable_zip_swaps_both_executables_and_the_licences() {
->>>>>>> nguyenhien
     let dir = scratch("portable");
     let exe = dir.join("solidcraft.exe");
     std::fs::write(&exe, b"old app").unwrap();
@@ -219,11 +199,7 @@ fn the_portable_zip_swaps_both_executables_and_the_licences() {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
         z.add_directory("solidcraft-9.9.9-windows-x64-portable/", o).unwrap();
-<<<<<<< HEAD
-        for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("README.md", b"readme")] {
-=======
         for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("NOTICE", b"new notice"), ("README.md", b"readme")] {
->>>>>>> nguyenhien
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -237,10 +213,7 @@ fn the_portable_zip_swaps_both_executables_and_the_licences() {
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"new app");
     assert_eq!(std::fs::read(dir.join("solidcraft-cli.exe")).unwrap(), b"new cli");
-<<<<<<< HEAD
-=======
     assert_eq!(std::fs::read(dir.join("NOTICE")).unwrap(), b"new notice");
->>>>>>> nguyenhien
     assert!(!dir.join("staging").join(name).exists(), "the zip is removed");
     // A zip without the app is refused and changes nothing.
     std::fs::write(dir.join("empty.zip"), {
@@ -267,11 +240,7 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
-<<<<<<< HEAD
-        for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli")] {
-=======
         for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli"), ("NOTICE", b"new notice")] {
->>>>>>> nguyenhien
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -283,19 +252,12 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     let out = run(&r, &InstallKind::WindowsExe, &Method::Exe(exe.clone()), "x86_64", &n, &dir.join("staging"), &Progress::default()).unwrap();
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"MZ new app");
-<<<<<<< HEAD
-    // Only the app: no CLI appears beside a lone .exe, and neither the zip nor a part file stays.
-    let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
-    left.sort();
-    assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe"]);
-=======
     let docs_dir = solidcraft_engine::licences::DOCUMENTS_DIR;
     assert_eq!(std::fs::read(dir.join(docs_dir).join("NOTICE")).unwrap(), b"new notice");
     // A lone exe gets its documents in a dedicated folder.
     let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
     left.sort();
     assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe", docs_dir]);
->>>>>>> nguyenhien
     // A zip without the app is refused and changes nothing.
     let empty = dir.join("empty.zip");
     std::fs::write(&empty, {
@@ -383,22 +345,14 @@ fn macos_disk_image_is_quarantined_before_finder_opens_it() {
 fn windows_installer_is_followed_by_the_new_version() {
     let args =
         vec!["/i".to_string(), r"C:\Users\a b\Temp\solidcraft-update\x.msi".to_string(), "/passive".to_string(), "REBOOT=ReallySuppress".to_string()];
-<<<<<<< HEAD
-    let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\SolidCraft\it's.exe"));
-=======
     let result = Path::new(r"C:\Users\a b\Temp\solidcraft-update-result.txt");
     let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\SolidCraft\it's.exe"), result);
->>>>>>> nguyenhien
     assert_eq!(program, PathBuf::from("powershell"));
     assert_eq!(
         out.last().unwrap(),
         &concat!(
-<<<<<<< HEAD
-            r#"Start-Process -FilePath 'msiexec' -ArgumentList '/i','"C:\Users\a b\Temp\solidcraft-update\x.msi"','/passive','REBOOT=ReallySuppress' -Wait; "#,
-=======
             r#"$p = Start-Process -FilePath 'msiexec' -ArgumentList '/i','"C:\Users\a b\Temp\solidcraft-update\x.msi"','/passive','REBOOT=ReallySuppress' -Wait -PassThru; "#,
             r"Set-Content -LiteralPath 'C:\Users\a b\Temp\solidcraft-update-result.txt' -Value ('{0} {1}' -f $p.ExitCode, (Get-Item -LiteralPath 'C:\Program Files\SolidCraft\it''s.exe').LastWriteTimeUtc.Ticks); ",
->>>>>>> nguyenhien
             r"Start-Process -FilePath 'C:\Program Files\SolidCraft\it''s.exe'"
         )
     );
@@ -415,12 +369,6 @@ fn windows_passive_update_always_suppresses_system_reboot() {
     assert_eq!(&args[0..3], ["/i", pkg.to_str().unwrap(), "/passive"]);
     assert!(args.iter().any(|arg| arg == "REBOOT=ReallySuppress"));
     assert_eq!(args.iter().filter(|arg| arg.starts_with("REBOOT=")).count(), 1);
-<<<<<<< HEAD
-    let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\SolidCraft\solidcraft.exe"));
-    assert!(command.last().unwrap().contains("'REBOOT=ReallySuppress'"), "suppression survives the PowerShell relaunch");
-}
-
-=======
     let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\SolidCraft\solidcraft.exe"), Path::new("r.txt"));
     assert!(command.last().unwrap().contains("'REBOOT=ReallySuppress'"), "suppression survives the PowerShell relaunch");
 }
@@ -523,7 +471,6 @@ fn file_ticks_read_what_powershell_writes() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn an_updated_appimage_takes_the_release_file_name() {
     let new = |p: &str| release_named(Path::new(p), "v0.17.0", "x86_64");
@@ -562,11 +509,7 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     let target = dir.join("SolidCraft.AppImage");
     let name = "solidcraft-linux-x86_64.AppImage";
     let shown = release_with(&[(name, 3), (SUMS, 100)]);
-<<<<<<< HEAD
-    let base = "https://github.com/NguyenHien-8/solidcad/releases/download/v10.0.0/";
-=======
     let base = "https://github.com/tangency-labs/solidcraft/releases/download/v10.0.0/";
->>>>>>> nguyenhien
     let feed = serde_json::json!({
         "tag_name": "v10.0.0",
         "assets": [
@@ -586,17 +529,6 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     ] {
         std::fs::write(&target, b"old").unwrap();
         let chosen_base = if expected == "10.0.0" { base } else { BASE };
-<<<<<<< HEAD
-        let feed_path = dir.join("refresh.json");
-        match &answer {
-            Ok(body) => std::fs::write(&feed_path, body).unwrap(),
-            Err(_) => { let _ = std::fs::remove_file(&feed_path); }
-        }
-        let n = Net {
-            feed: Some(feed_path),
-            feed_url: None,
-            get: Arc::new(move |url| {
-=======
         let n = Net {
             feed: None,
             feed_url: None,
@@ -605,7 +537,6 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
                 if url == super::LATEST_API {
                     return answer.clone();
                 }
->>>>>>> nguyenhien
                 assert_eq!(url, format!("{chosen_base}{SUMS}"), "checksums from the chosen release");
                 Ok(format!("{}  {name}\n", hex(if corrupt { b"bad" } else { b"new" })).into_bytes())
             }),
@@ -665,10 +596,7 @@ mod feed {
         let n = Net {
             feed: None,
             feed_url: Some(FEED.into()),
-<<<<<<< HEAD
-=======
             cap: None,
->>>>>>> nguyenhien
             get: Arc::new(move |url| {
                 a.lock().unwrap().push(url.to_string());
                 match url {
@@ -734,10 +662,7 @@ mod feed {
         let n = Net {
             feed: None,
             feed_url: Some(FEED.into()),
-<<<<<<< HEAD
-=======
             cap: None,
->>>>>>> nguyenhien
             get: Arc::new(get),
             download: Arc::new(|_, to, _| std::fs::write(to, b"new").map_err(|e| FetchError::Failed(e.to_string()))),
         };
@@ -794,8 +719,6 @@ mod feed {
         let _ = std::fs::remove_dir_all(target.parent().unwrap());
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn update_max_version_blocks_install_before_package_download() {
@@ -840,4 +763,3 @@ fn update_max_version_failed_tag_refresh_keeps_approved_selection() {
         assert_eq!(progress.selection().unwrap().0.tag, release.tag);
     }
 }
->>>>>>> nguyenhien

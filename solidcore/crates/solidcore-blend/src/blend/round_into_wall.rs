@@ -120,14 +120,11 @@ pub struct WallColumn {
     /// The box below's outline in the face's plane, a rectangle around the loop grown by the
     /// blend's size, corner to corner.
     pub box_corners: [Point3; 4],
-<<<<<<< HEAD
-=======
     /// Not the fork's: for an open run of walls all square to the face, a second outline to
     /// try where the first gives nothing: only [`BESIDE`] of the size past the walls' feet, so
     /// that another opening close beside the walls lies outside it ([`Self::drawn_in`]).
     /// `None` for any other column.
     pub beside: Option<[Point3; 4]>,
->>>>>>> nguyenhien
     /// A point of the loop, for messages.
     pub at: Point3,
     /// How near an edge of the part without the walls is to a picked edge's middle point to be
@@ -154,9 +151,6 @@ pub struct WallColumn {
 /// cosine of the angle between the slope and the face's inward normal): about 0.08 degrees.
 pub const LEANS: f64 = 1e-6;
 
-<<<<<<< HEAD
-impl WallColumn {
-=======
 /// How far past the feet of walls square to their face the outline [`WallColumn::beside`]
 /// reaches, in blend sizes. A blend between such walls ends on them, so any reach past them
 /// will do; another opening nearer than this is not told apart.
@@ -212,7 +206,6 @@ impl WallColumn {
         }
         Ok(false)
     }
->>>>>>> nguyenhien
     /// Whether a wall of the column leans over its face: a half-space whose slope is more than
     /// [`LEANS`] off square to the face. A column of walls all square to the face (a boss, a
     /// cavity's sides) does not.
@@ -696,8 +689,6 @@ fn runs(b: &Brep, feet: &[Foot]) -> Result<Vec<Vec<Foot>>> {
     Ok(groups.into_iter().map(|(_, es)| es).collect())
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a foot of `run` meets an edge of `picked` on face `f` at a vertex: the blend runs
 /// into the walls at its edge's end, where the walls are carried on to cut it off. A run of
 /// walls beside the edge only (the face narrowing along it) is a tapered blend's, not this.
@@ -749,7 +740,6 @@ fn picked_edges_straight(k: &Kernel, b: &Brep, f: FaceId, picked: &[EdgeId]) -> 
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// Not the fork's (T-7242): the column of an open run of planar walls standing on face `f`
 /// (outward normal `up`) at any slope, each carried on through `f` along its own slope: a
 /// [`WallColumn`] with [`WallColumn::half_spaces`]. The box cut above the face goes round the
@@ -772,10 +762,7 @@ fn half_space_column(
     let mut walls = Vec::new();
     let mut near = f64::INFINITY;
     let mut outline = Vec::new();
-<<<<<<< HEAD
-=======
     let mut feet = Vec::new();
->>>>>>> nguyenhien
     for &(g, w) in run {
         let Ok((_, out)) = outward_plane(k, b, w) else {
             return Ok(None);
@@ -813,10 +800,7 @@ fn half_space_column(
         // the wall's material lies against its outward normal
         let into = -out;
         outline.push(WallPiece::Line { a, b: z });
-<<<<<<< HEAD
-=======
         feet.push(WallPiece::Line { a, b: z });
->>>>>>> nguyenhien
         outline.push(WallPiece::Line {
             a: a + into * width,
             b: z + into * width,
@@ -856,8 +840,6 @@ fn half_space_column(
     let Some(box_corners) = box_around(&outline, at, up, size) else {
         return Ok(None);
     };
-<<<<<<< HEAD
-=======
     let square = walls
         .iter()
         .all(|&(_, _, _, _, through, _)| through >= 1.0 - LEANS);
@@ -866,7 +848,6 @@ fn half_space_column(
     } else {
         None
     };
->>>>>>> nguyenhien
     // every half-space reaches well past the box, so their common part within the slab is
     // cut by the walls' planes alone
     let reach = box_corners
@@ -910,10 +891,7 @@ fn half_space_column(
         below,
         above: ABOVE * size,
         box_corners,
-<<<<<<< HEAD
-=======
         beside,
->>>>>>> nguyenhien
         at,
         tolerance: vertex::corner::xsect_tol_3d_of_brep(k, b).max(1e-6 * size.max(1.0)),
         outside: false,
@@ -922,15 +900,6 @@ fn half_space_column(
     }))
 }
 
-<<<<<<< HEAD
-/// Each wall loop a blend of `size` on the edges `picked` runs into, as the column the
-/// application sweeps from it (the module docs). Empty where there is none.
-///
-/// # Errors
-/// [`SolidError::InvalidInput`] for no edges or a size not finite and positive; the kernel's
-/// errors reading the faces, edges and surfaces.
-pub fn plan(k: &Kernel, b: &mut Brep, picked: &[EdgeId], size: f64) -> Result<Vec<WallColumn>> {
-=======
 /// The end points of the edges `picked`.
 ///
 /// # Errors
@@ -985,7 +954,6 @@ pub fn plan(
     size: f64,
     square_runs: bool,
 ) -> Result<Vec<WallColumn>> {
->>>>>>> nguyenhien
     if picked.is_empty() || !(size.is_finite() && size > 0.0) {
         return Err(invalid("no edges, or a size not finite and positive"));
     }
@@ -1039,18 +1007,12 @@ pub fn plan(
                 loops(b, &feet)?
             };
             // feet that close no loop: those on planes are carried on as half-spaces (open
-<<<<<<< HEAD
-            // runs), the rest are not planned. Only a run with a wall leaning over the face is
-            // planned: a run of walls all square to it keeps the executive's answer
-            let leaning = slanted.clone();
-=======
             // runs), the rest are not planned. A run of walls all square to the face is planned
             // only for straight picked edges on it: a curved edge's blend there ends square to
             // the edge, short of the walls (tangency-labs/solidcore#3763), so it keeps the
             // executive's answer
             let leaning = slanted.clone();
             let square_runs = square_runs && picked_edges_straight(k, b, f, picked)?;
->>>>>>> nguyenhien
             let mut open = slanted;
             if found.is_none() {
                 open.extend(planar);
@@ -1065,12 +1027,8 @@ pub fn plan(
                 .fold(0.0_f64, f64::max)
                 + size;
             for run in runs(b, &open)? {
-<<<<<<< HEAD
-                if !run.iter().any(|foot| leaning.contains(foot)) {
-=======
                 let leans = run.iter().any(|foot| leaning.contains(foot));
                 if !(leans || (square_runs && run_meets_picked(b, &run, f, picked)?)) {
->>>>>>> nguyenhien
                     continue;
                 }
                 if let Some(column) = half_space_column(k, b, f, up, &run, picked, size, below)? {
@@ -1159,10 +1117,7 @@ pub fn plan(
                     below,
                     above,
                     box_corners,
-<<<<<<< HEAD
-=======
                     beside: None,
->>>>>>> nguyenhien
                     at,
                     tolerance: vertex::corner::xsect_tol_3d_of_brep(k, b).max(1e-6 * size.max(1.0)),
                     outside,

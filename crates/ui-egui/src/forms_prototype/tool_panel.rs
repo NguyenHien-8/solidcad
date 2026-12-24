@@ -17,10 +17,7 @@ pub(super) enum Mode {
     Bridge,
     Collapse,
     EraseFill,
-<<<<<<< HEAD
-=======
     Extrude,
->>>>>>> nguyenhien
     Fill,
     Flatten,
     MakeCircular,
@@ -41,10 +38,7 @@ impl Mode {
             Self::Bridge => "forms.prototype.bridge",
             Self::Collapse => "forms.prototype.collapse",
             Self::EraseFill => "forms.prototype.erase_and_fill",
-<<<<<<< HEAD
-=======
             Self::Extrude => "cmd.form.extrude",
->>>>>>> nguyenhien
             Self::Fill => "forms.prototype.fill_hole",
             Self::Flatten => "forms.prototype.flatten",
             Self::MakeCircular => "forms.circular.make_circular",
@@ -60,13 +54,10 @@ impl Mode {
             Self::Weld => "forms.prototype.weld",
         }
     }
-<<<<<<< HEAD
-=======
     /// The tools whose source is sketch curves or picked CAD edges.
     fn curve_source(self) -> bool {
         matches!(self, Self::Pipe | Self::Extrude)
     }
->>>>>>> nguyenhien
 }
 struct Pending {
     revision: u64,
@@ -398,11 +389,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
     let mut support = 0;
     let mut support_face = 0;
     let mut support_world = None;
-<<<<<<< HEAD
-    if matches!(mode, Mode::Match | Mode::Surface | Mode::Pipe | Mode::Pull) {
-=======
     if matches!(mode, Mode::Match | Mode::Surface | Mode::Pull) || mode.curve_source() {
->>>>>>> nguyenhien
         let before = form.editing_feature.map_or_else(|| app.session.model.state(), |id| app.session.model.state_before(id));
         let world = match solidcraft_engine::doc::world_state(&app.session.doc, &before) {
             Ok(world) => world,
@@ -419,11 +406,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
             .take(512)
             .map(|b| (b.name.clone(), b.body.face_count()))
             .collect();
-<<<<<<< HEAD
-        if (mode != Mode::Pipe && supports.is_empty()) || (mode == Mode::Match && first_openings.is_empty()) {
-=======
         if (!mode.curve_source() && supports.is_empty()) || (mode == Mode::Match && first_openings.is_empty()) {
->>>>>>> nguyenhien
             let reason = match mode {
                 Mode::Surface => "forms.prototype.surface_required",
                 Mode::Pull => "forms.pull.target_required",
@@ -496,11 +479,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
     let mut state = State {
         repair: form.repair.is_some(),
         surface_mapping: 0,
-<<<<<<< HEAD
-        pipe: (mode == Mode::Pipe).then(|| pipe_panel::Inputs::new(app)),
-=======
         pipe: mode.curve_source().then(|| pipe_panel::Inputs::new(app, mode == Mode::Extrude)),
->>>>>>> nguyenhien
         mirror: (mode == Mode::MakeSymmetric).then(|| mirror_panel::Inputs::new(app)),
         circular: (mode == Mode::MakeCircular).then(|| circular_panel::Inputs::new(app)),
         pull: (mode == Mode::Pull).then(pull_panel::Inputs::new),
@@ -518,11 +497,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
         } else {
             form.matching.as_ref().map_or(0, |m| m.config.order)
         },
-<<<<<<< HEAD
-        match_wire: mode == Mode::Pipe,
-=======
         match_wire: mode.curve_source(),
->>>>>>> nguyenhien
         match_tolerances: ["0.001 mm".into(), "0.1".into(), "0.01".into()],
         other_forms,
         other: 0,
@@ -558,11 +533,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
         pending: None,
         error: None,
     };
-<<<<<<< HEAD
-    if mode == Mode::Pipe {
-=======
     if mode.curve_source() {
->>>>>>> nguyenhien
         pipe_panel::select_source(app, &mut state, support_world.as_ref());
         if !pipe_panel::has_sources(&state) {
             app.set_status(tr!(app, "forms.prototype.pipe_source_required").to_owned(), true);
@@ -575,12 +546,8 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
         // clicked there has another index. Pull needs that only on a Form Surface: any other
         // Form's context shows every body whole already, and is not built anew for it.
         let on_surface = app.session.forms_prototype.as_ref().is_some_and(|f| f.profile.is_some());
-<<<<<<< HEAD
-        app.forms_prototype.matching_preview = matches!(mode, Mode::Match | Mode::Surface | Mode::Pipe) || (mode == Mode::Pull && on_surface);
-=======
         app.forms_prototype.matching_preview =
             matches!(mode, Mode::Match | Mode::Surface) || mode.curve_source() || (mode == Mode::Pull && on_surface);
->>>>>>> nguyenhien
         app.forms_prototype.mirror_face_pick = false;
         app.forms_prototype.tools = Default::default();
         app.forms_prototype.elements.clear();
@@ -590,11 +557,7 @@ pub(super) fn start(app: &mut SolveApp, mode: Mode) {
     }
 }
 fn params(app: &SolveApp, state: &State) -> Result<serde_json::Value, String> {
-<<<<<<< HEAD
-    if state.mode == Mode::Pipe {
-=======
     if state.mode.curve_source() {
->>>>>>> nguyenhien
         return pipe_panel::params(app, state);
     }
     if state.mode == Mode::MakeSymmetric {
@@ -777,11 +740,7 @@ fn show_body(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
     if state.mode == Mode::Collapse && app.session.forms_prototype.as_ref().is_some_and(|form| form.hierarchy.is_some()) {
         ui.add(egui::Label::new(tr!(app, "forms.collapse.help")).wrap());
     }
-<<<<<<< HEAD
-    if state.mode == Mode::Pipe {
-=======
     if state.mode.curve_source() {
->>>>>>> nguyenhien
         pipe_panel::show(app, ui, state);
     }
     if state.mode == Mode::MakeSymmetric {
@@ -1089,22 +1048,14 @@ pub(super) fn pointer(app: &mut SolveApp, ui: &egui::Ui, proj: &Proj, input: &cr
         app.forms_prototype.tool_panel = Some(state);
         return;
     }
-<<<<<<< HEAD
-    if state.mode == Mode::Pipe {
-=======
     if state.mode.curve_source() {
->>>>>>> nguyenhien
         pipe_panel::overlay(app, ui, proj, &state);
         if !pipe_panel::cad(&state) {
             app.forms_prototype.tool_panel = Some(state);
             return;
         }
     }
-<<<<<<< HEAD
-    if !matches!(state.mode, Mode::Match | Mode::Surface | Mode::Pipe) {
-=======
     if !(matches!(state.mode, Mode::Match | Mode::Surface) || state.mode.curve_source()) {
->>>>>>> nguyenhien
         app.forms_prototype.tool_panel = Some(state);
         return;
     }
@@ -1153,15 +1104,9 @@ pub(super) fn pointer(app: &mut SolveApp, ui: &egui::Ui, proj: &Proj, input: &cr
         None
     };
     if input.primary_pressed
-<<<<<<< HEAD
-        && let Some((_, source, face, edge)) = hit.filter(|(_, _, _, edge)| state.mode != Mode::Pipe || edge.is_some())
-    {
-        if state.mode == Mode::Pipe {
-=======
         && let Some((_, source, face, edge)) = hit.filter(|(_, _, _, edge)| !state.mode.curve_source() || edge.is_some())
     {
         if state.mode.curve_source() {
->>>>>>> nguyenhien
             pipe_panel::picked(&mut state);
         }
         if state.support != source {
@@ -1188,11 +1133,7 @@ pub(super) fn pointer(app: &mut SolveApp, ui: &egui::Ui, proj: &Proj, input: &cr
                 entry == i && if state.match_wire { e == Some(edge) } else { entry_faces(&app.forms_prototype.context.entries[i].mesh, edge, face) }
             });
             let highlight = selected
-<<<<<<< HEAD
-                && if state.mode == Mode::Pipe {
-=======
                 && if state.mode.curve_source() {
->>>>>>> nguyenhien
                     pipe_panel::highlight(&state, edge)
                 } else if state.match_wire && !state.support_edges.is_empty() {
                     state.support_edges.contains(&edge)
@@ -1371,11 +1312,7 @@ pub(super) fn wait_for_worker(app: &mut SolveApp) {
         super::wait_for_answer(&mut pending.done);
     }
 }
-<<<<<<< HEAD
-#[cfg(all(test, not(target_arch = "wasm32")))]
-=======
 #[cfg(not(target_arch = "wasm32"))]
->>>>>>> nguyenhien
 /// A preview is in flight from the moment its request changes: while it waits out the typing pause or
 /// for the command worker (`desired` ahead of `applied`, not refused) as well as once it runs.
 pub(super) fn in_flight(app: &SolveApp) -> bool {
@@ -1853,8 +1790,6 @@ mod tests {
         assert!(!matching(&app));
     }
     #[test]
-<<<<<<< HEAD
-=======
     fn extrude_ribbon_previews_a_sketch_profile_with_expression_fields_and_cancels_to_its_source() {
         let mut app = SolveApp::new(Default::default(), Default::default());
         app.session.execute("sketch.create", &json!({"plane":"XY","name":"Plate"})).unwrap();
@@ -2086,7 +2021,6 @@ mod tests {
         cancel(&mut app);
     }
     #[test]
->>>>>>> nguyenhien
     fn pipe_panel_requires_reselection_for_missing_saved_sketches_and_edges() {
         use solidcraft_engine::doc::forms::{NamedEdge, Pipe, PipeSource};
         use solidcraft_feature_forms::pipe_network::PipeSettings;
@@ -2100,11 +2034,7 @@ mod tests {
 
         let missing_sketch = PipeSource::Sketch { sketch: u64::MAX.into(), curves: vec!["missing".into()] };
         app.session.forms_prototype.as_mut().unwrap().pipe =
-<<<<<<< HEAD
-            Some(Box::new(Pipe { source: missing_sketch, settings: PipeSettings::default(), follow_path: true }));
-=======
             Some(Box::new(Pipe { source: missing_sketch, settings: PipeSettings::default(), follow_path: true, generator: None }));
->>>>>>> nguyenhien
         start(&mut app, Mode::Pipe);
         let source_required = tr!(app, "forms.prototype.pipe_source_required").to_owned();
         let state = app.forms_prototype.tool_panel.take().unwrap();
@@ -2118,22 +2048,14 @@ mod tests {
         edges.push(NamedEdge { name: "missing edge".into(), pick: Vec3::new(1000.0, 1000.0, 1000.0) });
         let missing_edge = PipeSource::Edges { body, edges };
         app.session.forms_prototype.as_mut().unwrap().pipe =
-<<<<<<< HEAD
-            Some(Box::new(Pipe { source: missing_edge.clone(), settings: PipeSettings::default(), follow_path: true }));
-=======
             Some(Box::new(Pipe { source: missing_edge.clone(), settings: PipeSettings::default(), follow_path: true, generator: None }));
->>>>>>> nguyenhien
         start(&mut app, Mode::Pipe);
         let state = app.forms_prototype.tool_panel.take().unwrap();
         assert_eq!(params(&app, &state).unwrap_err(), source_required);
         cancel(&mut app);
 
         app.session.forms_prototype.as_mut().unwrap().pipe =
-<<<<<<< HEAD
-            Some(Box::new(Pipe { source: missing_edge, settings: PipeSettings::default(), follow_path: false }));
-=======
             Some(Box::new(Pipe { source: missing_edge, settings: PipeSettings::default(), follow_path: false, generator: None }));
->>>>>>> nguyenhien
         start(&mut app, Mode::Pipe);
         let mut state = app.forms_prototype.tool_panel.take().unwrap();
         let values = params(&app, &state).unwrap();

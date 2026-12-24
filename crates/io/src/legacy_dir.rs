@@ -6,17 +6,10 @@
 use std::path::{Path, PathBuf};
 
 /// The Linux app id (Flatpak, desktop entry, AppStream, Wayland `app_id`).
-<<<<<<< HEAD
-pub const APP_ID: &str = "io.github.cirnetlab.solidcad";
-/// Every earlier app id, newest first (compatibility shim, docs/compatibility.md): 0.8 until the
-/// move to Tangency Labs used `ai.storyteller.solidcraft`.
-pub const PREVIOUS_APP_IDS: [&str; 2] = ["io.tangencylabs.solidcraft", "ai.storyteller.solidcraft"];
-=======
 pub const APP_ID: &str = "io.tangencylabs.solidcraft";
 /// Every earlier app id, newest first (compatibility shim, docs/compatibility.md): 0.8 until the
 /// move to Tangency Labs used `ai.storyteller.solidcraft`.
 pub const PREVIOUS_APP_IDS: [&str; 1] = ["ai.storyteller.solidcraft"];
->>>>>>> nguyenhien
 
 /// Most files and nesting copied from a legacy folder (it holds preferences, autosaves and
 /// small caches; anything bigger is not ours).
@@ -110,15 +103,9 @@ mod tests {
     #[test]
     fn flatpak_twins_map_our_sandbox_data_to_the_old_app_ids() {
         let home = Path::new("/home/u");
-<<<<<<< HEAD
-        let ours = home.join(".var/app/io.github.cirnetlab.solidcad/data/solidcraft");
-        let id = std::ffi::OsStr::new(APP_ID);
-        assert_eq!(flatpak_twins(&ours, id, home), [home.join(".var/app/io.tangencylabs.solidcraft/data/solidcraft"), home.join(".var/app/ai.storyteller.solidcraft/data/solidcraft")]);
-=======
         let ours = home.join(".var/app/io.tangencylabs.solidcraft/data/solidcraft");
         let id = std::ffi::OsStr::new(APP_ID);
         assert_eq!(flatpak_twins(&ours, id, home), [home.join(".var/app/ai.storyteller.solidcraft/data/solidcraft")]);
->>>>>>> nguyenhien
         // Outside our sandbox folder, or in another app's sandbox, there is nothing to map.
         assert!(flatpak_twins(&home.join(".local/share/solidcraft"), id, home).is_empty());
         assert!(flatpak_twins(&ours, std::ffi::OsStr::new("org.example.Other"), home).is_empty());

@@ -1030,24 +1030,6 @@ fn joined_knots(pieces: &[Stations]) -> (Vec<f64>, Vec<usize>) {
     (knots, mult)
 }
 
-<<<<<<< HEAD
-/// Stitches and orients the B-rep under the identities its faces were made with.
-fn stitch(k: &mut Kernel, b: &mut Brep) -> Result<()> {
-    use crate::query::brep::BrepIdentity;
-    use crate::topology::brep::p5::{stitch_and_orient_with_identity, StitchAndOrientOptions};
-    let key_of: &dyn Fn(EntityRef) -> crate::geom::object::ObjectRef =
-        &crate::topology::loopuse::notify_ref;
-    let keys = |object| crate::topology::brep::p2::caller_cache_key(key_of, object);
-    stitch_and_orient_with_identity(
-        k,
-        b,
-        &StitchAndOrientOptions::default(),
-        Some(BrepIdentity {
-            keys: &keys,
-            ..BrepIdentity::default()
-        }),
-    )
-=======
 /// Stitches and orients the B-rep under the identities its faces were made with. When `exact_tol`
 /// is `Some(t)`, matches edges strictly within `t` so turns near the tolerance boundary stay
 /// separate and thin exposed walls in `(tol, 2 * tol]` are not collapsed; otherwise uses the
@@ -1080,7 +1062,6 @@ fn stitch(
         ),
         None => stitch_and_orient_with_identity(k, b, &StitchAndOrientOptions::default(), identity),
     }
->>>>>>> nguyenhien
 }
 
 /// The common checks of both entry points; the unit axis.
@@ -2027,8 +2008,6 @@ fn sweep_pieces(
     Ok(faces)
 }
 
-<<<<<<< HEAD
-=======
 /// A closed circular section square to the axis has a free seam. If its original
 /// corner is flat under the surface validity check, put it on the
 /// tangential side of the circle: its profile tangent is radial relative to the centre,
@@ -2303,7 +2282,6 @@ fn axial_side(k: &Kernel, piece: &Nurbs, m: &Screw, tolerance: f64) -> Result<Op
     Ok((axial_radius(k, m, &line, tolerance)? > 0.0).then_some(line))
 }
 
->>>>>>> nguyenhien
 /// `screw_sweep` of the fork: both entry points, the motion `m` set but for its radial
 /// direction. Where the turns of the section meet ([`overlap`]), the union is built by
 /// [`sweep_meeting_turns`]; otherwise each wall is built as it always was.
@@ -2317,12 +2295,9 @@ fn sweep(
     if profile.is_empty() {
         return Err(bad("empty profile"));
     }
-<<<<<<< HEAD
-=======
     let section = section_seam(k, profile, m)?;
     let (section, sources) = split_axial_sides(k, section, m, tolerance)?;
     let profile = section.as_slice();
->>>>>>> nguyenhien
     // Each profile curve's wall is built from the motion itself (Stations, screw_wall):
     // turned exactly, lifted within |pitch| / (2 pi) * lift_error(h) of the screw
     // surface, the spans h no wider than that keeps within `tolerance`, nor than an
@@ -2381,8 +2356,6 @@ fn sweep(
     } else {
         overlap::arrange(k, profile, m.o, m.k, m.e, m.pitch, m.turns, tol_b)?
     };
-<<<<<<< HEAD
-=======
     let split_edges_with_vertices =
         (meeting.is_none() && walls_layout == Walls::Joined) || axial.iter().any(|&a| a);
     // Well-separated non-meeting turns keep the standard stitch. Near-meeting turns (within a few
@@ -2411,7 +2384,6 @@ fn sweep(
             })
         }
     };
->>>>>>> nguyenhien
     let faces = match meeting {
         None => sweep_pieces(
             k,
@@ -2438,11 +2410,6 @@ fn sweep(
             )?
         }
     };
-<<<<<<< HEAD
-    stitch(k, &mut brep)?;
-    brep.refresh_cached_topology();
-    Ok(ScrewSweep { brep, walls: faces })
-=======
     stitch(k, &mut brep, stitch_tol, split_edges_with_vertices)?;
     brep.refresh_cached_topology();
     // each wall's curve as the caller numbered them, not as the profile was cut
@@ -2451,7 +2418,6 @@ fn sweep(
         .map(|(face, c)| Ok((face, *at(&sources, c)?)))
         .collect::<Result<Vec<_>>>()?;
     Ok(ScrewSweep { brep, walls })
->>>>>>> nguyenhien
 }
 
 /// A screw sweep's solid and the wall faces it was built from, each with the index in the
@@ -2506,8 +2472,6 @@ mod tests {
     use super::*;
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_transverse_disc_keeps_its_seam_when_the_corner_is_valid() {
         use crate::nurbs::b_spline_curve::NurbCircleParam;
 
@@ -2580,7 +2544,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn screw_section_follows_the_cylinder_extension_in_both_orders() {
         use crate::math::Point2;
         use crate::surface::cone::Cone;

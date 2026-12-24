@@ -1266,8 +1266,6 @@ fn rect(h: &mut crate::scenario::Harness, count: &str, spacing: &str, count2: &s
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn offset_free_ends_is_opt_in_for_each_use() {
     let mut h = Harness::new();
     h.app.home.open = false;
@@ -1294,7 +1292,6 @@ fn offset_free_ends_is_opt_in_for_each_use() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn two_sided_offset_shows_a_dimension_for_each_distance() {
     let (mut h, id) = open("sketch.offset");
     {

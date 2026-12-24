@@ -126,24 +126,16 @@ pub(crate) struct Hits {
     joint_origins: HashSet<String>,
     canvases: HashSet<ObjectId>,
     features: HashMap<Vec<u64>, HashSet<u64>>,
-<<<<<<< HEAD
-    /// Matching browser group ids of each placement, in Bodies, Sketches and Construction.
-    groups: HashMap<Vec<u64>, [HashSet<ObjectId>; 3]>,
-=======
     /// Matching browser group ids of each placement, in Bodies, Sketches, Construction and Components.
     groups: HashMap<Vec<u64>, [HashSet<ObjectId>; 4]>,
->>>>>>> nguyenhien
 }
 
 fn folder_index(folder: &str) -> usize {
     match folder {
         "bodies" => 0,
         "sketches" => 1,
-<<<<<<< HEAD
-=======
         "construction" => 2,
         "components" => 3,
->>>>>>> nguyenhien
         _ => 2,
     }
 }
@@ -298,14 +290,9 @@ impl Hits {
     }
 
     /// Something Hide others can keep shown: a body, a placement (with its bodies), or a bodies
-<<<<<<< HEAD
-    /// group holding at least one body.
-    fn shows_bodies(&self) -> bool {
-=======
     /// or components group holding at least one body. `session` resolves a components group's
     /// placements to their bodies.
     pub(crate) fn shows_bodies(&self, session: &Session) -> bool {
->>>>>>> nguyenhien
         let (Some(doc), Some(state)) = (self.doc.upgrade(), self.state.upgrade()) else { return false };
         self.search.found.iter().any(|f| {
             matches!(f.kind, Kind::Body | Kind::Component)
@@ -314,12 +301,9 @@ impl Hits {
                         doc.browser_groups
                             .iter()
                             .any(|g| g.folder == "bodies" && doc.group_within(g.id, id) && g.item_keys().any(|name| state.body(name).is_some()))
-<<<<<<< HEAD
-=======
                             || component_group_paths(session, id, &f.path)
                                 .iter()
                                 .any(|child| !session.occurrence_bodies(child, true).unwrap_or_default().is_empty())
->>>>>>> nguyenhien
                     }))
         })
     }
@@ -364,11 +348,7 @@ fn kinds_present(app: &SolveApp) -> Vec<Kind> {
         Kind::Joint => !doc.assembly.joints.is_empty() || !doc.assembly.origins.is_empty(),
         Kind::Canvas => !doc.canvases.is_empty(),
         Kind::Feature => doc.features.iter().any(|f| !matches!(f.kind, FeatureKind::Sketch { .. }) && !f.kind.is_construction()),
-<<<<<<< HEAD
-        Kind::Group => doc.browser_groups.iter().any(|g| matches!(g.folder.as_str(), "bodies" | "sketches" | "construction")),
-=======
         Kind::Group => doc.browser_groups.iter().any(|g| matches!(g.folder.as_str(), "bodies" | "sketches" | "construction" | "components")),
->>>>>>> nguyenhien
     };
     Kind::ALL.into_iter().filter(|k| has(*k) || app.tree.search.kinds.contains(k)).collect()
 }
@@ -522,11 +502,7 @@ pub(crate) fn results(app: &mut SolveApp, ui: &mut egui::Ui) {
     let Some(hits) = app.tree.search.hits() else { return };
     let (total, listed, more) = (hits.total(), hits.search.found.len(), hits.search.incomplete);
     // Hide others would hide matches the list left out.
-<<<<<<< HEAD
-    let hide = hits.shows_bodies() && hits.search.complete();
-=======
     let hide = hits.shows_bodies(&app.session) && hits.search.complete();
->>>>>>> nguyenhien
     crate::scenario::publish_rect("browser:search:results", ui.max_rect());
     ui.spacing_mut().item_spacing = vec2(t.space_4, t.space_4);
     if total == 0 {
@@ -599,8 +575,6 @@ fn nothing_found(app: &mut SolveApp, ui: &mut egui::Ui) {
     });
 }
 
-<<<<<<< HEAD
-=======
 /// Placement paths in a `components` browser group (and any nested subgroups) at `base_path`.
 pub(crate) fn component_group_paths(session: &Session, id: ObjectId, base_path: &[u64]) -> Vec<Vec<u64>> {
     let doc = &session.doc;
@@ -622,7 +596,6 @@ pub(crate) fn component_group_paths(session: &Session, id: ObjectId, base_path: 
     out
 }
 
->>>>>>> nguyenhien
 /// The design's names indexed for a placement (`WorldNames`, built from the session's current
 /// state) and that placement's path; `None` for the design itself.
 pub(crate) type Placed<'a> = Option<(&'a WorldNames<'a>, &'a [u64])>;
@@ -686,11 +659,6 @@ pub(crate) fn select_found(app: &mut SolveApp) {
                             items.push(Sel::Body { name });
                         }
                     }
-<<<<<<< HEAD
-                    let doc = &app.session.doc;
-                    let before_marker = doc.marker.unwrap_or(doc.features.len());
-                    for g in doc.browser_groups.iter().filter(|g| g.folder != "bodies" && doc.group_within(g.id, id)) {
-=======
                     for child in component_group_paths(&app.session, id, &f.path) {
                         let sel = Sel::Occurrence { path: child };
                         if !items.contains(&sel) {
@@ -702,7 +670,6 @@ pub(crate) fn select_found(app: &mut SolveApp) {
                     for g in
                         doc.browser_groups.iter().filter(|g| matches!(g.folder.as_str(), "sketches" | "construction") && doc.group_within(g.id, id))
                     {
->>>>>>> nguyenhien
                         for key in g.item_keys() {
                             let Ok(fid) = key.parse::<u64>() else { continue };
                             let Some(feat) = doc.features.iter().take(before_marker).find(|feat| feat.id == fid) else { continue };
@@ -743,12 +710,9 @@ pub(crate) fn hide_others(app: &mut SolveApp) {
             (Kind::Group, _) => {
                 if let Some(id) = group_key(&f.key) {
                     keep.extend(group_world_bodies(&app.session, &state, &mut names, id, &f.path));
-<<<<<<< HEAD
-=======
                     for child in component_group_paths(&app.session, id, &f.path) {
                         keep.extend(app.session.occurrence_bodies(&child, true).unwrap_or_default());
                     }
->>>>>>> nguyenhien
                 }
             }
             _ => {}

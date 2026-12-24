@@ -46,14 +46,6 @@ use crate::query::face::p1::{point_3d_classify, Point3dClassifyOptions};
 use crate::query::face::p2::{
     face_vertices, point_classify_indexed, FaceVertexIndex, PointClassifyOptions,
 };
-<<<<<<< HEAD
-use crate::topology::brep::p1::HealLoopHandle;
-use crate::topology::brep::validation::spatial::SpatialIndex;
-use crate::topology::face::p1::SeamProblem;
-use crate::topology::face::p2 as fp2;
-use crate::topology::face::p4::{has_seam_problem_in_brep_mut, HasSeamProblemOptions};
-use crate::topology::{vertex as tv, vertexuse as tvu, Brep, FaceId, FaceuseId};
-=======
 use crate::surface::surface::SurfaceKind;
 use crate::topology::brep::p1::HealLoopHandle;
 use crate::topology::brep::validation::spatial::SpatialIndex;
@@ -64,7 +56,6 @@ use crate::topology::face::p4::{has_seam_problem_in_brep_mut, HasSeamProblemOpti
 use crate::topology::{
     vertex as tv, vertexuse as tvu, Brep, FaceId, FaceuseId, VertexId, VertexuseId, VertexuseOwner,
 };
->>>>>>> nguyenhien
 
 const C: i64 = class::FACE;
 
@@ -93,8 +84,6 @@ fn surface_face(b: &Brep, cx: &Cx<'_>, f: FaceId) -> Result<Option<FaceId>> {
         .find(|&x| (cx.keys)(EntityRef::Face(x)) == owner))
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (under `Kernel::memoize_curve_caches`): proves Face Test 12 (`v` classifies
 /// onto planar face `f`, `pc.point_class() != Unknown`) in O(1) without calling
 /// `compute_uv_point` (`local_point_solve`) or `point_classify_indexed` when `f`'s surface
@@ -165,7 +154,6 @@ fn planar_vertex_classifies_on_face(
         && v_pt.closer_than(vert_tol, surf_pt))
 }
 
->>>>>>> nguyenhien
 /// `SmFace::AssertValid(SM_NO_WALK)`.
 #[allow(clippy::too_many_lines)]
 pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> Result<bool> {
@@ -242,8 +230,6 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
                 if pole.is_undef() {
                     continue;
                 }
-<<<<<<< HEAD
-=======
                 // Not upstream: a pole at one of the face's own vertices is marked by that
                 // vertex, which is what this test asks. The classification below finds that
                 // vertex too, but first builds the face's whole trimmed-surface cache for this
@@ -252,7 +238,6 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
                     rtn &= cx.rep.this_bool(b, C, this, 24, true)?;
                     continue;
                 }
->>>>>>> nguyenhien
                 // classify the point against the Face->Brep
                 let mut pc = PointClassification::new(surface_face_zone_tol);
                 crate::error::ignored(point_3d_classify(
@@ -278,14 +263,9 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
     // vertices classify onto this face (tests 12-13)
     if gate {
         let vertices = face_vertices(b, f, false, None)?;
-<<<<<<< HEAD
-        // (#431) each classification below would list the face's vertices again
-        let vertex_index = FaceVertexIndex::new(b, f);
-=======
         // (#431) each classification below would list the face's vertices again; build
         // lazily only when a vertex cannot be proved directly on a planar face
         let mut vertex_index: Option<Option<FaceVertexIndex>> = None;
->>>>>>> nguyenhien
         for v in vertices {
             let mut connections = 0;
             for vu in tv::vertexuses(b, v)? {
@@ -301,49 +281,6 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
                 if !geo {
                     break;
                 }
-<<<<<<< HEAD
-                let mut pc = PointClassification::new(face_zone_tol);
-                // Not upstream: a vertex use whose trims meet on a singular side of the surface
-                // (a pole, an apex) is classified at its edge use's trim end, a point of the
-                // face; its foot on the surface may lie outside the face's parameter range
-                // there, where the face cannot classify it (`tvu::uv_on_singular_side`)
-                let on_side = tvu::uv_on_singular_side(k, b, vu)?;
-                // side effect: builds the UV trim curve
-                match on_side.map_or_else(|| tvu::compute_uv_point(k, b, vu, true), Ok) {
-                    Ok(uv) => {
-                        crate::error::ignored(point_classify_indexed(
-                            k,
-                            b,
-                            f,
-                            uv,
-                            &mut pc,
-                            PointClassifyOptions {
-                                src_zone_tol_3d: VERTEXUSE_ZONE_TOL_3D,
-                                do_boundary_intersections: true,
-                                use_uv_classification: true,
-                                ..PointClassifyOptions::default()
-                            },
-                            vertex_index.as_ref(),
-                        ))?;
-                    }
-                    Err(e) if e.is_unported_or_cancelled() => return Err(e),
-                    Err(_) => {
-                        let point = b.vertex(v)?.point;
-                        crate::error::ignored(point_3d_classify(
-                            k,
-                            b,
-                            f,
-                            point,
-                            VERTEXUSE_ZONE_TOL_3D,
-                            true,
-                            &mut pc,
-                            Point3dClassifyOptions::default(),
-                        ))?;
-                    }
-                }
-                // Every face->Vertex must classify back to the face
-                let ok = pc.point_class() != PointClassType::Unknown;
-=======
                 let ok = if k.memoize_curve_caches
                     && planar_vertex_classifies_on_face(b, f, &domain, face_zone_tol, v, vu)?
                 {
@@ -395,7 +332,6 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
                     // Every face->Vertex must classify back to the face
                     pc.point_class() != PointClassType::Unknown
                 };
->>>>>>> nguyenhien
                 rtn &= cx.rep.this_bool(b, C, this, 12, ok)?;
                 // need to check only one VU of each Vertex that connects to this face
                 break;
@@ -440,8 +376,6 @@ pub(super) fn face(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, f: FaceId) -> 
     Ok(rtn)
 }
 
-<<<<<<< HEAD
-=======
 /// How near a pole a vertex must be to mark it with no classification ([`pole_at_vertex`]), as
 /// a share of the tolerance the classification gives that vertex: far above the rounding of a
 /// vertex made at the pole, and far below the distance where the classification's own solve
@@ -469,7 +403,6 @@ fn pole_at_vertex(b: &Brep, f: FaceId, pole: crate::math::Point3, zone_tol: f64)
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// The geometric tests of [`face`] on its shape: degenerate faces (27, 28), coincident
 /// vertices and edges (32-34), the loops' nesting and overlaps (37, 38).
 fn face_shape(
@@ -578,10 +511,7 @@ pub(super) fn faceuse(b: &Brep, cx: &mut Cx<'_>, fu: FaceuseId) -> Result<bool> 
 /// `sm_AssertTestFace34`: `false` when two edges of the face are coincident over a
 /// range (`GlobalCoincidenceChecker` within the larger edge tolerance).
 pub(crate) fn assert_test_face34(k: &Kernel, b: &Brep, f: FaceId) -> Result<bool> {
-<<<<<<< HEAD
-=======
     const EDGE_INDEX_THRESHOLD: usize = 8;
->>>>>>> nguyenhien
     let edges = crate::topology::face::p4::edges(b, f, None, false, None)?;
 
     // (#431) GlobalCoincidenceChecker finds nothing for two curves whose boxes over
@@ -616,35 +546,14 @@ pub(crate) fn assert_test_face34(k: &Kernel, b: &Brep, f: FaceId) -> Result<bool
         });
         boxes.push(bbox);
     }
-<<<<<<< HEAD
-    let search = SpatialIndex::new(boxes.iter().copied());
-=======
     let search =
         (edges.len() > EDGE_INDEX_THRESHOLD).then(|| SpatialIndex::new(boxes.iter().copied()));
->>>>>>> nguyenhien
 
     // Compare each edge with all others
     for (ii, &e1) in edges.iter().enumerate() {
         let c1 = super::super::required(b.edge(e1)?.curve.as_ref())?;
         let i1 = b.edge(e1)?.interval;
         let t1 = b.edge(e1)?.tolerance;
-<<<<<<< HEAD
-        let candidates = match boxes.get(ii) {
-            Some(Some(bbox)) if finite_tols => search.boxes_in_box(bbox, max_tol),
-            _ => (0..edges.len()).collect(),
-        };
-        for e2 in candidates
-            .into_iter()
-            .filter(|&jj| jj > ii)
-            .filter_map(|jj| edges.get(jj).copied())
-        {
-            let c2 = super::super::required(b.edge(e2)?.curve.as_ref())?;
-            let i2 = b.edge(e2)?.interval;
-            let t2 = b.edge(e2)?.tolerance;
-            let t = if t1 > t2 { t1 } else { t2 };
-            if partially_coincident(k, c1, &i1, c2, &i2, t)? {
-                return Ok(false);
-=======
         let box1 = boxes.get(ii).copied().flatten();
         if let (Some(search), Some(bbox)) = (search.as_ref(), box1.filter(|_| finite_tols)) {
             for e2 in search
@@ -678,15 +587,12 @@ pub(crate) fn assert_test_face34(k: &Kernel, b: &Brep, f: FaceId) -> Result<bool
                 if partially_coincident(k, c1, &i1, c2, &i2, t)? {
                     return Ok(false);
                 }
->>>>>>> nguyenhien
             }
         }
     }
     Ok(true)
 }
 
-<<<<<<< HEAD
-=======
 /// Certified O(1), zero-allocation negative proof for `Line × Line` in [`partially_coincident`].
 ///
 /// Returns `true` only when `GlobalCoincidenceChecker` (with `snap_to_ends = true`) followed by
@@ -810,7 +716,6 @@ fn lines_not_partially_coincident(
     false
 }
 
->>>>>>> nguyenhien
 /// Test 34's verdict for one edge pair: whether `GlobalCoincidenceChecker` (with
 /// `snap_to_ends`) finds the curves over `i1` and `i2` coincident over a range at `t`
 /// that is longer than a point at `t` on both (not upstream, #18212). A failed check
@@ -823,13 +728,10 @@ pub(super) fn partially_coincident(
     i2: &Extent1d,
     t: f64,
 ) -> Result<bool> {
-<<<<<<< HEAD
-=======
     if k.memoize_curve_caches && lines_not_partially_coincident(c1, i1, c2, i2, t) {
         k.check_cancelled("topology::brep::validation::assert_valid::face::partially_coincident")?;
         return Ok(false);
     }
->>>>>>> nguyenhien
     let Some(found) = crate::error::ignored(
         c1.global_coincidence_checker::<crate::topology::ObjectHandle>(
             k,
@@ -887,11 +789,7 @@ fn assert_test_face39(b: &Brep, f: FaceId) -> Result<bool> {
     }
 
     // any Vertex two Loops both use connects Loops that must be disjoint
-<<<<<<< HEAD
-    let mut owner: BTreeMap<crate::topology::VertexId, usize> = BTreeMap::new();
-=======
     let mut owner: BTreeMap<VertexId, usize> = BTreeMap::new();
->>>>>>> nguyenhien
     for (i, &l) in loops.iter().enumerate() {
         for v in crate::topology::loopuse::loop_vertices(b, l)?
             .into_iter()
@@ -910,8 +808,6 @@ fn assert_test_face39(b: &Brep, f: FaceId) -> Result<bool> {
     // arrive here when no Vertex is shared by two Face Loops
     Ok(true)
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -1219,4 +1115,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

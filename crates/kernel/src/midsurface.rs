@@ -3,11 +3,7 @@
 //! [`drafted_thickness_gradient`], [`drafted_contact_offset`], [`inset`], [`facing_cylinders`],
 //! [`material_toward_axis`], [`round_directions`], [`wall_steps`], [`axial_range_in`]), the joints
 //! between the sheets made from them ([`planes_meeting`], [`planes_angle`], [`joint_lines`],
-<<<<<<< HEAD
-//! [`move_edge_onto_line`], [`plane_meets_cylinder`], [`ellipse_in_frame`], [`along_axis_to_plane`],
-=======
 //! [`sides_along`], [`sides_on_line`], [`move_edge_onto_line`], [`plane_meets_cylinder`], [`ellipse_in_frame`], [`along_axis_to_plane`],
->>>>>>> nguyenhien
 //! [`onto_cylinder`], [`join_on_circles`]) and the
 //! sheets' own checks and frames ([`wall_holds`], [`eroded`], [`corners_area`], [`onto_plane`],
 //! [`in_frame`], [`from_frame`]).
@@ -292,8 +288,6 @@ pub struct PlanesAngle {
     pub angle: f64,
     /// Whether they are square to each other within the kernel's angular tolerance.
     pub square: bool,
-<<<<<<< HEAD
-=======
     /// Whether they are parallel to the kernel's precision (the angle effectively zero), not a
     /// slight kink.
     pub parallel: bool,
@@ -333,7 +327,6 @@ pub enum Along {
     Segment([[f64; 3]; 2]),
     /// A whole line: a side lies on it, anywhere.
     Line(Line),
->>>>>>> nguyenhien
 }
 
 /// The stub build's refusal of `call`.
@@ -559,13 +552,9 @@ pub fn planes_meeting(a: &OutwardPlane, b: &OutwardPlane) -> Result<Option<Line>
 pub fn planes_angle(a: &OutwardPlane, b: &OutwardPlane) -> Result<PlanesAngle> {
     match which(OpKind::Query) {
         #[cfg(feature = "solidcore")]
-<<<<<<< HEAD
-        Which::Solidcore => mj::planes_angle(&plane(a), &plane(b)).map(|g| PlanesAngle { angle: g.angle, square: g.square }).map_err(refused),
-=======
         Which::Solidcore => {
             mj::planes_angle(&plane(a), &plane(b)).map(|g| PlanesAngle { angle: g.angle, square: g.square, parallel: g.parallel }).map_err(refused)
         }
->>>>>>> nguyenhien
         #[cfg(not(feature = "solidcore"))]
         Which::Stub => no_kernel("planes_angle"),
     }
@@ -612,16 +601,6 @@ pub fn joint_lines(sheets: &[SheetOnPlane], meetings: &[Meeting]) -> Result<Vec<
     }
 }
 
-<<<<<<< HEAD
-/// `polygon` with its `edge` moved onto `line`; `None` when the edge cannot be moved there.
-///
-/// # Errors
-/// [`MidRefused`]: a polygon or line the kernel refuses; always in the stub build.
-pub fn move_edge_onto_line(polygon: &[[f64; 3]], edge: usize, line: &Line) -> Result<Option<Vec<[f64; 3]>>> {
-    match which(OpKind::Query) {
-        #[cfg(feature = "solidcore")]
-        Which::Solidcore => mj::move_edge_onto_line(polygon, edge, &mj::Line { point: line.point, direction: line.direction }).map_err(refused),
-=======
 /// `polygon` with its `edge` moved onto `line`, or why it was not moved ([`EdgeMove`]).
 ///
 /// # Errors
@@ -638,14 +617,11 @@ pub fn move_edge_onto_line(polygon: &[[f64; 3]], edge: usize, line: &Line) -> Re
                 mj::EdgeMove::Crosses { side } => EdgeMove::Crosses { side },
             })
             .map_err(refused),
->>>>>>> nguyenhien
         #[cfg(not(feature = "solidcore"))]
         Which::Stub => no_kernel("move_edge_onto_line"),
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The sides of `polygon` (each by its first corner's index, in order) that already lie on
 /// `line`, within the kernel's zone tolerance.
 ///
@@ -681,7 +657,6 @@ pub fn sides_along(polygon: &[[f64; 3]], along: &Along, slack: f64) -> Result<Ve
     }
 }
 
->>>>>>> nguyenhien
 /// Where the plane `on` meets the cylinder at `axis_point` along `axis` of `radius`; `None` where
 /// it does not.
 ///
@@ -912,8 +887,6 @@ mod tests {
         assert!(refused.as_ref().is_err_and(|e| !e.words.is_empty() && !e.stopped), "a zero normal is refused: {refused:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// A sheet's side read along an edge and moved onto a line through the router: the kernel's
     /// outcomes come back as they are.
     #[cfg(feature = "solidcore")]
@@ -933,7 +906,6 @@ mod tests {
         assert!(sides_along(&sheet, &Along::Segment([X, Y]), -1.0).is_err_and(|e| !e.stopped));
     }
 
->>>>>>> nguyenhien
     /// The stub build has no kernel to ask, so every call refuses.
     #[cfg(not(feature = "solidcore"))]
     #[test]
@@ -957,11 +929,8 @@ mod tests {
         assert!(said(joint_lines(&[], &[]).map(drop)));
         assert!(said(planes_meeting(&p, &p).map(drop)));
         assert!(said(move_edge_onto_line(&[X, Y, Z], 0, &Line { point: X, direction: Z }).map(drop)));
-<<<<<<< HEAD
-=======
         assert!(said(sides_along(&[X, Y, Z], &Along::Segment([X, Y]), 1e-6).map(drop)));
         assert!(said(sides_on_line(&[X, Y, Z], &Line { point: X, direction: Z }).map(drop)));
->>>>>>> nguyenhien
         assert!(said(plane_meets_cylinder(&p, X, Z, 1.0).map(drop)));
         assert!(said(ellipse_in_frame(&f, &Ellipse { centre: X, major: X, minor: Y }).map(drop)));
         assert!(said(along_axis_to_plane(&p, X, Z).map(drop)));

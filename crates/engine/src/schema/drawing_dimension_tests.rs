@@ -100,8 +100,6 @@ fn tolerance_contract_accepts_three_shapes_and_refuses_bad_ones() {
         assert!(!add.check(&bad_add).is_empty(), "expected contract failure: {bad_add}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Attach takes a dimension, a slot, a pick and `dry_run`. Its pick is one of three kinds, each as
 /// add takes it with its own path; none, two kinds, another word and a bare point are refused.
@@ -117,4 +115,3 @@ fn attach_params_have_a_schema() {
         assert!(read(v.clone()).is_err_and(|e| e.contains("a pick is")), "{v}: {:?}", read(v.clone()));
     }
 }
->>>>>>> nguyenhien

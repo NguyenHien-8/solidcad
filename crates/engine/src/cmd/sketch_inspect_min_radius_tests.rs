@@ -12,11 +12,7 @@ use serde_json::json;
 use solidcraft_geom::Mesh;
 use solidcraft_geom::prelude::*;
 
-<<<<<<< HEAD
-use super::{TRIANGLES_READ, exact_or_mesh, face_min_radius};
-=======
 use super::{TRIANGLES_READ, face_min_radius, listed_radii};
->>>>>>> nguyenhien
 use crate::Session;
 
 thread_local! {
@@ -315,19 +311,6 @@ fn a_rounds_radius_is_its_definitions() {
     assert!(r["min_radius"].as_f64().is_some_and(|x| (x - 1.0).abs() < 1e-9), "{r}");
 }
 
-<<<<<<< HEAD
-/// A face whose exact reading is refused keeps its mesh reading, and the listing goes on: one
-/// face never fails the reply. A reading the exact search gives is kept, and the mesh not read.
-#[test]
-fn a_refused_exact_reading_falls_back_to_the_mesh() {
-    let mesh = Some((2.5, Vec3::new(1.0, 2.0, 3.0)));
-    let refused: Result<Option<(f64, Vec3)>, &str> = Err("a surface the kernel cannot read");
-    assert_eq!(exact_or_mesh(refused, || mesh), mesh);
-    let exact: Result<Option<(f64, Vec3)>, &str> = Ok(Some((2.0, Vec3::ZERO)));
-    assert_eq!(exact_or_mesh(exact, || panic!("the mesh is read only for a refused face")), Some((2.0, Vec3::ZERO)));
-    let flat: Result<Option<(f64, Vec3)>, &str> = Ok(None);
-    assert_eq!(exact_or_mesh(flat, || mesh), None, "a face found flat stays flat");
-=======
 /// In the listing, a face whose exact reading is refused gets no radius and the faces after it
 /// are still listed. Only the refused face carries a note; a flat reading has none.
 #[test]
@@ -355,7 +338,6 @@ fn minimum_radius_picks_exact_faces_between_display_chords() {
     let r = s.execute("inspect.minimum_radius", &json!({"faces": [[1.9, 0, 2]]})).unwrap();
     // The box cap is 0.01 mm away, the exact cylinder wall 0.1 mm away.
     assert_eq!(r["min_radius"], serde_json::Value::Null, "{r}");
->>>>>>> nguyenhien
 }
 
 /// A pick 0.8 mm off a small cylinder's side still finds the side, as the mesh pick did (within
@@ -368,8 +350,6 @@ fn a_pick_reaches_a_millimetre_off_a_small_face() {
     assert!(r["min_radius"].as_f64().is_some_and(|x| (x - 2.0).abs() < 1e-9), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// The mesh is picked on its cylinder wall at x = 2; the box starts at x = 2.5,
 /// so its nearest face is 0.5 mm away. At x = 2.5 the box wins instead. Its
 /// planar face has zero principal curvatures and therefore no finite radius.
@@ -418,7 +398,6 @@ fn minimum_radius_compares_mesh_and_exact_face_distances() {
     assert_eq!(box_pick["min_radius"], serde_json::Value::Null, "{box_pick}");
 }
 
->>>>>>> nguyenhien
 /// Triangles read and time taken before and after on a mesh, after checking the results agree.
 fn bench_row(name: &str, m: &Mesh) {
     OLD_TRIANGLES_READ.with(|n| n.set(0));
@@ -454,8 +433,6 @@ fn bench_every_face_min_radius() {
         bench_row(&format!("{} ({} faces, {} triangles)", b.name, face_count(&m), m.triangles.len()), &m);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Kernel refusals are injected on real visible bodies so the reply policy is deterministic.
 #[test]
@@ -545,4 +522,3 @@ fn a_face_with_two_bends_reads_the_tighter() {
     let at = r["at"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
     assert!((at[0] - 42.0).abs() < 1e-3 && (at[1] - 4.0 / 3.0).abs() < 1e-3, "{r}");
 }
->>>>>>> nguyenhien

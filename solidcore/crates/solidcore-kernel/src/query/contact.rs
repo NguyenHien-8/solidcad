@@ -27,16 +27,9 @@
 //! `lower > tol`, the boundaries do not touch, and the bodies meet only if one encloses the
 //! other: a point of each boundary is classified in the other body, `Yes` when one is
 //! inside its material, `No` when both are outside. A classification on the other's boundary
-<<<<<<< HEAD
-//! or not decided is no answer, and neither is a bracket that still straddles `tol` when
-//! the pairs reach [`MAX_CONTACT_PAIRS`]: [`Verdict::Undecided`], with the bracket, which
-//! names the size that would decide. A distance within rounding of `tol` never decides, so
-//! the limit is what ends the search there.
-=======
 //! or not decided is no answer. If the bracket still straddles `tol` at [`MAX_CONTACT_PAIRS`],
 //! a radial gap between the entire solids can still prove separation (a pin in a through
 //! bore). Otherwise return [`Verdict::Undecided`] with the bracket.
->>>>>>> nguyenhien
 //!
 //! Deviations: none (no upstream counterpart). No recursion: the pairs wait on a heap.
 
@@ -993,13 +986,6 @@ pub fn meets_prepared(
     }
     let pb = Prepared::new(k, b, pa.origin)?;
     let stop = |lower: f64, upper: f64| upper <= tol || lower > tol;
-<<<<<<< HEAD
-    let (lower, upper, witness, done) = bracket(k, a, pa, b, &pb, tol, MAX_CONTACT_PAIRS, &stop)?;
-    let verdict = if upper <= tol {
-        Verdict::Yes
-    } else if !done {
-        Verdict::Undecided
-=======
     let (mut lower, upper, witness, done) =
         bracket(k, a, pa, b, &pb, tol, MAX_CONTACT_PAIRS, &stop)?;
     let verdict = if upper <= tol {
@@ -1012,7 +998,6 @@ pub fn meets_prepared(
         } else {
             Verdict::Undecided
         }
->>>>>>> nguyenhien
     } else {
         // the boundaries are more than tol apart: they meet only if one encloses the other
         match (point_in(k, b, &pb, a)?, point_in(k, a, pa, b)?) {
@@ -2883,8 +2868,6 @@ fn body_outside_cylinder(
     Ok(true)
 }
 
-<<<<<<< HEAD
-=======
 /// The radial proof is optional. A failed proof or a bound above the witness's
 /// upper bound leaves the bracket undecided. A caller's stop still propagates.
 fn usable_radial_gap(clearance: Result<Option<f64>>, upper: f64) -> Result<Option<f64>> {
@@ -2941,7 +2924,6 @@ fn radial_clearance(
     Ok(None)
 }
 
->>>>>>> nguyenhien
 /// Whether a cylindrical face of `a` or `b` defines an exact analytic separating cylinder
 /// (`inner ⊂ {r <= R}` and `outer ⊂ {r >= R}`), proving `int(a) ∩ int(b) == ∅` for coaxial
 /// flush pin-in-bore contact.
@@ -3141,8 +3123,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn radial_proof_failure_leaves_contact_undecided_but_preserves_cancellation() {
         let failure = SolidError::invalid_input(OP, "cylinder unavailable");
         assert_eq!(usable_radial_gap(Err(failure), 0.25), Ok(None));
@@ -3162,7 +3142,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn depth_at_a_point_stops_projecting_at_the_work_limit() {
         let mut k = Kernel::default();
         let origin = Point3::new(0.0, 0.0, 0.0);

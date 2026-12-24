@@ -213,12 +213,9 @@ fn a_sweep_refuses_what_it_cannot_do() {
         json!({"joint": "Hinge", "from": "nan", "to": 90}),
         json!({"joint": "Hinge", "from": 0, "to": 90, "occurrences": ["Door"]}),
         json!({"joint": "Hinge", "from": 0, "to": 90, "against": ["Block"]}),
-<<<<<<< HEAD
-=======
         json!({"joint": "Hinge", "from": 0, "to": 90, "against": "*"}),
         json!({"joint": "Hinge", "from": 0, "to": 90, "occurrences": [], "against": "*"}),
         json!({"joint": "Hinge", "from": 0, "to": 90, "occurrences": ["Door"], "against": ["*", "Block"]}),
->>>>>>> nguyenhien
     ] {
         assert!(s.execute("joint.sweep", &p).is_err(), "{p}");
     }
@@ -287,8 +284,6 @@ fn an_excluded_pair_is_not_checked_and_pairs_name_their_place() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Checking the door and block against the rest skips their mutual collision. Only the
 /// root post and the other placed part are on the far side of the check (#32653).
 #[test]
@@ -346,7 +341,6 @@ fn sweep_excludes_one_placement_of_a_body() {
     }
 }
 
->>>>>>> nguyenhien
 /// The door, and a second body in the block's component, a stub met first: its corner (45, 8)
 /// at about 5°, the block's own body at about 18°.
 fn door_with_stub() -> Session {
@@ -502,17 +496,11 @@ fn id_of(s: &Session, name: &str) -> u64 {
 
 /// A contact drive past its sample budget fails, as it always has, unless the call asks it to
 /// stop: then it stops at the last placement checked clear (#5963). The door turns 5000° with a
-<<<<<<< HEAD
-/// block well out of its reach in its contact set: far more than 4096 samples.
-#[test]
-fn a_contact_drive_stops_at_its_budget_only_when_asked() {
-=======
 /// block well out of its reach in its contact set: far more than 4096 evenly spaced samples, but
 /// the drive checks a position each 10° it turns, about 500, so the test allows it 100.
 #[test]
 fn a_contact_drive_stops_at_its_budget_only_when_asked() {
     use crate::cmd::motion::contact_sweep::counts;
->>>>>>> nguyenhien
     let mut s = Session::default();
     block(&mut s, "Door", [0.0, 0.0, 0.0], [100.0, 4.0, 50.0]);
     block(&mut s, "Far", [300.0, 0.0, 0.0], [20.0, 20.0, 50.0]);
@@ -524,18 +512,12 @@ fn a_contact_drive_stops_at_its_budget_only_when_asked() {
     run(&mut s, "contact.create", json!({"occurrences": ["Door", "Far"]}));
     run(&mut s, "contact.enable_sets", json!({}));
     let before = s.doc.clone();
-<<<<<<< HEAD
-=======
     counts::checks(Some(100));
->>>>>>> nguyenhien
     let e = s.execute("joint.drive", &json!({"joint": "Hinge", "value": 5000})).err().map(|e| e.to_string()).unwrap_or_default();
     assert!(e.contains("sampling budget"), "fails by default: {e}");
     assert_eq!(*s.doc, *before);
     let r = run(&mut s, "joint.drive", json!({"joint": "Hinge", "value": 5000, "stop_at_budget": true}));
-<<<<<<< HEAD
-=======
     counts::checks(None);
->>>>>>> nguyenhien
     let b = &r["stopped_by_budget"];
     let fraction = num(&b["fraction"]);
     assert!(b["budget"] == "samples" && fraction > 0.0 && fraction < 1.0, "{r}");
@@ -622,8 +604,6 @@ fn a_half_hub_turning_in_its_bore_is_still_measured() {
     assert!((60.0..68.0).contains(&num(&r["stopped_at"])), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// Where the joints have the occurrences, and their values, bit for bit.
 fn pose(s: &Session) -> (Vec<(u64, [[f64; 4]; 4])>, Vec<(u64, Vec<f64>)>) {
     let placed = s.doc.occurrences.iter().map(|o| (o.id, o.transform)).collect();
@@ -684,7 +664,6 @@ fn a_contact_drive_after_its_joints_change_lays_its_solve_out_again() {
     assert_eq!(pose(&s), pose(&off));
 }
 
->>>>>>> nguyenhien
 /// A point turned about `c` by `a` radians in the XY plane.
 fn turn(p: Vec3, c: Vec3, a: f64) -> Vec3 {
     let (sin, cos) = a.det_sin_cos();

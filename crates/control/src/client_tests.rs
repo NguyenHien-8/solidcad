@@ -459,8 +459,6 @@ fn read_only_request_skips_settle_earlier_when_outstanding() {
     assert_eq!((&settled["done"], &settled["reply"]["result"]["method"]), (&json!(true), &json!("slow")), "{settled}");
     assert!(!c.has_outstanding());
 }
-<<<<<<< HEAD
-=======
 
 /// A `Request::once` call (such as `engine.batch`) emits periodic `WaitProgress` updates while
 /// waiting for the app's reply, preserves a reply split across read-timeout wakes, and emits no
@@ -839,4 +837,3 @@ fn only_the_loopback_address_of_a_name_is_connected_to() {
     });
     assert_eq!(c.open_stream().unwrap().peer_addr().unwrap(), addr);
 }
->>>>>>> nguyenhien

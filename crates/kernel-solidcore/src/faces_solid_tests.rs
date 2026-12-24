@@ -92,8 +92,6 @@ fn faces_too_large_for_the_round_trip_are_refused_in_convert_mesh_terms() {
     assert!(solid_from_faces(&box_solid(10.0)).is_ok());
 }
 
-<<<<<<< HEAD
-=======
 /// #36314: more faces than the STEP reader takes in one solid (537,635 were reported, the most is
 /// 500,000) are refused before they are written out, naming both numbers and Reduce Mesh, not as a
 /// STEP import with no bodies. The faces here are a box's six over again: the count is all that is
@@ -108,7 +106,6 @@ fn more_faces_than_the_reader_takes_are_refused_naming_the_limit() {
     assert!(why.contains("Reduce Mesh") && !why.contains("STEP"), "{why}");
 }
 
->>>>>>> nguyenhien
 /// A solid of plane faces, each given as its corners in order round its outward normal (the
 /// plane is through the first corner, its normal by Newell's sum), its edges lines.
 fn planar_solid(vertices: Vec<[f64; 3]>, polygons: &[&[usize]], tolerance: f64) -> faces::Solid {

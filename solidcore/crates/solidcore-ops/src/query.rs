@@ -59,8 +59,6 @@ pub fn kernel_record(record: &Brep) -> k::Record {
         .iter()
         .zip(forward)
         .map(|(f, forward)| k::Face {
-<<<<<<< HEAD
-=======
             deviation: match &f.surface {
                 solidcore_record::brep::Surface::Blend { definition } => {
                     use solidcore_record::brep::blend::BlendDefinition;
@@ -75,7 +73,6 @@ pub fn kernel_record(record: &Brep) -> k::Record {
                 solidcore_record::brep::Surface::Sweep { definition } => Some(definition.bound),
                 _ => Some(0.0),
             },
->>>>>>> nguyenhien
             parameters: solidcore_convert::surface(f.parameters()).ok(),
             surface: solidcore_convert::surface(&f.surface).ok(),
             domain: f.domain,
@@ -269,8 +266,6 @@ impl<'a> Query<'a> {
         )
     }
 
-<<<<<<< HEAD
-=======
     /// Partial wall-segment answer using certified enclosures for unreadable faces.
     #[must_use]
     pub fn ray_known_in_segment(
@@ -291,7 +286,6 @@ impl<'a> Query<'a> {
         )
     }
 
->>>>>>> nguyenhien
     /// Nearest point on the body's analytic faces strictly inside the ball about `center` of
     /// radius `radius`, and the untested non-analytic faces whose enclosing boxes may enter it
     /// ([`k::Query::closest_in_ball_known`]).
@@ -308,8 +302,6 @@ impl<'a> Query<'a> {
         (best.map(|(d, f, q)| (d, f, record_vec3(q))), untested)
     }
 
-<<<<<<< HEAD
-=======
     /// Whether manifold edge `e` meets its two adjacent faces outward (`Some(true)`, convex) or
     /// inward (`Some(false)`, concave) by more than `min_angle_rad` radians
     /// ([`k::Query::sharp_edge_side`]).
@@ -318,7 +310,6 @@ impl<'a> Query<'a> {
         self.inner.sharp_edge_side(e, min_angle_rad, accept)
     }
 
->>>>>>> nguyenhien
     /// Parameter spans `[t_lo, t_hi]` along manifold edges whose adjacent faces meet convexly by
     /// more than `min_angle_rad` radians ([`k::Query::sharp_convex_edges`]).
     #[must_use]

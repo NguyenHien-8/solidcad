@@ -16,11 +16,7 @@
 //!   straight segments along the direction (lines, or degree-one two-point splines).
 //! - **The section:** the caps' loops matched one to one; a convex straight outline or a circle
 //!   with separated round holes, or a convex outline of lines and arcs with no holes (the
-<<<<<<< HEAD
-//!   profiles the separation proof covers).
-=======
 //!   profiles the separation proof covers). The paired-riser query separately admits simple line/arc outlines.
->>>>>>> nguyenhien
 //! - **The volume:** the section's area interval, widened by the strip the corridor allows,
 //!   times the height's interval.
 //!
@@ -612,9 +608,6 @@ struct FaceInfo {
     walk: Walk,
 }
 
-<<<<<<< HEAD
-fn certificate(k: &Kernel, b: &Brep, size: f64, frame: &Frame, tol: f64) -> Option<Certificate> {
-=======
 type MaterialCheck = fn(&[CapLoop], f64, &mut usize) -> Option<()>;
 
 fn certificate(k: &Kernel, b: &Brep, size: f64, frame: &Frame, tol: f64) -> Option<Certificate> {
@@ -629,7 +622,6 @@ fn certificate_with_material(
     tol: f64,
     material: MaterialCheck,
 ) -> Option<Certificate> {
->>>>>>> nguyenhien
     if !brep_is_manifold_solid(b).ok()? {
         return None;
     }
@@ -810,11 +802,7 @@ fn certificate_with_material(
     if count > 8192 || area.lo <= 0.0 {
         return None;
     }
-<<<<<<< HEAD
-    separated_material(&loops, corridor * 16.0, &mut pair_work)?;
-=======
     material(&loops, corridor * 16.0, &mut pair_work)?;
->>>>>>> nguyenhien
     // each boundary's corridor adds at most a two-sided strip and four end discs
     #[allow(clippy::cast_precision_loss)]
     let strip = 2.0 * length * corridor + 4.0 * PI * count as f64 * corridor * corridor;
@@ -922,8 +910,6 @@ fn separated_material(loops: &[CapLoop], clearance: f64, work: &mut usize) -> Op
     Some(())
 }
 
-<<<<<<< HEAD
-=======
 /// One simple line/arc outer loop of winding one, with separated circular holes inside it.
 fn paired_riser_material(loops: &[CapLoop], clearance: f64, work: &mut usize) -> Option<()> {
     let mut outers = loops.iter().filter(|l| l.area.lo > 0.0);
@@ -1022,7 +1008,6 @@ fn paired_riser_material(loops: &[CapLoop], clearance: f64, work: &mut usize) ->
     Some(())
 }
 
->>>>>>> nguyenhien
 /// Whether `run`'s curve is a straight segment exactly: a line, or a B-spline of degree one with
 /// two control points (the segment between them, whatever their weights).
 fn straight_run(curve: &crate::curve::curve::Curve) -> bool {
@@ -1816,8 +1801,6 @@ pub(crate) fn body_size(b: &Brep) -> Option<f64> {
 /// budget run out: never a guess.
 #[must_use]
 pub fn section(k: &Kernel, b: &Brep, frame: &Frame) -> Option<PrismSection> {
-<<<<<<< HEAD
-=======
     section_with_material(k, b, frame, separated_material)
 }
 
@@ -1834,7 +1817,6 @@ fn section_with_material(
     frame: &Frame,
     material: MaterialCheck,
 ) -> Option<PrismSection> {
->>>>>>> nguyenhien
     if !super::profile::frame_is_orthonormal(frame) {
         return None;
     }
@@ -1861,11 +1843,7 @@ fn section_with_material(
         x_axis: frame.x_axis,
         y_axis: frame.y_axis,
     };
-<<<<<<< HEAD
-    let c = certificate(k, b, size, &local, tol)?;
-=======
     let c = certificate_with_material(k, b, size, &local, tol, material)?;
->>>>>>> nguyenhien
     let shift = to_local(frame, origin);
     let level = height(frame, origin);
     let (o, _, _, _) = axes(frame);
@@ -2050,8 +2028,6 @@ mod tests {
         };
         assert!(separated_material(&[doubled], 1e-6, &mut 16_000_000).is_none());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn stepped_line_and_arc_sections_have_paired_riser_material() {
@@ -2127,7 +2103,6 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]

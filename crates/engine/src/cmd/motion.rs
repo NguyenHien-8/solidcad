@@ -1,9 +1,6 @@
 //! Contact Sets, Motion Study and Exploded views.
 
-<<<<<<< HEAD
-=======
 use cad_geom::det::DetMath;
->>>>>>> nguyenhien
 use solidcraft_geom::prelude::*;
 #[cfg(any(test, feature = "test-support"))]
 use std::cell::Cell;
@@ -19,14 +16,10 @@ use solidcraft_kernel::api::body_values::Penetration;
 use solidcraft_kernel::{Body, KernelError};
 
 use super::CommandSpec;
-<<<<<<< HEAD
-use super::joints::{apply_solution, cannot_move, drive_solution, effective_values, joint_id, link_sets, occurrence_id, value};
-=======
 use super::joints::{
     apply_solution, apply_solution_in_place, cannot_move, drive_solution, drive_solution_on, effective_values, joint_id, link_sets, occurrence_id,
     value,
 };
->>>>>>> nguyenhien
 use crate::params::{bad, bool_, move3, str_, unique_reference, vec3};
 use crate::schema::motion::{
     ContactCheck, ContactCollision, ContactCreateParams, ContactEditParams, ContactEnableParams, ContactNoParams, ContactSetChange,
@@ -684,28 +677,19 @@ fn keeps_value(doc: &solidcraft_doc::Document, id: u64) -> bool {
 /// `given` values (joint, index) are driven; in a closed loop the others follow. Returns the
 /// answer and the last solve.
 pub(crate) fn drive_with_contact(s: &mut Session, want: &[(u64, Vec<f64>)], given: &BTreeSet<(u64, usize)>) -> Result<(Value, joints::Solution)> {
-<<<<<<< HEAD
-    drive_with_contact_within(s, want, given, Drive::Sample)
-=======
     drive_with_contact_within(s, want, given, Drive::Sample, &FrameChecks::default())
->>>>>>> nguyenhien
 }
 
 enum Drive {
     // A measurement (for example, finding limits) needs the trial values.
     Sample,
-<<<<<<< HEAD
-=======
     // A reach's step also needs the trial values, and stops at the last placement checked clear
     // where a contact check runs out of samples or work.
     SampleToBudget,
->>>>>>> nguyenhien
     // Drive Joints and motion study playback show the pose the design will keep.
     Apply { stop_at_budget: bool },
 }
 
-<<<<<<< HEAD
-=======
 /// What is left of a reach's limit on the positions its contact drives check, all of them together
 /// (`joint.reach`'s `frame_checks`, for a frame of a drag); `None` where it sets none. A drive takes
 /// the positions it checks off it, and where none are left it stops at the last position checked clear,
@@ -729,7 +713,6 @@ pub(crate) fn drive_with_contact_to_budget(
     drive_with_contact_within(s, want, given, Drive::SampleToBudget, frame)
 }
 
->>>>>>> nguyenhien
 #[cfg(any(test, feature = "test-support"))]
 thread_local!(static DRIVES_SOLVED: Cell<usize> = const { Cell::new(0) });
 
@@ -743,30 +726,19 @@ pub fn drives_solved() -> usize {
 
 /// [`drive_with_contact`], which with `stop_at_budget` stops at the last placement checked clear
 /// where a contact check runs out of samples or work, rather than failing (#5963):
-<<<<<<< HEAD
-/// `stopped_by_budget` {budget, fraction}.
-=======
 /// `stopped_by_budget` {budget, fraction}. `frame`: the positions it may still check, as
 /// [`drive_with_contact_to_budget`] takes them.
->>>>>>> nguyenhien
 fn drive_with_contact_within(
     s: &mut Session,
     want: &[(u64, Vec<f64>)],
     given: &BTreeSet<(u64, usize)>,
     drive: Drive,
-<<<<<<< HEAD
-=======
     frame: &FrameChecks,
->>>>>>> nguyenhien
 ) -> Result<(Value, joints::Solution)> {
     #[cfg(any(test, feature = "test-support"))]
     DRIVES_SOLVED.with(|n| n.set(n.get() + 1));
     let apply = matches!(drive, Drive::Apply { .. });
-<<<<<<< HEAD
-    let stop_at_budget = matches!(drive, Drive::Apply { stop_at_budget: true });
-=======
     let stop_at_budget = matches!(drive, Drive::Apply { stop_at_budget: true } | Drive::SampleToBudget);
->>>>>>> nguyenhien
     let baseline = s.doc.clone();
     // #25873: a solve moves a shown view's shown placement along with the design. The trials below
     // reset the design to `baseline` over and over, so the moves the drive started with go back at
@@ -785,35 +757,6 @@ fn drive_with_contact_within(
             ((id, i), from.unwrap_or(0.0))
         })
         .collect();
-<<<<<<< HEAD
-    let trial = |s: &mut Session, t: f64, held: &joints::Held, blocked: &BTreeSet<u64>| {
-        s.doc = baseline.clone();
-        if blocked.len() == want.len() {
-            return drive_solution(s, held);
-        }
-        let doc = s.doc_mut();
-        for ((id, a), (_, b)) in start.iter().zip(want) {
-            if blocked.contains(id) {
-                continue;
-            }
-            if let Some(j) = doc.assembly.joints.iter_mut().find(|j| j.id == *id) {
-                let mut q: Vec<f64> = b.iter().enumerate().map(|(i, bv)| a.get(i).copied().unwrap_or(0.0) * (1.0 - t) + bv * t).collect();
-                joints::clamp(j, &mut q);
-                // A driven coordinate replaces its expression only if the drive takes effect.
-                if apply && !j.exprs.values.is_empty() {
-                    for i in 0..q.len() {
-                        if held.contains_key(&(*id, i)) {
-                            j.exprs.set_value(i, None);
-                        }
-                    }
-                }
-                j.values = q;
-            }
-        }
-        drive_solution(s, held)
-    };
-    let mut blocked: BTreeSet<u64> = want.iter().map(|(id, _)| *id).filter(|id| keeps_value(&baseline, *id)).collect();
-=======
     // A drive that takes effect drives its values by hand: each position drops the expressions of
     // the values it drives (below).
     let drops_exprs = |id: u64, n: usize, held: &joints::Held| apply && (0..n).any(|i| held.contains_key(&(id, i)));
@@ -882,17 +825,12 @@ fn drive_with_contact_within(
             None => drive_solution(s, held),
         }
     };
->>>>>>> nguyenhien
     let mut check_connections = apply;
     let mut set = |s: &mut Session, t: f64| {
         s.pending_moves.clone_from(&moves0.0);
         s.exploded.clone_from(&moves0.1);
         s.pending_move_records.clone_from(&moves0.2);
-<<<<<<< HEAD
-        let mut sol = trial(s, t, &held, &blocked);
-=======
         let mut sol = trial(s, t, &held, &blocked, prepared.borrow_mut().as_mut());
->>>>>>> nguyenhien
         // Leaving out only the placements would let the next rebuild apply the refused
         // values (#30841). All contact and loop trials use the same joint graph.
         if std::mem::take(&mut check_connections) && !sol.ungrounded.is_empty() {
@@ -900,14 +838,6 @@ fn drive_with_contact_within(
             blocked.extend(start.iter().map(|(id, _)| *id).filter(|&id| matches!(cannot_move(s, &sol, id), Some((_, Some(_))))));
             if blocked.len() > suppressed {
                 held.retain(|&(id, _), _| !blocked.contains(&id));
-<<<<<<< HEAD
-                sol = trial(s, t, &held, &blocked);
-            }
-        }
-        apply_solution(s, &sol, false);
-        // A part kept at the mirror image of a moved one follows it, as a refresh places it.
-        super::component::mirror::follow_in_drive(s);
-=======
                 // The layout dropped the expressions of values no longer driven: every position
                 // is solved in full.
                 *prepared.borrow_mut() = None;
@@ -927,7 +857,6 @@ fn drive_with_contact_within(
         if on_layout {
             placed_in.placed(&s.doc);
         }
->>>>>>> nguyenhien
         sol
     };
     // With contact sets enabled, place at t = 0 before building contact geometry. Otherwise skip
@@ -943,55 +872,6 @@ fn drive_with_contact_within(
     if let Some(cache) = cache.filter(|cache| cache.has_pairs()) {
         let mut end = s.scratch();
         set(&mut end, 1.0);
-<<<<<<< HEAD
-        // With `stop_at_budget`, the samples the budgets allow are taken (at the spacing the
-        // motion needs), and a check that runs out stops the drive at the last clear one.
-        let (samples, allowed) = if stop_at_budget {
-            let (required, allowed) = cache.samples_within(s, &end)?;
-            (required, allowed.min(required))
-        } else {
-            let n = cache.samples(s, &end)?;
-            (n, n)
-        };
-        let samples = samples.max(1);
-        let mut spent = contact_sweep::Spent::default();
-        // `s` still stands at t = 0, where it was placed before the geometry was made.
-        let overlaps = |s: &Session, spent: &mut contact_sweep::Spent, all: bool, ran: &mut Option<&'static str>| match cache.overlaps(s, spent, all)
-        {
-            Err(e) if stop_at_budget && contact_sweep::ran_out(&e).is_some() => {
-                *ran = contact_sweep::ran_out(&e);
-                Ok(None)
-            }
-            r => r.map(Some),
-        };
-        // Keep the existing recovery behaviour: an initially overlapping assembly may move
-        // out of its invalid placement. Sweeps constrain motions that start collision-free.
-        if overlaps(s, &mut spent, false, &mut ran)?.is_some_and(|o| o.is_empty()) {
-            let mut lo = 0.0;
-            let mut bracket = None;
-            for sample in 1..=samples {
-                let hi = sample as f64 / samples as f64;
-                if sample > allowed {
-                    ran = Some(if samples > allowed && allowed < contact_sweep::MAX_SAMPLES { "work" } else { "samples" });
-                    break;
-                }
-                set(s, hi);
-                let Some(hits) = overlaps(s, &mut spent, true, &mut ran)? else { break };
-                if !hits.is_empty() {
-                    bracket = Some((lo, hi, hits));
-                    break;
-                }
-                lo = hi;
-            }
-            if ran.is_some() {
-                budget_lo = Some(lo);
-            }
-            if let Some((lo, hi, hits)) = bracket {
-                // Where `s` stands, and the solve that put it there.
-                let mut last = None;
-                let mut place = |s: &mut Session, t: f64| last = Some((t, set(s, t)));
-                match cache.first_contact(s, &mut place, contact_sweep::Bracket { lo, hi, hits }, &mut spent) {
-=======
         // The positions checked are spaced by how far the pairs move against each other between two
         // ([`contact_sweep::ContactGeometry::stretch_share`]), never closer than the even spacing of
         // `samples_within`, so a drive checks no more of them than that count. Past what the budgets
@@ -1158,7 +1038,6 @@ fn drive_with_contact_within(
                 let found =
                     if rest { Ok((lo, hits)) } else { cache.first_contact(s, &mut place, contact_sweep::Bracket { lo, hi, hits }, &mut spent) };
                 match found {
->>>>>>> nguyenhien
                     // A check closing in ran out: the drive stops at the last clear sample, as when one
                     // of the samples runs out.
                     Err(e) if stop_at_budget && contact_sweep::ran_out(&e).is_some() => {
@@ -1234,12 +1113,6 @@ fn drive_with_contact_within(
     Ok((out, sol))
 }
 
-<<<<<<< HEAD
-/// Drive one joint (joint.drive), honouring contact sets.
-pub fn drive_joint(s: &mut Session, id: u64, q: Vec<f64>, given: usize, stop_at_budget: bool) -> Result<(Value, joints::Solution)> {
-    let given = (0..given.min(q.len())).map(|i| (id, i)).collect();
-    drive_with_contact_within(s, &[(id, q)], &given, Drive::Apply { stop_at_budget })
-=======
 /// Drops the expressions of `j`'s first `n` values that `held` drives: a drive that takes effect
 /// drives them by hand.
 fn drop_driven_exprs(j: &mut joints::Joint, n: usize, held: &joints::Held) {
@@ -1338,16 +1211,11 @@ impl PlacedIn {
 pub fn drive_joint(s: &mut Session, id: u64, q: Vec<f64>, given: usize, stop_at_budget: bool) -> Result<(Value, joints::Solution)> {
     let given = (0..given.min(q.len())).map(|i| (id, i)).collect();
     drive_with_contact_within(s, &[(id, q)], &given, Drive::Apply { stop_at_budget }, &FrameChecks::default())
->>>>>>> nguyenhien
 }
 
 /// Drive exactly one coordinate, letting the other values follow loops and preserving expressions.
 pub fn drive_joint_index(s: &mut Session, id: u64, q: Vec<f64>, index: usize, stop_at_budget: bool) -> Result<(Value, joints::Solution)> {
-<<<<<<< HEAD
-    drive_with_contact_within(s, &[(id, q)], &[(id, index)].into_iter().collect(), Drive::Apply { stop_at_budget })
-=======
     drive_with_contact_within(s, &[(id, q)], &[(id, index)].into_iter().collect(), Drive::Apply { stop_at_budget }, &FrameChecks::default())
->>>>>>> nguyenhien
 }
 
 /// A command's reply as JSON: the contact and motion study commands build their replies from the
@@ -2004,11 +1872,7 @@ fn play(s: &mut Session, p: &Value) -> Result<Value> {
         let m = resolve_study(s, &raw, cmd)?;
         let want = values_at(s, &m, clamped, cmd)?;
         let given = keyed(&m);
-<<<<<<< HEAD
-        let (out, sol) = drive_with_contact_within(s, &want, &given, Drive::Apply { stop_at_budget: false })?;
-=======
         let (out, sol) = drive_with_contact_within(s, &want, &given, Drive::Apply { stop_at_budget: false }, &FrameChecks::default())?;
->>>>>>> nguyenhien
         Ok((m, out, sol))
     })();
     let (m, out, sol) = match run_play {
@@ -2078,11 +1942,7 @@ fn play_preview(s: &mut Session, raw: &MotionStudy, step: f64, cmd: &str) -> Res
     let m = resolve_study(&sc, raw, cmd)?;
     let want = values_at(&sc, &m, step, cmd)?;
     let given = keyed(&m);
-<<<<<<< HEAD
-    let (out, sol) = drive_with_contact_within(&mut sc, &want, &given, Drive::Apply { stop_at_budget: false })?;
-=======
     let (out, sol) = drive_with_contact_within(&mut sc, &want, &given, Drive::Apply { stop_at_budget: false }, &FrameChecks::default())?;
->>>>>>> nguyenhien
     // Where each occurrence is shown: its move not captured, else the design's placement. A part an
     // exploded view shows apart keeps the view's shift when the joints move it (the solve carries
     // it in the copy's moves), so the frame shows it where an applied step would.
@@ -2132,11 +1992,7 @@ fn end_play_preview(s: &mut Session) {
 /// The driven joints (of the `given` joint values) that can move nothing, each with why: what
 /// [`cannot_move`] says, or else motion links set every value asked of the joint, from values
 /// that are not asked for themselves (a gear's driven side, keyed alone).
-<<<<<<< HEAD
-fn unmoved_joints(t: &Session, sol: &joints::Solution, given: &BTreeSet<(u64, usize)>) -> Vec<UnmovedJoint> {
-=======
 pub(in crate::cmd) fn unmoved_joints(t: &Session, sol: &joints::Solution, given: &BTreeSet<(u64, usize)>) -> Vec<UnmovedJoint> {
->>>>>>> nguyenhien
     let ids: BTreeSet<u64> = given.iter().map(|(id, _)| *id).collect();
     ids.into_iter()
         .filter_map(|id| {
@@ -2794,9 +2650,6 @@ fn explode_show(s: &mut Session, p: &Value) -> Result<Value> {
 /// Whether the pending moves are an exploded view shown (`explode.show`), which places the
 /// occurrences only while it is shown: not a move to capture or save (#9736).
 pub(crate) fn shows_exploded_view(s: &Session) -> bool {
-<<<<<<< HEAD
-    s.doc.assembly.exploded.iter().any(|v| exploded_at(&explode_moves(s, v), 1.0) == s.pending_moves)
-=======
     pending_exploded_view(s).is_some()
 }
 
@@ -2810,7 +2663,6 @@ fn pending_exploded_view(s: &Session) -> Option<&solidcraft_doc::motion::Explode
 pub(crate) fn exploded_view_placing(s: &Session, id: u64) -> Option<&solidcraft_doc::motion::ExplodedView> {
     let pending = s.pending_moves.get(&id)?;
     pending_exploded_view(s).or_else(|| s.doc.assembly.exploded.iter().find(|v| exploded_at(&explode_moves(s, v), 1.0).get(&id) == Some(pending)))
->>>>>>> nguyenhien
 }
 
 /// What exploded view `v` moves: (occurrence, its placement, the translation the view adds). Moves

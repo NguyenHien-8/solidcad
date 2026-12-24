@@ -830,10 +830,6 @@ fn row_icon(app: &SolveApp, command: &CommandSpec) -> &'static str {
     crate::render_workspace::interactive_command_info(app, command).icon
 }
 
-<<<<<<< HEAD
-/// Customize Toolbar: every command of the tab's panels with a check box (on the toolbar or
-/// not) and its ribbon icon, how to drag them, and Reset Toolbar.
-=======
 /// A plugin's own ribbon buttons, as Customize Toolbar lists them on the Model tab: each command
 /// button the Plugins menu can pin or remove (#34988). A plugin's declared group button has no
 /// pin of its own and stays on the ribbon, so it has no row.
@@ -847,17 +843,13 @@ fn plugin_rows(app: &SolveApp, tab: &str) -> Vec<crate::plugin_menu::RibbonButto
 /// Customize Toolbar: every command of the tab's panels with a check box (on the toolbar or
 /// not) and its ribbon icon, then on the Model tab each plugin command's button
 /// ([`plugin_rows`]), how to drag them, and Reset Toolbar.
->>>>>>> nguyenhien
 pub fn window(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.toolbar_custom.customizing {
         return;
     }
     let tab = app.ui.tab.clone();
-<<<<<<< HEAD
-=======
     let plugins = plugin_rows(app, &tab);
     let mut plugin_pins: Vec<(String, bool)> = Vec::new();
->>>>>>> nguyenhien
     let mut changes: Vec<(&'static str, bool)> = Vec::new();
     let mut sizes: Vec<(&'static str, bool)> = Vec::new();
     let mut reset_tab = false;
@@ -912,8 +904,6 @@ pub fn window(app: &mut SolveApp, ctx: &egui::Context) {
                                     }
                                 });
                             }
-<<<<<<< HEAD
-=======
                             // The same pin as the Plugins menu's Remove from Toolbar.
                             if !plugins.is_empty() {
                                 ui_kit::section(ui, "customize_plugins", tr!(app, "ui.plugins"), true, |ui| {
@@ -928,7 +918,6 @@ pub fn window(app: &mut SolveApp, ctx: &egui::Context) {
                                     }
                                 });
                             }
->>>>>>> nguyenhien
                         });
                 },
                 |ui| {
@@ -952,14 +941,11 @@ pub fn window(app: &mut SolveApp, ctx: &egui::Context) {
     for (id, small) in sizes {
         set_small(app, &tab, id, small);
     }
-<<<<<<< HEAD
-=======
     for (id, on) in plugin_pins {
         if app.toolbar_custom.plugin_pinned(&id) != on {
             app.toolbar_custom.toggle_plugin_pin(&id);
         }
     }
->>>>>>> nguyenhien
     if reset_tab {
         reset(app, &tab);
     }
@@ -1249,8 +1235,6 @@ mod plugin_pin_tests {
         assert!(settings.plugin_pinned("solid.box"));
     }
 
-<<<<<<< HEAD
-=======
     /// Customize Toolbar lists a plugin's command buttons on the Model tab (#34988): clearing a
     /// row's check box takes that button off the ribbon, as the Plugins menu's pin does, and
     /// ticking it puts the button back. Other tabs have no plugin buttons, so no rows.
@@ -1302,7 +1286,6 @@ mod plugin_pin_tests {
         assert!(h.app.toolbar_custom.plugin_pinned(one), "ticking the row puts the button back");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn all_unpinned_plugin_commands_survive_preference_reload() {
         let mut settings = ToolbarCustom::default();

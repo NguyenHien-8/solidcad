@@ -315,9 +315,6 @@ impl Document {
             return Ok((Vec::new(), BTreeSet::new()));
         }
         let joints_before: BTreeSet<u64> = self.assembly.joints.iter().map(|j| j.id).collect();
-<<<<<<< HEAD
-        let component_of: std::collections::HashMap<u64, u64> = self.occurrences.iter().map(|o| (o.id, o.component)).collect();
-=======
         // Which listings of each pattern's `components` copy from a removed seed, read before any
         // is changed: a component listed twice (#34451) loses only the listing of the one removed.
         let lost_listings: std::collections::HashMap<u64, Vec<bool>> = self
@@ -333,27 +330,10 @@ impl Document {
                 _ => None,
             })
             .collect();
->>>>>>> nguyenhien
         let mut doomed = Vec::new();
         let mut copies_gone = BTreeSet::new();
         for f in &mut self.features {
             let FeatureKind::Pattern { components, occurrences: copies, seeds, .. } = &mut f.kind else { continue };
-<<<<<<< HEAD
-            let lost: BTreeSet<u64> = seeds
-                .iter()
-                .filter(|seed| occurrences.contains(*seed))
-                .filter_map(|seed| component_of.get(seed).copied())
-                .filter(|c| components.contains(c))
-                .collect();
-            if lost.is_empty() {
-                continue;
-            }
-            if components.iter().all(|c| lost.contains(c)) {
-                doomed.push(f.id);
-                continue;
-            }
-            // Each component's copies are a block of the same length, in the order of `components`;
-=======
             let Some(lost) = lost_listings.get(&f.id) else { continue };
             if !lost.iter().any(|l| *l) {
                 continue;
@@ -363,30 +343,20 @@ impl Document {
                 continue;
             }
             // Each listing's copies are a block of the same length, in the order of `components`;
->>>>>>> nguyenhien
             // a copy in no block is not kept, as `reconcile_component_patterns` drops it.
             let per = copies.len().checked_div(components.len()).unwrap_or(0);
             let mut kept_copies = Vec::new();
             for (i, copy) in copies.iter().enumerate() {
-<<<<<<< HEAD
-                match components.get(i.checked_div(per).unwrap_or(usize::MAX)) {
-                    Some(component) if !lost.contains(component) => kept_copies.push(*copy),
-=======
                 match i.checked_div(per).and_then(|listing| lost.get(listing)) {
                     Some(false) => kept_copies.push(*copy),
->>>>>>> nguyenhien
                     _ => {
                         copies_gone.insert(*copy);
                     }
                 }
             }
             *copies = kept_copies;
-<<<<<<< HEAD
-            components.retain(|c| !lost.contains(c));
-=======
             let mut listing = lost.iter();
             components.retain(|_| listing.next().is_some_and(|l| !*l));
->>>>>>> nguyenhien
             seeds.retain(|seed| !occurrences.contains(seed));
         }
         let deleted = if doomed.is_empty() { Vec::new() } else { self.delete_features(&doomed)? };
@@ -430,10 +400,7 @@ impl Document {
             tree.flexible.retain(|occurrence, _| !occurrences.contains(occurrence));
             tree.nested.retain(|occurrence| !occurrences.contains(occurrence));
         }
-<<<<<<< HEAD
-=======
         self.remove_configuration_occurrences(occurrences);
->>>>>>> nguyenhien
         self.occurrences.retain(|o| !occurrences.contains(&o.id));
         if !joints.is_empty() {
             let removed: Vec<u64> = joints.iter().copied().collect();

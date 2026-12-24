@@ -148,8 +148,6 @@ pub const MAX_SOLVE_DEPTH: usize = 1_000;
 /// finding `geom.global_solver--tiny-torus-c-reaches-ub175-2026-10-26`).
 pub const MAX_SOLVE_BRANCHES: u64 = 1 << 23;
 
-<<<<<<< HEAD
-=======
 /// The operation of the refusal [`solve_branch`] returns past [`MAX_SOLVE_BRANCHES`].
 const BRANCH_LIMIT_OPERATION: &str = "geom::global_solver::solve_branch";
 /// That refusal's reason: with its operation, what [`ran_past_branch_limit`] knows it by.
@@ -163,7 +161,6 @@ pub fn ran_past_branch_limit(e: &SolidError) -> bool {
         if *operation == BRANCH_LIMIT_OPERATION && *reason == BRANCH_LIMIT_REASON)
 }
 
->>>>>>> nguyenhien
 /// One node per traversed tree (`SmTreeNode* apBranch[SM_GS_MAX_TREES]`);
 /// `None` is a null pointer. Slots past the solver's tree count are `None`.
 pub type Branch = [Option<NodeId>; MAX_SOLVER_TREES];
@@ -557,8 +554,6 @@ impl<O: std::fmt::Debug> std::fmt::Debug for GlobalSolver<'_, O> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The proof work [`subtree_height`] charges for a tree of `n` nodes: state n + canonical
 /// heights 8n + DFS slots 16(4n+4) + headers 72; at most 9n+1 initialization, pop and child
 /// visits, even with shared DAG children.
@@ -583,7 +578,6 @@ fn charge_height_walk(n: usize, operation: &'static str, work: Option<&ProofWork
     }
 }
 
->>>>>>> nguyenhien
 /// Height of the subtree of `tree` below `top` along the child links (a leaf
 /// is 0), with an explicit stack; `InvalidInput` when the links are cyclic.
 /// Each node is measured once, so shared children cost nothing extra.
@@ -598,18 +592,7 @@ fn subtree_height<O: Copy + PartialEq>(
     let n = tree.nodes().len();
     let stack_capacity = if let Some(work) = work {
         let capacity = n.checked_mul(4).and_then(|n| n.checked_add(4));
-<<<<<<< HEAD
-        // State n + canonical heights8n + DFS slots16(4n+4) + headers72;
-        // <=9n+1 initialization/pop/child visits, even with shared DAG children.
-        let cost = u64::try_from(n)
-            .ok()
-            .and_then(|n| n.checked_mul(82))
-            .and_then(|n| n.checked_add(137))
-            .filter(|_| capacity.is_some());
-        if !work.charge(cost) {
-=======
         if !work.charge(height_walk_cost(n).filter(|_| capacity.is_some())) {
->>>>>>> nguyenhien
             return Err(work.stopped(operation));
         }
         capacity.map(|capacity| (capacity, work))
@@ -948,14 +931,6 @@ impl<'t, O: SolutionObject> GlobalSolver<'t, O> {
         let mut total = 0usize;
         for (i, slot) in branch.iter().enumerate() {
             if let Some(top) = *slot {
-<<<<<<< HEAD
-                total = total.saturating_add(subtree_height(
-                    self.tree(i)?,
-                    top,
-                    OP,
-                    self.proof_work.as_ref(),
-                )?);
-=======
                 let tree = self.tree(i)?;
                 let work = self.proof_work.as_ref();
                 // A tree checked before and unchanged since keeps its height (#32127): the
@@ -968,7 +943,6 @@ impl<'t, O: SolutionObject> GlobalSolver<'t, O> {
                     charge_height_walk(tree.nodes().len(), OP, work)?;
                 }
                 total = total.saturating_add(height);
->>>>>>> nguyenhien
             }
         }
         if total > MAX_SOLVE_DEPTH {
@@ -2092,13 +2066,8 @@ where
     }
     if s.branches_visited > MAX_SOLVE_BRANCHES {
         return Err(SolidError::invalid_input(
-<<<<<<< HEAD
-            "geom::global_solver::solve_branch",
-            "solve visits more than MAX_SOLVE_BRANCHES branches",
-=======
             BRANCH_LIMIT_OPERATION,
             BRANCH_LIMIT_REASON,
->>>>>>> nguyenhien
         ));
     }
 

@@ -1,9 +1,5 @@
 #![expect(clippy::mem_forget)]
 
-<<<<<<< HEAD
-#[cfg(feature = "color_fonts")]
-=======
->>>>>>> nguyenhien
 use alloc::sync::Arc;
 
 use ahash::HashMap;
@@ -74,9 +70,6 @@ struct DependentFontData<'a> {
     charmap: skrifa::charmap::Charmap<'a>,
     outline_glyphs: skrifa::outline::OutlineGlyphCollection<'a>,
     metrics: skrifa::metrics::Metrics,
-<<<<<<< HEAD
-    hinting_instance: Option<skrifa::outline::HintingInstance>,
-=======
 
     /// `None` if hinting is off, or if the font cannot be hinted.
     hinting: Option<Hinting>,
@@ -88,7 +81,6 @@ struct Hinting {
 
     /// Reused each time we reconfigure `instance`. See [`hinting_engine`].
     engine: skrifa::outline::Engine,
->>>>>>> nguyenhien
 }
 
 self_cell! {
@@ -139,19 +131,6 @@ impl FontCell {
         self.with_dependent_mut(|_, font_data| {
             let outline = font_data.outline_glyphs.get(glyph_id)?;
 
-<<<<<<< HEAD
-            if let Some(hinting_instance) = &mut font_data.hinting_instance {
-                let size = skrifa::instance::Size::new(metrics.scale);
-                if hinting_instance.size() != size
-                    || hinting_instance.location().coords() != location.coords()
-                    || hinting_instance.target() != hinting_target
-                {
-                    hinting_instance
-                        .reconfigure(&font_data.outline_glyphs, size, location, hinting_target)
-                        .ok()?;
-                }
-                let draw_settings = skrifa::outline::DrawSettings::hinted(hinting_instance, false);
-=======
             if let Some(Hinting { instance, engine }) = &mut font_data.hinting {
                 let size = skrifa::instance::Size::new(metrics.scale);
                 if instance.size() != size
@@ -167,7 +146,6 @@ impl FontCell {
                         .ok()?;
                 }
                 let draw_settings = skrifa::outline::DrawSettings::hinted(instance, false);
->>>>>>> nguyenhien
                 outline.draw(draw_settings, &mut pen).ok()?;
             } else {
                 let draw_settings = skrifa::outline::DrawSettings::unhinted(
@@ -187,20 +165,13 @@ impl FontCell {
             return None;
         }
 
-<<<<<<< HEAD
-        let mut ctx = vello_cpu::RenderContext::new(width, height);
-=======
         let mut ctx = vello_cpu::RenderContext::new_with(width, height, render_settings());
->>>>>>> nguyenhien
         ctx.set_transform(kurbo::Affine::translate((-bounds.x0, -bounds.y0)));
         ctx.set_paint(color::OpaqueColor::<color::Srgb>::WHITE);
         ctx.fill_path(&path);
         let mut dest = vello_cpu::Pixmap::new(width, height);
         let mut resources = vello_cpu::Resources::new();
-<<<<<<< HEAD
-=======
         ctx.flush();
->>>>>>> nguyenhien
         ctx.render(&mut dest, &mut resources);
 
         let pixels = dest
@@ -218,12 +189,9 @@ impl FontCell {
     }
 
     /// Does this glyph have a color bitmap (`sbix`, `CBDT`) or a `COLR` paint graph?
-<<<<<<< HEAD
-=======
     ///
     /// Monochrome/grayscale bitmaps (e.g. `EBDT` strikes in MS Gothic) are not color glyphs:
     /// they must be tinted with the text color, so they go through the outline path.
->>>>>>> nguyenhien
     #[cfg(feature = "color_fonts")]
     fn has_color_glyph(&self, glyph_id: GlyphId, size: skrifa::instance::Size) -> bool {
         let font_data = self.borrow_dependent();
@@ -233,11 +201,7 @@ impl FontCell {
                     .skrifa
                     .bitmap_strikes()
                     .glyph_for_size(size, glyph_id)
-<<<<<<< HEAD
-                    .is_some())
-=======
                     .is_some_and(|glyph| is_color_bitmap(&glyph.data)))
->>>>>>> nguyenhien
     }
 
     /// Rasterize a bitmap (`sbix`, `CBDT`) or `COLR` glyph, e.g. a color emoji.
@@ -278,12 +242,8 @@ impl FontCell {
         );
         let coords: Vec<i16> = location.coords().iter().map(|c| c.to_bits()).collect();
 
-<<<<<<< HEAD
-        let mut ctx = vello_cpu::RenderContext::new(canvas_size, canvas_size);
-=======
         let mut ctx =
             vello_cpu::RenderContext::new_with(canvas_size, canvas_size, render_settings());
->>>>>>> nguyenhien
         let mut resources = vello_cpu::Resources::new();
         ctx.set_paint(color::OpaqueColor::<color::Srgb>::WHITE);
         ctx.glyph_run(&mut resources, &font)
@@ -294,15 +254,10 @@ impl FontCell {
                 id: glyph_id.to_u32(),
                 x: origin_x as f32,
                 y: origin_y as f32,
-<<<<<<< HEAD
-            }));
-        let mut pixmap = vello_cpu::Pixmap::new(canvas_size, canvas_size);
-=======
             }))
             .ok()?;
         let mut pixmap = vello_cpu::Pixmap::new(canvas_size, canvas_size);
         ctx.flush();
->>>>>>> nguyenhien
         ctx.render(&mut pixmap, &mut resources);
 
         let canvas_size = canvas_size as usize;
@@ -351,8 +306,6 @@ impl FontCell {
     }
 }
 
-<<<<<<< HEAD
-=======
 impl Hinting {
     /// Returns `None` if hinting is off, or if the font cannot be hinted.
     fn new(
@@ -405,7 +358,6 @@ fn same_location(
     a.coords() == b.coords() || (a.is_default() && b.is_default())
 }
 
->>>>>>> nguyenhien
 /// Collects a `skrifa` glyph outline into a `kurbo` path, flipping Y to point down.
 struct VelloPen<'a> {
     path: &'a mut kurbo::BezPath,
@@ -449,14 +401,8 @@ pub struct FontFace {
     tweak: FontTweak,
     subpixel_binning: bool,
 
-<<<<<<< HEAD
-    /// Cached `harfrust` shaper data (parsed GSUB/GPOS tables).
-    /// `ShaperData` is `Copy` — lives outside the `self_cell`.
-    shaper_data: harfrust::ShaperData,
-=======
     /// The font as seen by `harfrust`, which caches its parsed GSUB/GPOS tables.
     shaper_font: harfrust::Font,
->>>>>>> nguyenhien
 
     /// Location-independent: `char → GlyphId | Invisible`.
     ///
@@ -479,13 +425,10 @@ impl FontFace {
         index: u32,
         tweak: FontTweak,
     ) -> Result<Self, Box<dyn core::error::Error>> {
-<<<<<<< HEAD
-=======
         let shaper_font =
             harfrust::Font::new(harfrust::font::Blob::from(Arc::clone(&font_data)), index)
                 .ok_or_else(|| format!("harfrust failed to parse font {name:?}"))?;
 
->>>>>>> nguyenhien
         let font = FontCell::try_new(font_data, |font_data| {
             let skrifa_font =
                 skrifa::FontRef::from_index(AsRef::<[u8]>::as_ref(font_data.as_ref()), index)?;
@@ -503,23 +446,7 @@ impl FontFace {
             );
 
             let hinting_enabled = tweak.hinting.unwrap_or(options.font_hinting);
-<<<<<<< HEAD
-            let hinting_instance = hinting_enabled
-                .then(|| {
-                    // It doesn't really matter what we put here for options. Since the size is `unscaled()`, we will
-                    // always reconfigure this hinting instance with the real options when rendering for the first time.
-                    skrifa::outline::HintingInstance::new(
-                        &glyphs,
-                        skrifa::instance::Size::unscaled(),
-                        skrifa::instance::LocationRef::default(),
-                        skrifa::outline::Target::default(),
-                    )
-                    .ok()
-                })
-                .flatten();
-=======
             let hinting = Hinting::new(hinting_enabled, &glyphs);
->>>>>>> nguyenhien
 
             #[cfg(feature = "color_fonts")]
             let has_color_glyphs = {
@@ -539,19 +466,10 @@ impl FontFace {
                 charmap,
                 outline_glyphs: glyphs,
                 metrics,
-<<<<<<< HEAD
-                hinting_instance,
-            })
-        })?;
-
-        let shaper_data = harfrust::ShaperData::new(&font.borrow_dependent().skrifa);
-
-=======
                 hinting,
             })
         })?;
 
->>>>>>> nguyenhien
         let subpixel_binning = tweak.subpixel_binning.unwrap_or(options.subpixel_binning);
 
         Ok(Self {
@@ -559,11 +477,7 @@ impl FontFace {
             font,
             tweak,
             subpixel_binning,
-<<<<<<< HEAD
-            shaper_data,
-=======
             shaper_font,
->>>>>>> nguyenhien
             glyph_id_cache: Default::default(),
             advance_width_cache: Default::default(),
         })
@@ -582,21 +496,7 @@ impl FontFace {
         *subpixel_binning = tweak.subpixel_binning.unwrap_or(options.subpixel_binning);
         let hinting_enabled = tweak.hinting.unwrap_or(options.font_hinting);
         font.with_dependent_mut(|_, font_data| {
-<<<<<<< HEAD
-            font_data.hinting_instance = hinting_enabled
-                .then(|| {
-                    skrifa::outline::HintingInstance::new(
-                        &font_data.outline_glyphs,
-                        skrifa::instance::Size::unscaled(),
-                        skrifa::instance::LocationRef::default(),
-                        skrifa::outline::Target::default(),
-                    )
-                    .ok()
-                })
-                .flatten();
-=======
             font_data.hinting = Hinting::new(hinting_enabled, &font_data.outline_glyphs);
->>>>>>> nguyenhien
         });
     }
 
@@ -778,24 +678,12 @@ impl FontFace {
         }
     }
 
-<<<<<<< HEAD
-    pub(crate) fn skrifa_font_ref(&self) -> &skrifa::FontRef<'_> {
-        &self.font.borrow_dependent().skrifa
-    }
-
-=======
->>>>>>> nguyenhien
     pub(crate) fn tweak(&self) -> &FontTweak {
         &self.tweak
     }
 
-<<<<<<< HEAD
-    pub(crate) fn shaper_data(&self) -> &harfrust::ShaperData {
-        &self.shaper_data
-=======
     pub(crate) fn shaper_font(&self) -> &harfrust::Font {
         &self.shaper_font
->>>>>>> nguyenhien
     }
 
     /// Whether to render this face at up to four sub-pixel offsets.
@@ -844,8 +732,6 @@ pub(crate) struct ShapedGlyph {
     /// CJK glyphs skip subpixel positioning to save atlas space.
     pub is_cjk: bool,
 }
-<<<<<<< HEAD
-=======
 
 /// Rasterize glyphs on the calling thread.
 ///
@@ -987,4 +873,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

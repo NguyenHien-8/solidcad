@@ -94,8 +94,6 @@ fn finish_form(h: &mut Harness) {
     assert!(h.app.session.forms_prototype.is_none(), "Finish Form ends the Form: {:?}", h.app.status);
 }
 
-<<<<<<< HEAD
-=======
 /// One Form mode, two doors: Create Form is on the Model tab and on the Surface tab, and the tab
 /// it is started from says what Finish makes, a solid or a surface. The card's Result row shows it.
 #[test]
@@ -120,7 +118,6 @@ fn create_form_from_the_model_tab_makes_a_solid_and_from_the_surface_tab_a_surfa
     }
 }
 
->>>>>>> nguyenhien
 /// Creating a Form opens Form mode in the main view: its FORM tab beside the other tabs, the
 /// browser and timeline still shown, the cage tools and
 /// Finish and Cancel (the Form panel repeats them, as the sketch panel does). Finish makes a closed
@@ -156,10 +153,7 @@ fn a_form_opens_form_mode_and_finish_makes_a_solid() {
     for id in [
         "form.surface",
         "form.pipe",
-<<<<<<< HEAD
-=======
         "form.extrude",
->>>>>>> nguyenhien
         "form.prototype.insert_edge",
         "form.prototype.weld",
         "form.prototype.validate",
@@ -322,10 +316,7 @@ fn convert_to_freeform_opens_the_selected_face_s_net_in_form_mode() {
     let form = h.app.session.forms_prototype.as_ref().expect("Convert to Freeform opens Form mode");
     assert!(form.edit_face.as_ref().is_some_and(|f| f.freeform && f.body == "Can"));
     assert_eq!(open(&h.app).map(|env| env.tab()), Some(FORM_TAB));
-<<<<<<< HEAD
-=======
     assert!(crate::scenario::handle_at("forms_result").is_none(), "Edit Face makes an Edit Face: no Solid/Surface Result row");
->>>>>>> nguyenhien
 }
 
 /// Form mode's panel is the compact, sketch-like one by default: Finish and Cancel, the
@@ -340,10 +331,7 @@ fn form_mode_panel_is_slim_like_a_sketch() {
     h.frames(3);
     let shown = crate::scenario::handle_at;
     assert!(shown("forms_finish").is_some() && shown("forms_cancel").is_some() && shown("forms_pick_vertex").is_some());
-<<<<<<< HEAD
-=======
     assert!(shown("forms_result").is_some(), "a Form's card offers Solid or Surface");
->>>>>>> nguyenhien
     assert!(shown("forms_create_primitive").is_none() && shown("forms_create_surface").is_none() && shown("forms_create_pipe").is_none());
     assert!(shown("forms_check_cad").is_none(), "Check Form CAD is on the FORM tab");
     assert!(shown("button:form.prototype.validate").is_some() && shown("button:form.surface").is_some());

@@ -16,11 +16,7 @@
 use super::{invalid, FilletExecutive, FilletObject, FilletSession, SessionObjects, SolverObject};
 use crate::blend::fillet_cliff_overflow::Refusal;
 use crate::blend::fillet_executive::p3::{FaceFit, NoRoomReason, SolverGeometryAccess};
-<<<<<<< HEAD
-use crate::blend::fillet_geom::p1::{FilletGeomId, FilletSurfaceStorage};
-=======
 use crate::blend::fillet_geom::p1::{FilletErrorType, FilletGeomId, FilletSurfaceStorage};
->>>>>>> nguyenhien
 use crate::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use crate::error::blend::{BlendFailure, OverflowInput};
 use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};
@@ -81,15 +77,6 @@ impl FilletSession<'_> {
     /// ([`NoRoomReason::RailRunsPastFaceIntoMaterial`]), naming the largest size at which
     /// those blends stay on their faces, the least of where a rail passes the far end of
     /// its side at such an end and of [`FilletExecutive::note_fit_on_its_faces`]: below it
-<<<<<<< HEAD
-    /// the overflow, the trim's cause, is absent. Open, so less the fit margin. Just past
-    /// that size the flat the trim would leave on the wall beyond the face is smaller than
-    /// the tolerance its pieces are sewn to, and the trim does not sew. A cancelled call,
-    /// and a trim with no such blend or no size named, keep the trim's result.
-    ///
-    /// # Errors
-    /// The refusal, or `trimmed`'s; those of the sizing.
-=======
     /// the overflow, the trim's cause, is absent. Open, so less the fit margin; the site
     /// named is the bound whose size is noted. Just past that size the flat the trim would
     /// leave on the wall beyond the face is smaller than the tolerance its pieces are sewn
@@ -100,7 +87,6 @@ impl FilletSession<'_> {
     ///
     /// # Errors
     /// The refusal, or `trimmed`'s; those of the sizing, where it is cancelled or unported.
->>>>>>> nguyenhien
     pub(super) fn refuse_end_overflow_not_trimmed(
         &mut self,
         k: &mut Kernel,
@@ -109,13 +95,6 @@ impl FilletSession<'_> {
         let Err(failed) = trimmed else {
             return Ok(());
         };
-<<<<<<< HEAD
-        if failed.is_unported_or_cancelled() {
-            return Err(failed);
-        }
-        let noted = self.executive.error.clone();
-        let mut site: Option<(FilletObject, FaceFit<FilletObject>)> = None;
-=======
         // a trim refused with its own reason keeps it
         if failed.is_unported_or_cancelled()
             || self.executive.error.code == FilletErrorType::NoRoom as i32
@@ -128,7 +107,6 @@ impl FilletSession<'_> {
             return Err(failed);
         };
         let mut site: Option<(FilletObject, FaceFit<FilletObject>, f64)> = None;
->>>>>>> nguyenhien
         for (solver, run) in self.executive.end_runs.clone() {
             let Some(fit) = run.fit.filter(|_| run.into_material) else {
                 continue;
@@ -136,24 +114,6 @@ impl FilletSession<'_> {
             if !self.objects.geometry_generator_is_linear(solver)? {
                 continue;
             }
-<<<<<<< HEAD
-            self.executive
-                .note_open_fit(&self.objects, true, fit.size, fit.kind, solver)?;
-            let mut least = fit;
-            if let Some(on_faces) =
-                self.executive
-                    .note_fit_on_its_faces(k, &mut self.objects, solver)?
-            {
-                if on_faces.size < least.size {
-                    least = on_faces;
-                }
-            }
-            if site.as_ref().is_none_or(|(_, s)| least.size < s.size) {
-                site = Some((solver, least));
-            }
-        }
-        let Some((solver, fit)) = site.filter(|_| self.executive.fit_radius >= 0.0) else {
-=======
             // a failure the trim notes on an edge is that edge's blend's
             if self.objects.geometry_edge(solver)? != at {
                 continue;
@@ -189,7 +149,6 @@ impl FilletSession<'_> {
             }
         }
         let Some((solver, fit, _)) = site.filter(|_| self.executive.fit_radius >= 0.0) else {
->>>>>>> nguyenhien
             self.executive.error = noted;
             return Err(failed);
         };
@@ -206,9 +165,6 @@ impl FilletSession<'_> {
             self.executive.error.location = Some(at);
             self.executive.error.no_room_without_site = false;
         }
-<<<<<<< HEAD
-        refused
-=======
         refused.map_err(|_| {
             Failure::new(
                 OP,
@@ -217,7 +173,6 @@ impl FilletSession<'_> {
             .caused_by(failed)
             .into_error()
         })
->>>>>>> nguyenhien
     }
 }
 

@@ -223,10 +223,7 @@ pub mod sketch_session;
 pub mod sketch_shapes;
 pub mod slicers;
 pub mod socket_reach;
-<<<<<<< HEAD
-=======
 pub mod solid_sweep;
->>>>>>> nguyenhien
 pub mod split;
 pub mod split_files;
 pub mod surface;

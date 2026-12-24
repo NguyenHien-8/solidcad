@@ -349,8 +349,6 @@ fn a_chamfer_where_two_lines_lie_in_line_is_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A chamfer distance of zero or less is refused as a wrong size, not as "too large for these
 /// lines" (which is what a corner too short for the distance says), for each of the three chamfers.
 #[test]
@@ -388,7 +386,6 @@ fn a_chamfer_distance_of_zero_or_less_is_refused_as_not_positive() {
     assert!(e.contains("too large"), "{e}");
 }
 
->>>>>>> nguyenhien
 /// A round that would use up a whole arc is refused, as one too large for two lines is: a
 /// quarter arc of radius 5 running into a line along it, rounded with radius 5, was left as an
 /// arc of no length (found by a local trim fuzzer).
@@ -696,8 +693,6 @@ fn a_fillet_brings_two_offset_lines_that_do_not_meet_to_their_corner() {
     assert!(u0.dist(Vec2::new(-50.0, 10.0)) < 1e-6 || u1.dist(Vec2::new(-50.0, 10.0)) < 1e-6, "undo: {u0:?} {u1:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// #34795: a square stands on a plate whose top edge runs past the square's corner on both sides.
 /// A solved sketch leaves the square's corner a few millionths of a millimetre off the plate's
 /// top edge (the solver accepts such a residual, and profiles count the end as touching), and
@@ -742,7 +737,6 @@ fn a_fillet_rounds_a_corner_standing_a_hair_off_an_edge_that_runs_past_it() {
     assert!(solved(&s), "{r}");
 }
 
->>>>>>> nguyenhien
 /// Two parallel lines are joined by a half circle at the chosen end, tangent to both, and each
 /// line is cut back to its ends (#16238). Lines that lie on each other, or that do not overlap,
 /// are refused, and an ordinary corner fillet is as before.

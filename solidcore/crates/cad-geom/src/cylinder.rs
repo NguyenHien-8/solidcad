@@ -1,9 +1,6 @@
 //! Points on a cylinder's wall, and the frame it was built on, on `[x, y, z]` points.
 
 use crate::det::DetMath;
-<<<<<<< HEAD
-use crate::vector::{add, cross, dot, length_squared, scaled, sub};
-=======
 use crate::vector::{add, cross, dot, length_and_unit, length_squared, scaled, sub, unit};
 
 /// Whether a plane is transverse to the unit cylinder axis. Its two in-plane directions
@@ -79,7 +76,6 @@ impl RadiusBand {
             .is_some_and(|d| d.hi < self.range.lo || d.lo > self.range.hi)
     }
 }
->>>>>>> nguyenhien
 
 /// A point of the generator in the unit radial direction `way`, and the normal of the plane
 /// through that generator and the cylinder axis. `axis` and `way` are in the same frame.
@@ -122,8 +118,6 @@ pub fn wall_point(
     ))
 }
 
-<<<<<<< HEAD
-=======
 /// The point of the circle of `radius` round `axis` (any length) about `centre` that lies
 /// farthest along `along` (any length): the centre moved by `radius` along `along`'s part square
 /// to the axis. A drawing's dimension to the outermost point of a round edge ends there. `None`
@@ -147,7 +141,6 @@ pub fn circle_extreme(
     Some(add(centre, scaled(way, radius)))
 }
 
->>>>>>> nguyenhien
 /// The vector from `point` square towards the line through `origin` along unit `axis`.
 #[must_use]
 pub fn towards_axis(point: [f64; 3], origin: [f64; 3], axis: [f64; 3]) -> [f64; 3] {
@@ -236,8 +229,6 @@ pub fn region_half_width(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether profiles laid on a cylinder's wall would lose how far apart they are: the sketch plane
 /// is square to the axis (`rise`, the parts of its unit x and y along the axis, both zero), so no
 /// direction of it moves a point along the wall, and two of the profiles' `centres` (`[x, y]` on
@@ -257,7 +248,6 @@ pub fn stacks_at_one_height(
             .is_some_and(|&first| centres.iter().any(|&c| (lost(c) - lost(first)).abs() > tol))
 }
 
->>>>>>> nguyenhien
 /// How deep a prism through a wall's ring (outer radius `r`, inner radius `r_in`) reaches each side
 /// of the region's tangent plane, so it covers the ring under a region `w` wide at its widest (see
 /// [`region_half_width`]), for an emboss `reach` deep (its depth and overlap) and overlapping the
@@ -287,10 +277,6 @@ pub fn hull_round_axis(
     tangent: [f64; 3],
     near: f64,
 ) -> Option<[f64; 4]> {
-<<<<<<< HEAD
-    let tau = std::f64::consts::TAU;
-=======
->>>>>>> nguyenhien
     if points.is_empty() || !near.is_finite() {
         return None;
     }
@@ -308,25 +294,12 @@ pub fn hull_round_axis(
         if !(len > 0.0 && len.is_finite() && h.is_finite()) {
             return None;
         }
-<<<<<<< HEAD
-        let a = dot(off, tangent).det_atan2(dot(off, radial)) - near;
-        let a = near + (a - tau * (a / tau).round());
-=======
         let a = angle_near(off, radial, tangent, near);
->>>>>>> nguyenhien
         b = [b[0].min(a), b[1].max(a), b[2].min(h), b[3].max(h)];
     }
     (b[1] - b[0] < std::f64::consts::PI && b.iter().all(|v| v.is_finite())).then_some(b)
 }
 
-<<<<<<< HEAD
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const Z: [f64; 3] = [0.0, 0.0, 1.0];
-
-=======
 /// The angle of `off` (square to the axis) from the unit `radial` towards the unit `tangent`, on
 /// the turn about the angle `near`: within a half turn of it.
 fn angle_near(off: [f64; 3], radial: [f64; 3], tangent: [f64; 3], near: f64) -> f64 {
@@ -436,7 +409,6 @@ mod tests {
         assert!(!plane_is_transverse([0.0, 0.0, 0.0], Z));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_point_beside_the_wall_lands_on_it_and_a_rim_pick_moves_in() {
         // radius 2 round z from 0 to 10: a pick at radius 4, height 4, lands at radius 2, height 4
@@ -547,8 +519,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn profiles_stack_only_where_the_plane_is_square_to_the_axis() {
         // x runs round the wall: what differs in y is lost.
         let apart = [[0.0, 8.0], [0.0, -10.0]];
@@ -566,7 +536,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn the_ring_pad_covers_the_sag_and_stops_short_of_the_far_side() {
         // r 30, r_in 28, a region 20 wide: the inside falls 30 - sqrt(784 - 400) from the tangent plane.
         let sag = 30.0 - 384.0_f64.sqrt();

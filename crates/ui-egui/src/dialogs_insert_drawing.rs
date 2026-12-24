@@ -59,11 +59,8 @@ pub struct Place {
     pub(crate) destination: Destination,
     pub x: f64,
     pub y: f64,
-<<<<<<< HEAD
-=======
     /// How far the 3D import's heights are moved up (mm), as X and Y move it across.
     pub z: f64,
->>>>>>> nguyenhien
     pub scale: f64,
     /// Degrees, counter-clockwise.
     pub angle: f64,
@@ -288,10 +285,7 @@ fn open_with_bounds(app: &mut SolveApp, command: &str, path: String, destination
         destination,
         x: 0.0,
         y: 0.0,
-<<<<<<< HEAD
-=======
         z: 0.0,
->>>>>>> nguyenhien
         scale: 1.0,
         angle: 0.0,
         natural,
@@ -411,12 +405,9 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, p: &mut Place) {
         number("dialog:insert:x", "X", &mut p.x, -1e9..=1e9, 0.5, " mm", true),
         number("dialog:insert:y", "Y", &mut p.y, -1e9..=1e9, 0.5, " mm", true),
     ];
-<<<<<<< HEAD
-=======
     if p.three_d {
         fields.push(number("dialog:insert:z", "Z", &mut p.z, -1e9..=1e9, 0.5, " mm", true));
     }
->>>>>>> nguyenhien
     let measured = p.dpi == p.measured_dpi;
     let svg = !p.command.ends_with("dxf");
     if svg {
@@ -535,11 +526,8 @@ pub fn preview_placement(p: &Place, cmds: &mut [(String, Value)]) {
         if let Some(map) = params.as_object_mut() {
             map.remove("group");
             map.remove("three_d");
-<<<<<<< HEAD
-=======
             // Only a 3D import reads it, and the preview is flat: Z alone must not start another run.
             map.remove("at_z");
->>>>>>> nguyenhien
         }
     }
 }
@@ -563,11 +551,7 @@ pub(crate) fn apply_open(app: &mut SolveApp, p: &Place) -> Result<(), String> {
 }
 
 fn params(p: &Place) -> Result<serde_json::Map<String, Value>, String> {
-<<<<<<< HEAD
-    if !(p.x.is_finite() && p.y.is_finite()) {
-=======
     if !(p.x.is_finite() && p.y.is_finite() && p.z.is_finite()) {
->>>>>>> nguyenhien
         return Err("the position must be a number".into());
     }
     if !(p.scale.is_finite() && p.scale > 1e-9 && p.scale <= MAX_SCALE) {
@@ -586,10 +570,7 @@ fn params(p: &Place) -> Result<serde_json::Map<String, Value>, String> {
     if p.three_d && p.command.ends_with("dxf") {
         // The 3D lines come in as drawn and ungrouped: neither option applies.
         params.insert("three_d".into(), json!(true));
-<<<<<<< HEAD
-=======
         params.insert("at_z".into(), json!(p.z));
->>>>>>> nguyenhien
         params.remove("simplify");
     }
     if !p.command.ends_with("dxf") && p.dpi != DEFAULT_DPI {
@@ -750,10 +731,7 @@ mod tests {
             path: "x.svg".into(),
             x: 5.0,
             y: -3.0,
-<<<<<<< HEAD
-=======
             z: 0.0,
->>>>>>> nguyenhien
             scale: 2.0,
             angle: 90.0,
             natural: Some((20.0, 10.0)),
@@ -803,10 +781,7 @@ mod tests {
             path: "x.svg".into(),
             x: 5.0,
             y: -3.0,
-<<<<<<< HEAD
-=======
             z: 0.0,
->>>>>>> nguyenhien
             scale: 2.0,
             angle: 90.0,
             natural: None,
@@ -1135,29 +1110,20 @@ mod tests {
         let Some(Kind::InsertDrawing(p)) = h.app.dialog.as_ref().map(|d| &d.kind) else { panic!("the placement is open") };
         assert!(!p.three_d, "it opens off");
         assert!(commands(p).unwrap()[0].1.get("three_d").is_none(), "and asks for no 3D import");
-<<<<<<< HEAD
-=======
         assert!(handle_at("dialog:insert:z").is_none(), "a flat import has no Z field");
->>>>>>> nguyenhien
         h.step(&json!({"click": {"handle": "dialog:insert:three_d"}})).unwrap();
         h.frames(2);
         let Some(Kind::InsertDrawing(p)) = h.app.dialog.as_ref().map(|d| d.kind.clone()) else { panic!("still open") };
         assert!(p.three_d, "the box is ticked");
-<<<<<<< HEAD
-=======
         assert!(handle_at("dialog:insert:z").is_some(), "Keep Z offers a Z field");
         let mut with_z = p.clone();
         with_z.z = -1978.0;
         assert_eq!(commands(&with_z).unwrap()[0].1["at_z"], json!(-1978.0));
->>>>>>> nguyenhien
         let mut shown = commands(&p).unwrap();
         assert_eq!(shown[0].1["three_d"], json!(true));
         preview_placement(&p, &mut shown);
         assert!(shown[0].1.get("three_d").is_none(), "the preview is a flat view: {}", shown[0].1);
-<<<<<<< HEAD
-=======
         assert!(shown[0].1.get("at_z").is_none(), "and Z alone does not change it: {}", shown[0].1);
->>>>>>> nguyenhien
         // An SVG has no Z: no box.
         h.step(&json!({"key": "Escape"})).unwrap();
         open(&mut h.app, "sketch.insert_svg", svg_file("no-keep-z.svg"));
@@ -1298,10 +1264,7 @@ mod tests {
             path: "a.svg".into(),
             x: 0.0,
             y: 0.0,
-<<<<<<< HEAD
-=======
             z: 0.0,
->>>>>>> nguyenhien
             scale: 1.0,
             angle: 0.0,
             natural: None,
@@ -1370,10 +1333,7 @@ mod tests {
             path: "x.svg".into(),
             x: 0.0,
             y: 0.0,
-<<<<<<< HEAD
-=======
             z: 0.0,
->>>>>>> nguyenhien
             scale: 0.0,
             angle: 0.0,
             natural: None,

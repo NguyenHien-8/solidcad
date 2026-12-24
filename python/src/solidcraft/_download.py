@@ -3,11 +3,7 @@
 The package carries no binary. When neither ``$SOLIDCRAFT_CLI`` nor a recent enough ``solidcraft-cli``
 on ``PATH`` is there, the client fetches this platform's CLI archive from the GitHub release of its
 exact version, checks it against that release's ``SHA256SUMS.txt`` (a mismatch is refused and
-<<<<<<< HEAD
-nothing is run), and keeps the binary under the user cache folder for the next run:
-=======
 nothing is run), and keeps the binary and its licence documents in the user cache:
->>>>>>> nguyenhien
 
     Linux, FreeBSD   $XDG_CACHE_HOME/solidcraft/cli/<version>/  (~/.cache/...)
     macOS            ~/Library/Caches/solidcraft/cli/<version>/
@@ -31,19 +27,12 @@ import tempfile
 import urllib.error
 import urllib.request
 import zipfile
-<<<<<<< HEAD
-from pathlib import Path
-
-REPO = "tangency-labs/solidcraft"
-EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
-=======
 from pathlib import Path, PurePosixPath
 
 REPO = "tangency-labs/solidcraft"
 EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
 LICENCE_DOCS = ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-BRAND", "NOTICE", "ATTRIBUTION.md", "THIRD-PARTY-LICENSES.txt")
 LICENCES_DIR = "solidcraft-licences"
->>>>>>> nguyenhien
 HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
 
 
@@ -140,27 +129,6 @@ def _sha256(path: Path) -> str:
 
 
 def _extract(archive: Path, name: str, dest: Path) -> None:
-<<<<<<< HEAD
-    """Copies the archive's one ``solidcraft-cli`` (any folder) to ``dest``, byte for byte."""
-    if name.endswith(".zip"):
-        with zipfile.ZipFile(archive) as z:
-            members = [m for m in z.infolist() if not m.is_dir() and m.filename.rsplit("/", 1)[-1] == EXE]
-            if len(members) != 1:
-                raise DownloadError(f"{name} holds no single {EXE}")
-            with z.open(members[0]) as src, open(dest, "wb") as out:
-                shutil.copyfileobj(src, out)
-    else:
-        with tarfile.open(archive, "r:gz") as t:
-            members = [m for m in t.getmembers() if m.isfile() and m.name.rsplit("/", 1)[-1] == EXE]
-            if len(members) != 1:
-                raise DownloadError(f"{name} holds no single {EXE}")
-            src = t.extractfile(members[0])
-            if src is None:
-                raise DownloadError(f"{name}: cannot read {members[0].name}")
-            with src, open(dest, "wb") as out:
-                shutil.copyfileobj(src, out)
-    dest.chmod(0o755)
-=======
     """Copy the archive's CLI and any distribution documents to the staging directory."""
     def copy_members(members, read):
         entries = [(PurePosixPath(path.replace("\\", "/")), member) for path, member in members]
@@ -204,7 +172,6 @@ def copy_licence_docs(source: Path, dest: Path) -> None:
                 shutil.copyfile(doc, Path(tmp) / doc.name)
         for file in Path(tmp).iterdir():
             os.replace(file, dest / file.name)
->>>>>>> nguyenhien
 
 
 def install_archive(version: str, archive: Path, name: str, expected: str | None) -> str:
@@ -218,16 +185,6 @@ def install_archive(version: str, archive: Path, name: str, expected: str | None
             )
     folder = cache_dir(version)
     folder.mkdir(parents=True, exist_ok=True)
-<<<<<<< HEAD
-    fd, tmp = tempfile.mkstemp(prefix=f".{EXE}.", dir=folder)
-    os.close(fd)
-    try:
-        _extract(archive, name, Path(tmp))
-        os.replace(tmp, folder / EXE)  # atomic: a second process never sees half a binary
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
-=======
     with tempfile.TemporaryDirectory(prefix=f".{EXE}.", dir=folder) as tmp:
         staging = Path(tmp)
         _extract(archive, name, staging)
@@ -235,7 +192,6 @@ def install_archive(version: str, archive: Path, name: str, expected: str | None
             if (staging / file).is_file():
                 os.replace(staging / file, folder / file)
         os.replace(staging / EXE, folder / EXE)  # Publish the executable after its documents.
->>>>>>> nguyenhien
     return str(folder / EXE)
 
 

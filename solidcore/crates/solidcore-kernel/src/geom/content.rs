@@ -35,10 +35,6 @@ use std::hash::{Hash, Hasher};
 /// geometry is not.
 #[derive(Clone, Copy)]
 pub struct Digest {
-<<<<<<< HEAD
-    keys: [u64; 2],
-=======
->>>>>>> nguyenhien
     acc: [u64; 2],
     /// Bytes not yet taken as a coefficient, little-endian, and their count (under 4).
     pending: u64,
@@ -55,13 +51,8 @@ const P: u64 = (1 << 61) - 1;
 
 /// `a * b` mod `P` for `a, b <= P`, possibly `P` itself for a product of `0` mod `P`.
 #[inline]
-<<<<<<< HEAD
-fn mul_mod(a: u64, b: u64) -> u64 {
-    let z = u128::from(a) * u128::from(b);
-=======
 const fn mul_mod(a: u64, b: u64) -> u64 {
     let z = (a as u128) * (b as u128);
->>>>>>> nguyenhien
     // z < 2^122: z = hi * 2^61 + lo, and 2^61 = 1 mod P
     let lo = (z as u64) & P;
     let hi = (z >> 61) as u64;
@@ -73,11 +64,6 @@ const fn mul_mod(a: u64, b: u64) -> u64 {
     }
 }
 
-<<<<<<< HEAD
-/// `x` mod `P`: `2^61 = 1` mod `P`, so the high bits fold onto the low ones.
-#[inline]
-fn reduce(x: u64) -> u64 {
-=======
 /// `z` mod `P` in `0..P` for `z < 2^123`: `hi = z >> 61 < 2^62`, `lo = z & P <= P`, so
 /// `t = lo + hi < 3 * 2^61 < 2^63` never overflows `u64`, and one fold puts it below `P + 3`.
 #[inline]
@@ -96,7 +82,6 @@ const fn fold123(z: u128) -> u64 {
 /// `x` mod `P`: `2^61 = 1` mod `P`, so the high bits fold onto the low ones.
 #[inline]
 const fn reduce(x: u64) -> u64 {
->>>>>>> nguyenhien
     let s = (x & P) + (x >> 61);
     if s >= P {
         s - P
@@ -108,9 +93,6 @@ const fn reduce(x: u64) -> u64 {
 /// The two keys: fixed, so a digest is the same in every run, every thread and every kernel
 /// (a digest is still never kept outside the process). Each is in `1..P`: the first two
 /// 64-bit words of the fractional part of pi, reduced mod `P`.
-<<<<<<< HEAD
-const KEYS: [u64; 2] = [0x043f_6a88_85a3_08d4, 0x1319_8a2e_0370_7344];
-=======
 const K0: u64 = 0x043f_6a88_85a3_08d4;
 const K1: u64 = 0x1319_8a2e_0370_7344;
 #[cfg(test)]
@@ -123,7 +105,6 @@ const K0_3: u64 = mul_mod(K0_2, K0);
 const K1_3: u64 = mul_mod(K1_2, K1);
 const K0_4: u64 = mul_mod(K0_2, K0_2);
 const K1_4: u64 = mul_mod(K1_2, K1_2);
->>>>>>> nguyenhien
 
 impl Default for Digest {
     fn default() -> Self {
@@ -133,15 +114,9 @@ impl Default for Digest {
 
 impl Digest {
     /// An empty digest.
-<<<<<<< HEAD
-    pub fn new() -> Self {
-        Self {
-            keys: KEYS,
-=======
     #[inline]
     pub fn new() -> Self {
         Self {
->>>>>>> nguyenhien
             acc: [0; 2],
             pending: 0,
             held: 0,
@@ -152,38 +127,6 @@ impl Digest {
     /// Takes one coefficient (below `2^32`, or the byte count).
     #[inline]
     fn coefficient(&mut self, m: u64) {
-<<<<<<< HEAD
-        for (acc, &key) in self.acc.iter_mut().zip(&self.keys) {
-            let a = mul_mod(*acc, key) + m;
-            *acc = if a >= P { a - P } else { a };
-        }
-    }
-
-    /// Writes bytes.
-    fn bytes(&mut self, bytes: &[u8]) {
-        self.len = self.len.wrapping_add(bytes.len() as u64);
-        for &x in bytes {
-            self.pending |= u64::from(x) << (8 * self.held);
-            self.held += 1;
-            if self.held == 4 {
-                let m = self.pending;
-                self.coefficient(m);
-                self.pending = 0;
-                self.held = 0;
-            }
-        }
-    }
-
-    /// Writes a word.
-    pub(crate) fn u64(&mut self, x: u64) {
-        if self.held == 0 {
-            // the same coefficients as its eight little-endian bytes
-            self.len = self.len.wrapping_add(8);
-            self.coefficient(x & 0xffff_ffff);
-            self.coefficient(x >> 32);
-        } else {
-            self.bytes(&x.to_le_bytes());
-=======
         let [a0, a1] = self.acc;
         let b0 = mul_mod(a0, K0) + m;
         let b1 = mul_mod(a1, K1) + m;
@@ -330,33 +273,23 @@ impl Digest {
             let m3 = (hi >> rem) & 0xffff_ffff;
             self.pending = hi >> (rem + 32);
             self.four_coefficients(m0, m1, m2, m3);
->>>>>>> nguyenhien
         }
     }
 
     /// Writes a count or an index.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn usize(&mut self, x: usize) {
         self.u64(x as u64);
     }
 
     /// Writes a flag.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn bool(&mut self, x: bool) {
         self.u64(u64::from(x));
     }
 
     /// Writes a float, bit for bit.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn f64(&mut self, x: f64) {
         self.u64(x.to_bits());
     }
@@ -364,9 +297,6 @@ impl Digest {
     /// Writes floats, their count first.
     pub(crate) fn f64s(&mut self, xs: &[f64]) {
         self.usize(xs.len());
-<<<<<<< HEAD
-        for &x in xs {
-=======
         let mut pairs = xs.chunks_exact(2);
         for pair in &mut pairs {
             let &[a, b] = pair else {
@@ -377,34 +307,24 @@ impl Digest {
             self.u128(lo | (hi << 64));
         }
         for &x in pairs.remainder() {
->>>>>>> nguyenhien
             self.f64(x);
         }
     }
 
     /// Writes a tag naming what follows, so two kinds with the same fields differ.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn tag(&mut self, t: u64) {
         self.u64(t);
     }
 
     /// Writes any value whose `Hash` writes all of it (a field-less enum, an integer).
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn hashed(&mut self, v: &impl Hash) {
         v.hash(self);
     }
 
     /// The digest.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     pub(crate) fn finish(&self) -> ContentId {
         let mut d = *self;
         if d.held > 0 {
@@ -420,18 +340,11 @@ impl Digest {
 
 /// The digest takes what a value's `Hash` writes as bytes ([`Digest::hashed`]).
 impl Hasher for Digest {
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     fn write(&mut self, bytes: &[u8]) {
         self.bytes(bytes);
     }
 
-<<<<<<< HEAD
-    fn write_u64(&mut self, x: u64) {
-        self.u64(x);
-=======
     #[inline]
     fn write_u8(&mut self, x: u8) {
         self.len = self.len.wrapping_add(1);
@@ -480,7 +393,6 @@ impl Hasher for Digest {
             any(target_pointer_width = "64", target_pointer_width = "32")
         )))]
         self.bytes(&x.to_ne_bytes());
->>>>>>> nguyenhien
     }
 
     /// Not a digest: the low half of one, for the `Hasher` contract.
@@ -716,8 +628,6 @@ mod tests {
         assert_ne!(id(1.0), id(1.0 + f64::EPSILON));
         assert_eq!(id(0.5), id(0.5));
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn fused_word_and_chunk_paths_match_byte_by_byte_reference() {
@@ -810,5 +720,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

@@ -315,8 +315,6 @@ fn flange_height_and_bend_radius_step_with_arrows_and_wheel() {
     assert_eq!((height.as_str(), radius.as_deref()), ("17 mm", Some("3 mm")));
 }
 
-<<<<<<< HEAD
-=======
 /// #6477: with stepping on, a value field holding a number shows up and down arrows at its right
 /// edge, and a click steps it as Up and Down do: one, ten with Shift; an empty field ("from the
 /// rule") shows none, and with stepping off no field does. OK makes the stepped flange.
@@ -440,7 +438,6 @@ fn value_field_arrows_leave_the_value_with_ctrl_as_the_up_key_does() {
     assert_eq!(flange(&h).2, "3 mm", "a plain click on the same arrow steps");
 }
 
->>>>>>> nguyenhien
 /// The Parameters window's expression boxes step too; Enter applies the stepped expression.
 #[test]
 fn parameter_expressions_step_and_apply() {

@@ -50,17 +50,11 @@ mod envelope;
 mod eval;
 pub mod expr;
 pub mod face_anchor;
-<<<<<<< HEAD
-mod feature_geometry;
-mod feature_refs;
-mod flush_join;
-=======
 pub mod face_numbers;
 mod feature_geometry;
 mod feature_refs;
 mod flush_join;
 pub use face_anchor::After;
->>>>>>> nguyenhien
 pub use face_anchor::FaceAnchor;
 pub use face_anchor::FaceAttachmentStatus;
 pub use face_anchor::feature_face_anchor_bodies;
@@ -74,10 +68,7 @@ pub mod frame_corners;
 pub mod frame_layout;
 mod frame_multi_trim;
 mod frame_plate;
-<<<<<<< HEAD
-=======
 mod frame_source;
->>>>>>> nguyenhien
 pub mod gpu_plan;
 pub mod gusset;
 pub mod hardware_catalog;
@@ -90,21 +81,15 @@ pub use format_offsets::linked_faces_selection_from_value;
 pub use format_offsets::sided_curves_selection_from_value;
 pub use format_offsets::text_regions_selection_from_value;
 pub use format_offsets::whole_profile_selection_from_value;
-<<<<<<< HEAD
-=======
 pub use frame_source::FrameSource;
 pub use frame_source::{fill_frame_after_edit, fill_frame_after_move, fill_tools, frame_source};
->>>>>>> nguyenhien
 pub use inline_params::Defined;
 pub mod joint_plate;
 pub mod joints;
 pub mod json_budget;
 pub mod json_layout;
 pub mod kernel_stamp;
-<<<<<<< HEAD
-=======
 pub mod library_origin;
->>>>>>> nguyenhien
 mod lineage;
 pub mod markup_image;
 mod mesh_reconstruct;
@@ -133,10 +118,7 @@ mod point_expr;
 mod points;
 mod profile_refs;
 pub mod progress;
-<<<<<<< HEAD
-=======
 mod refused_faces;
->>>>>>> nguyenhien
 pub mod routes;
 pub mod worker_scope;
 pub use thread_forms::ScrewThread;
@@ -145,10 +127,7 @@ pub use thread_forms::series_sizes;
 pub use thread_forms::tapped_thread;
 pub use thread_forms::thread_series;
 mod walk;
-<<<<<<< HEAD
-=======
 pub use profile_refs::MAX_SIDED_PROFILES;
->>>>>>> nguyenhien
 pub use profile_refs::WHOLE_PROFILE_TOO_MANY_CURVES;
 pub use profile_refs::crossing_loop_notes;
 pub use profile_refs::profile_fallback_notes;
@@ -156,10 +135,7 @@ pub use profile_refs::profile_selection_indices;
 pub use profile_refs::profile_selection_indices_lenient;
 pub use profile_refs::{capture_profile_selection, picked_sides};
 pub use profile_refs::{default_profile_selection, material_profiles};
-<<<<<<< HEAD
-=======
 pub use saved_radii::SavedRadii;
->>>>>>> nguyenhien
 pub mod plastic;
 mod plugin_screen;
 pub use plugin_screen::PluginScreen;
@@ -175,10 +151,7 @@ pub mod render_resources;
 pub mod render_settings;
 pub mod render_surface;
 pub mod render_texture_resources;
-<<<<<<< HEAD
-=======
 pub mod saved_radii;
->>>>>>> nguyenhien
 pub mod saved_sections;
 pub use saved_sections::{SavedSection, SavedSectionPlane};
 pub mod shaft_spline;
@@ -193,10 +166,7 @@ mod sheet_surface_cuts;
 mod sheet_surface_features;
 mod sheet_surface_fold;
 mod sheet_surface_jog;
-<<<<<<< HEAD
-=======
 mod sheet_surface_junction;
->>>>>>> nguyenhien
 mod sheet_surface_perforation;
 mod sheet_surface_profile;
 mod sheet_surface_shadow;
@@ -231,10 +201,7 @@ pub mod thread_forms;
 pub mod tolerance;
 pub mod tspline_surface;
 pub mod weld_beads;
-<<<<<<< HEAD
-=======
 pub mod weld_copy;
->>>>>>> nguyenhien
 pub mod weld_follow;
 // The weld builders live in solidcraft-feature-weld; doc keeps the paths they always had.
 pub use solidcraft_feature_weld::{
@@ -333,10 +300,6 @@ pub use eval::from_slope_height;
 pub use eval::hole_direction_at;
 pub use eval::hole_on_surface;
 pub use eval::hole_start;
-<<<<<<< HEAD
-pub use eval::hole_through_recess_check;
-=======
->>>>>>> nguyenhien
 pub use eval::import_body_names;
 pub use eval::join_pieces_added;
 pub use eval::keep_one_sided_direction;
@@ -351,10 +314,7 @@ pub use eval::map_wire;
 pub use eval::mesh_content_digest;
 pub use eval::object_height;
 pub use eval::on_a_face_exactly;
-<<<<<<< HEAD
-=======
 pub use eval::pattern_edge_solves;
->>>>>>> nguyenhien
 pub use eval::pattern_instance_markers;
 pub use eval::pattern_matrices;
 pub use eval::pattern_row;
@@ -377,10 +337,7 @@ pub use eval::state_in_frame;
 pub use eval::state_in_frame_at;
 pub use eval::suggested_thread;
 pub use eval::suggested_thread_in;
-<<<<<<< HEAD
-=======
 pub use eval::surface_edge_names;
->>>>>>> nguyenhien
 pub use eval::swept_cable_body;
 pub use eval::tab_slot::TabSlotJoint;
 pub use eval::tab_slot::TabSlotLeftOut;
@@ -403,11 +360,7 @@ pub use eval::world_state_reusing;
 pub use eval::{BlendPick, blend_picks};
 pub use eval::{KeptEvaluation, STEP_EVALUATION_BYTES, StepEvaluationLedger, step_evaluation_bytes};
 #[doc(hidden)]
-<<<<<<< HEAD
-pub use eval::{edge_flange_cut_salt, mirror_torus_salt};
-=======
 pub use eval::{edge_flange_cut_salt, mirror_torus_salt, refold_cut_salt};
->>>>>>> nguyenhien
 pub use eval::{feature_operation, keeps_removed_material, names_pieces_by_size};
 pub use eval::{installation_now, solved_shape};
 pub use eval::{pattern_marker_info, pattern_marker_info_within};
@@ -477,8 +430,6 @@ pub enum DocError {
     /// 0; `what` is the curve or edge, as the user sees it.
     #[error("loft connector {} has no point on section {}: {what} is not on the section any more; move the connector or remove it", .connector + 1, .section + 1)]
     LoftConnectorLost { connector: usize, section: usize, what: String },
-<<<<<<< HEAD
-=======
     /// A feature refused some faces of its body: `message` says why in words, as the feature's
     /// error always reads; `faces` lists them, grouped by why, for a dialog to list and light;
     /// `code`, the failure code of the kernel call that refused them, where one did.
@@ -566,7 +517,6 @@ pub struct RefusedFace {
     pub feature: Option<String>,
     /// What kind of face it is.
     pub kind: RefusedKind,
->>>>>>> nguyenhien
 }
 
 /// A projection of a sketch whose named face or edge is gone ([`DocError::LostProjections`]).

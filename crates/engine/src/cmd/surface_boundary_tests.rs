@@ -145,8 +145,6 @@ fn a_network_takes_curves_from_several_sketches() {
     assert!((face - want).abs() < 1e-6 * want, "{face} vs {want}");
 }
 
-<<<<<<< HEAD
-=======
 /// A wall extruded up from a line along x to a parameter's height, and a boundary surface from
 /// its top edge to a line at (y, z) = (3, 12) (#33103). The surface kept only the point picked on
 /// the edge, so a wall of another height left it on no edge ("no edge at [5, 0, 5]"). It keeps the
@@ -176,7 +174,6 @@ fn a_boundary_through_a_picked_edge_follows_it_through_a_parameter_change() {
     }
 }
 
->>>>>>> nguyenhien
 /// A quarter cylinder sheet (R = 10, axis along x, its straight top edge at y = 10, z = 0 open)
 /// and a line 3D-sketched above it; returns the sheet's name and the line's id.
 fn cylinder_and_line(s: &mut Session) -> (String, String) {
@@ -703,10 +700,6 @@ fn a_failed_spline_fit_keeps_its_cause() {
     let mut s = Session::default();
     s.run_script(&script).unwrap();
     let errors: Vec<String> = s.model.results.iter().filter_map(|r| r.error.clone()).collect();
-<<<<<<< HEAD
-    assert!(errors.iter().all(|e| e.starts_with("boundary surface: the fit of") && !e.contains("status")), "{errors:?}");
-}
-=======
     assert!(!errors.is_empty(), "the fixture is refused");
     assert!(errors.iter().all(|e| e.starts_with("boundary surface: the fit of") && !e.contains("status")), "{errors:?}");
 }
@@ -795,4 +788,3 @@ fn an_out_of_order_boundary_surface_saved_by_0_69_0_proves_its_far_end_when_rebu
         assert!(t >= proved, "rebuilt, the z = 20 end carries its curve's proved gap: {t} vs {proved} in order");
     }
 }
->>>>>>> nguyenhien

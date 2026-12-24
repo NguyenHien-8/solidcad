@@ -195,11 +195,7 @@ pub enum Target {
     /// The cage of the T-spline Surface being edited: Split in Four, Finish, Cancel (#446).
     TsplineCage,
     /// A component's Bodies, Sketches or Construction folder, under the design (`scope` `c0`)
-<<<<<<< HEAD
-    /// or a placement (`o:<path>`).
-=======
     /// or a placement (`o:<path>`), or the design's Canvases folder (`c0`).
->>>>>>> nguyenhien
     Folder {
         component: u64,
         folder: String,
@@ -267,11 +263,7 @@ pub(crate) fn cmd(app: &SolveApp, id: &str, label: &str) -> Item {
     let info = solidcraft_engine::find_command(id).map(|c| c.info(&app.session));
     let shortcut = match id {
         "edit.undo" | "edit.redo" => crate::keymap::keys(app, id).iter().map(|key| crate::ui_kit::chord_label(key)).collect::<Vec<_>>().join(", "),
-<<<<<<< HEAD
-        _ => crate::keymap::display_for(app, id).unwrap_or_default(),
-=======
         _ => key_of(app, id),
->>>>>>> nguyenhien
     };
     Item {
         id: id.into(),
@@ -292,8 +284,6 @@ pub(crate) fn cmd(app: &SolveApp, id: &str, label: &str) -> Item {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The key a row standing for `command` shows: the one that runs it where the view is now, from
 /// the shared lookup ([`crate::keymap::display_for`]); none when it has no key (#35620). A row never
 /// names a key of its own: the user may have given that key to another command.
@@ -301,7 +291,6 @@ pub(crate) fn key_of(app: &SolveApp, command: &str) -> String {
     crate::keymap::display_for(app, command).unwrap_or_default()
 }
 
->>>>>>> nguyenhien
 /// Apply the engine's check for the argument represented by this row.
 pub(crate) fn checked_choice(app: &SolveApp, mut item: Item, current: &Value) -> Item {
     item.checked =
@@ -339,12 +328,9 @@ pub enum BrowserMenu {
 /// Menu state kept between frames. The anchor is `app.viewport.context_menu`.
 #[derive(Default)]
 pub struct MenuState {
-<<<<<<< HEAD
-=======
     /// The radial tools editor is open; its menu can be edited without an active sketch.
     pub(crate) radial_editor: bool,
     pub(crate) radial_editor_sketch: bool,
->>>>>>> nguyenhien
     pub target: Target,
     /// The radial ring is shown (viewport menus).
     pub radial: bool,
@@ -726,14 +712,6 @@ fn isolates_nothing(app: &SolveApp, item: &Item) -> bool {
             .map(|names| names.iter().filter_map(Value::as_str).map(str::to_owned).collect())
             .unwrap_or_default(),
         "ui.isolateOccurrence" => {
-<<<<<<< HEAD
-            let path: Vec<u64> = params
-                .and_then(|p| p.get("path"))
-                .and_then(Value::as_array)
-                .map(|ids| ids.iter().filter_map(Value::as_u64).collect())
-                .unwrap_or_default();
-            app.session.occurrence_bodies(&path, true).unwrap_or_default()
-=======
             if let Some(paths) = params.and_then(|p| p.get("paths")).and_then(Value::as_array) {
                 let mut bodies = Vec::new();
                 for entry in paths {
@@ -750,7 +728,6 @@ fn isolates_nothing(app: &SolveApp, item: &Item) -> bool {
                     .unwrap_or_default();
                 app.session.occurrence_bodies(&path, true).unwrap_or_default()
             }
->>>>>>> nguyenhien
         }
         _ => return false,
     };
@@ -790,38 +767,7 @@ pub fn isolate_component_item(app: &SolveApp, id: u64, bodies: &[String]) -> Opt
 
 /// The eight radial commands, clockwise from the top.
 pub fn radial_items(app: &SolveApp) -> Vec<Item> {
-<<<<<<< HEAD
-    let key = crate::keymap::display_for(app, "edit.repeat").unwrap_or_default();
-    let repeat = match &app.last_command {
-        Some((_, label)) => act("ui.repeat", &format!("Repeat {label}"), "redo").key(&key).on(app.repeat_refusal().is_none()),
-        None => act("ui.repeat", "Repeat", "redo").key(&key).on(false),
-    };
-    let delete = act("ui.delete", "Delete", "delete").key("Del").on(!crate::delete::nothing_to_delete(app));
-    if app.session.active_sketch.is_some() {
-        return vec![
-            repeat,
-            delete,
-            cmd(app, "sketch.line", "Line"),
-            cmd(app, "sketch.rectangle.two_point", "Rectangle"),
-            act("ui.finishSketch", "Finish Sketch", "finish"),
-            cmd(app, "sketch.circle.center", "Circle"),
-            cmd(app, "edit.undo", "Undo").on(!app.session.undo.is_empty()),
-            cmd(app, "sketch.dimension", "Sketch Dimension"),
-        ];
-    }
-    vec![
-        repeat,
-        delete,
-        cmd(app, "solid.press_pull", "Press Pull"),
-        cmd(app, "solid.hole", "Hole"),
-        cmd(app, "sketch.create", "Create Sketch"),
-        cmd(app, "solid.extrude", "Extrude"),
-        cmd(app, "edit.undo", "Undo").on(!app.session.undo.is_empty()),
-        cmd(app, "solid.move", "Move/Copy"),
-    ]
-=======
     app.preferences.radial_tools.tools(app.session.active_sketch.is_some()).iter().filter_map(|id| crate::radial_context::item(app, id)).collect()
->>>>>>> nguyenhien
 }
 
 /// The list of a menu (under the ring for the viewport).
@@ -1300,10 +1246,7 @@ fn feature_items(app: &SolveApp, id: u64) -> Vec<Item> {
     if let Some(f) = feature.filter(|_| !rule.many) {
         items.extend(crate::timeline::convert_blend_items(&f.kind, id));
         items.extend(crate::timeline::transfer_items(&f.kind, id));
-<<<<<<< HEAD
-=======
         items.extend(crate::timeline::kept_items(&app.session.doc, id));
->>>>>>> nguyenhien
     }
     // With the history in the browser its rows put features in timeline folders, as the
     // History's feature menu does (#7221).
@@ -1622,11 +1565,7 @@ fn viewport_items(app: &SolveApp) -> Vec<Item> {
         v.push(cmd(app, "solid.shell", "Shell"));
         v.push(cmd(app, "solid.dome", "Dome"));
         if crate::joint_handles::selected_occurrence(app).is_some() {
-<<<<<<< HEAD
-            v.push(cmd(app, "occurrence.move", "Move"));
-=======
             v.push(cmd(app, "occurrence.move", "Move/Copy"));
->>>>>>> nguyenhien
         }
         // A fillet's or chamfer's face: its editor opens with the arrow and value box on the edge
         // of the face right-clicked, as a double-click there opens it (#4986), not on the
@@ -1659,11 +1598,7 @@ fn viewport_items(app: &SolveApp) -> Vec<Item> {
             v.push(act("ui.sectionView", "Section View", "section").with(json!({ "face": face })));
         }
         v.push(Item::sep());
-<<<<<<< HEAD
-        v.push(act("ui.appearance", "Appearance", "appearance").key("A"));
-=======
         v.push(act("ui.appearance", "Appearance", "appearance").key(&key_of(app, "appearance.assign")));
->>>>>>> nguyenhien
         // The bodies of everything selected, as Show/Hide and Opacity take them.
         let touched = touched_bodies(app);
         v.push(act("ui.properties", "Properties", "measure").with(json!({ "bodies": touched })));
@@ -1884,19 +1819,11 @@ fn body_items(app: &SolveApp, bodies: &[String], browser: bool) -> Vec<Item> {
     let items = json!(bodies.iter().map(|b| json!({"type": "body", "name": b})).collect::<Vec<_>>());
     let several = rename_selected(app, bodies);
     let mut v = vec![
-<<<<<<< HEAD
-        act("ui.moveBodies", "Move/Copy", "move").key("M").with(json!({ "bodies": names })).on(!locked),
-        cmd(app, "component.from_bodies", "Create Components from Bodies").with(json!({ "bodies": names })),
-        Item::sep(),
-        act("ui.material", "Physical Material", "material").with(json!({ "bodies": names })),
-        act("ui.appearance", "Appearance", "appearance").key("A").with(json!({ "bodies": names })),
-=======
         act("ui.moveBodies", "Move/Copy", "move").key(&key_of(app, "solid.move")).with(json!({ "bodies": names })).on(!locked),
         cmd(app, "component.from_bodies", "Create Components from Bodies").with(json!({ "bodies": names })),
         Item::sep(),
         act("ui.material", "Physical Material", "material").with(json!({ "bodies": names })),
         act("ui.appearance", "Appearance", "appearance").key(&key_of(app, "appearance.assign")).with(json!({ "bodies": names })),
->>>>>>> nguyenhien
         act("ui.properties", "Properties", "measure").with(json!({ "bodies": names })),
         Item::sep(),
         act("ui.saveMesh", "Save As Mesh", "export").with(json!({ "bodies": names })),
@@ -2035,11 +1962,7 @@ fn sketch_items(app: &SolveApp, id: u64, in_viewport: bool) -> Vec<Item> {
             .with(json!({ "items": targets.iter().map(|id| json!({"type": "feature", "id": id})).collect::<Vec<_>>() }))
     };
     let mut items = vec![
-<<<<<<< HEAD
-        act("ui.extrudeSketch", "Extrude", "extrude").key("E").with(json!({ "sketch": id })).on(has_profiles && !editing),
-=======
         act("ui.extrudeSketch", "Extrude", "extrude").key(&key_of(app, "solid.extrude")).with(json!({ "sketch": id })).on(has_profiles && !editing),
->>>>>>> nguyenhien
         act("ui.revolveSketch", "Revolve", "revolve").with(json!({ "sketch": id })).on(has_profiles && !editing),
         Item::sep(),
         rule.one(act("ui.editSketch", "Edit Sketch", "sketch").with(json!({ "sketch": id })).on(!editing)),
@@ -2466,12 +2389,8 @@ fn turn_up_axis(occurrence: u64, enabled: bool) -> Item {
 fn bodies_hidden(app: &SolveApp) -> bool {
     let s = &app.session;
     let world = s.world_state().unwrap_or_default();
-<<<<<<< HEAD
-    let groups: Vec<String> = s.doc.browser_groups.iter().filter(|g| g.folder == "bodies").map(|g| format!("/g{}", g.id)).collect();
-=======
     let groups: Vec<String> =
         s.doc.browser_groups.iter().filter(|g| g.folder == "bodies" || g.folder == "components").map(|g| format!("/g{}", g.id)).collect();
->>>>>>> nguyenhien
     s.visibility.hidden_bodies.iter().any(|b| world.body(b).is_some())
         || !s.visibility.hidden_occurrences.is_empty()
         || s.visibility.hidden_folders.iter().any(|k| k.ends_with("/bodies") || groups.iter().any(|g| k.ends_with(g.as_str())))
@@ -2548,11 +2467,7 @@ fn component_items(app: &SolveApp, id: u64, occurrence: Option<u64>) -> Vec<Item
         let grounded = occ.is_some_and(|o| o.grounded);
         let oid = occ.map(|o| o.id).unwrap_or(0);
         let movable = !grounded && occ.is_some() && app.session.held_by_rigid_group(oid).is_none();
-<<<<<<< HEAD
-        v.push(act("ui.moveOccurrence", "Move/Copy", "move").key("M").with(json!({ "occurrence": oid })).on(movable));
-=======
         v.push(act("ui.moveOccurrence", "Move/Copy", "move").key(&key_of(app, "solid.move")).with(json!({ "occurrence": oid })).on(movable));
->>>>>>> nguyenhien
         let moved = app.session.moved_uncaptured();
         let joints = &app.session.doc.assembly.joints;
         let mut placement = vec![
@@ -2615,11 +2530,7 @@ fn component_items(app: &SolveApp, id: u64, occurrence: Option<u64>) -> Vec<Item
     own.push(Item::sep());
     own.push(
         act("ui.appearance", "Appearance", "appearance")
-<<<<<<< HEAD
-            .key("A")
-=======
             .key(&key_of(app, "appearance.assign"))
->>>>>>> nguyenhien
             .with(if id == 0 { json!({ "bodies": names }) } else { json!({"component": id}) })
             .on(id != 0 || !bodies.is_empty()),
     );
@@ -3011,11 +2922,7 @@ fn sketch_entity_items(app: &SolveApp) -> Vec<Item> {
         v.push(act("ui.editHelix", "ui.edit_helix", "helix").with(json!({ "link": link })));
     }
     v.push(cmd(app, "sketch.move", "Move/Copy"));
-<<<<<<< HEAD
-    v.push(cmd(app, "sketch.transform", "Transform").key("G"));
-=======
     v.push(cmd(app, "sketch.transform", "Transform"));
->>>>>>> nguyenhien
     // Points switch too (#18448): a construction point is reference geometry a Hole leaves out.
     // The origin is the sketch's own and is not offered.
     let construction_points: Vec<&str> =
@@ -4158,14 +4065,9 @@ pub fn check_target(app: &SolveApp, target: &Target) -> Result<(), String> {
                 folder == "annotations" && (doc.annotations.planes.iter().any(|p| p.component == *id) || (*id == 0 && !doc.notes.is_empty()));
             // the design's weld folders are there while it has a weld (W41)
             let welds = ["welds", "weld_symbols"].contains(&folder.as_str()) && *id == 0 && !doc.welds.is_empty();
-<<<<<<< HEAD
-            component(*id)
-                && (["bodies", "sketches", "construction"].contains(&folder.as_str()) || annotations || welds)
-=======
             let canvases = folder == "canvases" && *id == 0 && !doc.canvases.is_empty();
             component(*id)
                 && (["bodies", "sketches", "construction"].contains(&folder.as_str()) || annotations || welds || canvases)
->>>>>>> nguyenhien
                 && crate::browser::scope_shows(app, scope, *id)
         }
         Target::Joint { id } => doc.assembly.joints.iter().any(|j| j.id == *id),
@@ -4577,10 +4479,7 @@ mod tests {
             "ui.isolateOccurrence",
             "ui.setHome",
             "ui.navigatorStyle",
-<<<<<<< HEAD
-=======
             "ui.navigatorPosition",
->>>>>>> nguyenhien
             "ui.navPreset",
             "ui.findJoint",
             "ui.newView",
@@ -4594,10 +4493,7 @@ mod tests {
             "ui.groupContentsVisible",
             "ui.bodiesFolderVisible",
             "ui.sketchesFolderVisible",
-<<<<<<< HEAD
-=======
             "ui.canvasesFolderVisible",
->>>>>>> nguyenhien
             "ui.originAll",
             "ui.originPart",
             "ui.lookAt",
@@ -4609,8 +4505,6 @@ mod tests {
         assert!(!crate::context_menu_view::run(&mut h.app, &act("ui.clear", "Clear", ""), &Value::Null, &[], Pos2::ZERO));
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn radial_customization_keeps_defaults_and_saves_independent_menu_orders() {
         let mut config = crate::radial_context::Config::default();
@@ -4708,7 +4602,6 @@ mod tests {
         assert!(!crate::radial_context::item(&h.app, "ui.finishSketch").unwrap().enabled);
     }
 
->>>>>>> nguyenhien
     /// #320: a selected sketch dimension gets the Toggle Driven Dimension item, it round-trips
     /// driving -> driven -> driving, and non-dimension selections get no such item.
     #[test]

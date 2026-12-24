@@ -25,10 +25,7 @@ use crate::fonts::fallback::{self, Han, Query};
 use crate::fonts::{DEFAULT_FONT_FAMILY, FontData, SavedFontNote, face_at, face_family, font_data_saved, font_data_styled, font_dirs, variable_bold};
 use crate::link::{LinkGeom, LinkKind, LinkSource, MAX_LINK_ENTITIES};
 use crate::model::{Result, Sketch, SketchError};
-<<<<<<< HEAD
-=======
 use crate::text_corners;
->>>>>>> nguyenhien
 
 /// Most characters in one text.
 pub const MAX_TEXT_CHARS: usize = 1000;
@@ -104,27 +101,6 @@ impl Outline {
             let s = self.start;
             self.line(s);
         }
-<<<<<<< HEAD
-        if self.replacements.is_empty() {
-            return;
-        }
-        let mut original = self.loops.clone();
-        for &(loop_index, index, [p0, p1, p2, p3]) in &self.replacements {
-            if let Some(seg) = original.get_mut(loop_index).and_then(|l| l.get_mut(index)) {
-                *seg = Seg2::Cubic { p0, p1, p2, p3 };
-            }
-        }
-        for &(loop_index, index, points) in &self.replacements {
-            let others: Vec<_> = original.iter().enumerate().filter(|(i, _)| *i != loop_index).map(|(_, l)| l.clone()).collect();
-            if !solidcraft_geom::cubic_cleanup_chord(points, self.noise, &others)
-                && let Some(seg) = self.loops.get_mut(loop_index).and_then(|l| l.get_mut(index))
-            {
-                let [p0, p1, p2, p3] = points;
-                *seg = Seg2::Cubic { p0, p1, p2, p3 };
-            }
-        }
-        self.replacements.clear();
-=======
         if !self.replacements.is_empty() {
             let mut original = self.loops.clone();
             for &(loop_index, index, [p0, p1, p2, p3]) in &self.replacements {
@@ -143,7 +119,6 @@ impl Outline {
             }
             self.replacements.clear();
         }
->>>>>>> nguyenhien
     }
     fn cubic(&mut self, c1: Vec2, c2: Vec2, to: Vec2) {
         let (a, b) = (self.cur, to);
@@ -1161,17 +1136,6 @@ pub(crate) fn lay_text_with_missing_in(
                     }
                 };
                 let up = Vec2::new(-dir.y, dir.x);
-<<<<<<< HEAD
-                let map = Box::new(move |gx: f32, gy: f32| {
-                    let (gx, gy) = (f64::from(gx) * face_scale, f64::from(gy) * face_scale);
-                    origin + dir * (gx + gy * face_shear) + up * (gy + rise)
-                });
-                let mut ob =
-                    Outline { replacements: Vec::new(), loops: Vec::new(), start: origin, cur: origin, noise: height * GLYPH_NOISE_FRACTION, map };
-                let _ = face_metrics.face.outline_glyph(gid, &mut ob);
-                ob.finish();
-                out.extend(ob.loops.iter().flatten().filter_map(LinkGeom::from_seg));
-=======
                 let noise = height * GLYPH_NOISE_FRACTION;
                 let outline = |origin: Vec2, dir: Vec2, up: Vec2, rise: f64| {
                     let map = Box::new(move |gx: f32, gy: f32| {
@@ -1193,7 +1157,6 @@ pub(crate) fn lay_text_with_missing_in(
                     loops = cut;
                 }
                 out.extend(loops.iter().flatten().filter_map(LinkGeom::from_seg));
->>>>>>> nguyenhien
                 // A font can give a glyph any number of points: stop where the link would be refused anyway.
                 if out.len() > MAX_LINK_ENTITIES {
                     return Err(SketchError::TooLarge);
@@ -1534,10 +1497,7 @@ mod style_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-<<<<<<< HEAD
-=======
     use solidcraft_geom::TextCorner;
->>>>>>> nguyenhien
 
     #[test]
     fn letters_have_closed_outlines_at_the_cap_height() {
@@ -1647,8 +1607,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn ordinary_letters_have_no_curve_to_cut() {
         let data = crate::fonts::font_data(None).unwrap();
         let metrics = TextMetrics::new(&data, &TextStyle::default()).unwrap();
@@ -1748,7 +1706,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_glyph_with_a_short_forward_handle_extrudes() {
         let v = Vec2::new;
         let mut ob = Outline {

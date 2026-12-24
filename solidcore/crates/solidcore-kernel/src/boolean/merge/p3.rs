@@ -112,8 +112,6 @@ pub struct DependencyMerge {
     engine: Option<MergeEngine>,
     carry_attributes: bool,
     constrain_mated_regions: bool,
-<<<<<<< HEAD
-=======
     diagnose_empty: bool,
 }
 
@@ -128,7 +126,6 @@ impl DependencyMerge {
             diagnose_empty: self.diagnose_empty,
         }
     }
->>>>>>> nguyenhien
 }
 
 /// The `SmMerge` members that `ManifoldBoolean` reads and writes. Their owner
@@ -276,10 +273,7 @@ impl DependencyMerge {
             engine: Some(engine),
             carry_attributes: false,
             constrain_mated_regions: false,
-<<<<<<< HEAD
-=======
             diagnose_empty: false,
->>>>>>> nguyenhien
         }
     }
 
@@ -289,8 +283,6 @@ impl DependencyMerge {
         self.engine.as_ref()
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#24694): a driver set as this one before it ran,
     /// for a second try of the same boolean; `None` for one that adopted an engine, which a
     /// second try could not share.
@@ -304,7 +296,6 @@ impl DependencyMerge {
         })
     }
 
->>>>>>> nguyenhien
     /// A driver whose merges carry the operands' own attributes (see the type).
     #[must_use]
     pub fn carrying_attributes() -> Self {
@@ -312,10 +303,7 @@ impl DependencyMerge {
             engine: None,
             carry_attributes: true,
             constrain_mated_regions: false,
-<<<<<<< HEAD
-=======
             diagnose_empty: false,
->>>>>>> nguyenhien
         }
     }
 
@@ -327,14 +315,11 @@ impl DependencyMerge {
         self
     }
 
-<<<<<<< HEAD
-=======
     pub(crate) const fn with_empty_crossing_diagnostic(mut self) -> Self {
         self.diagnose_empty = true;
         self
     }
 
->>>>>>> nguyenhien
     /// The adopted engine, mutably, if any.
     pub fn engine_mut(&mut self) -> Option<&mut MergeEngine> {
         self.engine.as_mut()
@@ -379,10 +364,7 @@ impl BooleanDriver for DependencyMerge {
         )?;
         let mut engine = MergeEngine::from_merge(&merge)?;
         engine.intersector.constrain_mated_regions = self.constrain_mated_regions;
-<<<<<<< HEAD
-=======
         engine.state.diagnose_empty = self.diagnose_empty;
->>>>>>> nguyenhien
         if self.carry_attributes {
             // (not upstream) the operands' attributes go to the merge's objects
             engine.seed_operand_attributes(primary.as_mut(), other.as_mut())?;

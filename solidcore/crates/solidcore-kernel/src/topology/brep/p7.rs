@@ -1003,12 +1003,8 @@ fn make_face_transfer_attempt_with_state(
     let attempt = if legacy {
         // The copy shares the original's caches: upstream builds the face on the one
         // surface `MakeFace` keeps, so a cache made while building it stays with it.
-<<<<<<< HEAD
-        let mut copy = p6::FaceSurfaceTransfer::new(owned_surface(transfer)?.clone_sharing_cache());
-=======
         let mut copy = p6::FaceSurfaceTransfer::new(owned_surface(transfer)?.clone_sharing_cache())
             .with_outside(transfer.outside());
->>>>>>> nguyenhien
         p6::make_face_topology_transfer_attempt_with_state(
             k,
             b,
@@ -1224,9 +1220,6 @@ pub fn make_face_with_curves(
         b,
         region,
         input,
-<<<<<<< HEAD
-        surface,
-=======
         p6::FaceSurfaceTransfer::new(surface),
         uv_domain,
         orientation,
@@ -1265,7 +1258,6 @@ pub(crate) fn make_face_with_curves_outside(
         region,
         input,
         p6::FaceSurfaceTransfer::new(surface).with_outside(outside),
->>>>>>> nguyenhien
         uv_domain,
         orientation,
         crv_on_surf,
@@ -1423,11 +1415,7 @@ pub fn make_face_with_curves_with_state(
         b,
         region,
         input,
-<<<<<<< HEAD
-        surface,
-=======
         p6::FaceSurfaceTransfer::new(surface),
->>>>>>> nguyenhien
         uv_domain,
         orientation,
         crv_on_surf,
@@ -1443,11 +1431,7 @@ fn make_face_with_curves_impl(
     b: &mut Brep,
     region: Option<RegionId>,
     input: FaceCurvesInput,
-<<<<<<< HEAD
-    surface: Surface,
-=======
     mut transfer: p6::FaceSurfaceTransfer,
->>>>>>> nguyenhien
     uv_domain: &Extent2d,
     orientation: OrientType,
     crv_on_surf: Option<bool>,
@@ -1455,10 +1439,6 @@ fn make_face_with_curves_impl(
     curve_owners: &mut Vec<Option<EdgeId>>,
     state: &mut ed::NotifyState<'_>,
 ) -> Result<NewFace> {
-<<<<<<< HEAD
-    let mut transfer = p6::FaceSurfaceTransfer::new(surface);
-=======
->>>>>>> nguyenhien
     let mut out = NewFace::default();
     make_face_with_curves_transfer_impl(
         k,
@@ -1555,8 +1535,6 @@ pub fn make_face_with_curves_transfer(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// (not upstream) whether the loop has another curve with both ends at `v`: an edge of it
 /// made already starting and ending at `v`, or a curve still to come in `rest` with both ends
 /// within `reach` of it. Two such are a seam's two sides.
@@ -1586,7 +1564,6 @@ fn seam_partner_at(
     Ok(false)
 }
 
->>>>>>> nguyenhien
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 fn make_face_with_curves_transfer_impl(
     k: &mut Kernel,
@@ -1791,10 +1768,7 @@ fn make_face_with_curves_transfer_impl(
         // (not upstream) the end vertex of the last edge made, which the next curve starts
         // at when a vertex slot stands between them
         let mut last_end: Option<VertexId> = None;
-<<<<<<< HEAD
-=======
         let loop_edges_from = edges.len();
->>>>>>> nguyenhien
         let is_vertex_slot = |i: usize| vertex_slots.contains(&i);
         for jj in 0..n {
             let slot = curve_total + jj;
@@ -1914,8 +1888,6 @@ fn make_face_with_curves_transfer_impl(
                     return Err(SolidError::invalid_input(OP, "loop does not close"));
                 }
             }
-<<<<<<< HEAD
-=======
             // (not upstream) an open curve whose ends lie more than the zone tolerance apart
             // is not an edge from a vertex to itself: an edge made so would have no face
             // across it and leave the body open. The search above reaches twice the zone
@@ -1947,7 +1919,6 @@ fn make_face_with_curves_transfer_impl(
                     }
                 }
             }
->>>>>>> nguyenhien
 
             if me.found {
                 let end_vertex = *at(&vertices, me.index)?;
@@ -2440,15 +2411,11 @@ pub(crate) fn glue_edges_general_searching(
             eu1::set_orientation(b, deu2, o1)?;
         }
 
-<<<<<<< HEAD
-        let surv_eus = ed::edgeuses(b, surv, None, None)?;
-=======
         let surv_eus = if surv_wire {
             ed::edgeuses(b, surv, None, None)?
         } else {
             Vec::new()
         };
->>>>>>> nguyenhien
         ed::add_oriented_eu_pair(b, surv, deu1, deu2, Some(sector))?;
         // The moved edge uses now reference `surv`'s curve, interval and orientation, so
         // any gaps cached against `del` are stale (#21432).
@@ -2503,14 +2470,9 @@ pub(crate) fn glue_edges_general_searching(
 
         // Upstream destroys the deleted edge once its last pair has moved
         // (`delete pDeleteEdge`: its destruction notification and attribute cleanup).
-<<<<<<< HEAD
-        if b.edge(del)?.edgeuses.is_empty() {
-            ed::destroy(k, b, del, env)?;
-=======
         // `del` was already unlinked from `b.edge_list` above via `remove_from_edge_list`.
         if b.edge(del)?.edgeuses.is_empty() {
             ed::destroy_unlisted(k, b, del, env)?;
->>>>>>> nguyenhien
         }
         jj -= 2;
     }

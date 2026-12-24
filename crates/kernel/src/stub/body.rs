@@ -14,12 +14,9 @@ use solidcraft_kernel_api::topology::{BodyTopology, Numbering, Topology, canonic
 use solidcraft_kernel_api::{FaceHit, HeldBody, HeldCurve, MembersClosest, OffsetWall, PlanarFaceOn, PlaneDirection, SquareFaceLevel, WallLimits};
 
 pub use solidcraft_kernel_api::BoolOp;
-<<<<<<< HEAD
-=======
 
 /// A box enclosing an edge's exact curve, least corner then greatest; `None` where there is none.
 pub type EdgeBox = Option<([f64; 3], [f64; 3])>;
->>>>>>> nguyenhien
 pub use solidcraft_kernel_api::body_values::{
     BodyDistance, BoundaryEdge, EdgeCurveKind, EdgeInfo, FaceInfo, FaceLabel, MaterialSides, Members, PhysicalMaterial, PointClass, RayPick,
     UsePcurve,
@@ -291,8 +288,6 @@ impl Body {
         self.held.is_sheet().unwrap_or_else(|| unanswered("Body::is_surface", false))
     }
 
-<<<<<<< HEAD
-=======
     /// A copy of a closed body whose non-infinite regions are marked void: refused in the stub
     /// build, or a shallow clone when already a surface.
     pub fn as_closed_surface(&self) -> Result<Body> {
@@ -302,7 +297,6 @@ impl Body {
         Err(KernelError::Failed(format!("closed surface copy: {NO_KERNEL}")))
     }
 
->>>>>>> nguyenhien
     /// How far a piece of a planar edge read as a line or an arc may lie from the edge's curve
     /// (mm), as its kernel gives it; 0 where it gives none (no piece is taken as on the edge past
     /// rounding).
@@ -336,8 +330,6 @@ impl Body {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Bounds guaranteed to contain every point of `self`, paired with whether they are exact.
     ///
     /// # Errors
@@ -353,7 +345,6 @@ impl Body {
         None
     }
 
->>>>>>> nguyenhien
     /// The box its kernel gives, to frame a view; empty (counted) where it gives none.
     #[must_use]
     pub fn outline_bounds(&self) -> cad_geom::Aabb3 {
@@ -415,8 +406,6 @@ impl Body {
         refused("the faces of the body")
     }
 
-<<<<<<< HEAD
-=======
     /// Each face's centre on the mesh at chord `tol`, which numbers the pieces of one face.
     ///
     /// # Errors
@@ -425,7 +414,6 @@ impl Body {
         refused("the centres of the faces' meshes")
     }
 
->>>>>>> nguyenhien
     /// The face nearest `p` and how far it is; none (counted) in the stub build.
     #[must_use]
     pub fn nearest_face(&self, _p: Vec3) -> Option<(f64, usize)> {
@@ -966,8 +954,6 @@ impl Body {
         refused("flat face normal")
     }
 
-<<<<<<< HEAD
-=======
     /// Side edge midpoints and radius for a full round.
     ///
     /// # Errors
@@ -976,7 +962,6 @@ impl Body {
         refused("full round")
     }
 
->>>>>>> nguyenhien
     /// The points of faces `faces` and edges `edges` nearest `p`.
     ///
     /// # Errors
@@ -985,8 +970,6 @@ impl Body {
         refused("closest to a point")
     }
 
-<<<<<<< HEAD
-=======
     /// A box for each edge that encloses its exact curve.
     ///
     /// # Errors
@@ -1003,7 +986,6 @@ impl Body {
         refused("nearest edge")
     }
 
->>>>>>> nguyenhien
     /// The points of faces `faces` nearest each of `points`.
     ///
     /// # Errors
@@ -1012,8 +994,6 @@ impl Body {
         refused("closest to points")
     }
 
-<<<<<<< HEAD
-=======
     /// The point of each pair's face nearest the pair's point.
     ///
     /// # Errors
@@ -1022,7 +1002,6 @@ impl Body {
         refused("closest on faces")
     }
 
->>>>>>> nguyenhien
     /// Whether the evaluated Form over `faces` of `cage` keeps an offset from this body.
     ///
     /// # Errors
@@ -1368,29 +1347,23 @@ impl Body {
         unanswered("Body::face_and_dist_at", None)
     }
 
-<<<<<<< HEAD
-=======
     /// Batched face picks are unavailable in the stub build.
     #[must_use]
     pub fn try_faces_at(&self, _points: &[Vec3], _tol: f64) -> Option<Vec<Option<usize>>> {
         unanswered("Body::try_faces_at", None)
     }
 
->>>>>>> nguyenhien
     /// Each face's box: none in the stub build.
     #[must_use]
     pub fn face_boxes(&self) -> Option<Vec<cad_geom::Aabb3>> {
         unanswered("Body::face_boxes", None)
     }
 
-<<<<<<< HEAD
-=======
     /// No exact face boxes are available without a kernel.
     pub fn touches_within(&self, _other: &Body, _tol: f64) -> Result<Option<bool>> {
         unanswered("Body::touches_within", Ok(None))
     }
 
->>>>>>> nguyenhien
     /// Which faces' boxes lie within `tol` of `p`: none in the stub build.
     #[must_use]
     pub fn faces_near(&self, _p: Vec3, _tol: f64) -> Option<Vec<bool>> {

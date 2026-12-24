@@ -460,13 +460,8 @@ fn document_portal_grant_parent(path: &Path, runtime_dir: Option<&Path>) -> bool
 /// Write `bytes` directly to `path`, for virtual filesystems like the XDG document portal
 /// that refuse creating temporary files beside the target (#23097).
 fn write_in_place(path: &Path, bytes: &[u8], report: bool) -> std::io::Result<fs::File> {
-<<<<<<< HEAD
-    // Opening the portal file truncates it. This is the last safe point to cancel.
-    if cancelled() {
-=======
     // Decide atomically with Cancel before opening the file, which truncates it.
     if solidcraft_kernel::watch::current().is_some_and(|watch| !watch.begin_commit()) {
->>>>>>> nguyenhien
         return Err(cancelled_error());
     }
     let mut f = OpenOptions::new().write(true).create(true).truncate(true).open(path)?;
@@ -555,13 +550,10 @@ fn remove_old_temps(path: &Path) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What every [`WriteDenied`] message says, so a caller holding only the text can tell a refused
 /// save from any other failure.
 pub const WRITE_DENIED: &str = "it is read-only or you don't have permission";
 
->>>>>>> nguyenhien
 /// A save the file or its folder refuses: no permission to write there. It travels
 /// inside an `io::Error` of kind `PermissionDenied`, so a caller can tell it from any other
 /// failure and show its message as it is (it already names the file).
@@ -572,11 +564,7 @@ pub struct WriteDenied {
 
 impl std::fmt::Display for WriteDenied {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-<<<<<<< HEAD
-        write!(f, "can't write {}: it is read-only or you don't have permission", self.path.display())
-=======
         write!(f, "can't write {}: {WRITE_DENIED}", self.path.display())
->>>>>>> nguyenhien
     }
 }
 
@@ -606,15 +594,12 @@ pub fn write_atomic(path: &Path, bytes: &[u8], backup: bool) -> std::io::Result<
     write_atomic_with(path, bytes, backup, |_| {})
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `path` is a file marked read-only on disk: no write permission for anyone on Unix, the
 /// read-only attribute on Windows. Never in the browser, where the host stores files.
 pub fn is_read_only_on_disk(path: &Path) -> bool {
     !cfg!(target_arch = "wasm32") && fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().readonly())
 }
 
->>>>>>> nguyenhien
 /// Save a design with its backup. Capture the stamp of the file just written, before another
 /// writer can replace the destination. A browser design has no disk stamp.
 pub fn write_design_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<Option<FileStamp>> {
@@ -857,8 +842,6 @@ pub fn write_atomic_no_follow(path: &Path, bytes: &[u8]) -> std::io::Result<()> 
 /// `path`, just before it takes the name: an error from `still` leaves `path` as it is. For a
 /// change that must find the file as it was read, checked as late as the write allows.
 pub(crate) fn write_atomic_no_follow_if(path: &Path, bytes: &[u8], still: impl FnOnce() -> std::io::Result<()>) -> std::io::Result<()> {
-<<<<<<< HEAD
-=======
     write_atomic_no_follow_mode(path, bytes, still, false)
 }
 
@@ -871,7 +854,6 @@ pub fn write_atomic_no_follow_private(path: &Path, bytes: &[u8]) -> std::io::Res
 }
 
 fn write_atomic_no_follow_mode(path: &Path, bytes: &[u8], still: impl FnOnce() -> std::io::Result<()>, private: bool) -> std::io::Result<()> {
->>>>>>> nguyenhien
     if cfg!(target_arch = "wasm32") {
         still()?;
         return crate::vfs::write(&path.to_string_lossy(), bytes);
@@ -883,8 +865,6 @@ fn write_atomic_no_follow_mode(path: &Path, bytes: &[u8], still: impl FnOnce() -
     }
     let tmp = temp_beside(path, "new");
     let permissions = there.map(|m| m.permissions());
-<<<<<<< HEAD
-=======
     #[cfg(unix)]
     let permissions = if private {
         use std::os::unix::fs::PermissionsExt;
@@ -894,7 +874,6 @@ fn write_atomic_no_follow_mode(path: &Path, bytes: &[u8], still: impl FnOnce() -
     };
     #[cfg(not(unix))]
     let _ = private;
->>>>>>> nguyenhien
     if let Err(e) = write_synced(&tmp, bytes, false, permissions.as_ref()).map(drop).and_then(|_| keep_permissions(&permissions, &tmp)) {
         let _ = fs::remove_file(&tmp);
         return Err(e);
@@ -929,12 +908,6 @@ pub fn create_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     }
     crate::vfs::check_not_read_only(&path.to_string_lossy())?;
     if is_document_portal(path) {
-<<<<<<< HEAD
-        if fs::symlink_metadata(path).is_ok() {
-            return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "destination already exists"));
-        }
-        return write_in_place(path, bytes, false).map(drop);
-=======
         // A selected-sheet export creates each file exclusively. It must finish an open
         // file, but cancellation still applies to the remaining sheets in the same job.
         // Never put the whole batch into the irreversible replacement state.
@@ -944,7 +917,6 @@ pub fn create_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         let mut f = OpenOptions::new().write(true).create_new(true).open(path)?;
         write_chunks(&mut f, bytes, false, Destination::InPlace)?;
         return flush(&f);
->>>>>>> nguyenhien
     }
     let tmp = temp_beside(path, "create");
     write_synced(&tmp, bytes, false, None)?;
@@ -2099,8 +2071,6 @@ mod tests {
             let _ = fs::remove_dir_all(&d);
         }
 
-<<<<<<< HEAD
-=======
         /// A private write creates the file `0600` even when the umask is open and when it replaces a
         /// world-readable file, and leaves no readable temporary copy behind.
         #[test]
@@ -2118,7 +2088,6 @@ mod tests {
             let _ = fs::remove_dir_all(&d);
         }
 
->>>>>>> nguyenhien
         #[test]
         fn a_save_through_a_link_keeps_the_targets_permissions() {
             let d = dir("linkmode");
@@ -2257,8 +2226,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn portal_commit_rechecks_cancel_at_the_point_of_no_return() {
         // Simulate cancellation winning after an earlier poll, at the commit itself.
         struct CancelAtCommit;
@@ -2282,7 +2249,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn cancelling_before_a_portal_write_keeps_the_previous_file() {
         let directory = fresh_dir("portal-cancel-before");
         let path = directory.join("plate.step");
@@ -2318,8 +2284,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_portal_sheet_batch_can_stop_after_publishing_the_first_new_file() {
         let directory = fresh_dir("portal-sheet-batch");
         let first = directory.join("1.svg");
@@ -2340,7 +2304,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn create_atomic_in_document_portal() {
         let directory = fresh_dir("create-portal");
         fs::create_dir_all(&directory).unwrap();

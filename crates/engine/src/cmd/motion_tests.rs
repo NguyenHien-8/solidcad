@@ -1159,8 +1159,6 @@ fn a_study_leaves_a_suppressed_joint_as_it_was() {
     assert!((b_x(&s) - 40.0).abs() < 1e-6, "{}", b_x(&s));
 }
 
-<<<<<<< HEAD
-=======
 /// A plot of a study that keys a suppressed joint names the joint, as playing it does: its series
 /// stand still, and nothing said why.
 #[test]
@@ -1175,7 +1173,6 @@ fn a_plot_names_a_keyed_joint_that_can_move_nothing() {
     assert_eq!(r["unmoved"][0]["reason"], "Rail is suppressed", "{r}");
 }
 
->>>>>>> nguyenhien
 /// Two keys for one joint value used to be taken, the later winning without a word, however the
 /// joint was named. The refusal names the study and the two keys, and a saved study stays as it was.
 #[test]
@@ -1418,8 +1415,6 @@ fn exploded_views_show_without_changing_the_design() {
     assert!(run(&mut s, "explode.list", json!({}))["shown"].is_null(), "a deleted view is not shown");
 }
 
-<<<<<<< HEAD
-=======
 /// Two 20 mm boxes, A at x 0..20 and B at x 20..40, with the exploded view "Spread" shown: A at
 /// x -10..10, B at x 30..50.
 fn spread_pair() -> Session {
@@ -1992,7 +1987,6 @@ fn a_part_an_exploded_view_leaves_in_place_with_a_rounding_residue_is_taken() {
     assert!(super::shows_exploded_view(&s), "the view is still shown");
 }
 
->>>>>>> nguyenhien
 /// An exploded view of every one of 100,000 placements is shown, and each refresh keeps its moves
 /// of the placements still in the design from one look through it: a look through the design for
 /// each move took 10 s of every refresh.
@@ -6678,8 +6672,6 @@ fn a_cable_body_needs_a_diameter_and_reports_a_cable_too_short_to_reach() {
     assert_eq!(stopped["samples"], checked["samples"], "{stopped}");
 }
 
-<<<<<<< HEAD
-=======
 /// A pair left out by the cable body's own name: where the lid closes past the cable's reach the
 /// body is not built, so that sample has no such pair to leave out. The check still answers, and
 /// reports those samples unbuilt as it does without the exclusion (#32653).
@@ -6712,7 +6704,6 @@ fn an_excluded_cable_body_is_still_reported_where_it_fails_to_build() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_cable_body_without_lengths_rounds_its_corners_and_refuses_a_sharp_one() {
     let mut s = lid();
@@ -6961,8 +6952,6 @@ fn a_ribbons_body_rounds_its_sharp_corners_at_the_corner_radius() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn an_animation_frame_lays_the_cable_where_its_anchors_stand() {
     let mut s = lid();
     let made = run(&mut s, "route.create", json!({"name": "Lid cable", "anchors": lid_cable(false), "cut_length": 62.2, "od": 4}));
@@ -6985,7 +6974,6 @@ fn an_animation_frame_lays_the_cable_where_its_anchors_stand() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn motion_interference_checks_a_cable_where_each_pose_lays_it() {
     let mut s = lid();
     // A root box inside the lid plate at every step: found by default and when the root is named.
@@ -7079,8 +7067,6 @@ fn a_cable_body_builds_at_a_pose_between_poses_that_build() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A design is put back in place only when it is the one the last position of a drive was placed
 /// in and nothing else holds it. A design made right after that one was let go, which an
 /// allocator would put where the one let go was, is not taken for it.
@@ -7104,7 +7090,6 @@ fn a_design_at_the_address_of_one_let_go_is_not_put_back_in_place() {
     assert!(!placed_in.again(&mut next), "a design made after the one let go");
 }
 
->>>>>>> nguyenhien
 /// #30145 review: `model_threads` exports a scratch copy of the design, and a scratch copy drops
 /// the frame a previewed study shows for an ordinary joint (`Session::drag_preview`); the copy is
 /// given that frame's moves, so the file with `model_threads` is the plain export's, with the lid
@@ -7447,8 +7432,6 @@ fn explode_show_keeps_a_move_equal_to_a_saved_views() {
     assert_eq!(s.pending_moves, moved);
 }
 
-<<<<<<< HEAD
-=======
 /// #33064: refusing a sweep or interference check past the 256-body cap reports the total,
 /// largest-first per-member counts and limit, and only tells the caller to list `occurrences`
 /// when `occurrences` was not given.
@@ -7592,7 +7575,6 @@ fn contact_sweep_too_many_bodies_truncates_many_members_and_accepts_within_limit
     assert!(ok["stopped_at"].is_null(), "{ok}");
 }
 
->>>>>>> nguyenhien
 /// #26898: a view is still reported as shown beside a move not captured yet (#32484), and Undo
 /// reports the view whose placements it brings back.
 #[test]
@@ -7618,8 +7600,6 @@ fn the_view_shown_is_reported_beside_a_move_and_after_undo() {
         run(&mut s, "edit.redo", json!({}));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Undo of the step that made the view just shown brings back the placements of the view shown
 /// before it: the list names that view, and Redo names the view it brings back.
@@ -7687,4 +7667,3 @@ fn undo_of_an_edited_earlier_sketch_names_the_view_shown_when_the_edit_began() {
     let shown = run(&mut s, "explode.list", json!({}))["shown"].clone();
     assert_eq!(shown, second, "the view shown when the edit began, not the first that places alike ({first})");
 }
->>>>>>> nguyenhien

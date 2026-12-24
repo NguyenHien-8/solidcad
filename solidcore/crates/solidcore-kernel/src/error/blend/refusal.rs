@@ -3,11 +3,8 @@
 //! Upstream: none. One of the modules of the blend failure causes, re-exported from
 //! [`super`].
 
-<<<<<<< HEAD
-=======
 use solidcore_failure::ErrorKind;
 
->>>>>>> nguyenhien
 use crate::topology::edge::NotBlendable;
 use crate::topology::{EdgeId, VertexId};
 use crate::{EntityRef, SolidError};
@@ -120,8 +117,6 @@ pub enum BlendRefusal {
         /// Which test refused it.
         why: SetbackTooShortWhy,
     },
-<<<<<<< HEAD
-=======
     /// A Setback corner at `vertex` that no setback the kernel tries is certified to build, asked
     /// for or not. No size is named, as none is known: `why` says which setbacks were tried and
     /// which test refused them. It does not prove that no other setback builds.
@@ -131,7 +126,6 @@ pub enum BlendRefusal {
         /// Which test refused it.
         why: SetbackUncertifiedWhy,
     },
->>>>>>> nguyenhien
     /// At a Setback corner whose setbacks grow during fill construction (beside a curved
     /// face, or unequal planar G1 rounds on real rails), growth along an edge was stopped by
     /// where a far corner cuts one of its round's rails (less the fit margin and ease), and
@@ -221,9 +215,6 @@ pub enum SetbackTooLongWhy {
     SpringLeaves,
 }
 
-<<<<<<< HEAD
-impl BlendRefusal {
-=======
 /// Which test left a Setback corner with no setback certified to build it
 /// ([`BlendRefusal::SetbackUncertified`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -272,7 +263,6 @@ impl BlendRefusal {
         }
     }
 
->>>>>>> nguyenhien
     /// [`crate::SolidError::BlendRefused`] with this refusal, the status `code`.
     #[must_use]
     pub const fn error(self, operation: &'static str, code: i32) -> SolidError {
@@ -296,10 +286,7 @@ impl BlendRefusal {
             Self::RoundTooSmall { edge, .. } => EntityRef::Edge(edge),
             Self::SetbackTooLong { vertex, .. } => EntityRef::Vertex(vertex),
             Self::SetbackTooShort { vertex, .. } => EntityRef::Vertex(vertex),
-<<<<<<< HEAD
-=======
             Self::SetbackUncertified { vertex, .. } => EntityRef::Vertex(vertex),
->>>>>>> nguyenhien
             Self::SetbackUncertifiedWithinRails { vertex, .. } => EntityRef::Vertex(vertex),
             Self::SweptTurnPastSharpEdge { vertex, .. } => EntityRef::Vertex(vertex),
         }

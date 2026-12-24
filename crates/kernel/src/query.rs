@@ -260,8 +260,6 @@ impl<'a> Query<'a> {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Partial wall-segment answer with certified enclosures where available.
     #[must_use]
     pub fn ray_known_in_segment(&self, o: Vec3, d: Vec3, accept: f64, reach: f64) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
@@ -271,7 +269,6 @@ impl<'a> Query<'a> {
         }
     }
 
->>>>>>> nguyenhien
     /// Whether cylinder face `f`'s parameterisation puts the angle round its axis in `v` and its
     /// axial coordinate in `u`. `None` when `f` is out of range, not a cylinder, or cannot be
     /// read.
@@ -305,8 +302,6 @@ impl<'a> Query<'a> {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Whether manifold edge `e` meets its two adjacent faces outward (`Some(true)`, convex) or
     /// inward (`Some(false)`, concave) by more than `min_angle_rad` radians; `None` when it cannot
     /// be classified.
@@ -318,7 +313,6 @@ impl<'a> Query<'a> {
         }
     }
 
->>>>>>> nguyenhien
     /// Parameter spans `[t_lo, t_hi]` along manifold edges whose adjacent faces meet convexly by
     /// more than `min_angle_rad` radians.
     #[must_use]
@@ -516,13 +510,10 @@ mod tests {
         let sharp = want.sharp_convex_edges(0.1, 1e-6);
         assert!(!sharp.is_empty(), "the drilled block has sharp convex edges");
         assert_eq!(got.sharp_convex_edges(0.1, 1e-6), sharp);
-<<<<<<< HEAD
-=======
         for e in 0..drilled.edge_count() {
             assert_eq!(got.sharp_edge_side(e, 0.1, 1e-6), want.sharp_edge_side(e, 0.1, 1e-6), "edge {e}");
         }
         assert!(sharp.iter().any(|&(e, _)| want.sharp_edge_side(e, 0.1, 1e-6) == Some(true)));
->>>>>>> nguyenhien
         for p in points {
             assert_eq!(got.point_near_edges(&sharp, p, 1.0), want.point_near_edges(&sharp, p, 1.0), "{p:?}");
         }
@@ -655,12 +646,9 @@ mod tests {
                 let (closest, untested) = self.0.closest_in_ball_known(Vec3::new(center[0], center[1], center[2]), radius, accept);
                 (closest.map(|(d, f, p)| (d, id(f), [p.x, p.y, p.z])), untested.into_iter().map(id).collect())
             }
-<<<<<<< HEAD
-=======
             fn sharp_edge_side(&self, edge: u64, min_angle_rad: f64, accept: f64) -> Option<bool> {
                 self.0.sharp_edge_side(index(edge)?, min_angle_rad, accept)
             }
->>>>>>> nguyenhien
             fn sharp_convex_edges(&self, min_angle_rad: f64, accept: f64) -> Vec<(u64, [f64; 2])> {
                 self.0.sharp_convex_edges(min_angle_rad, accept).into_iter().map(|(e, span)| (id(e), span)).collect()
             }

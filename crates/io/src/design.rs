@@ -16,13 +16,9 @@ mod text;
 mod thumbnail;
 pub use drawing::{FileKind, file_kind, read_drawing, read_drawing_file, write_drawing_container};
 pub use import_cache::ImportCache;
-<<<<<<< HEAD
-pub use native_cache::{CacheStanding, read_design_geometry, take_last_cache_partial, take_last_cache_refusal};
-=======
 pub use native_cache::{
     CacheStanding, import_store_identity, max_model_records, read_design_geometry, take_last_cache_partial, take_last_cache_refusal,
 };
->>>>>>> nguyenhien
 pub use provenance::{
     OpenPgpSignature, OpenPgpSigner, ProvenanceChain, ProvenanceRecord, ProvenanceReport, ProvenanceSave, ProvenanceSigner, ProvenanceStatus,
     ProvenanceSummary, SignatureSource, Signer,
@@ -189,14 +185,11 @@ impl From<solidcraft_format::FormatError> for IoError {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What opening a drawing file as a design says. Which kind a file is comes from its name, so a
 /// drawing saved under a design's name opens once it has a drawing's (#34211).
 pub(crate) const DRAWING_NOT_A_DESIGN: &str =
     "this file is a SolidCraft drawing, not a design: give it a .scdwg name and open that (the design it draws opens with it)";
 
->>>>>>> nguyenhien
 /// Detect the package signature independently of the file name.
 pub fn is_design_container(bytes: &[u8]) -> bool {
     solidcraft_format::container::is_container(bytes)
@@ -484,15 +477,11 @@ fn write_container(
     if matches!(contents, ContainerContents::Signed(_)) {
         writer.track_parts(provenance::is_authoritative);
     }
-<<<<<<< HEAD
-    let mut features = Vec::with_capacity(doc.features.len());
-=======
     // Each feature's record goes to text as it is made: as JSON values the features of a large design
     // take many times their text. A newer build's file is put back together from their values.
     let whole = doc.newer_file.is_some();
     let mut features = Vec::new();
     let mut features_text = Vec::new();
->>>>>>> nguyenhien
     for feature in &doc.features {
         let replacements = match &feature.kind {
             FeatureKind::Import { step, records, .. } => {
@@ -535,16 +524,12 @@ fn write_container(
                 value.as_object_mut().ok_or_else(|| invalid("feature metadata"))?.insert(key.into(), blob);
             }
         }
-<<<<<<< HEAD
-        features.push(value);
-=======
         if whole {
             features.push(value);
         } else {
             features_text.push(if features_text.is_empty() { b'[' } else { b',' });
             serde_json::to_writer(&mut features_text, &value).map_err(invalid)?;
         }
->>>>>>> nguyenhien
     }
     let mut canvases = Vec::with_capacity(doc.canvases.len());
     for canvas in &doc.canvases {
@@ -626,16 +611,12 @@ fn write_container(
     }
     solidcraft_doc::newer_file::restore(doc, &mut metadata);
     doc.plugin_data.write_omissions(&mut metadata);
-<<<<<<< HEAD
-    let metadata = serde_json::to_vec(&metadata).map_err(invalid)?;
-=======
     let features_text = (!whole && !doc.features.is_empty()).then(|| {
         features_text.push(b']');
         features_text
     });
     // The tree takes many times its text: not held while the model cache is made (#37011).
     let metadata = design_json(metadata, features_text)?;
->>>>>>> nguyenhien
     writer.part("document.json", &metadata, true)?;
     // What a newer build's file holds beside the design goes back as it came.
     let mut container = doc.newer_file.as_ref().and_then(|file| file.container.clone()).unwrap_or_else(|| json!({"format": VERSION}));
@@ -712,8 +693,6 @@ fn write_container(
     Ok(bytes)
 }
 
-<<<<<<< HEAD
-=======
 /// A design's record as text, with `features`, the text of its features, in place of the ones it has.
 fn design_json(record: Value, features: Option<Vec<u8>>) -> Result<Vec<u8>> {
     let (Value::Object(fields), Some(features)) = (&record, features) else { return serde_json::to_vec(&record).map_err(invalid) };
@@ -732,7 +711,6 @@ fn design_json(record: Value, features: Option<Vec<u8>>) -> Result<Vec<u8>> {
     Ok(out)
 }
 
->>>>>>> nguyenhien
 fn validate_mesh(mesh: &MeshData) -> Result<()> {
     if !mesh.positions.len().is_multiple_of(3)
         || !mesh.triangles.len().is_multiple_of(3)
@@ -1228,23 +1206,16 @@ fn read_preview<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<DesignP
 /// This type does not turn untrusted cached data into editable geometry.
 pub struct DesignContainerReader<R: Read + Seek> {
     reader: PackageReader<R>,
-<<<<<<< HEAD
-=======
     /// The fitted rounds of a model cache another build wrote, once a cache's manifest was read:
     /// [`Self::read_document`] keeps their radii.
     other_rounds: Option<native_cache::OtherRounds>,
->>>>>>> nguyenhien
 }
 
 impl<'a> DesignContainerReader<Cursor<&'a [u8]>> {
     /// Inspect only bytes this process just wrote. Report the expanded opening limit separately so
     /// an oversized save can still inspect its cache and keep its provenance chain.
     pub fn from_written_bytes(bytes: &'a [u8]) -> Result<Self> {
-<<<<<<< HEAD
-        Ok(Self { reader: PackageReader(Reader::with_open_limits(Cursor::new(bytes), WRITTEN_LIMITS, Some(LIMITS))?) })
-=======
         Ok(Self { reader: PackageReader(Reader::with_open_limits(Cursor::new(bytes), WRITTEN_LIMITS, Some(LIMITS))?), other_rounds: None })
->>>>>>> nguyenhien
     }
 
     /// Whether the directory of the just-written container exceeds a part or total opening limit.
@@ -1256,11 +1227,7 @@ impl<'a> DesignContainerReader<Cursor<&'a [u8]>> {
 impl<R: Read + Seek> DesignContainerReader<R> {
     /// Open a container (not plain JSON), enforcing the same budgets as byte IO.
     pub fn new(source: R) -> Result<Self> {
-<<<<<<< HEAD
-        Ok(Self { reader: PackageReader::new(source)? })
-=======
         Ok(Self { reader: PackageReader::new(source)?, other_rounds: None })
->>>>>>> nguyenhien
     }
 
     /// Optional display-only data. Corruption or incompatibility is a cache miss.
@@ -1320,11 +1287,6 @@ impl<R: Read + Seek> DesignContainerReader<R> {
         native_cache::read_geometry_any_build(&mut self.reader, &document).ok()
     }
 
-<<<<<<< HEAD
-    /// Consume the reader, resolving every required blob before returning a document.
-    pub fn read_document(mut self) -> Result<Document> {
-        read_document(&mut self.reader)
-=======
     /// Consume the reader, resolving every required blob before returning a document. A fillet
     /// that reduces its radius to fit keeps the one it had in a model another build saved
     /// ([`solidcraft_doc::SavedRadii`]).
@@ -1385,21 +1347,12 @@ impl<R: Read + Seek> DesignContainerReader<R> {
         let (manifest, standing) = native_cache::read_manifest(&mut self.reader, &document).ok()?;
         self.other_rounds = Some(native_cache::OtherRounds::of(&manifest));
         Some((manifest, standing))
->>>>>>> nguyenhien
     }
 
     /// [`Self::cache_before_document`], a stale cache's bodies left unread: `Err` with its
     /// manifest, read and checked as that reads it ([`UnreadStale`]).
     fn cache_or_stale_manifest(&mut self) -> Option<std::result::Result<(solidcraft_doc::SavedModel, CacheStanding), Value>> {
-<<<<<<< HEAD
-        if !self.has_model_cache() {
-            return None;
-        }
-        let document = self.reader.document(max_design()).ok()?;
-        match native_cache::read_manifest(&mut self.reader, &document).ok()? {
-=======
         match self.manifest_before_document()? {
->>>>>>> nguyenhien
             (manifest, CacheStanding::Stale) => Some(Err(manifest)),
             (manifest, standing) => native_cache::decode_geometry(&mut self.reader, manifest).ok().map(|model| Ok((model, standing))),
         }
@@ -1413,18 +1366,8 @@ impl<R: Read + Seek> DesignContainerReader<R> {
 
     /// [`Self::geometry_before_document`], a stale cache too, saying which it read.
     fn cache_before_document(&mut self) -> Option<(solidcraft_doc::SavedModel, CacheStanding)> {
-<<<<<<< HEAD
-        if !self.has_model_cache() {
-            return None;
-        }
-        // Opening needs these same bytes for the authoritative document anyway. Point cloud
-        // properties can exceed the metadata budget of a standalone preview.
-        let document = self.reader.document(max_design()).ok()?;
-        native_cache::read_geometry_before_document(&mut self.reader, &document).ok()
-=======
         let (manifest, standing) = self.manifest_before_document()?;
         native_cache::decode_geometry(&mut self.reader, manifest).ok().map(|model| (model, standing))
->>>>>>> nguyenhien
     }
 
     /// What this container's design is read from, as a digest: `document.json` and every other
@@ -1557,15 +1500,12 @@ pub fn design_content_sha256(bytes: &[u8]) -> Result<String> {
 #[derive(serde::Deserialize)]
 struct LinkPath {
     path: String,
-<<<<<<< HEAD
-=======
     /// The fingerprint of the file as the design last read it (`DesignLink::file_sha256`).
     #[serde(default)]
     file_sha256: Option<String>,
     /// Present when an importer read the file (`DesignLink::importer`).
     #[serde(default)]
     importer: Option<serde::de::IgnoredAny>,
->>>>>>> nguyenhien
 }
 
 /// Serde skips the rest of the document, including any inline geometry.
@@ -1575,8 +1515,6 @@ struct ComponentLinks {
     format: Option<String>,
     #[serde(default)]
     links: std::collections::BTreeMap<u64, LinkPath>,
-<<<<<<< HEAD
-=======
     /// The design was saved without its linked bodies (`Document::linked_bodies_left_out`).
     #[serde(default)]
     linked_bodies_left_out: bool,
@@ -1593,7 +1531,6 @@ pub struct KeptLink {
     pub file_sha256: Option<String>,
     /// An importer read the file, which then has no content fingerprint.
     pub importer: bool,
->>>>>>> nguyenhien
 }
 
 fn design_format_tag<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Option<String>, D::Error> {
@@ -1601,24 +1538,16 @@ fn design_format_tag<'de, D: serde::Deserializer<'de>>(input: D) -> std::result:
 }
 
 impl ComponentLinks {
-<<<<<<< HEAD
-    fn paths(self) -> Result<Vec<String>> {
-=======
     fn checked(self) -> Result<Self> {
->>>>>>> nguyenhien
         // The design reader also accepts untagged format 1 documents.
         if self.format.as_deref().is_some_and(|tag| solidcraft_doc::format::version_of(tag).is_none_or(|n| n == 0)) {
             return Err(invalid("this file is not a SolidCraft design"));
         }
-<<<<<<< HEAD
-        Ok(self.links.into_values().map(|link| link.path).collect())
-=======
         Ok(self)
     }
 
     fn paths(self) -> Result<Vec<String>> {
         Ok(self.checked()?.links.into_values().map(|link| link.path).collect())
->>>>>>> nguyenhien
     }
 }
 
@@ -1629,15 +1558,6 @@ fn read_package_component_links(reader: &mut PackageReader<impl Read + Seek>) ->
 /// Read only the component links from an already read design. There is no evaluation or blob
 /// hydration.
 pub fn read_design_link_paths_bytes(bytes: &[u8]) -> Result<Vec<String>> {
-<<<<<<< HEAD
-    crate::limits::check(crate::limits::Kind::Design, bytes.len() as u64).map_err(invalid)?;
-    let links: ComponentLinks = if is_design_container(bytes) {
-        read_package_component_links(&mut PackageReader::new(Cursor::new(bytes))?)?
-    } else {
-        serde_json::from_slice(bytes).map_err(invalid)?
-    };
-    links.paths()
-=======
     component_links_bytes(bytes)?.paths()
 }
 
@@ -1665,7 +1585,6 @@ pub fn read_design_kept_links_bytes(bytes: &[u8]) -> Result<Vec<KeptLink>> {
         .filter(|link| !link.path.is_empty())
         .map(|link| KeptLink { path: link.path, file_sha256: link.file_sha256, importer: link.importer.is_some() })
         .collect())
->>>>>>> nguyenhien
 }
 
 /// Inspect a design's component link paths and authored content SHA-256 fingerprint in a single
@@ -1760,15 +1679,10 @@ pub fn read_recovery_container(bytes: &[u8]) -> Result<(Document, Option<Vec<u8>
     if !is_design_container(bytes) {
         return Ok((crate::read_design(bytes)?, None));
     }
-<<<<<<< HEAD
-    let mut reader = PackageReader::new(Cursor::new(bytes))?;
-    let doc = read_document(&mut reader)?;
-=======
     let mut container = DesignContainerReader::new(Cursor::new(bytes))?;
     let mut doc = read_document(&mut container.reader)?;
     container.keep_saved_radii(&mut doc);
     let reader = &mut container.reader;
->>>>>>> nguyenhien
     let draft = reader.has_part(FORM_DRAFT_ENTRY).then(|| reader.limited_part(FORM_DRAFT_ENTRY, MAX_FORM_DRAFT_BYTES)).transpose()?;
     Ok((doc, draft))
 }
@@ -1804,12 +1718,6 @@ pub fn read_design_file(path: &str, notify: Option<impl FnOnce(DesignPreview)>) 
 /// evaluated from its timeline, never from a cache its signature does not cover. The entry and
 /// the model come from the same bytes, so the decision is about the file the model came from.
 pub fn read_design_with_model(bytes: &[u8]) -> Result<(Document, Option<solidcraft_doc::SavedModel>)> {
-<<<<<<< HEAD
-    let _span = solidcraft_profile::span("io", "read_design_file");
-    let mut reader = DesignContainerReader::new(Cursor::new(bytes))?;
-    let model = if reader.has_provenance() { None } else { reader.geometry_before_document() };
-    Ok((reader.read_document()?, model))
-=======
     let (doc, model, _) = read_design_for_rebuild(bytes, false)?;
     Ok((doc, model))
 }
@@ -1835,7 +1743,6 @@ pub fn read_design_for_rebuild(bytes: &[u8], identify: bool) -> Result<(Document
         if separate { format!("rebuild:{content}") } else { content }
     });
     Ok((doc, model, key))
->>>>>>> nguyenhien
 }
 
 /// A design container already in memory, with the model cache another build wrote for exactly
@@ -2340,8 +2247,6 @@ pub(crate) fn is_container_version(format: &str) -> bool {
     format == LEGACY_VERSION || format.strip_prefix("solidcraft-container/").is_some_and(|n| n.parse::<u32>().is_ok())
 }
 
-<<<<<<< HEAD
-=======
 /// The first five of `names`, and how many more there are.
 fn first_few(names: &[String]) -> String {
     let shown = names.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
@@ -2359,7 +2264,6 @@ fn older_format(document: &[u8]) -> bool {
     head.and_then(|head| solidcraft_doc::format::version_of(&head.format)).is_some_and(|v| v < solidcraft_doc::format::FORMAT)
 }
 
->>>>>>> nguyenhien
 fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Document> {
     read_document_within(reader, MAX_RECORD_BODIES)
 }
@@ -2368,11 +2272,7 @@ fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Docume
 /// (tests read with fewer than [`MAX_RECORD_BODIES`]).
 fn read_document_within<R: Read + Seek>(reader: &mut PackageReader<R>, record_bodies: usize) -> Result<Document> {
     if drawing::container_kind(reader)? == FileKind::Drawing {
-<<<<<<< HEAD
-        return Err(IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()));
-=======
         return Err(IoError::Invalid(crate::design::DRAWING_NOT_A_DESIGN.into()));
->>>>>>> nguyenhien
     }
     let bytes = reader.document(max_design())?;
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
@@ -3857,12 +3757,9 @@ mod tests {
         }
         put("vendor/winit/src/lib.rs", "pub fn window() {}\n");
         put("vendor/egui-wgpu/src/lib.rs", "pub fn ui_only() {}\n");
-<<<<<<< HEAD
-=======
         let font = "vendor/egui/crates/epaint_default_fonts/fonts/font.ttf";
         put(font, "font bytes");
         put("vendor/occt-capi/Cargo.toml", "[package]\n");
->>>>>>> nguyenhien
         put("vendor/README.md", "notes\n");
         let lock_v = |app_ver: &str, dep_ver: &str| {
             format!(
@@ -3892,8 +3789,6 @@ mod tests {
         put("vendor/README.md", "updated notes\n");
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
 
-<<<<<<< HEAD
-=======
         for file in [
             "solidcore/LICENSE",
             "crates/sketch/OFL.txt",
@@ -3914,7 +3809,6 @@ mod tests {
         std::fs::remove_dir(dir.0.join("vendor/occt-capi/licenses")).unwrap();
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()));
 
->>>>>>> nguyenhien
         // An edit to a Rust file's comments alone keeps the digest (#23132).
         put("crates/doc/src/lib.rs", "/// The crate's name.\npub const CRATE: &str = \"doc\"; // noted\n");
         assert_eq!(build_script::evaluation_source_from_disk(&dir.0, false).as_deref(), Some(base.as_str()), "a comment computes no model");
@@ -3926,10 +3820,7 @@ mod tests {
             ("solidcore/src/lib.rs", "pub fn kernel() { let _ = 1; }\n".into(), "pub fn kernel() {}\n".into()),
             (".cargo/config.toml", "[build]\nrustflags = [\"-C\", \"target-cpu=native\"]\n".into(), "// evaluation file\n".into()),
             ("vendor/winit/src/lib.rs", "pub fn window_v2() {}\n".into(), "pub fn window() {}\n".into()),
-<<<<<<< HEAD
-=======
             (font, "changed font bytes".into(), "font bytes".into()),
->>>>>>> nguyenhien
             ("Cargo.lock", lock_v("0.41.0", "0.10.10"), lock_v("0.41.0", "0.10.9")),
             ("Cargo.toml", manifest_v("0.41.0", 2), manifest_v("0.41.0", 3)),
         ] {
@@ -4042,8 +3933,6 @@ mod tests {
                 commit(&root, outside);
                 assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()), "{outside} computes no model");
             }
-<<<<<<< HEAD
-=======
             let import = build_script::import_source(&root).expect("a clean import digest");
             for file in [
                 "LICENSE-MIT",
@@ -4075,7 +3964,6 @@ mod tests {
             commit(&root, "importer source");
             assert_eq!(build_script::evaluation_source(&root).as_deref(), Some(clean.as_str()));
             assert_ne!(build_script::import_source(&root).as_deref(), Some(import.as_str()));
->>>>>>> nguyenhien
             write(&root, "solidcore/crates/solidcore/src/lib.rs", "pub fn kernel() { }\n");
             commit(&root, "kernel");
             let kernel = build_script::evaluation_source(&root).expect("a digest");
@@ -4557,8 +4445,6 @@ mod tests {
 
     /// A model cache that does not fit the design file is left out: the save succeeds, and the
     /// design reads back as saved.
-<<<<<<< HEAD
-=======
     /// The features' text is put into the design's record as it is made: `document.json` is what
     /// writing the whole record as one JSON value gives, its fields in the same order.
     #[test]
@@ -4579,7 +4465,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_model_cache_too_big_for_the_file_is_left_out_not_a_failed_save() {
         let doc = document();

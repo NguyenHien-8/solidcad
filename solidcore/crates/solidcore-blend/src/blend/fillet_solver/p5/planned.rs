@@ -71,11 +71,7 @@ impl Recovery<'_> {
         )
     }
 
-<<<<<<< HEAD
-    fn rail_of(&self, geom: FilletGeomId, which: usize) -> Result<EdgeId> {
-=======
     pub(super) fn rail_of(&self, geom: FilletGeomId, which: usize) -> Result<EdgeId> {
->>>>>>> nguyenhien
         caller(
             self.fillets.geom(geom)?.rail(which),
             Solver::FilletGeomWithoutRail {

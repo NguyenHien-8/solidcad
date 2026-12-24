@@ -5,19 +5,11 @@ mod backend_panel;
 mod frame_history;
 mod wrap_app;
 
-<<<<<<< HEAD
-pub use wrap_app::{Anchor, WrapApp};
-
-/// Time of day as seconds since midnight. Used for clock in demo app.
-pub(crate) fn seconds_since_midnight() -> f64 {
-    jiff::Zoned::now()
-=======
 pub use wrap_app::{Anchor, FractalClockApp, State, WrapApp};
 
 /// Time of day as seconds since midnight. Used for clock in demo app.
 pub(crate) fn seconds_since_midnight() -> f64 {
     jiff::ZonedDateTime::now()
->>>>>>> nguyenhien
         .time()
         .duration_since(jiff::civil::Time::midnight())
         .as_secs_f64()

@@ -3,15 +3,9 @@
 
 use serde_json::{Value, json};
 
-<<<<<<< HEAD
-/// Prompts advertised by `prompts/list`.
-pub(crate) fn definitions() -> Vec<Value> {
-    vec![
-=======
 /// Prompts advertised by `prompts/list`. Conjure mode adds `conjure-part` and `conjure-edit`.
 pub(crate) fn definitions(conjure: bool) -> Vec<Value> {
     let mut out = vec![
->>>>>>> nguyenhien
         json!({
             "name": "model-part",
             "title": "Model a parametric part",
@@ -56,9 +50,6 @@ pub(crate) fn definitions(conjure: bool) -> Vec<Value> {
                 {"name": "joint", "description": "Optional driving joint name to sweep through its range of motion", "required": false},
             ],
         }),
-<<<<<<< HEAD
-    ]
-=======
     ];
     if conjure {
         out.push(json!({
@@ -82,7 +73,6 @@ pub(crate) fn definitions(conjure: bool) -> Vec<Value> {
         }));
     }
     out
->>>>>>> nguyenhien
 }
 
 /// Fill prompt `name` with validated string `args` (MCP `GetPromptResult`).
@@ -98,8 +88,6 @@ pub(crate) fn get(name: &str, args: &Value) -> Result<Value, String> {
         "assembly-clearance" => {
             ("Check assembly clearances, grounding, and motion interference", assembly_clearance_prompt(arg(args, "occurrences"), arg(args, "joint")))
         }
-<<<<<<< HEAD
-=======
         "conjure-part" => {
             ("Build and verify a mechanical part with SolidCraft Conjure mode", conjure_part_prompt(arg(args, "part"), arg(args, "output_path")))
         }
@@ -107,7 +95,6 @@ pub(crate) fn get(name: &str, args: &Value) -> Result<Value, String> {
             "Edit and verify an existing STEP part with SolidCraft Conjure mode",
             conjure_edit_prompt(arg(args, "input_path"), arg(args, "change"), arg(args, "output_path")),
         ),
->>>>>>> nguyenhien
         _ => return Err(format!("unknown prompt `{name}`")),
     };
     Ok(json!({
@@ -228,8 +215,6 @@ fn assembly_clearance_prompt(occurrences: Option<&str>, joint: Option<&str>) -> 
     );
     out
 }
-<<<<<<< HEAD
-=======
 
 fn conjure_part_prompt(part: Option<&str>, output_path: Option<&str>) -> String {
     let mut out = String::from("Build a mechanical part using SolidCraft Conjure mode (visual + numeric closed loop).\n\n");
@@ -278,4 +263,3 @@ fn conjure_edit_prompt(input_path: Option<&str>, change: Option<&str>, output_pa
     );
     out
 }
->>>>>>> nguyenhien

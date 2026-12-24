@@ -9,10 +9,7 @@ use solidcore::geom::certified::Verdict;
 use solidcore::kernel::Kernel;
 use solidcore::query::contact::{self as c, Contact, Prepared};
 use solidcore::query::flush_contact;
-<<<<<<< HEAD
-=======
 use solidcore::query::line_contact;
->>>>>>> nguyenhien
 use solidcore::topology::brep::p3::brep_copy;
 use solidcore::topology::Brep;
 use solidcore::Point3;
@@ -252,8 +249,6 @@ pub fn flush_contact_points(target: &Body, tool: &Body) -> Result<Vec<[f64; 3]>>
     Ok(points.into_iter().map(array).collect())
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `a` and `b` have a pair of analytic faces (parallel cylinders, or a cylinder and a
 /// plane) that touch along a tangent generator segment longer than `tol` within `tol`
 /// ([`solidcore::query::line_contact::bodies_touch_along_line`]). Neither body changes.
@@ -273,7 +268,6 @@ pub fn bodies_touch_along_line(a: &Body, b: &Body, tol: f64) -> Result<bool> {
     )
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
@@ -445,8 +439,6 @@ mod tests {
             "tangent-only cylinder must have no flush contact"
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn bodies_touch_along_line_distinguishes_line_from_point_and_gap() {
@@ -539,5 +531,4 @@ mod tests {
         assert!(bodies_touch_along_line(&cyl_a, &cyl_one_tol, 0.0).is_err());
         assert!(bodies_touch_along_line(&cyl_a, &cyl_one_tol, f64::NAN).is_err());
     }
->>>>>>> nguyenhien
 }

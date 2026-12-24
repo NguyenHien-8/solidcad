@@ -650,14 +650,9 @@ fn meridian_curve(
 /// A run's pieces joined into one curve over `[0, m]` (the piece `i` on `[i, i+1]`),
 /// by an affine reparametrisation of each piece and the knot and control point layout of a
 /// clamped B-spline: the joints are knots of multiplicity `degree` (continuous), and each
-<<<<<<< HEAD
-/// later piece drops its first control point, which the joint shares. Returns the joined curve
-/// and the pieces, reparametrised the same way.
-=======
 /// later piece scales its homogeneous control points to match the previous piece's end weight
 /// before dropping its shared first control point. Returns the joined curve and the pieces,
 /// reparametrised the same way.
->>>>>>> nguyenhien
 fn join_pieces(mut pieces: Vec<BSplineCurve>) -> Result<(BSplineCurve, Vec<BSplineCurve>)> {
     let mut degree = 0;
     for piece in &pieces {
@@ -684,16 +679,6 @@ fn join_pieces(mut pieces: Vec<BSplineCurve>) -> Result<(BSplineCurve, Vec<BSpli
             return Err(SolidError::invalid_input(OP, "a piece without knots"));
         };
         knots.extend_from_slice(run);
-<<<<<<< HEAD
-        let first_point = usize::from(i != 0);
-        let Some(tail) = piece.control_points()?.get(first_point..) else {
-            return Err(SolidError::invalid_input(
-                OP,
-                "a piece without control points",
-            ));
-        };
-        points.extend(tail.iter().map(rational));
-=======
         let ctrl = piece.control_points()?;
         if i == 0 {
             if ctrl.is_empty() {
@@ -741,7 +726,6 @@ fn join_pieces(mut pieces: Vec<BSplineCurve>) -> Result<(BSplineCurve, Vec<BSpli
                 points.push(scaled);
             }
         }
->>>>>>> nguyenhien
     }
     let joined = bspline(&points, degree, &knots)?;
     Ok((joined, pieces))
@@ -771,8 +755,6 @@ fn rational(p: &CPoint) -> CPoint {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A control point made explicit-rational and homogeneously scaled by `scale`.
 fn scale_rational(p: &CPoint, scale: f64) -> CPoint {
     let p = rational(p);
@@ -784,7 +766,6 @@ fn scale_rational(p: &CPoint, scale: f64) -> CPoint {
     }
 }
 
->>>>>>> nguyenhien
 /// A straight parameter-space segment from `a` to `b` over `[t0, t1]`, as a pcurve.
 fn uv_line(a: [f64; 2], b: [f64; 2], t0: f64, t1: f64) -> Result<Curve> {
     let points = vec![
@@ -875,8 +856,6 @@ fn bspline(points: &[CPoint], degree: usize, knots: &[f64]) -> Result<BSplineCur
     };
     BSplineCurve::from_data(3, n, r, degree, points, knots)
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -1070,4 +1049,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

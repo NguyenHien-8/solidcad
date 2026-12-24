@@ -11,13 +11,9 @@
 //!   middle of its box's lower side, where the leader to its triangle starts.
 //! - **The standard** is the drawing's ([`Drawing::gdt_standard`]): ISO or ASME for every frame and
 //!   datum on it, saved once it is chosen. Until then a drawing on an ISO 216 A-size first sheet reads
-<<<<<<< HEAD
-//!   as ISO and any other as ASME ([`Drawing::gdt_standard_in_use`]).
-=======
 //!   as ISO and any other as ASME ([`Drawing::gdt_standard_in_use`]). A drawing with a dimension, a
 //!   frame or a datum on it keeps the standard it reads in when its paper changes
 //!   ([`Drawing::keep_standard`]).
->>>>>>> nguyenhien
 //! - **Datum letters** a frame names are the letters of the drawing's datum features. A letter no
 //!   datum feature has, a frame whose grammar its standard or its pick refuses, and a frame or datum
 //!   whose reference is lost are never refused when a drawing is read and never deleted: the drawing
@@ -199,8 +195,6 @@ impl Drawing {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// Keeps the standard `before` this change it read in, when it has something written in one: a
     /// dimension, a feature control frame or a datum feature. A change of paper, or of which sheet is
     /// first, then leaves how those are written alone (#33961). With none of them it still takes its
@@ -214,7 +208,6 @@ impl Drawing {
         }
     }
 
->>>>>>> nguyenhien
     pub fn feature_frame(&self, id: u64) -> Option<&FeatureFrame> {
         self.feature_frames.by_id(id)
     }

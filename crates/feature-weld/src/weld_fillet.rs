@@ -476,25 +476,7 @@ pub fn fillet_weld(weld: &FilletWeld) -> Result<Fillet> {
         FilletSize::Legs([z1, z2]) if positive(z1) && positive(z2) => Size::Legs([z1, z2]),
         _ => return Err(FilletRefusal::Invalid("a fillet weld size that is not finite and positive")),
     };
-<<<<<<< HEAD
-    // each half's sagitta: > 0 convex, < 0 concave, 0 flat
-    let sagitta = |face: FilletFace| match face {
-        FilletFace::Flat => Ok(0.0),
-        FilletFace::Convex { height } if positive(height) => Ok(height),
-        FilletFace::Concave { depth } if positive(depth) => Ok(-depth),
-        _ => Err(FilletRefusal::Invalid("a fillet weld face height that is not finite and positive")),
-    };
-    // two flat halves are the chord: one arc, with no ridge where they meet
-    let face = match weld.second {
-        None => BeadFace::Arc(sagitta(weld.face)?),
-        Some(second) => match [sagitta(weld.face)?, sagitta(second)?] {
-            [0.0, 0.0] => BeadFace::Arc(0.0),
-            halves => BeadFace::Halves(halves),
-        },
-    };
-=======
     let face = bead_face(weld.face, weld.second)?;
->>>>>>> nguyenhien
     if !weld.spans.iter().all(|&[from, to]| from.is_finite() && to.is_finite() && from < to) {
         return Err(FilletRefusal::Invalid("a fillet weld span whose ends are not finite and in order"));
     }
@@ -1257,8 +1239,6 @@ fn shared_edges(part: &Body, f: usize, g: usize) -> Vec<usize> {
         .collect()
 }
 
-<<<<<<< HEAD
-=======
 /// The bead's face for a fillet's `face`, or its two halves' with a `second`: each a sagitta,
 /// `> 0` convex, `< 0` concave, 0 flat.
 fn bead_face(face: FilletFace, second: Option<FilletFace>) -> Result<BeadFace> {
@@ -1354,7 +1334,6 @@ pub(crate) fn leg_for_throat(throat: f64, face: FilletFace, second: Option<Fille
     leg
 }
 
->>>>>>> nguyenhien
 /// One bead's joint as the angle notices read it: the angle between its faces (radians) at the
 /// middle and the least and greatest along it, its joint (1-based), whether it is a T joint
 /// ([`is_tee`]), and where it is a branch tube on a main tube their diameters' ratio.

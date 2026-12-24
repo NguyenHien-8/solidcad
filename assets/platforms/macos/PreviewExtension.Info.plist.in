@@ -13,11 +13,7 @@
   <key>CFBundleExecutable</key>
   <string>solidcraft-preview-extension</string>
   <key>CFBundleIdentifier</key>
-<<<<<<< HEAD
-  <string>io.github.cirnetlab.solidcad.preview</string>
-=======
   <string>io.tangencylabs.solidcraft.preview</string>
->>>>>>> nguyenhien
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -39,11 +35,7 @@
     <key>NSExtensionAttributes</key>
     <dict>
       <key>QLSupportedContentTypes</key>
-<<<<<<< HEAD
-      <array><string>io.github.cirnetlab.solidcad.design</string><string>io.github.cirnetlab.solidcad.part</string><string>io.github.cirnetlab.solidcad.assembly</string></array>
-=======
       <array><string>io.tangencylabs.solidcraft.design</string><string>io.tangencylabs.solidcraft.part</string><string>io.tangencylabs.solidcraft.assembly</string></array>
->>>>>>> nguyenhien
       <!-- A view-controller preview (the model turns with the pointer), not a data-based one. -->
       <key>QLIsDataBasedPreview</key>
       <false/>

@@ -106,8 +106,6 @@ fn revolve_world_axis_hint_is_omitted_for_crossing_profiles() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What Revolve says of a 20 mm high rectangle on XZ from x = `left` to 10 mm, turned about Z in a
 /// design of `units`: a whole turn, or a turn `to` a plane. The design's unit is set after the
 /// sketch is drawn in millimetres.
@@ -152,7 +150,6 @@ fn a_profile_past_the_axis_is_refused_with_how_far_and_where_in_the_designs_unit
     assert!(rel(volume(&mut s), PI * 100.0 * 20.0) < 1e-6, "{}", volume(&mut s));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn surface_revolve_world_axis_hint_requires_a_usable_curve_selection() {
     let mut s = crate::session();

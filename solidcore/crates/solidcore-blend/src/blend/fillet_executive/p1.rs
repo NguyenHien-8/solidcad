@@ -506,11 +506,6 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             overflow_first: false,
             classify_only: false,
             roll_over_pass: false,
-<<<<<<< HEAD
-            concave_overflow_trim: true,
-            keep_edges: false,
-            took_concave_overflow_trim: false,
-=======
             seam_split: false,
             concave_overflow_trim: true,
             keep_edges: false,
@@ -518,7 +513,6 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             tolerance_factor: 1.0,
             took_concave_overflow_trim: false,
             crossed_gap: false,
->>>>>>> nguyenhien
             overflow_edges: Vec::new(),
             mitred_edges: Vec::new(),
             overflow_end_pairs: Vec::new(),
@@ -531,11 +525,8 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             fit_setback: -1.0,
             rollover_adjusting: false,
             rail_retry: None,
-<<<<<<< HEAD
-=======
             polygons_at_their_limit: false,
             polygons_near_their_limit: false,
->>>>>>> nguyenhien
         }
     }
 

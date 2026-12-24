@@ -686,8 +686,6 @@ impl FilletBrep {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (solidcraft#37076): the edge between two fillets that meet at a slight
     /// turn, where the intersector found no curve through both its ends. The fillets are
     /// tangent to one smooth face, and so to each other, where the edge starts on it. Where that
@@ -761,7 +759,6 @@ impl FilletBrep {
         Ok(lifted.map(|lifted| (curve, uv, lifted)))
     }
 
->>>>>>> nguyenhien
     /// `SmFilletEdge::CalcFilletIntFillet(crContext, pCorner)`: the edge where two
     /// fillet surfaces meet. Adds the edge's uses to their geometries' side edge uses;
     /// with both end vertices processed, trims the edge's 3D curve and both UV trim
@@ -789,11 +786,7 @@ impl FilletBrep {
         corner: Option<FilletCornerId>,
         corners: CornerLookup<'_>,
         solvers: &[FilletSolver],
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
     ) -> Result<()> {
         self.calc_edge_fillet_int_fillet_with_error_info(
             k, e, corner, corners, solvers, target, None,
@@ -813,11 +806,7 @@ impl FilletBrep {
         corner: Option<FilletCornerId>,
         corners: CornerLookup<'_>,
         solvers: &[FilletSolver],
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
         error_info: Option<&mut ErrorInfo<ExecutiveErrorObject>>,
     ) -> Result<()> {
         self.calc_edge_fillet_int_fillet_with_context_and_error_info(
@@ -848,11 +837,7 @@ impl FilletBrep {
         corner: Option<FilletCornerId>,
         corners: CornerLookup<'_>,
         context: &impl super::p5::FilletEdgeContext,
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
         error_info: Option<&mut ErrorInfo<ExecutiveErrorObject>>,
     ) -> Result<()> {
         // locals: get filletSurface FilletGeoms
@@ -960,8 +945,6 @@ impl FilletBrep {
                     heading_side_only: false,
                 },
             );
-<<<<<<< HEAD
-=======
             let xsect = match xsect {
                 Err(err)
                     if matches!(
@@ -975,7 +958,6 @@ impl FilletBrep {
                 }
                 traced => traced,
             };
->>>>>>> nguyenhien
             let (curve_3d, uv_curve1, uv_curve2) = match xsect {
                 Err(err) if err.is_unported_or_cancelled() => return Err(err),
                 Ok(SrfSrfCurves {
@@ -2640,9 +2622,6 @@ mod tests {
 
         // uses without fillet geometry
         let err = fb
-<<<<<<< HEAD
-            .calc_edge_fillet_int_fillet(&k, e, None, CornerLookup::default(), &[], &Brep::new())
-=======
             .calc_edge_fillet_int_fillet(
                 &k,
                 e,
@@ -2651,7 +2630,6 @@ mod tests {
                 &[],
                 &mut Brep::new(),
             )
->>>>>>> nguyenhien
             .unwrap_err();
         assert_eq!(
             failure(&err),
@@ -2669,9 +2647,6 @@ mod tests {
 
         // neither end processed
         let err = fb
-<<<<<<< HEAD
-            .calc_edge_fillet_int_fillet(&k, e, None, CornerLookup::default(), &[], &Brep::new())
-=======
             .calc_edge_fillet_int_fillet(
                 &k,
                 e,
@@ -2680,7 +2655,6 @@ mod tests {
                 &[],
                 &mut Brep::new(),
             )
->>>>>>> nguyenhien
             .unwrap_err();
         assert_eq!(code(&err), Some(SM_ERR), "{err:?}");
         assert_eq!(
@@ -2700,10 +2674,6 @@ mod tests {
         fb.fillet_vertex_mut(a)
             .unwrap()
             .set_status(FilStatus::Processed);
-<<<<<<< HEAD
-        let r =
-            fb.calc_edge_fillet_int_fillet(&k, e, None, CornerLookup::default(), &[], &Brep::new());
-=======
         let r = fb.calc_edge_fillet_int_fillet(
             &k,
             e,
@@ -2712,7 +2682,6 @@ mod tests {
             &[],
             &mut Brep::new(),
         );
->>>>>>> nguyenhien
         assert_ne!(
             r.as_ref().err().and_then(unit_of),
             Some("blend.fillet_geom_p5"),
@@ -2724,9 +2693,6 @@ mod tests {
             .unwrap()
             .set_status(FilStatus::Processed);
         let err = fb
-<<<<<<< HEAD
-            .calc_edge_fillet_int_fillet(&k, e, None, CornerLookup::default(), &[], &Brep::new())
-=======
             .calc_edge_fillet_int_fillet(
                 &k,
                 e,
@@ -2735,7 +2701,6 @@ mod tests {
                 &[],
                 &mut Brep::new(),
             )
->>>>>>> nguyenhien
             .unwrap_err();
         assert_eq!(code(&err), Some(SM_ERR_NULL_POINTER), "{err:?}");
     }
@@ -3069,11 +3034,7 @@ mod tests {
             None,
             CornerLookup::default(),
             &solvers,
-<<<<<<< HEAD
-            &Brep::new(),
-=======
             &mut Brep::new(),
->>>>>>> nguyenhien
         )
         .unwrap();
 

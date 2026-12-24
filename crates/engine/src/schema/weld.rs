@@ -199,8 +199,6 @@ mod tests {
         let schema = serde_json::to_value(output_schema_for::<WeldDeleted>()).unwrap();
         assert!(conforms(&schema, &schema, &reply));
     }
-<<<<<<< HEAD
-=======
     /// W42 (#24180): the design's weld standard is set, read, kept when set again (no undo step),
     /// rewrites every existing weld when set or changed, taken by a new weld that names none and
     /// refused for one that names another, cleared only in a design with no welds, saved only when
@@ -385,7 +383,6 @@ mod tests {
         let drawn = symbol.draw(Convention::AwsA2_4_2020, Style::default(), round, |t, h| t.len() as f64 * h * 0.6).unwrap();
         assert!(drawn.text.iter().any(|t| t.text == "4.2"), "{:?}", drawn.text.iter().map(|t| &t.text).collect::<Vec<_>>());
     }
->>>>>>> nguyenhien
     /// W55 (#24180): the design's weld sequence is set, read in order, kept when set again (no
     /// undo step), undone, left by a deleted weld, cleared and saved only when set; an unknown or
     /// repeated weld is refused.
@@ -684,8 +681,6 @@ mod tests {
         assert!(notices.iter().any(|n| n.as_str().is_some_and(|t| t.contains("0.50 mm") && t.contains("off the sheet before it"))), "{reply}");
         assert_eq!(s.execute("weld.status", &json!({"id":id})).unwrap()["welds"][0]["notices"].as_array().map(Vec::len), Some(notices.len()));
     }
-<<<<<<< HEAD
-=======
     /// #24180 W60: a fillet with legs of 4 along a web 400 long (its bead x from 4 to 8, z from 8
     /// to 12) runs into a rib standing on the base at x from 6 to 10, y from -2 to 2: they share
     /// 4 × 2 = 8 mm³ around x 7, y 0, z 9, under the share of the bead that is cut out of it, and
@@ -761,7 +756,6 @@ mod tests {
         });
         assert!(at.is_some_and(|[x, y, z]| (x - 107.0).abs() < 1e-3 && y.abs() < 1e-3 && (z - 9.0).abs() < 1e-3), "{told:?}");
     }
->>>>>>> nguyenhien
     /// #24180 W19: a built weld's notices the panel words come back as notes, a code and its
     /// numbers: a slot through the base under the web's foot (y from -5 to 5) splits the fillet
     /// into two stretches, 30 in all. The panel reads the same notice from the beads the
@@ -815,8 +809,6 @@ mod tests {
         let notes = reply["notes"].as_array().unwrap_or_else(|| panic!("{reply}"));
         assert!(notes.iter().filter_map(serde_json::Value::as_str).any(|n| n.contains("longer than the thinner part")), "{reply}");
     }
-<<<<<<< HEAD
-=======
     /// #24180 W59: a fillet with legs of 4 on Web's right side (x = 4) and the base, copied
     /// mirrored about x = 20 onto Web 2 (x from 36 to 44) and moved 50 along x onto Web 3 (x from
     /// 46 to 54): each copy is the next number, finds its faces on its own web and the base, builds
@@ -905,7 +897,6 @@ mod tests {
         assert!(on_web.face.is_some_and(|q| (q[0] - 46.0).abs() < 1e-6), "{on_web:?}");
         assert!(s.doc.welds[0].settings.picks["line"][0].face.is_some_and(|q| (q[0] - 4.0).abs() < 1e-6), "the source weld is not written");
     }
->>>>>>> nguyenhien
     /// #24180 W19 item 2: a hole through the base under the fillet's leg (x from 5 to 9, y from 5
     /// to 13), not crossing the joint: the weld is built over it and its note names the part.
     #[test]
@@ -1334,11 +1325,7 @@ mod tests {
         }
     }
 }
-<<<<<<< HEAD
-use super::types::{LengthExpr, NumberExpr, Point3};
-=======
 use super::types::{Direction3, LengthExpr, NumberExpr, Point3};
->>>>>>> nguyenhien
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -1371,14 +1358,10 @@ pub struct WeldCreateParams {
     /// backing strip, with a backing root). Default: empty.
     #[serde(default)]
     pub picks: Option<BTreeMap<String, Vec<WeldPickParams>>>,
-<<<<<<< HEAD
-    /// Type-specific positive sizes: a,z,z1,z2,h,h2,s,d,w,t,l,e (length expressions), n (unitless positive integer).
-=======
     /// Type-specific positive sizes: a,z,z1,z2,h,h2,s,d,w,t,l,e,o (length expressions), n (unitless positive integer).
     /// A spot weld with the inset `o`, an edge of its top sheet in `line` and a click on the face
     /// beside it in `point` lays a row of spots along the edge, `o` in from it: one every `e`, or
     /// `n` (at most 10000) spread evenly (#24180 W48); without `o` it lays its clicked spots.
->>>>>>> nguyenhien
     /// h2: a fillet's second half's face height, with different_halves. A butt weld's t only with
     /// path (a floating groove's plate thickness).
     #[serde(default)]
@@ -1818,8 +1801,6 @@ pub struct WeldDeleted {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub param_warnings: Vec<String>,
 }
-<<<<<<< HEAD
-=======
 /// Set, clear or read the design's weld symbol standard (#24180 W42).
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -1877,7 +1858,6 @@ pub struct WeldCopied {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub param_warnings: Vec<String>,
 }
->>>>>>> nguyenhien
 /// Set, clear or read the design's weld sequence (#24180 W55).
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -2197,14 +2177,10 @@ pub struct WeldStatusEntry {
     /// stops_past_fillet_angle: round a tube on a tube joint `joint`'s bead stops where the faces
     /// open past `degrees`, per `source`, and a groove weld is needed beyond;
     /// stops_where_leg_leaves_face: round a tube on a tube joint `joint`'s bead stops where a leg
-<<<<<<< HEAD
-    /// runs off its face, the faces meeting at `degrees`).
-=======
     /// runs off its face, the faces meeting at `degrees`; clash: a bead runs into the part `part`,
     /// which the weld does not join, sharing `volume` mm³ of material around `x`, `y`, `z`;
     /// stack_differs: spot `spot` goes through `count` sheets, spot `first_spot`,
     /// the first that joins a stack, through `first_count`, 2T or 3T, #24180 W49).
->>>>>>> nguyenhien
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<WeldStatusNote>,
     /// For every status but built: true when its bead on show is its last good shape (drawn in the theme's error colour),
@@ -2219,13 +2195,9 @@ pub struct WeldStatusNote {
     pub values: std::collections::BTreeMap<String, f64>,
     /// Words the note names (hole_under_toe: `part`, the part the hole is in;
     /// concavity_past_standard: `source`, the standard's rows; joints_lost: `why`, the first lost
-<<<<<<< HEAD
-    /// joint's reason).
-=======
     /// joint's reason; clash: `part`, the part the bead runs into;
     /// stack_differs: `sheets` and `first`, the parts of that spot's stack and of
     /// spot `first_spot`'s, top sheet first).
->>>>>>> nguyenhien
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub words: std::collections::BTreeMap<String, String>,
 }

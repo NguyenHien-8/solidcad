@@ -73,8 +73,6 @@ fn the_standard_follows_the_first_sheet_until_one_is_chosen() {
     assert_eq!(d.gdt_standard_in_use(), Standard::Iso1101_2017Iso5459_2024);
 }
 
-<<<<<<< HEAD
-=======
 /// A frame or a datum alone keeps the standard too, a drawing with only a view on it doesn't, and a
 /// standard already chosen is never replaced.
 #[test]
@@ -103,7 +101,6 @@ fn a_new_paper_keeps_the_standard_of_what_is_written_in_it() {
     assert_eq!(renamed.gdt_standard, None);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn frames_and_datums_save_and_read_back_and_an_old_drawing_saves_none() {
     let (mut d, view, mut ids) = drawing(PaperSize::A3);

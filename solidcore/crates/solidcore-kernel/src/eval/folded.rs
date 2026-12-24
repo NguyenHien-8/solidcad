@@ -281,9 +281,6 @@ pub fn folded_pcurve(
         let mut worst = 0.0f64;
         for w in breaks.windows(2) {
             let (&(a, aa), &(e, ea)) = (w.first()?, w.get(1)?);
-<<<<<<< HEAD
-            let q = (0.5 * (aa + ea) / FRAC_PI_2).floor();
-=======
             // The quarter the piece lies in, read from its mean angle: between two breaks no angle
             // crosses a quarter, but a piece may start and end on one (a hole that only just
             // crosses the line a bend starts at), where the mean of its ends alone is that quarter
@@ -291,7 +288,6 @@ pub fn folded_pcurve(
             let along = ts.iter().zip(&angles).filter(|(t, _)| (a..=e).contains(*t));
             let (sum, n) = along.fold((aa + ea, 2.0), |(sum, n), (_, x)| (sum + x, n + 1.0));
             let q = (sum / n / FRAC_PI_2).floor();
->>>>>>> nguyenhien
             let mut last = aa;
             for k in 0..pieces {
                 let (s0, s1) = (
@@ -454,8 +450,6 @@ mod tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     /// An edge that starts and ends on the line a bend starts at, a quarter of its form, and goes
     /// `δ` of a turn's radians into the bend between (a hole in the flat that only just crosses the
@@ -502,5 +496,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

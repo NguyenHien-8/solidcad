@@ -1424,8 +1424,6 @@ fn a_circle_origin_named_after_the_face_round_its_hole_still_takes_the_hole() {
     assert!((at[0] - 10.0).abs() < 1e-6 && at[1].abs() < 1e-6 && (at[2] - 5.0).abs() < 1e-6, "the joint is at {at:?}, not on the hole");
     let _ = std::fs::remove_dir_all(&dir);
 }
-<<<<<<< HEAD
-=======
 
 /// On a cold open (empty in-memory `READS` cache, warm on-disk `READS`), `component.update_links`
 /// hits disk `READS` without evaluating unchanged native leaf `.sc` links (flat, shared, and
@@ -2004,4 +2002,3 @@ fn bench_cold_open_update_links_unchanged_assembly() {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
->>>>>>> nguyenhien

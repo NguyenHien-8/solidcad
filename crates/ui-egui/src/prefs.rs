@@ -36,10 +36,7 @@ mod graphics;
 #[path = "ground_shadow_settings_tests.rs"]
 mod ground_shadow_tests;
 mod interface;
-<<<<<<< HEAD
-=======
 pub(crate) mod level_key;
->>>>>>> nguyenhien
 mod mouse3d;
 mod navbar;
 pub(crate) mod navigation;
@@ -72,10 +69,7 @@ pub enum GroundShadowStyle {
 pub const UNITS: &[&str] = &["mm", "cm", "m", "in", "ft"];
 pub const OPENSCAD_NAV: &str = "openscad";
 pub const TOUCHPAD_NAV: &str = "touchpad";
-<<<<<<< HEAD
-=======
 pub const FREECAD_GESTURE_NAV: &str = "freecad-gesture";
->>>>>>> nguyenhien
 /// A mouse button that can drag the camera.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NavButton {
@@ -276,11 +270,7 @@ pub struct NavPreset {
     /// #14589). `None`: letting go goes back to the middle drag's own mode.
     pub chord_release: Option<NavMode>,
     /// A middle click (no drag) brings the point under the pointer to the middle of the view,
-<<<<<<< HEAD
-    /// which the next orbit then turns about (CATIA, #14589).
-=======
     /// which the next orbit then turns about (CATIA and FreeCAD Gesture).
->>>>>>> nguyenhien
     pub middle_click_centres: bool,
 }
 
@@ -516,8 +506,6 @@ pub const NAV_PRESETS: &[NavPreset] = &[
         chord_release: None,
         middle_click_centres: false,
     },
-<<<<<<< HEAD
-=======
     // FreeCAD's public Gesture navigation guide describes left drag to rotate, right drag to
     // pan, wheel zoom and a middle click to choose the rotation centre. In an edit mode, Alt
     // takes the left drag for rotation. No FreeCAD code or assets are used.
@@ -535,7 +523,6 @@ pub const NAV_PRESETS: &[NavPreset] = &[
         chord_release: None,
         middle_click_centres: true,
     },
->>>>>>> nguyenhien
     NavPreset {
         id: "hfss",
         label_id: "nav.preset.hfss",
@@ -587,10 +574,7 @@ impl NavPreset {
         match self.id {
             "catia" => tr!("nav.catia.help"),
             "creo" => tr!("nav.creo.help"),
-<<<<<<< HEAD
-=======
             FREECAD_GESTURE_NAV => tr!("nav.freecad-gesture.help"),
->>>>>>> nguyenhien
             "right-drag-orbit" => tr!("nav.right-drag-orbit.help"),
             _ => solidcraft_ui_text::tr_label(self.help),
         }
@@ -635,16 +619,10 @@ impl Prefs {
         self.browser_scroll_wheel == BrowserScrollWheel::AlwaysZoom
     }
 
-<<<<<<< HEAD
-    /// Touchpad scroll zooms without overwriting the user's preference for other presets.
-    pub fn trackpad_pans(&self) -> bool {
-        self.nav != TOUCHPAD_NAV && self.trackpad_pan
-=======
     /// Touchpad scroll zooms in presets where two fingers mean zoom, without overwriting the
     /// user's preference for other presets.
     pub fn trackpad_pans(&self) -> bool {
         self.nav != TOUCHPAD_NAV && self.nav != FREECAD_GESTURE_NAV && self.trackpad_pan
->>>>>>> nguyenhien
     }
 
     /// The 3D view's own background: `viewport_background` alone gives one colour (#7688), with
@@ -907,8 +885,6 @@ impl NavigatorStyle {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Which corner of the 3D viewport displays the view navigator (#28233).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -942,7 +918,6 @@ impl NavigatorPosition {
     }
 }
 
->>>>>>> nguyenhien
 /// How the custom view gizmo colours its body.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -2153,13 +2128,9 @@ pub struct Snapshot {
     tool_cursor: bool,
     shadow: bool,
     perspective: bool,
-<<<<<<< HEAD
-    style: u8,
-=======
     style_view: (u64, u64),
     style: u8,
     last_shaded_style: u8,
->>>>>>> nguyenhien
     pick_mode: solidcraft_engine::PickMode,
     agent: crate::agent_cursor::Settings,
     autosave: f64,
@@ -2191,13 +2162,9 @@ impl Snapshot {
             tool_cursor: app.ui.tool_cursor,
             shadow: app.ui.ground_shadow,
             perspective: app.ui.perspective,
-<<<<<<< HEAD
-            style: app.ui.visual_style,
-=======
             style_view: (app.docs.current_tab(), app.docs.views.active().id),
             style: app.ui.visual_style,
             last_shaded_style: app.ui.last_shaded_style,
->>>>>>> nguyenhien
             pick_mode: app.ui.pick_mode,
             agent: app.ui.agent_cursor,
             autosave: app.autosave_minutes,
@@ -2229,8 +2196,6 @@ impl Snapshot {
         // Library places change through their commands, not the dialog: Cancel keeps them too.
         let library_places = std::mem::take(&mut app.preferences.library_places);
         let my_library_folder = std::mem::take(&mut app.preferences.my_library_folder);
-<<<<<<< HEAD
-=======
         // Saved thread sizes are saved from the Thread and Hole dialogs, not this one: Cancel
         // keeps a size saved while it was open.
         let thread_sizes = std::mem::take(&mut app.preferences.thread_sizes);
@@ -2238,7 +2203,6 @@ impl Snapshot {
         let revision_drawn_last = std::mem::take(&mut app.preferences.revision_drawn_last);
         let library_favorites = std::mem::take(&mut app.preferences.library_favorites);
         let library_recent = std::mem::take(&mut app.preferences.library_recent);
->>>>>>> nguyenhien
         app.preferences = self.prefs;
         app.policy.chosen = self.policy_chosen;
         app.policy.untouched = self.policy_untouched;
@@ -2247,13 +2211,10 @@ impl Snapshot {
         app.preferences.view_window_setups = view_window_setups;
         app.preferences.library_places = library_places;
         app.preferences.my_library_folder = my_library_folder;
-<<<<<<< HEAD
-=======
         app.preferences.thread_sizes = thread_sizes;
         app.preferences.revision_drawn_last = revision_drawn_last;
         app.preferences.library_favorites = library_favorites;
         app.preferences.library_recent = library_recent;
->>>>>>> nguyenhien
         app.plugin_themes.signature = None;
         crate::plugins::sync_policy(app);
         self.panel_visibility.restore(app);
@@ -2276,16 +2237,12 @@ impl Snapshot {
         app.ui.tool_cursor = self.tool_cursor;
         app.ui.ground_shadow = self.shadow;
         app.ui.perspective = self.perspective;
-<<<<<<< HEAD
-        app.ui.visual_style = self.style;
-=======
         // A command can switch views with Preferences open. Cancel must never
         // put the first view's wireframe or its return style on another view.
         if self.style_view == (app.docs.current_tab(), app.docs.views.active().id) {
             app.ui.visual_style = self.style;
             app.ui.last_shaded_style = self.last_shaded_style;
         }
->>>>>>> nguyenhien
         app.ui.pick_mode = self.pick_mode;
         app.ui.agent_cursor = self.agent;
         app.autosave_minutes = self.autosave;
@@ -2320,13 +2277,9 @@ impl Snapshot {
             tool_cursor,
             shadow,
             perspective,
-<<<<<<< HEAD
-            style,
-=======
             style_view,
             style,
             last_shaded_style,
->>>>>>> nguyenhien
             pick_mode,
             agent,
             autosave,
@@ -2348,13 +2301,10 @@ impl Snapshot {
             held.view_window_setups.clone_from(&app.preferences.view_window_setups);
             held.library_places.clone_from(&app.preferences.library_places);
             held.my_library_folder.clone_from(&app.preferences.my_library_folder);
-<<<<<<< HEAD
-=======
             held.thread_sizes.clone_from(&app.preferences.thread_sizes);
             held.revision_drawn_last.clone_from(&app.preferences.revision_drawn_last);
             held.library_favorites.clone_from(&app.preferences.library_favorites);
             held.library_recent.clone_from(&app.preferences.library_recent);
->>>>>>> nguyenhien
             held == app.preferences
         };
         same_prefs
@@ -2369,12 +2319,8 @@ impl Snapshot {
             && *tool_cursor == app.ui.tool_cursor
             && *shadow == app.ui.ground_shadow
             && *perspective == app.ui.perspective
-<<<<<<< HEAD
-            && *style == app.ui.visual_style
-=======
             && (*style_view != (app.docs.current_tab(), app.docs.views.active().id)
                 || (*style == app.ui.visual_style && *last_shaded_style == app.ui.last_shaded_style))
->>>>>>> nguyenhien
             && *pick_mode == app.ui.pick_mode
             && *agent == app.ui.agent_cursor
             && *autosave == app.autosave_minutes
@@ -2403,13 +2349,10 @@ pub(crate) fn held_overlay(app: &SolveApp) -> Option<serde_json::Map<String, ser
     prefs.view_window_setups.clone_from(&app.preferences.view_window_setups);
     prefs.library_places.clone_from(&app.preferences.library_places);
     prefs.my_library_folder.clone_from(&app.preferences.my_library_folder);
-<<<<<<< HEAD
-=======
     prefs.thread_sizes.clone_from(&app.preferences.thread_sizes);
     prefs.revision_drawn_last.clone_from(&app.preferences.revision_drawn_last);
     prefs.library_favorites.clone_from(&app.preferences.library_favorites);
     prefs.library_recent.clone_from(&app.preferences.library_recent);
->>>>>>> nguyenhien
     let mut shortcut_box = app.sbox.prefs();
     if let Some(o) = shortcut_box.as_object_mut() {
         o.insert("pinned".into(), serde_json::json!(s.favourites));
@@ -2988,11 +2931,7 @@ pub fn nav_chord_release(app: &SolveApp) -> Option<NavMode> {
     nav_preset(&app.preferences.nav).chord_release
 }
 
-<<<<<<< HEAD
-/// Whether a middle click centres the view on the point under the pointer (CATIA, #14589). Off
-=======
 /// Whether a middle click centres the view on the point under the pointer. Off
->>>>>>> nguyenhien
 /// when the middle button is mapped to something of the user's own in Preferences.
 pub fn middle_click_centres(app: &SolveApp) -> bool {
     nav_choice(&app.preferences, NavButton::Middle).is_none() && nav_preset(&app.preferences.nav).middle_click_centres
@@ -3037,15 +2976,6 @@ pub fn zoom_sign(app: &SolveApp) -> f64 {
     if app.preferences.zoom_reverse { -1.0 } else { 1.0 }
 }
 
-<<<<<<< HEAD
-/// The point of a face, vertex, edge or sketch curve under a screen position; `None` over empty space.
-pub(crate) fn model_point_under(app: &SolveApp, proj: &crate::viewport::Proj, at: Pos2) -> Option<Vec3> {
-    use crate::viewport::Hit;
-    crate::viewport::pick(app, proj, at).into_iter().find_map(|h| match h {
-        Hit::Face { point, .. } | Hit::Vertex { point, .. } | Hit::Edge { point, .. } | Hit::SketchCurve { point, .. } => Some(point),
-        _ => None,
-    })
-=======
 /// The point of a face, vertex, edge or sketch curve under a screen position, or of a section's
 /// cut face there; `None` over empty space.
 pub(crate) fn model_point_under(app: &SolveApp, proj: &crate::viewport::Proj, at: Pos2) -> Option<Vec3> {
@@ -3059,19 +2989,13 @@ pub(crate) fn model_point_under(app: &SolveApp, proj: &crate::viewport::Proj, at
         // A section's cut face is no hit of the picker: its point under the pointer, so a turn that
         // starts on the cut material does not count as one over empty space.
         .or_else(|| crate::view_pick::section_cap_point(app, proj, at))
->>>>>>> nguyenhien
 }
 
 /// The model point under a screen position: on a face, vertex, edge or sketch curve, the point
 /// the cursor is on (on an edge or a curve too, not its middle, which can be far off along a long
-<<<<<<< HEAD
-/// one). Over empty space: the centre of the visible bodies and sketches (what Fit frames), or
-/// the view's centre when nothing is visible.
-=======
 /// one). On a section's cut face, the point of the cut under the cursor. Over empty space: the
 /// centre of the visible bodies and sketches (what Fit frames), or the view's centre when nothing
 /// is visible.
->>>>>>> nguyenhien
 pub(crate) fn pivot_under(app: &SolveApp, proj: &crate::viewport::Proj, at: Pos2) -> Vec3 {
     if let Some(point) = model_point_under(app, proj, at) {
         return point;
@@ -3685,16 +3609,11 @@ fn space_mouse_section(app: &mut SolveApp, ui: &mut egui::Ui) {
 /// A device's own app on this computer driving the view (the navigation bridge): on or off, its
 /// port, and whether an app is connected. Part of the 3D mouse Advanced section.
 fn nav_bridge(app: &mut SolveApp, ui: &mut egui::Ui) {
-<<<<<<< HEAD
-    let (label, tip, port) =
-        (tr!(app, "ui.nav_bridge").to_owned(), tr!(app, "ui.nav_bridge_tip").to_owned(), tr!(app, "ui.nav_bridge_port").to_owned());
-=======
     let (label, tip, port) = (
         tr!(app, "ui.nav_bridge").to_owned(),
         format!("{} {}", tr!(app, "ui.nav_bridge_tip"), tr!(app, "ui.nav_bridge_tip_state")),
         tr!(app, "ui.nav_bridge_port").to_owned(),
     );
->>>>>>> nguyenhien
     let status = match (&app.space_mouse.bridge, app.preferences.nav_bridge_enabled) {
         (_, false) => None,
         (Some(name), true) => Some((format!("{} · {name}", tr!(app, "ui.nav_bridge_connected")), false)),
@@ -4230,12 +4149,9 @@ pub fn control(app: &mut SolveApp, p: &serde_json::Value) -> Result<serde_json::
     };
     let export = rest.remove("theme_export").and_then(|v| v.as_bool()).unwrap_or(false);
     let mut new = prepare_preferences(app, &staged, followed_theme(&staged, &follow), &serde_json::Value::Object(rest.clone()))?;
-<<<<<<< HEAD
-=======
     if let Some(key) = rest.get("level_key") {
         level_key::check_request(app, &new, &json!({ "level_key": key }))?;
     }
->>>>>>> nguyenhien
     if let Some(hex) = &legacy_accent {
         fold_legacy_accent(&mut new, hex, app.prefs_window.system_theme_dark.unwrap_or(app.ui.dark));
     }
@@ -4378,8 +4294,6 @@ fn places_that_read<'de, D: serde::Deserializer<'de>>(saved: D) -> Result<Vec<so
         .collect())
 }
 
-<<<<<<< HEAD
-=======
 /// A list of strings as preferences hold it: an item of another type (a newer version's, or a hand
 /// edit) is left out alone, so the others are kept. `migrate` checks each string.
 fn strings_that_read<'de, D: serde::Deserializer<'de>, C: FromIterator<String>>(saved: D) -> Result<C, D::Error> {
@@ -4393,7 +4307,6 @@ fn strings_that_read<'de, D: serde::Deserializer<'de>, C: FromIterator<String>>(
         .collect())
 }
 
->>>>>>> nguyenhien
 /// Shared action for the Preferences button and `ui.prefs`.
 pub(super) fn forget_stand_up(app: &mut SolveApp) {
     app.preferences.stand_up_answers.clear();
@@ -5167,14 +5080,11 @@ pub fn migrate(mut p: Prefs) -> Prefs {
     let valid_resource = |(kind, id): &(String, String)| !kind.is_empty() && kind.len() <= 64 && !id.is_empty() && id.len() <= 4096;
     p.render_library_favorites = p.render_library_favorites.into_iter().filter(valid_resource).take(256).collect();
     p.render_library_recent = p.render_library_recent.into_iter().filter(valid_resource).take(32).collect();
-<<<<<<< HEAD
-=======
     {
         use solidcraft_engine::io::library::{MAX_FAVORITES, MAX_RECENT, Picks};
         p.library_favorites = p.library_favorites.into_iter().filter(|id| Picks::keeps(id)).take(MAX_FAVORITES).collect();
         p.library_recent = p.library_recent.into_iter().filter(|id| Picks::keeps(id)).take(MAX_RECENT).collect();
     }
->>>>>>> nguyenhien
     if !p.joint_rotation_coarse.is_finite() || !(0.001..=180.0).contains(&p.joint_rotation_coarse) {
         p.joint_rotation_coarse = 10.0;
     }
@@ -5492,8 +5402,6 @@ fn prepare_preferences(
             }
         }
     }
-<<<<<<< HEAD
-=======
     // The picks asked for, read strictly as the places are: a saved file's reader (`strings_that_read`,
     // `migrate`) leaves out a row that is no entry id and cuts a long list; a request is refused instead.
     {
@@ -5507,7 +5415,6 @@ fn prepare_preferences(
             }
         }
     }
->>>>>>> nguyenhien
     // Saved preferences read an unknown mode as the default; asked for here, it is an error.
     if let Some(v) = p.get("color_vision")
         && v.as_str().and_then(solidcraft_theme::ColorVision::from_id).is_none()
@@ -5823,14 +5730,11 @@ fn prepare_preferences(
     if FreeOrbitKey::parse(&new.roll_key).is_none() {
         return Err("`roll_key` must be none, alt or ctrl".into());
     }
-<<<<<<< HEAD
-=======
     // Likewise a key something else has is allowed here: that one wins and the Keep level key does
     // nothing (`level_key::active`). A request that names the key is refused (`check_request`).
     if level_key::LevelKey::parse(&new.level_key).is_none() {
         return Err("`level_key` must be none, alt, ctrl or the name of a key, such as K, 7 or Space".into());
     }
->>>>>>> nguyenhien
     if MiddleDoubleClick::parse(&new.middle_double_click).is_none() {
         return Err("`middle_double_click` must be home, fit or off".into());
     }
@@ -6301,8 +6205,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn navigator_position_defaults_persists_validates_and_resets() {
         assert_eq!(Prefs::default().navigator_position, NavigatorPosition::TopRight);
         assert_eq!(serde_json::from_value::<Prefs>(json!({})).unwrap().navigator_position, NavigatorPosition::TopRight);
@@ -6337,7 +6239,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn navigator_turn_around_defaults_on_persists_and_resets() {
         assert!(Prefs::default().navigator_turn_around);
         assert!(serde_json::from_value::<Prefs>(json!({})).unwrap().navigator_turn_around);
@@ -6550,8 +6451,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The Drawn name Add Drawing Revision remembers is written outside Preferences: one written
     /// while Preferences is open stays when it is cancelled, and a save while it is open writes it.
     #[test]
@@ -6567,7 +6466,6 @@ mod tests {
         assert_eq!(h.app.preferences.revision_drawn_last, "R. Brown");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn startup_choice_defaults_persists_and_resets() {
         use serde_json::json;
@@ -8980,11 +8878,8 @@ mod tests {
         assert!(!h.app.preferences.extrude_view_isometric && !h.app.preferences.extrude_view_return);
     }
 
-<<<<<<< HEAD
-=======
     /// Each listed preference, set away from its default, goes back to it only when the page that
     /// now owns it is reset.
->>>>>>> nguyenhien
     #[test]
     fn moved_preferences_reset_only_on_their_new_page() {
         use super::*;
@@ -9082,10 +8977,6 @@ mod tests {
             ("auto_operation", json!(false), PAGE_TOOLS),
             ("new_body_default", json!(true), PAGE_TOOLS),
             ("placement_handles", json!(true), PAGE_TOOLS),
-<<<<<<< HEAD
-            ("assembly_move_handles", json!(false), PAGE_TOOLS),
-=======
->>>>>>> nguyenhien
             ("joint_rotation_coarse", json!(12.0), PAGE_TOOLS),
             ("joint_rotation_fine", json!(0.2), PAGE_TOOLS),
             ("drive_joints_ghost", json!(false), PAGE_TOOLS),
@@ -9631,8 +9522,6 @@ mod tests {
         super::set(&mut app, &json!({"length_decimals": 3})).unwrap();
     }
 
-<<<<<<< HEAD
-=======
     /// The starred and recent library entries are saved and read back and survive every page reset.
     /// A row that is no entry id (empty, no `/`, upper case, over 64 bytes a part, not a string) is
     /// dropped alone, and each list is cut at its cap on load; `ui.prefs` refuses such a list instead.
@@ -9676,7 +9565,6 @@ mod tests {
         assert_eq!(other.preferences.library_recent, ["user.shop/appearance-blue"]);
     }
 
->>>>>>> nguyenhien
     /// My Library is the `libraries` folder in SolidCraft's data folder, or none without one.
     #[test]
     fn my_library_is_in_the_data_folder() {
@@ -12195,8 +12083,6 @@ mod tests {
         assert_eq!(app.preferences.display_quality, "normal");
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn cancelling_preferences_keeps_each_views_wireframe_return_style() {
         use serde_json::json;
@@ -12224,7 +12110,6 @@ mod tests {
         assert_eq!(app.ui.visual_style, 1);
     }
 
->>>>>>> nguyenhien
     /// #17689: the tolerance heal is on by default, a saved choice reads back as saved, and the
     /// preference reaches the kernel, which every STEP read and Repair consult: set off, the
     /// kernel stops healing; set on, it heals again. (The test holds the kernel's switch, as
@@ -12960,8 +12845,6 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-<<<<<<< HEAD
-=======
     /// The Graphics card row says "Restart needed" only while a card chosen since this window
     /// started waits for the next start: not when nothing was changed, not after the restart, and
     /// not once the start's choice is back.
@@ -13013,7 +12896,6 @@ mod tests {
         assert!(!pending(None, 1, &[1, 2, 4, 8]), "a host that does not say");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn graphics_card_preference_persists_cancels_and_resets_without_changing_backend() {
         let dir = std::env::temp_dir().join(format!("solidcraft-graphics-card-{}", std::process::id()));
@@ -14223,22 +14105,14 @@ mod tests {
         // The user's own middle drag wins over the preset's two-button gestures.
         app.preferences.nav_button_map.insert(NavButton::Middle.id().to_owned(), "orbit".to_owned());
         assert_eq!((nav_chord(&app, NavButton::Right), nav_chord_release(&app), middle_click_centres(&app)), (None, None, false));
-<<<<<<< HEAD
-        // No other preset zooms on letting a button go, or centres on a middle click.
-        for preset in NAV_PRESETS.iter().filter(|p| p.id != "catia") {
-            assert_eq!((preset.chord_release, preset.middle_click_centres), (None, false), "{}", preset.id);
-=======
         // No other preset zooms on letting a button go.
         for preset in NAV_PRESETS.iter().filter(|p| p.id != "catia") {
             assert_eq!(preset.chord_release, None, "{}", preset.id);
             assert_eq!(preset.middle_click_centres, preset.id == "freecad-gesture", "{}", preset.id);
->>>>>>> nguyenhien
         }
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn freecad_gesture_preset_maps_mouse_buttons_without_changing_the_default() {
         assert_eq!(NAV_PRESETS[0].id, "fusion");
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
@@ -14253,7 +14127,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn navigation_builtin_mappings_paint_the_shared_headerless_card_and_keycaps() {
         for theme in ["light", "dark"] {
             let mut h = crate::scenario::Harness::new();
@@ -14622,10 +14495,7 @@ mod tests {
         assert!(!Prefs::default().radial_context_menu);
         let old: Prefs = serde_json::from_value(json!({"nav":"solidworks","zoom_reverse":true})).unwrap();
         assert!(!old.radial_context_menu && old.zoom_reverse && old.nav == "solidworks");
-<<<<<<< HEAD
-=======
         assert_eq!(old.radial_tools, crate::radial_context::Config::default());
->>>>>>> nguyenhien
         let mut h = crate::scenario::Harness::new();
         h.call("ui.prefs", json!({"open":"Navigation"}));
         for _ in 0..16 {
@@ -14644,13 +14514,6 @@ mod tests {
         h.call("ui.prefs", json!({"button":"cancel"}));
         assert!(!h.app.preferences.radial_context_menu, "Cancel restores the default-off setting");
         h.call("ui.prefs", json!({"open":"Navigation","radial_context_menu":true}));
-<<<<<<< HEAD
-        h.call("ui.prefs", json!({"button":"apply"}));
-        h.call("ui.prefs", json!({"button":"defaults"}));
-        assert!(!h.app.preferences.radial_context_menu, "Navigation defaults disable the ring");
-        h.call("ui.prefs", json!({"button":"cancel"}));
-        assert!(h.app.preferences.radial_context_menu, "Cancel restores the last Apply");
-=======
         h.app.preferences.radial_tools.set_tools(false, vec!["undo".into()]);
         h.call("ui.prefs", json!({"button":"apply"}));
         h.call("ui.prefs", json!({"button":"defaults"}));
@@ -14659,7 +14522,6 @@ mod tests {
         h.call("ui.prefs", json!({"button":"cancel"}));
         assert!(h.app.preferences.radial_context_menu, "Cancel restores the last Apply");
         assert_eq!(h.app.preferences.radial_tools.tools(false), ["undo"]);
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -16720,8 +16582,6 @@ mod graphics_preset_tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn quick_measurement_from_control_survives_preferences_cancel() {
         let mut h = crate::scenario::Harness::new();
         h.call("ui.prefs", json!({"open":"Graphics","show_frame_rate":true}));
@@ -16745,7 +16605,6 @@ mod graphics_preset_tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn graphics_overlay_cards_apply_persist_and_reset_without_adding_unpaged_fields() {
         let mut h = crate::scenario::Harness::new();
         h.call("ui.prefs", json!({"language":"en"}));
@@ -16884,10 +16743,7 @@ mod graphics_preset_tests {
             std::fs::write(&path, r#"{"backend":"vulkan","msaa":4}"#).unwrap();
             h.app.services.graphics_path = Some(path.to_string_lossy().into_owned());
             h.app.msaa_supported = vec![1, 2, 4];
-<<<<<<< HEAD
-=======
             h.app.msaa_at_setup = Some(4);
->>>>>>> nguyenhien
             let active_samples = h.app.viewport.gpu.as_ref().map(|gpu| gpu.samples);
             h.call("ui.prefs", json!({"theme":theme,"language":"en","frame_rate_details":true}));
             h.call("ui.prefs", json!({"open":"Graphics"}));
@@ -16895,23 +16751,16 @@ mod graphics_preset_tests {
             assert!(!h.app.preferences.adaptive_mesh_detail);
             click_graphics(&mut h, "Anti-aliasing", "prefs:msaa:8");
             assert_eq!(h.app.preferences.msaa, 4, "an unavailable card cannot coerce MSAA");
-<<<<<<< HEAD
-            assert!(h.widget("Restart needed").is_some());
-=======
             assert!(h.widget("Restart needed").is_none(), "nothing chosen waits for a restart");
->>>>>>> nguyenhien
             let tree = h.output.accesskit_update.as_ref().unwrap();
             assert!(tree.nodes.iter().any(|(_, node)| node.role() == Role::RadioButton && node.label() == Some("8×") && node.is_disabled()));
             click_graphics(&mut h, "Anti-aliasing", "prefs:msaa:2");
             assert_eq!(h.app.preferences.msaa, 2);
-<<<<<<< HEAD
-=======
             assert!(h.widget("Restart needed").is_some());
             click_graphics(&mut h, "Anti-aliasing", "prefs:msaa:4");
             assert!(h.widget("Restart needed").is_none(), "back to the level in use");
             click_graphics(&mut h, "Anti-aliasing", "prefs:msaa:2");
             assert_eq!(h.app.preferences.msaa, 2);
->>>>>>> nguyenhien
             let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
             assert_eq!(saved["msaa"], 2);
             assert_eq!(saved["backend"], "vulkan");
@@ -17358,14 +17207,11 @@ mod settings_search_tests {
                 ("Ambient occlusion", "Ambient occlusion", "prefs:ambient_occlusion"),
                 ("Profile operations", "Profile operations", "prefs:profile_operations"),
                 ("Quick measurement in the view's corner", "Quick measurement", "prefs:quick_measure"),
-<<<<<<< HEAD
-=======
                 ("quickmeasure", "Quick measurement", "prefs:quick_measure"),
                 ("measure on selection", "Quick measurement", "prefs:quick_measure"),
                 ("edge length", "Quick measurement", "prefs:quick_measure"),
                 ("selection measurements", "Quick measurement", "prefs:quick_measure"),
                 ("automatic measurement", "Quick measurement", "prefs:quick_measure"),
->>>>>>> nguyenhien
                 ("Show viewport analysis status", "Analysis", "prefs:viewport_analysis_status"),
                 ("Show viewport section status", "Section", "prefs:viewport_section_status"),
                 ("Live viewport details", "Live details", "prefs:viewport_status_details"),

@@ -590,8 +590,6 @@ fn a_section_held_by_position_refuses_a_leave_of_no_length_in_the_apps_words() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The first kernel call of a process gives what the same call gives later. solidcore-ops was told
 /// which fixes to run with only as some call came through SolidCraft's own wrapper, so a blend made
@@ -631,4 +629,3 @@ fn the_first_blend_of_a_process_is_the_one_made_later() {
     assert_eq!(first.1, later.1, "the fixes the calls ran with");
     assert_eq!(first.0, later.0, "the blends made");
 }
->>>>>>> nguyenhien

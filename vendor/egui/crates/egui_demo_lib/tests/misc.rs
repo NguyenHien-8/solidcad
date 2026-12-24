@@ -124,8 +124,6 @@ fn test_text_selection() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A selection that starts inside a multi-line code block and ends in the text after it,
 /// with and without an outline around the code.
 #[test]
@@ -167,7 +165,6 @@ fn test_text_selection_out_of_code_block() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn test_sql_syntax_highlighting() {
     let code = "\

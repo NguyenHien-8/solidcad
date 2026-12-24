@@ -199,10 +199,6 @@ pub(crate) fn sheet_starting(
     surface: BSplineSurface,
     first: Option<solidcore::surface::side::BoxSide>,
 ) -> solidcore::Result<Out<Brep>> {
-<<<<<<< HEAD
-    let mut b = new_brep(k, USE_DEFAULT, USE_DEFAULT)?;
-    let surface = Surface::from(surface);
-=======
     sheet_surface(k, Surface::from(surface), first)
 }
 
@@ -212,7 +208,6 @@ fn sheet_surface(
     first: Option<solidcore::surface::side::BoxSide>,
 ) -> solidcore::Result<Out<Brep>> {
     let mut b = new_brep(k, USE_DEFAULT, USE_DEFAULT)?;
->>>>>>> nguyenhien
     let bx = surface.natural_uv_domain_with_nurb(k)?;
     let f = face_on(k, &mut b, surface, &bx)?;
     b.refresh_cached_topology();
@@ -348,13 +343,9 @@ fn sheet_of(k: &mut Kernel, patches: Vec<BSplineSurface>) -> solidcore::Result<O
 /// themselves. With `reversed`, `b` runs the other way first (its end is joined to `a`'s start).
 ///
 /// # Errors
-<<<<<<< HEAD
-/// [`Error::Argument`] for a curve refused (as [`boundary`]); the kernel's status.
-=======
 /// [`Error::Argument`] for a curve refused (as [`boundary`]); [`Error::Refused`] when the
 /// resulting ruled surface has a flat corner that the body check would reject; the kernel's
 /// status.
->>>>>>> nguyenhien
 pub fn ruled(a: &Curve, b: &Curve, reversed: bool) -> Result<Record> {
     record(run("surface::ruled", |k| {
         let a = refused!(spline(k, a)?);
@@ -364,9 +355,6 @@ pub fn ruled(a: &Curve, b: &Curve, reversed: bool) -> Result<Record> {
         }
         let [a, b] = compatible(a, b)?;
         match BSplineSurface::create_ruled_surface(&a, &b, SurfParamType::V) {
-<<<<<<< HEAD
-            Ok(s) => sheet(k, s),
-=======
             Ok(s) => {
                 let surf = Surface::from(s);
                 if surf
@@ -381,7 +369,6 @@ pub fn ruled(a: &Curve, b: &Curve, reversed: bool) -> Result<Record> {
                 }
                 sheet_surface(k, surf, None)
             }
->>>>>>> nguyenhien
             Err(e) => Ok(Err(status(e))),
         }
     }))
@@ -770,8 +757,6 @@ mod tests {
             .collect();
         assert!(matches!(n_sided(&arcs), Err(Error::Unsupported(_))));
     }
-<<<<<<< HEAD
-=======
 
     /// #32979: a sheared parallelogram sliver of 1000 mm length and 0.001 mm width (area
     /// 1 mm²) has corner derivatives ~5.7e-5° apart, inside both `EFF_ZERO_DEG` and
@@ -830,5 +815,4 @@ mod tests {
             "loft_sheet of a sliver collapsed to 1e-8 mm width must still be refused"
         );
     }
->>>>>>> nguyenhien
 }

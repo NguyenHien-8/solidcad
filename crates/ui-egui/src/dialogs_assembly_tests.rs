@@ -1817,8 +1817,6 @@ fn edit_joint_runs_edit_and_limits() {
     assert!((j.offset - 2.0).abs() < 1e-12);
 }
 
-<<<<<<< HEAD
-=======
 /// Edit Joint's Name shows the automatic name of the type picked, and OK gives it to the joint; a
 /// name typed in the field, or given to the joint before, stays (#36080).
 #[test]
@@ -1868,7 +1866,6 @@ fn edit_joint_shows_and_applies_the_automatic_name_of_the_picked_type() {
     assert_eq!(f.unnamed(&app.session.doc), "Piston");
 }
 
->>>>>>> nguyenhien
 /// Edit Joint sends the joint's name with every edit: a joint whose own name is over 128
 /// characters (joint.create takes any) can still be edited from the dialog, its name kept.
 #[test]
@@ -2077,8 +2074,6 @@ fn edit_joint_names_the_side_of_a_joint_in_error_until_it_is_picked_again() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A side whose alignment face is gone names that alignment, not the component, which is still
 /// found (#32614). Another face for the component leaves the line, as the joint still has the lost
 /// alignment; another alignment, or none, takes it away, and the joint holds again.
@@ -2214,7 +2209,6 @@ fn edit_joint_names_a_side_lost_while_an_offset_is_half_typed() {
     assert!(text.iter().any(|t| t.starts_with("Glue is in error. Pick Component 2 again")), "{text:?}");
 }
 
->>>>>>> nguyenhien
 /// A joint in error over something other than a side (here an offset whose parameter is gone)
 /// gives the solver's reason and asks for no pick (#32614).
 #[test]
@@ -3986,8 +3980,6 @@ fn joint_origin_triads_follow_occurrence_visibility() {
     assert!(origin_drawn(&app.session, "Top of B"));
 }
 
-<<<<<<< HEAD
-=======
 /// #32080: Edit Feature on a pattern of picked faces whose body is in a component moved since it
 /// was made selects the faces where they are shown, whether the pattern was made in that component
 /// or in the root. Before, the picks of the component's own were placed twice and found no face.
@@ -4051,7 +4043,6 @@ fn edit_feature_on_a_face_pattern_made_in_a_moved_component_on_a_root_body_selec
     }
 }
 
->>>>>>> nguyenhien
 /// Edit Feature on a moved component: the dialog shows the feature's picks where the
 /// component is (its stored points are in the component's frame).
 #[test]
@@ -4068,8 +4059,6 @@ fn edit_feature_on_a_moved_component_refills_in_the_world() {
     assert!(point.dist(Vec3::new(40.0, 0.0, 25.0)) < 1e-6, "{point:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// A pattern made in one moved component on the faces of a body in another moved component: the
 /// picks are placed by that body's frame, not the pattern's component's and not left as saved, so
 /// with the body's component away from the origin both mistakes find no face.
@@ -4106,7 +4095,6 @@ fn edit_feature_on_a_face_pattern_on_a_body_in_another_moved_component_selects_i
     assert_eq!(commands.last().and_then(|(_, p)| p["params"]["faces"].as_array()).map(Vec::len), Some(5), "{commands:?}");
 }
 
->>>>>>> nguyenhien
 /// Edit Feature of a face feature in a moved component shows its faces on the feature's own
 /// body and rebuilds unchanged (#15903). Its points are stored in the component's frame: placed
 /// through the frame of a root body that stands at the component's own origin, they lie on that
@@ -4398,8 +4386,6 @@ fn drive_says_which_parts_a_contact_set_stopped() {
     assert!(why.starts_with("Stopped at -1") && why.contains("A:1") && why.contains("B:1") && why.contains("would pass through"), "{why}");
 }
 
-<<<<<<< HEAD
-=======
 /// A drive of a joint in error moves nothing and says what is wrong with it, as `joint.drive`
 /// words it (#32602); a drive that moved something, or has no reason, says nothing.
 #[test]
@@ -4439,7 +4425,6 @@ fn driving_a_joint_whose_face_is_gone_moves_nothing_and_says_why() {
     assert_eq!(drive_stop(&reply).as_deref(), Some(reason), "the dialog says the same: {reply}");
 }
 
->>>>>>> nguyenhien
 /// A drive whose joint is joined to nothing grounded moves nothing: the preview row and the
 /// status line name the part that floats.
 #[test]
@@ -6669,14 +6654,10 @@ fn edit_circular_pattern_about_a_straight_edge_keeps_its_edge_reference() {
             let saved = |app: &SolveApp| {
                 let axis_ref = match &app.session.doc.feature(id).unwrap().kind {
                     solidcraft_engine::doc::FeatureKind::Pattern {
-<<<<<<< HEAD
-                        pattern: solidcraft_engine::doc::PatternKind::Circular { axis_ref, .. }, ..
-=======
                         faces: _,
                         faces_body: _,
                         pattern: solidcraft_engine::doc::PatternKind::Circular { axis_ref, .. },
                         ..
->>>>>>> nguyenhien
                     } => axis_ref.clone(),
                     other => panic!("{other:?}"),
                 };
@@ -7438,8 +7419,6 @@ fn intended_pairs_stay_in_the_pair_choice_beside_many_clashes() {
         "the intended pair is offered"
     );
 }
-<<<<<<< HEAD
-=======
 
 /// Regression test for #35034: while the Joint tool waits for its Component picks, the Angle field
 /// must not steal keyboard focus so the visibility shortcut (`V`) hides and shows the selected
@@ -7526,4 +7505,3 @@ fn joint_tool_keeps_angle_unfocused_and_allows_visibility_shortcut_on_selected_b
     assert!(h.app.session.occurrence_hidden(&[occ_a]), "V must hide A:1 after selecting it in Browser with both components picked");
     assert_eq!(angle_text(&h), "0 deg", "Angle must stay 0 deg when toggling visibility for Alignments");
 }
->>>>>>> nguyenhien

@@ -1389,8 +1389,6 @@ impl Spans {
     /// The cone of the normals on the piece `r` ([`piece_cone`]); `None` where none is
     /// proved (no patch, a weight not proved positive, a normal not proved away from 0).
     fn cone(&self, form: &Form, r: &Rect, b: &Binomials) -> Result<Option<(Vec3, f64)>> {
-<<<<<<< HEAD
-=======
         let Some(n) = self.normal(form, r, b)? else {
             return Ok(None);
         };
@@ -1400,7 +1398,6 @@ impl Spans {
     /// The normal's polynomials on the piece `r` ([`normal_on`]), in the patch that holds its
     /// centre; `None` where there is none (no patch, a weight not proved positive).
     fn normal(&self, form: &Form, r: &Rect, b: &Binomials) -> Result<Option<[Net; 3]>> {
->>>>>>> nguyenhien
         let m = r.centre();
         let Some(patch) = form
             .patches
@@ -1409,12 +1406,6 @@ impl Spans {
         else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        let Some(n) = normal_on(form, patch, r, b)? else {
-            return Ok(None);
-        };
-        piece_cone(form, &n, b)
-=======
         normal_on(form, patch, r, b)
     }
 
@@ -1486,7 +1477,6 @@ impl Spans {
         } else {
             Side::Open
         }))
->>>>>>> nguyenhien
     }
 }
 
@@ -1653,10 +1643,6 @@ impl NetNormals {
         }
         Ok(Some([lo.max(0.0), hi.min(pi)]))
     }
-<<<<<<< HEAD
-}
-
-=======
 
     /// Whether the normal `Du x Dv` (its opposite when `reversed`) turns more than `angle`
     /// (radians, within `0..=pi`) from the direction `d` anywhere on `domain`
@@ -1866,14 +1852,11 @@ pub(crate) const PIECE_TRIES: usize = 16;
 /// The operation path of [`NetNormals::past`]'s cancel polls.
 const OP_PAST: &str = "surface::fold_certificate::NetNormals::past";
 
->>>>>>> nguyenhien
 /// The cone about `a`, the unit direction of the computed normal `n` at the piece's
 /// centre, that holds every exact normal of the piece: `(a, h)`, its half angle `h` in
 /// radians below a quarter turn, rounding included ([`NetNormals`]); `None` where none is
 /// proved.
 fn piece_cone(form: &Form, n: &[Net; 3], b: &Binomials) -> Result<Option<(Vec3, f64)>> {
-<<<<<<< HEAD
-=======
     let Some(frame) = piece_frame(form, n, b)? else {
         return Ok(None);
     };
@@ -1897,7 +1880,6 @@ struct PieceFrame {
 /// The [`PieceFrame`] of the computed normal `n` on a piece; `None` where its bounds are not
 /// finite, or `N . a` is not proved above [`LEAST_ALONG`] (a normal that may vanish there).
 fn piece_frame(form: &Form, n: &[Net; 3], b: &Binomials) -> Result<Option<PieceFrame>> {
->>>>>>> nguyenhien
     let [nx, ny, nz] = n;
     let a = Vec3::new(
         nx.v.eval(0.5, 0.5),
@@ -1924,11 +1906,8 @@ fn piece_frame(form: &Form, n: &[Net; 3], b: &Binomials) -> Result<Option<PieceF
     // subtraction's own rounding
     let along = Net::combine(n, a, b)?;
     let mut least = f64::INFINITY;
-<<<<<<< HEAD
-=======
     // and the largest, the same way rounded up
     let mut most = f64::NEG_INFINITY;
->>>>>>> nguyenhien
     for (&x, &e) in along
         .v
         .coefficients()
@@ -1939,10 +1918,7 @@ fn piece_frame(form: &Form, n: &[Net; 3], b: &Binomials) -> Result<Option<PieceF
             return Ok(None);
         }
         least = least.min((x - e) - gamma(2) * (x.abs() + e));
-<<<<<<< HEAD
-=======
         most = most.max((x + e) + gamma(2) * (x.abs() + e));
->>>>>>> nguyenhien
     }
     // the largest exact `|N x a|`: its components are `N` dotted with exact vectors of
     // `a`'s components (copies and negations)
@@ -1969,13 +1945,6 @@ fn piece_frame(form: &Form, n: &[Net; 3], b: &Binomials) -> Result<Option<PieceF
     if !(least.is_finite() && across.is_finite() && above(least, LEAST_ALONG)) {
         return Ok(None);
     }
-<<<<<<< HEAD
-    let h = det::atan(across / least) * (1.0 + gamma(8)) + gamma(8);
-    if !above(core::f64::consts::FRAC_PI_2, h) {
-        return Ok(None);
-    }
-    Ok(Some((a, h)))
-=======
     // (`most` is not checked here, so the cone reads exactly what it read before it; a
     // reader of `most` checks it)
     Ok(Some(PieceFrame {
@@ -1995,7 +1964,6 @@ enum Side {
     Past,
     /// Neither is proved on the piece.
     Open,
->>>>>>> nguyenhien
 }
 
 /// Closed-form certificates of the analytic kinds. In their STEP parameters (`u` the

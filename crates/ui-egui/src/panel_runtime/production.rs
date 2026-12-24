@@ -178,16 +178,12 @@ impl Product {
     fn from_instance(instance: &InstanceId) -> PanelResult<Self> {
         Self::ALL.iter().copied().find(|product| product.id() == instance.0).ok_or_else(|| error(Rule::MissingTarget, "unknown application panel"))
     }
-<<<<<<< HEAD
-    fn available(self, app: &crate::SolveApp) -> bool {
-=======
     /// Offered in the current context and not hidden for the window's size.
     fn available(self, app: &crate::SolveApp) -> bool {
         self.offered(app) && !app.shell.small_window.hides(self.id())
     }
     /// Offered in the current context, whatever the window's size.
     fn offered(self, app: &crate::SolveApp) -> bool {
->>>>>>> nguyenhien
         if !crate::plugin_workspaces::builtin_available(app, self.id()) {
             return false;
         }
@@ -324,17 +320,11 @@ impl Product {
                     disabled_reason: None,
                     pressed: Some(app.preferences.history_sketch_contents),
                 }))
-<<<<<<< HEAD
-                .chain(
-                    self.header_actions()
-                        .into_iter()
-=======
                 // The view buttons and the 2D options work in the bottom row only: History at a side, floating or in its own window offers none.
                 .chain(
                     self.header_actions()
                         .into_iter()
                         .filter(|_| !crate::timeline::history_is_list(app))
->>>>>>> nguyenhien
                         .filter(|spec| [TIMELINE_SETTINGS, TIMELINE_EXPAND, TIMELINE_COLLAPSE].contains(&spec.id.0.as_str()))
                         .map(|spec| RuntimeAction {
                             id: spec.id,
@@ -1328,8 +1318,6 @@ fn sync_sketch_options(app: &mut crate::SolveApp) -> PanelResult<()> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A panel the window's size can hide: its instance id, icon and title, and whether it waits for
 /// the person's answer (then it shows as its button would show it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1388,7 +1376,6 @@ pub(crate) fn sized_panels(app: &crate::SolveApp) -> Option<SizedPanels> {
     Some(SizedPanels { columns, history })
 }
 
->>>>>>> nguyenhien
 /// The History header's view icon that raises the bottom row to the 2D Timeline's standard height (the 2D icon).
 pub(crate) const TIMELINE_EXPAND: &str = "timeline-expand";
 /// The view icon that lowers the row back to the one-row strip (the 1D icon).
@@ -1398,16 +1385,10 @@ pub(crate) const TIMELINE_SETTINGS: &str = "settings";
 /// The side History's ⋯ menu row that lists sketches' projections under them (T-7454).
 pub(crate) const SKETCH_CONTENTS: &str = "sketch-contents";
 
-<<<<<<< HEAD
-/// The bottom History as a one-row strip: a 28-point chip and six-point inset on each side, plus the
-/// shared content slot's own symmetric two-point inset.
-fn strip_height() -> f32 {
-=======
 /// The height of a one-row strip docked along the bottom (the History, the Render shots): the
 /// strip's 28-point chip with a six-point inset on each side, and the shared content slot's own
 /// two-point inset, or a form header's height if that is more.
 pub(crate) fn strip_height() -> f32 {
->>>>>>> nguyenhien
     let tokens = solidcraft_theme::Tokens::get();
     tokens.form_header_height.max(tokens.space_24 + tokens.space_4 + 2.0 * tokens.space_6 + 2.0 * tokens.space_2)
 }

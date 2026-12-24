@@ -22,21 +22,15 @@
 //! loop (7 and 65 fixed samples).
 
 use crate::blend::fillet_executive::session::SolverObject;
-<<<<<<< HEAD
-=======
 use crate::blend::fillet_solver::p1::test_manifold_tangent_rollover;
 use crate::blend::fillet_solver::p5::{edge_bounds_material, is_concave_edge};
->>>>>>> nguyenhien
 use crate::blend::round_room::RoundRefusal;
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::blend::BlendFailure;
 use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};
 use crate::geom::extent1d::Extent1d;
 use crate::geom::extent2d::Extent2d;
-<<<<<<< HEAD
-=======
 use crate::geom::tol::ANG_TOL_RAD;
->>>>>>> nguyenhien
 use crate::geom::vector2d::Point2;
 use crate::kernel::Kernel;
 use crate::math::det;
@@ -123,8 +117,6 @@ fn straight_side(curve: &Curve, chord: f64) -> bool {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Cosine threshold for an edge that carries another on smoothly past their vertex (~0.8 deg).
 const SEAM_COS: f64 = 1.0 - 1.0e-4;
 
@@ -264,7 +256,6 @@ fn curved_side_back_reach(
     Ok(best_back)
 }
 
->>>>>>> nguyenhien
 /// How far past an end vertex a rail can project along `edge_id` when a straight
 /// side edge of one of `edge_id`'s faces leaves that vertex obliquely backward
 /// (past the end of `edge_id` at an obtuse interior corner). Returns `0.0` when
@@ -340,8 +331,6 @@ fn oblique_end_reach(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// How far past an end vertex a rail can project along a straight concave `edge_id` when a
 /// sharp curved side edge of one of its faces (e.g. a circular bore or barrel rim) bends
 /// backward past the end within `d_rail` of the blended edge's line. Returns `0.0` for
@@ -423,7 +412,6 @@ fn curved_concave_end_reach(
     })
 }
 
->>>>>>> nguyenhien
 /// `sm_ExtendTraceToItsRails(pFS)` (fork, WR-609/WR-610): sets the solver's trace reach
 /// ([`crate::blend::fillet_solver::p1::FilletSolver::set_trace_reach`]) when the default
 /// extension does not reach as far as its rails can lie from the filleted edge.
@@ -550,22 +538,11 @@ pub(crate) fn extend_trace_to_its_rails(
             None => None,
         },
     ];
-<<<<<<< HEAD
-    let along_reach = oblique_end_reach(
-        k,
-        target,
-        edge_id,
-        edge_faces,
-        radius / det::tan(angle / 2.0),
-        radius,
-    )?;
-=======
     let d_rail = radius / det::tan(angle / 2.0);
     let along_reach = smos_max(
         oblique_end_reach(k, target, edge_id, edge_faces, d_rail, radius)?,
         curved_concave_end_reach(k, target, edge_id, &curve, edge_faces, d_rail, radius)?,
     );
->>>>>>> nguyenhien
 
     // Each base surface's parameter directions that run across or along the edge (by the
     // edge's direction on it in 3D proportions), and whether the default reaches.
@@ -940,8 +917,6 @@ mod tests {
         let reach_collinear = eval_along_reach(&mut k, collinear, Point3::new(2.0, 0.0, 50.0), 1.0);
         assert_eq!(reach_collinear, 0.0);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn curved_side_end_reach_follows_bore_rim_and_seam_splits() {
@@ -1003,5 +978,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

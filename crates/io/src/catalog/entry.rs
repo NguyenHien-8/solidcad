@@ -11,16 +11,9 @@ pub(crate) fn invalid(message: impl Into<String>) -> IoError {
 pub(crate) fn text(value: &str, max: usize) -> bool {
     !value.is_empty() && value == value.trim() && value.len() <= max && !value.chars().any(char::is_control)
 }
-<<<<<<< HEAD
-pub(crate) fn identifier(value: &str) -> bool {
-    value.len() <= 64
-        && value.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
-        && value.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b))
-=======
 /// A library's id or an entry's local id: the rule a design's library receipts keep too (doc's).
 pub(crate) fn identifier(value: &str) -> bool {
     solidcraft_doc::library_origin::identifier(value)
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -61,14 +54,6 @@ pub struct LibraryLook {
 }
 impl LibraryLook {
     pub fn from_look(look: &Look) -> Result<Self> {
-<<<<<<< HEAD
-        let out = Self { name: look.name.clone(), color: look.color, opacity: look.opacity, pbr: look.pbr };
-        out.validate()?;
-        Ok(out)
-    }
-    pub fn to_look(&self) -> Look {
-        Look { name: self.name.clone(), color: self.color, opacity: self.opacity, pbr: self.pbr }
-=======
         let out = Self::of(look);
         out.validate()?;
         Ok(out)
@@ -79,7 +64,6 @@ impl LibraryLook {
     }
     pub fn to_look(&self) -> Look {
         Look { name: self.name.clone(), color: self.color, opacity: self.opacity, pbr: self.pbr, origin: None }
->>>>>>> nguyenhien
     }
     fn validate(&self) -> Result<()> {
         if !text(&self.name, 128) || !self.opacity.is_finite() || !(0.0..=1.0).contains(&self.opacity) {
@@ -102,18 +86,6 @@ pub struct LibraryMaterial {
 }
 impl LibraryMaterial {
     pub fn from_material(material: &UserMaterial) -> Result<Self> {
-<<<<<<< HEAD
-        Ok(Self {
-            name: material.name.clone(),
-            density_g_cm3: material.density,
-            appearance: material.appearance.as_ref().map(LibraryLook::from_look).transpose()?,
-            physical_card: material.physical_card.clone(),
-        })
-    }
-    pub fn to_material(&self, name: String) -> UserMaterial {
-        UserMaterial {
-            name,
-=======
         let out = Self::of(material);
         if let Some(look) = &out.appearance {
             look.validate()?;
@@ -134,7 +106,6 @@ impl LibraryMaterial {
         UserMaterial {
             name,
             origin: None,
->>>>>>> nguyenhien
             density: self.density_g_cm3,
             appearance: self.appearance.as_ref().map(LibraryLook::to_look),
             physical_card: self.physical_card.clone(),
@@ -170,8 +141,6 @@ impl Definition {
             Self::Material(m) => &m.name,
         }
     }
-<<<<<<< HEAD
-=======
     /// The SHA-256 of the values alone, with every name left empty (a material's and its look's):
     /// what a design's copy of the entry keeps in its receipt. A copy renamed in the design hashes
     /// the same; any other change to it doesn't. The bytes are the same compact JSON
@@ -198,7 +167,6 @@ impl Definition {
     pub fn look_values_hash(look: &Look) -> Result<String> {
         Self::Appearance(LibraryLook::of(look)).values_hash()
     }
->>>>>>> nguyenhien
     fn validate(&self) -> Result<()> {
         match self {
             Self::Appearance(l) => l.validate(),

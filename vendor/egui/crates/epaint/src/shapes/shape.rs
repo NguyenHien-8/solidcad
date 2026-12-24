@@ -75,8 +75,6 @@ pub enum Shape {
 
     /// Backend-specific painting.
     Callback(PaintCallback),
-<<<<<<< HEAD
-=======
 
     /// Sets the pixels of a rect to transparent black, replacing whatever was painted there
     /// before.
@@ -84,7 +82,6 @@ pub enum Shape {
     /// Shapes painted after it blend over the transparent pixels as usual. Only the part inside
     /// the clip rect is cleared.
     Clear(Rect),
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -437,10 +434,7 @@ impl Shape {
             Self::QuadraticBezier(bezier) => bezier.visual_bounding_rect(),
             Self::CubicBezier(bezier) => bezier.visual_bounding_rect(),
             Self::Callback(custom) => custom.rect,
-<<<<<<< HEAD
-=======
             Self::Clear(rect) => *rect,
->>>>>>> nguyenhien
         }
     }
 }
@@ -536,12 +530,9 @@ impl Shape {
             Self::Callback(shape) => {
                 shape.rect = transform * shape.rect;
             }
-<<<<<<< HEAD
-=======
             Self::Clear(rect) => {
                 *rect = transform * *rect;
             }
->>>>>>> nguyenhien
         }
     }
 }

@@ -1220,8 +1220,6 @@ pub fn srf_piece_points(
     Some((rows, slack))
 }
 
-<<<<<<< HEAD
-=======
 /// The blossom of the B-spline of degree `deg` with `knots` at the `deg` values `args`, all in
 /// the knot span `span` (`knots[span] < knots[span + 1]`), from the span's `deg + 1` homogeneous
 /// control points `pw` (those of indices `span - deg..=span`): de Boor's algorithm with the
@@ -1334,7 +1332,6 @@ fn bezier_knots(a: f64, b: f64, deg: usize) -> Vec<f64> {
         .collect()
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1686,8 +1683,6 @@ mod tests {
         open.u_knots_mut()[0] = -0.5;
         assert!(srf_piece_box(&open, (0.1, 0.4), (0.1, 0.4)).is_none());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn a_band_inside_one_span_is_the_surface_there_as_a_bezier_across_it() {
@@ -1758,5 +1753,4 @@ mod tests {
         assert!(srf_band_bezier(&s, 0.0, big, Direction::U).is_none());
         assert!(srf_band_bezier(&s, 0.0, 0.5, Direction::V).is_some());
     }
->>>>>>> nguyenhien
 }

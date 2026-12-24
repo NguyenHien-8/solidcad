@@ -6,8 +6,6 @@ use super::*;
 const BLOCK_FCSTD: &[u8] = include_bytes!("fixtures/block.FCStd");
 /// The same box as a Rhino 7 file, its object named "Block" (`fixtures/make_block_3dm.py`).
 const BLOCK_3DM: &[u8] = include_bytes!("fixtures/block.3dm");
-<<<<<<< HEAD
-=======
 /// cadmpeg's Creo test files (Apache-2.0, synthetic: made byte by byte for cadmpeg's Creo codec
 /// tests, `crates/cadmpeg-codec-creo/tests/golden/fixtures` at v0.7.3). A solid tetrahedron of
 /// four planes, its corners at the origin, (1, 0, 0), (0, 0.5, 0) and (0, 0, 0.5) mm.
@@ -17,7 +15,6 @@ const TETRA_PRT: &[u8] = include_bytes!("fixtures/creo/closed_plane_intersection
 const MEMBERS_ASM: &[u8] = include_bytes!("fixtures/creo/assembly_member_table.prt");
 /// A Creo part with no geometry.
 const EMPTY_PRT: &[u8] = include_bytes!("fixtures/creo/empty_part.prt");
->>>>>>> nguyenhien
 
 /// cadmpeg's example model, a 10 mm cube from the origin to (10, 10, 10), written by cadmpeg's
 /// writer for `codec` at `target`.
@@ -116,9 +113,6 @@ fn formats_name_their_extensions() {
     let names: Vec<(&str, &[&str])> = formats().iter().map(|f| (f.name, f.extensions)).collect();
     assert_eq!(
         names,
-<<<<<<< HEAD
-        [("FreeCAD", &["fcstd"][..]), ("Rhino", &["3dm"][..]), ("OpenUSD", &["usd", "usda", "usdc", "usdz"][..]), ("IGES", &["igs", "iges"][..])]
-=======
         [
             ("FreeCAD", &["fcstd"][..]),
             ("Rhino", &["3dm"][..]),
@@ -126,7 +120,6 @@ fn formats_name_their_extensions() {
             ("IGES", &["igs", "iges"][..]),
             ("Creo", &["prt", "asm"][..])
         ]
->>>>>>> nguyenhien
     );
     for f in formats() {
         assert_eq!(f.format.info(), f);
@@ -140,11 +133,8 @@ fn detects_each_format_from_its_contents() {
     assert_eq!(detect(BLOCK_3DM), Some(Format::Rhino));
     assert_eq!(detect(&box_iges()), Some(Format::Iges));
     assert_eq!(detect(&cube_usda()), Some(Format::Usd));
-<<<<<<< HEAD
-=======
     assert_eq!(detect(TETRA_PRT), Some(Format::Creo));
     assert_eq!(detect(MEMBERS_ASM), Some(Format::Creo));
->>>>>>> nguyenhien
     let step = cube_written(cadmpeg_registry::Format::Step, "ap242e1");
     assert_eq!(detect(&step), None, "STEP is read by our own reader");
     assert_eq!(detect(b"not a CAD file"), None);
@@ -163,8 +153,6 @@ fn a_freecad_box_reads_as_one_solid() {
     assert_one_box(&imported, 6000.0, "block.FCStd");
 }
 
-<<<<<<< HEAD
-=======
 /// [`BLOCK_FCSTD`] with a preview picture whose bytes don't match the checksum stored for them.
 fn block_with_damaged_picture() -> Vec<u8> {
     let (name, picture) = (b"thumbnails/Thumbnail.png", b"not the picture that was saved");
@@ -219,7 +207,6 @@ fn an_unread_freecad_entry_is_linked_to_the_document() {
     assert!(refused.is_err() && !relinked, "{refused:?}");
 }
 
->>>>>>> nguyenhien
 /// A Rhino file's box: one solid of 6000 mm³ that keeps its object's name.
 #[test]
 fn a_rhino_box_reads_as_one_named_solid() {
@@ -272,11 +259,7 @@ fn an_openusd_cube_reads_as_one_solid() {
 fn other_contents_and_large_files_are_refused() {
     let e = import(BLOCK_3DM, Format::FreeCad, &ImportOptions::new("block.FCStd")).unwrap_err();
     assert!(matches!(&e, ExchangeError::WrongFormat(m) if m == "block.FCStd: rhino files are not supported here"), "{e:?}");
-<<<<<<< HEAD
-    for format in [Format::FreeCad, Format::Rhino, Format::Usd, Format::Iges] {
-=======
     for format in [Format::FreeCad, Format::Rhino, Format::Usd, Format::Iges, Format::Creo] {
->>>>>>> nguyenhien
         let e = import(b"not a CAD file", format, &ImportOptions::new("x")).unwrap_err();
         assert!(matches!(e, ExchangeError::WrongFormat(_) | ExchangeError::Unreadable(_)), "{format:?}: {e:?}");
     }
@@ -284,13 +267,6 @@ fn other_contents_and_large_files_are_refused() {
     assert!(matches!(import(BLOCK_3DM, Format::Rhino, &small), Err(ExchangeError::TooLarge(_))));
 }
 
-<<<<<<< HEAD
-/// Cut, flipped and empty files of each format are refused or read, never a panic.
-#[test]
-fn hostile_files_never_panic() {
-    let files =
-        [(Format::FreeCad, BLOCK_FCSTD.to_vec()), (Format::Rhino, BLOCK_3DM.to_vec()), (Format::Iges, box_iges()), (Format::Usd, cube_usda())];
-=======
 /// The tetrahedron's volume, 1 × 0.5 × 0.5 / 6 mm³, from its corners.
 const TETRA_VOLUME: f64 = 1.0 * 0.5 * 0.5 / 6.0;
 
@@ -681,7 +657,6 @@ fn hostile_files_never_panic() {
         (Format::Creo, TETRA_PRT.to_vec()),
         (Format::Creo, MEMBERS_ASM.to_vec()),
     ];
->>>>>>> nguyenhien
     for (format, bytes) in files {
         let mut cases = vec![Vec::new(), bytes.iter().map(|b| !b).collect::<Vec<u8>>()];
         for cut in [1, 2, 3, 5, 8] {

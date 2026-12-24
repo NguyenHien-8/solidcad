@@ -7,11 +7,7 @@
 #[cfg(feature = "solidcore")]
 use solidcraft_kernel_api::Measures;
 use solidcraft_kernel_api::OpKind;
-<<<<<<< HEAD
-use solidcraft_kernel_api::pull_side::{FaceFacts, Pull};
-=======
 use solidcraft_kernel_api::pull_side::{FaceFacts, NormalsPast, Pull};
->>>>>>> nguyenhien
 use solidcraft_kernel_api::record::{Plane, Vec3};
 
 pub use solidcraft_kernel_api::measure::{BodyMeasure, MassMeasure, TopoCounts};
@@ -140,8 +136,6 @@ pub fn box_levels(b: &Body, plane: &Plane) -> Result<[f64; 2]> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a solid's exact box is strictly behind the plane, clear of the half-space,
 /// edge-fitting and model tolerances. A mesh or surface never authorizes skipping a cut.
 ///
@@ -156,7 +150,6 @@ pub fn box_clear_behind_plane(b: &Body, plane: &Plane) -> Result<bool> {
     Ok(bounds.half_space_side(box_levels(b, plane)?, Some(clearance)) == Some(false))
 }
 
->>>>>>> nguyenhien
 /// Whether some of `b` lies more than `tol` past `plane` (along its normal).
 ///
 /// # Errors
@@ -198,8 +191,6 @@ pub fn pull_side_facts(b: &Body, pull: &Pull) -> Result<Vec<FaceFacts>> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether each face of `b` in `faces` (its face order) has an outward normal that turns more
 /// than `angle` (radians) from `pull`'s direction anywhere on it, in order ([`NormalsPast`]).
 ///
@@ -215,7 +206,6 @@ pub fn normals_past(b: &Body, faces: &[usize], pull: &Pull, angle: f64) -> Resul
     }
 }
 
->>>>>>> nguyenhien
 /// The faces of `b` in the plane `pull` starts from, by the way each faces.
 ///
 /// # Errors

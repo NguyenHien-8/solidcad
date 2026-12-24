@@ -297,8 +297,6 @@ fn rims_that_cannot_cut_or_break_through_run_no_intersection() {
     assert!(k.work_counters.band_face_solves() > 0);
 }
 
-<<<<<<< HEAD
-=======
 /// Tangency tests of rims chamfered 0.5 on a 40 x 40 x 10 plate with `n` x `n` holes of
 /// radius 2 at pitch `40 / n`, and the chamfered volume against Pappus's (as above).
 fn holed_plate_rim_tangency_tests(n: u32) -> u64 {
@@ -444,7 +442,6 @@ fn face_deletes_read_their_asked_vertices_once() {
     }
 }
 
->>>>>>> nguyenhien
 /// Rolling past (how fillets saved before #30466 build), the bridged block rounded r9 takes all
 /// of the bridge: refused naming where `d(r) = r - sqrt(2 r - 1) = 4`, `r = 5 + 2 sqrt 2`, the
 /// fit that less a thousand edge tolerances of 1e-5 (the fork's 7.8184271464117412).

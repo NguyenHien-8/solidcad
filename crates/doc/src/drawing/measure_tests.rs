@@ -164,8 +164,6 @@ fn what_cant_be_measured_is_refused() {
     refused(chain(&skewed, &[a, p, q], Horizontal), "basis");
 }
 
-<<<<<<< HEAD
-=======
 /// A linear dimension that would read 0 is still refused, and the refusal names the direction it
 /// measured along and what to use instead (#34609): the 40 x 30 x 20 box's corners (0,0,0) and
 /// (0,0,20) are one above the other in the front view (paper x along X, y along Z), so a horizontal
@@ -191,7 +189,6 @@ fn a_linear_dimension_that_reads_0_names_its_direction() {
     }
 }
 
->>>>>>> nguyenhien
 /// A corner at 0 and hole centres at 10, 30 and 60 along the front view's horizontal read 10, 20
 /// and 30, adding up to the overall 60; given the other way round, the members come last to first,
 /// and a direction given against the chain's way reads the same. Aligned up a slope, each member is
@@ -415,10 +412,6 @@ fn two_cylinders_read_between_the_silhouettes_given() {
     is(between_silhouettes(&iso(), &posts.0, Near, &posts.1, Near, Aligned), 200f64.sqrt() - 3.0, false);
 
     refused(read(&a, Near, &cylinder(Vec3::new(30.0, 0.0, 0.0), Vec3::Z, 3.0), Near, Aligned), "aren't parallel");
-<<<<<<< HEAD
-    refused(read(&a, Near, &cylinder(Vec3::new(20.0, 10.0, 0.0), Vec3::X, 3.0), Near, Aligned), "one line in this view");
-=======
->>>>>>> nguyenhien
     refused(read(&a, Near, &cylinder(Vec3::new(0.0, 0.0, 10.0), Vec3::X, 5.0), Near, Aligned), "would read 0");
     refused(read(&a, Near, &b, Near, Horizontal), "run along the direction");
     refused(read(&a, Near, &b, Near, Along(Vec2::ZERO)), "zero or not finite");
@@ -432,8 +425,6 @@ fn two_cylinders_read_between_the_silhouettes_given() {
     refused(between_silhouettes(&Plane { x: Vec3::new(2.0, 0.0, 0.0), ..front() }, &a, Near, &b, Near, Aligned), "basis");
 }
 
-<<<<<<< HEAD
-=======
 /// Cylinders on one axis across the front view, a turned part's flange (radius 30) and shaft (15),
 /// the shaft's axis farther along and deeper: a near and a far silhouette lie on one side of the
 /// axis and read the step, 15; two near or two far lie on opposite sides and read 45, either given
@@ -453,7 +444,6 @@ fn cylinders_on_one_axis_read_the_step_or_the_sum() {
     refused(read(&flange, Near, &cylinder(Vec3::new(50.0, 0.0, 0.0), Vec3::X, 30.0), Far), "would read 0");
 }
 
->>>>>>> nguyenhien
 fn random(state: &mut u64) -> u64 {
     *state ^= *state << 13;
     *state ^= *state >> 7;

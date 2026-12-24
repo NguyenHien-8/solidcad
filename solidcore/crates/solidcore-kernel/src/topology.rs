@@ -236,8 +236,6 @@ impl<I: ArenaId, T> Arena<I, T> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Removes `id` from one of the B-rep's owning lists (`face_list`, `edge_list`,
 /// `vertex_list`), leaving the list `retain(|&x| x != id)` leaves. Each list holds every id
 /// at most once: [`Arena`] ids are never reused, the lists are appended only with the fresh
@@ -259,7 +257,6 @@ pub(crate) fn remove_listed<I: Copy + Ord>(list: &mut Vec<I>, id: I) {
     }
 }
 
->>>>>>> nguyenhien
 /// The iterator behind [`Arena::iter`]: `(id, item)` in insertion order, skipping
 /// removed items.
 #[derive(Debug, Clone)]
@@ -787,8 +784,6 @@ pub struct Brep {
     /// geometry owned under its identities ([`Brep::mark_geometry_writes`]). A copy starts
     /// without one.
     geometry_writes: Stamped<GeometryWriteLog>,
-<<<<<<< HEAD
-=======
     /// (not upstream) Faces whose skeleton caches (`Face::loops` and every member
     /// `Loop::{face, edges}`) are verified equal to their authoritative use-arena derivation
     /// as of the recorded `(faces, faceuses, loopuses, edgeuses, loops)` write stamps. Any
@@ -811,7 +806,6 @@ impl core::fmt::Debug for FaceCacheSyncTracker {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str("FaceCacheSyncTracker")
     }
->>>>>>> nguyenhien
 }
 
 /// [`Brep::mark_geometry_writes`]' log, if marked. Its `Debug` shows nothing of it: no
@@ -996,10 +990,7 @@ impl Brep {
             attributes: Stamped::new((*self.attributes).clone(), &origin),
             trim_cover_raises: Stamped::new((*self.trim_cover_raises).clone(), &origin),
             geometry_writes: Stamped::new(GeometryWriteLog::default(), &origin),
-<<<<<<< HEAD
-=======
             synced_face_caches: Stamped::new(FaceCacheSyncTracker::default(), &origin),
->>>>>>> nguyenhien
         }
     }
 }
@@ -1007,11 +998,6 @@ impl Brep {
 /// The write stamps of every field of a [`Brep`] ([`Brep::write_stamps`]): equal for
 /// two readings exactly when no field was mutably accessed or replaced between them.
 #[derive(Debug, Clone, PartialEq, Eq)]
-<<<<<<< HEAD
-pub struct WriteStamps([Stamp; 33]);
-
-impl Brep {
-=======
 pub struct WriteStamps([Stamp; 34]);
 
 impl Brep {
@@ -1059,7 +1045,6 @@ impl Brep {
         (self.faces.origin(), self.faces.writes())
     }
 
->>>>>>> nguyenhien
     /// (not upstream) The stamps of every field (see [`stamped`]). Two readings are
     /// equal only when nothing wrote to the B-rep between them: no `*_mut` accessor, no
     /// record added or removed, no setter, no copy put in its place. A mutable access
@@ -1100,10 +1085,7 @@ impl Brep {
             attributes,
             trim_cover_raises,
             geometry_writes,
-<<<<<<< HEAD
-=======
             synced_face_caches,
->>>>>>> nguyenhien
         } = self;
         WriteStamps([
             shells.stamp(),
@@ -1139,10 +1121,7 @@ impl Brep {
             attributes.stamp(),
             trim_cover_raises.stamp(),
             geometry_writes.stamp(),
-<<<<<<< HEAD
-=======
             synced_face_caches.stamp(),
->>>>>>> nguyenhien
         ])
     }
 }
@@ -1184,10 +1163,7 @@ impl Default for Brep {
             attributes: Stamped::new(AttributeStore::default(), &origin),
             trim_cover_raises: Stamped::new(TrimCoverRaises::default(), &origin),
             geometry_writes: Stamped::new(GeometryWriteLog::default(), &origin),
-<<<<<<< HEAD
-=======
             synced_face_caches: Stamped::new(FaceCacheSyncTracker::default(), &origin),
->>>>>>> nguyenhien
         }
     }
 }
@@ -2418,11 +2394,7 @@ impl Brep {
     /// face leaves the B-rep's face list; no other unlinking.
     pub fn remove_face_record(&mut self, id: FaceId) -> Result<Face> {
         let face = self.remove_face_record_unlisted(id)?;
-<<<<<<< HEAD
-        self.face_list.retain(|&x| x != id);
-=======
         remove_listed(&mut self.face_list, id);
->>>>>>> nguyenhien
         Ok(face)
     }
 
@@ -2458,11 +2430,7 @@ impl Brep {
     /// edge leaves the B-rep's edge list; no other unlinking.
     pub fn remove_edge_record(&mut self, id: EdgeId) -> Result<Edge> {
         let edge = self.remove_edge_record_unlisted(id)?;
-<<<<<<< HEAD
-        self.edge_list.retain(|&x| x != id);
-=======
         remove_listed(&mut self.edge_list, id);
->>>>>>> nguyenhien
         Ok(edge)
     }
 
@@ -2493,11 +2461,7 @@ impl Brep {
     /// the vertex leaves the B-rep's vertex list; no other unlinking.
     pub fn remove_vertex_record(&mut self, id: VertexId) -> Result<Vertex> {
         let vertex = self.remove_vertex_record_unlisted(id)?;
-<<<<<<< HEAD
-        self.vertex_list.retain(|&x| x != id);
-=======
         remove_listed(&mut self.vertex_list, id);
->>>>>>> nguyenhien
         Ok(vertex)
     }
 
@@ -3116,8 +3080,6 @@ mod tests {
             .unwrap();
         assert_eq!(again, surface_key);
     }
-<<<<<<< HEAD
-=======
 
     /// `remove_listed` leaves an owning list as `retain(|&x| x != id)` does, whatever the
     /// list's order (ascending, as the records were made, or an importer's) and wherever the
@@ -3170,5 +3132,4 @@ mod tests {
         assert_eq!(b.vertex_list(), order.as_slice());
         assert_ne!(b.vertex_list.stamp(), before);
     }
->>>>>>> nguyenhien
 }

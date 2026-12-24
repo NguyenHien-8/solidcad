@@ -70,8 +70,6 @@ fn hovering_should_preserve_text_format() {
     harness.snapshot("hovering_should_preserve_text_format");
 }
 
-<<<<<<< HEAD
-=======
 /// Thin space (U+2009) allows a line break, but narrow no-break space (U+202F) does not.
 #[test]
 fn text_wrap_at_thin_space_but_not_narrow_no_break_space() {
@@ -84,7 +82,6 @@ fn text_wrap_at_thin_space_but_not_narrow_no_break_space() {
     harness.snapshot("text_wrap_at_thin_space_but_not_narrow_no_break_space");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn text_edit_rtl() {
     let mut text = "hello ".to_owned();

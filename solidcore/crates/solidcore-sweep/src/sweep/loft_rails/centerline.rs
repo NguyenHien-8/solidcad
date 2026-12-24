@@ -61,10 +61,7 @@ use crate::math::{Point2, Point3, Vec3};
 use crate::nurbs::crv_basic::Curve as NurbCurve;
 use crate::prism::profile::Loop2;
 use crate::sweep::api_surfaces::SkinPrimitive;
-<<<<<<< HEAD
-=======
 use crate::sweep::skin_ends::SkinStarts;
->>>>>>> nguyenhien
 use crate::sweep::stations::{
     apply, fractions, stations, transpose_rotation, Laws, Path, Station, Stop,
 };
@@ -205,12 +202,8 @@ pub fn straightened(
 
 /// The loft through `sections` (two or more, in order, each on its plane) that follows
 /// `centerline`, skinned cubic, capped into a solid when `cap` (module docs). A section's
-<<<<<<< HEAD
-/// `origin` is any point of its plane; its middle is its curves'.
-=======
 /// `origin` is any point of its plane; its middle is its curves'. With `homogeneous_spacing` the
 /// wires are spaced as before #33625 ([`SkinStarts::homogeneous_spacing`]).
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -221,10 +214,7 @@ pub fn loft_centerline(
     sections: &[RailSection<'_>],
     centerline: &Path,
     cap: bool,
-<<<<<<< HEAD
-=======
     homogeneous_spacing: bool,
->>>>>>> nguyenhien
 ) -> Result<CenterlineLoft> {
     if !(2..=MAX_SECTIONS).contains(&sections.len()) {
         return Err(invalid(
@@ -315,9 +305,6 @@ pub fn loft_centerline(
         }
     }
     let refs: Vec<&[Plain]> = wires.iter().map(Vec::as_slice).collect();
-<<<<<<< HEAD
-    let skin = skin_through(k, &refs, 3, cap)?;
-=======
     let skin = skin_through(
         k,
         &refs,
@@ -328,7 +315,6 @@ pub fn loft_centerline(
             ..SkinStarts::default()
         },
     )?;
->>>>>>> nguyenhien
     Ok(CenterlineLoft {
         skin,
         wires: wires.len(),

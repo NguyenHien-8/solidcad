@@ -413,9 +413,6 @@ impl Widget for Image<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let tlr = self.load_for_size(ui.ctx(), ui.available_size());
         let image_source_size = tlr.as_ref().ok().and_then(|t| t.size());
-<<<<<<< HEAD
-        let ui_size = self.calc_size(ui.available_size(), image_source_size);
-=======
         let ui_size = if tlr.is_err() && !matches!(self.size.fit, ImageFit::Exact(_)) {
             // Scaling the fallback size up to fit the available space would leave a big empty
             // area around the error message, so take only the space the message needs.
@@ -426,7 +423,6 @@ impl Widget for Image<'_> {
         } else {
             self.calc_size(ui.available_size(), image_source_size)
         };
->>>>>>> nguyenhien
 
         let (rect, response) = ui.allocate_exact_size(ui_size, self.sense);
         response.widget_info(|| {
@@ -702,29 +698,7 @@ pub fn paint_texture_load_result(
             }
         }
         Err(_) => {
-<<<<<<< HEAD
-            let font_id = TextStyle::Body.resolve(ui.style());
-            let mut job = LayoutJob {
-                wrap: TextWrapping::truncate_at_width(rect.width()),
-                halign: Align::Center,
-                ..Default::default()
-            };
-            job.append(
-                "⚠️",
-                0.0,
-                TextFormat::simple(font_id.clone(), ui.visuals().error_fg_color),
-            );
-            if let Some(alt_text) = alt_text {
-                job.append(
-                    alt_text,
-                    ui.spacing().item_spacing.x,
-                    TextFormat::simple(font_id, ui.visuals().text_color()),
-                );
-            }
-            let galley = ui.painter().layout_job(job);
-=======
             let galley = error_galley(ui, alt_text, rect.width());
->>>>>>> nguyenhien
             ui.painter().galley(
                 rect.center() - Vec2::Y * galley.size().y * 0.5,
                 galley,
@@ -734,8 +708,6 @@ pub fn paint_texture_load_result(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A warning sign followed by the `alt_text`, truncated to `max_width`, which shows in place of an image
 /// that failed to load.
 fn error_galley(ui: &Ui, alt_text: Option<&str>, max_width: f32) -> Arc<epaint::Galley> {
@@ -760,7 +732,6 @@ fn error_galley(ui: &Ui, alt_text: Option<&str>, max_width: f32) -> Arc<epaint::
     ui.painter().layout_job(job)
 }
 
->>>>>>> nguyenhien
 /// Attach tooltips like "Loading…" or "Failed loading: …".
 pub fn texture_load_result_response(
     source: &ImageSource<'_>,
@@ -850,11 +821,7 @@ impl<T: Into<SizedTexture>> From<T> for ImageSource<'static> {
     }
 }
 
-<<<<<<< HEAD
-#[derive(Debug, Clone)]
-=======
 #[derive(Debug, Clone, Copy)]
->>>>>>> nguyenhien
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct ImageOptions {
     /// Select UV range. Default is (0,0) in top-left, (1,1) bottom right.
@@ -1020,8 +987,6 @@ fn is_animated_image_uri(uri: &str) -> bool {
 fn are_animated_image_bytes(bytes: &[u8]) -> bool {
     has_gif_magic_header(bytes) || has_webp_header(bytes)
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -1049,4 +1014,3 @@ mod tests {
         });
     }
 }
->>>>>>> nguyenhien

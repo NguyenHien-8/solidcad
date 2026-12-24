@@ -753,8 +753,6 @@ fn aperture_shapes_that_keep_too_many_corners_together_are_refused() {
     let e = layer_refusal(&format!("{mac}{}D10*X0Y0D03*", defs(fit + 1)));
     assert!(e.contains(&format!("more than {MAX_APERTURE_VERTICES} corners")), "{e}");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn every_pattern_of_the_vendored_parser_compiles() {
@@ -762,4 +760,3 @@ fn every_pattern_of_the_vendored_parser_compiles() {
     // the crate compiled; a pattern that does not build fails here instead of in a parse.
     assert!(gerber_parser::every_pattern_compiles());
 }
->>>>>>> nguyenhien

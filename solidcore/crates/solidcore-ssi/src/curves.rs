@@ -1281,13 +1281,10 @@ fn lift(uv: [f64; 2]) -> [f64; 3] {
     [uv[0], uv[1], 0.0]
 }
 
-<<<<<<< HEAD
-=======
 /// Exact-chart midpoint realization supplied by a certified terminal construction.
 /// Parameters are paired in operand order; no unconstrained proximity join.
 type TerminalMidpoint<'a> = dyn Fn([[f64; 2]; 2], [[f64; 2]; 2]) -> Option<CurvePoint> + 'a;
 
->>>>>>> nguyenhien
 /// One run as a 3D curve, its two UV curves, its type and its measured deviation, the
 /// spans over `tol` halved (each new node settled) for up to [`MAX_REFINE`] rounds.
 #[allow(clippy::too_many_arguments)]
@@ -1298,10 +1295,7 @@ fn build_run(
     periodic: bool,
     kind: CurveKind,
     exact_certified: bool,
-<<<<<<< HEAD
-=======
     terminal_midpoint: Option<&TerminalMidpoint<'_>>,
->>>>>>> nguyenhien
     tol: f64,
     out: &mut SurfaceIntersection,
 ) -> Result<(), Error> {
@@ -1333,9 +1327,6 @@ fn build_run(
         }
         // from the back, so earlier spans keep their indices
         for &i in over.iter().rev() {
-<<<<<<< HEAD
-            if let Some(m) = fit.middle(pair, domains, &run, i) {
-=======
             let middle = if let Some(realize) = terminal_midpoint {
                 let (a, b) = (run.get(i), run.get(i + 1));
                 match (a, b) {
@@ -1348,7 +1339,6 @@ fn build_run(
                 fit.middle(pair, domains, &run, i)
             };
             if let Some(m) = middle {
->>>>>>> nguyenhien
                 run.insert(i + 1, m);
             }
         }
@@ -1406,8 +1396,6 @@ fn touch(pair: &Pair<'_>, q: &CurvePoint, out: &mut SurfaceIntersection) -> Resu
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Fit guarded terminal equator runs without proximity joining or deduplication.
 /// The caller already split periodic seams and proved these are physical
 /// terminals; no isolated tiny run can be discarded by the general link scale.
@@ -1451,7 +1439,6 @@ pub(crate) fn build_terminal_open(
     Ok(out)
 }
 
->>>>>>> nguyenhien
 /// The intersection `ssi` found between `patches` (made from `surfaces` by
 /// [`crate::patch::patch`]) as solidcore's intersection curves. `link` is the distance
 /// (absolute) within which two points are one, and `tol` the deviation the spans are
@@ -1523,10 +1510,7 @@ pub fn build(
                 periodic,
                 curve.kind,
                 curve.exact_certified,
-<<<<<<< HEAD
-=======
                 None,
->>>>>>> nguyenhien
                 tol,
                 &mut out,
             )?;

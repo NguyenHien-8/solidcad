@@ -3,10 +3,7 @@
   "UsageStatistics": 0,
   "UpdateCheckInterval": 24,
   "OrganizationName": "Example Corp",
-<<<<<<< HEAD
-=======
   "UpdateMaxVersion": "0.56.0",
->>>>>>> nguyenhien
   "UpdateFeedUrl": "https://updates.example.org/solidcraft/latest.json",
   "SettingsProfile": "/etc/solidcraft/profile.json"
 }

@@ -233,8 +233,6 @@ impl Aabb3 {
     pub fn diagonal(&self) -> f64 {
         len(self.size())
     }
-<<<<<<< HEAD
-=======
 
     /// Which side of a plane holds this box, given its least and greatest signed heights.
     /// Positive is the normal's side. A crossing or an uncertain side gives `None`.
@@ -267,7 +265,6 @@ impl Aabb3 {
         }
     }
 
->>>>>>> nguyenhien
     /// The box grown by `by` on every side; an empty box stays empty.
     #[must_use]
     pub fn inflated(&self, by: f64) -> Aabb3 {
@@ -320,8 +317,6 @@ impl Aabb3 {
     pub fn distance_to(&self, p: Vec3) -> f64 {
         len(max(max(self.min - p, p - self.max), Vec3::ZERO))
     }
-<<<<<<< HEAD
-=======
     /// The distance between the two boxes' nearest points: 0 when they meet.
     ///
     /// ```
@@ -335,7 +330,6 @@ impl Aabb3 {
     pub fn distance_to_box(&self, o: &Aabb3) -> f64 {
         len(max(max(self.min - o.max, o.min - self.max), Vec3::ZERO))
     }
->>>>>>> nguyenhien
     /// The box both hold: empty when they do not meet.
     #[must_use]
     pub fn intersection(&self, o: &Aabb3) -> Aabb3 {
@@ -376,8 +370,6 @@ impl Extend<Vec3> for Aabb3 {
 mod image_bounds_tests {
     use super::{Aabb3, Vec3};
 
-<<<<<<< HEAD
-=======
     #[test]
     fn half_space_clearance_preserves_contact_and_requires_every_margin() {
         // A 3 by 4 box has diagonal 5, so the size margin is 6e-9.
@@ -406,7 +398,6 @@ mod image_bounds_tests {
         assert_eq!(Aabb3::EMPTY.half_space_side([-3.0, -1.0], small), None);
     }
 
->>>>>>> nguyenhien
     /// A unit box turned a quarter turn about z and moved by (10, 0, 0): its image's box is
     /// [9, 10] x [0, 1] x [0, 1], from the corners alone. An empty box stays empty.
     #[test]

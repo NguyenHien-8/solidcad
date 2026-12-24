@@ -348,14 +348,9 @@ fn owner_frame(s: &Session, id: u64, cmd: &str) -> Result<solidcraft_doc::Mat> {
 }
 
 /// `sketch.create3d`: a new sketch with 3D Sketch on, with no plane to choose. A sketch always
-<<<<<<< HEAD
-/// has a plane, so this one rests on the XY origin plane of the active component: a click in
-/// empty space lands there, and nothing new is saved in the design.
-=======
 /// has a plane, so this one rests on the XY origin plane of the active component, and its view
 /// says that nobody chose that plane: a click in empty space lands on the frame plane facing the
 /// view.
->>>>>>> nguyenhien
 fn create3d(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "sketch.create3d";
     s.requested_sketch_view(p, cmd)?;
@@ -370,10 +365,7 @@ fn create3d(s: &mut Session, p: &Value) -> Result<Value> {
     let made = super::sketch::sketch_on_plane(s, &Value::Object(keys), solidcraft_doc::PlaneRef::Origin { name: "XY".into() }, None)?;
     sketch_store::update(s, made.sketch, |_, _, sk| {
         sk.view.three_d = true;
-<<<<<<< HEAD
-=======
         sk.view.no_plane_chosen = true;
->>>>>>> nguyenhien
         Ok(())
     })?;
     reply(cmd, Create3dResult { sketching_view: made.sketching_view, sketch: made.sketch, name: made.name, param_warnings: Vec::new() })
@@ -729,8 +721,6 @@ fn lift_point(s: &mut Session, p: &Value, cmd: &str, point: &str) -> Result<Valu
     reply(cmd, Move3dResult { moved: n, curves, wire, index: Some(k), sketch: info, param_warnings: Vec::new() })
 }
 
-<<<<<<< HEAD
-=======
 /// Route midpoint to the spatial solver when either operand is 3D.
 pub(super) fn midpoint_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Option<Value>> {
     if s.sheet_sketching() {
@@ -751,7 +741,6 @@ pub(super) fn midpoint_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Optio
     Ok(Some(json!({"constraint": ids.first(), "sketch": info})))
 }
 
->>>>>>> nguyenhien
 /// `sketch.constraint.coincident` on 3D refs, including model edges and projected vertices.
 /// `None` when neither operand is 3D, for the planar command.
 pub(super) fn coincident_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Option<Value>> {
@@ -806,11 +795,7 @@ pub(super) fn coincident_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Opt
 
 /// Whether a ref names 3D sketch geometry: a 3D point, a drawn or included 3D curve, or an
 /// included curve's end.
-<<<<<<< HEAD
-fn is_3d(sk: &solidcraft_sketch::Sketch, r: &str) -> bool {
-=======
 pub(super) fn is_3d(sk: &solidcraft_sketch::Sketch, r: &str) -> bool {
->>>>>>> nguyenhien
     sk.wire_point(r).is_some() || sk.wire_index(r).is_some() || r.rsplit_once(['.', '@']).is_some_and(|(id, _)| sk.wire_index(id).is_some())
 }
 
@@ -1074,13 +1059,10 @@ pub(super) fn fillet_3d(s: &mut Session, p: &Value, cmd: &str, radius: &str, cor
         virtual_corners,
         moved_to_virtual_corner: moved,
         offset_released: Vec::new(),
-<<<<<<< HEAD
-=======
         // A 3D fillet refuses a radius that needs a whole line.
         used_up_lines: Vec::new(),
         released: Vec::new(),
         warning: None,
->>>>>>> nguyenhien
         sketch: info,
         created: None,
         param_warnings: Vec::new(),
@@ -1111,14 +1093,6 @@ pub(super) fn relation_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Optio
         Some(v) if !three(plane_key) => plane_target(s, id, v, cmd)?,
         _ => None,
     };
-<<<<<<< HEAD
-    // A model edge picked with the drawn curve, `{edge: [x,y,z], body?}`, is included first
-    // (#27810), at its true height, as 3D Coincident takes it. Equal takes drawn curves only.
-    let takes_fixed_edge =
-        matches!(cmd, "sketch.constraint.parallel" | "sketch.constraint.perpendicular" | "sketch.constraint.collinear" | "sketch.constraint.tangent");
-    let included;
-    let p = if plane.is_none() && takes_fixed_edge && p.get(plane_key).is_some_and(|v| v.get("edge").is_some()) {
-=======
     // A model edge or another sketch's curve picked with the drawn curve (`{edge: [x,y,z], body?}`
     // or `{sketch, curve}`) is included first (#27810, #29799), at its true 3D position, as 3D
     // Coincident takes it. Equal takes drawn curves only.
@@ -1129,7 +1103,6 @@ pub(super) fn relation_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Optio
         && takes_fixed_edge
         && p.get(plane_key).is_some_and(|v| v.get("edge").is_some() || (v.get("sketch").is_some() && v.get("curve").is_some()))
     {
->>>>>>> nguyenhien
         included = super::sketch_project::project_3d_coincident_operands(s, p, cmd)?;
         &included
     } else {
@@ -1221,11 +1194,7 @@ pub(super) fn relation_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Optio
         _ => {
             return Err(bad(
                 cmd,
-<<<<<<< HEAD
-                "this takes two lines, at least one a drawn 3D line (the other may be an included straight model edge or a 2D line)",
-=======
                 "this takes two lines, at least one a drawn 3D line (the other may be an included straight model edge, another sketch's line, or a 2D line)",
->>>>>>> nguyenhien
             ));
         }
     };
@@ -1777,20 +1746,6 @@ fn edit_drawn(
 
 /// Apply simultaneous fit/control point moves with the same constraints as sketch Move/Copy.
 /// The caller resolves coordinates, and keeps any carried exact records in sync with their points.
-<<<<<<< HEAD
-pub(super) fn move_drawn_points_checked(sk: &mut solidcraft_sketch::Sketch, cmd: &str, moves: &[(String, usize, Vec3)]) -> Result<usize> {
-    if let Some((wire, index, _)) = moves.iter().find(|(w, i, _)| sk.wire_point_fixed(&WirePoint { wire: w.clone(), index: *i })) {
-        return Err(bad(cmd, format!("`{wire}` point {index} is fixed, or joined to a fixed point (unfix it to move it)")));
-    }
-    let held_before = sk.wire_constraints_holding();
-    sk.move_drawn_points(moves)?;
-    if !held_before.is_empty() {
-        let held_after = sk.wire_constraints_holding();
-        if held_before.iter().any(|id| !held_after.contains(id)) {
-            return Err(bad(cmd, "the sketch's 3D constraints cannot hold the moved points there"));
-        }
-    }
-=======
 ///
 /// The selection moves as one rigid piece: a translation stays a translation and a turn keeps
 /// every length, and where the 3D constraints allow only part of the motion (a line held
@@ -1804,7 +1759,6 @@ pub(super) fn move_drawn_points_checked(sk: &mut solidcraft_sketch::Sketch, cmd:
         return Err(bad(cmd, format!("`{wire}` point {index} is fixed, or joined to a fixed point (unfix it to move it)")));
     }
     sk.move_drawn_points_towards(moves)?;
->>>>>>> nguyenhien
     Ok(moves.len())
 }
 

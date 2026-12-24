@@ -330,10 +330,7 @@ fn a_rebuilt_history_that_cannot_be_inserted_falls_back_to_solids() {
         edge_names: Vec::new(),
         face_names: Vec::new(),
         plain_face_names: false,
-<<<<<<< HEAD
-=======
         piece_face_names: false,
->>>>>>> nguyenhien
         participants: Vec::new(),
         shell_piece_order: false,
         kernel_piece_order: false,
@@ -341,10 +338,7 @@ fn a_rebuilt_history_that_cannot_be_inserted_falls_back_to_solids() {
         name_kept_by: None,
         section_face_order: false,
         plate_face_history: false,
-<<<<<<< HEAD
-=======
         closed_surface_models: false,
->>>>>>> nguyenhien
         pattern_names_in_order: false,
         made_component: None,
         link_faces: Vec::new(),
@@ -758,8 +752,6 @@ fn iges_round_trip_preserves_a_translated_y_axis_cylinder() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
-<<<<<<< HEAD
-=======
 
 /// A Creo file with a version number names its component and the design it opens as without the
 /// version or the extension, opened or inserted.
@@ -776,4 +768,3 @@ fn a_versioned_creo_file_is_named_without_its_version() {
     assert_eq!(reply["component_name"], "plate", "{reply}");
     let _ = std::fs::remove_dir_all(dir);
 }
->>>>>>> nguyenhien

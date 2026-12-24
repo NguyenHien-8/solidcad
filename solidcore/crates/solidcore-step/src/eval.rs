@@ -1,11 +1,4 @@
 //! Points on STEP curves and surfaces, in STEP's own parameterisation (ISO 10303-42), so tests
-<<<<<<< HEAD
-//! and the topology reader can check that vertices lie on their curves. `None` for a parameter
-//! the geometry is not defined at, or for geometry too inconsistent to evaluate.
-
-use crate::geom::{BSplineCurve, BSplineSurface, Curve, P3, Surface, add, cross, dot, norm, scale, sub};
-use solidcore::math::det;
-=======
 //! and the topology reader can check that vertices lie on their curves, and so the writer can say
 //! whether a B-spline is closed. `None` for a parameter the geometry is not defined at, or for
 //! geometry too inconsistent to evaluate.
@@ -13,7 +6,6 @@ use solidcore::math::det;
 use crate::geom::{BSplineCurve, BSplineSurface, Curve, Logical, P3, Surface, add, cross, dot, norm, scale, sub};
 use solidcore::math::det;
 use solidcore::nurbs::math::gamma;
->>>>>>> nguyenhien
 
 /// Every knot repeated by its multiplicity, for `points` control points of degree `degree`:
 /// `None` unless there are more points than the degree and the multiplicities add up to
@@ -51,9 +43,6 @@ fn span(u: &[f64], degree: usize, n: usize, t: f64) -> Option<usize> {
 
 /// De Boor on homogeneous points `[x·w, y·w, z·w, w]`.
 fn de_boor(u: &[f64], degree: usize, ctrl: &[[f64; 4]], t: f64) -> Option<[f64; 4]> {
-<<<<<<< HEAD
-    let k = span(u, degree, ctrl.len(), t)?;
-=======
     de_boor_in(u, degree, ctrl, t, span(u, degree, ctrl.len(), t)?)
 }
 
@@ -62,7 +51,6 @@ fn de_boor_in(u: &[f64], degree: usize, ctrl: &[[f64; 4]], t: f64, k: usize) -> 
     if k < degree {
         return None;
     }
->>>>>>> nguyenhien
     let mut d: Vec<[f64; 4]> = (0..=degree).map(|j| ctrl.get(j + k - degree).copied()).collect::<Option<_>>()?;
     for r in 1..=degree {
         for j in (r..=degree).rev() {
@@ -90,9 +78,6 @@ fn homogeneous(p: P3, w: f64) -> [f64; 4] {
     [p[0] * w, p[1] * w, p[2] * w, w]
 }
 
-<<<<<<< HEAD
-impl BSplineCurve {
-=======
 /// The model tolerance as a distance: a tolerance that is not a finite number, or below 0, is
 /// none (0), so nothing is called closed that is not closed to its rounding.
 fn model_tolerance(tolerance: f64) -> f64 {
@@ -199,7 +184,6 @@ impl BSplineCurve {
         decide(gap_bounds(*a, 0.0, *b, 0.0), model_tolerance(tolerance))
     }
 
->>>>>>> nguyenhien
     /// Parameter range: from knot `degree` to knot `n` of the expanded knot vector.
     pub fn domain(&self) -> Option<(f64, f64)> {
         let u = expanded(&self.knots, &self.multiplicities, self.points.len(), self.degree)?;
@@ -217,8 +201,6 @@ impl BSplineCurve {
 }
 
 impl BSplineSurface {
-<<<<<<< HEAD
-=======
     /// `[u_closed, v_closed]` at the model's `tolerance`, given `gaps`: certified upper bounds on
     /// the distance between the surface's two boundary curves in each direction (the kernel's
     /// `BSplineSurface::boundary_gap_bound`, over the whole of the other parameter, its rounding
@@ -279,7 +261,6 @@ impl BSplineSurface {
         [u, v]
     }
 
->>>>>>> nguyenhien
     pub fn point(&self, s: f64, t: f64) -> Option<P3> {
         let nu = self.points.len();
         let nv = self.points.first()?.len();

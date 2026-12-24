@@ -25,18 +25,12 @@
 //! otherwise, as upstream, the first side's, whatever its surface. There is no recursion.
 
 mod foot;
-<<<<<<< HEAD
-=======
 pub(crate) mod reach;
->>>>>>> nguyenhien
 
 use std::collections::BTreeMap;
 
 use super::shape_not_built;
-<<<<<<< HEAD
-=======
 use crate::blend::blend_corner::rollover::SeamEnd;
->>>>>>> nguyenhien
 use crate::blend::fillet_cliff_overflow::continued_surface;
 use crate::blend::fillet_corner::p1::face_by_two_edgeuses;
 use crate::blend::fillet_corner::p3::FilletCorner;
@@ -45,15 +39,6 @@ use crate::blend::fillet_geom::p1::{
     FilStatus, FilletBrep, FilletCornerId, FilletEdgeType, FilletGeomId, FilletVertex,
     FilletVertexType,
 };
-<<<<<<< HEAD
-use crate::blend::fillet_solver::p1::FilletSolver;
-use crate::blend::fillet_standard_solver::p1::VariableRadiusFs;
-use crate::blend::fillet_tangent_rollover::planar_section;
-use crate::curve::curve::{Curve, CurveKind};
-use crate::error::blend::CornerShape;
-use crate::error::{EntityRef, Result, SolidError};
-use crate::intersect::point_class::PointClassType;
-=======
 use crate::blend::fillet_solver::edge_section::edge_section;
 use crate::blend::fillet_solver::p1::{FilletSolver, FilletSolverOps};
 use crate::blend::fillet_standard_solver::p1::VariableRadiusFs;
@@ -63,7 +48,6 @@ use crate::error::blend::{BlendFailure, CornerInput, CornerShape, CornerStep};
 use crate::error::{EntityRef, Result, SolidError, SM_ERR_NULL_POINTER};
 use crate::intersect::point_class::PointClassType;
 use crate::intersect::surface_intersector::p1::SrfIndex;
->>>>>>> nguyenhien
 use crate::kernel::Kernel;
 use crate::math::{Point3, Vec3, EFF_ZERO};
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
@@ -83,8 +67,6 @@ fn invalid(reason: &'static str) -> SolidError {
     SolidError::invalid_input(OP, reason)
 }
 
-<<<<<<< HEAD
-=======
 /// Where a chamfer that runs on into its end face cannot end there, at `step`
 /// ([`BlendFailure::CornerUnbuildable`]).
 #[track_caller]
@@ -114,13 +96,10 @@ fn edge_of(b: &Brep, edgeuse: EdgeuseId) -> Result<EdgeId> {
     })
 }
 
->>>>>>> nguyenhien
 fn need<T>(value: Option<T>, reason: &'static str) -> Result<T> {
     value.ok_or_else(|| invalid(reason))
 }
 
-<<<<<<< HEAD
-=======
 /// A cylindrical wall keeps its circular sections when an end cap extends it.
 /// Recognise rational cylinders too, but certify the entire net before choosing
 /// natural continuation. Keep the original parametrisation for the cap's trims.
@@ -165,7 +144,6 @@ fn cylindrical_end_wall_proof(k: &Kernel, surface: &Surface) -> Result<bool> {
     }
 }
 
->>>>>>> nguyenhien
 /// A tangent end's rail can cross a natural boundary beyond the seam's trim.
 /// Continue parallel to that boundary, on which the rib starts.
 fn tangent_end_extension_sides(
@@ -888,12 +866,8 @@ impl SegmentFrame {
 ///   line toward R (its far end within the tolerance of the line, ahead of W) lies on the
 ///   segment and is not clear.
 ///
-<<<<<<< HEAD
-/// A curve of another kind, a 2D or non-finite net, or a weight not proved positive is not
-=======
 /// A circle or another conic is checked on its exact spline form, over the same parameters. A
 /// curve of another kind, a 2D or non-finite net, or a weight not proved positive is not
->>>>>>> nguyenhien
 /// proved.
 ///
 /// # Errors
@@ -921,15 +895,8 @@ fn edge_clear_of_segment(
             curve.evaluate_point(k, ivl.max())?,
         ]
     } else {
-<<<<<<< HEAD
-        let CurveKind::BSpline(base) = curve.kind() else {
-            return Ok(false);
-        };
-        let Some(nurb) = base.nurb.as_ref() else {
-=======
         // a circle or another conic is checked on its exact spline form, over the same parameters
         let Some(nurb) = curve.b_spline_base().and_then(|base| base.nurb.as_ref()) else {
->>>>>>> nguyenhien
             return Ok(false);
         };
         let (Some(&first), Some(&last)) = (nurb.knots().first(), nurb.knots().last()) else {
@@ -1334,8 +1301,6 @@ fn split_rolled_cap(
     Ok([first, second])
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#34108): an End whose two side edges lie on two end faces F0 and F1 (the faces
 /// across them from the blend) that meet at the vertex along a third edge N, a straight notch
 /// edge leaving the vertex away from the blend: a step's wall that turns from a plane into a
@@ -1545,7 +1510,6 @@ fn notch_split(
     )))
 }
 
->>>>>>> nguyenhien
 /// The live objects of the end of `SmFilletNx1Corner::MakeCornerTopology`.
 pub(crate) struct Nx1End<'a> {
     pub k: &'a Kernel,
@@ -1749,8 +1713,6 @@ pub struct Nx1GapCheck {
     pub other_side_edgeuse: Option<EdgeuseId>,
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream: an End at a vertex of four edges where one side edge is a tangent seam
 /// between the blend's face G and a wall W, the other side edge lies between the blend's
 /// other face F and an end face E, and the fourth edge is E's edge on W. So a chamfer on an
@@ -1953,7 +1915,6 @@ impl FilletCorner {
     }
 }
 
->>>>>>> nguyenhien
 fn pseudo_edge(edge: EdgeId) -> FilletObject {
     FilletObject::Topology(FilletBody::Pseudo, EntityRef::Edge(edge))
 }
@@ -1981,11 +1942,7 @@ impl FilletCorner {
         end_face: Option<FaceId>,
         extend_edge: Option<EdgeId>,
         turned_back: [Option<TurnedBack>; 2],
-<<<<<<< HEAD
-    ) -> Result<Option<crate::blend::blend_corner::rollover::SeamEnd>> {
-=======
     ) -> Result<Option<SeamEnd>> {
->>>>>>> nguyenhien
         let one_tangent = tangent_side[0] != tangent_side[1];
         if !(self.roll_over && mixed && one_tangent && turned_back.iter().all(Option::is_none)) {
             return Ok(None);
@@ -2071,8 +2028,6 @@ impl FilletCorner {
             extend_edge,
             turned_back,
         )?;
-<<<<<<< HEAD
-=======
         // Not upstream (#34108): the End's side edges on two faces meeting at the vertex along
         // a notch edge: the rib is split where it crosses the notch's line, its cap along it
         let seam = match seam {
@@ -2147,7 +2102,6 @@ impl FilletCorner {
                     .set_fillet_vertex_type(FilletVertexType::RailXEdgeuse);
             }
         }
->>>>>>> nguyenhien
 
         let start = self.vertices.first().copied();
         let end = self.vertices.get(1).copied();
@@ -2329,8 +2283,6 @@ impl FilletCorner {
                 .fillet_edge_mut(piece)?
                 .set_original_face(face.or(end_face));
         }
-<<<<<<< HEAD
-=======
         if square_end.is_some() {
             // its rib and cap are on that plane, not on the end face's surface continued: the
             // rib has no face of the target to be inserted on
@@ -2339,7 +2291,6 @@ impl FilletCorner {
                 pseudo.fillet_edge_mut(piece)?.set_original_face(None);
             }
         }
->>>>>>> nguyenhien
 
         // compute how much to extend the sideSurface to make sure it covers the 'hole'
         let has_turned_back = turned_back.iter().any(Option::is_some);
@@ -2365,9 +2316,6 @@ impl FilletCorner {
             // there depends on how its curvature differs from the rail's face across the
             // seam, which a linear (G1) extension would not keep (tangency-labs/smlib@856b54e).
             let tangent_end = mixed && (tangent_side[0] || tangent_side[1]);
-<<<<<<< HEAD
-            let extension = if tangent_end {
-=======
             // A cylindrical end wall is trimmed, not reshaped. This includes an
             // unlabelled rational cylinder: mirroring its circular boundary span
             // would move the neighbouring wall off its original cylinder.
@@ -2376,7 +2324,6 @@ impl FilletCorner {
                 "end face without surface",
             )?;
             let extension = if tangent_end || cylindrical_end_wall(k, end_surface)? {
->>>>>>> nguyenhien
                 crate::surface::extend::Continuity::Natural
             } else {
                 crate::surface::extend::Continuity::Tangent
@@ -2449,15 +2396,12 @@ impl FilletCorner {
                     Some(edge) => tangent_end_extension_sides(k, target, surface, face, edge)?,
                     _ => &BoxSide::ALL,
                 };
-<<<<<<< HEAD
-=======
                 self.end_extension = Some(reach::EndExtension {
                     face,
                     sides: extension_sides,
                     how: extension,
                     distance: ext_dist,
                 });
->>>>>>> nguyenhien
                 surface
                     .extended_sides(k, extension_sides, extension, ext_dist)?
                     .surface
@@ -2665,8 +2609,6 @@ impl FilletCorner {
                 self.edges = rotated;
             }
 
-<<<<<<< HEAD
-=======
             // Not upstream: a chamfer into a plane E past the seam in a plane W runs on into E
             // (`RunsIntoEndFace`): the cap's corner leaves the vertex for E's edge on W, its
             // edges from there run in W and E
@@ -2705,7 +2647,6 @@ impl FilletCorner {
                 }
             }
 
->>>>>>> nguyenhien
             // When endFace connects to more than the filletSurface and 1 other Face,
             // check for gaps
             // Not upstream (#10876): the End across the cliff's tangent seam keeps S, and
@@ -2755,8 +2696,6 @@ mod tests {
     use crate::topology::{edge, Brep, EdgeId, VertexId};
 
     #[test]
-<<<<<<< HEAD
-=======
     fn recognition_error_falls_back_to_tangent_and_round_builds() {
         use crate::blend::fillet_executive::api::fillet_edges;
         use crate::error::SolidError;
@@ -2809,7 +2748,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_sloped_trim_does_not_become_constant_when_its_endpoints_round() {
         let origin = Point3::new(0.0, 1.0, 0.0);
         let horizontal = Line::infinite(origin, Vec3::X, 2, false);

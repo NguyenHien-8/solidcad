@@ -38,26 +38,15 @@
 //! parameters to its domain, so a foot past the domain is not a surface point: the point
 //! at the clamped parameters is, at most `du su |X| + dv sv |Y|` from it on a plane (`du`,
 //! `dv` how far the box's coordinates reach past the domain, `su`, `sv` the scales) and
-<<<<<<< HEAD
-//! `dv (|Z| + |T|)` on a cone (its height past the domain; the angular domain must be a
-//! whole turn, else nothing is proved).
-=======
 //! `dv (|Z| + |T| (1 + r))` on a cone (its height past the domain, `r` its frame's residual,
 //! below: the angular domain must be a whole turn, else nothing is proved).
->>>>>>> nguyenhien
 //!
 //! **Cone frames** (the slack). The cone is taken about its stored `Z` (its height
 //! `v = (x - O) . Z / |Z|^2`), its circles of radius `R(v)` across it. The placement's
 //! `X`, `Y`, `Z` are enclosed off orthonormal by a residual `r` (the magnitudes of their
-<<<<<<< HEAD
-//! dot products and squared lengths less 1), refused past [`FRAME_ULPS`] ulps. The
-//! allowance added is `8 r (|R| + |v| + |x - O|)`, enclosed with outward rounding; it holds
-//! for every residual `r <= 1e-3` (far above the ulps allowed), with no term dropped:
-=======
 //! dot products and squared lengths less 1), refused past [`MAX_FRAME_RESIDUAL`]. The
 //! allowance added is `8 r (|R| + |v| + |x - O|)`, enclosed with outward rounding; it holds
 //! for every residual `r <= 1e-3`, with no term dropped:
->>>>>>> nguyenhien
 //!
 //! - `F` measures `x` against the ideal point `Q = O + v Z + R(v) w` at the same height
 //!   (`v Z` is `x`'s exact projection on the axis), `w` the unit direction of `x`'s part
@@ -71,11 +60,6 @@
 //!   `c_p(u) = lambda w`, `lambda > 0`. Then `|lambda^2 - 1| <= 2 r + 4 r^2 / (1 - r)` and
 //!   `|lambda - 1| <= |lambda^2 - 1|`, so `|c(u) - w| <= |c . Zh| + |lambda - 1| <=
 //!   (2 / sqrt(1 - r) + 2 + 4 r / (1 - r)) r < 5 r` for `r <= 1e-3`.
-<<<<<<< HEAD
-//! - So `x` is within `|F(x)| + 5 r |R(v)|` of the surface, and `8 r (|R| + |v| + |x -
-//!   O|)` (with `|R|` enclosed over the box) is at least `5 r |R(v)|`.
-//!
-=======
 //! - A height clamped `dv` away moves `P(u)` by `dv (Z + T c(u))`, and `|c| <= sqrt(1 + 2 r)
 //!   <= 1 + r`: at most `dv (|Z| + |T| (1 + r))`.
 //! - So `x` is within `|F(x)| + 5 r |R(v)|` of the surface, and `8 r (|R| + |v| + |x -
@@ -95,7 +79,6 @@
 //! that is not proved the curve is bounded in world coordinates as above, with every segment
 //! it had: what is proved there still is.
 //!
->>>>>>> nguyenhien
 //! The surface is taken as its formula with the stored axes; the rounding of its own
 //! evaluation is not bounded (as for planes). The semi-angle's tangent is taken within
 //! two ulps of the libm value.
@@ -107,21 +90,14 @@
 
 use super::{add, charge, cross, norm_up, scale, sub, FIRST_SEGMENTS, IV3, MAX_DEPTH, OP};
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
-<<<<<<< HEAD
-use crate::blend::fillet_section::interval::{round_up, Ivl};
-=======
 use crate::blend::fillet_section::interval::{round_down, round_up, Ivl};
->>>>>>> nguyenhien
 use crate::blend::fillet_section::series::V3;
 use crate::error::Result;
 use crate::geom::extent1d::Extent1d;
 use crate::geom::extent2d::Extent2d;
 use crate::kernel::Kernel;
 use crate::math::Vec3;
-<<<<<<< HEAD
-=======
 use crate::surface::cone::Cone;
->>>>>>> nguyenhien
 use crate::surface::surface::p2::SurfaceKind;
 use crate::surface::surface::Surface;
 
@@ -134,11 +110,6 @@ pub(super) enum Path<'c> {
     Segment([IV3; 2]),
 }
 
-<<<<<<< HEAD
-/// The most a cone's frame may be off orthonormal, in units of `f64::EPSILON`: each
-/// enclosed `X . Y`, `X . Z`, `Y . Z`, `|X|^2 - 1`, `|Y|^2 - 1`, `|Z|^2 - 1`.
-const FRAME_ULPS: f64 = 4.0;
-=======
 /// The most a cone's frame may be off orthonormal: each enclosed `X . Y`, `X . Z`, `Y . Z`,
 /// `|X|^2 - 1`, `|Y|^2 - 1`, `|Z|^2 - 1`. It is the largest residual the allowance's
 /// derivation holds for (module docs), not a share of rounding: the allowance grows with the
@@ -146,7 +117,6 @@ const FRAME_ULPS: f64 = 4.0;
 /// rounded points is several ulps off, more so far from the origin (solidcraft#36774: a limit
 /// of 4 ulps refused a plain cylinder at x = 550, 4.000000000000001 ulps off).
 const MAX_FRAME_RESIDUAL: f64 = 1e-3;
->>>>>>> nguyenhien
 
 /// A plane or cone the check bounds in closed form (module docs).
 pub(super) enum Analytic {
@@ -175,11 +145,7 @@ pub(super) enum Analytic {
         /// The STEP heights the cone clamps its heights to; `None` when it evaluates out
         /// of bounds.
         heights: Option<Extent1d>,
-<<<<<<< HEAD
-        /// The frame's largest residual off orthonormal (at most [`FRAME_ULPS`] ulps).
-=======
         /// The frame's largest residual off orthonormal (at most [`MAX_FRAME_RESIDUAL`]).
->>>>>>> nguyenhien
         frame: f64,
     },
 }
@@ -251,29 +217,6 @@ impl Analytic {
                 })
             }
             SurfaceKind::Cone(c) => {
-<<<<<<< HEAD
-                let rev = c.rev();
-                let dom = rev.anal_uv_domain;
-                let turn = dom.u_max() - dom.u_min();
-                if turn.is_nan() || turn < 360.0 {
-                    return None;
-                }
-                let pos = rev.position();
-                let z = v3(pos.z_axis());
-                let zz = dot(z, z);
-                let t = c.tan_semi_angle();
-                if !(zz.lo > 0.0 && finite(zz) && t.is_finite() && c.base_radius().is_finite()) {
-                    return None;
-                }
-                let frame = frame_residual(&[v3(pos.x_axis()), v3(pos.y_axis()), z]);
-                // (the allowance's derivation needs `r <= 1e-3`; this is far below it)
-                if frame.is_nan() || frame > FRAME_ULPS * f64::EPSILON {
-                    return None;
-                }
-                // within two ulps of the libm tangent
-                let ulp = f64::EPSILON * t.abs();
-                let heights = (!rev.is_out_of_bounds_enabled()).then(|| dom.v_interval());
-=======
                 let (r0, t, heights) = cone_form(c)?;
                 let pos = c.rev().position();
                 let z = v3(pos.z_axis());
@@ -285,18 +228,12 @@ impl Analytic {
                 if frame.is_nan() || frame > MAX_FRAME_RESIDUAL {
                     return None;
                 }
->>>>>>> nguyenhien
                 Some(Self::Cone {
                     o: v3(pos.origin()),
                     z,
                     zz,
-<<<<<<< HEAD
-                    r0: Ivl::from(c.base_radius()),
-                    t: Ivl::checked(t - 2.0 * ulp, t + 2.0 * ulp),
-=======
                     r0,
                     t,
->>>>>>> nguyenhien
                     heights,
                     frame,
                 })
@@ -365,17 +302,10 @@ impl Analytic {
                     Some(h) => past(v, *h)?,
                     None => 0.0,
                 };
-<<<<<<< HEAD
-                // a clamped height moves the point `dv (|Z| + |T|)` at most; the frame's
-                // residual `r` puts the surface within `5 r |R|` of the ideal cone's
-                // point, bounded above by `8 r (|R| + |v| + |x - O|)` (module docs)
-                let zt = round_up(zz.sqrt().hi + t.mag());
-=======
                 // a clamped height moves the point `dv (|Z| + |T| (1 + r))` at most; the frame's
                 // residual `r` puts the surface within `5 r |R|` of the ideal cone's
                 // point, bounded above by `8 r (|R| + |v| + |x - O|)` (module docs)
                 let zt = round_up(zz.sqrt().hi + round_up(t.mag() * round_up(1.0 + frame)));
->>>>>>> nguyenhien
                 let r = (*r0 + *t * v).mag();
                 let size = round_up(round_up(r + v.mag()) + norm_up(q));
                 round_up(round_up(dv * zt) + round_up(8.0 * frame * size))
@@ -412,8 +342,6 @@ impl Analytic {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A cone's `R0`, its semi-angle's tangent and the STEP heights it clamps to (`None` when it
 /// evaluates out of bounds); `None` for a cone of partial turn or one not finite.
 fn cone_form(c: &Cone) -> Option<(Ivl, Ivl, Option<Extent1d>)> {
@@ -545,7 +473,6 @@ impl Local {
     }
 }
 
->>>>>>> nguyenhien
 /// A segment `[a, b]` of the curve enclosed: its end points, its points, and its first
 /// and second derivatives over it.
 struct Piece {
@@ -662,11 +589,6 @@ pub(super) fn on_analytic(
 
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-    use super::*;
-    use crate::math::det;
-
-=======
     use super::super::norm_down;
     use super::*;
     use crate::math::det;
@@ -713,7 +635,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// The cone-frame allowance's lemma (module docs): for axes off orthonormal by a
     /// residual `r`, every unit direction `w` across `Z` is within `5 r` of some
     /// `c(u) = cos u X + sin u Y`, and the allowance `8 r (|R| + ...)` covers `5 r |R|`.

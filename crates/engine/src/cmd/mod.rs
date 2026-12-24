@@ -16,8 +16,6 @@ macro_rules! sketch_target_doc {
     };
 }
 
-<<<<<<< HEAD
-=======
 /// The params-doc note of the options every feature command shares (`FeatureCommon`, read by
 /// `features::add_feature`). `participants` is left out on purpose: the engine writes it itself
 /// when a feature is redefined.
@@ -46,7 +44,6 @@ macro_rules! feature_common_doc {
     };
 }
 
->>>>>>> nguyenhien
 /// A command that is designed and registered (id, toolbar place, icon, params doc) but not built
 /// yet. It is disabled with the reason, so the toolbar greys it and says why, and its `run`
 /// refuses too, however it is reached. `$issue` is the GitHub issue that tracks building it.
@@ -90,10 +87,7 @@ pub(crate) mod diagnostics;
 mod dogbone;
 mod drag_scope;
 mod drawing;
-<<<<<<< HEAD
-=======
 pub(crate) use drawing::resolve_view_label;
->>>>>>> nguyenhien
 mod drawing_auto_mark;
 mod drawing_balloon;
 mod drawing_break;
@@ -168,10 +162,7 @@ pub(crate) use construct::picked_plane_in;
 pub use construct::picked_plane_refs;
 pub(crate) use construct::picked_point_in;
 pub use construct::picked_point_refs;
-<<<<<<< HEAD
-=======
 pub use construct::point_has_other_side;
->>>>>>> nguyenhien
 pub(crate) use construct::stored_axis_key;
 pub use construct_auto::construct_method;
 pub use construct_auto::construct_methods;
@@ -180,17 +171,11 @@ pub use control_net::NetOverlay;
 pub use design_link::LinkProblem;
 pub use design_link::LinkState;
 pub use design_link::component_link_open_warning;
-<<<<<<< HEAD
-pub use drawing_dimension::Outline as DrawingOutline;
-pub use drawing_dimension::picked_outline as drawing_picked_outline;
-pub use drawing_dimension::preview_scene as drawing_dimension_preview;
-=======
 pub use drawing_dimension::DimensionDrag;
 pub use drawing_dimension::Outline as DrawingOutline;
 pub use drawing_dimension::picked_outline as drawing_picked_outline;
 pub use drawing_dimension::preview_scene as drawing_dimension_preview;
 pub use drawing_dimension::preview_snaps as drawing_dimension_preview_snaps;
->>>>>>> nguyenhien
 pub(crate) use drawing_note::alone_on_view as note_alone_on_view;
 pub(crate) use drawing_sketch::refuse_outside_drawing;
 pub use drawing_ui::{icon as drawing_icon, pending_icon as drawing_pending_icon};
@@ -235,10 +220,7 @@ pub(crate) use features::mixed_picks as mixed_profile_picks;
 pub(crate) use features::move_matrix_params;
 pub(crate) use features::plane_name_problem;
 pub(crate) use features::profiles as feature_profiles;
-<<<<<<< HEAD
-=======
 pub use features::root_placements;
->>>>>>> nguyenhien
 pub use features::shown_scope;
 pub use features::shown_scope_for;
 pub use features::sketch_join_target;
@@ -278,16 +260,11 @@ pub use gears::gear_diameters;
 pub use inspect::color_param;
 pub use join_pieces::Addition;
 pub use join_pieces::addition;
-<<<<<<< HEAD
-pub use joints::MAX_REACH_JOINTS;
-pub use joints::drive_preview;
-=======
 pub use joints::FRAME_BUDGET;
 pub use joints::MAX_REACH_JOINTS;
 pub use joints::automatic_joint_name;
 pub use joints::drive_preview;
 pub use joints::joint_name_for_kind;
->>>>>>> nguyenhien
 pub use joints::posed_joints;
 pub use joints::reach_from;
 pub use joints::reach_preview;
@@ -306,11 +283,7 @@ pub use shaft_spline::SplineRefusal;
 pub use shaft_spline::shaft_spline_preview;
 pub use sketch::dimension_roles;
 pub(crate) use sketch::face::face_pick_form;
-<<<<<<< HEAD
-pub(crate) use sketch::finish_model_edit;
-=======
 pub(crate) use sketch::{finish_model_edit, qualify_selected_sketch_points};
->>>>>>> nguyenhien
 pub use sketch_3d::extend_wire_preview;
 pub use sketch_3d::trim_wire_piece;
 pub use sketch_construction::ConstructionLine;
@@ -366,13 +339,9 @@ pub(crate) mod inspect;
 mod intended_contacts;
 pub(crate) mod interference;
 pub(crate) mod joints;
-<<<<<<< HEAD
-mod libraries;
-=======
 pub mod kept_body;
 mod libraries;
 mod library_copy;
->>>>>>> nguyenhien
 mod limit_warnings;
 mod machinability;
 mod markups;
@@ -428,10 +397,7 @@ pub(crate) use measure_sel::measure_items;
 pub(crate) use measure_sel::{face_surface_of, shape_of};
 pub(crate) use measure_shape::Shape;
 pub(crate) use point_cloud::filters as point_cloud_filters;
-<<<<<<< HEAD
-=======
 pub(crate) use script::recorded_step_params;
->>>>>>> nguyenhien
 pub(crate) use script::step_params;
 mod package_flatten;
 mod panels;
@@ -539,10 +505,7 @@ pub mod family_support {
     pub use super::sketch_store::{active as active_sketch, read as read_sketch};
 }
 mod socket_reach;
-<<<<<<< HEAD
-=======
 mod solid_sweep;
->>>>>>> nguyenhien
 mod split_files;
 pub mod state;
 mod surface;
@@ -591,8 +554,6 @@ pub(crate) fn newly_failing_features(s: &Session, worked: &BTreeSet<u64>) -> Vec
         .collect()
 }
 
-<<<<<<< HEAD
-=======
 /// The joints (mates and constraints too) the solve cannot apply now, by id: a joint whose face,
 /// edge or origin no longer exists. Empty without joints, so a design without them pays nothing.
 pub(crate) fn failing_joint_ids(s: &Session) -> BTreeSet<u64> {
@@ -616,7 +577,6 @@ pub(crate) fn newly_failing_joints(s: &Session, before: &BTreeSet<u64>) -> Vec<c
         .collect()
 }
 
->>>>>>> nguyenhien
 /// [`newly_failing_features`] with the history rolled back: the features after the marker are
 /// not built, so the whole history is checked, as it was (`before_doc`, its model `before`) and as
 /// it is now (#3471).
@@ -887,10 +847,7 @@ impl CommandSpec {
             label: self.label,
             tab: self.tab,
             panel: self.panel,
-<<<<<<< HEAD
-=======
             ribbon: crate::ribbon::placements(self.id),
->>>>>>> nguyenhien
             icon: self.icon,
             shortcut: self.shortcut,
             params: self.params,
@@ -905,11 +862,6 @@ impl CommandSpec {
 #[derive(Clone, Debug, Serialize, schemars::JsonSchema)]
 pub struct CommandInfo {
     pub id: &'static str,
-<<<<<<< HEAD
-    pub label: &'static str,
-    pub tab: &'static str,
-    pub panel: &'static str,
-=======
     /// The command’s own label, not its ribbon caption.
     pub label: &'static str,
     pub tab: &'static str,
@@ -917,7 +869,6 @@ pub struct CommandInfo {
     pub panel: &'static str,
     /// Default built-in ribbon placements; empty when absent from the ribbon.
     pub ribbon: Vec<crate::ribbon::Placement>,
->>>>>>> nguyenhien
     pub icon: &'static str,
     pub shortcut: Option<&'static str>,
     pub params: &'static str,
@@ -1052,10 +1003,7 @@ fn gather_command_specs() -> Vec<&'static CommandSpec> {
     v.extend(family("cam"));
     v.extend(cell_grid::COMMANDS.iter());
     v.extend(living_hinge::COMMANDS.iter());
-<<<<<<< HEAD
-=======
     v.extend(solid_sweep::COMMANDS.iter());
->>>>>>> nguyenhien
     v.extend(tab_slot::COMMANDS.iter());
     v.extend(mesh::COMMANDS.iter());
     v.extend(construct_auto::COMMANDS.iter());
@@ -1117,10 +1065,7 @@ fn gather_command_specs() -> Vec<&'static CommandSpec> {
     v.extend(markups::COMMANDS.iter());
     v.extend(delete::COMMANDS.iter());
     v.extend(edit::COMMANDS.iter());
-<<<<<<< HEAD
-=======
     v.extend(kept_body::COMMANDS.iter());
->>>>>>> nguyenhien
     v.extend(selection::COMMANDS.iter());
     v.extend(named_selection::COMMANDS.iter());
     v.extend(clipboard::COMMANDS.iter());

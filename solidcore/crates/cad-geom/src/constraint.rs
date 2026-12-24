@@ -642,14 +642,11 @@ pub mod values {
         V::of([p.x, p.y, p.z])
     }
 
-<<<<<<< HEAD
-=======
     /// Three coordinate residuals holding a point at a line midpoint.
     pub fn midpoint<T: Num>(p: V<T>, a: V<T>, b: V<T>) -> [T; 3] {
         (p - (a + b).scale(T::num(0.5))).xyz()
     }
 
->>>>>>> nguyenhien
     /// Point-on-curve residuals: two operands define a line, three a circle.
     /// Malformed operand lists return a nonfinite residual for the solver to reject.
     pub fn point_on_curve<T: Num>(p: V<T>, curve: &[V<T>]) -> Vec<T> {
@@ -741,8 +738,6 @@ pub mod values {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a feasible target correction made measurable progress. The positional
 /// threshold is the caller's constraint acceptance tolerance, in the same units.
 pub fn target_progress(
@@ -810,14 +805,11 @@ pub fn rigid_anchors(points: &[[f64; 3]], tolerance: f64) -> Vec<usize> {
     out
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-<<<<<<< HEAD
-=======
     fn rigid_anchors_take_as_many_points_as_the_shape_spans() {
         let line = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [4.0, 0.0, 0.0]];
         assert_eq!(rigid_anchors(&line, 1e-9), vec![0, 2]);
@@ -875,7 +867,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn arc_midpoint_vanishes_on_chord_bisector_and_gives_signed_offset() {
         let s = V::<f64>::of([0.0, 0.0, 0.0]);
         let e = V::<f64>::of([6.0, 8.0, 0.0]);

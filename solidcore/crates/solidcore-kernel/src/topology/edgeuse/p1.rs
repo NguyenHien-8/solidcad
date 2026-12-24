@@ -255,8 +255,6 @@ pub fn loopuse_edgeuses(brep: &Brep, lu: LoopuseId) -> Result<Vec<EdgeuseId>> {
     crate::topology::loopuse::edgeuses(brep, lu, None, None)
 }
 
-<<<<<<< HEAD
-=======
 /// First edge use of an edge loop use (`None` for a vertex or unbuilt loop use).
 pub(crate) fn loopuse_start_edgeuse(brep: &Brep, lu: LoopuseId) -> Result<Option<EdgeuseId>> {
     Ok(match brep.loopuse(lu)?.start {
@@ -265,7 +263,6 @@ pub(crate) fn loopuse_start_edgeuse(brep: &Brep, lu: LoopuseId) -> Result<Option
     })
 }
 
->>>>>>> nguyenhien
 /// `SmLoopuse::GetShell` (unit `topology.loopuse`): the shell of the owning face use.
 ///
 /// # Errors
@@ -494,17 +491,6 @@ pub fn tolerance(brep: &Brep, eu: EdgeuseId) -> Result<f64> {
 
 // ---- mate and radial ------------------------------------------------------------------------
 
-<<<<<<< HEAD
-/// The primary edge use's orientation for [`mate`] / [`radial`] of a loop edge use.
-fn primary_orientation(brep: &Brep, eu: EdgeuseId) -> Result<OrientType> {
-    let e = brep
-        .edgeuse(eu)?
-        .edge
-        .ok_or_else(|| null("GetMate/GetRadial: edge use without edge"))?;
-    let prim = primary_edgeuse(brep, e)?
-        .ok_or_else(|| null("GetMate/GetRadial: edge without primary edge use"))?;
-    Ok(brep.edgeuse(prim)?.orientation)
-=======
 /// Shared implementation of [`mate`] (`is_mate = true`) and [`radial`] (`is_mate = false`)
 /// with a single `edgeuse(eu)` and `edge(e)` lookup and branchless ring wrap-around.
 fn mate_or_radial(brep: &Brep, eu: EdgeuseId, is_mate: bool) -> Result<Option<EdgeuseId>> {
@@ -550,7 +536,6 @@ fn mate_or_radial(brep: &Brep, eu: EdgeuseId, is_mate: bool) -> Result<Option<Ed
         i - 1
     };
     Ok(list.get(next_i).copied())
->>>>>>> nguyenhien
 }
 
 /// `GetMate`: the oppositely oriented edge use on the face's other side; the next
@@ -561,18 +546,7 @@ fn mate_or_radial(brep: &Brep, eu: EdgeuseId, is_mate: bool) -> Result<Option<Ed
 /// [`SolidError::NotFound`] for a dangling id; [`SolidError::InvalidInput`] for a
 /// non-wire edge use without edge or primary edge use.
 pub fn mate(brep: &Brep, eu: EdgeuseId) -> Result<Option<EdgeuseId>> {
-<<<<<<< HEAD
-    if is_shell_edgeuse(brep, eu)? {
-        return edgeuse_next(brep, eu);
-    }
-    if primary_orientation(brep, eu)? == brep.edgeuse(eu)?.orientation {
-        edgeuse_next(brep, eu)
-    } else {
-        edgeuse_last(brep, eu)
-    }
-=======
     mate_or_radial(brep, eu, true)
->>>>>>> nguyenhien
 }
 
 /// `GetRadial`: the oppositely oriented edge use on the adjacent face; the next
@@ -582,18 +556,7 @@ pub fn mate(brep: &Brep, eu: EdgeuseId) -> Result<Option<EdgeuseId>> {
 ///
 /// As [`mate`].
 pub fn radial(brep: &Brep, eu: EdgeuseId) -> Result<Option<EdgeuseId>> {
-<<<<<<< HEAD
-    if is_shell_edgeuse(brep, eu)? {
-        return edgeuse_next(brep, eu);
-    }
-    if primary_orientation(brep, eu)? == brep.edgeuse(eu)?.orientation {
-        edgeuse_last(brep, eu)
-    } else {
-        edgeuse_next(brep, eu)
-    }
-=======
     mate_or_radial(brep, eu, false)
->>>>>>> nguyenhien
 }
 
 /// `IsStrut`: a loop edge use whose radial partner is its clockwise neighbour (the
@@ -745,22 +708,6 @@ pub enum UvTrimCurveArg {
     New(Box<Curve>),
 }
 
-<<<<<<< HEAD
-/// The edge use whose drop-curve record `GetDropCurveFail` reads: the edge use itself
-/// when it holds a UV trim curve or has no mate, else its mate.
-fn drop_curve_fail_slot(
-    brep: &Brep,
-    eu: EdgeuseId,
-    mate_eu: Option<EdgeuseId>,
-) -> Result<EdgeuseId> {
-    if brep.edgeuse(eu)?.uv_trim_curve.is_some() {
-        return Ok(eu);
-    }
-    Ok(mate_eu.unwrap_or(eu))
-}
-
-=======
->>>>>>> nguyenhien
 /// The handle a drop-curve record keeps for the edge use's B-rep (`GetBrep()`).
 pub(crate) fn brep_handle(b: &Brep, eu: EdgeuseId) -> Result<Option<ObjectHandle>> {
     Ok(brep(b, eu)?.map(|x| ObjectHandle {
@@ -808,15 +755,6 @@ pub fn set_uv_trim_curve(
     delete_old: bool,
     drop_curve_fail: Option<&mut DropCurveFail<ObjectHandle>>,
 ) -> Result<Option<Curve>> {
-<<<<<<< HEAD
-    // locals
-    let mate_eu = mate(b, eu)?;
-    let (old_present, old_slot) = {
-        let (c, owner) = uv_trim_curve(b, eu)?;
-        (c.is_some(), owner)
-    };
-    let fail_slot = drop_curve_fail_slot(b, eu, mate_eu)?;
-=======
     let mate_eu = mate(b, eu)?;
     set_uv_trim_curve_with_mate(
         b,
@@ -855,7 +793,6 @@ pub(crate) fn set_uv_trim_curve_with_mate(
     } else {
         mate_eu.unwrap_or(eu)
     };
->>>>>>> nguyenhien
 
     // no work - pUVTrimCurve already saved
     let same = match &curve {
@@ -1786,12 +1723,6 @@ pub fn faceuse_edgeuses(
     target_loops_only: bool,
     target_loops: Option<&[LoopId]>,
 ) -> Result<Vec<EdgeuseId>> {
-<<<<<<< HEAD
-    let mut out: Vec<EdgeuseId> = Vec::new();
-    for lu in faceuse_loopuses(b, fu, target_loops_only, target_loops)? {
-        for eu in loopuse_edgeuses(b, lu)? {
-            if !out.contains(&eu) {
-=======
     const LINEAR_DEDUP_LIMIT: usize = 32;
     let mut out: Vec<EdgeuseId> = Vec::new();
     let mut seen: Option<std::collections::HashSet<EdgeuseId>> = None;
@@ -1814,7 +1745,6 @@ pub fn faceuse_edgeuses(
                 }
             };
             if is_new {
->>>>>>> nguyenhien
                 out.push(eu);
             }
         }
@@ -2702,8 +2632,6 @@ mod tests {
         let mut small = Matrix::new(1, 1);
         assert!(e.evaluate(&[0.0, 0.0], &mut f, Some(&mut small)).is_err());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn mate_and_radial_match_reference_across_wire_lamina_manifold_and_errors() {
@@ -2882,5 +2810,4 @@ mod tests {
             Err(SolidError::NotFound { .. })
         ));
     }
->>>>>>> nguyenhien
 }

@@ -500,8 +500,6 @@ end_header
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn scan_align_picks_and_toggles_origins_on_the_previewed_cloud() {
         let mut h = Harness::new();
         let (cloud_id, tmp_dir) = insert_tilted_cloud(&mut h);
@@ -550,7 +548,6 @@ end_header
     }
 
     #[test]
->>>>>>> nguyenhien
     fn scan_align_dialog_previews_without_mutating_cancels_cleanly_and_applies_in_one_undo_step() {
         let mut h = Harness::new();
         let (cloud_id, tmp_dir) = insert_tilted_cloud(&mut h);

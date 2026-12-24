@@ -145,11 +145,7 @@ use crate::error::{Failure, Result, SolidError};
 use crate::geom::extent3d::Extent3d;
 use crate::geom::global_solver::{SolutionRequested, SolverOperation};
 use crate::geom::solution_array::{SolutionObject, SolutionType};
-<<<<<<< HEAD
-use crate::geom::tol::xsect_tol_3d_from_zones;
-=======
 use crate::geom::tol::{xsect_tol3d, xsect_tol_3d_from_zones};
->>>>>>> nguyenhien
 use crate::intersect::curve_class::p1::CurveClassification;
 use crate::intersect::curve_class::p2::ResetOptions;
 use crate::intersect::point_class::{
@@ -166,11 +162,7 @@ use crate::surface::surface::p2::TsectCurveType;
 use crate::topology::brep::validation::spatial::SpatialIndex;
 use crate::topology::proto_topology::p3::Mates;
 use crate::topology::proto_topology::{
-<<<<<<< HEAD
-    ProtoBrep, ProtoEdgeId, ProtoTopologyManager, ProtoVertexId,
-=======
     ProtoBrep, ProtoEdge, ProtoEdgeId, ProtoTopologyManager, ProtoVertex, ProtoVertexId,
->>>>>>> nguyenhien
 };
 use crate::EntityRef;
 
@@ -1853,16 +1845,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                                 span_boxes.insert(f, spans);
                             }
                         }
-<<<<<<< HEAD
-                        let parts = |f, b: &Extent3d, plane: Option<(Point3, Point3)>| match plane {
-                            Some(_) => Some(vec![*b]),
-                            None => span_boxes.get(&f).cloned().flatten(),
-                        };
-                        if let (Some(p1), Some(p2)) =
-                            (parts(f1, box1, plane1), parts(f2, box2, plane2))
-                        {
-                            if spans_apart(&p1, &p2, box1, box2, [plane1, plane2], tol, margin) {
-=======
                         let single1 = [*box1];
                         let single2 = [*box2];
                         let p1: Option<&[Extent3d]> = if plane1.is_some() {
@@ -1877,7 +1859,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                         };
                         if let (Some(p1), Some(p2)) = (p1, p2) {
                             if spans_apart(p1, p2, box1, box2, [plane1, plane2], tol, margin) {
->>>>>>> nguyenhien
                                 continue;
                             }
                         }
@@ -2033,10 +2014,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             .ok_or(invalid(OP_INTERSECT_TOPOLOGY, "no proto topology manager"))?
             .set_declared_contacts(contacts);
 
-<<<<<<< HEAD
-=======
         let mut found_intervals = false;
->>>>>>> nguyenhien
         for (f1, f2, are_coincident, mut fi, int_pts) in intersections {
             k.check_cancelled(OP_INTERSECT_TOPOLOGY)?;
             let mut coinc_pes = Vec::new();
@@ -2058,10 +2036,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 };
                 let num_ivls = cc1.size();
 
-<<<<<<< HEAD
-=======
                 found_intervals |= num_ivls > 0;
->>>>>>> nguyenhien
                 for ll in 0..num_ivls {
                     let mut ci1 = *cc1.at(ll)?;
                     let mut ci2 = *cc2.at(ll)?;
@@ -2145,8 +2120,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             .as_mut()
             .ok_or(invalid(OP_INTERSECT_TOPOLOGY, "no proto topology manager"))?;
 
-<<<<<<< HEAD
-=======
         // Not upstream (#33616): the face pairs met in curves, but every interval of them ended
         // on two vertices, one of each B-rep, farther apart than their tolerance, so none was
         // imprinted. Nothing would be classified and the merge would give an operand back
@@ -2158,7 +2131,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             )
             .into_error());
         }
->>>>>>> nguyenhien
         // Not upstream: proto vertices that a point's uncertainty region does not tell
         // apart are one (docs/booleans.md, "One point or two")
         mgr.combine_proto_vertices_with_incidence(k, &*brep)?;
@@ -2168,90 +2140,14 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
 
         // 1. for every ProtoEdge pair - split ProtoEdges at ProtoEdge/ProtoEdge XSects
         // (the list is re-read after each split: splitting appends proto edges).
-<<<<<<< HEAD
-        // Cache each proto edge's certified bounding box keyed by its current interval bits
-        // so disjoint curved pairs reject in O(1) without recomputing boxes or setting up
-        // `global_curve_intersect`.
-        let mut pe_boxes: std::collections::HashMap<ProtoEdgeId, (u64, u64, Option<Extent3d>)> =
-            std::collections::HashMap::new();
-        let mut ii = 0usize;
-        while ii < mgr.proto_edges().len() {
-            k.check_cancelled(OP_INTERSECT_TOPOLOGY)?;
-            let pe1 = *mgr
-                .proto_edges()
-                .get(ii)
-                .ok_or(invalid(OP_INTERSECT_TOPOLOGY, "proto edge list"))?;
-            let mut jj = ii + 1;
-            while jj < mgr.proto_edges().len() {
-                if mgr.proto_edge(pe1).is_none() {
-                    break;
-                }
-                let pe2 = *mgr
-                    .proto_edges()
-                    .get(jj)
-                    .ok_or(invalid(OP_INTERSECT_TOPOLOGY, "proto edge list"))?;
-                let mut cached_box = |pe: ProtoEdgeId| -> Result<Option<Extent3d>> {
-                    let Some(edge) = mgr.proto_edge(pe) else {
-                        return Ok(None);
-                    };
-                    let dom = edge.xsect_interval();
-                    let (min_b, max_b) = (dom.min().to_bits(), dom.max().to_bits());
-                    if let Some(&(c_min, c_max, bbox)) = pe_boxes.get(&pe) {
-                        if c_min == min_b && c_max == max_b {
-                            return Ok(bbox);
-                        }
-                    }
-                    let bbox = mgr.proto_edge_bounding_box(k, &*brep, pe)?;
-                    pe_boxes.insert(pe, (min_b, max_b, bbox));
-                    Ok(bbox)
-                };
-                let b1 = cached_box(pe1)?;
-                let b2 = cached_box(pe2)?;
-                // (status unchecked upstream; passed on here, WR-658)
-                let d = mgr.split_intersecting_proto_edges_with_boxes(k, brep, pe1, pe2, b1, b2)?;
-                deleted.extend(d);
-                if mgr.proto_edge(pe1).is_none() {
-                    break;
-                }
-                if mgr.proto_edge(pe2).is_some() {
-                    jj += 1;
-                }
-            }
-            if mgr.proto_edge(pe1).is_some() {
-                ii += 1;
-            }
-        }
-=======
         let (split_deleted, pe_boxes) = split_proto_edge_pairs(k, brep, mgr)?;
         deleted.extend(split_deleted);
->>>>>>> nguyenhien
 
         // 2. for every ProtoEdge/ProtoVertex pair - remove edge-less proto vertices
         // coincident with a proto edge (count backward: they are removed from the list;
         // `remove_coincident_no_edge_proto_vertex` never edits `proto_edges`, so snapshot
         // the list once outside the loop).
-<<<<<<< HEAD
-        let pes = mgr.proto_edges().to_vec();
-        let mut ii = mgr.proto_vertices().len();
-        while ii > 0 {
-            let pv = *mgr
-                .proto_vertices()
-                .get(ii - 1)
-                .ok_or(invalid(OP_INTERSECT_TOPOLOGY, "proto vertex list"))?;
-            for &pe in &pes {
-                // a failure is FALSE (the SmBoolean function's error return)
-                let removed =
-                    ignore_soft(mgr.remove_coincident_no_edge_proto_vertex(k, brep, pe, pv))?
-                        .unwrap_or(false);
-                if removed {
-                    break;
-                }
-            }
-            ii -= 1;
-        }
-=======
         remove_coincident_proto_vertices(k, &*brep, mgr, &pe_boxes)?;
->>>>>>> nguyenhien
 
         Ok(deleted)
     }
@@ -2306,14 +2202,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         }
 
         // the proto vertices noted as taking in two points across a face's seam
-<<<<<<< HEAD
-        let straddling: Vec<ProtoVertexId> = mgr.seam_straddles().iter().map(|s| s.pv).collect();
-
-        // the vertex pairs related here, with their proto vertex
-        let mut related: Vec<(O, O, ProtoVertexId)> = Vec::new();
-        let mut deleted_edges: Vec<O> = Vec::new();
-        let mut replaced_vertices: Vec<(O, O)> = Vec::new();
-=======
         let straddling: std::collections::BTreeSet<ProtoVertexId> =
             mgr.seam_straddles().iter().map(|s| s.pv).collect();
 
@@ -2325,24 +2213,17 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         let mut deleted_edges: std::collections::BTreeSet<O> = std::collections::BTreeSet::new();
         let mut replaced_vertices: std::collections::BTreeMap<O, O> =
             std::collections::BTreeMap::new();
->>>>>>> nguyenhien
         for (pv, t1, t2) in vertex_pairs {
             let (Some(mut v1), Some(mut v2)) = (t1, t2) else {
                 // WARN: Brep Topology not set.
                 continue;
             };
-<<<<<<< HEAD
-            let resolve = |mut v: O, map: &[(O, O)]| -> O {
-                while let Some(&(_, to)) = map.iter().find(|&&(from, _)| from == v) {
-                    v = to;
-=======
             let resolve = |mut v: O, map: &std::collections::BTreeMap<O, O>| -> O {
                 for _ in 0..=map.len() {
                     match map.get(&v) {
                         Some(&to) => v = to,
                         None => break,
                     }
->>>>>>> nguyenhien
                 }
                 v
             };
@@ -2356,12 +2237,8 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                     pv,
                     v1,
                     v2,
-<<<<<<< HEAD
-                    &related,
-=======
                     &related_by_v1,
                     &related_by_v2,
->>>>>>> nguyenhien
                     on_seam,
                     &edge_pairs,
                     &mut deleted_edges,
@@ -2372,12 +2249,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             }
             let r = self.relate(k, brep, Some(v1), Some(v2));
             if let (Ok(()), Some(pv)) = (&r, pv) {
-<<<<<<< HEAD
-                related.push((v1, v2, pv));
-            }
-            r?;
-        }
-=======
                 related_by_v1.entry(v1).or_default().push((v2, pv));
                 related_by_v2.entry(v2).or_default().push((v1, pv));
             }
@@ -2392,7 +2263,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             &mut deleted_edges,
             &mut replaced_vertices,
         )?;
->>>>>>> nguyenhien
         for (t1, t2) in edge_pairs {
             let (Some(e1), Some(e2)) = (t1, t2) else {
                 // WARN: Brep Topology not set.
@@ -2427,8 +2297,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream (#3514): for each pair of edges defined as one, with one end of each
     /// related to the other's, whether the other ends are two images of one vertex on one
     /// operand, and if so makes them one. Where an edge of one operand lies along a face of
@@ -2529,7 +2397,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// Whether `e1` and `e2` must stay unrelated.
     ///
     /// True only when all three hold: the ends are not exact vertex mates (in either
@@ -2698,14 +2565,9 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
     /// two points across a face's seam (`on_seam`, the seam-straddle notes) and the whole of
     /// the edge lies within the largest of the three tolerances of `v1`'s point: near a
     /// tangent touch, an edge's crossing and a seam's definition of one proto vertex imprint
-<<<<<<< HEAD
-    /// two vertices that far apart on that edge. Otherwise nothing changes and `Relate`
-    /// refuses the pair as before.
-=======
     /// two vertices that far apart on that edge. Elsewhere (#3514) the edge is squeezed only
     /// when it lies within the gap the proto vertex already took in (the code below says
     /// how). Otherwise nothing changes and `Relate` refuses the pair as before.
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -2719,34 +2581,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         pv: ProtoVertexId,
         v1: O,
         v2: O,
-<<<<<<< HEAD
-        related: &[(O, O, ProtoVertexId)],
-        on_seam: bool,
-        edge_pairs: &[(Option<O>, Option<O>)],
-        deleted_edges: &mut Vec<O>,
-        replaced_vertices: &mut Vec<(O, O)>,
-    ) -> Result<bool> {
-        let earlier_mate_of_v1 = related
-            .iter()
-            .find(|&&(a, b, p)| p == pv && a == v1 && b != v2)
-            .map(|&(_, b, p)| (b, p))
-            .or_else(|| {
-                related
-                    .iter()
-                    .find(|&&(a, b, _)| a == v1 && b != v2)
-                    .map(|&(_, b, p)| (b, p))
-            });
-        let earlier_mate_of_v2 = related
-            .iter()
-            .find(|&&(a, b, p)| p == pv && b == v2 && a != v1)
-            .map(|&(a, _, p)| (a, p))
-            .or_else(|| {
-                related
-                    .iter()
-                    .find(|&&(a, b, _)| b == v2 && a != v1)
-                    .map(|&(a, _, p)| (a, p))
-            });
-=======
         related_by_v1: &std::collections::BTreeMap<O, Vec<(O, ProtoVertexId)>>,
         related_by_v2: &std::collections::BTreeMap<O, Vec<(O, ProtoVertexId)>>,
         on_seam: bool,
@@ -2768,7 +2602,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 .or_else(|| entries.iter().find(|&&(a, _)| a != v1))
                 .copied()
         });
->>>>>>> nguyenhien
         // (survivor, vertex to delete, their B-rep, the vertex both are images of, its B-rep,
         //  proto vertex of the earlier mate)
         let (survivor, deleted, body, shared, shared_body, earlier_pv) =
@@ -2810,17 +2643,12 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             return Ok(false);
         }
         let mut grew_for_absorbed = false;
-<<<<<<< HEAD
-        for v in [survivor, deleted] {
-            let apart = at.distance(brep.vertex_point(v)?);
-=======
         // the farther of the two images from `shared`: the gap the proto vertex already took
         // in as one point
         let mut gap = 0.0_f64;
         for v in [survivor, deleted] {
             let apart = at.distance(brep.vertex_point(v)?);
             gap = max2(gap, apart);
->>>>>>> nguyenhien
             let local_tol = max2(shared_tol, tol_of(brep, v)?);
             let tol = max2(local_tol, absorbed_bound);
             // (a NaN distance is no evidence of one point)
@@ -2871,16 +2699,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             }
         }
 
-<<<<<<< HEAD
-        // A common edge is squeezed away, with any relation it has, only when the proto vertex
-        // straddles a seam, has a bounded absorbed ball, or two proto vertices already collapsed
-        // onto `shared` on the other operand, and only when the whole of the edge (and any paired
-        // closed-loop edge on `shared`) lies within that distance of `shared` (a bounding box of
-        // its curve over its interval). A longer edge between the two, or any common edge
-        // elsewhere, keeps them two vertices.
-        let common = brep.vertex_common_edges(survivor, deleted)?;
-        if !common.is_empty() && !on_seam && absorbed_bound <= 0.0 && !cross_pv {
-=======
         // A common edge is squeezed away, with any relation it has, only when the whole of the
         // edge (and any paired closed-loop edge on `shared`) lies within reach of `shared` (a
         // bounding box of its curve over its interval). When the proto vertex straddles a seam,
@@ -2898,21 +2716,17 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         let gap_reach = gap * 1.733 * (1.0 + gamma(8));
         // (a NaN or zero gap is no evidence of a sliver)
         if only_the_gap && !(gap_reach.is_finite() && gap_reach > 0.0) {
->>>>>>> nguyenhien
             return Ok(false);
         }
         let reach = max2(
             max3(shared_tol, tol_of(brep, survivor)?, tol_of(brep, deleted)?),
             absorbed_bound,
         );
-<<<<<<< HEAD
-=======
         let reach = if only_the_gap {
             min2(reach, gap_reach)
         } else {
             reach
         };
->>>>>>> nguyenhien
         let is_other_body = body == self.other.ok_or(invalid(OP_SET_RELS, "no other B-rep"))?;
         let mut shared_closed_loops: Vec<(O, O)> = Vec::new();
         for &e in &common {
@@ -2956,15 +2770,9 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             }
         }
         let deleted_edge = brep.brep_combine_coincident_vertices(k, body, survivor, deleted)?;
-<<<<<<< HEAD
-        replaced_vertices.push((deleted, survivor));
-        if let Some(e) = deleted_edge {
-            deleted_edges.push(e);
-=======
         replaced_vertices.entry(deleted).or_insert(survivor);
         if let Some(e) = deleted_edge {
             deleted_edges.insert(e);
->>>>>>> nguyenhien
             // (the squeezed edge has no other face of its own to keep: drop its mate)
             if let Some(m) = self.other_mate(Some(e)) {
                 self.remove_relationship(Some(e), Some(m))?;
@@ -2983,11 +2791,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                     self.remove_relationship(Some(m), Some(partner))?;
                 }
                 brep.brep_delete_edge(k, shared_body, partner)?;
-<<<<<<< HEAD
-                deleted_edges.push(partner);
-=======
                 deleted_edges.insert(partner);
->>>>>>> nguyenhien
             }
         }
 
@@ -3683,33 +3487,16 @@ fn coincidence_unresolved(cause: SolidError) -> SolidError {
 /// manager's destructor would be a different use-after-free and is not flagged (no
 /// such path exists in source for these operations).
 fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bool {
-<<<<<<< HEAD
-    let mut lists: Vec<(ProtoVertexId, Vec<ProtoEdgeId>)> = Vec::new();
-    for &pv in mgr.proto_vertices() {
-        if lists.iter().all(|(v, _)| *v != pv) {
-            if let Some(v) = mgr.proto_vertex(pv) {
-                lists.push((pv, v.proto_edges().to_vec()));
-=======
     let mut lists: std::collections::BTreeMap<ProtoVertexId, Vec<Option<ProtoEdgeId>>> =
         std::collections::BTreeMap::new();
     for &pv in mgr.proto_vertices() {
         if let std::collections::btree_map::Entry::Vacant(slot) = lists.entry(pv) {
             if let Some(v) = mgr.proto_vertex(pv) {
                 slot.insert(v.proto_edges().iter().copied().map(Some).collect());
->>>>>>> nguyenhien
             }
         }
     }
     let mut unlist = |pv: Option<ProtoVertexId>, pe: ProtoEdgeId| {
-<<<<<<< HEAD
-        if let Some((_, l)) = lists.iter_mut().find(|(v, _)| Some(*v) == pv) {
-            if let Some(i) = l.iter().position(|&e| e == pe) {
-                l.remove(i);
-            }
-        }
-    };
-    let mut freed: Vec<ProtoEdgeId> = Vec::new();
-=======
         if let Some(l) = pv.and_then(|pv| lists.get_mut(&pv)) {
             if let Some(slot) = l.iter_mut().find(|e| **e == Some(pe)) {
                 *slot = None;
@@ -3717,7 +3504,6 @@ fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bool {
         }
     };
     let mut freed: std::collections::BTreeSet<ProtoEdgeId> = std::collections::BTreeSet::new();
->>>>>>> nguyenhien
     for &pe in mgr.proto_edges() {
         // (a second listing is a second delete of the same edge, skipped as `destroy`)
         if freed.contains(&pe) {
@@ -3726,11 +3512,7 @@ fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bool {
         let Some(edge) = mgr.proto_edge(pe) else {
             continue;
         };
-<<<<<<< HEAD
-        freed.push(pe);
-=======
         freed.insert(pe);
->>>>>>> nguyenhien
         let (start, end) = (edge.start_proto_vertex(), edge.end_proto_vertex());
         unlist(start, pe);
         if end != start {
@@ -3738,13 +3520,8 @@ fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bool {
         }
     }
     lists
-<<<<<<< HEAD
-        .iter()
-        .any(|(_, l)| l.iter().any(|e| freed.contains(e)))
-=======
         .values()
         .any(|l| l.iter().flatten().any(|e| freed.contains(e)))
->>>>>>> nguyenhien
 }
 
 /// Not upstream: splits each line edge of `edge_brep` at the drop of every vertex of
@@ -3773,8 +3550,6 @@ fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
     vertex_brep: O,
     edge_brep: O,
 ) -> Result<Vec<(O, O)>> {
-<<<<<<< HEAD
-=======
     // Collect vertex_brep's vertices first so edges far outside their overall box skip
     // SpatialIndex construction (preserving exact vertex error/cancel behavior if none).
     let mut verts: Vec<(O, Point3, f64)> = Vec::new();
@@ -3806,37 +3581,23 @@ fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
         verts.push((v, point, v_zone));
     }
 
->>>>>>> nguyenhien
     // the other operand's line edges (each with the pieces splits have made of it so far)
     // and their zone tolerances
     let mut pieces: Vec<(Vec<O>, f64)> = Vec::new();
     let mut boxes = Vec::new();
     let mut widest = 0.0_f64;
-<<<<<<< HEAD
-=======
     let mut all_edge_zones_finite = true;
     let mut any_line_edge = false;
->>>>>>> nguyenhien
     for e in brep.brep_edges(edge_brep)? {
         let Some((curve, ivl)) = line_edge(&*brep, e) else {
             continue;
         };
-<<<<<<< HEAD
-=======
         any_line_edge = true;
->>>>>>> nguyenhien
         let ends = (
             curve.evaluate_point(k, ivl.min())?,
             curve.evaluate_point(k, ivl.max())?,
         );
         let zone = object_zone_tol_3d(k, &*brep, Some(e))?;
-<<<<<<< HEAD
-        widest = widest.max(zone);
-        boxes.push(Some(Extent3d::from_points(ends.0, ends.1)));
-        pieces.push((vec![e], zone));
-    }
-    if pieces.is_empty() {
-=======
         let edge_box = Extent3d::from_points(ends.0, ends.1);
         let finite_edge = ends.0.x.is_finite()
             && ends.0.y.is_finite()
@@ -3867,18 +3628,10 @@ fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
         if any_line_edge && !verts.is_empty() {
             k.check_cancelled(OP_INSERT_RELATE)?;
         }
->>>>>>> nguyenhien
         return Ok(Vec::new());
     }
     let search = SpatialIndex::new(boxes);
     let mut pairs = Vec::new();
-<<<<<<< HEAD
-    for v in brep.brep_vertices(vertex_brep)? {
-        k.check_cancelled(OP_INSERT_RELATE)?;
-        let point = brep.vertex_point(v)?;
-        let v_zone = object_zone_tol_3d(k, &*brep, Some(v))?;
-        let reach = xsect_tol_3d_from_zones(k, v_zone, widest);
-=======
     for (v, point, v_zone) in verts {
         k.check_cancelled(OP_INSERT_RELATE)?;
         let reach = if all_edge_zones_finite {
@@ -3886,7 +3639,6 @@ fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
         } else {
             f64::NAN
         };
->>>>>>> nguyenhien
         let mut found = None;
         'lines: for ii in search.boxes_in_box(&Extent3d::from_points(point, point), reach) {
             let Some((subs, zone)) = pieces.get(ii) else {
@@ -4174,8 +3926,6 @@ fn spans_apart(
 /// How many pieces [`edge_piece_boxes`] cuts each edge's interval into.
 const EDGE_PIECES: usize = 16;
 
-<<<<<<< HEAD
-=======
 /// Minimum proto-edge count before building a [`SpatialIndex`] in Step 1 (PE×PE) and
 /// Step 2 (PV×PE) so tiny cuts (e.g. single-cylinder sequential cuts) pay zero index cost.
 const PE_SPATIAL_THRESHOLD: usize = 16;
@@ -4676,7 +4426,6 @@ fn remove_coincident_proto_vertices<O: ClassObject + SolutionObject + Ord>(
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// Not upstream: whether the whole of `edge` lies within `reach` of `at`, by a bounding
 /// box of its curve over its interval (false when there is no box; a NaN is not within).
 fn edge_within<O: ClassObject + SolutionObject + Ord>(
@@ -4731,8 +4480,6 @@ fn edge_piece_boxes<O: ClassObject + SolutionObject + Ord>(
         if !(lo.is_finite() && hi.is_finite() && lo <= hi) {
             return None;
         }
-<<<<<<< HEAD
-=======
         if let CurveKind::Line(line) = curve.kind() {
             let start = line.evaluate_point(lo);
             let end = line.evaluate_point(hi);
@@ -4770,7 +4517,6 @@ fn edge_piece_boxes<O: ClassObject + SolutionObject + Ord>(
             }
             continue;
         }
->>>>>>> nguyenhien
         for i in 0..EDGE_PIECES {
             let at = |j: usize| lo + (hi - lo) * j as f64 / EDGE_PIECES as f64;
             let piece = crate::geom::extent1d::Extent1d::from_min_max(at(i), at(i + 1));
@@ -4841,16 +4587,6 @@ fn clip_to_slab(b: &Extent3d, (origin, n): (Point3, Point3), margin: f64) -> Opt
         };
         Point3::new(at(0), at(1), at(2))
     };
-<<<<<<< HEAD
-    let corners: Vec<(Point3, f64)> = (0..8)
-        .map(|c| (corner(c), (corner(c) - origin).dot(n)))
-        .collect();
-    if corners
-        .iter()
-        .any(|(p, d)| !(p.x.is_finite() && p.y.is_finite() && p.z.is_finite() && d.is_finite()))
-    {
-        return Some(*b);
-=======
     let corners: [(Point3, f64); 8] = core::array::from_fn(|c| {
         let p = corner(c);
         (p, (p - origin).dot(n))
@@ -4877,7 +4613,6 @@ fn clip_to_slab(b: &Extent3d, (origin, n): (Point3, Point3), margin: f64) -> Opt
         {
             return Some(*b);
         }
->>>>>>> nguyenhien
     }
     let mut out: Option<Extent3d> = None;
     let mut add = |p: Point3| match &mut out {
@@ -5054,8 +4789,6 @@ mod tests {
         let port = coincidence_unresolved(SolidError::PreparationRequired { operation: "glue" });
         assert!(port.is_port_failure() && !port.is_status_answer());
     }
-<<<<<<< HEAD
-=======
 
     /// Reference heap-based `clip_to_slab` matching the pre-optimization implementation for
     /// bit-exact parity testing of the stack + fast-exit path across inside, outside,
@@ -5719,5 +5452,4 @@ mod tests {
             Err(SolidError::Cancelled { .. })
         ));
     }
->>>>>>> nguyenhien
 }

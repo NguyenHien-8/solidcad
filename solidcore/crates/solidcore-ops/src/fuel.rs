@@ -20,13 +20,9 @@
 //!   measurement (tangency-labs/solidcore#3390).
 //! - **Callers** change it for the calls made inside [`within`]: [`Fuel::Times`] for a
 //!   "try harder" retry (no effect until calls have defaults), [`Fuel::Limit`] for an exact
-<<<<<<< HEAD
-//!   budget, [`Fuel::Unlimited`] for none.
-=======
 //!   budget, [`Fuel::Unlimited`] for none. [`counting`] measures the fuel spent by the calls
 //!   made inside it without imposing a limit of its own, keeping ordinary unlimited calls
 //!   outside it on their parallel path.
->>>>>>> nguyenhien
 //!   Work that starts threads hands them [`current`] and runs each [`within`] it.
 
 use std::cell::Cell;
@@ -80,10 +76,7 @@ pub fn default_limit(call: &str) -> Option<u64> {
 
 thread_local! {
     static CURRENT: Cell<Fuel> = const { Cell::new(Fuel::Default) };
-<<<<<<< HEAD
-=======
     static SPENT: Cell<Option<u64>> = const { Cell::new(None) };
->>>>>>> nguyenhien
 }
 
 /// Runs `f` with `fuel` over the ops calls it makes on this thread, putting back the fuel before
@@ -101,8 +94,6 @@ pub fn within<R>(fuel: Fuel, f: impl FnOnce() -> R) -> R {
     f()
 }
 
-<<<<<<< HEAD
-=======
 /// Runs `f` while counting the fuel units spent by the ops calls made on this thread, returning
 /// `f`'s result and the total units spent.
 ///
@@ -145,7 +136,6 @@ pub(crate) fn add_spent(units: u64) {
     });
 }
 
->>>>>>> nguyenhien
 /// How many polar boxes of surface patches the kernel computed on this thread so far: a count
 /// of work (each a pass over a patch's control net), the same on every machine. A test reads it
 /// before and after a call to see that call's work; counting changes nothing the kernel computes.
@@ -203,8 +193,6 @@ mod tests {
             assert_eq!(Fuel::Times(3).limit(call), Some(n * 3));
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn counting_scopes_nest_and_restore_on_panic() {
@@ -238,5 +226,4 @@ mod tests {
         assert!(panicked.is_err());
         assert!(!is_counting());
     }
->>>>>>> nguyenhien
 }

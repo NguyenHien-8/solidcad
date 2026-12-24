@@ -692,8 +692,6 @@ pub fn eased_pose(from: &Matrix, to: &Matrix, centre: [f64; 3], t: f64) -> Matri
     ]
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the axis-aligned bounding box `min..=max` straddles or touches the plane through
 /// `origin` with normal `normal` (within `tol` along `normal`).
 #[must_use]
@@ -749,7 +747,6 @@ pub fn canonical_pose_matrix(min: [f64; 3], max: [f64; 3], flip_z: bool) -> [[f6
     ]
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod eased_pose_tests {
     use super::*;

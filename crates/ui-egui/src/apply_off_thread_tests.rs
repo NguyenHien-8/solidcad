@@ -89,8 +89,6 @@ fn ok_computes_off_the_window_thread_saying_so_then_applies() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn pipe_keeps_its_path_while_ok_computes() {
     let mut h = Harness::new();
     let mut sketch = || {
@@ -116,7 +114,6 @@ fn pipe_keeps_its_path_while_ok_computes() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn cancel_while_computing_applies_nothing() {
     let mut h = square_on_a_block();
     let prepared = result(&h);
@@ -1521,17 +1518,10 @@ fn a_batch_of_readings_the_agent_cursor_acts_out_is_answered_beside_the_window()
     assert_eq!(h.app.session.undo.len(), twin.app.session.undo.len(), "the same history");
 }
 
-<<<<<<< HEAD
-/// A model render (`ui.render`) of the active design, with its bodies labelled or not, and of a
-/// design in a background tab: the desktop app draws it beside the window. The frames that take
-/// it answer nothing, the render waiting beside the window; its answer, once in, is the one the
-/// window gave drawing it itself, and so is its picture.
-=======
 /// A model render (`ui.render`) of the active design, with its bodies labelled or not or hidden
 /// for that picture only, and of a design in a background tab: the desktop app draws it beside
 /// the window. The frames that take it answer nothing, the render waiting beside the window; its
 /// answer, once in, is the one the window gave drawing it itself, and so is its picture.
->>>>>>> nguyenhien
 #[test]
 fn a_model_render_is_drawn_beside_the_window_as_the_window_drew_it() {
     use std::sync::{Arc, Mutex};
@@ -1547,10 +1537,7 @@ fn a_model_render_is_drawn_beside_the_window_as_the_window_drew_it() {
     h.app.session.settle_feature_checks(true);
     h.frames(1);
     let design = h.app.session.document_id.clone();
-<<<<<<< HEAD
-=======
     let undo = h.app.session.undo.len();
->>>>>>> nguyenhien
     let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-render-beside-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
@@ -1567,9 +1554,6 @@ fn a_model_render_is_drawn_beside_the_window_as_the_window_drew_it() {
     };
     // Other tests install their renderers for the whole process: a case drawn by two is drawn again.
     let renderer = || solidcraft_engine::capture::installed().map(|r| Arc::as_ptr(&r).cast::<()>().addr());
-<<<<<<< HEAD
-    for (case, extra) in [("active", json!({})), ("labelled", json!({"labels": "bodies"})), ("background", json!({"document": design}))] {
-=======
     let cases = [
         ("active", json!({})),
         ("labelled", json!({"labels": "bodies"})),
@@ -1577,7 +1561,6 @@ fn a_model_render_is_drawn_beside_the_window_as_the_window_drew_it() {
         ("background", json!({"document": design})),
     ];
     for (case, extra) in cases {
->>>>>>> nguyenhien
         if case == "background" {
             crate::documents::new_tab(&mut h.app);
             h.frames(1);
@@ -1630,15 +1613,12 @@ fn a_model_render_is_drawn_beside_the_window_as_the_window_drew_it() {
             assert!(picture("beside") == picture("here"), "{case}: another picture beside the window");
             break;
         }
-<<<<<<< HEAD
-=======
         if case == "hidden" {
             // Left out of that picture only: the design still shows it, with no undo step.
             let picture = |case: &str| std::fs::read(dir.join(format!("{case}-here.png"))).unwrap();
             assert!(picture("hidden") != picture("active"), "the hidden body is drawn");
             assert!(h.app.session.body_visible("Body1") && h.app.session.undo.len() == undo, "{:?}", h.app.session.visibility.hidden_bodies);
         }
->>>>>>> nguyenhien
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1751,8 +1731,6 @@ fn a_kernel_switch_builds_the_designs_again_off_the_window_thread() {
     assert!(!std::sync::Arc::ptr_eq(&hidden, &h.app.session.model.state()), "the design shown again was not built anew");
     h.step(&json!({"expect":{"bodies":1,"volume":1000}})).unwrap();
 }
-<<<<<<< HEAD
-=======
 
 /// An Undo offered by an earlier notice is dropped when OK adopts a computed result: left up, its
 /// button would undo what the dialog just made.
@@ -1774,4 +1752,3 @@ fn ok_that_adopts_a_computed_result_drops_an_earlier_notices_undo() {
         assert!(!h.app.status.as_ref().is_some_and(|(text, ..)| text.contains("an earlier move")), "{wait:?}: {:?}", h.app.status);
     }
 }
->>>>>>> nguyenhien

@@ -1212,8 +1212,6 @@ mod tests {
         assert_eq!(p1::faces(&body, None).unwrap().len(), 6);
     }
 
-<<<<<<< HEAD
-=======
     /// The reported line/arc prism: the cap round trims the radius 8 wall;
     /// it must not replace that wall by a tangent extension of its spline net.
     #[test]
@@ -1345,7 +1343,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     fn volume(k: &Kernel, body: &mut Brep) -> f64 {
         use crate::geom::attribute::{AttributeStore, ObjectKey};
         use crate::mass::integrator::properties::{brep_volume, PropertyAttributes};

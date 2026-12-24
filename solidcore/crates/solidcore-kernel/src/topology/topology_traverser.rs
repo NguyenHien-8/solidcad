@@ -41,18 +41,6 @@
 //! `ClosureTraversal` (WR-584). Its `std::unordered_map` side table becomes a vector indexed by face-use
 //! arena slot (lookups only, as the fork; no iteration).
 
-<<<<<<< HEAD
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
-
-use crate::error::topology::TopologyFailure;
-use crate::error::{Failure, Result, SolidError, SM_ERR_NULL_POINTER};
-use crate::geom::context::{MarkLock, MarkType};
-use crate::kernel::Kernel;
-use crate::math::Vec3;
-use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-use crate::query::edge::edge_faces;
-use crate::surface::surface::p8::HeldSolveCache;
-=======
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 use cad_geom::interval::Ivl;
@@ -70,18 +58,12 @@ use crate::nurbs::math::{NOW, NOZ};
 use crate::query::edge::edge_faces;
 use crate::surface::surface::p8::HeldSolveCache;
 use crate::surface::surface::SurfaceKind;
->>>>>>> nguyenhien
 use crate::topology::edgeuse::p1 as eu;
 use crate::topology::face::p2 as face;
 use crate::topology::topology::Topology;
 use crate::topology::{
-<<<<<<< HEAD
-    shell, vertex, vertexuse, Brep, EdgeId, EdgeuseId, FaceId, FaceuseId, ShellId, VertexId,
-    VertexuseId,
-=======
     shell, vertex, vertexuse, Brep, EdgeId, EdgeuseId, EdgeuseOwner, FaceId, FaceuseId, LoopuseId,
     LoopuseStart, ShellId, VertexId, VertexuseId, VertexuseOwner,
->>>>>>> nguyenhien
 };
 
 const OP: &str = "topology::topology_traverser";
@@ -103,14 +85,6 @@ pub enum Entity {
     Shell(ShellId),
 }
 
-<<<<<<< HEAD
-/// Topology mark records for one B-rep; retain across calls using the same context.
-///
-/// One optional record per arena slot of each entity kind, as upstream keeps the
-/// record in the object: lookups are indexed, not searched.
-#[derive(Debug, Clone, Default)]
-pub struct Marks([Vec<Option<Topology>>; 6]);
-=======
 /// Maximum entries kept in compact sparse storage per entity kind inside [`Marks`] before
 /// promoting to arena-indexed dense storage.
 const MARKS_SPARSE_LIMIT: usize = 32;
@@ -216,7 +190,6 @@ impl MarkTable {
 /// arena-indexed dense vector when a walk touches more than [`MARKS_SPARSE_LIMIT`] slots.
 #[derive(Debug, Clone, Default)]
 pub struct Marks([MarkTable; 6]);
->>>>>>> nguyenhien
 
 /// Mark access shared by face traversal and a production topology record store.
 /// Implementations must retain marks across calls under the same kernel context.
@@ -238,10 +211,7 @@ impl FaceTraversalMarks for Marks {
 
 impl Marks {
     /// The kind table and arena index of `entity`.
-<<<<<<< HEAD
-=======
     #[inline]
->>>>>>> nguyenhien
     fn slot(entity: Entity) -> (usize, usize) {
         match entity {
             Entity::Face(x) => (0, x.index() as usize),
@@ -254,20 +224,10 @@ impl Marks {
     }
 
     /// The record of `entity`, made default first if it has none.
-<<<<<<< HEAD
-    fn record_mut(&mut self, entity: Entity) -> Option<&mut Topology> {
-        let (kind, i) = Self::slot(entity);
-        let table = self.0.get_mut(kind)?;
-        if table.len() <= i {
-            table.resize(i + 1, None);
-        }
-        Some(table.get_mut(i)?.get_or_insert_with(Topology::default))
-=======
     #[inline]
     fn record_mut(&mut self, entity: Entity) -> Option<&mut Topology> {
         let (kind, i) = Self::slot(entity);
         self.0.get_mut(kind)?.get_or_insert_mut(i)
->>>>>>> nguyenhien
     }
 
     /// Import the caller's persistent topology record before traversal.
@@ -278,24 +238,6 @@ impl Marks {
     }
 
     /// The updated topology record, including marks written before an error.
-<<<<<<< HEAD
-    #[must_use]
-    pub fn record(&self, entity: Entity) -> Option<&Topology> {
-        let (kind, i) = Self::slot(entity);
-        self.0.get(kind)?.get(i)?.as_ref()
-    }
-
-    /// Whether `entity` carries the kernel's current `mark` value.
-    #[must_use]
-    pub fn is_marked(&self, k: &Kernel, entity: Entity, mark: MarkType) -> bool {
-        self.record(entity)
-            .copied()
-            .unwrap_or_default()
-            .is_marked(&k.context, mark)
-    }
-
-    /// Set `entity` to the kernel's current `mark` value.
-=======
     #[inline]
     #[must_use]
     pub fn record(&self, entity: Entity) -> Option<&Topology> {
@@ -315,7 +257,6 @@ impl Marks {
 
     /// Set `entity` to the kernel's current `mark` value.
     #[inline]
->>>>>>> nguyenhien
     pub fn mark(&mut self, k: &Kernel, entity: Entity, mark: MarkType) {
         if let Some(r) = self.record_mut(entity) {
             r.mark(Some(&k.context), mark);
@@ -506,8 +447,6 @@ pub fn collect_wire_edges(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Walks the edge uses of `lu` in CCW order without allocating, stopping early when
 /// `visit` returns `Ok(false)`. Mirrors `loopuse::ccw_walk`'s cycle guard and errors.
 fn for_each_loopuse_edgeuse(
@@ -562,7 +501,6 @@ fn for_each_loopuse_vertexuse(
     }
 }
 
->>>>>>> nguyenhien
 /// Traverse radial face-use connections. The mark is not incremented.
 /// Without `faceuses`, stop before marking the first mate of the seed.
 /// Returns whether the shell is closed, or a missing-link/id/`NoMark` error.
@@ -595,22 +533,14 @@ pub fn faceuse_traversal(
         }
         marks.mark(k, Entity::Faceuse(fu), mark);
         for &lu in &b.faceuse(fu)?.loopuses {
-<<<<<<< HEAD
-            for edgeuse in eu::loopuse_edgeuses(b, lu)? {
-=======
             for_each_loopuse_edgeuse(b, lu, |edgeuse| {
->>>>>>> nguyenhien
                 let radial = link(eu::radial(b, edgeuse)?, NO_RADIAL)?;
                 let neighbor = link(eu::faceuse(b, radial)?, NO_RADIAL_FACEUSE)?;
                 if !marks.is_marked(k, Entity::Faceuse(neighbor), mark) {
                     stack.push(neighbor);
                 }
-<<<<<<< HEAD
-            }
-=======
                 Ok(true)
             })?;
->>>>>>> nguyenhien
         }
     }
     Ok(closed)
@@ -619,25 +549,14 @@ pub fn faceuse_traversal(
 /// `SmFace::HasLaminaEdge` (CO-PORTED from `topology.face_p3`): whether any edge of the
 /// face is lamina.
 ///
-<<<<<<< HEAD
-=======
 /// Streams loop uses without allocating an intermediate edge vector and alternates from the
 /// back and front of the face use's loop list so sequential gluing in either direction finds
 /// an unglued lamina loop in O(1).
 ///
->>>>>>> nguyenhien
 /// # Errors
 ///
 /// Those of [`face_edges`] and the lamina test.
 pub fn has_lamina_edge(b: &Brep, f: FaceId) -> Result<bool> {
-<<<<<<< HEAD
-    for e in face_edges(b, f)? {
-        if eu::edge_is_lamina(b, e)? {
-            return Ok(true);
-        }
-    }
-    Ok(false)
-=======
     let Some(fu) = b.face(f)?.faceuse else {
         return Ok(false);
     };
@@ -670,7 +589,6 @@ pub fn has_lamina_edge(b: &Brep, f: FaceId) -> Result<bool> {
         })?;
     }
     Ok(found)
->>>>>>> nguyenhien
 }
 
 /// Check lamina edges before advancing the mark and traversing the face uses.
@@ -749,14 +667,9 @@ pub fn closure_traversal_from_both_sides(b: &Brep, start: FaceuseId) -> Result<b
 
             // for every faceuse->loopuse->edgeuse: the edgeuse's radial neighbour's faceuse
             let mut found = Vec::new();
-<<<<<<< HEAD
-            for &lu in &b.faceuse(fu)?.loopuses {
-                for edgeuse in eu::loopuse_edgeuses(b, lu)? {
-=======
             let mut met = false;
             for &lu in &b.faceuse(fu)?.loopuses {
                 for_each_loopuse_edgeuse(b, lu, |edgeuse| {
->>>>>>> nguyenhien
                     // a missing link fails, as in faceuse_traversal (the fork skips it)
                     let radial = link(eu::radial(b, edgeuse)?, NO_RADIAL)?;
                     let neighbor = link(eu::faceuse(b, radial)?, NO_RADIAL_FACEUSE)?;
@@ -766,11 +679,6 @@ pub fn closure_traversal_from_both_sides(b: &Brep, start: FaceuseId) -> Result<b
                             found.push(neighbor);
                         }
                         // the two searches meet: the mate is reachable, the shell is open
-<<<<<<< HEAD
-                        Some(other) if other != k => return Ok(false),
-                        Some(_) => {}
-                    }
-=======
                         Some(other) if other != k => {
                             met = true;
                             return Ok(false);
@@ -781,7 +689,6 @@ pub fn closure_traversal_from_both_sides(b: &Brep, start: FaceuseId) -> Result<b
                 })?;
                 if met {
                     return Ok(false);
->>>>>>> nguyenhien
                 }
             }
             if let Some(q) = queue.get_mut(k) {
@@ -817,8 +724,6 @@ pub fn faceuse_shell_replacement(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#6478): which of `asked` the shell joins to the vertex use `start`, taken out
 /// of `asked` and marked (with the vertex uses, vertices and faces joined to `start` that the
 /// walk reached). The walk grows from `start` and from each asked vertex at once, a step of
@@ -1076,7 +981,6 @@ impl Meeting {
     }
 }
 
->>>>>>> nguyenhien
 /// `sm_ShellConnectivity`: marks, depth first, every vertex use, vertex, face use and
 /// face that `shell` joins to `start`. Not upstream: each vertex of `asked` is taken
 /// out as it is marked, and the walk ends when that takes out the last of them. With
@@ -1089,17 +993,10 @@ impl Meeting {
 /// deleting the faces inside a union of a body of 10,000 faces walked it again for each
 /// face. With none asked the order is upstream's, which the lists of edge and face
 /// uses it fills keep.
-<<<<<<< HEAD
-fn shell_connectivity(
-    k: &Kernel,
-    b: &Brep,
-    marks: &mut (impl FaceTraversalMarks + ?Sized),
-=======
 fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
     k: &Kernel,
     b: &Brep,
     marks: &mut M,
->>>>>>> nguyenhien
     start: VertexuseId,
     shell: ShellId,
     mark: MarkType,
@@ -1110,14 +1007,6 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
     marks.mark(k, Entity::Vertexuse(start), mark);
     let breadth_first = !asked.is_empty();
     let mut stack = VecDeque::from([start]);
-<<<<<<< HEAD
-    while let Some(vu) = if breadth_first {
-        stack.pop_front()
-    } else {
-        stack.pop_back()
-    } {
-        let mut propagate = Vec::new();
-=======
     // For early-exit vertex-reachability walks (`breadth_first`), expand the current
     // vertex use's own loop immediately and defer a multi-loop face's other loops until
     // the immediate edge/vertex/own-loop frontier drains. This avoids scanning hundreds of
@@ -1156,7 +1045,6 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
         };
         let mut propagate = Vec::new();
         let mut own_lu: Option<LoopuseId> = None;
->>>>>>> nguyenhien
         let fu = if vertexuse::is_edge_vertexuse(b, vu)? {
             let e = link(vertexuse::edgeuse(b, vu)?, NO_EDGEUSE)?;
             if let Some(out) = edgeuses {
@@ -1170,22 +1058,14 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
                     stack.push_back(mate_vu);
                 }
             }
-<<<<<<< HEAD
-            if eu::is_loop_edgeuse(b, e)? {
-=======
             if let EdgeuseOwner::Loopuse(lu) = b.edgeuse(e)?.owner {
                 own_lu = lu;
->>>>>>> nguyenhien
                 vertexuse::faceuse(b, vu)?
             } else {
                 None
             }
-<<<<<<< HEAD
-        } else if vertexuse::is_loop_vertexuse(b, vu)? {
-=======
         } else if let VertexuseOwner::Loopuse(lu) = b.vertexuse(vu)?.owner {
             own_lu = lu;
->>>>>>> nguyenhien
             vertexuse::faceuse(b, vu)?
         } else {
             None
@@ -1210,11 +1090,7 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
             if asked.remove(&v) && asked.is_empty() {
                 return Ok(());
             }
-<<<<<<< HEAD
-            for next in vertex::vertexuses(b, v)? {
-=======
             for &next in &b.vertex(v)?.vertexuses {
->>>>>>> nguyenhien
                 if !marks.is_marked(k, Entity::Vertexuse(next), mark)
                     && vertexuse::shell(b, next)? == Some(shell)
                 {
@@ -1223,18 +1099,6 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
                 }
             }
         }
-<<<<<<< HEAD
-        for fu in propagate {
-            for &lu in &b.faceuse(fu)?.loopuses {
-                for next in face::loopuse_vertexuses(b, lu)? {
-                    let next = link(next, NO_LOOP_VERTEXUSE)?;
-                    if !marks.is_marked(k, Entity::Vertexuse(next), mark)
-                        && vertexuse::shell(b, next)? == Some(shell)
-                    {
-                        marks.mark(k, Entity::Vertexuse(next), mark);
-                        stack.push_back(next);
-                    }
-=======
         if breadth_first {
             if let Some(lu) = own_lu {
                 if expanded_loops.insert(lu) {
@@ -1257,7 +1121,6 @@ fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
             for fu in propagate {
                 for &lu in &b.faceuse(fu)?.loopuses {
                     push_loop_vertexuses(lu, marks, &mut stack)?;
->>>>>>> nguyenhien
                 }
             }
         }
@@ -1399,13 +1262,6 @@ pub(crate) fn shell_wire_split_check(
             }
         }
         for fu in propagate {
-<<<<<<< HEAD
-            for &lu in &b.faceuse(fu)?.loopuses {
-                for next in face::loopuse_vertexuses(b, lu)? {
-                    let next = link(next, NO_LOOP_VERTEXUSE)?;
-                    if seen_vu.get(other).is_some_and(|s| s.contains(&next)) {
-                        return Ok(WireSplitCheck::Connected);
-=======
             let mut connected = false;
             for &lu in &b.faceuse(fu)?.loopuses {
                 for_each_loopuse_vertexuse(b, lu, |next| {
@@ -1413,7 +1269,6 @@ pub(crate) fn shell_wire_split_check(
                     if seen_vu.get(other).is_some_and(|s| s.contains(&next)) {
                         connected = true;
                         return Ok(false);
->>>>>>> nguyenhien
                     }
                     if !seen_vu.get(side).is_some_and(|s| s.contains(&next))
                         && vertexuse::shell(b, next)? == Some(shell)
@@ -1425,13 +1280,10 @@ pub(crate) fn shell_wire_split_check(
                             q.push_back(next);
                         }
                     }
-<<<<<<< HEAD
-=======
                     Ok(true)
                 })?;
                 if connected {
                     return Ok(WireSplitCheck::Connected);
->>>>>>> nguyenhien
                 }
             }
         }
@@ -1517,21 +1369,6 @@ fn shell_walk(
     }
     lock.new_mark(std::slice::from_mut(&mut k.context))?;
     check_mark(lock.mark_type())?;
-<<<<<<< HEAD
-    for vu in vertex::vertexuses(b, start)? {
-        if vertexuse::shell(b, vu)? == Some(shell) {
-            shell_connectivity(
-                k,
-                b,
-                marks,
-                vu,
-                shell,
-                lock.mark_type(),
-                &mut edgeuses,
-                &mut faceuses,
-                asked,
-            )?;
-=======
     for &vu in &b.vertex(start)?.vertexuses {
         if vertexuse::shell(b, vu)? == Some(shell) {
             // the meeting walk when it can read every link it meets; else, and with nothing
@@ -1551,7 +1388,6 @@ fn shell_walk(
                     asked,
                 )?;
             }
->>>>>>> nguyenhien
             break;
         }
     }
@@ -1603,8 +1439,6 @@ fn line_parameters(
         .collect())
 }
 
-<<<<<<< HEAD
-=======
 /// Edge-pairing state inside [`certified_planar_is_inner_shell`].
 enum PlanarEdgePairing {
     One {
@@ -2155,20 +1989,16 @@ fn certified_planar_is_inner_shell(
     }
 }
 
->>>>>>> nguyenhien
 /// Classify a closed shell by parity of forward and backward ray intersections.
 /// Errors propagate from face sampling and the ray/face intersections (whose other
 /// failures skip the face, as upstream).
 /// An empty or inconclusive set returns the upstream `SM_ERR`.
 ///
-<<<<<<< HEAD
-=======
 /// (Not upstream) For a single connected, closed 2-manifold shell of planar faces with straight
 /// (or degree-1 B-spline) edges, the signed volume is certified first via Gauss's divergence
 /// theorem in outward-rounded interval arithmetic ([`certified_planar_is_inner_shell`]); any
 /// curved, open, non-manifold, disconnected or near-zero-volume shell falls back to ray casting.
 ///
->>>>>>> nguyenhien
 /// (Not upstream) A ray with a counted hit that is a limit root
 /// ([`crate::geom::solution_array::Solution::limit_root`]: a crossing of a leaf whose
 /// certified pass stopped at its limit, whose partner may be unreported, which would turn
@@ -2176,8 +2006,6 @@ fn certified_planar_is_inner_shell(
 /// fired. The abandoned ray's hits are still solved, so the B-rep's trims are made as
 /// before. Every other hit is counted as before, whatever its contact.
 ///
-<<<<<<< HEAD
-=======
 /// (Not upstream, SolidCraft#36481) A face with both sides in `faceuses` (one that lies inside
 /// the shell) adds two for each hit, so it never changes a count's parity, which is all that
 /// decides a ray. Each ray is fired at the other faces first, and at the doubled ones only
@@ -2186,7 +2014,6 @@ fn certified_planar_is_inner_shell(
 /// names, which leave the doubled faces out. A shell a Boolean's merge had closed wrongly, 220
 /// of its 224 faces with both sides in it, took a minute to come out undecided.
 ///
->>>>>>> nguyenhien
 /// The rays and face samples run on `b` itself, so the UV trim curves their face
 /// classifications create stay on the B-rep, as upstream's `const` queries leave them.
 /// The samples' dithers come from one generator the call makes from the kernel's seed
@@ -2196,8 +2023,6 @@ pub fn is_inner_shell(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> R
     if faceuses.is_empty() {
         return Err(SolidError::topology(OP, TopologyFailure::NoFaceUses));
     }
-<<<<<<< HEAD
-=======
     if let Some(inner) = certified_planar_is_inner_shell(k, b, faceuses)? {
         return Ok(inner);
     }
@@ -2205,7 +2030,6 @@ pub fn is_inner_shell(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> R
 }
 
 fn is_inner_shell_rays(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> Result<bool> {
->>>>>>> nguyenhien
     let mut samples = 3;
     if faceuses.len() < 6 {
         samples *= 2;
@@ -2220,10 +2044,7 @@ fn is_inner_shell_rays(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> 
     // this call's own draws, from the start of the seed's sequence: each face use's sample
     // dithers take the next draws, in the order of `faceuses`
     let mut rng = k.seeded_rng();
-<<<<<<< HEAD
-=======
     let (single, doubled) = ray_targets(b, faceuses)?;
->>>>>>> nguyenhien
     for &source in faceuses {
         let source = b.faceuse(source)?;
         let (f, orientation) = (link(source.face, NO_FACE)?, source.orientation);
@@ -2239,21 +2060,6 @@ fn is_inner_shell_rays(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> 
             let (Some(&origin), Some(&direction)) = (pair.first(), pair.get(1)) else {
                 continue;
             };
-<<<<<<< HEAD
-            // each target face's hits, with its tolerance
-            let mut faces: Vec<(f64, Vec<(f64, bool)>)> = Vec::new();
-            for &target in faceuses {
-                let f = link(b.faceuse(target)?.face, NO_FACE)?;
-                let tol = b.face(f)?.tolerance;
-                let held = caches.entry(f).or_default();
-                match line_parameters(k, b, f, held, origin, direction) {
-                    Ok(parameters) => faces.push((tol, parameters)),
-                    Err(e) if e.is_unported_or_cancelled() => return Err(e),
-                    Err(_) => (),
-                }
-            }
-            if let Some(inner) = rays.ray(ray_count(&faces)) {
-=======
             let mut count = ray_count(&ray_hits(k, b, &single, &mut caches, origin, direction)?);
             if count.decides().is_some() && !doubled.is_empty() {
                 let twice = ray_hits(k, b, &doubled, &mut caches, origin, direction)?;
@@ -2262,7 +2068,6 @@ fn is_inner_shell_rays(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> 
                 }
             }
             if let Some(inner) = rays.ray(count) {
->>>>>>> nguyenhien
                 return Ok(inner);
             }
         }
@@ -2270,8 +2075,6 @@ fn is_inner_shell_rays(k: &mut Kernel, b: &mut Brep, faceuses: &[FaceuseId]) -> 
     rays.after_samples()
 }
 
-<<<<<<< HEAD
-=======
 /// A target face's tolerance and the hits on it of a ray of [`is_inner_shell`]: each its line
 /// parameter and whether it is a limit root.
 type FaceHits = (f64, Vec<(f64, bool)>);
@@ -2320,7 +2123,6 @@ fn ray_hits(
     Ok(faces)
 }
 
->>>>>>> nguyenhien
 /// What one ray of [`is_inner_shell`] counts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RayCount {
@@ -2330,12 +2132,6 @@ enum RayCount {
     Abandoned,
 }
 
-<<<<<<< HEAD
-/// The count of one ray of [`is_inner_shell`] from each target face's `(tolerance, hits)`
-/// (each hit its line parameter and whether it is a limit root): a hit within its face's
-/// tolerance of the start is not counted, and a counted limit root abandons the ray.
-fn ray_count(faces: &[(f64, Vec<(f64, bool)>)]) -> RayCount {
-=======
 impl RayCount {
     /// Whether the shell is inner, when this ray decides it: an odd count on one side and an
     /// even one on the other.
@@ -2355,7 +2151,6 @@ impl RayCount {
 /// (each hit its line parameter and whether it is a limit root): a hit within its face's
 /// tolerance of the start is not counted, and a counted limit root abandons the ray.
 fn ray_count(faces: &[FaceHits]) -> RayCount {
->>>>>>> nguyenhien
     let (mut forward, mut backward) = (0_u64, 0_u64);
     let mut limit = false;
     for (tol, hits) in faces {
@@ -2394,26 +2189,7 @@ impl ShellRays {
         };
         self.forward = forward;
         self.backward = backward;
-<<<<<<< HEAD
-        if count == RayCount::Abandoned {
-            return None;
-        }
-        if forward == 1 && backward == 0 {
-            return Some(true);
-        }
-        if forward == 0 && backward == 1 {
-            return Some(false);
-        }
-        if forward % 2 != 0 && backward % 2 == 0 {
-            return Some(true);
-        }
-        if forward % 2 == 0 && backward % 2 != 0 {
-            return Some(false);
-        }
-        None
-=======
         count.decides()
->>>>>>> nguyenhien
     }
 
     /// The answer when no ray decided, from the last ray's counts (upstream's checks after
@@ -2672,8 +2448,6 @@ mod tests {
         assert_eq!(walk(&[start, stray]), (6, 8, BTreeSet::from([stray])));
     }
 
-<<<<<<< HEAD
-=======
     /// A wire chain `v0 - v1 - ...` in one shell, each edge with an edge use at each end; the
     /// use at `unlinked`'s end of its edge to the next vertex is left off that edge's list, so
     /// it has no mate: a link a walk cannot read.
@@ -2817,7 +2591,6 @@ mod tests {
         assert_eq!(walk, Ok((vec![v[0], v[2]], BTreeSet::new())));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn wire_split_check_detects_connected_and_split_wire_components() {
         let mut k = Kernel::default();
@@ -2914,12 +2687,7 @@ mod tests {
             })
             .unwrap();
         b.vertex_mut(v6).unwrap().vertexuses.push(vu_face);
-<<<<<<< HEAD
-        b.loopuse_mut(lu_id).unwrap().start =
-            crate::topology::LoopuseStart::Vertexuse(Some(vu_face));
-=======
         b.loopuse_mut(lu_id).unwrap().start = LoopuseStart::Vertexuse(Some(vu_face));
->>>>>>> nguyenhien
         b.faceuse_mut(fu_id).unwrap().loopuses.push(lu_id);
         assert!(matches!(
             shell_wire_split_check(&mut k, &b, v0, v3, shell, &lock).unwrap(),
@@ -2959,8 +2727,6 @@ mod tests {
         )
         .is_err());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn has_lamina_edge_matches_face_edges_scan() {
@@ -3383,5 +3149,4 @@ mod tests {
         }
         assert!(!marks.is_marked(&k, Entity::Face(FaceId::from_index(1)), mt));
     }
->>>>>>> nguyenhien
 }

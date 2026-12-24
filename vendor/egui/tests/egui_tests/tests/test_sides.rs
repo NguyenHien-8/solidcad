@@ -74,8 +74,6 @@ fn test_variants(
         results.add(harness.try_snapshot(format!("sides/{name}_{variant_name}")));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Truncated labels never get narrower than their ellipsis, so with several of them the
 /// shrinking side can run out of room. What does not fit must not paint over the other side.
@@ -98,4 +96,3 @@ fn shrinking_side_does_not_paint_over_the_other_side() {
         });
     harness.snapshot("sides/shrink_left_overflow");
 }
->>>>>>> nguyenhien

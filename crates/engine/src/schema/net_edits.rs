@@ -11,11 +11,7 @@ use std::borrow::Cow;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
-<<<<<<< HEAD
-use serde_json::Value;
-=======
 use serde_json::{Value, json};
->>>>>>> nguyenhien
 use solidcraft_kernel::api::record::Vec3;
 
 use super::check::whole;
@@ -276,8 +272,6 @@ pub struct RebuildResult {
     pub faces: Vec<RebuiltFace>,
     pub edges: Vec<RebuiltEdge>,
 }
-<<<<<<< HEAD
-=======
 
 // ---- Surface from Net (`surface.from_net`) ---------------------------------------------------
 
@@ -573,4 +567,3 @@ pub struct FromNetResult {
     /// The frame the net was given in.
     pub frame: super::control_net::NetFrame,
 }
->>>>>>> nguyenhien

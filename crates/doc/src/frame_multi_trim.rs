@@ -187,12 +187,8 @@ fn tool(plane: &Plane, outline: &[Region2], start: f64, end: f64, cuts: &[Cut], 
     for cut in cuts {
         let _span = solidcraft_profile::span("doc", "fit_tool_cut");
         let plane = Plane::from_normal(cut.origin, cut.normal).ok_or_else(|| DocError::Invalid("a tube's corner cut has no plane".into()))?;
-<<<<<<< HEAD
-        body = kernel::half_space(&body, &plane, true)?.0.ok_or_else(|| DocError::Invalid("a tube's fitting tool was cut away completely".into()))?;
-=======
         body =
             kernel::half_space_part(&body, &plane, true)?.ok_or_else(|| DocError::Invalid("a tube's fitting tool was cut away completely".into()))?;
->>>>>>> nguyenhien
     }
     Ok(numbered_tool(body))
 }
@@ -477,11 +473,7 @@ fn crosses_short(member: &kernel::Body, tool: &kernel::Body, end: &Plane, middle
         if lump.classify_point(middle)? != PointClass::Outside {
             continue;
         }
-<<<<<<< HEAD
-        let Some(before) = kernel::half_space(&lump, end, false)?.0 else { continue };
-=======
         let Some(before) = kernel::half_space_part(&lump, end, false)? else { continue };
->>>>>>> nguyenhien
         let [tool_lo, tool_hi] = match met {
             Some(span) => span,
             None => {

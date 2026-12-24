@@ -1085,11 +1085,7 @@ pub(crate) fn receive(app: &mut SolveApp, token: u64, image: Arc<ColorImage>) {
         match fitted(image, MAX_IMAGE_PIXELS, max_side) {
             Some(image) => {
                 draft.view = in_app.then(|| {
-<<<<<<< HEAD
-                    let scale = image.size[0] as f32 / ctx_width.max(1.0);
-=======
                     let scale = image.resolution()[0] as f32 / ctx_width.max(1.0);
->>>>>>> nguyenhien
                     ticket::crop(&image, view_rect, scale)
                 });
                 draft.image = Some(image);
@@ -1106,15 +1102,9 @@ pub(crate) fn receive(app: &mut SolveApp, token: u64, image: Arc<ColorImage>) {
 /// factor that fits. A preview texture over the GPU's limit fails its upload, and the window's
 /// device panics on that. `None` only for a frame whose size doesn't match its pixels.
 fn fitted(image: Arc<ColorImage>, max: usize, max_side: usize) -> Option<Arc<ColorImage>> {
-<<<<<<< HEAD
-    let [w, h] = image.size;
-    let n = w.checked_mul(h)?;
-    if n == 0 || n != image.pixels.len() || max == 0 || max_side == 0 {
-=======
     let [w, h] = image.resolution();
     let n = w.checked_mul(h)?;
     if n == 0 || n != image.pixels().len() || max == 0 || max_side == 0 {
->>>>>>> nguyenhien
         return None;
     }
     let fits = |k: usize| w.div_ceil(k) <= max_side && h.div_ceil(k) <= max_side && w.div_ceil(k).saturating_mul(h.div_ceil(k)) <= max;
@@ -1134,11 +1124,7 @@ fn fitted(image: Arc<ColorImage>, max: usize, max_side: usize) -> Option<Arc<Col
             let cols = ox * k..((ox + 1) * k).min(w);
             let (mut sum, mut count) = ([0_u64; 4], 0_u64);
             for y in rows.clone() {
-<<<<<<< HEAD
-                for p in image.pixels.get(y * w + cols.start..y * w + cols.end).unwrap_or_default() {
-=======
                 for p in image.pixels().get(y * w + cols.start..y * w + cols.end).unwrap_or_default() {
->>>>>>> nguyenhien
                     for (s, c) in sum.iter_mut().zip(p.to_array()) {
                         *s += u64::from(c);
                     }
@@ -2746,19 +2732,11 @@ mod tests {
         let draft = h.app.issue_report.draft.as_ref().unwrap();
         assert!(draft.body.contains("SecondBox") && draft.body.contains(&format!("Revision: {}", h.app.session.revision)), "{}", draft.body);
         assert_eq!((&*draft.title, &*draft.description, &*draft.steps, &*draft.expected), ("Title", "Happened", "Steps", "Expected"));
-<<<<<<< HEAD
-        assert_eq!(draft.image.as_ref().unwrap().size, [4, 3], "the old screenshot stays until the new one is taken");
-        let token = h.app.issue_report.pending.as_ref().unwrap().token;
-        receive(&mut h.app, token, green(6, 5));
-        let draft = h.app.issue_report.draft.as_ref().unwrap();
-        assert_eq!(draft.image.as_ref().unwrap().size, [6, 5]);
-=======
         assert_eq!(draft.image.as_ref().unwrap().resolution(), [4, 3], "the old screenshot stays until the new one is taken");
         let token = h.app.issue_report.pending.as_ref().unwrap().token;
         receive(&mut h.app, token, green(6, 5));
         let draft = h.app.issue_report.draft.as_ref().unwrap();
         assert_eq!(draft.image.as_ref().unwrap().resolution(), [6, 5]);
->>>>>>> nguyenhien
         assert_eq!(draft.note, NOTE_DETAILS_UPDATED);
         // And again: the rebuilt draft is the new baseline.
         h.app.run("solid.box", json!({"length":3,"width":3,"height":3,"name":"ThirdBox"})).unwrap();
@@ -2822,11 +2800,7 @@ mod tests {
         begin(&mut app, &ctx, None, None);
         let token = app.issue_report.pending.as_ref().unwrap().token;
         receive(&mut app, token, green(4, 3));
-<<<<<<< HEAD
-        let kept = |app: &SolveApp| app.issue_report.draft.as_ref().unwrap().image.as_ref().map(|i| i.size);
-=======
         let kept = |app: &SolveApp| app.issue_report.draft.as_ref().unwrap().image.as_ref().map(|i| i.resolution());
->>>>>>> nguyenhien
         // Waits for the preview, then is refused: the selection changed meanwhile.
         app.preview.busy = true;
         retake(&mut app, &ctx, None);
@@ -2871,11 +2845,7 @@ mod tests {
         assert!(pending(&app) && app.issue_report.draft.as_ref().unwrap().image.is_none());
         receive(&mut app, token, image.clone());
         assert!(!pending(&app));
-<<<<<<< HEAD
-        assert_eq!(app.issue_report.draft.as_ref().unwrap().image.as_ref().unwrap().size, [4, 3]);
-=======
         assert_eq!(app.issue_report.draft.as_ref().unwrap().image.as_ref().unwrap().resolution(), [4, 3]);
->>>>>>> nguyenhien
         assert_eq!(app.shots.pending.len(), 1, "report cannot consume the control request");
         app.issue_report = ReportState::default();
         begin(&mut app, &ctx, None, None);
@@ -2902,17 +2872,10 @@ mod tests {
         let draft = app.issue_report.draft.as_ref().unwrap();
         assert!(draft.note.contains("captured"), "{}", draft.note);
         let image = draft.image.as_ref().expect("the report keeps a screenshot");
-<<<<<<< HEAD
-        assert_eq!(image.size, [3008, 1692]);
-        // The halves still meet in the middle.
-        assert_eq!(
-            [image.pixels[0], image.pixels[1503], image.pixels[1504], image.pixels[3007]],
-=======
         assert_eq!(image.resolution(), [3008, 1692]);
         // The halves still meet in the middle.
         assert_eq!(
             [image.pixels()[0], image.pixels()[1503], image.pixels()[1504], image.pixels()[3007]],
->>>>>>> nguyenhien
             [egui::Color32::RED, egui::Color32::RED, egui::Color32::BLUE, egui::Color32::BLUE]
         );
     }
@@ -2931,11 +2894,7 @@ mod tests {
         h.frames(4);
         let max_side = h.ctx.input(|i| i.max_texture_side);
         let draft = h.app.issue_report.draft.as_ref().unwrap();
-<<<<<<< HEAD
-        let size = draft.image.as_ref().expect("the report keeps a screenshot").size;
-=======
         let size = draft.image.as_ref().expect("the report keeps a screenshot").resolution();
->>>>>>> nguyenhien
         assert!(size[0] <= max_side && size[1] <= max_side, "{size:?} over {max_side}");
         assert!(draft.texture.is_some(), "the preview is drawn");
     }
@@ -2952,18 +2911,6 @@ mod tests {
         let grey = egui::Color32::from_gray;
         let checks = frame([5, 3], &|x, y| grey(if (x + y) % 2 == 0 { 0 } else { 200 }));
         let image = fitted(checks, 6, 16).unwrap();
-<<<<<<< HEAD
-        assert_eq!(image.size, [3, 2]);
-        assert_eq!(image.pixels, [grey(100), grey(100), grey(100), grey(100), grey(100), grey(0)]);
-        // A long strip goes down by the factor its area or its length needs: 1000 × 2 into 4
-        // pixels is by 250, and into a side of 300 by 4.
-        let strip = frame([1000, 2], &|_, _| egui::Color32::GREEN);
-        assert_eq!(fitted(strip.clone(), 4, 16).unwrap().size, [4, 1]);
-        assert_eq!(fitted(strip, 10_000, 300).unwrap().size, [250, 1]);
-        let mut short = ColorImage::new([2, 2], vec![egui::Color32::GREEN; 4]);
-        short.pixels.pop();
-        assert!(fitted(Arc::new(short), 16, 16).is_none(), "a frame with fewer pixels than its size is refused");
-=======
         assert_eq!(image.resolution(), [3, 2]);
         assert_eq!(image.pixels(), [grey(100), grey(100), grey(100), grey(100), grey(100), grey(0)]);
         // A long strip goes down by the factor its area or its length needs: 1000 × 2 into 4
@@ -2973,7 +2920,6 @@ mod tests {
         assert_eq!(fitted(strip, 10_000, 300).unwrap().resolution(), [250, 1]);
         // A frame with fewer pixels than its size can no longer be made: egui 0.38's `ColorImage`
         // keeps its pixels private and `ColorImage::new` checks their count.
->>>>>>> nguyenhien
         assert!(fitted(Arc::new(ColorImage::new([0, 0], vec![])), 16, 16).is_none());
     }
 

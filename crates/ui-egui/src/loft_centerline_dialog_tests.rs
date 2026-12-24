@@ -1,33 +1,20 @@
 //! The Loft dialog's centerline (#20229): with Rail Type set to Centerline, the curves picked in
-<<<<<<< HEAD
-//! the Rail row reach `solid.loft` as its centerline, and editing the loft brings them back.
-use crate::dialogs::Kind;
-=======
 //! the Rail row reach `solid.loft` as its centerline, and editing the loft brings them back. The
 //! Surface Loft dialog's alike, for `surface.loft` (#7754).
 use crate::dialogs::Kind;
 use crate::dialogs_surface::Surf;
->>>>>>> nguyenhien
 use crate::scenario::Harness;
 use serde_json::json;
 use solidcraft_engine::Sel;
 use solidcraft_engine::doc::{FeatureKind, SketchId, SweepRail};
 
-<<<<<<< HEAD
-/// Circles of radius 5 `Start` about (20, 0, 0) and `End` about (0, 20, 0), each on a plane
-=======
 /// Circles `c` of radius 5 `Start` about (20, 0, 0) and `End` about (0, 20, 0), each on a plane
->>>>>>> nguyenhien
 /// square to the quarter circle `bend` of radius 20 between their middles, drawn in `Path` on
 /// XY; the sketches' ids.
 fn setup(h: &mut Harness) -> (u64, u64, u64) {
     for (name, origin, x_dir) in [("Start", [20, 0, 0], [1, 0, 0]), ("End", [0, 20, 0], [0, 1, 0])] {
         h.app.run("sketch.create", json!({"name": name, "plane": {"origin": origin, "x_dir": x_dir, "y_dir": [0, 0, 1]}})).unwrap();
-<<<<<<< HEAD
-        h.app.run("sketch.circle.center", json!({"center": [0, 0], "radius": 5})).unwrap();
-=======
         h.app.run("sketch.circle.center", json!({"center": [0, 0], "radius": 5, "id": "c"})).unwrap();
->>>>>>> nguyenhien
         h.app.run("sketch.finish", json!({})).unwrap();
     }
     let half = 20.0 * std::f64::consts::FRAC_1_SQRT_2;
@@ -105,8 +92,6 @@ fn a_centerline_needs_exactly_one_rail_row() {
     assert!(h.app.dialog.is_some());
     assert_eq!(h.app.session.doc.features.len(), features);
 }
-<<<<<<< HEAD
-=======
 
 /// The Surface Loft dialog's Rail Type (#7754): set to Centerline, the curves picked in the Rail
 /// row reach `surface.loft` as its centerline, with no fit, and editing it brings them back.
@@ -178,4 +163,3 @@ fn a_surface_loft_with_a_connector_edited_to_a_centerline_builds() {
     let want = 100.0 * std::f64::consts::PI * std::f64::consts::PI;
     assert!((area - want).abs() < 1e-3 * want, "area {area} vs {want}");
 }
->>>>>>> nguyenhien

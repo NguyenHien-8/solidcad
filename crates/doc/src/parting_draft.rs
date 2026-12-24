@@ -399,14 +399,10 @@ fn advice(doc: &Document, mb: &ModelBody, why: Why, faces: &[(String, bool)], an
     let rounds = names.iter().all(|n| crate::naming::blend_sides(n).is_some());
     match why {
         Why::Undercut => "keep them undrafted, or check the parting plane".into(),
-<<<<<<< HEAD
-        Why::KeptTangent => "take them out of Keep undrafted, or keep the walls they touch too".into(),
-=======
         Why::KeptTangent => {
             let listed = if faces.len() == 1 { "the listed face" } else { "the listed faces" };
             format!("remove {listed} from Keep undrafted, or add the walls next to {listed} to Keep undrafted")
         }
->>>>>>> nguyenhien
         Why::HoleAcross => "keep them undrafted".into(),
         Why::DraftedLess => format!("give them at least {} where they're made: their sketch or an earlier draft", degrees(angle)),
         Why::NearlySquare => "make them exactly along the pull where they're made".into(),
@@ -479,28 +475,16 @@ fn refusal_message(doc: &Document, mb: &ModelBody, refused: &[(usize, Why)], ang
             }
             Why::KeptTangent => {
                 if one {
-<<<<<<< HEAD
-                    "is kept undrafted but is tangent to a drafted wall, so it can't stay as drawn"
-                } else {
-                    "are kept undrafted but are tangent to a drafted wall, so they can't stay as drawn"
-=======
                     "is tangent to a drafted wall and cannot be kept undrafted"
                 } else {
                     "are tangent to a drafted wall and cannot be kept undrafted"
->>>>>>> nguyenhien
                 }
             }
             Why::NearlySquare => {
                 if one {
-<<<<<<< HEAD
-                    "is within 0.01° of square to the pull, but not exactly"
-                } else {
-                    "are within 0.01° of square to the pull, but not exactly"
-=======
                     "is almost, but not exactly, along the pull (within 0.01°)"
                 } else {
                     "are almost, but not exactly, along the pull (within 0.01°)"
->>>>>>> nguyenhien
                 }
             }
             Why::Unproved => "can't be checked for draft",
@@ -769,11 +753,7 @@ fn half(input: &Traced, plane: &Plane, positive: bool) -> Result<Option<Traced>>
 /// The kernel's refusal to draft `which`, in the user's words where we know the cause: with
 /// Shrink, a wall that closes to nothing is an angle too steep for the body; a result that fails
 /// its check is that or the kernel's draft about the parting plane failing, so both are named.
-<<<<<<< HEAD
-fn refusal(e: kernel::KernelError, method: PartingMethod, which: &str, kept: &str) -> DocError {
-=======
 fn refusal(e: kernel::KernelError, method: PartingMethod, which: &str, kept: &str, angle: f64) -> DocError {
->>>>>>> nguyenhien
     use kernel::OffsetCause as Cause;
     // The kernel's cause, where it names one; any other refusal is passed on as it is.
     let Some(cause) = (match &e {
@@ -806,13 +786,6 @@ fn refusal(e: kernel::KernelError, method: PartingMethod, which: &str, kept: &st
         PartingMethod::Enlarge if closes || matches!(cause, Cause::LoopGap | Cause::NotManifold) => DocError::Invalid(format!(
             "can't draft {which} with Enlarge: the kernel can't close the drafted walls around the faces kept beside them. Try Shrink"
         )),
-<<<<<<< HEAD
-        // Enlarge grows every wall to the outline at the taller side's far end, so a short
-        // feature's walls grow by the whole body's height × tan(angle): beside a taller wall, the
-        // two can run into each other (a gearbox cover: a 5 mm boss 0.7 mm from the housing).
-        PartingMethod::Enlarge if cause == Cause::LoopsCross => DocError::Invalid(format!(
-            "can't draft {which} with Enlarge: grown walls run into each other. Enlarge grows every wall by the taller side's height × tan(angle), so a short feature close to a taller wall (a boss beside a housing) can meet it. Use Shrink, or leave more room between them"
-=======
         // The kernel says only that a moved face's loops cross. With Enlarge that is most often
         // a short feature's walls, grown by the whole body's height × tan(angle), meeting a taller
         // wall beside it (a gearbox cover: a 5 mm boss 0.7 mm from the housing); it is also a
@@ -821,7 +794,6 @@ fn refusal(e: kernel::KernelError, method: PartingMethod, which: &str, kept: &st
         PartingMethod::Enlarge if cause == Cause::LoopsCross => DocError::Invalid(format!(
             "can't draft {which} at {} with Enlarge: enlarged walls would run into each other. Use Shrink, lower the angle, or add clearance between the features",
             degrees(angle)
->>>>>>> nguyenhien
         )),
         _ => DocError::Kernel(e),
     }
@@ -922,11 +894,7 @@ pub(crate) fn evaluate(
         if walls.is_empty() {
             return Ok(Side { drafted: cut.clone(), cut, did_draft: false });
         }
-<<<<<<< HEAD
-        let drafted = kernel::draft_faces(&cut.body, &walls, &neutral(side), n * side, a).map_err(|e| refusal(e, method, which, kept))?;
-=======
         let drafted = kernel::draft_faces(&cut.body, &walls, &neutral(side), n * side, a).map_err(|e| refusal(e, method, which, kept, a))?;
->>>>>>> nguyenhien
         Ok(Side { drafted: Traced::step(drafted, &[&cut]), cut, did_draft: true })
     };
     let input = mb.traced();
@@ -992,11 +960,7 @@ pub(crate) fn evaluate(
     let kept = kept_names(doc, &mb, &done);
     // The two sides are independent: drafted at the same time (one after the other in the
     // browser build), as the kernel's draft is most of the feature's time.
-<<<<<<< HEAD
-    let jobs = [(pos_cut, 1.0, "the walls on the pos side", pos_sorted.done), (neg_cut, -1.0, "the walls on the neg side", neg_sorted.done)];
-=======
     let jobs = [(pos_cut, 1.0, "the walls on the normal side", pos_sorted.done), (neg_cut, -1.0, "the walls on the other side", neg_sorted.done)];
->>>>>>> nguyenhien
     let mut sides =
         kernel::map_on_threads(&jobs, 2, |(cut, side, which, done)| carried(|| draft_side(cut.clone(), *side, which, &kept, done))).into_iter();
     let mut next_side = || {
@@ -1088,14 +1052,6 @@ pub(crate) fn evaluate(
         } else {
             format!(", where {} (left alone: axis in the parting plane) meets a wall drafted on the other side", still.join(", "))
         };
-<<<<<<< HEAD
-        let try_this = match method {
-            PartingMethod::Enlarge => "Try Shrink, which keeps the walls' size at the parting line, or move the parting plane",
-            PartingMethod::Shrink => "Move the parting plane",
-        };
-        return Err(DocError::Invalid(format!(
-            "the two sides don't meet on the same outline at the parting line: the draft would leave a step{at}. {try_this}"
-=======
         // With Shrink there's nothing to try: the message names the cause and stops there.
         let try_this = match method {
             PartingMethod::Enlarge => ". Try Shrink, which keeps the walls' size at the parting line, or check the parting plane",
@@ -1103,7 +1059,6 @@ pub(crate) fn evaluate(
         };
         return Err(DocError::Invalid(format!(
             "the two sides don't meet on the same outline at the parting line: the draft would leave a step{at}{try_this}"
->>>>>>> nguyenhien
         )));
     }
     if let Some(slot) = st.bodies.get_mut(i) {
@@ -1209,8 +1164,6 @@ mod tests {
             other => panic!("{other:?}"),
         }
     }
-<<<<<<< HEAD
-=======
 
     /// Each kernel cause a draft of one side is refused with reads as its advice, by method: the
     /// typed cause (`OffsetCause`, as the kernel-api maps it), never the words. A refusal with no
@@ -1253,5 +1206,4 @@ mod tests {
         let plain = kernel::KernelError::Failed("draft: refused".into());
         assert!(matches!(refusal(plain.clone(), PartingMethod::Shrink, "Part", "", 3f64.to_radians()), DocError::Kernel(e) if e == plain));
     }
->>>>>>> nguyenhien
 }

@@ -6,23 +6,6 @@
 
 A fresh checkout gives every file the checkout's time, so Cargo, which compares a source's mtime
 with the artefact built from it, would rebuild every workspace crate even when the disk holds
-<<<<<<< HEAD
-artefacts built from the very same source. `prepare` fixes that against the tree the disk was
-built from: it keeps that tree's index (`git ls-files -s`: mode, blob id and path of every
-tracked file) in DIR/.warm-index, sets every tracked file and directory (and the git log the
-build scripts watch) to a time long before any artefact, then gives every file whose blob differs
-from that index, or that the index lacks, the current time. Cargo then rebuilds exactly the crates
-whose sources changed since that tree, and what depends on them.
-
-A writer (main) cannot know before the build whether it will finish, so `prepare --writer` adds
-every file it marks as changed to DIR/.warm-pending and writes the new index at once; `seal`,
-run only when the build passed, clears the pending list. A disk committed after a failed build
-still has its pending files marked as changed in the next run, so a crate the failed build left
-half-done is rebuilt whatever its file looks like then.
-
-With no index on the disk (a new key, or a disk from before this script) nothing is touched: the
-files keep their checkout times and the workspace crates are rebuilt, as without the disk.
-=======
 artefacts built from the very same source. `prepare` gives each tracked file the time its content
 reached this disk instead: DIR/.warm-times keeps, for every file, its mode and blob and the time of
 the first main run that had them. A file whose blob differs from that, or that is not in it, gets
@@ -38,32 +21,23 @@ fails half-way needs no care: what it did not build is older than the files that
 Only a writer (main) records times. With no .warm-times it can trust on the disk (see read_times)
 nothing is touched: the files keep their checkout times and the workspace crates are rebuilt, as
 without the disk.
->>>>>>> nguyenhien
 A writer whose disk is more than USAGE_LIMIT full empties it first (one cold build).
 
 `prepare` writes `warm=true` to $GITHUB_OUTPUT when the disk held a tree to compare against, and
 `warm=false` otherwise, so a job can build less on a cold disk.
 """
 import argparse
-<<<<<<< HEAD
-=======
 import json
->>>>>>> nguyenhien
 import os
 import shutil
 import subprocess
 import sys
 import time
 
-<<<<<<< HEAD
-INDEX = ".warm-index"
-PENDING = ".warm-pending"
-=======
 TIMES = ".warm-times"
 # What this script wrote before .warm-times: one tree for the whole disk (see above). A disk that has
 # only these still holds good dependencies, but no workspace artefact on it can be trusted.
 LEGACY = (".warm-index", ".warm-pending")
->>>>>>> nguyenhien
 # 2001-09-09: older than any artefact a runner can have built.
 OLD = 1_000_000_000
 USAGE_LIMIT = 0.85
@@ -128,35 +102,6 @@ def prepare(target, writer):
     if writer and disk_full(target):
         print(f"warm-target: {target} is over {USAGE_LIMIT:.0%} full; emptying it for a cold build")
         empty_dir(target)
-<<<<<<< HEAD
-    raw = git("ls-files", "-s", "-z")
-    now = index_entries(raw)
-    index_path = os.path.join(target, INDEX)
-    pending_path = os.path.join(target, PENDING)
-    try:
-        with open(index_path, "rb") as f:
-            old = index_entries(f.read())
-    except FileNotFoundError:
-        old = None
-    pending = set()
-    if os.path.exists(pending_path):
-        with open(pending_path, encoding="utf-8", errors="surrogateescape") as f:
-            pending = {line.rstrip("\n") for line in f if line.strip()}
-    if old is None:
-        print(f"warm-target: no {INDEX} in {target}: the workspace crates build from scratch")
-        changed = set(now)
-        if writer:
-            write_state(target, raw, changed)
-        output(False)
-        return
-    changed = {p for p, e in now.items() if old.get(p) != e} | (pending & set(now))
-    removed = [p for p in old if p not in now] + [p for p in pending if p not in now]
-    # Everything tracked, and every directory that holds it (build scripts that watch a
-    # directory read its entries' times), to the old time; then what changed to now.
-    dirs = set()
-    for p in now:
-        set_time(p, OLD)
-=======
     now = index_entries(git("ls-files", "-s", "-z"))
     t = time.time()
     seen = read_times(target)
@@ -181,28 +126,10 @@ def prepare(target, writer):
     # a tracked file gets the old time, or the time a file was last removed from it.
     dirs = {"."}
     for p in now:
->>>>>>> nguyenhien
         d = os.path.dirname(p)
         while d and d not in dirs:
             dirs.add(d)
             d = os.path.dirname(d)
-<<<<<<< HEAD
-    for d in dirs:
-        set_time(d, OLD)
-    set_time(".", OLD)
-    # The build scripts that stamp the commit watch the git log; a new checkout always rewrites it.
-    git_dir = git("rev-parse", "--git-dir").decode().strip()
-    set_time(os.path.join(git_dir, "logs", "HEAD"), OLD)
-    t = time.time()
-    for p in changed:
-        set_time(p, t)
-    for p in removed:
-        d = os.path.dirname(p)
-        while d and not os.path.isdir(d):
-            d = os.path.dirname(d)
-        set_time(d or ".", t)
-    print(f"warm-target: {len(changed)} file(s) changed and {len(removed)} removed since the tree in {target}")
-=======
     dir_times = {d: at for d, at in old_dirs.items() if d in dirs}
     for p in removed:
         d = os.path.dirname(p)
@@ -217,31 +144,11 @@ def prepare(target, writer):
     git_dir = git("rev-parse", "--git-dir").decode().strip()
     set_time(os.path.join(git_dir, "logs", "HEAD"), OLD)
     print(f"warm-target: {len(changed)} file(s) changed and {len(removed)} removed since main's last run on {target}")
->>>>>>> nguyenhien
     for p in sorted(changed)[:40]:
         print(f"  changed: {p}")
     if len(changed) > 40:
         print(f"  ... and {len(changed) - 40} more")
     if writer:
-<<<<<<< HEAD
-        write_state(target, raw, changed)
-    output(True)
-
-
-def write_state(target, raw, changed):
-    pending_path = os.path.join(target, PENDING)
-    with open(pending_path, "w", encoding="utf-8", errors="surrogateescape") as f:
-        for p in sorted(changed):
-            f.write(p + "\n")
-    with open(os.path.join(target, INDEX), "wb") as f:
-        f.write(raw)
-
-
-def seal(target):
-    p = os.path.join(target, PENDING)
-    if os.path.exists(p):
-        os.unlink(p)
-=======
         write_times(target, files, dir_times)
     output(True)
 
@@ -282,7 +189,6 @@ def write_times(target, files, dirs):
 
 def seal(target):
     """Only a line for the log: this commit's build passed and its disk is about to be saved."""
->>>>>>> nguyenhien
     print(f"warm-target: {target} sealed at {git('rev-parse', 'HEAD').decode().strip()}")
 
 

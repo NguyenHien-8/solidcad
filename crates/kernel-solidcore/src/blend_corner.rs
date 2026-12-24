@@ -618,19 +618,6 @@ mod tests {
         assert!(fillet_radii(&rounded, &[(seam, 2.0)]).is_err());
     }
 
-<<<<<<< HEAD
-    /// Each separate bottom round follows its tangent chain. When an earlier round meets
-    /// the bottom edge, its end arc is tangent to that edge at one end and to the upright
-    /// at the other. The four bottom rounds thus also round all four upright edges.
-    ///
-    /// At height `s < r` above the bottom, the side faces are inset by
-    /// `d = r - rho`, where `rho = sqrt(r^2 - (r - s)^2)`. Each of the inset rectangle's
-    /// four corners loses a square minus a quarter disc of radius `rho` (a sphere octant
-    /// in 3D). Above `r` the inset vanishes and the corner radii are `r`.
-    /// The 1 mm shell's cavity starts at `s = 1`. In each corner cube the cavity's
-    /// furthest point from the sphere centre is at distance `sqrt(3) < r`. The
-    /// cylindrical sides have the corresponding bound `sqrt(2) < r`.
-=======
     /// A 40 x 80 x 27 box (and the same shelled 1 mm, open at the top) with its bottom edges
     /// rounded R2 as four separate fillets (mitred at the bottom corners), then one vertical
     /// edge R2: the same solid whichever of its picks comes first. Horizontal sections: below
@@ -640,7 +627,6 @@ mod tests {
     /// ∫ ρ = π r² / 4, ∫ ρ² = 2 r³ / 3, ∫ d = r² (1 − π/4) and ∫ d² = r³ (5/3 − π/2) over the
     /// bottom r. The shell's cavity, 38 x 78 x 26, lies clear of both rounds (the bottom round's
     /// arc passes 2 − √2 from the outer corner along the diagonal, the cavity's corner 1).
->>>>>>> nguyenhien
     #[test]
     fn issue2422_vertical_after_separate_bottom_rounds() {
         use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
@@ -649,80 +635,6 @@ mod tests {
         let b = box_solid(origin, origin + Vec3::new(l, w, h)).unwrap();
         let bottom = [Vec3::new(15.0, 7.2, -2.0), Vec3::new(35.0, 47.2, -2.0), Vec3::new(15.0, 87.2, -2.0), Vec3::new(-5.0, 47.2, -2.0)];
         let spandrel = 1.0 - FRAC_PI_4;
-<<<<<<< HEAD
-        let lower = l * w * r - 2.0 * (l + w) * r * r * spandrel + 4.0 * r * r * r * (5.0 / 3.0 - FRAC_PI_2 - 2.0 * spandrel / 3.0);
-        let upper = (h - r) * (l * w - 4.0 * spandrel * r * r);
-        let solid = lower + upper;
-        let cavity = (l - 2.0) * (w - 2.0) * (h - 1.0);
-        // Use the reported picks on the reconstructed corner, with and without the open cavity.
-        let picks = [Vec3::new(-5.0, 87.2, 12.5), Vec3::new(-4.283446394180081, 86.48344639418008, -1.5001085324947512)];
-        for (base, void_volume) in [(b.clone(), 0.0), (crate::shell(&b, &[Vec3::new(15.0, 47.2, 25.0)], 1.0).unwrap(), cavity)] {
-            let want = solid - void_volume;
-            let mut rounded = base;
-            for edge in bottom {
-                rounded = fillet(&rounded, &crate::tangent_chain(&rounded, &[edge]).unwrap(), r).unwrap();
-            }
-            assert!(rounded.validity().is_empty(), "{:?}", rounded.validity());
-            let got = vol(&rounded);
-            assert!((got - want).abs() < 1e-6 * want, "{got} vs {want}");
-            for (x, dx) in [(0.0, 1.0), (l, -1.0)] {
-                for (y, dy) in [(0.0, 1.0), (w, -1.0)] {
-                    let point = |d| origin + Vec3::new(x + d * dx, y + d * dy, 12.0);
-                    assert_eq!(rounded.classify_point(point(0.1)).unwrap(), crate::PointClass::Outside);
-                    assert_eq!(rounded.classify_point(point(0.9)).unwrap(), crate::PointClass::Inside);
-                }
-            }
-            let single = crate::tangent_chain(&rounded, &picks[..1]).unwrap();
-            let result = fillet(&rounded, &single, r);
-            let both = [&picks[..], &[picks[1], picks[0]][..]];
-            if void_volume == 0.0 {
-                // The nearest exterior edge is the smooth join, 2 mm from the old pick.
-                let Err(error) = result else {
-                    panic!("the exterior round is already there");
-                };
-                assert!(error.to_string().contains("its faces meet tangentially"), "{error}");
-                for selection in both {
-                    let chain = crate::tangent_chain(&rounded, selection).unwrap();
-                    assert!(fillet(&rounded, &chain, r).is_err(), "{selection:?}");
-                }
-                continue;
-            }
-
-            // The sharp cavity upright is only sqrt(2) mm from the old pick. Its
-            // new round fills a square minus a quarter disc along the cavity height.
-            let filled = result.unwrap();
-            assert!(filled.validity().is_empty(), "{:?}", filled.validity());
-            let strip = r * r * spandrel;
-            let want = want + (h - 1.0) * strip;
-            let got = vol(&filled);
-            assert!((got - want).abs() < 1e-6 * want, "{got} vs {want}");
-            assert_eq!(filled.classify_point(Vec3::new(-3.9, 86.1, 10.0)).unwrap(), crate::PointClass::Inside);
-            assert_eq!(filled.classify_point(Vec3::new(-3.0, 85.2, 10.0)).unwrap(), crate::PointClass::Outside);
-
-            // The old mitre pick is nearest the foot of the cavity upright. All three
-            // cavity edges there are tied. If it takes a floor edge, its round fills
-            // another strip minus the overlap at the corner, the integral of d^2.
-            let foot = origin + Vec3::new(1.0, w - 1.0, 1.0);
-            let overlap = r * r * r * (5.0 / 3.0 - FRAC_PI_2);
-            let (width, length) = (w - 2.0, l - 2.0);
-            let other = crate::blend_edge_middles(&rounded, &picks).unwrap()[1];
-            let additional = [
-                (Vec3::new(0.0, 0.0, (h - 1.0) / 2.0), 0.0),
-                (Vec3::new(length / 2.0, 0.0, 0.0), length * strip - overlap),
-                (Vec3::new(0.0, -width / 2.0, 0.0), width * strip - overlap),
-            ]
-            .into_iter()
-            .find_map(|(offset, extra)| ((other - foot - offset).len() < 1e-8).then_some(extra))
-            .expect("the old mitre pick reaches one of the cavity corner's three edges");
-            let want = want + additional;
-            for selection in both {
-                let chain = crate::tangent_chain(&rounded, selection).unwrap();
-                let filled = fillet(&rounded, &chain, r).unwrap();
-                assert!(filled.validity().is_empty(), "{:?}", filled.validity());
-                let got = vol(&filled);
-                eprintln!("cavity edge at {other:?}: {got:.10} vs {want:.10} mm³");
-                assert!((got - want).abs() < 1e-6 * want, "{selection:?}: {got} vs {want}");
-=======
         let solid = l * w * r - 2.0 * (l + w) * r * r * spandrel + 4.0 * r * r * r * (5.0 / 3.0 - FRAC_PI_2) - spandrel * 2.0 * r * r * r / 3.0
             + (h - r) * (l * w - spandrel * r * r);
         let cavity = (l - 2.0) * (w - 2.0) * (h - 1.0);
@@ -742,7 +654,6 @@ mod tests {
                 assert!((vol(&result) - want).abs() < 1e-6 * want, "{selection:?}: {} vs {want}", vol(&result));
                 assert_eq!(result.classify_point(Vec3::new(-4.9, 87.1, 10.0)).unwrap(), crate::PointClass::Outside);
                 assert_eq!(result.classify_point(Vec3::new(-4.1, 86.3, 10.0)).unwrap(), crate::PointClass::Inside);
->>>>>>> nguyenhien
             }
         }
     }

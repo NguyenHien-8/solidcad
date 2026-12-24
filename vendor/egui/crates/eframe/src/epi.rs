@@ -96,12 +96,9 @@ pub struct CreationContext<'s> {
     #[cfg(feature = "wgpu_no_default_features")]
     pub wgpu_render_state: Option<egui_wgpu::RenderState>,
 
-<<<<<<< HEAD
-=======
     /// See [`Self::embedded_views`].
     pub(crate) embedded_views: crate::EmbeddedViews,
 
->>>>>>> nguyenhien
     /// The root [`winit::window::Window`].
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) window: Option<std::sync::Arc<winit::window::Window>>,
@@ -115,8 +112,6 @@ pub struct CreationContext<'s> {
     pub(crate) raw_display_handle: Result<RawDisplayHandle, HandleError>,
 }
 
-<<<<<<< HEAD
-=======
 impl CreationContext<'_> {
     /// The [`EmbeddedViews`](crate::EmbeddedViews) of the root window, which report where egui
     /// placed the views that the platform draws, such as web views.
@@ -125,7 +120,6 @@ impl CreationContext<'_> {
     }
 }
 
->>>>>>> nguyenhien
 #[expect(unsafe_code)]
 #[cfg(not(target_arch = "wasm32"))]
 impl HasWindowHandle for CreationContext<'_> {
@@ -164,10 +158,7 @@ impl CreationContext<'_> {
             raw_window_handle: Err(HandleError::NotSupported),
             #[cfg(not(target_arch = "wasm32"))]
             raw_display_handle: Err(HandleError::NotSupported),
-<<<<<<< HEAD
-=======
             embedded_views: crate::EmbeddedViews::detached(),
->>>>>>> nguyenhien
         }
     }
 
@@ -315,8 +306,6 @@ pub trait App {
     /// This function does not return a value. Any changes to the input should be made directly to `_raw_input`.
     fn raw_input_hook(&mut self, _ctx: &egui::Context, _raw_input: &mut egui::RawInput) {}
 
-<<<<<<< HEAD
-=======
     /// A hook for inspecting or changing the output of each pass of the root viewport, before
     /// eframe acts on it and paints the frame.
     ///
@@ -331,7 +320,6 @@ pub trait App {
     /// when its view is missing from the output.
     fn output_hook(&mut self, _ctx: &egui::Context, _output: &mut egui::FullOutput) {}
 
->>>>>>> nguyenhien
     /// Decide whether a window event that egui would answer with a repaint should paint a frame.
     ///
     /// eframe calls this before it schedules the repaint for the event. The event is still
@@ -515,8 +503,6 @@ pub struct NativeOptions {
     /// Defaults to true.
     pub clipboard_shortcuts: bool,
 
-<<<<<<< HEAD
-=======
     /// On Windows, run any due win32 timers (`WM_TIMER`) right before each repaint.
     ///
     /// Windows delivers the inertia of a precision touchpad flick through such a timer,
@@ -533,7 +519,6 @@ pub struct NativeOptions {
     /// Defaults to true.
     pub dispatch_timers_before_paint: bool,
 
->>>>>>> nguyenhien
     /// Android application for `winit`'s event loop.
     ///
     /// This value is required on Android to correctly create the event loop. See
@@ -619,11 +604,8 @@ impl Default for NativeOptions {
 
             clipboard_shortcuts: true,
 
-<<<<<<< HEAD
-=======
             dispatch_timers_before_paint: true,
 
->>>>>>> nguyenhien
             #[cfg(target_os = "android")]
             android_app: None,
         }
@@ -862,12 +844,9 @@ pub struct Frame {
     /// taken by the app. See [`Frame::request_activation_token`].
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) activation_token: Option<String>,
-<<<<<<< HEAD
-=======
 
     /// See [`Self::embedded_views`].
     pub(crate) embedded_views: crate::EmbeddedViews,
->>>>>>> nguyenhien
 }
 
 // Implementing `Clone` would violate the guarantees of `HasWindowHandle` and `HasDisplayHandle`.
@@ -915,11 +894,6 @@ impl Frame {
             wgpu_render_state: None,
             #[cfg(feature = "wgpu_no_default_features")]
             wgpu_surface_config: None,
-<<<<<<< HEAD
-        }
-    }
-
-=======
             embedded_views: crate::EmbeddedViews::detached(),
         }
     }
@@ -930,7 +904,6 @@ impl Frame {
         &self.embedded_views
     }
 
->>>>>>> nguyenhien
     /// True if you are in a web environment.
     ///
     /// Equivalent to `cfg!(target_arch = "wasm32")`
@@ -1240,16 +1213,6 @@ pub trait Storage {
 }
 
 /// Get and deserialize the [RON](https://github.com/ron-rs/ron) stored at the given key.
-<<<<<<< HEAD
-#[cfg(feature = "ron")]
-pub fn get_value<T: serde::de::DeserializeOwned>(storage: &dyn Storage, key: &str) -> Option<T> {
-    profiling::function_scope!(key);
-    let value = storage.get_string(key)?;
-    match ron::from_str(&value) {
-        Ok(value) => Some(value),
-        Err(err) => {
-            // This happens on when we break the format, e.g. when updating egui.
-=======
 ///
 /// Returns `None` if the key is missing or deserialization fails.
 /// Use [`try_get_value`] to distinguish between these cases.
@@ -1259,15 +1222,12 @@ pub fn get_value<T: serde::de::DeserializeOwned>(storage: &dyn Storage, key: &st
         Ok(value) => value,
         Err(err) => {
             // This happens when we break the format, e.g. when updating egui.
->>>>>>> nguyenhien
             log::debug!("Failed to decode RON: {err}");
             None
         }
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Get and deserialize the [RON](https://github.com/ron-rs/ron) stored at the given key.
 ///
 /// Returns `Ok(None)` if the key is missing, or `Ok(Some(value))` on success.
@@ -1296,7 +1256,6 @@ pub fn try_get_value<T: serde::de::DeserializeOwned>(
         .transpose()
 }
 
->>>>>>> nguyenhien
 /// Serialize the given value as [RON](https://github.com/ron-rs/ron) and store with the given key.
 #[cfg(feature = "ron")]
 pub fn set_value<T: serde::Serialize>(storage: &mut dyn Storage, key: &str, value: &T) {
@@ -1309,8 +1268,6 @@ pub fn set_value<T: serde::Serialize>(storage: &mut dyn Storage, key: &str, valu
 
 /// [`Storage`] key used for app
 pub const APP_KEY: &str = "app";
-<<<<<<< HEAD
-=======
 
 #[cfg(all(test, feature = "ron"))]
 mod tests {
@@ -1377,4 +1334,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

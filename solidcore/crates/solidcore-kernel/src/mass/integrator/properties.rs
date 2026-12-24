@@ -13,11 +13,7 @@
 //! | [`edge_length`], [`face_area`], [`face_centroid`] | `SmApiEdgeComputeLength`, `SmApiFaceComputeArea`, `SmApiFaceComputeCentroid` |
 //! | [`brep_area`], [`brep_volume`], [`brep_mass_properties`] | `SmApiBrepComputeArea`, `SmApiBrepComputeVolume`, `SmApiBrepComputeMassProperties` |
 //! | [`brep_mass_properties_estimated`], [`MassPropertyRequest`], [`EstimatedMassProperties`], [`sheet_face`], [`brep_area_about`], [`estimate_accuracy`] | not upstream: the same computation with sheets' area, a no-material area centroid and centroidal moments (the SolidCraft fork's `smlib_brep_mass_properties`) |
-<<<<<<< HEAD
-//! | [`brep_mass_properties_estimated_prepared`], [`brep_area_about_prepared`], [`face_area_prepared`], [`face_centroid_prepared`], [`missing_uv_trim`] | not upstream: the same computations on a B-rep read only, whose UV trim curves exist |
-=======
 //! | [`brep_mass_properties_estimated_prepared`], [`brep_area_about_prepared`], [`face_area_prepared`], [`face_centroid_prepared`], [`face_centroids_prepared`], [`missing_uv_trim`] | not upstream: the same computations on a B-rep read only, whose UV trim curves exist |
->>>>>>> nguyenhien
 //!
 //! Deviations: arena ids replace pointers, results replace output arguments; attribute
 //! storage and object keys are supplied by the caller; the `_default` B-rep wrappers
@@ -169,13 +165,10 @@ pub struct MassPropertyBehavior {
     pub face_area: u32,
     /// Volume policy: solid regions (0), thickness only (1).
     pub face_volume: u32,
-<<<<<<< HEAD
-=======
     /// Not upstream: whether each volume-bounding face is closed onto its edges' curves and
     /// vertices (#16735), as every measure is. Off only for [`brep_clearly_encloses_volume`],
     /// which still makes the UV trims the closure would.
     pub close_gaps: bool,
->>>>>>> nguyenhien
 }
 impl Default for MassPropertyBehavior {
     fn default() -> Self {
@@ -186,10 +179,7 @@ impl Default for MassPropertyBehavior {
             vertex_radius: 0.0,
             face_area: 0,
             face_volume: 0,
-<<<<<<< HEAD
-=======
             close_gaps: true,
->>>>>>> nguyenhien
         }
     }
 }
@@ -946,8 +936,6 @@ struct IsoLine<'a> {
     /// whether every iso-u integrand is a polynomial of degree 3 at most in v
     /// ([`polynomial_iso_lines`]), integrated by one 3-point Gauss piece ([`gauss3_integrate`])
     polynomial: bool,
-<<<<<<< HEAD
-=======
     /// the v range over which every iso-u line is straight between the surface's v knots
     /// ([`straight_iso_lines`]), each piece then read off its two ends
     straight_v: Option<(f64, f64)>,
@@ -1008,7 +996,6 @@ fn straight_iso_lines(k: &Kernel, surface: &Surface, thickness: f64) -> Result<O
     }
     let domain = base.natural_uv_domain();
     Ok(Some((domain.v_min(), domain.v_max())))
->>>>>>> nguyenhien
 }
 
 /// Not upstream (tangency-labs/solidcore#3325): whether every iso-u integrand of a face on
@@ -1106,36 +1093,17 @@ fn trim_integrand(
     if lo == hi {
         return Ok(());
     }
-<<<<<<< HEAD
-    let eval = OdeIsoCurveLength::new(k, iso.surface, p0.x, iso.origin, iso.thickness, iso.layout);
     let mut v0 = lo;
-    let mut integrand = |v: f64, g: &mut [f64]| -> Result<()> {
-        eval.evaluate(v, scratch)?;
-        for (d, x) in g.iter_mut().zip(scratch.iter().skip(1)) {
-            *d = *x;
-        }
-        Ok(())
-    };
-=======
-    let mut v0 = lo;
->>>>>>> nguyenhien
     // the 15-point rule: an iso-u line up a smooth surface that is no polynomial (a sphere's
     // rational form, a cylinder's quarter turn) takes the 7-point rule's pieces about as
     // often as upstream's Runge-Kutta steps; the 15-point rule, exact to degree 22, a fifth
     // of the evaluations on a sphere at the app's accuracy. A polynomial line of degree 3 at
-<<<<<<< HEAD
-    // most (a plane's, `polynomial_iso_lines`) one 3-point Gauss piece, exact to degree 5.
-=======
     // most (a plane's, `polynomial_iso_lines`), or of degree 4 up a cylinder or a cone, one
     // 3-point Gauss piece, exact to degree 5.
->>>>>>> nguyenhien
     for v1 in surface_knots_inside(k, iso.surface, SurfParamType::V, lo, hi)?
         .into_iter()
         .chain(core::iter::once(hi))
     {
-<<<<<<< HEAD
-        if iso.polynomial {
-=======
         let eval = iso.piece(k, p0.x, v0, v1)?;
         let mut integrand = |v: f64, g: &mut [f64]| -> Result<()> {
             eval.evaluate(v, scratch)?;
@@ -1145,7 +1113,6 @@ fn trim_integrand(
             Ok(())
         };
         if iso.polynomial || eval.is_polynomial() {
->>>>>>> nguyenhien
             gauss3_integrate(k, (v0, v1), dy, &mut integrand)?;
         } else {
             kronrod15_integrate(k, v0, v1, iso.accuracy, iso.scale, dy, &mut integrand)?;
@@ -1587,10 +1554,7 @@ pub fn boundary_properties(
         accuracy: accuracy / 10.0,
         scale: &scale,
         polynomial: polynomial_iso_lines(surface, trims, base_v, thickness),
-<<<<<<< HEAD
-=======
         straight_v: straight_iso_lines(k, surface, thickness)?,
->>>>>>> nguyenhien
     };
 
     let bands = Bands {
@@ -1765,41 +1729,22 @@ fn integrate_piece(
             // cell, the 7-point rule 49 (#14460). Its nodes are inside each piece, so neither
             // level reads an integrand on the far side of a knot.
             kronrod_integrate(k, *a, *b, iso.accuracy, iso.scale, out, |u, dy| {
-<<<<<<< HEAD
-                let eval = OdeIsoCurveLength::new(
-                    k,
-                    iso.surface,
-                    u,
-                    iso.origin,
-                    iso.thickness,
-                    iso.layout,
-                );
-                // (the band's height, piece by piece between any v knots inside it)
-                let mut v0 = *lo;
-                for v1 in v_knots.iter().copied().chain(core::iter::once(*hi)) {
-                    kronrod_integrate(k, v0, v1, iso.accuracy, iso.scale, dy, |v, g| {
-=======
                 // (the band's height, piece by piece between any v knots inside it)
                 let mut v0 = *lo;
                 for v1 in v_knots.iter().copied().chain(core::iter::once(*hi)) {
                     let eval = iso.piece(k, u, v0, v1)?;
                     let integrand = |v: f64, g: &mut [f64]| {
->>>>>>> nguyenhien
                         eval.evaluate(v, &mut scratch)?;
                         for (d, x) in g.iter_mut().zip(scratch.iter().skip(1)) {
                             *d = *x;
                         }
                         Ok(())
-<<<<<<< HEAD
-                    })?;
-=======
                     };
                     if eval.is_polynomial() {
                         gauss3_integrate(k, (v0, v1), dy, integrand)?;
                     } else {
                         kronrod_integrate(k, v0, v1, iso.accuracy, iso.scale, dy, integrand)?;
                     }
->>>>>>> nguyenhien
                     v0 = v1;
                 }
                 Ok(())
@@ -3079,15 +3024,10 @@ fn face_summands(
         summands.push(Summand::Selected(delta, mass.x, u.volume, u.area));
         // Not upstream (#16735): the strips and corners closing the face onto its edges,
         // the use's way round as its volume
-<<<<<<< HEAD
-        if u.closure {
-            closure = Some(gap_closure(k, b, f, origin, accuracy, estimated)?);
-=======
         if u.closure && behavior.close_gaps {
             closure = Some(gap_closure(k, b, f, origin, accuracy, estimated)?);
         } else if u.closure {
             make_closure_trims(k, b, f)?;
->>>>>>> nguyenhien
         }
         if let (true, Some(c)) = (u.volume, &closure) {
             let sign = if u.orientation == OrientType::Same {
@@ -3122,10 +3062,6 @@ fn make_trims_in_face_order(
     mass: Vec3,
     behavior: MassPropertyBehavior,
 ) -> Result<()> {
-<<<<<<< HEAD
-    use crate::topology::edgeuse::{p1 as eu1, p3 as eu3};
-=======
->>>>>>> nguyenhien
     for &f in faces {
         k.check_cancelled(OP)?;
         for u in face_uses(b, f, mass, behavior)?.1 {
@@ -3133,34 +3069,12 @@ fn make_trims_in_face_order(
             if !u.closure {
                 continue;
             }
-<<<<<<< HEAD
-            let fu = crate::topology::face::p2::upward_faceuse(b, f)?
-                .ok_or_else(|| SolidError::mass(OP, MassFailure::FaceWithoutFaceuse))?;
-            for lu in eu1::faceuse_loopuses(b, fu, false, None)? {
-                if crate::topology::loopuse::is_vertex_loopuse(b, lu)? {
-                    continue;
-                }
-                for eu in eu1::loopuse_edgeuses(b, lu)? {
-                    if eu1::uv_trim_curve(b, eu)?.0.is_some() {
-                        continue;
-                    }
-                    if let QueryTopology::Mutable(b) = b {
-                        eu3::get_or_create_uv_trim_curve(k, b.edit()?, eu, false, false, true)?
-                            .status?;
-                    }
-                }
-            }
-            closed_boundary(k, b, f)?;
-=======
             make_closure_trims(k, b, f)?;
->>>>>>> nguyenhien
         }
     }
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// The UV trims [`gap_closure`] makes of face `f` on a body taken mutably, where they are
 /// missing: its edge uses', then its boundary's.
 fn make_closure_trims(k: &Kernel, b: &mut QueryTopology<'_>, f: FaceId) -> Result<()> {
@@ -3184,7 +3098,6 @@ fn make_closure_trims(k: &Kernel, b: &mut QueryTopology<'_>, f: FaceId) -> Resul
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// The fewest faces [`summands_beside`] integrates on worker threads: below it a thread's
 /// start costs about what a face's integration does.
 const FACES_BESIDE: usize = 4;
@@ -3749,8 +3662,6 @@ pub fn face_centroid_prepared(
     face_centroid_in(k, &mut QueryTopology::Prepared(b), f, accuracy)
 }
 
-<<<<<<< HEAD
-=======
 /// [`face_centroid_prepared`] of each of `faces`, in their order: the same answers, bit for
 /// bit, and the same errors, each face's own. The faces are worked out on worker threads
 /// beside each other where that is the same work ([`crate::beside::declines`] says where it
@@ -3785,7 +3696,6 @@ pub fn face_centroids_prepared(
     }
 }
 
->>>>>>> nguyenhien
 /// [`face_centroid`] through `b` (one implementation of both forms).
 fn face_centroid_in(
     k: &Kernel,
@@ -3990,8 +3900,6 @@ pub fn brep_volume(
     .volume)
 }
 
-<<<<<<< HEAD
-=======
 /// The accuracy [`rough_volume`] integrates at.
 const ROUGH_ACCURACY: f64 = 1e-2;
 
@@ -4071,7 +3979,6 @@ pub fn brep_clearly_encloses_volume_prepared(k: &Kernel, b: &Brep) -> Result<boo
     clearly_encloses(k, &mut QueryTopology::Prepared(b))
 }
 
->>>>>>> nguyenhien
 /// [`brep_volume`] without per-entity mass attributes. Attributes on `b` are
 /// neither read nor modified; UV trim construction has the same effects as
 /// [`brep_volume`].
@@ -4986,8 +4893,6 @@ mod tests {
         }
         assert_eq!(caps, 2);
     }
-<<<<<<< HEAD
-=======
     /// A surface of degree 2 in u and 1 in v over `[0, 1] x [0, 2]` with a v knot at 1, its
     /// rulings twisted; `weights` along u, times `end` on the last v row.
     fn twisted(weights: [f64; 3], end: f64) -> Surface {
@@ -5138,7 +5043,6 @@ mod tests {
         let uneven = twisted([1.0, 0.6, 1.7], 2.0);
         assert_eq!(straight_iso_lines(&k, &uneven, 0.0).unwrap(), None);
     }
->>>>>>> nguyenhien
     /// A strip's correspondence keeps its ends and the points where it bends: a line keeps
     /// only its ends, one kink only it, a curve every point, and a table of no width in the
     /// trim's parameter every point.
@@ -5358,10 +5262,7 @@ mod tests {
             accuracy: 1e-10,
             scale: &scale,
             polynomial: false,
-<<<<<<< HEAD
-=======
             straight_v: None,
->>>>>>> nguyenhien
         };
         let trim = Curve::from(crate::curve::line::Line::from_points(
             Point3::new(0.5, f64::NAN, 0.0),
@@ -6093,8 +5994,6 @@ mod tests {
         ]
     }
 
-<<<<<<< HEAD
-=======
     /// [`rough_volume`] of the primitives, whose faces meet their edges exactly, is their volume
     /// (box 6, cylinder 12π, cone 7π, ball 32π/3, torus 8π²), more than a hundredth of their box;
     /// every other measure still closes the faces ([`MassPropertyBehavior`]). On a body without
@@ -6131,7 +6030,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A plate with four holes, all of it turned to splines (ten curved faces, curved edges),
     /// a sphere and a torus: what a measure works out beside each other (the box's edges and
     /// faces, a body's faces, a face's pieces within its body's faces or alone:
@@ -6314,8 +6212,6 @@ mod tests {
                 let made = face_centroid(&k, &mut copy, f, 1e-8).unwrap();
                 assert_eq!(format!("{read:?}"), format!("{made:?}"));
             }
-<<<<<<< HEAD
-=======
             let all = faces(&b).unwrap();
             let one_by_one: Vec<_> = all
                 .iter()
@@ -6326,7 +6222,6 @@ mod tests {
                 .map(|r| r.unwrap())
                 .collect();
             assert_eq!(format!("{together:?}"), format!("{one_by_one:?}"));
->>>>>>> nguyenhien
             assert_eq!(trims_and_caches(&b), before, "the body is unchanged");
         }
     }
@@ -6366,8 +6261,6 @@ mod tests {
                 assert!(asks(face_area_prepared(&k, &b, f, 1e-8).map(|_| ())));
                 assert!(asks(face_centroid_prepared(&k, &b, f, 1e-8).map(|_| ())));
             }
-<<<<<<< HEAD
-=======
             // asked together, exactly the faces that miss a trim ask for it
             let all = faces(&b).unwrap();
             let together = face_centroids_prepared(&k, &b, &all, 1e-8);
@@ -6376,7 +6269,6 @@ mod tests {
                 let misses = missing_uv_trim(&b, Some(f)).unwrap().is_some();
                 assert_eq!(asks(found.map(|_| ())), misses);
             }
->>>>>>> nguyenhien
             assert_eq!(trims_and_caches(&b), before, "nothing is made");
             // the `&mut` form still makes the trim and measures
             estimated(&k, &mut b, &request).unwrap();

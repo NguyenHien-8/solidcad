@@ -1,8 +1,5 @@
-<<<<<<< HEAD
-=======
 use std::f64::consts::SQRT_2;
 
->>>>>>> nguyenhien
 use serde_json::{Value, json};
 
 use crate::Session;
@@ -146,8 +143,6 @@ fn against_limits_the_pairs_to_bodies_and_occurrences() {
     let _ = pair(&by_occurrence, "BB", "BA");
 }
 
-<<<<<<< HEAD
-=======
 /// `bodies` limits the moving side to some bodies of the occurrence: the others still move with it,
 /// but are neither checked nor taken as what it is checked against.
 #[test]
@@ -185,7 +180,6 @@ fn bodies_limits_the_moving_side_to_some_bodies_of_the_occurrence() {
     }
 }
 
->>>>>>> nguyenhien
 /// A pair in `ignore_after_contact` is not followed after its first contact.
 #[test]
 fn ignore_after_contact_stops_following_a_pair() {
@@ -277,10 +271,7 @@ fn bad_calls_are_refused() {
         ("a direction that is not a vector", with("direction", json!("x"))),
         ("an unknown against", with("against", json!(["Nope"]))),
         ("an against that is not names", with("against", json!([1]))),
-<<<<<<< HEAD
-=======
         ("a bodies list with a body that is not the occurrence's", with("bodies", json!(["BA"]))),
->>>>>>> nguyenhien
         ("a negative clearance", with("clearance", json!(-1))),
         ("a clearance past the largest", with("clearance", json!(2e6))),
         ("a contact tolerance of 0", with("contact_tolerance", json!(0))),
@@ -297,8 +288,6 @@ fn bad_calls_are_refused() {
     unknown["joint"] = json!("Nope");
     assert!(s.execute(SWEEP, &unknown).is_err(), "an unknown joint");
 }
-<<<<<<< HEAD
-=======
 
 /// The two blocks, `BB` turning on a revolute `Hinge` about the vertical line `x = 15, y = 5`
 /// midway between them; `BA` stays put.
@@ -354,4 +343,3 @@ fn the_reply_says_only_the_positions_tried_were_measured() {
     let r = run(&mut s, SWEEP, json!({"occurrence": b, "direction": [1, 0, 0], "from": 0, "to": 10, "step": 5}));
     assert!(r["sampling"].as_str().unwrap_or_default().contains("5 mm"), "{r}");
 }
->>>>>>> nguyenhien

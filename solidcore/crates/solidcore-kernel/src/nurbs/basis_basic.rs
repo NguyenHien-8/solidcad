@@ -1101,8 +1101,6 @@ mod tests {
         assert_eq!(zeros2(4, 3, "test").unwrap(), vec![vec![0.0; 3]; 4]);
     }
 
-<<<<<<< HEAD
-=======
     fn assert_cause<T: core::fmt::Debug>(
         got: Result<T>,
         cause: &NurbsFailure,
@@ -1157,7 +1155,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn global_max_cubic_bezier_middle() {
         // N[1,3] of the cubic Bezier basis peaks at u = 1/3 with 4/9.

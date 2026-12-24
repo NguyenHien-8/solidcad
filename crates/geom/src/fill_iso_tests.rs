@@ -335,8 +335,6 @@ fn a_tube_end_capped_g1_holds_the_wall_and_does_not_fold() {
     assert!(top(&crowned) > top(&fill) + 0.5, "{} {}", top(&crowned), top(&fill));
 }
 
-<<<<<<< HEAD
-=======
 /// The circle of radius `r` about z at height `z` in `n` equal arcs, each with `breaks` more
 /// knots of its own (at places no other arc has them), on its NURBS form.
 fn circle_arcs(z: f64, r: f64, n: usize, breaks: usize) -> Vec<IsoEdge> {
@@ -417,7 +415,6 @@ fn a_ring_on_edges_of_many_knots_keeps_each_side_s_knots_to_its_own_patch() {
     }
 }
 
->>>>>>> nguyenhien
 /// The angle (degrees) between a patch's two derivatives at a corner of its square, and their
 /// lengths.
 fn corner_angle(p: &IsoPatch, uv: [f64; 2]) -> (f64, f64, f64) {
@@ -632,8 +629,6 @@ fn a_square_g1_cap_leaves_incompatible_corner_conditions_out_and_stays_regular()
     let transition = Asked::near(1, [(Some(0), 1.5 * CLASH_SHARE), (None, 1.0)]);
     assert_eq!(transition.order(), 1);
     assert!(transition.fade > 0.0 && transition.fade < 1.0 && transition.held);
-<<<<<<< HEAD
-=======
     // Just at CLASH_SHARE the station is held again while the fade is still 0: it is asked G1,
     // since it is checked against the angle tolerance there.
     let edge = Asked::near(1, [(Some(0), CLASH_SHARE), (None, 1.0)]);
@@ -641,7 +636,6 @@ fn a_square_g1_cap_leaves_incompatible_corner_conditions_out_and_stays_regular()
     assert_eq!(edge.order(), 1);
     // A G2 station there is asked G1, not G2: orders of two and up still fade in.
     assert_eq!(Asked::near(2, [(Some(0), CLASH_SHARE), (None, 1.0)]).order(), 1);
->>>>>>> nguyenhien
 }
 
 /// A fill is the same wherever the loop is: the tube end G1 (rational arcs) and a square through
@@ -693,8 +687,6 @@ fn a_fill_far_from_the_origin_is_the_fill_near_it_moved() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A cap G1 to the walls of a hole of three arcs meeting in one corner (a half circle and two
 /// arcs twice its radius), the walls standing square to the loop's plane. At the corner no
@@ -730,4 +722,3 @@ fn a_cap_g1_on_three_arcs_meeting_in_one_corner_holds_the_walls_past_the_corner(
     assert!(fill.achieved.normal_excess <= s.angle_tol, "{:?}", fill.achieved);
     assert!(!any_fold(&fill), "the cap folds");
 }
->>>>>>> nguyenhien

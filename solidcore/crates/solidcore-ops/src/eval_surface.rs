@@ -8,13 +8,9 @@ use solidcore_record::{
 };
 
 pub use solidcore::eval::normal_section::SectionJet;
-<<<<<<< HEAD
-pub use solidcore::eval::{Domain, EvalError, Starts, MAX_PARTIAL_ORDER};
-=======
 pub use solidcore::eval::{
     Domain, EvalError, MatchSide, MatchSideError, Starts, MAX_PARTIAL_ORDER,
 };
->>>>>>> nguyenhien
 pub use solidcore_convert::Table as Partials;
 
 use solidcore_convert::{record_table, record_triple, record_vec3, vec3};
@@ -243,8 +239,6 @@ impl ExactSurface {
     pub fn pole_within(&self, uv: [f64; 2], reach: f64) -> Result<[bool; 2], EvalError> {
         self.0.pole_within(uv, reach)
     }
-<<<<<<< HEAD
-=======
 
     /// Which parameter-rectangle side of this surface should move to meet `target_poly` in a
     /// surface match ([`SurfaceEval::match_side`], #34799).
@@ -256,7 +250,6 @@ impl ExactSurface {
         let poly: Vec<_> = target_poly.iter().copied().map(vec3).collect();
         self.0.match_side(ranges, &poly)
     }
->>>>>>> nguyenhien
 }
 
 /// The two principal curvatures `[k1, k2]` (1/mm, `k1 >= k2`) at the point of `d`
@@ -327,8 +320,6 @@ fn extent_of(
         solidcore::eval::form::extent(&label, &borrowed, reach)
     }
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -507,4 +498,3 @@ mod tests {
         );
     }
 }
->>>>>>> nguyenhien

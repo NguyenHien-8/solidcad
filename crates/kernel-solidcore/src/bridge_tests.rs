@@ -521,8 +521,6 @@ fn the_solid_of_two_cylinders_joined_by_a_blend_shells() {
     let grown = crate::offset_solid(&solid, 3.0, false).unwrap_or_else(|e| panic!("outward: {e}"));
     assert_eq!((grown.face_count(), grown.edge_count(), grown.vertex_count()), (5, 7, 4), "outward");
 }
-<<<<<<< HEAD
-=======
 
 /// A block whose top outline has a 0.019 mm edge between two long ones (#35276): picking the two
 /// long edges only is refused with the two picks named, the gap measured and the edge between
@@ -654,4 +652,3 @@ fn support_station_does_not_permanently_shrink_walk_step() {
     assert!(interior.bend_change.is_finite() && (interior.bend_change - Vec3::new(0.0, -0.01, 0.0)).len() < 1e-4, "{:?}", interior.bend_change);
     assert_eq!(walk.step, initial_step);
 }
->>>>>>> nguyenhien

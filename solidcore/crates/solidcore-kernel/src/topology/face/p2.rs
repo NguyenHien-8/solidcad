@@ -2155,8 +2155,6 @@ pub struct OdeIsoCurveLength<'a> {
     /// upstream's upper one: the end of a span-wise piece (WR-670); `None` for an
     /// integrand not limited to one piece.
     v_from_below: Option<f64>,
-<<<<<<< HEAD
-=======
     /// The piece of the iso curve being integrated, where it is known to be straight
     /// ([`Self::with_straight_piece`]): read instead of the surface.
     straight: Option<StraightPiece>,
@@ -2194,7 +2192,6 @@ impl StraightPiece {
         // (each a product of lengths, so a NaN is no answer of yes)
         start.dot(end) >= 0.0 && start.cross(end).length() <= 1e-10 * start.length() * end.length()
     }
->>>>>>> nguyenhien
 }
 
 impl<'a> OdeIsoCurveLength<'a> {
@@ -2217,10 +2214,7 @@ impl<'a> OdeIsoCurveLength<'a> {
             face_thickness,
             layout,
             v_from_below: None,
-<<<<<<< HEAD
-=======
             straight: None,
->>>>>>> nguyenhien
         }
     }
 
@@ -2235,8 +2229,6 @@ impl<'a> OdeIsoCurveLength<'a> {
         self
     }
 
-<<<<<<< HEAD
-=======
     /// Not upstream: the same integrand over the piece `v0 < v1` alone, for a face without
     /// thickness whose iso-u curve is linear in v over the piece, with `S_u` linear in v too
     /// (the caller's to know: a surface of degree 1 in v whose weights do not change with v,
@@ -2284,7 +2276,6 @@ impl<'a> OdeIsoCurveLength<'a> {
         self.straight.is_some_and(|piece| piece.keeps_its_normal())
     }
 
->>>>>>> nguyenhien
     /// `Evaluate`: fills `dydx` (all entries zeroed first) at `v = t`.
     ///
     /// # Errors
@@ -2316,13 +2307,9 @@ impl<'a> OdeIsoCurveLength<'a> {
                 flags.v_side = Side::Right;
             }
 
-<<<<<<< HEAD
-            if self.face_thickness < EFF_ZERO {
-=======
             if let Some(piece) = &self.straight {
                 pv = piece.at(t);
             } else if self.face_thickness < EFF_ZERO {
->>>>>>> nguyenhien
                 self.surface
                     .evaluate_simple_first_into(self.kernel, uv, flags, &mut pv)?;
             } else if i == 0 {
@@ -2840,11 +2827,7 @@ pub fn trim_curve_breaks(
     if let Some(&last) = knots.last() {
         breaks.push(last);
     }
-<<<<<<< HEAD
-    breaks.sort_by(|x, y| x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal));
-=======
     breaks.sort_by(f64::total_cmp);
->>>>>>> nguyenhien
 
     // A crossing found next to a knot (a corner of the trim curve on a knot line) is the
     // knot: breaks the integrator cannot step between are one, the curve's own knots and

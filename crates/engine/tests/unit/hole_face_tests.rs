@@ -2894,8 +2894,6 @@ fn an_air_start_snaps_to_the_entry_face_and_a_position_depth_ending_above_it_is_
     assert!(e.contains("references"), "{e}");
 }
 
-<<<<<<< HEAD
-=======
 /// The note about a start that moved to the face names the distance in the design's length unit: 3 mm is 0.11811024 in
 /// in an inch design, which says no millimetres, and a millimetre design says 3 mm as before. Every reply that carries
 /// the note says it so: the hole command's, `timeline.inspect` of the hole and the hole's row in `document.inspect`.
@@ -2919,7 +2917,6 @@ fn the_note_about_a_moved_start_names_its_distance_in_the_designs_unit() {
     assert_eq!(notes("in"), [in_inches.clone(), in_inches.clone(), in_inches]);
 }
 
->>>>>>> nguyenhien
 /// Editing a hole measured from its position, the Hole window sends back the entry it shows as
 /// the position: the hole keeps its position and so its depth (#21556).
 #[test]

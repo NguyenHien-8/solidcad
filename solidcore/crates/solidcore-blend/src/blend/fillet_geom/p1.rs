@@ -254,11 +254,7 @@ use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::CPoint;
-<<<<<<< HEAD
-use crate::surface::surface::p1::get_surface_cache;
-=======
 use crate::surface::surface::p1::{cache_tolerances, make_surface_cache};
->>>>>>> nguyenhien
 use crate::surface::surface::p2::PointIntersection;
 use crate::surface::surface::p4::NoObject;
 use crate::surface::surface::p5::DropPointOptions;
@@ -1464,8 +1460,6 @@ pub struct FilletBrep {
     geoms: Vec<FilletGeom>,
     /// `m_bEditingEnabled`.
     editing_enabled: bool,
-<<<<<<< HEAD
-=======
     /// Not upstream: the knees of the end ribs built at tangent ends
     /// ([`FilletBrep::note_end_rib_knee`]).
     end_rib_knees: Vec<EndRibKnee>,
@@ -1480,7 +1474,6 @@ pub struct EndRibKnee {
     pub tangent_end: Point3,
     /// The rib's point where the knee ends.
     pub at: Point3,
->>>>>>> nguyenhien
 }
 
 impl Default for FilletBrep {
@@ -1508,11 +1501,6 @@ impl FilletBrep {
             vertexuses: BTreeMap::new(),
             geoms: Vec::new(),
             editing_enabled: true,
-<<<<<<< HEAD
-        }
-    }
-
-=======
             end_rib_knees: Vec::new(),
         }
     }
@@ -1527,7 +1515,6 @@ impl FilletBrep {
         std::mem::take(&mut self.end_rib_knees)
     }
 
->>>>>>> nguyenhien
     /// `m_bEditingEnabled`.
     #[must_use]
     pub const fn editing_enabled(&self) -> bool {
@@ -2462,8 +2449,6 @@ impl FilletBrep {
             return Ok(());
         }
 
-<<<<<<< HEAD
-=======
         // (not upstream) a fillet edge shorter than the stitch's reach, a rail's piece between
         // a crease and the section it ends at, is squeezed out of the fillet B-rep when its
         // faces are stitched (`squeeze_small_edges`): its two ends become one vertex and no
@@ -2490,7 +2475,6 @@ impl FilletBrep {
             }
         }
 
->>>>>>> nguyenhien
         Err(SolidError::blend(
             OP_FIND_EDGE,
             BlendFailure::FilletEdgeMatchesNoBrepEdge {
@@ -2913,11 +2897,6 @@ pub fn surface_drop_point<O: SolutionObject>(
     pnt: Point3,
     approx_tol: f64,
 ) -> Result<Option<SolutionArray<O>>> {
-<<<<<<< HEAD
-    // the surface cache the solves below use; a surface whose cache cannot be built
-    // (its Bezier decomposition fails, UB-166's u direction) is a null pointer here
-    if let Err(e) = get_surface_cache(k, surface, handle) {
-=======
     // the untrimmed surface cache the solves below use (point testing is off below);
     // during a Boolean or filleting operation match the deferred tree build instead
     // of building and discarding a subdivision tree before the point solves; a
@@ -2929,7 +2908,6 @@ pub fn surface_drop_point<O: SolutionObject>(
         make_surface_cache(k, surface, handle).map(|_| ())
     };
     if let Err(e) = cache_ok {
->>>>>>> nguyenhien
         return Err(if e.is_unported_or_cancelled() {
             e
         } else {
@@ -3853,11 +3831,7 @@ pub fn cleanup_noise(uv: Point2) -> Point2 {
 /// surface (upstream dereferences them); [`BlendFailure::FilletSetUpInvalid`]
 /// ([`FilletSetUp::RailOffsetSurface`], `SM_ERR_NULL_POINTER`) when the adjusting path
 /// needs a solver the caller did not pass in `solvers`; `SM_ERR` when both surfaces
-<<<<<<< HEAD
-/// need adjusting; those of the rail drop onto the solver's offset surface
-=======
 /// need adjusting and one does not hold both vertices; those of the rail drop onto the solver's offset surface
->>>>>>> nguyenhien
 /// (`SmSurface::DropCurve`, unit `intersect.surface_drop_lib_p3`; a failed drop only
 /// skips the rail, [`SolidError::Unported`] propagates).
 pub fn examine_n_fix_fillet_geoms(
@@ -3947,25 +3921,16 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
     // Determine which fillet surface need be adjusted
     let mut adjust_surf = [true, true];
     let mut orient = [OrientType::Same, OrientType::Same];
-<<<<<<< HEAD
-
-    // iter each Surface
-    for (((&geom, &at_start), adjust), orient_i) in geoms
-=======
     // the corners of each surface's end row the two vertices are matched with
     let mut matched = [[Point2::new(0.0, 0.0); 2]; 2];
 
     // iter each Surface
     for ((((&geom, &at_start), adjust), orient_i), matched_i) in geoms
->>>>>>> nguyenhien
         .iter()
         .zip(&at_start_of_geom)
         .zip(adjust_surf.iter_mut())
         .zip(orient.iter_mut())
-<<<<<<< HEAD
-=======
         .zip(matched.iter_mut())
->>>>>>> nguyenhien
     {
         let surface = fb
             .geom(geom)?
@@ -3994,10 +3959,7 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
             *orient_i = OrientType::Opposite;
             (start_uv, end_uv) = (uv2, uv1);
         }
-<<<<<<< HEAD
-=======
         *matched_i = [start_uv, end_uv];
->>>>>>> nguyenhien
 
         if start_dist < dist_tol && end_dist < dist_tol {
             *adjust = false;
@@ -4011,29 +3973,12 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
             // onto it and proved against the edge by the cross section's step; moving the
             // end row onto it would move the round off its definition by the first-order
             // distance.
-<<<<<<< HEAD
-            let mut held = true;
-            for (pnt, uv, dist) in [
-                (start_pnt, start_uv, start_dist),
-                (end_pnt, end_uv, end_dist),
-            ] {
-                held = held
-                    && (dist < dist_tol
-                        || crate::blend::blend_corner::foot_on_surface(k, surface, pnt, uv)?
-                            .filter(|&foot| domain.contains_point(foot, 0.0))
-                            .map(|foot| surface.evaluate_point(k, foot))
-                            .transpose()?
-                            .is_some_and(|on| pnt.distance(on) < dist_tol));
-            }
-            if held {
-=======
             if holds_both(
                 k,
                 surface,
                 [(start_pnt, start_uv), (end_pnt, end_uv)],
                 dist_tol,
             )? {
->>>>>>> nguyenhien
                 *adjust = false;
                 crossed = Some(geom);
             }
@@ -4041,8 +3986,6 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
     }
 
     let [adjust0, adjust1] = adjust_surf;
-<<<<<<< HEAD
-=======
     if (crossed.is_some() && (adjust0 || adjust1)) || (adjust0 && adjust1) {
         // Not upstream (solidcraft#36730): where both surfaces hold both vertices, the section
         // runs across both, short of either's end row: two rounds meeting at a slight angle,
@@ -4068,7 +4011,6 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
             return Ok(crossed.or(Some(geom2)));
         }
     }
->>>>>>> nguyenhien
     if crossed.is_some() && (adjust0 || adjust1) {
         // the section is the end row of neither round: there is no row to share
         return Err(SolidError::Unsupported {
@@ -4188,8 +4130,6 @@ pub fn examine_n_fix_fillet_geoms_with_solvers(
     Ok(crossed)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `surface` holds each of `points` within `tol`, inside its domain: at the parameters
 /// given with it, or at its foot on the surface sought from there.
 fn holds_both(
@@ -4214,7 +4154,6 @@ fn holds_both(
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// `sm_ExamineNFixFilletGeoms`'s copy of the good fillet's end row (`from_row`) into the
 /// end of `bs` the join is at (its first row `to_at_start`, else its last): the whole row
 /// where the two are as wide, else only its two end points, reversed where the two
@@ -4990,8 +4929,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn crossed_surface_rejects_disjoint_rails() {
         let k = Kernel::default();
         let (mut fb, g, rails) = trim_test_geom();
@@ -5071,7 +5008,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn trim_geom_keeps_successful_snapping_and_trims_all_geometry() {
         let k = Kernel::default();
         let (mut fb, g, rails) = trim_test_geom();
@@ -5224,8 +5160,6 @@ mod tests {
         assert!(!hit.is_empty());
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn surface_drop_point_accepts_face_owned_surface() {
         use solidcore_kernel::geom::assert_array::labels::FACE_TYPE;
@@ -5270,7 +5204,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #19827 (TE-B-F1): a start point that drops onto one surface but not the other gives
     /// no curve (`None`), before the direction is unitised, as upstream returns the drop's
     /// status before `Unitize`.

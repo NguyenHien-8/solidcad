@@ -1171,8 +1171,6 @@ fn picked_corner(s: &Session, picks: [Vec3; 2]) -> solidcraft_doc::Result<[solid
     Ok([sheet.bend_source_edge(first, body)?, sheet.bend_source_edge(second, body)?])
 }
 
-<<<<<<< HEAD
-=======
 /// A rip is a square cut in the flat pattern, not a bevel through the blank's thickness: no wall
 /// of the joined corner faces along the diagonal, and each panel is cut back the same distance,
 /// t + gap / sqrt(2) at a right angle (gap / sqrt(2) on the other side of the turn), which leaves
@@ -1221,7 +1219,6 @@ fn a_corner_is_a_rip_with_square_ends_unless_told_otherwise() {
     }
 }
 
->>>>>>> nguyenhien
 /// Corner Join joins a corner of a box made sheet metal by Convert as it joins the same corner
 /// made by two edge flanges (#25526). The box 100 x 60 x 20 converted from its floor, front and
 /// right side is the same metal as the plate flanged up its front and right edges (see
@@ -1318,8 +1315,6 @@ fn a_flanged_turned_plate_saved_by_0_62_0_says_it_came_out_differently() {
     run(&mut s, "edit.undo", json!({}));
     assert_eq!((at(&mut s, 2.25), at(&mut s, -0.25)), ("outside".into(), "inside".into()), "rebuilt");
 }
-<<<<<<< HEAD
-=======
 
 /// #35292: `sheet.recognize` without an explicit face must pick the drilled face pair on a
 /// square bar (`160 x 20 x 20` with through-holes along Z or Y) and on a perforated plate
@@ -1436,4 +1431,3 @@ fn a_drilled_square_bar_saved_before_outer_area_ranking_says_it_came_out_differe
         assert_eq!(cutouts_of(&mut s), 2, "{file:?} rebuilt bar recovers both through-holes");
     }
 }
->>>>>>> nguyenhien

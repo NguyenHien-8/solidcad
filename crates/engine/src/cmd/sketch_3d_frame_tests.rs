@@ -560,8 +560,6 @@ fn rests_on_xy_with_3d_on(s: &Session, sketch: u64) -> bool {
         .is_some_and(|f| matches!(&f.kind, FeatureKind::Sketch { plane: PlaneRef::Origin { name }, sketch } if name == "XY" && sketch.view.three_d))
 }
 
-<<<<<<< HEAD
-=======
 /// A plane picked for a sketch that was started by 3D Sketch is that sketch's plane from then on, so
 /// its tools stop following the view. One undo takes back the plane and that together.
 #[test]
@@ -583,7 +581,6 @@ fn redefining_a_3d_sketchs_plane_says_the_plane_was_chosen_in_one_undo_step() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn create3d_starts_a_3d_sketch_with_no_plane_in_one_undo_step() {
     let mut s = Session::default();
@@ -595,10 +592,7 @@ fn create3d_starts_a_3d_sketch_with_no_plane_in_one_undo_step() {
     assert_eq!(s.active_sketch, Some(sketch), "the new sketch is the one being edited");
     assert_eq!(s.undo.len(), undo + 1, "the sketch and its 3D option are one undo step");
     assert!(rests_on_xy_with_3d_on(&s, sketch));
-<<<<<<< HEAD
-=======
     assert!(s.doc.sketch(sketch).unwrap().view.no_plane_chosen, "and says nobody chose that plane");
->>>>>>> nguyenhien
     // The 3D tools are offered at once: no plane to pick, no option to turn on.
     for id in ["sketch.line3d", "sketch.spline3d", "sketch.arc3d", "sketch.point3d"] {
         let info = crate::cmd::find_command(id).unwrap().info(&s);
@@ -2205,8 +2199,6 @@ fn move_drawn_line_along_itself_by_its_length() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn move_copy_3d_without_holding_constraints_matches_direct_move() {
     use solidcraft_sketch::{WireConstraintKind, WirePoint};
 
@@ -2240,7 +2232,6 @@ fn move_copy_3d_without_holding_constraints_matches_direct_move() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn move_drawn_curve_with_a_fixed_point_is_refused() {
     let (mut s, _, _, _) = second_frame();
     let line = run(&mut s, "sketch.line3d", json!({"points":[[10,30,40],[10,30,50]]}))["curves"][0].as_str().unwrap().to_string();
@@ -2256,20 +2247,15 @@ fn move_drawn_curve_that_breaks_a_3d_constraint_is_refused() {
     let (mut s, _) = plane_3d_sketch();
     let line = run(&mut s, "sketch.line3d", json!({"points":[[0,0,5],[10,0,5]]}))["curves"][0].as_str().unwrap().to_string();
     run(&mut s, "sketch.constraint.along_axis", json!({"line": line, "axis": "x"}));
-<<<<<<< HEAD
-=======
     // Both ends are fixed, so no pose of the line is free to move towards a quarter turn.
     run(&mut s, "sketch.constraint.fix", json!({"entity": format!("{line}.start")}));
     run(&mut s, "sketch.constraint.fix", json!({"entity": format!("{line}.end")}));
->>>>>>> nguyenhien
     let before = s.doc.to_json();
     let e = s.execute("sketch.move", &json!({"entities":[line],"angle":90})).unwrap_err().to_string();
     assert!(e.contains("cannot hold"), "{e}");
     assert_eq!(s.doc.to_json(), before);
 }
 
-<<<<<<< HEAD
-=======
 /// A line held along X asked for a quarter turn about the origin: its ends are asked to (0, 0, 5)
 /// and (0, 10, 5). The nearest pose along X with its 10 mm has the same midpoint as the targets,
 /// (0, 5, 5), so the line lies from (-5, 5, 5) to (5, 5, 5): moved as far as the constraint
@@ -2285,7 +2271,6 @@ fn move_drawn_curve_turned_against_an_axis_constraint_takes_the_nearest_pose() {
     assert!((after.fit[1] - Vec3::new(5.0, 5.0, 5.0)).len() < 1e-4, "{:?}", after.fit[1]);
 }
 
->>>>>>> nguyenhien
 /// `z` lifts drawn picks along the sketch normal, drawn-only: a drawn point and a whole drawn
 /// curve, each in one undo step.
 #[test]
@@ -3120,8 +3105,6 @@ fn blend_curve3d_needs_a_3d_sketch_and_two_curve_ends_and_changes_nothing_when_r
     run(&mut s, BLEND, json!({"a": format!("{b}.end"), "b": format!("{a}.start")}));
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn midpoint_3d_points_endpoints_and_planar_operands_follow_the_line() {
     for endpoint in [false, true] {
@@ -3241,7 +3224,6 @@ fn move_copy_3d_turning_a_line_with_a_fixed_start_turns_it_about_that_start() {
     assert!((after.fit[1] - before.fit[1]).len() > 1e-3, "the free end turns: {:?}", after.fit[1]);
 }
 
->>>>>>> nguyenhien
 /// #31004: a point of a drawn 3D curve is named with `@` as with `.`, and one out of range gets
 /// the 3D refusal, not the planar "unknown entity".
 #[test]
@@ -3468,8 +3450,6 @@ fn arc_end_tangent(s: &Session, id: &str, at_end: bool) -> Vec3 {
     arc.normal.cross(pt - arc.center).normalized().unwrap()
 }
 
-<<<<<<< HEAD
-=======
 /// Regression for #29799: in a 3D sketch on another plane, constraints must work with both
 /// wires previously included from another sketch via `sketch.include_3d` and direct
 /// `{sketch, curve}` references (auto-including at 3D height and reusing existing includes),
@@ -3565,7 +3545,6 @@ fn cross_sketch_3d_constraints_use_included_and_external_curves() {
     );
 }
 
->>>>>>> nguyenhien
 /// Measure gives a 3D spline's length along the curve, not along the polyline drawn for it,
 /// which runs inside it: the parabola's own length, 10 (2√5 + asinh 2).
 #[test]

@@ -298,14 +298,11 @@ pub trait HeldQueries {
     /// radius `radius`, and the untested non-analytic faces whose enclosing boxes may enter it.
     fn closest_in_ball_known(&self, center: [f64; 3], radius: f64, accept: f64) -> (Option<(f64, u64, [f64; 3])>, Vec<u64>);
 
-<<<<<<< HEAD
-=======
     /// Whether manifold edge `edge` meets its two adjacent faces outward (`Some(true)`, convex) or
     /// inward (`Some(false)`, concave) by more than `min_angle_rad` radians; `None` when it cannot
     /// be classified.
     fn sharp_edge_side(&self, edge: u64, min_angle_rad: f64, accept: f64) -> Option<bool>;
 
->>>>>>> nguyenhien
     /// Parameter spans `[t_lo, t_hi]` along manifold edges whose adjacent faces meet convexly by
     /// more than `min_angle_rad` radians.
     fn sharp_convex_edges(&self, min_angle_rad: f64, accept: f64) -> Vec<(u64, [f64; 2])>;
@@ -589,8 +586,6 @@ pub trait HeldBody: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
-<<<<<<< HEAD
-=======
     /// One session of queries on the body ([`crate::BodyProbe`]: where rays meet it, a face's
     /// outward normal, whether a point lies on a face, which side of its material a point is on,
     /// a mating wall's scan), answered by this kernel on its own form: `f` is called once with
@@ -601,7 +596,6 @@ pub trait HeldBody: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
->>>>>>> nguyenhien
     /// The faces the ray from `origin` along `direction` meets, nearest first. A kernel that
     /// gives its topology ([`HeldBody::topology`]) names each face by its id there, which the
     /// router numbers; one that gives none, by its index in the record it exports. `None`: the
@@ -1226,8 +1220,6 @@ pub trait HeldKernel: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
-<<<<<<< HEAD
-=======
     /// `body`'s faces as a surface body (a closed solid a closed surface, no shell bounding a
     /// region), held by this kernel, with its history over `[body]` (each face and edge the
     /// body's). `None`: the router runs solidcore's.
@@ -1235,7 +1227,6 @@ pub trait HeldKernel: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
->>>>>>> nguyenhien
     /// The faces of `body` at the points `at` copied out as a surface body, held by this kernel,
     /// with its history over `[body]` (each face and edge the body's). `None`: the router runs
     /// solidcore's.
@@ -1515,8 +1506,6 @@ pub trait HeldKernel: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
-<<<<<<< HEAD
-=======
     /// A loft through two or more closed planar `sections`, in order, closing at `apex` past the
     /// last, following guide `rails` if any, held by this kernel, with its history over no
     /// operands. `None`: the router runs solidcore's (#15860).
@@ -1531,7 +1520,6 @@ pub trait HeldKernel: Send + Sync + std::fmt::Debug + 'static {
         None
     }
 
->>>>>>> nguyenhien
     /// A loft through `sections` (each a loop on its plane), guided by `rails` fitted as `fit`
     /// says, held by this kernel, with its history over no operands. `None`: the router runs
     /// solidcore's.

@@ -63,9 +63,6 @@ fn paint_if_needed(runner: &mut AppRunner) {
 pub(crate) fn install_event_handlers(runner_ref: &WebRunner) -> Result<(), JsValue> {
     let window = web_sys::window().unwrap();
     let document = window.document().unwrap();
-<<<<<<< HEAD
-    let canvas = runner_ref.try_lock().unwrap().canvas().clone();
-=======
     let (canvas, input_element) = {
         let runner = runner_ref.try_lock().unwrap();
         (
@@ -73,7 +70,6 @@ pub(crate) fn install_event_handlers(runner_ref: &WebRunner) -> Result<(), JsVal
             runner.web_embedded_views.input_element().cloned(),
         )
     };
->>>>>>> nguyenhien
 
     install_blur_focus(runner_ref, &document)?;
     install_blur_focus(runner_ref, &canvas)?;
@@ -87,8 +83,6 @@ pub(crate) fn install_event_handlers(runner_ref: &WebRunner) -> Result<(), JsVal
             // By default, right-clicks open a browser context menu.
             // We don't want to do that (right clicks are handled by egui):
             "contextmenu",
-<<<<<<< HEAD
-=======
             // A canvas is never a native drag source for egui: in-app drags are
             // handled with pointer events, and dropping files on the app only
             // needs "dragover"/"drop". If a document selection was made before
@@ -97,7 +91,6 @@ pub(crate) fn install_event_handlers(runner_ref: &WebRunner) -> Result<(), JsVal
             // drag never arrive.
             // https://github.com/emilk/egui/issues/8876
             "dragstart",
->>>>>>> nguyenhien
         ],
     )?;
 
@@ -125,14 +118,11 @@ pub(crate) fn install_event_handlers(runner_ref: &WebRunner) -> Result<(), JsVal
     install_wheel(runner_ref, &canvas)?;
     install_gesture(runner_ref, &canvas)?;
     install_drag_and_drop(runner_ref, &canvas)?;
-<<<<<<< HEAD
-=======
 
     if let Some(input_element) = &input_element {
         install_input_element(runner_ref, input_element)?;
     }
 
->>>>>>> nguyenhien
     install_window_events(runner_ref, &window)?;
     install_color_scheme_change_event(runner_ref, &window)?;
     Ok(())
@@ -364,12 +354,6 @@ pub(crate) fn on_keyup(event: web_sys::KeyboardEvent, runner: &mut AppRunner) {
     }
 }
 
-<<<<<<< HEAD
-fn install_copy_cut_paste(runner_ref: &WebRunner, target: &EventTarget) -> Result<(), JsValue> {
-    runner_ref.add_event_listener(target, "paste", |event: web_sys::ClipboardEvent, runner| {
-        if !runner.input.raw.focused {
-            return; // The eframe app is not interested
-=======
 /// The clipboard events of the document go to egui only while the canvas or the text agent has
 /// the focus, not `raw.focused`: that counts an embedded view with the focus too, and the view's
 /// own clipboard events bubble up to the document.
@@ -377,7 +361,6 @@ fn install_copy_cut_paste(runner_ref: &WebRunner, target: &EventTarget) -> Resul
     runner_ref.add_event_listener(target, "paste", |event: web_sys::ClipboardEvent, runner| {
         if !runner.egui_has_focus() {
             return; // egui is not interested
->>>>>>> nguyenhien
         }
 
         if let Some(data) = event.clipboard_data()
@@ -407,13 +390,8 @@ fn install_copy_cut_paste(runner_ref: &WebRunner, target: &EventTarget) -> Resul
     })?;
 
     runner_ref.add_event_listener(target, "cut", |event: web_sys::ClipboardEvent, runner| {
-<<<<<<< HEAD
-        if !runner.input.raw.focused {
-            return; // The eframe app is not interested
-=======
         if !runner.egui_has_focus() {
             return; // egui is not interested
->>>>>>> nguyenhien
         }
 
         runner.input.raw.events.push(egui::Event::Cut);
@@ -436,13 +414,8 @@ fn install_copy_cut_paste(runner_ref: &WebRunner, target: &EventTarget) -> Resul
     })?;
 
     runner_ref.add_event_listener(target, "copy", |event: web_sys::ClipboardEvent, runner| {
-<<<<<<< HEAD
-        if !runner.input.raw.focused {
-            return; // The eframe app is not interested
-=======
         if !runner.egui_has_focus() {
             return; // egui is not interested
->>>>>>> nguyenhien
         }
 
         runner.input.raw.events.push(egui::Event::Copy);
@@ -469,11 +442,7 @@ fn install_copy_cut_paste(runner_ref: &WebRunner, target: &EventTarget) -> Resul
 
 fn install_window_events(runner_ref: &WebRunner, window: &EventTarget) -> Result<(), JsValue> {
     // Save-on-close
-<<<<<<< HEAD
-    runner_ref.add_event_listener(window, "onbeforeunload", |_: web_sys::Event, runner| {
-=======
     runner_ref.add_event_listener(window, "beforeunload", |_: web_sys::Event, runner| {
->>>>>>> nguyenhien
         runner.egui_ctx().on_exit();
         runner.save();
     })?;
@@ -584,8 +553,6 @@ fn prevent_default_and_stop_propagation(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Installs the pointer listeners on the input element, which takes the canvas's pointer input
 /// while embedded views are shown below the canvas. See [`super::embedded_views`].
 fn install_input_element(
@@ -613,7 +580,6 @@ fn install_input_element(
     Ok(())
 }
 
->>>>>>> nguyenhien
 fn install_pointerdown(runner_ref: &WebRunner, target: &EventTarget) -> Result<(), JsValue> {
     runner_ref.add_event_listener(
         target,
@@ -684,9 +650,6 @@ fn install_pointerup(runner_ref: &WebRunner, target: &EventTarget) -> Result<(),
                 // not working when focusing on a text field in an egui app.
                 // This attempts to fix that by forcing the focus on any
                 // click on the canvas.
-<<<<<<< HEAD
-                super::focus_without_scroll(runner.canvas()).ok();
-=======
                 //
                 // Only if the app doesn't have the focus already. Taking it
                 // from the text agent would cut an IME composition short,
@@ -695,7 +658,6 @@ fn install_pointerup(runner_ref: &WebRunner, target: &EventTarget) -> Result<(),
                 if !runner.has_focus() {
                     super::focus_without_scroll(runner.canvas()).ok();
                 }
->>>>>>> nguyenhien
 
                 // In Safari we are only allowed to do certain things
                 // (like playing audio, start a download, etc)
@@ -703,8 +665,6 @@ fn install_pointerup(runner_ref: &WebRunner, target: &EventTarget) -> Result<(),
                 // So we need to run the app logic here and now:
                 runner.logic();
 
-<<<<<<< HEAD
-=======
                 // The release moved egui's keyboard focus off the embedded view
                 // that has the browser's focus, for example to a text edit:
                 // the keys have to reach egui again. As long as egui's focus
@@ -715,7 +675,6 @@ fn install_pointerup(runner_ref: &WebRunner, target: &EventTarget) -> Result<(),
                     super::focus_without_scroll(runner.canvas()).ok();
                 }
 
->>>>>>> nguyenhien
                 // Make sure we paint the output of the above logic call asap:
                 runner.needs_repaint.repaint_asap();
 
@@ -732,12 +691,8 @@ fn install_pointerup(runner_ref: &WebRunner, target: &EventTarget) -> Result<(),
     )
 }
 
-<<<<<<< HEAD
-/// Returns true if the cursor is above the canvas, or if we're dragging something.
-=======
 /// Returns true if the cursor is above the canvas (or above the input element that takes its
 /// pointer input), or if we're dragging something.
->>>>>>> nguyenhien
 /// Pass in the position in browser viewport coordinates (usually event.clientX/Y).
 fn is_interested_in_pointer_event(runner: &AppRunner, pos: egui::Pos2) -> bool {
     let root_node = runner.canvas().get_root_node();
@@ -750,16 +705,12 @@ fn is_interested_in_pointer_event(runner: &AppRunner, pos: egui::Pos2) -> bool {
         None
     };
 
-<<<<<<< HEAD
-    let is_hovering_canvas = element_at_point.is_some_and(|element| element.eq(runner.canvas()));
-=======
     let input_element = runner.web_embedded_views.input_element();
     let is_hovering_canvas = element_at_point.is_some_and(|element| {
         element.eq(runner.canvas())
             // The input element takes the input through its children.
             || input_element.is_some_and(|input_element| input_element.contains(Some(&element)))
     });
->>>>>>> nguyenhien
     let is_pointer_down = runner
         .egui_ctx()
         .input(|i| i.pointer.any_down() || i.any_touches());

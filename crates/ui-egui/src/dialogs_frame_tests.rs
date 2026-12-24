@@ -2374,8 +2374,6 @@ fn gaps_under(h: &crate::scenario::Harness, y: f64) -> Vec<bool> {
         .collect()
 }
 
-<<<<<<< HEAD
-=======
 /// The frame's own Coped box: the topmost box labelled Coped, as the Corner Overrides rows (each with a Coped of its
 /// own) come under the frame's rows. Its centre, and whether it is greyed.
 fn frame_coped(h: &crate::scenario::Harness) -> ([f64; 2], bool) {
@@ -2391,17 +2389,12 @@ fn frame_coped(h: &crate::scenario::Harness) -> ([f64; 2], bool) {
     ([f64::midpoint(b.x0, b.x1), f64::midpoint(b.y0, b.y1)], disabled)
 }
 
->>>>>>> nguyenhien
 /// Gap (#17854) is a row of its own under Fit Ends and Coped: typed, it goes into the command as `gap`; 0 or empty
 /// sends nothing; under None it is greyed and sends nothing. An edit brings it back.
 #[test]
 fn the_gap_field_is_sent() {
     let (mut h, _) = overrides_dialog("butt");
-<<<<<<< HEAD
-    let [_, cy] = h.widget("Coped").unwrap();
-=======
     let ([_, cy], _) = frame_coped(&h);
->>>>>>> nguyenhien
     assert_eq!(gaps_under(&h, cy), [false], "one enabled Gap under Coped");
     let sent = |h: &crate::scenario::Harness| apply_commands(&h.app, h.app.dialog.as_ref().unwrap()).unwrap()[0].1.get("gap").cloned();
     assert_eq!(sent(&h), None, "Gap starts empty: nothing sent");
@@ -2412,11 +2405,7 @@ fn the_gap_field_is_sent() {
     member(h.app.dialog.as_mut().unwrap()).gap = "3 mm".into();
     member(h.app.dialog.as_mut().unwrap()).corner = corner_type("none");
     h.frames(2);
-<<<<<<< HEAD
-    let [_, cy] = h.widget("Coped").unwrap();
-=======
     let ([_, cy], _) = frame_coped(&h);
->>>>>>> nguyenhien
     assert_eq!(gaps_under(&h, cy), [true], "Gap is greyed under None");
     assert_eq!(sent(&h), None, "under None no gap is sent");
     member(h.app.dialog.as_mut().unwrap()).corner = corner_type("butt");
@@ -2472,8 +2461,6 @@ fn an_override_row_sends_its_gap_and_kind() {
     assert!(gaps_under(&h, y).is_empty(), "the overlap row has no Gap");
 }
 
-<<<<<<< HEAD
-=======
 /// A Corner Overrides row's Coped copes that one butt: a row with a Coped of its own sends it, even one equal to
 /// the frame's (a design saved so keeps that corner as it is when the frame's Coped changes), a row left alone sends
 /// nothing and follows the frame, and Edit Feature shows each again.
@@ -2523,7 +2510,6 @@ fn a_corner_ticked_back_to_the_frames_coped_follows_the_frame() {
     assert!(c[0].1["corners"][0].get("coped").is_none(), "{}", c[0].1);
 }
 
->>>>>>> nguyenhien
 /// The Butt frame on the rectangle with an override at (0, 0) saved in today's order and one at (600, 400) saved
 /// the other way round (`flip` makes those orders), and the lines of each.
 fn flipped_frame(app: &mut SolveApp) -> [Vec<String>; 2] {
@@ -2834,44 +2820,23 @@ fn removing_an_earlier_corner_preserves_the_surviving_cards_disclosure() {
 
 /// Corner Type offers Auto, None, Mitre and Butt, and an override row None, Mitre and Butt: Coped (#17854) is a tick
 /// box of its own on the Fit Ends to Earlier Frames row, to the right of that box, unticked at the start and greyed
-<<<<<<< HEAD
-/// under None.
-=======
 /// under None. Each override row has a Coped row of its own, under its Gap.
->>>>>>> nguyenhien
 #[test]
 fn coped_is_a_tick_box_beside_fit_ends() {
     assert_eq!(CORNER_TYPES.map(|c| c.0)[..], ["auto", "none", "mitre", "butt"]);
     let (mut h, _) = overrides_dialog("butt");
     assert!(!member(h.app.dialog.as_mut().unwrap()).coped);
     h.frames(2);
-<<<<<<< HEAD
-    // The Coped box: its centre, and whether it is greyed.
-    let coped = |h: &crate::scenario::Harness| {
-        let tree = h.output.accesskit_update.as_ref().unwrap();
-        let boxes: Vec<_> =
-            tree.nodes.iter().filter(|(_, n)| n.label() == Some("Coped")).filter_map(|(_, n)| Some((n.bounds()?, n.is_disabled()))).collect();
-        assert_eq!(boxes.len(), 1, "one Coped: {boxes:?}");
-        let (b, disabled) = boxes[0];
-        ([f64::midpoint(b.x0, b.x1), f64::midpoint(b.y0, b.y1)], disabled)
-    };
-=======
     let coped = frame_coped;
->>>>>>> nguyenhien
     let fit = h.widgets("Fit Ends to Earlier Frames");
     let ([x, y], disabled) = coped(&h);
     assert!(!disabled, "Coped is enabled under Butt");
     assert!(fit.len() >= 2 && fit.iter().all(|f| (f[1] - y).abs() < 2.0 && f[0] < x), "Coped at {x}, {y}: Fit Ends at {fit:?}");
-<<<<<<< HEAD
-    // No override row offers Coped.
-    assert!(h.widget_near("Coped", "Corner 1").is_none_or(|[cx, cy]| (cx, cy) == (x, y)));
-=======
     // Each override card offers its own Coped, under the card's header.
     let boxes = h.widgets("Coped");
     let [_, card] = h.widget("Corner 1").unwrap();
     assert_eq!(boxes.len(), 3, "the frame's Coped and one per corner: {boxes:?}");
     assert!(boxes.iter().any(|&[bx, by]| by > card && [bx, by] != [x, y]), "Corner 1's own Coped under {card}: {boxes:?}");
->>>>>>> nguyenhien
     member(h.app.dialog.as_mut().unwrap()).corner = corner_type("none");
     h.frames(2);
     assert!(coped(&h).1, "Coped is greyed under None");
@@ -3223,8 +3188,6 @@ fn groups_send_the_frames_corners_and_finishing_once() {
     assert_eq!(body_names(&app).len(), 2);
 }
 
-<<<<<<< HEAD
-=======
 /// A corner where a line of each group ends is taken as an override under Auto, as OK reads it
 /// over every group's lines, though only one group's lines are shown.
 #[test]
@@ -3252,7 +3215,6 @@ fn a_corner_between_two_groups_is_taken_while_one_group_is_shown() {
     assert_eq!(refused_corner(&app.session, m, &d.inputs, &corner), None, "the corner of a line of each group");
 }
 
->>>>>>> nguyenhien
 fn trim(d: &mut Dialog) -> &mut Trim {
     match &mut d.kind {
         Kind::FrameTrim(t) => t,

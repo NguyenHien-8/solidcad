@@ -460,8 +460,6 @@ pub struct Tree<O> {
     /// the curve or surface) keeps the solve's own tolerance in a single minimum's cull
     /// ([`crate::geom::global_solver::GlobalSolver::cull_tolerance`]).
     boxes_hold_pieces: bool,
-<<<<<<< HEAD
-=======
     /// (not upstream, #32127) The height below the top node once a global solve has checked
     /// it ([`Tree::checked_height`]), so the next solve over the same tree need not walk it
     /// again. Every `&mut self` method of a tree forgets it first: the child links can change
@@ -513,7 +511,6 @@ impl HeightMemo {
     fn forget(&mut self) {
         *self = Self::new();
     }
->>>>>>> nguyenhien
 }
 
 /// C `int` expression `1 << count` widened to `ULONG` (sign-extended, as on
@@ -604,10 +601,7 @@ impl<O> Tree<O> {
         parents: Vec<BezierAux1d>,
         owner_curve: Option<O>,
     ) {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.curve_data = if spans.is_empty() && parents.is_empty() {
             None
         } else {
@@ -669,11 +663,8 @@ impl<O> Tree<O> {
             owner_surface: None,
             surface_boxes_exact: self.surface_boxes_exact,
             boxes_hold_pieces: self.boxes_hold_pieces,
-<<<<<<< HEAD
-=======
             // The same nodes, child links and top: the same height.
             height: self.height.clone(),
->>>>>>> nguyenhien
         })
     }
 
@@ -681,10 +672,7 @@ impl<O> Tree<O> {
     /// (`SmSurfaceCache::GetSurface`, reported by [`Tree::owner_object`] for surface
     /// cache trees).
     pub fn set_owner_surface(&mut self, owner_surface: Option<O>) {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.owner_surface = owner_surface;
     }
 
@@ -747,10 +735,7 @@ impl<O: Copy + PartialEq> Tree<O> {
             owner_surface: None,
             surface_boxes_exact: false,
             boxes_hold_pieces: false,
-<<<<<<< HEAD
-=======
             height: HeightMemo::new(),
->>>>>>> nguyenhien
         }
     }
 
@@ -861,10 +846,7 @@ impl<O: Copy + PartialEq> Tree<O> {
 
     /// Sets the owner (`SetOwnerObject`).
     pub fn set_owner_object(&mut self, owner: Option<TreeOwner>) {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.owner = owner;
     }
 
@@ -879,10 +861,7 @@ impl<O: Copy + PartialEq> Tree<O> {
     /// surface a local solve evaluates: no surface keeps a procedural definition or a
     /// fitted net.
     pub fn set_surface_boxes_exact(&mut self, exact: bool) {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.surface_boxes_exact = exact;
     }
 
@@ -899,10 +878,7 @@ impl<O: Copy + PartialEq> Tree<O> {
     /// solve evaluates over that node: a cache sets it when its spans or patches are exact
     /// pieces of the curve's or surface's NURB, not fits of it.
     pub fn set_boxes_hold_pieces(&mut self, exact: bool) {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.boxes_hold_pieces = exact;
     }
 
@@ -1012,11 +988,8 @@ impl<O: Copy + PartialEq> Tree<O> {
             owner_surface: self.owner_surface.map(map_surface).transpose()?.flatten(),
             surface_boxes_exact: self.surface_boxes_exact,
             boxes_hold_pieces: self.boxes_hold_pieces,
-<<<<<<< HEAD
-=======
             // The same nodes, child links and top: the same height.
             height: self.height.clone(),
->>>>>>> nguyenhien
         })
     }
 
@@ -1030,10 +1003,7 @@ impl<O: Copy + PartialEq> Tree<O> {
 
     /// The node `id`, mutable.
     pub fn node_mut(&mut self, id: NodeId) -> Result<&mut TreeNode<O>> {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.nodes.get_mut(id.0).ok_or(SolidError::InvalidInput {
             operation: "geom::tree::Tree::node_mut",
             reason: "node id out of range",
@@ -1050,10 +1020,7 @@ impl<O: Copy + PartialEq> Tree<O> {
 
     /// The object-list item `id`, mutable.
     pub fn list_mut(&mut self, id: ListId) -> Result<&mut ObjectList<O>> {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.lists.get_mut(id.0).ok_or(SolidError::InvalidInput {
             operation: "geom::tree::Tree::list_mut",
             reason: "object list id out of range",
@@ -1063,21 +1030,13 @@ impl<O: Copy + PartialEq> Tree<O> {
     /// Appends `node` to the node arena and returns its id (upstream
     /// `m_sNodeMgr.GetNewElement()` followed by field initialisation).
     pub fn add_node(&mut self, node: TreeNode<O>) -> NodeId {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.nodes.push(node);
         NodeId(self.nodes.len() - 1)
     }
 
     /// Makes `top` the top node (upstream assigns `m_pTopNode`).
     pub fn set_top_node(&mut self, top: Option<NodeId>) {
-<<<<<<< HEAD
-        self.top = top;
-    }
-
-=======
         self.height.forget();
         self.top = top;
     }
@@ -1110,7 +1069,6 @@ impl<O: Copy + PartialEq> Tree<O> {
         Ok((height, false))
     }
 
->>>>>>> nguyenhien
     /// The top node id, or an error for an empty tree (upstream dereferences
     /// the null top node).
     fn top_id(&self, operation: &'static str) -> Result<NodeId> {
@@ -1140,10 +1098,7 @@ impl<O: Copy + PartialEq> Tree<O> {
         id: NodeId,
         operation: &'static str,
     ) -> Result<&mut SurfaceAux<O>> {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         match &mut self.node_mut(id)?.data {
             NodeData::Surface(a) => Ok(a),
             NodeData::None | NodeData::ObjectList(_) | NodeData::Curve(_) => {
@@ -1172,8 +1127,6 @@ impl<O: Copy + PartialEq> Tree<O> {
         Ok(out)
     }
 
-<<<<<<< HEAD
-=======
     /// Counts items in the list starting at `head` without allocating, with the same cycle
     /// bound as [`Self::walk_list`].
     fn count_list(&self, head: Option<ListId>, operation: &'static str) -> Result<u64> {
@@ -1192,7 +1145,6 @@ impl<O: Copy + PartialEq> Tree<O> {
         Ok(count as u64)
     }
 
->>>>>>> nguyenhien
     /// Searches the list starting at `head` for `object`
     /// (`SmObjectList::FindObject`). Returns whether it was found and the item
     /// before the last one visited: when found, the item before the match
@@ -1231,10 +1183,7 @@ impl<O: Copy + PartialEq> Tree<O> {
         object: Option<O>,
         geom_type: NodeGeomType,
     ) -> Result<()> {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         self.add_to_spatial_tree_at(extent, object, geom_type, 0)
     }
 
@@ -1247,10 +1196,7 @@ impl<O: Copy + PartialEq> Tree<O> {
         depth: usize,
     ) -> Result<()> {
         const OP: &str = "geom::tree::Tree::add_to_spatial_tree";
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         let top = self.top_id(OP)?;
 
         // rebuild the tree with a larger box when the extent sticks out
@@ -1330,11 +1276,7 @@ impl<O: Copy + PartialEq> Tree<O> {
         });
         self.node_mut(found)?.data = NodeData::ObjectList(Some(new_id));
 
-<<<<<<< HEAD
-        let count = self.walk_list(Some(new_id), OP)?.len() as u64;
-=======
         let count = self.count_list(Some(new_id), OP)?;
->>>>>>> nguyenhien
 
         let found_node = *self.node(found)?;
         let split = if found_node.child1.is_some() || count < self.max_elements_per_node {
@@ -1350,15 +1292,12 @@ impl<O: Copy + PartialEq> Tree<O> {
         };
 
         if split {
-<<<<<<< HEAD
-=======
             if found_node.aux_type != AuxDataType::ObjectList {
                 return Err(SolidError::InvalidInput {
                     operation: "geom::tree::Tree::node_object_list",
                     reason: "node is not an object list node",
                 });
             }
->>>>>>> nguyenhien
             let curr_ext = found_node.bbox;
             let child1 = NodeId(self.nodes.len());
             let child2 = NodeId(self.nodes.len() + 1);
@@ -1400,14 +1339,6 @@ impl<O: Copy + PartialEq> Tree<O> {
                 .bbox
                 .set_min_max(new_min, curr_ext.max());
 
-<<<<<<< HEAD
-            // move the old leaf's objects to the smallest containing nodes
-            let items = self.node_object_list(found)?;
-            self.node_mut(found)?.data = NodeData::ObjectList(None);
-            for id in items {
-                self.list_mut(id)?.next = None;
-                let bbox = self.list(id)?.bbox;
-=======
             // move the old leaf's objects to the smallest containing nodes (detach head and
             // walk links in place; `count_list` already verified the chain is acyclic)
             let mut cur = self.node(found)?.list_head();
@@ -1426,7 +1357,6 @@ impl<O: Copy + PartialEq> Tree<O> {
                     let next = item.next.take();
                     (next, item.bbox)
                 };
->>>>>>> nguyenhien
                 let fnd = self.find_node(&bbox)?.ok_or(SolidError::InvalidInput {
                     operation: OP,
                     reason: "no node contains the object box",
@@ -1434,10 +1364,7 @@ impl<O: Copy + PartialEq> Tree<O> {
                 let fnd_head = self.node(fnd)?.list_head();
                 self.list_mut(id)?.next = fnd_head;
                 self.node_mut(fnd)?.data = NodeData::ObjectList(Some(id));
-<<<<<<< HEAD
-=======
                 cur = next;
->>>>>>> nguyenhien
             }
         }
         Ok(())
@@ -1447,10 +1374,7 @@ impl<O: Copy + PartialEq> Tree<O> {
     /// one of that node's ancestors (`RmFromSpatialTree`). Returns whether it
     /// was found and removed; `false` for a tree that is not an object tree.
     pub fn rm_from_spatial_tree(&mut self, extent: &Extent3d, object: Option<O>) -> Result<bool> {
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         let Some(top) = self.top else {
             return Ok(false);
         };
@@ -1570,13 +1494,6 @@ impl<O: Copy + PartialEq> Tree<O> {
         while let Some(id) = stack.pop() {
             let node = self.node(id)?;
             if !node.bbox.are_disjoint(bbox, 0.0) {
-<<<<<<< HEAD
-                for item in self.walk_list(node.list_head(), OP)? {
-                    let item = self.list(item)?;
-                    if !item.bbox.are_disjoint(bbox, 0.0) {
-                        out.push(item.object);
-                    }
-=======
                 let mut cur = node.list_head();
                 let mut steps = 0usize;
                 while let Some(item_id) = cur {
@@ -1592,7 +1509,6 @@ impl<O: Copy + PartialEq> Tree<O> {
                         out.push(item.object);
                     }
                     cur = item.next;
->>>>>>> nguyenhien
                 }
                 if let Some(c1) = node.child1 {
                     stack.push(c1);
@@ -1687,10 +1603,7 @@ impl<O: Copy + PartialEq> Tree<O> {
     /// is outside and its sibling inside. Stops at the first unchanged parent.
     pub fn propagate_to_parents(&mut self, node: NodeId) -> Result<()> {
         const OP: &str = "geom::tree::Tree::propagate_to_parents";
-<<<<<<< HEAD
-=======
         self.height.forget();
->>>>>>> nguyenhien
         let mut cur = node;
         for _ in 0..=self.nodes.len() {
             let n = *self.node(cur)?;
@@ -1961,8 +1874,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_tree_keeps_its_checked_height_until_it_changes() {
         let mut t: Tree<u32> = Tree::new_spatial(&ext([0.0; 3], [10.0; 3]));
         for i in 0..30u32 {
@@ -2024,7 +1935,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn spatial_insert_and_query() {
         let mut t: Tree<u32> = Tree::new_spatial(&ext([0.0; 3], [10.0; 3]));
         for i in 0..30u32 {
@@ -2491,8 +2401,6 @@ mod tests {
             assert!(short.is_disabled());
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn spatial_tree_insert_split_and_objects_in_box_preserve_all_items() {
@@ -2543,5 +2451,4 @@ mod tests {
         assert_eq!(bad.all_tree_nodes().len(), 1);
         assert!(bad.node(root_id).unwrap().list_head().is_some());
     }
->>>>>>> nguyenhien
 }

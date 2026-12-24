@@ -23,10 +23,7 @@ fn schemas_and_the_key_check_agree() {
             "scale_sketch",
             "sketch",
             "text_at",
-<<<<<<< HEAD
-=======
             "text_offset",
->>>>>>> nguyenhien
             "tolerance",
             "type",
             "value",

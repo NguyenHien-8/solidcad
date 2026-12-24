@@ -329,13 +329,10 @@ impl Default for DxfExportOptions {
         Self { units: 0, bend_lines: true, markings: true, hardware_notes: false }
     }
 }
-<<<<<<< HEAD
-=======
 /// The junction reliefs a segment offers (`sheet.flange`'s `segments[].relief.shape`) and their
 /// labels. Index 0 is no relief, which the dialog writes as no `relief` key at all.
 const SEGMENT_RELIEFS: [&str; 6] = ["", "notch", "straight", "rectangular", "obround", "tear"];
 const SEGMENT_RELIEF_LABELS: [&str; 5] = ["None", "Straight", "Rectangular", "Obround", "Tear"];
->>>>>>> nguyenhien
 
 /// One stretch of a picked edge in the Flange dialog: `from`…`to` as fractions of the stretch the
 /// sheet still has of the edge, and the stretch's own angle, height and side (text, as typed).
@@ -355,13 +352,10 @@ pub struct SegmentRow {
     /// Whether its `from` and `to` are the dialog's own equal stretches rather than the design's:
     /// adding another stretch redistributes these, and a restored list never does.
     pub equal: bool,
-<<<<<<< HEAD
-=======
     /// The relief this stretch asks for at the junction after it: the shape's index into
     /// `SEGMENT_RELIEFS` (0: none, written as no `relief` at all), and its own width and depth (as
     /// typed; empty follows the rule). Kept on the segment whose end is the junction.
     pub relief: Option<(usize, String, String)>,
->>>>>>> nguyenhien
 }
 
 /// An edge flange's corner controls, identified by source rims rather than viewport picks.
@@ -929,11 +923,7 @@ fn corner_fields<'a>(
         Control::Icons {
             label: "ui.surface_corner_type",
             selected: kind,
-<<<<<<< HEAD
-            labels: &["ui.surface_corner_butt", "ui.surface_corner_overlap"],
-=======
             labels: &["ui.surface_corner_rip", "ui.surface_corner_overlap"],
->>>>>>> nguyenhien
             icons,
             off: None,
             leading: can_swap.then_some(solidcraft_ui_intent::form::IconAction {
@@ -995,13 +985,9 @@ pub(crate) fn discover_flange_corners(app: &SolveApp, dialog: &mut Dialog) {
     }
     if let Ok(preview) = app.session.preview(&query.1) {
         *corner_pairs = flange_corner_sources(&preview.before, &preview.after, dialog.editing.map(|(id, _)| id));
-<<<<<<< HEAD
-        corners.retain(|corner| corner_pairs.iter().any(|pair| same_corner(pair, &corner.sources)));
-=======
         if dialog.editing.is_none() || changed_picks {
             corners.retain(|corner| corner_pairs.iter().any(|pair| same_corner(pair, &corner.sources)));
         }
->>>>>>> nguyenhien
     } else if changed_picks {
         corners.clear();
     }
@@ -1160,20 +1146,13 @@ impl FlangeReferences {
 }
 
 struct StretchFields {
-<<<<<<< HEAD
-    ids: [String; 5],
-=======
     ids: [String; 8],
->>>>>>> nguyenhien
     handles: [String; 5],
     title: String,
     from: String,
     to: String,
     way: usize,
-<<<<<<< HEAD
-=======
     relief: (usize, String, String),
->>>>>>> nguyenhien
     remove: bool,
 }
 
@@ -1181,12 +1160,8 @@ impl StretchFields {
     fn new(index: usize, row: &SegmentRow, flip: bool) -> Self {
         let part = index + 1;
         Self {
-<<<<<<< HEAD
-            ids: ["heading", "range", "angle", "height", "way"].map(|role| format!("stretch_{}_{role}", row.id)),
-=======
             ids: ["heading", "range", "angle", "height", "way", "relief", "relief_width", "relief_depth"]
                 .map(|role| format!("stretch_{}_{role}", row.id)),
->>>>>>> nguyenhien
             handles: [
                 format!("dialog:button:Segment {part}:Delete"),
                 format!("Segment {part} from"),
@@ -1198,37 +1173,11 @@ impl StretchFields {
             from: row.from.clone(),
             to: row.to.clone(),
             way: usize::from(row.flip.is_some_and(|side| side != flip)),
-<<<<<<< HEAD
-=======
             relief: row.relief.clone().map(|(shape, width, depth)| (shape.saturating_sub(1), width, depth)).unwrap_or_default(),
->>>>>>> nguyenhien
             remove: false,
         }
     }
 
-<<<<<<< HEAD
-    fn field<'a>(&'a mut self, row: &'a mut SegmentRow) -> Field<'a> {
-        let [heading, range, angle, height, way] = &self.ids;
-        let [delete, from_name, to_name, angle_name, height_name] = &self.handles;
-        Field::removable_group(
-            heading,
-            &self.title,
-            vec![
-                Field::control(
-                    range,
-                    Control::TextPair {
-                        label: "sheet.flange.segment_range",
-                        captions: ["From", "To"],
-                        values: [&mut row.from, &mut row.to],
-                        names: [from_name, to_name],
-                        hints: ["0", "1"],
-                    },
-                ),
-                Field::expr(angle, "Angle", &mut row.angle, "").with_quantity(Quantity::Angle).target(angle_name),
-                Field::expr(height, "Height", &mut row.height, "").with_quantity(Quantity::Length).target(height_name),
-                Field::choice(way, "sheet.flange.turn_direction", &mut self.way, &BEND_WAY_LABELS),
-            ],
-=======
     fn field<'a>(&'a mut self, row: &'a mut SegmentRow, has_junction: bool) -> Field<'a> {
         let [heading, range, angle, height, way, relief, relief_width, relief_depth] = &self.ids;
         let [delete, from_name, to_name, angle_name, height_name] = &self.handles;
@@ -1268,7 +1217,6 @@ impl StretchFields {
             heading,
             &self.title,
             fields,
->>>>>>> nguyenhien
             CardDelete { tooltip: solidcraft_ui_text::tr_label("Remove this segment"), target: delete, clicked: &mut self.remove },
         )
     }
@@ -1305,12 +1253,8 @@ impl EdgeRow<'_> {
             Field::labeled_action("split", "Segments", "Split Edge", self.list.len() < 64, &mut self.split)
                 .with_help(solidcraft_ui_text::tr_label("One more stretch of the picked edge, each with its own angle, height and turns")),
         ];
-<<<<<<< HEAD
-        children.extend(self.stretches.iter_mut().zip(&mut self.list).map(|(fields, row)| fields.field(row)));
-=======
         let count = self.list.len();
         children.extend(self.stretches.iter_mut().zip(&mut self.list).enumerate().map(|(i, (fields, row))| fields.field(row, i + 1 < count)));
->>>>>>> nguyenhien
         Field::reference(self.key, &self.label, children)
             .with_reference_icon("flange")
             .with_reference_attention(customized)
@@ -1320,10 +1264,7 @@ impl EdgeRow<'_> {
 
     fn finish(&mut self, flip: bool) {
         let mut remove = None;
-<<<<<<< HEAD
-=======
         let count = self.list.len();
->>>>>>> nguyenhien
         for (i, (fields, row)) in self.stretches.iter().zip(&mut self.list).enumerate() {
             row.equal &= row.from == fields.from && row.to == fields.to;
             if fields.way == 1 {
@@ -1331,8 +1272,6 @@ impl EdgeRow<'_> {
             } else if row.flip == Some(!flip) {
                 row.flip = None;
             }
-<<<<<<< HEAD
-=======
             // A saved "notch" (it cuts nothing, so the dialog no longer offers it) shows as None
             // and is kept as saved while the choice stays None, so editing the flange keeps its input.
             let saved_notch = row.relief.as_ref().is_some_and(|(shape, _, _)| *shape == 1);
@@ -1347,7 +1286,6 @@ impl EdgeRow<'_> {
             } else {
                 None
             };
->>>>>>> nguyenhien
             if fields.remove {
                 remove = Some(i);
             }
@@ -2215,8 +2153,6 @@ fn flange_edges_segmented(inputs: &[SelInput], own: &[(Vec3, String, String)], s
                 if let Some(f) = row.flip {
                     seg["flip"] = json!(f);
                 }
-<<<<<<< HEAD
-=======
                 // A relief only where the shape is not None: no key, no relief.
                 if let Some((shape, width, depth)) = &row.relief
                     && let Some(name) = SEGMENT_RELIEFS.get(*shape).filter(|s| !s.is_empty())
@@ -2230,7 +2166,6 @@ fn flange_edges_segmented(inputs: &[SelInput], own: &[(Vec3, String, String)], s
                     }
                     seg["relief"] = r;
                 }
->>>>>>> nguyenhien
                 segs.push(seg);
             }
             edge["segments"] = json!(segs);
@@ -2297,12 +2232,9 @@ fn add_segment(list: &mut Vec<SegmentRow>) {
     list[i].from = format!("{mid}");
     list[i].to = format!("{to}");
     list[i].equal = false;
-<<<<<<< HEAD
-=======
     // A relief the split stretch carried stays at its outer end: the new last part, past the
     // junction the split made.
     list[i].relief = list[i - 1].relief.take();
->>>>>>> nguyenhien
 }
 
 /// Take one stretch out of an edge's list and keep the list a partition of the edge: the gap the
@@ -2322,13 +2254,10 @@ fn remove_segment(list: &mut Vec<SegmentRow>, m: usize) {
         return;
     }
     let fraction = |text: &str| text.trim().parse::<f64>().ok().filter(|x| x.is_finite() && (0.0..=1.0).contains(x));
-<<<<<<< HEAD
-=======
     // The relief of the row removed describes the junction at its own end; the row before it takes
     // that end, so it takes the relief too, as it is: `None` clears the stale one it carried.
     // Removing the first stretch leaves no row that ends where it did, so its relief goes.
     let kept_relief = if m > 0 { list.get(m).and_then(|row| row.relief.clone()) } else { None };
->>>>>>> nguyenhien
     list.remove(m);
     for row in list.iter_mut() {
         row.equal = false;
@@ -2362,8 +2291,6 @@ fn remove_segment(list: &mut Vec<SegmentRow>, m: usize) {
             row.to = format!("{}", (i + 1) as f64 / n as f64);
         }
     }
-<<<<<<< HEAD
-=======
     // The row that took the removed end takes the removed row's relief as it is: `None` included,
     // so a row that asked for no relief no longer leaves the predecessor's stale one behind.
     if m > 0
@@ -2376,7 +2303,6 @@ fn remove_segment(list: &mut Vec<SegmentRow>, m: usize) {
     if let Some(last) = list.last_mut() {
         last.relief = None;
     }
->>>>>>> nguyenhien
     // The stretches cover the whole edge, ends included.
     if let Some(first) = list.first_mut() {
         first.from = "0".into();
@@ -2972,8 +2898,6 @@ pub fn for_feature(app: &SolveApp, kind: &FeatureKind) -> Option<(Kind, Vec<SelI
                             height: x.height.as_deref().map(str::to_string).unwrap_or_default(),
                             flip: x.flip,
                             equal: false,
-<<<<<<< HEAD
-=======
                             relief: x.relief.as_ref().map(|r| {
                                 let at = SEGMENT_RELIEFS.iter().position(|s| s.eq_ignore_ascii_case(r.shape.trim())).unwrap_or(0);
                                 (
@@ -2982,7 +2906,6 @@ pub fn for_feature(app: &SolveApp, kind: &FeatureKind) -> Option<(Kind, Vec<SelI
                                     r.depth.as_deref().map(str::to_string).unwrap_or_default(),
                                 )
                             }),
->>>>>>> nguyenhien
                         })
                         .collect();
                     segments.push((*point, rows));

@@ -7257,11 +7257,7 @@ fn a_ball_corner_is_its_labels_sphere_and_needs_its_form() {
 #[test]
 fn placement_grid_matches_linear_scan_on_many_body_scene() {
     // 81 small boxes on a 9x9 grid at two depths plus 1 large plate behind them (spanning all
-<<<<<<< HEAD
-    // 10x10 = 100 grid cells > 64, exercising both `buckets` and `large` in `PlacementIndex`).
-=======
     // 10x10 = 100 grid cells > 64, exercising both `buckets` and `large` in `ScreenGrid`).
->>>>>>> nguyenhien
     // Both solids are symmetric about the origin so `def.offset == Vec3::ZERO`.
     let unit = prepare(&cuboid([-3., -3., -2.], [3., 3., 2.]), &Options::default()).unwrap();
     let plate = prepare(
@@ -7293,11 +7289,7 @@ fn placement_grid_matches_linear_scan_on_many_body_scene() {
         for i in 0..12 {
             for j in 0..10 {
                 let p = Vec3::new(-95. + i as f64 * 17.5, -95. + j as f64 * 21.0, z);
-<<<<<<< HEAD
-                let (mut t1, mut t2) = (0, 0);
-=======
                 let (mut t1, mut t2) = (RayTests::default(), RayTests::default());
->>>>>>> nguyenhien
                 let a =
                     classify_point_counted(&ctx_indexed, 81, &[], ctx_indexed.eps_own, p, &mut t1);
                 let b =
@@ -9010,8 +9002,6 @@ fn needed_curves_past_their_budget_still_draw_the_same_lines() {
     }
     assert!(gave_up > 0, "no choice ran past its budget");
 }
-<<<<<<< HEAD
-=======
 
 /// Two curves seen nearly on each other cross again and again within their sag; when they stay
 /// together between every two consecutive crossings only the outermost two cut them, and when
@@ -9266,4 +9256,3 @@ fn the_face_grid_finds_what_testing_every_face_finds_under_a_rotation_at_its_tol
     assert!(hidden > 100 && visible > 100, "{hidden}, {visible}");
     assert!(met.boxes * 4 < all.boxes, "{} of {}", met.boxes, all.boxes);
 }
->>>>>>> nguyenhien

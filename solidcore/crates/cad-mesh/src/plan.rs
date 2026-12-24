@@ -10,11 +10,8 @@
 
 use cad_values::Vec3;
 
-<<<<<<< HEAD
-=======
 use crate::list;
 
->>>>>>> nguyenhien
 /// One face's share of a display plan.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FacePlan {
@@ -258,8 +255,6 @@ pub struct TessPlan {
     pub edge_faces: Vec<Vec<u32>>,
 }
 
-<<<<<<< HEAD
-=======
 impl TessPlan {
     /// The bytes this plan holds on the heap: every list by its capacity, and each face's
     /// parameters, nodes and triangles, each surface's knots and control points and each edge's
@@ -308,7 +303,6 @@ impl Surface {
     }
 }
 
->>>>>>> nguyenhien
 impl DisplayPlan for TessPlan {
     fn surface_count(&self) -> usize {
         self.surfaces.len()
@@ -363,8 +357,6 @@ pub trait DisplayPlan: Send + Sync + std::fmt::Debug {
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// The heap a plan holds: each face's parameters, fixed nodes, normals, triangles and poles,
     /// each spline surface's knots and control points, and each edge's polyline and face list,
     /// every list by its capacity.
@@ -405,7 +397,6 @@ mod tests {
         assert_eq!(TessPlan::default().heap_bytes(), 0);
     }
 
->>>>>>> nguyenhien
     /// A plan of one plane face, as a kernel's own plan type would give it.
     #[derive(Debug)]
     struct OnePlane {

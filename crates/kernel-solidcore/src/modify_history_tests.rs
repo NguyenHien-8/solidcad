@@ -235,8 +235,6 @@ fn delete_a_fillet() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn offset_history_ignores_cylinder_tessellation_phase() {
     let input = cylinder(Vec3::ZERO, Vec3::Z, 1.0, 2.0).unwrap();
     let result = crate::transform(&input, Vec3::ZERO, Vec3::ZERO, Vec3::Z, std::f64::consts::PI / 7.0).unwrap();
@@ -258,7 +256,6 @@ fn offset_history_ignores_cylinder_tessellation_phase() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn shell_lines_the_walls_with_offsets() {
     let b = cube();
     let top = Vec3::new(20.0, 15.0, 20.0);
@@ -384,8 +381,6 @@ fn transform_face_noop_records_identity_over_the_rounded_input() {
     assert!(slide.rounds().is_none());
 }
 
-<<<<<<< HEAD
-=======
 /// A 60 x 50 x 20 block with a 14 x 10 pocket whose floor is at z 5 (#36367).
 fn pocketed() -> Body {
     let block = box_solid(Vec3::ZERO, Vec3::new(60.0, 50.0, 20.0)).unwrap();
@@ -626,7 +621,6 @@ fn two_floors_offset_together_past_a_bore_count_it_once() {
     r.history().unwrap().check(&r, &[&b]).unwrap();
 }
 
->>>>>>> nguyenhien
 /// A narrow annular end must be picked on its exact trims, independently of the body's length
 /// (and hence the chord tolerance of the old picking mesh).
 #[test]
@@ -732,8 +726,6 @@ fn split_a_body() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A closed solid as a surface: every face and edge kept in its place, nothing inside, and the
 /// same area; a surface comes back a surface.
 #[test]
@@ -753,7 +745,6 @@ fn a_solid_as_a_surface_keeps_every_face() {
     assert!(crate::as_surface(&skin).unwrap().is_surface());
 }
 
->>>>>>> nguyenhien
 #[test]
 fn surfaces_keep_their_faces() {
     let b = cube();
@@ -1118,14 +1109,7 @@ mod smlib {
         use solidcraft_smlib::Error as SmError;
         let typed = |why| SmError::RefusedWithDiagnostic { refusal: Ops::OffsetRefused { face: None, why }, diagnostic: "offset::…".into() };
         let cases = [
-<<<<<<< HEAD
-            (
-                typed(Why::NotCertified { distance: -0.5 }),
-                "the kernel refuses the offset: its offset by -0.5 is neither proved regular nor proved to fold; no largest wall is certified",
-            ),
-=======
             (typed(Why::NotCertified { distance: -0.5 }), "the kernel could not tell whether a face moved in that far would fold over itself"),
->>>>>>> nguyenhien
             (typed(Why::EdgeVanishes), "an edge of the wall closes to nothing"),
             (SmError::Refused(Ops::OffsetRefused { face: Some(3), why: Why::EdgeVanishes }), "an edge of the wall closes to nothing"),
             (typed(Why::Unsound { what: Unsoundness::NotManifoldSolid }), "the walls offset from this body do not close into a solid"),
@@ -1152,9 +1136,6 @@ mod smlib {
             let e = thinner_shell_hint(2.4, &failure, first.clone(), |w| w <= 0.6).to_string();
             assert!(e.contains(&format!("shell: the kernel refused a wall of 2.4 mm: {why}")) && e.contains("a wall of 0.6 mm builds"), "{e}");
             assert!(!e.contains("curves tighter") && !e.contains("curves too tightly") && !e.contains("offset::"), "{e}");
-<<<<<<< HEAD
-            // where no thinner wall builds, the kernel's own refusal, naming its cause
-=======
             // where no thinner wall builds, the kernel's own refusal, naming its cause; a face it
             // could not settle, in plain words with what to do (#36479)
             if matches!(&failure, SmError::RefusedWithDiagnostic { refusal: Ops::OffsetRefused { why: Why::NotCertified { .. }, .. }, .. }) {
@@ -1162,30 +1143,11 @@ mod smlib {
                 assert!(e.contains("a face of the body could not be moved in by 2.4 mm") && e.contains("add that shape after the Shell"), "{e}");
                 continue;
             }
->>>>>>> nguyenhien
             assert_eq!(thinner_shell_hint(2.4, &failure, first.clone(), |_| false), first, "{failure:?}");
         }
     }
 
     /// #17272: where two opposite faces lie exactly twice the wall apart, the kernel names half
-<<<<<<< HEAD
-    /// their gap, which is the refused wall itself: the walls meet there at that wall, so the hint
-    /// says a wall must be thinner than it, never that the refused wall is the largest that fits.
-    #[test]
-    fn a_shell_where_the_walls_meet_asks_for_a_thinner_wall_than_the_refused_one() {
-        use crate::offset_backend::thinner_shell_hint;
-        use solidcore_ops::{Error as Ops, OffsetRefusal as Why};
-        use solidcraft_smlib::Error as SmError;
-        let failure = SmError::RefusedWithDiagnostic {
-            refusal: Ops::OffsetRefused { face: None, why: Why::WallsMeetAcross { distance: -2.0, largest: 2.0 } },
-            diagnostic: "offset::…".into(),
-        };
-        let first = crate::KernelError::Failed(format!("SMLib shell: operation: {failure}"));
-        let e = thinner_shell_hint(2.0, &failure, first, |w| w <= 1.0).to_string();
-        assert!(e.contains("shell: the kernel refused a wall of 2 mm: the wall reaches half the width between two opposite faces"), "{e}");
-        assert!(e.contains("a wall there must be thinner than 2 mm") && e.contains("a wall of 1 mm builds"), "{e}");
-        assert!(!e.contains("largest wall that fits"), "{e}");
-=======
     /// their gap, which is the refused wall itself: only at that wall do the insets meet on one
     /// plane, so the hint asks for a wall slightly thinner or thicker, never saying that the refused
     /// one is the largest that fits. A thicker wall, whose insets cross, must be thinner than half.
@@ -1208,7 +1170,6 @@ mod smlib {
         assert!(!e.contains("largest wall that fits") && !e.contains("must be thinner"), "{e}");
         let e = said(3.0);
         assert!(e.contains("a wall there must be thinner than 2 mm") && e.contains("a wall of 1.5 mm builds"), "{e}");
->>>>>>> nguyenhien
     }
 
     /// The typed refusal SMLib gives a closed shell of `b` with a wall of `t`.

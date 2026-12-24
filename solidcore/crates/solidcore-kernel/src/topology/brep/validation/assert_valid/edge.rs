@@ -49,10 +49,6 @@ use crate::geom::tol::{is_zero, ScaledZero, ANG_TOL_DEG, ZONE_TOL_3D};
 use crate::kernel::Kernel;
 use crate::math::{rad_to_deg, Point3, EFF_ZERO, PI, UNDEF_DOUBLE};
 use crate::nurbs::b_spline_curve::p3::{DerivedOverrides, EdgeEnds};
-<<<<<<< HEAD
-use crate::nurbs::b_spline_surface::SurfParamType;
-=======
->>>>>>> nguyenhien
 use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::topology::brep::validation::EDGE_CURVE_SPACE;
@@ -93,8 +89,6 @@ pub(super) fn curve(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Whether [`ensure_curve_nurb`] needs to mutate `c` to materialize a missing NURB.
 fn needs_curve_nurb(c: &Curve, level: u8) -> bool {
     let given = level == super::LEVEL_GIVEN;
@@ -107,7 +101,6 @@ fn needs_curve_nurb(c: &Curve, level: u8) -> bool {
     }
 }
 
->>>>>>> nguyenhien
 /// Materializes any missing NURB cached on `c` before [`curve_readonly_in_walk`] runs
 /// (the only mutation the virtual curve check performs).
 fn ensure_curve_nurb(k: &Kernel, c: &mut Curve, level: u8) -> Result<()> {
@@ -358,8 +351,6 @@ fn faces_tangent_at(k: &Kernel, b: &Brep, e: EdgeId, edge_end: f64) -> Result<bo
     Ok(faces >= 2)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether checking curve `c` through [`curve_readonly_in_walk`] can ever read
 /// [`EdgeEnds`] (`is_zero_speed_tangent_end`, WR-668): only `BSpline`, `Parabola`, and
 /// `Hyperbola` checks pass `edge_ends`, and `is_zero_speed_tangent_end` returns `false`
@@ -394,30 +385,12 @@ fn curve_may_read_edge_ends(c: &Curve) -> bool {
     end_coincident(0, 1) || end_coincident(n, n - 1)
 }
 
->>>>>>> nguyenhien
 /// Runs the edge's curve check through [`curve`] on the curve held by the edge.
 fn edge_curve_check(
     k: &Kernel,
     b: &mut Brep,
     cx: &mut Cx<'_>,
     e: EdgeId,
-<<<<<<< HEAD
-    ends: Option<&EdgeEnds>,
-) -> Result<bool> {
-    let level = cx.rep.level;
-    let computed;
-    let ends = if let Some(ends) = ends {
-        ends
-    } else {
-        computed = edge_ends(k, b, e)?;
-        &computed
-    };
-    let list = cx.rep.array.as_deref_mut();
-    let Some(c) = b.edge_mut(e)?.curve.as_mut() else {
-        return Ok(true);
-    };
-    curve(
-=======
     shared_ends: &mut Option<EdgeEnds>,
 ) -> Result<bool> {
     let level = cx.rep.level;
@@ -449,7 +422,6 @@ fn edge_curve_check(
         return Ok(true);
     };
     curve_readonly(
->>>>>>> nguyenhien
         k,
         c,
         list,
@@ -457,11 +429,7 @@ fn edge_curve_check(
         geometry_key(EDGE_CURVE_SPACE, e.index()),
         geometry_key(20004, e.index()),
         None,
-<<<<<<< HEAD
-        Some(ends),
-=======
         ends,
->>>>>>> nguyenhien
     )
 }
 
@@ -495,25 +463,6 @@ pub(super) fn edge(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, e: EdgeId) -> 
     // body before are skipped ([`crate::geom::check_memo`]); the structural ones run
     let geo = !crate::geom::check_memo::edge_clean(k, e);
 
-<<<<<<< HEAD
-    // Check all connected Edgeuses (precompute `edge_ends` once for the edge and all its
-    // edgeuses instead of recomputing it per edgeuse).
-    let edgeuses = b.edge(e)?.edgeuses.clone();
-    let shared_ends = if geo
-        && (has_curve
-            || edgeuses
-                .iter()
-                .any(|&eu| b.edgeuse(eu).is_ok_and(|r| r.uv_trim_curve.is_some())))
-    {
-        Some(edge_ends(k, b, e)?)
-    } else {
-        None
-    };
-
-    // Check Edge->Curve
-    if has_curve && geo {
-        rtn &= edge_curve_check(k, b, cx, e, shared_ends.as_ref())?;
-=======
     // Check all connected Edgeuses (`edge_ends` is computed lazily at most once for the edge
     // and its edgeuses, only if a curve or UV trim can actually read it).
     let edgeuses = b.edge(e)?.edgeuses.clone();
@@ -522,7 +471,6 @@ pub(super) fn edge(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, e: EdgeId) -> 
     // Check Edge->Curve
     if has_curve && geo {
         rtn &= edge_curve_check(k, b, cx, e, &mut shared_ends)?;
->>>>>>> nguyenhien
     }
 
     // 3: Edges must have uses
@@ -533,11 +481,7 @@ pub(super) fn edge(k: &mut Kernel, b: &mut Brep, cx: &mut Cx<'_>, e: EdgeId) -> 
     // B-rep is unwritten (see [`Binormals`])
     let mut binormals = Binormals::default();
     for &eu in &edgeuses {
-<<<<<<< HEAD
-        rtn &= edgeuse(k, b, cx, eu, &mut binormals, Some(e), shared_ends.as_ref())?;
-=======
         rtn &= edgeuse(k, b, cx, eu, &mut binormals, Some(e), &mut shared_ends)?;
->>>>>>> nguyenhien
     }
 
     let edge_tol = tedge::tolerance(b, e)?;
@@ -1001,14 +945,11 @@ fn sampled_edge13_passes_on_net(
             None => tol::zone_tol_3d(k, SmallTopoType::NormalSize),
         };
         let xsect_tol_3d = tol::xsect_tol_3d_from_zones(k, edge_zone, face_zone);
-<<<<<<< HEAD
-=======
         if let Some(&upper) = net_gaps.sampled_edge_face.get(&eu) {
             if upper <= xsect_tol_3d {
                 continue;
             }
         }
->>>>>>> nguyenhien
         let cached = b.edgeuse(eu)?.max_edge_face_gap;
         if cached.is_init() {
             if cached.gap_3d > xsect_tol_3d {
@@ -1108,8 +1049,6 @@ fn in_wire_shell(
     }))
 }
 
-<<<<<<< HEAD
-=======
 /// 5-segment polyline length of `trim` lifted onto `surface` over `interval`: matches
 /// `CrvOnSurf::new(trim.clone_for_evaluation(), s.clone_for_evaluation(), None, 0)` +
 /// `approximate_length(k, &on_surface, interval, 5, false)` bit-for-bit without cloning
@@ -1173,7 +1112,6 @@ fn uv_trim_approx_length_on_surface(
     Ok(length)
 }
 
->>>>>>> nguyenhien
 /// The UV trim checks of `SmEdgeuse::AssertValid` (tests 11, 6, 7, 25, 26) for an edge
 /// use holding a UV trim curve.
 fn uv_trim_checks(
@@ -1188,10 +1126,6 @@ fn uv_trim_checks(
     let mut rtn = true;
     let need = cx.rep.need(0);
 
-<<<<<<< HEAD
-    // get connected surface and its closed/open state in U and V directions
-    let face = eu1::face(b, eu)?;
-=======
     // get connected surface and its closed/open state in U and V directions (cached per face)
     let face = eu1::face(b, eu)?;
     let (domain, closed_u, closed_v) = match face {
@@ -1201,7 +1135,6 @@ fn uv_trim_checks(
             .unwrap_or_else(|| (Extent2d::new(), false, false)),
         None => (Extent2d::new(), false, false),
     };
->>>>>>> nguyenhien
     let e = b.edgeuse(eu)?.edge;
     let trim = super::super::required(b.edgeuse(eu)?.uv_trim_curve.as_ref())?;
     let uv_ivl = trim.natural_interval();
@@ -1217,16 +1150,6 @@ fn uv_trim_checks(
         Some(f) => b.face(f)?.surface.as_ref(),
         None => None,
     };
-<<<<<<< HEAD
-    let mut domain = Extent2d::new();
-    let (mut closed_u, mut closed_v) = (false, false);
-    if let Some(s) = surface {
-        domain = s.natural_uv_domain_with_nurb(k)?;
-        closed_u = s.is_closed(k, &domain, SurfParamType::U, None, false)?.0;
-        closed_v = s.is_closed(k, &domain, SurfParamType::V, None, false)?.0;
-    }
-=======
->>>>>>> nguyenhien
     let tol_3d = match (e, face) {
         (Some(e), _) => b.edge(e)?.tolerance,
         (None, Some(f)) => b.face(f)?.tolerance,
@@ -1245,11 +1168,7 @@ fn uv_trim_checks(
         // procedural supports or evaluating S.
         let certified_ok = if k.memoize_curve_caches {
             if let Some(bound) = crate::heal::gap::certified_net_bound(k, s) {
-<<<<<<< HEAD
-                let dom = s.natural_uv_domain_with_nurb(k)?;
-=======
                 let dom = domain;
->>>>>>> nguyenhien
                 let mut pts = [Point3::UNDEF; 6];
                 let mut valid = true;
                 for (ii, slot) in pts.iter_mut().enumerate() {
@@ -1319,19 +1238,7 @@ fn uv_trim_checks(
             // 11: UVTrimCurve cannot have zero length
             rtn &= cx.rep.this_value(b, C, this, 11, true, tol_3d, || tol_3d)?;
         } else {
-<<<<<<< HEAD
-            let on_surface = crate::curve::crv_on_surf::CrvOnSurf::new(
-                k,
-                trim.clone_for_evaluation()?,
-                s.clone_for_evaluation()?,
-                None,
-                0,
-            )?;
-            let length =
-                crate::curve::curve::p2::approximate_length(k, &on_surface, &edge_ivl, 5, false)?.0;
-=======
             let length = uv_trim_approx_length_on_surface(k, trim, s, &edge_ivl)?;
->>>>>>> nguyenhien
             // 11: UVTrimCurve cannot have zero length
             let ok = !need || length >= tol_3d;
             rtn &= cx.rep.this_value(b, C, this, 11, ok, tol_3d, || length)?;
@@ -1379,11 +1286,7 @@ fn edgeuse(
     eu: EdgeuseId,
     binormals: &mut Binormals,
     parent_edge: Option<EdgeId>,
-<<<<<<< HEAD
-    parent_ends: Option<&EdgeEnds>,
-=======
     parent_ends: &mut Option<EdgeEnds>,
->>>>>>> nguyenhien
 ) -> Result<bool> {
     const C: i64 = class::EDGEUSE;
     let this = EntityRef::Edgeuse(eu);
@@ -1544,27 +1447,11 @@ fn edgeuse(
                     let target = binormals.eval(k, b, eu, t)?;
                     let radial_eval = binormals.eval(k, b, r, t)?;
 
-<<<<<<< HEAD
-                    // tangent sector orientation consistency (no new UV trim curves)
-                    let tangent_sector = crate::topology::edgeuse::p2::is_tangent_sector(
-                        k, b, eu, 5.0, false, false,
-                    )?;
-
-                    // 9: in a TangentSector both Faceuse Normals point the same way
                     let dot = target.face_normal.dot(radial_eval.face_normal);
-                    let ok = !need || !tangent_sector || dot > -EFF_ZERO;
-                    rtn &= cx.rep.this_value(b, C, this, 9, ok, EFF_ZERO, || dot)?;
-
-                    // 10: in a nonTangentSector both Faceuse Normals point into the sector
-=======
-                    let dot = target.face_normal.dot(radial_eval.face_normal);
->>>>>>> nguyenhien
                     let triple = target
                         .binormal
                         .cross(radial_eval.binormal)
                         .dot(target.face_normal.cross(radial_eval.face_normal));
-<<<<<<< HEAD
-=======
 
                     // When both test 9 (`dot > -EFF_ZERO`) and test 10 (`triple < EFF_ZERO`)
                     // pass unconditionally, `tangent_sector` cannot change either verdict
@@ -1585,7 +1472,6 @@ fn edgeuse(
                     rtn &= cx.rep.this_value(b, C, this, 9, ok, EFF_ZERO, || dot)?;
 
                     // 10: in a nonTangentSector both Faceuse Normals point into the sector
->>>>>>> nguyenhien
                     let ok = !need || tangent_sector || triple < EFF_ZERO;
                     rtn &= cx.rep.this_value(b, C, this, 10, ok, EFF_ZERO, || triple)?;
 
@@ -1601,23 +1487,6 @@ fn edgeuse(
     // when Edgeuse has a UVTrimCurve - Check that it's valid
     if has_trim && geo {
         let level = cx.rep.level;
-<<<<<<< HEAD
-        // Ensure any missing NURB on the trim curve first so the check itself borrows
-        // both the curve and the face's surface immutably without cloning the surface.
-        if let Some(c) = b.edgeuse_mut(eu)?.uv_trim_curve.as_mut() {
-            ensure_curve_nurb(k, c, level)?;
-        }
-        // not upstream (WR-560): the trim is measured on its face's surface
-        // (`GetEdgeuse()->GetFace()->GetSurface()`)
-        let trim_surface = match eu1::face(b, eu)? {
-            Some(f) => b.face(f)?.surface.as_ref(),
-            None => None,
-        };
-        // not upstream (WR-668): the trim's edge (`GetEdgeuse()->GetEdge()`)
-        let eu_edge = eu1::edge(b, eu)?;
-        let computed_ends = match eu_edge {
-            Some(e) if parent_edge == Some(e) && parent_ends.is_some() => None,
-=======
         // Ensure any missing NURB on the trim curve first (only taking a mutable borrow
         // when a NURB must be materialized so read-only checks do not bump write stamps),
         // then borrow both the curve and the face's surface immutably without cloning.
@@ -1645,17 +1514,10 @@ fn edgeuse(
                 }
                 None
             }
->>>>>>> nguyenhien
             Some(e) => Some(edge_ends(k, b, e)?),
             None => None,
         };
         let ends = match eu_edge {
-<<<<<<< HEAD
-            Some(e) if parent_edge == Some(e) && parent_ends.is_some() => parent_ends,
-            Some(_) => computed_ends.as_ref(),
-            None => None,
-        };
-=======
             Some(e) if parent_edge == Some(e) => parent_ends.as_ref(),
             Some(_) => computed_ends.as_ref(),
             None => None,
@@ -1666,7 +1528,6 @@ fn edgeuse(
             Some(f) => b.face(f)?.surface.as_ref(),
             None => None,
         };
->>>>>>> nguyenhien
         let list = cx.rep.array.as_deref_mut();
         if let Some(c) = b.edgeuse(eu)?.uv_trim_curve.as_ref() {
             rtn &= curve_readonly(

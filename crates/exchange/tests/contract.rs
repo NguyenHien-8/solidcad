@@ -148,33 +148,22 @@ fn materials_carry_density_and_card_properties() {
             .unwrap();
     }
     let card = serde_json::json!({
-<<<<<<< HEAD
-        "schema_version": 1,
-=======
         "schema_version": 2,
->>>>>>> nguyenhien
         "designation": "Test alloy",
         "family": "metal",
         "sources": [{"id": "s1", "title": "Made up for a test", "kind": "illustrative", "license": null, "reference": null}],
         "properties": [
             {"data": {"kind": "elasticity", "model": {"symmetry": "isotropic", "young_modulus_pa": 2.0e11, "poisson_ratio": 0.3}}, "source_id": "s1",
              "conditions": {"temperature_k": 293.15, "moisture_dry_basis_kg_kg": null, "strain_rate_per_s": null, "state": "annealed"}},
-<<<<<<< HEAD
-            {"data": {"kind": "thermal_conductivity", "w_m_k": [40.0, 41.0, 42.0], "axes": "material123"}, "source_id": "s1"}
-=======
             {"data": {"kind": "thermal_conductivity", "w_m_k": [40.0, 41.0, 42.0], "axes": "material123"}, "source_id": "s1"},
             {"data": {"kind": "tensile_strength", "pa": 5.0e7}, "source_id": "s1", "conditions": {"direction": "z"}},
             {"data": {"kind": "elongation_break", "ratio": 0.1}, "source_id": "s1"}
->>>>>>> nguyenhien
         ]
     });
     doc.user_materials.push(UserMaterial {
         name: "Alloy X".into(),
         density: 7.5,
-<<<<<<< HEAD
-=======
         origin: None,
->>>>>>> nguyenhien
         appearance: None,
         physical_card: Some(solidcraft_doc::physical_material::ValidatedCard::from_value(&card).unwrap()),
     });
@@ -196,12 +185,9 @@ fn materials_carry_density_and_card_properties() {
     );
     let k = alloy.properties.iter().find(|p| matches!(p.property, Property::ThermalConductivity { .. })).unwrap();
     assert_eq!(k.property, Property::ThermalConductivity { w_m_k: [40.0, 41.0, 42.0], axes: MaterialAxes::Material123 });
-<<<<<<< HEAD
-=======
     // A card schema 2 kind, and a value measured in one direction, are kinds this snapshot doesn't
     // know: never a tensile strength without its direction.
     assert_eq!(alloy.properties[2..].iter().map(|p| &p.property).collect::<Vec<_>>(), [&Property::Other, &Property::Other]);
->>>>>>> nguyenhien
     // A body filter keeps only the bodies, and the materials, asked for.
     let one = open(&bytes(&doc)).unwrap().snapshot(&Options::default().with_bodies(vec![BodyName::from("Body1")])).unwrap();
     assert_eq!(one.bodies.len(), 1);
@@ -227,11 +213,8 @@ fn materials_carry_density_and_card_properties() {
     let pat_id = pat_doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 features: Vec::new(),
                 pattern: solidcraft_doc::PatternKind::Rectangular {
                     dir1: solidcraft_doc::Dir(Vec3::X),
@@ -278,8 +261,6 @@ fn materials_carry_density_and_card_properties() {
     assert_eq!(pat_by_name, BTreeMap::from([("Seed", Some("Copper")), ("Seed (2)", Some("Copper")), ("Seed (3)", Some("Copper"))]));
 }
 
-<<<<<<< HEAD
-=======
 /// A card schema 3 value that holds for one product form or thickness range exports as a kind the
 /// snapshot doesn't know, never as a strength that seems to hold for every form and thickness
 /// (#27576). An unqualified value of the same card keeps its typed kind.
@@ -314,7 +295,6 @@ fn schema_3_values_for_one_form_or_thickness_export_as_other() {
     );
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_parameter_keeps_its_value_in_its_kinds_unit_whatever_unit_it_shows() {
     let mut doc = box_doc("20 mm");
@@ -410,11 +390,7 @@ fn the_tagged_3mf_export_and_the_snapshot_agree_on_faces() {
         let mut model = Model::new();
         model.evaluate(&doc);
         let world = solidcraft_doc::world_state(&doc, &model.state()).unwrap();
-<<<<<<< HEAD
-        let bytes = solidcraft_io::export(&world, &[], solidcraft_io::Format::ThreeMfTagged, "x").unwrap();
-=======
         let bytes = solidcraft_io::export(&world, &[], solidcraft_io::Format::THREE_MF_TAGGED, "x").unwrap();
->>>>>>> nguyenhien
         let (objects, _) = solidcraft_io::read_3mf(&bytes).unwrap();
         let tagged = face_tags(&bytes);
         assert_eq!(objects.len(), s.bodies.len());
@@ -495,8 +471,6 @@ fn hostile_input_is_refused_without_panicking() {
     {
         assert!(matches!(design.snapshot(&Options::default().with_tolerance(t)), Err(Error::Invalid(_))), "{t:?}");
     }
-<<<<<<< HEAD
-=======
     // The refusal says the value with its unit and the range, not `Absolute(-1.0)`.
     for (t, says) in [
         (Tolerance::Absolute(-1.0), "chord tolerance -1 mm is out of range: 0.001 to 10000 mm"),
@@ -506,7 +480,6 @@ fn hostile_input_is_refused_without_panicking() {
         let Err(Error::Invalid(text)) = design.snapshot(&Options::default().with_tolerance(t)) else { panic!("{t:?} was accepted") };
         assert_eq!(text, says);
     }
->>>>>>> nguyenhien
     assert!(matches!(design.snapshot(&Options::default().with_bodies(vec!["Body9".into()])), Err(Error::NoBody(_))));
     // A value the feature cannot take fails the evaluation, naming the feature; the design still
     // snapshots at its own values afterwards.

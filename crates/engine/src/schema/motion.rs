@@ -33,18 +33,6 @@ pub struct FindLimitsParams {
     #[serde(default, deserialize_with = "super::present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Vec<PartRef>")]
     pub occurrences: Option<Vec<PartRef>>,
-<<<<<<< HEAD
-    /// The parts that stay: each of `occurrences` is checked only against these.
-    #[serde(default)]
-    pub against: Option<Vec<PartRef>>,
-    /// Check the pairs of the design's contact sets instead (not with `occurrences`).
-    #[serde(default)]
-    pub contact_sets: Option<bool>,
-    /// Pairs left out: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out
-    /// when one is under `a` and the other under `b`. Default: none.
-    #[serde(default)]
-    pub exclude_pairs: Option<Vec<[PartRef; 2]>>,
-=======
     /// Check the selected occurrences against these parts, or "*" for the rest of the design.
     #[serde(default)]
     pub against: Option<Against>,
@@ -55,7 +43,6 @@ pub struct FindLimitsParams {
     /// or a placed body name. Occurrence names take precedence. Default: none.
     #[serde(default)]
     pub exclude_pairs: Option<Vec<[ExcludeRef; 2]>>,
->>>>>>> nguyenhien
 }
 
 /// A joint by its id (a number) or its name.
@@ -102,8 +89,6 @@ impl JsonSchema for PartRef {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A checked part list or the rest of the assembly.
 #[derive(Debug)]
 pub struct Against;
@@ -140,7 +125,6 @@ impl JsonSchema for ExcludeRef {
     }
 }
 
->>>>>>> nguyenhien
 /// What stopped one side of a sweep.
 #[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 #[serde(untagged)]
@@ -366,11 +350,7 @@ impl JsonSchema for PartList {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-<<<<<<< HEAD
-            "description": "Occurrences, each by id (a number) or name; not the root.",
-=======
             "description": "Occurrences by id or name, or 0 or root for the top-level bodies.",
->>>>>>> nguyenhien
             "type": "array",
             "items": {"type": ["number", "string"]},
             "maxItems": MAX_OCCURRENCES

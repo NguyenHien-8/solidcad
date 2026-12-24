@@ -304,11 +304,7 @@ fn shell(w: &mut W, b: &Brep, si: u32, paint: &HashMap<usize, [f32; 3]>) -> Resu
     let mut face_data = Vec::with_capacity(faces.len());
     for of in faces {
         let face = b.faces.get(of.face as usize).ok_or_else(|| failed(format!("face {}: no such face", of.face)))?;
-<<<<<<< HEAD
-        let (s, map) = topology::surface(face.parameters()).map_err(|e| failed(format!("face {}: {e}", of.face)))?;
-=======
         let (s, map) = topology::surface(face.parameters(), b.tolerance).map_err(|e| failed(format!("face {}: {e}", of.face)))?;
->>>>>>> nguyenhien
         let keeps = map.keeps_normal();
         let outer = topology::outer_loop(b, face);
         let order: Vec<usize> = outer.into_iter().chain((0..face.loops.len()).filter(|l| Some(*l) != outer)).collect();
@@ -356,11 +352,7 @@ fn shell(w: &mut W, b: &Brep, si: u32, paint: &HashMap<usize, [f32; 3]>) -> Resu
     let mut ep = vec![edges.len().to_string()];
     for &e in &edges {
         let edge = b.edges.get(e as usize).ok_or_else(|| failed(format!("edge {e}: no such edge")))?;
-<<<<<<< HEAD
-        let c = topology::curve(edge.parameters()).map_err(|m| failed(format!("edge {e}: {m}")))?;
-=======
         let c = topology::curve(edge.parameters(), b.tolerance).map_err(|m| failed(format!("edge {e}: {m}")))?;
->>>>>>> nguyenhien
         let [sv, tv] = edge.vertices.map(|v| vidx.get(&v).copied().unwrap_or(0));
         let (pa, pb) = (verts.get(sv).copied().unwrap_or([0.0; 3]), verts.get(tv).copied().unwrap_or([0.0; 3]));
         let cd = curve(w, &c, edge.interval, pa, pb, sv == tv)?;
@@ -431,13 +423,10 @@ pub fn iges_export_bodies(bodies: &[ExportBody], header: &StepHeader) -> Result<
             let params = shell(&mut w, b, si, &paint)?;
             top_level(&mut w, 514, 2, params, &eb.name, eb.color);
         }
-<<<<<<< HEAD
-=======
         for &si in &items.closed_sheets {
             let params = shell(&mut w, b, si, &paint)?;
             top_level(&mut w, 514, 1, params, &eb.name, eb.color);
         }
->>>>>>> nguyenhien
     }
     if w.ents.is_empty() {
         return Err(KernelError::Invalid("nothing to export".into()));

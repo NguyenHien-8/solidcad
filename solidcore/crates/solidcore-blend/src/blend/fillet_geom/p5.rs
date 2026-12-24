@@ -174,15 +174,9 @@ use crate::topology::{
 };
 
 use super::p1::{
-<<<<<<< HEAD
-    clean_up_noise, BoundaryTrimmingType, CornerLookup, CurveObjectHandle, FilStatus, FilletBrep,
-    FilletCornerId, FilletCornerType, FilletEdgeType, FilletErrorType, FilletGeom, FilletGeomId,
-    FilletGeomType, FilletSolverId, FilletVertex, FilletVertexType, FilletVertexuse,
-=======
     clean_up_noise, BoundaryTrimmingType, CornerLookup, CurveObjectHandle, EndRibKnee, FilStatus,
     FilletBrep, FilletCornerId, FilletCornerType, FilletEdgeType, FilletErrorType, FilletGeom,
     FilletGeomId, FilletGeomType, FilletSolverId, FilletVertex, FilletVertexType, FilletVertexuse,
->>>>>>> nguyenhien
 };
 use super::p4::{srf_srf_intersection, srf_srf_intersection_with_context, SrfSrfCurves};
 use crate::query::brep::BrepFaceServices;
@@ -206,8 +200,6 @@ fn defect(op: &'static str, why: &'static str) -> SolidError {
     SolidError::blend(op, BlendFailure::Defect { why })
 }
 
-<<<<<<< HEAD
-=======
 /// At a smooth seam the rail can stay within the modelling tolerance
 /// of the other round for longer than the entire side cut. Refine the
 /// crossings reported on the retained side and seed the small crossing
@@ -366,7 +358,6 @@ fn nearest_crossing_on_face(
     })
 }
 
->>>>>>> nguyenhien
 /// The drop of a processed end vertex onto its rail that found no point: the last
 /// attempt's error, where it returned one, kept as the cause of
 /// [`BlendFailure::RailEndNotDropped`] (rule 6, its class deciding); a drop that found no
@@ -1180,8 +1171,6 @@ impl FilletBrep {
         Ok((rail, own))
     }
 
-<<<<<<< HEAD
-=======
     /// If this side cut starts at a smooth seam, its other end gives the
     /// distance between the two rails at the seam; with that end, the tangent end.
     fn tangent_seam_span(&self, k: &Kernel, v: VertexId) -> Result<Option<(f64, VertexId)>> {
@@ -1202,7 +1191,6 @@ impl FilletBrep {
         Ok(None)
     }
 
->>>>>>> nguyenhien
     /// The curved face a split end of a side edge sits on: the face the side curve
     /// must stay on (#23831). None where no end is classified on a curved face (the
     /// plane through the corner then holds the curve).
@@ -1250,8 +1238,6 @@ impl FilletBrep {
     /// fillet/fillet edge. Each new end still lies on its own rail: intersect that rail
     /// with the opposite fillet, then intersect the fillets between those two ends.
     /// This is the rail's end event, independent of the other end's processing order.
-<<<<<<< HEAD
-=======
     ///
     /// Not upstream (#14073): the end is the crossing on its own face (the side face it is
     /// classified to), the one nearest its rail's crossing of the side edge. Across a
@@ -1259,17 +1245,12 @@ impl FilletBrep {
     /// round), the rail run on past the seam meets the opposite fillet a second time,
     /// about as far the other side of the seam, on the continuation of its face's surface
     /// over the wall: no end of this rail.
->>>>>>> nguyenhien
     fn calc_rail_limited_fillet_pair(
         &mut self,
         k: &Kernel,
         e: EdgeId,
         context: &impl FilletEdgeContext,
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
     ) -> Result<()> {
         let (start, end) = self.edge_ends(e, OP_INT_FILLET)?;
         let (prim, mate) = self.p5_prim_mate(e, OP_INT_FILLET)?;
@@ -1300,48 +1281,6 @@ impl FilletBrep {
         )?;
         let tol = smin(fs1.approx_tol_3d, fs2.approx_tol_3d);
         let angle_tol = smin(fs1.ang_tol_rad, fs2.ang_tol_rad);
-<<<<<<< HEAD
-        let mut points = [self.vertex_point(start)?, self.vertex_point(end)?];
-        for (v, point) in [start, end].into_iter().zip(points.iter_mut()) {
-            let (rail, own) = self.split_end_rail(v, target)?;
-            let opposite = if own == g1 {
-                &s2
-            } else if own == g2 {
-                &s1
-            } else {
-                return Err(broken_link(OP_INT_FILLET, SPLIT_END_OTHER_GEOM));
-            };
-            let curve = edge::curve(self.brep(), rail)?
-                .ok_or_else(|| broken_link(OP_INT_FILLET, RAIL_NO_CURVE))?;
-            // an empty search: the rail may not reach the opposite fillet surface
-            let (_, crossing) = super::p4::rail_crossing_nearest(k, curve, opposite, *point, tol)?
-                .ok_or_else(|| {
-                    SolidError::blend(
-                        OP_INT_FILLET,
-                        BlendFailure::SplitEndRailMissesFillet { tolerance: tol },
-                    )
-                })?;
-            *point = crossing;
-        }
-        let [p, q] = points;
-        set_vertex_point(self.brep_mut(), start, p)?;
-        set_vertex_point(self.brep_mut(), end, q)?;
-        let mut direction = q - p;
-        let curves = srf_srf_intersection(
-            k,
-            self,
-            Some(start),
-            Some(end),
-            Some(&mut direction),
-            None,
-            &s1,
-            &s2,
-            tol,
-            angle_tol,
-            true,
-            None,
-        )?;
-=======
         let pair = RailLimitedPair {
             ends: [start, end],
             geoms: [g1, g2],
@@ -1363,7 +1302,6 @@ impl FilletBrep {
             }
             self.rail_limited_section(k, &pair, target, false)
         })?;
->>>>>>> nguyenhien
         let curve = curves
             .curve_3d
             .ok_or_else(|| broken_link(OP_INT_FILLET, SSI_NO_CURVE))?;
@@ -1379,8 +1317,6 @@ impl FilletBrep {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// The ends and the curve of a rail-limited pair: each end its rail's crossing with
     /// the opposite fillet, the fillets intersected between them. With `split_turn`, an
     /// end at a tangent seam takes its crossing on its own face and the pair the split
@@ -1463,7 +1399,6 @@ impl FilletBrep {
         )
     }
 
->>>>>>> nguyenhien
     /// `SmFilletVertex::CalcFilletIntFillet`: the vertex at the end of the
     /// fillet/fillet intersection curve leaving `v`, whose other end is already
     /// processed. An Nx2 corner that is not a bevel corner goes to
@@ -1487,11 +1422,7 @@ impl FilletBrep {
         v: VertexId,
         corners: CornerLookup<'_>,
         solvers: &[FilletSolver],
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
     ) -> Result<()> {
         self.calc_fillet_int_fillet_with_context(
             k,
@@ -1518,11 +1449,7 @@ impl FilletBrep {
         v: VertexId,
         corners: CornerLookup<'_>,
         context: &impl FilletEdgeContext,
-<<<<<<< HEAD
-        target: &Brep,
-=======
         target: &mut Brep,
->>>>>>> nguyenhien
     ) -> Result<()> {
         // check state
         let corner = self
@@ -1895,8 +1822,6 @@ impl FilletBrep {
                             solvers,
                         )?;
 
-<<<<<<< HEAD
-=======
                         // At reversed seams the neighbouring strip owns the
                         // end section. Lift its arc onto the transferred strip.
                         for (geom, solver) in [g1, g2].into_iter().zip(solvers) {
@@ -1905,7 +1830,6 @@ impl FilletBrep {
                             }
                         }
 
->>>>>>> nguyenhien
                         // Upstream's `pSurface1` / `pSurface2` point at the fillet
                         // geometries' own surfaces, which the fix edits in place (a
                         // closed corner's end row becomes its start row); re-read them.
@@ -2295,11 +2219,8 @@ impl FilletBrep {
         // get tolerance
         let approx_tol = fs1.approx_tol_3d;
         let mut new_curves: Option<SrfSrfCurves> = None;
-<<<<<<< HEAD
-=======
         // (not upstream) the knee of the end rib built here, if it has one
         let mut rib_knee: Option<EndRibKnee> = None;
->>>>>>> nguyenhien
 
         // when filletEdge does not yet have a 3DCurve
         if !has_curve {
@@ -2409,136 +2330,16 @@ impl FilletBrep {
             // (`tangent_end_rib`), never intersected into it.
             let start_tangent = self.fillet_vertex(start_fv)?.is_tangent_end();
             let end_tangent = self.fillet_vertex(end_fv)?.is_tangent_end();
-<<<<<<< HEAD
-=======
             let mut split_turn_rib = false;
->>>>>>> nguyenhien
             let intersection = if start_tangent || end_tangent {
                 if start_tangent && end_tangent {
                     // an end rib between two tangent ends
                     return Err(defect(OP_SIDE, TWO_TANGENT_ENDS));
                 }
-<<<<<<< HEAD
-                let order = match fs1.fillet_surface_generator() {
-                    // the fork's G^n section (WR-685): the order found at the rail's station
-                    Some(FilletSurfaceGenerator::GnSection(g)) => {
-                        let geom = self.geom(g1)?;
-                        let center = geom
-                            .center_line_curve()
-                            .ok_or_else(|| broken_link(OP_SIDE, NO_CENTRE_LINE))?;
-                        let face = |r: usize| -> Result<&Surface> {
-                            Ok(fs1
-                                .surface(r)?
-                                .ok_or_else(|| broken_link(OP_SIDE, SOLVER_NO_SURFACE))?
-                                .surface
-                                .base_surface())
-                        };
-                        let rail = |r: usize| -> Result<(&Curve, &Curve)> {
-                            let e = geom
-                                .rail(r)
-                                .ok_or_else(|| broken_link(OP_SIDE, GEOM_NO_RAIL))?;
-                            let c = edge::curve(self.brep(), e)?
-                                .ok_or_else(|| broken_link(OP_SIDE, RAIL_NO_CURVE))?;
-                            let uv = self
-                                .original_uv_curve(e)?
-                                .ok_or_else(|| broken_link(OP_SIDE, RAIL_NO_UV))?;
-                            Ok((c, uv))
-                        };
-                        let (c0, uv0) = rail(0)?;
-                        let (c1, uv1) = rail(1)?;
-                        super::tangent_end_rib::gn_section_contact_order(
-                            k,
-                            g,
-                            [face(0)?, face(1)?],
-                            center,
-                            [c0, c1],
-                            [uv0, uv1],
-                            fs1.approx_tol_3d,
-                            if start_tangent { start_pnt } else { end_pnt },
-                        )?
-                    }
-                    _ => super::tangent_end_rib::section_contact_order(fs1)?,
-                };
-=======
->>>>>>> nguyenhien
                 // Not upstream (#10876): the rib's piece on the end face of an End across the
                 // cliff's tangent seam runs from the tangent end to S, between the rails; the
                 // other rail's end (the corner's rail end on the wall's rim) orients it
                 let other_fv = if start_tangent { end_fv } else { start_fv };
-<<<<<<< HEAD
-                let (other_end, stop) = match the_corner.seam_cap {
-                    Some(cap) if cap.split_vertex == other_fv => (
-                        self.vertex_point(cap.rail_vertex)?,
-                        Some(self.vertex_point(other_fv)?),
-                    ),
-                    _ => (if start_tangent { end_pnt } else { start_pnt }, None),
-                };
-                // Not upstream: what the model allows between the tangent end's seam T (the
-                // side edge its rail crosses) and the end face, the gap the edge's check takes
-                // (`SmEdge::AssertValid` test 13, `edge_form`): the standoff the end rib may
-                // be built with where the seam is a touch (`tangent_end_rib::Standoff`).
-                // None where the end surface is not a face's.
-                let tangent_point = if start_tangent { start_pnt } else { end_pnt };
-                let (standoff_tol, continued_seam) = match surface2_id {
-                    Some(ExecutiveErrorObject::TargetFaceSurface { face, .. }) => {
-                        let tangent_fv = if start_tangent { start_fv } else { end_fv };
-                        let seam = match self
-                            .fillet_vertex(tangent_fv)?
-                            .point_classification()
-                            .object()
-                        {
-                            Some(EntityRef::Edgeuse(eu)) => eu1::edge(target, eu)?,
-                            _ => None,
-                        };
-                        match seam {
-                            Some(seam) => {
-                                use crate::geom::tol::{xsect_tol_3d_from_zones, zone_tol3d};
-                                let tol = xsect_tol_3d_from_zones(
-                                    k,
-                                    zone_tol3d(k, edge::tolerance(target, seam)?),
-                                    zone_tol3d(
-                                        k,
-                                        crate::topology::face::p2::tolerance(target, face)?,
-                                    ),
-                                );
-                                let continued = continued_curved_seam(
-                                    k,
-                                    target,
-                                    the_corner,
-                                    seam,
-                                    [tangent_point; 2],
-                                )?
-                                .is_some();
-                                (tol, continued)
-                            }
-                            None => (0.0, false),
-                        }
-                    }
-                    _ => (0.0, false),
-                };
-                match &surface {
-                    Some(surface) => super::tangent_end_rib::tangent_end_rib_at_seam(
-                        k,
-                        &fillet_surface1,
-                        surface,
-                        order,
-                        tangent_point,
-                        other_end,
-                        stop,
-                        !start_tangent,
-                        approx_tol,
-                        standoff_tol,
-                        continued_seam,
-                    )
-                    .map(|rib| SrfSrfCurves {
-                        curve_3d: Some(Curve::from(rib.curve_3d)),
-                        uv_curve1: Some(Curve::from(rib.fillet_uv)),
-                        uv_curve2: Some(Curve::from(rib.end_uv)),
-                    }),
-                    // NER(pEnd)
-                    None => Err(broken_link(OP_SIDE, END_FACE_NO_SURFACE)),
-                }
-=======
                 // Not upstream (#14073): a bevel's kept end on a tangent seam is a tangent
                 // end (`FilletCorner::adjust_topology_nx2_with`); its rib runs from there to
                 // the split end on the side face, where the smaller round's rail crosses this
@@ -2707,7 +2508,6 @@ impl FilletBrep {
                         None => Err(broken_link(OP_SIDE, END_FACE_NO_SURFACE)),
                     }
                 })
->>>>>>> nguyenhien
             } else if let Some(section) = match &surface {
                 // Not the fork's (#2406): an End's plane that holds a section of a round
                 // by its definition through both rail ends cuts the round in that section
@@ -2722,45 +2522,6 @@ impl FilletBrep {
             } {
                 Ok(section)
             } else {
-<<<<<<< HEAD
-                match &surface {
-                    Some(surface) => {
-                        // the original face's own surface (`pFace->GetSurface()`): its
-                        // trimmed surface cache is the face's, made with its boundary
-                        let mut services;
-                        let face_context = match surface2_id {
-                            Some(ExecutiveErrorObject::TargetFaceSurface {
-                                face,
-                                extended: false,
-                            }) => {
-                                services = BrepFaceServices::new(target);
-                                Some((
-                                    &mut services as &mut dyn SurfaceSolveContext<CacheObject>,
-                                    [None, Some(CacheObject::Surface(face))],
-                                ))
-                            }
-                            _ => None,
-                        };
-                        srf_srf_intersection_with_context(
-                            k,
-                            self,
-                            Some(start_fv),
-                            Some(end_fv),
-                            Some(&mut dir),
-                            None,
-                            &fillet_surface1,
-                            surface,
-                            approx_tol,
-                            ang_tol,
-                            false,
-                            None,
-                            face_context,
-                        )
-                    }
-                    // NER(pSurf2)
-                    None => Err(broken_link(OP_SIDE, END_FACE_NO_SURFACE)),
-                }
-=======
                 self.side_face_intersection(
                     k,
                     [start_fv, end_fv],
@@ -2794,7 +2555,6 @@ impl FilletBrep {
                 })
             } else {
                 intersection
->>>>>>> nguyenhien
             };
             match intersection {
                 Err(err) if err.is_unported_or_cancelled() => return Err(err),
@@ -2828,12 +2588,9 @@ impl FilletBrep {
             set_edge_curve(self.brep_mut(), e, c.curve_3d)?;
             self.set_uv(prim, c.uv_curve1)?;
             self.set_uv(mate, c.uv_curve2)?;
-<<<<<<< HEAD
-=======
             if let Some(knee) = rib_knee {
                 self.note_end_rib_knee(knee);
             }
->>>>>>> nguyenhien
         }
 
         // connect the sideFilletEdge to the FilletSurfaceFace
@@ -2841,8 +2598,6 @@ impl FilletBrep {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// The side cut of fillet edge `ends` as the fillet surface's intersection with the
     /// side face's surface `surface` (`sm_SrfSrfIntersection`), leaving the start along
     /// `dir`; an original face's own surface with its trimmed surface cache.
@@ -2897,7 +2652,6 @@ impl FilletBrep {
         }
     }
 
->>>>>>> nguyenhien
     /// `SmFilletEdge::CalcEdgeOnExtendedEdge(crContext, pOptCorner)`: the curve of
     /// fillet edge `e` along its extended original edge, the intersection of the
     /// (extended) surfaces of the original edge's first two faces between the edge's
@@ -5013,8 +4767,6 @@ mod tests {
         Kernel::default()
     }
 
-<<<<<<< HEAD
-=======
     /// #14073 review: a rail-limited pair off a tangent seam takes the crossing main took
     /// whenever that one lies on the split end's face or no crossing does. Three crossings 1,
     /// 2 and 3 from the old end (listed out of order): with every one on the face, or the
@@ -5184,7 +4936,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     fn fb_with_points(k: &Kernel, pts: &[Point3]) -> (FilletBrep, Vec<VertexId>) {
         let mut fb = FilletBrep::new();
         let mut ids = Vec::new();
@@ -5196,8 +4947,6 @@ mod tests {
         (fb, ids)
     }
 
-<<<<<<< HEAD
-=======
     /// A failed split Turn rib leaves a cut through the two support planes' common segment.
     #[test]
     fn a_split_turn_rib_whose_trim_cannot_be_proved_uses_the_side_intersection() {
@@ -5246,7 +4995,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #21226 review: a side curve's pseudo edge use has no loop use, so no face to read a
     /// surface from; its UV curve is on the fillet surface, and the end move that follows the
     /// rail's end is judged there. On a fillet surface `(u, 100 v, 0)` a two-piece trim (end
@@ -5421,11 +5169,7 @@ mod tests {
         let k = kernel();
         let (mut fb, v) = fb_with_points(&k, &[Point3::ZERO]);
         let e = fb
-<<<<<<< HEAD
-            .calc_fillet_int_fillet(&k, v[0], CornerLookup::default(), &[], &Brep::new())
-=======
             .calc_fillet_int_fillet(&k, v[0], CornerLookup::default(), &[], &mut Brep::new())
->>>>>>> nguyenhien
             .unwrap_err();
         assert_eq!(
             failure(&e),
@@ -5447,11 +5191,7 @@ mod tests {
             .set_fillet_corner(Some(FilletCornerId(0)));
         // without a corner store: an empty table
         let e = fb
-<<<<<<< HEAD
-            .calc_fillet_int_fillet(&k, v[0], CornerLookup::default(), &[], &Brep::new())
-=======
             .calc_fillet_int_fillet(&k, v[0], CornerLookup::default(), &[], &mut Brep::new())
->>>>>>> nguyenhien
             .unwrap_err();
         // a typed blend failure keeps the status of the bare `Upstream` (#13790)
         assert_eq!(e.upstream_status(), Some(SM_ERR_NULL_POINTER));
@@ -5465,9 +5205,6 @@ mod tests {
             1e-3,
         )];
         let e = fb
-<<<<<<< HEAD
-            .calc_fillet_int_fillet(&k, v[0], CornerLookup::table(&corners), &[], &Brep::new())
-=======
             .calc_fillet_int_fillet(
                 &k,
                 v[0],
@@ -5475,7 +5212,6 @@ mod tests {
                 &[],
                 &mut Brep::new(),
             )
->>>>>>> nguyenhien
             .unwrap_err();
         assert_eq!(
             failure(&e),

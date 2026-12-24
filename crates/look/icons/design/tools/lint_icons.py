@@ -11,8 +11,6 @@ FAMILIES = {'model', 'small', 'flat', 'workspace', 'help'}
 bad = []
 def err(f, m): bad.append('%s: %s' % (os.path.relpath(f, d), m))
 files = sorted(glob.glob(d + '/svg/*/*.svg'))
-<<<<<<< HEAD
-=======
 # A master's picture: its elements with their attributes (in any order) and children, without
 # <title> and ids. A url(#id) points at the number of its element among those referred to, in the
 # order they appear, so a renamed mask is still the same picture and two that trade names are not.
@@ -31,7 +29,6 @@ def drawing(root, ns):
         return (tag, tuple(sorted(attrs)), tuple(p for p in map(picture, e) if p))
     return picture(root)
 drawings = {}
->>>>>>> nguyenhien
 # Keep the collection free of generated previews, reports and authoring snapshots.
 for path in Path(d).rglob('*'):
     if not path.is_file(): continue
@@ -75,14 +72,11 @@ for f in files:
             walk(c, m)
     walk(t, False)
     if len(ids) != len(set(ids)): err(f, 'duplicate ids')
-<<<<<<< HEAD
-=======
     drawings[f] = drawing(t, ns)
 first = {}
 for f, picture in drawings.items():
     if picture in first: err(f, 'draws the same picture as %s; use an alias in aliases.toml' % os.path.relpath(first[picture], d))
     else: first[picture] = f
->>>>>>> nguyenhien
 # every small/ master has a model/ counterpart; aliases point at real masters
 names = {os.path.basename(f)[:-4] for f in files if '/small/' not in f}
 for f in files:

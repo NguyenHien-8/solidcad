@@ -880,8 +880,6 @@ fn legacy_wire_spaces(value: &Value, version: u32) -> Vec<(usize, usize)> {
     legacy
 }
 
-<<<<<<< HEAD
-=======
 /// Told to the upgrade steps, never saved: the build that saved the design patched 3D sketch loops exactly.
 pub(crate) const PATCH_LOOPS_EXACT: &str = "patch_loops_exact";
 /// Told by an upgrade step, never saved: see [`Document::faces_renumbered`].
@@ -902,17 +900,12 @@ fn upgrade(v: &mut Value, version: u32, applied: Option<&[String]>) -> Result<bo
     }))
 }
 
->>>>>>> nguyenhien
 /// The upgrade, the validator and the typed record alone: what a piece of a design must pass by
 /// itself ([`crate::newer_file`]), with nothing else in the file for it to refer to.
 pub(crate) fn check_piece(mut v: Value, version: u32, applied: Option<&[String]>) -> Result<()> {
     // Each drawing is a record of its own family, read by its own rules, numbers and all.
     take_drawings(&mut v, None)?;
-<<<<<<< HEAD
-    DESIGN.upgrade(&mut v, version, applied)?;
-=======
     upgrade(&mut v, version, applied)?;
->>>>>>> nguyenhien
     validate_design_value(&v)?;
     let d: Document = serde_json::from_value(v).map_err(|e| DocError::Invalid(format!("design file: {e}")))?;
     check_typed_numbers(&d)
@@ -928,20 +921,12 @@ pub(crate) fn decode(
     // Each drawing is a record of its own family, read by its own rules, numbers and all.
     let drawings = take_drawings(&mut v, drawing_text)?;
     let legacy_wires = legacy_wire_spaces(&v, version);
-<<<<<<< HEAD
-    DESIGN.upgrade(&mut v, version, applied)?;
-    let unit_words = solidcraft_format::take_names(&mut v, UNIT_WORD_PARAMS, "design")?.unwrap_or_default();
-    let recovered = solidcraft_format::take_names(&mut v, "recovered_unit_word_params", "design")?.unwrap_or_default();
-    validate_design_value(&v)?;
-    let d: Document = serde_json::from_value(v).map_err(|e| DocError::Invalid(format!("design file: {e}")))?;
-=======
     let faces_renumbered = upgrade(&mut v, version, applied)?;
     let unit_words = solidcraft_format::take_names(&mut v, UNIT_WORD_PARAMS, "design")?.unwrap_or_default();
     let recovered = solidcraft_format::take_names(&mut v, "recovered_unit_word_params", "design")?.unwrap_or_default();
     validate_design_value(&v)?;
     let mut d: Document = serde_json::from_value(v).map_err(|e| DocError::Invalid(format!("design file: {e}")))?;
     d.faces_renumbered = faces_renumbered;
->>>>>>> nguyenhien
     finish_decode(d, drawings, legacy_wires, &unit_words, &recovered)
 }
 
@@ -1903,8 +1888,6 @@ mod tests {
         assert_eq!(file["metadata"], metadata);
     }
 
-<<<<<<< HEAD
-=======
     /// A release moves the files in `pending/` to its own `v<N>/`. A merge can bring one back beside its moved copy,
     /// and the step then runs twice, on designs that release saved too.
     #[test]
@@ -1921,7 +1904,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// An experimental producer can use a number that a release later folds without its
     /// change. Its unknown concept is still a newer build's.
     #[test]
@@ -3091,10 +3073,7 @@ mod tests {
             base_exprs: Vec::new(),
             starts_at: None,
             constraint: None,
-<<<<<<< HEAD
-=======
             center_faces: false,
->>>>>>> nguyenhien
             dynamics: Vec::new(),
         });
         d.configs.columns = vec![Column::SuppressJoint(joint_id)];
@@ -3109,8 +3088,6 @@ mod tests {
         assert!(opened.configuration_matches());
     }
 
-<<<<<<< HEAD
-=======
     /// #33176: the column is saved as `{"suppress_occurrence": id}`, and the occurrences the active
     /// row suppresses in `configs.suppressed_occurrences`, which is left out while there are none.
     #[test]
@@ -3137,7 +3114,6 @@ mod tests {
         assert!(opened.configuration_matches());
     }
 
->>>>>>> nguyenhien
     #[test]
     fn configuration_folder_suppression_roundtrips() {
         use crate::config::{Column, ConfigRow};

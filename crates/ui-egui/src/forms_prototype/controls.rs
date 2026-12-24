@@ -401,10 +401,7 @@ pub(super) fn output(app: &mut SolveApp, ui: &mut egui::Ui) {
     let update = FinishOptions {
         tolerance: (fields.tolerance != previous.0 && self::tolerance(app).is_some()).then(|| fields.tolerance.clone()),
         operation: if !profile && fields.operation != previous.1 { OPERATIONS.get(fields.operation).map(|name| (*name).to_owned()) } else { None },
-<<<<<<< HEAD
-=======
         result: None,
->>>>>>> nguyenhien
     };
     if (update.tolerance.is_some() || update.operation.is_some())
         && let Err(error) = app.session.execute("form.prototype.finish_options", &json!(update))
@@ -412,8 +409,6 @@ pub(super) fn output(app: &mut SolveApp, ui: &mut egui::Ui) {
         app.set_status(error.to_string(), true);
     }
 }
-<<<<<<< HEAD
-=======
 /// What Finish makes, Solid or Surface: the Model tab's Create Form starts on Solid, the Surface
 /// tab's on Surface. A Form saved before the choice shows what its cage makes. Shown at the top of
 /// the card, under the selection modes and the insertion switches, so the entry's choice is in view.
@@ -438,7 +433,6 @@ pub(super) fn result(app: &mut SolveApp, ui: &mut egui::Ui) {
         crate::ui_kit::text(ui, &note, crate::ui_kit::Text::Note("form_result_needs_closed"));
     }
 }
->>>>>>> nguyenhien
 /// A cap removal rebuilds and validates CAD on the same worker as Finish.
 pub(super) fn delete_selected_cap(app: &mut SolveApp, ctx: &egui::Context) -> bool {
     let Some(cap) = surface::selected_cap(app) else { return false };
@@ -897,14 +891,10 @@ mod tests {
             let _ = crate::test_support::frame(
                 &ctx,
                 egui::RawInput {
-<<<<<<< HEAD
-                    screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(1600.0, 1150.0))),
-=======
                     // Tall enough that the whole Topology section is in view: with Form Extrude's
                     // button and Smooth's above it, Fill Hole lies near y = 1300, and a click past
                     // the window's bottom edge finds nothing.
                     screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(1600.0, 1400.0))),
->>>>>>> nguyenhien
                     focused: true,
                     events,
                     ..Default::default()

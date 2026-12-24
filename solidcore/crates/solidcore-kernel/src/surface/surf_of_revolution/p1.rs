@@ -45,8 +45,6 @@
 //!   0.01 at 130 mm) that is past `SmSurfOfRevolution` Test #7's tolerance, which compares
 //!   the two intervals. Measured angles in another turn than the sweep interval, or off it
 //!   by more than rounding, are kept as upstream keeps them.
-<<<<<<< HEAD
-=======
 //! - **The sweep's angles are the profile's (not upstream).** The polar converter's circle of
 //!   this class measures its angles from the generator's point on it
 //!   (`SurfOfRevolution::measured_from_the_profile`), as the evaluation turns the generator by `u`.
@@ -54,7 +52,6 @@
 //!   profile that crosses the axis or whose plane misses it), so its conversions between
 //!   the NURB's parameters and the STEP ones were off by the angle between the two. A cone,
 //!   sphere or torus evaluates from its placement and keeps its own circle.
->>>>>>> nguyenhien
 //! - **A whole turn within rounding (#2928, not upstream).** `MakeNurbWithSweepParams` sweeps
 //!   a window past 360° by no more than `SM_EFF_ZERO` of a turn as the whole turn, where
 //!   upstream asks `CreateCircleSegment` for the span as is and is refused past 360°.
@@ -831,23 +828,14 @@ impl SurfOfRevolution {
             && same_point_angles(circle, measured.max(), sweep.max(), scale)
     }
 
-<<<<<<< HEAD
-    /// This class's `CreateIsoParametricCurve` without trim domain, as a [`SweepIsoFn`].
-=======
     /// This class's `CreateIsoParametricCurve` without trim domain, as a [`SweepIsoFn`],
     /// its angles measured from the profile ([`Self::measured_from_the_profile`]).
->>>>>>> nguyenhien
     pub(crate) fn own_sweep_iso(
         &self,
         k: &Kernel,
         surf_param: SurfParamType,
         iso_parameter: f64,
     ) -> Result<Curve> {
-<<<<<<< HEAD
-        Ok(self
-            .create_iso_parametric_curve(k, surf_param, iso_parameter, None)?
-            .curve)
-=======
         let iso = self
             .create_iso_parametric_curve(k, surf_param, iso_parameter, None)?
             .curve;
@@ -945,7 +933,6 @@ impl SurfOfRevolution {
             },
         )
         .map(Some)
->>>>>>> nguyenhien
     }
 
     /// Rebuilds the polar converter from the sweep iso curve at the NURB domain's
@@ -1013,16 +1000,10 @@ impl SurfOfRevolution {
             };
             let end_iso = iso(self, k, param, end_param)?;
             // The far circle's angles are read for the surface's, so it is taken only where
-<<<<<<< HEAD
-            // they are its sweep interval. Where the line's ends lie in different half planes
-            // through the axis (it crosses the axis, or is skew to it) they can be turned: by
-            // half a turn on a double cone.
-=======
             // they are its sweep interval. Measured from the line's own point they are, in
             // whatever half planes through the axis its ends lie; but where the x-axis faces
             // the far end, its circle keeps the turn the iso curve counts in, and for a sweep
             // of negative angles that can be a whole turn above the sweep's.
->>>>>>> nguyenhien
             if !end_iso.is_degenerate(k, EFF_ZERO, None)? && self.measures_the_sweep(&end_iso) {
                 sweep_iso = end_iso;
             }
@@ -2848,23 +2829,16 @@ mod tests {
     /// The whole turn of the line from `(near, 0, 0)` to `to` about the z axis through
     /// `(128, 0, 0)`, its points given from there (#33133).
     fn narrow_start(k: &Kernel, near: f64, to: Vec3) -> SurfOfRevolution {
-<<<<<<< HEAD
-=======
         narrow_start_over(k, near, to, (0.0, 360.0))
     }
 
     /// [`narrow_start`] over the sweep `sweep` (start and end angle, in degrees).
     fn narrow_start_over(k: &Kernel, near: f64, to: Vec3, sweep: (f64, f64)) -> SurfOfRevolution {
->>>>>>> nguyenhien
         let origin = Vec3::new(128.0, 0.0, 0.0);
         let near = Vec3::new(near, 0.0, 0.0);
         let mut l = Line::from_points(origin + near, origin + to, 3);
         l.make_nurb().unwrap();
-<<<<<<< HEAD
-        let domain = Extent2d::from_bounds(0.0, 0.0, 360.0, 1.0);
-=======
         let domain = Extent2d::from_bounds(sweep.0, 0.0, sweep.1, 1.0);
->>>>>>> nguyenhien
         let mut s =
             SurfOfRevolution::new(k, Curve::from(l), origin, Vec3::X, Vec3::Y, domain, false)
                 .unwrap();
@@ -2898,39 +2872,6 @@ mod tests {
         assert!((polar_radius(&s) - 4.0).abs() < 1e-9);
     }
 
-<<<<<<< HEAD
-    /// A line whose ends lie in different half planes through the axis: one through the axis
-    /// (a double cone's, its far end half a turn round) and one skew to it (a hyperboloid's,
-    /// its far end `atan(3 / 2)` round). The far circle's angles are not the sweep's there, so
-    /// the converter keeps the start circle. The same double cone started on the far side of
-    /// the frame's x-axis has the sweep's angles on its far circle, and takes that one. On
-    /// each, a STEP parameter converts to the NURB parameter of the same point (#33133):
-    /// `(90, 1)` on the first is `(128, -4, 2)`, not the sweep's start `(124, 0, 2)`. The bound
-    /// is the start circle's lost direction carried to the far end, `2^-52 * 128 * 4 * 2^18 =
-    /// 3e-8`, with room for a few roundings.
-    #[test]
-    fn the_far_polar_circle_is_taken_only_where_it_measures_the_sweep() {
-        let k = k();
-        for (near, to, far_circle) in [
-            (NARROW, Vec3::new(-4.0, 0.0, 2.0), false),
-            (NARROW, Vec3::new(2.0, 3.0, 2.0), false),
-            (-NARROW, Vec3::new(4.0, 0.0, 2.0), true),
-        ] {
-            let s = narrow_start(&k, near, to);
-            assert_eq!(polar_radius(&s) > 1.0, far_circle, "{near:e} {to:?}");
-            for uv in [
-                (90.0, 1.0),
-                (90.0, 0.5),
-                (45.0, 1.0),
-                (200.0, 0.9),
-                (300.0, 0.25),
-            ] {
-                let uv = Point2::new(uv.0, uv.1);
-                let want = s.evaluate_step_point(&k, uv).unwrap();
-                let nurb = s.convert_uv_from_step_to_nurbs(&k, uv).unwrap();
-                let got = s.base.evaluate_point(nurb).unwrap();
-                assert!(want.distance(got) < 1e-6, "{to:?} {uv:?}: {want:?} {got:?}");
-=======
     /// The largest distance of `s`'s NURB at the converted parameters from its formula over a
     /// few points, as a fraction of test 8's tolerance, `10 * EFF_ZERO * (1 + size)`.
     fn off_the_formula(k: &Kernel, s: &SurfOfRevolution) -> f64 {
@@ -2970,7 +2911,6 @@ mod tests {
                 assert!(polar_radius(&s) > 1.0, "{near:e} {to:?} {sweep:?}");
                 let off = off_the_formula(&k, &s);
                 assert!(off < 1.0, "{near:e} {to:?} {sweep:?}: {off:e}");
->>>>>>> nguyenhien
             }
         }
         let double_cone = narrow_start(&k, NARROW, Vec3::new(-4.0, 0.0, 2.0));
@@ -2980,8 +2920,6 @@ mod tests {
         assert!(p.distance(Vec3::new(128.0, -4.0, 2.0)) < 1e-9, "{p:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// The far circle is not taken where its angles are a turn off the sweep's: the far end in
     /// the direction of the frame's x-axis and the sweep `[-245, -195]`, which the iso curve
     /// there counts as `[115, 165]`; the NURB at its angles is up to 3.3 off the formula. The
@@ -2995,7 +2933,6 @@ mod tests {
         assert!(off < 1.0, "{off:e}");
     }
 
->>>>>>> nguyenhien
     /// The polar circle is the surface's whole sweep iso, so its angles are the surface's
     /// sweep interval, wherever the surface sits (#18461). The line `(rho, 0, 0)`-`(1.3, 0,
     /// 1.29)` swept about Z from 0 to `span` degrees starts on a circle of radius `rho`.
@@ -3124,8 +3061,6 @@ mod tests {
         assert_inverts(&k, &s, Vec3::new(0.0, -2.0, 1.0), Point2::new(90.0, 1.0));
     }
 
-<<<<<<< HEAD
-=======
     /// The generator line `(1, 0, 0) + s (1, 0, 1)` on `[from, to]`.
     fn slanted_line(from: f64, to: f64) -> Curve {
         Curve::from(Line::bounded(
@@ -3359,7 +3294,6 @@ mod tests {
         assert_converts("the near side", s);
     }
 
->>>>>>> nguyenhien
     /// A line parallel to the axis, `(2, 0, 0) + s (0, 0, 1)` (a cylinder of radius 2),
     /// never crosses it: the frame from its origin (WR-738) and upstream's (from the
     /// line's point at 45% of its interval, its start being within 1° of the axis

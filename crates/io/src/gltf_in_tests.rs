@@ -321,8 +321,6 @@ fn gltf_with_external_and_embedded_buffers() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn custom_vertex_attributes_leave_the_triangle_unchanged() {
     let mut f = Fixture::default();
     let points = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
@@ -344,7 +342,6 @@ fn custom_vertex_attributes_leave_the_triangle_unchanged() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn strips_fans_and_unsupported_parts() {
     let mut f = Fixture::default();
     // A square as a strip and as a fan, and a line primitive that is skipped.

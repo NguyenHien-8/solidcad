@@ -30,16 +30,10 @@ const FACE: &str = "a face is a point on it [x, y, z], or {point} or {body, inde
 const LINE: &str = "a line is {edge: an edge} or {axis: a cylinder or cone face}";
 const INTERSECTION: &str = "an intersection is {a: line, b: line}, each line {edge} or {axis}";
 const ARM: &str = "an angle's line is an edge (a point on it [x, y, z], or {point} or {body, index}, with path?; also as {edge: an edge}) or {axis: a cylinder or cone face}";
-<<<<<<< HEAD
-const CORNER: &str =
-    "a corner is a point [x, y, z], or {point}, {edges: [edges]}, {centre: a circle or an arc} or {intersection: {a, b}}, with path?";
-const PICK: &str = "a pick is {edge: an edge}, {corner: a corner} or {face: a face}; a candidate of the slot's kind passes as it stands";
-=======
 const CORNER: &str = "a corner is a point [x, y, z], or {point}, {edges: [edges]}, {centre: a circle or an arc}, {midpoint: a straight edge} \
                       or {intersection: {a, b}}, with path?";
 const PICK: &str = "a pick is {edge: an edge}, {corner: a corner} or {face: a face}; a candidate of the slot's kind passes as it stands";
 const ATTACH_PICK: &str = "a pick is {edge: an edge}, {corner: a corner} or {face: a face}, each as add takes it, path? included";
->>>>>>> nguyenhien
 const SLOT: &str = "a slot is `a`, `b`, `edge`, `face`, `origin`, or a chain's point or a set's target by its number from 0";
 /// The most numbered slots a dimension has: a chain's points or a set's targets.
 const NUMBERED_SLOTS: usize = if MAX_CHAIN_POINTS > MAX_SET_TARGETS { MAX_CHAIN_POINTS } else { MAX_SET_TARGETS };
@@ -83,9 +77,6 @@ pub enum PickParam {
     Face(EdgePick),
 }
 
-<<<<<<< HEAD
-/// Which reference of a dimension a repair is for.
-=======
 /// What an attach puts into a reference, by the reference's kind: as `drawing.dimension.add` picks
 /// one, path included, so an end can go onto another occurrence's part.
 #[derive(Clone, Debug, PartialEq)]
@@ -96,7 +87,6 @@ pub enum AttachPickParam {
 }
 
 /// Which reference of a dimension a repair or an attach is for.
->>>>>>> nguyenhien
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SlotParam {
     A,
@@ -160,14 +150,11 @@ fn edge_param(v: &Value) -> Result<EdgeParam, String> {
     Ok(EdgeParam { pick: edge_pick(v)?, path })
 }
 
-<<<<<<< HEAD
-=======
 fn face_param(v: &Value) -> Result<FaceParam, String> {
     let path = path(v.get("path"))?;
     Ok(FaceParam { pick: pick(v, "a face", FACE)?, path })
 }
 
->>>>>>> nguyenhien
 fn line_pick(v: &Value, default_path: &[u64], has_outer_path: bool, for_repair: bool) -> Result<LinePick, String> {
     let o = keys(v, &["edge", "axis"], LINE)?;
     match (o.get("edge"), o.get("axis")) {
@@ -211,16 +198,6 @@ fn corner_param_inner(v: &Value, for_repair: bool) -> Result<CornerParam, String
     if let Some(p) = params::vec3(v) {
         return Ok(CornerParam { pick: CornerPick::Point(p), path: Vec::new() });
     }
-<<<<<<< HEAD
-    let o = keys(v, &["point", "edges", "centre", "intersection", "path"], CORNER)?;
-    let has_outer_path = o.get("path").is_some();
-    let path = path(o.get("path"))?;
-    let pick = match (o.get("point"), o.get("edges"), o.get("centre"), o.get("intersection")) {
-        (Some(p), None, None, None) => CornerPick::Point(params::vec3(p).ok_or(CORNER)?),
-        // The centre's edge is on the point's body, so it has no path of its own.
-        (None, None, Some(edge), None) if edge.get("path").is_none() => CornerPick::Centre(edge_pick(edge)?),
-        (None, Some(edges), None, None) => {
-=======
     let o = keys(v, &["point", "edges", "centre", "intersection", "midpoint", "path"], CORNER)?;
     let has_outer_path = o.get("path").is_some();
     let path = path(o.get("path"))?;
@@ -231,7 +208,6 @@ fn corner_param_inner(v: &Value, for_repair: bool) -> Result<CornerParam, String
         // So is a midpoint's edge (#32542).
         (None, None, None, None, Some(edge)) if edge.get("path").is_none() => CornerPick::Midpoint(edge_pick(edge)?),
         (None, Some(edges), None, None, None) => {
->>>>>>> nguyenhien
             let listed = || format!("a corner's `edges` lists 1 to {MAX_LISTED_EDGES} edges, each without a path of its own");
             let edges = edges.as_array().filter(|l| l.len() <= MAX_LISTED_EDGES).ok_or_else(listed)?;
             let own_path = edges.iter().any(|e| e.get("path").is_some());
@@ -240,11 +216,7 @@ fn corner_param_inner(v: &Value, for_repair: bool) -> Result<CornerParam, String
             }
             CornerPick::Edges(edges.iter().map(edge_pick).collect::<Result<_, _>>()?)
         }
-<<<<<<< HEAD
-        (None, None, None, Some(int)) => {
-=======
         (None, None, None, Some(int), None) => {
->>>>>>> nguyenhien
             let int_obj = keys(int, &["a", "b"], INTERSECTION)?;
             let (Some(a), Some(b)) = (int_obj.get("a"), int_obj.get("b")) else {
                 return Err(INTERSECTION.to_string());
@@ -275,8 +247,6 @@ fn pick_param(v: &Value) -> Result<PickParam, String> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// An attach's pick: one kind, its own path kept, as add reads it.
 fn attach_pick(v: &Value) -> Result<AttachPickParam, String> {
     let o = keys(v, &["edge", "corner", "face"], ATTACH_PICK)?;
@@ -289,7 +259,6 @@ fn attach_pick(v: &Value) -> Result<AttachPickParam, String> {
     }
 }
 
->>>>>>> nguyenhien
 fn slot_param(v: &Value) -> Result<SlotParam, String> {
     match v {
         Value::String(s) => match s.as_str() {
@@ -310,15 +279,12 @@ impl<'de> Deserialize<'de> for PickParam {
     }
 }
 
-<<<<<<< HEAD
-=======
 impl<'de> Deserialize<'de> for AttachPickParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         attach_pick(&Value::deserialize(d)?).map_err(D::Error::custom)
     }
 }
 
->>>>>>> nguyenhien
 impl<'de> Deserialize<'de> for SlotParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         slot_param(&Value::deserialize(d)?).map_err(D::Error::custom)
@@ -345,13 +311,7 @@ impl<'de> Deserialize<'de> for CornerParam {
 
 impl<'de> Deserialize<'de> for FaceParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-<<<<<<< HEAD
-        let v = Value::deserialize(d)?;
-        let path = path(v.get("path")).map_err(D::Error::custom)?;
-        Ok(FaceParam { pick: pick(&v, "a face", FACE).map_err(D::Error::custom)?, path })
-=======
         face_param(&Value::deserialize(d)?).map_err(D::Error::custom)
->>>>>>> nguyenhien
     }
 }
 
@@ -397,11 +357,7 @@ impl JsonSchema for CornerParam {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-<<<<<<< HEAD
-            "description": "A corner: a point [x, y, z] in the design's frame, or {point}, {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.",
-=======
             "description": "A corner: a point [x, y, z] in the design's frame, or {point} (on a dimension measured horizontally, vertically or along a direction, a point where no corner is can be the outermost point of a circle or an arc that way, or the other way, saved as that edge), {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), {midpoint: a straight edge} for its middle, or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.",
->>>>>>> nguyenhien
             "anyOf": [{"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}, {"type": "object"}]
         })
     }
@@ -419,8 +375,6 @@ impl JsonSchema for PickParam {
     }
 }
 
-<<<<<<< HEAD
-=======
 impl JsonSchema for AttachPickParam {
     fn schema_name() -> Cow<'static, str> {
         "DrawingDimensionAttachPick".into()
@@ -433,7 +387,6 @@ impl JsonSchema for AttachPickParam {
     }
 }
 
->>>>>>> nguyenhien
 impl JsonSchema for SlotParam {
     fn schema_name() -> Cow<'static, str> {
         "DrawingDimensionSlot".into()
@@ -718,19 +671,12 @@ pub enum ToleranceParam {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct AddParams {
-<<<<<<< HEAD
-    pub view: ViewIdParam,
-    pub kind: KindParam,
-    /// The dimension line's distance on paper from what it measures, in millimetres; the sign says
-    /// on which side.
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
     pub view: ViewIdParam,
     pub kind: KindParam,
     /// The dimension line's distance on paper from what it measures, in millimetres; the sign says
     /// on which side. New `faces` dimensions (including `overall` measured between faces)
     /// clear the farther end on that side. The saved offset is measured from the ends' midpoint.
->>>>>>> nguyenhien
     #[serde(default, deserialize_with = "super::present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "f64")]
     pub offset_mm: Option<f64>,
@@ -807,8 +753,6 @@ pub struct InspectParams {
     pub dimension: DimensionIdParam,
 }
 
-<<<<<<< HEAD
-=======
 /// What `drawing.dimension.snaps` takes: the dimension being dragged.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -862,7 +806,6 @@ pub struct SnapsResult {
     pub reach_mm: Option<f64>,
 }
 
->>>>>>> nguyenhien
 /// What `drawing.dimension.edit` takes: the dimension, and what to change.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -975,8 +918,6 @@ pub struct RepairParams {
     pub pick: PickParam,
 }
 
-<<<<<<< HEAD
-=======
 /// What `drawing.dimension.attach` takes: the dimension, which of its references, what that
 /// reference goes onto, and whether only to answer.
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -1018,7 +959,6 @@ pub struct SpacingResult {
     pub param_warnings: Vec<String>,
 }
 
->>>>>>> nguyenhien
 /// What `drawing.dimension.edit` returns.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct EditResult {

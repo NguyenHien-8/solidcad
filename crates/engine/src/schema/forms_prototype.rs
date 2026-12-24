@@ -72,11 +72,6 @@ pub struct BlendReply {
     pub bytes: Option<usize>,
 }
 
-<<<<<<< HEAD
-#[derive(Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Create {
-=======
 /// What a Form makes when it is finished: a solid (its cage must be closed) or a surface body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -105,7 +100,6 @@ impl From<crate::doc::forms::FormResult> for ResultKind {
 pub struct Create {
     /// What Finish makes; omitted, a closed cage makes a solid and an open one a surface.
     pub result: Option<ResultKind>,
->>>>>>> nguyenhien
     pub dimensions: Option<[f64; 3]>,
     pub segments: Option<[usize; 3]>,
     pub radii: Option<[f64; 2]>,
@@ -155,8 +149,6 @@ pub struct Pipe {
     #[serde(default)]
     pub regenerate: bool,
 }
-<<<<<<< HEAD
-=======
 /// One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane.
 /// At most 128 curves or edges, which do not cross or touch one another: curved parts that pass
 /// within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does
@@ -184,7 +176,6 @@ pub struct Extrude {
     #[serde(default)]
     pub regenerate: bool,
 }
->>>>>>> nguyenhien
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PipeOverride {
@@ -577,12 +568,9 @@ pub struct FinishOptions {
     pub tolerance: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operation: Option<String>,
-<<<<<<< HEAD
-=======
     /// What Finish makes. Kept on the Form itself, not among the staged options.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub result: Option<ResultKind>,
->>>>>>> nguyenhien
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -661,10 +649,7 @@ fn half() -> f64 {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ToolPreview {
-<<<<<<< HEAD
-=======
     pub extrude: Option<Extrude>,
->>>>>>> nguyenhien
     pub pipe: Option<Pipe>,
     pub surface: Option<Surface>,
     pub matching: Option<Match>,
@@ -837,13 +822,10 @@ pub struct Reply {
     /// Frozen points: logical point IDs that edits leave where they are.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub frozen: Option<Vec<usize>>,
-<<<<<<< HEAD
-=======
     /// What Finish makes, solid or surface; null for a Form saved before the choice (a closed
     /// cage makes a solid, an open one a surface).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<Option<ResultKind>>,
->>>>>>> nguyenhien
     /// What Make Symmetric did: groups (mirrored pairs), fixed (points on the plane), moved,
     /// largest_move, mismatched, deviation.
     #[serde(skip_serializing_if = "Option::is_none")]

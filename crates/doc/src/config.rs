@@ -32,11 +32,8 @@ pub enum Column {
     Suppress(u64),
     /// A joint's suppression (by joint id).
     SuppressJoint(u64),
-<<<<<<< HEAD
-=======
     /// A placement in this assembly, independent of other copies of its component.
     SuppressOccurrence(u64),
->>>>>>> nguyenhien
     /// A body's physical material (library name, or Default to clear).
     Material(String),
     /// A body's appearance (library name, serialized Look, or empty to clear).
@@ -47,11 +44,8 @@ pub enum Column {
     FaceAppearance(ConfigFaceTarget),
     /// Every feature and joint in a timeline folder and its nested folders (by folder id).
     SuppressFolder(ObjectId),
-<<<<<<< HEAD
-=======
     /// A weld's suppression (by weld id, #24180 W36): whether the row builds its bead.
     SuppressWeld(u64),
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -77,12 +71,9 @@ pub struct ConfigTable {
     pub row_identities: std::sync::Arc<BTreeMap<u64, u64>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub active: Option<String>,
-<<<<<<< HEAD
-=======
     /// Applied state, independent of edits to the row until the next activation.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub suppressed_occurrences: BTreeSet<u64>,
->>>>>>> nguyenhien
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rules: Vec<ConfigRule>,
 }
@@ -225,14 +216,6 @@ impl Document {
         self.assembly.joints.iter_mut().find(|joint| joint.id == id)
     }
 
-<<<<<<< HEAD
-    /// Maintain columns and row cell alignment when joints are deleted.
-    pub fn remove_configuration_joints(&mut self, ids: &[u64]) {
-        if ids.is_empty() {
-            return;
-        }
-        let keep: Vec<bool> = self.configs.columns.iter().map(|c| !matches!(c, Column::SuppressJoint(id) if ids.contains(id))).collect();
-=======
     /// Maintain columns and row cell alignment when welds are deleted (#24180 W36).
     pub fn remove_configuration_welds(&mut self, ids: &[u64]) {
         self.remove_configuration_columns(|c| matches!(c, Column::SuppressWeld(id) if ids.contains(id)));
@@ -246,7 +229,6 @@ impl Document {
     /// Removes the columns `gone` picks and their cells from every row.
     fn remove_configuration_columns(&mut self, gone: impl Fn(&Column) -> bool) {
         let keep: Vec<bool> = self.configs.columns.iter().map(|c| !gone(c)).collect();
->>>>>>> nguyenhien
         if !keep.contains(&false) {
             return;
         }
@@ -397,15 +379,11 @@ impl Document {
                 }
             }),
             Column::Suppress(id) => self.feature(*id).map(|f| f.suppressed.to_string()),
-<<<<<<< HEAD
-            Column::SuppressJoint(id) => self.joint(*id).map(|j| j.suppressed.to_string()),
-=======
             Column::SuppressOccurrence(id) => {
                 self.occurrences.iter().find(|o| o.id == *id).map(|_| self.configs.suppressed_occurrences.contains(id).to_string())
             }
             Column::SuppressJoint(id) => self.joint(*id).map(|j| j.suppressed.to_string()),
             Column::SuppressWeld(id) => self.welds.iter().find(|w| w.id == *id).map(|w| w.suppressed.to_string()),
->>>>>>> nguyenhien
             Column::Material(body) => Some(self.materials.get(body).cloned().unwrap_or_else(|| DEFAULT_MATERIAL.into())),
             Column::Appearance(body) => Some(self.appearances.bodies.get(body).and_then(|look| serde_json::to_string(look).ok()).unwrap_or_default()),
             Column::ComponentAppearance(id) => {
@@ -432,10 +410,7 @@ impl Document {
                     .map_or_else(|| id.to_string(), |f| f.name.clone());
                 format!("suppress:{key}")
             }
-<<<<<<< HEAD
-=======
             Column::SuppressOccurrence(id) => format!("suppress_occurrence:{id}"),
->>>>>>> nguyenhien
             Column::SuppressJoint(id) => {
                 let key = self
                     .joint(*id)
@@ -447,8 +422,6 @@ impl Document {
                     .map_or_else(|| id.to_string(), |j| j.name.clone());
                 format!("suppress_joint:{key}")
             }
-<<<<<<< HEAD
-=======
             // A weld by its label, else W<number>: both are unique among the design's welds.
             Column::SuppressWeld(id) => format!(
                 "suppress_weld:{}",
@@ -457,7 +430,6 @@ impl Document {
                     .find(|w| w.id == *id)
                     .map_or_else(|| id.to_string(), |w| w.label.clone().unwrap_or_else(|| format!("W{}", w.number)))
             ),
->>>>>>> nguyenhien
             Column::Material(body) => format!("material:{body}"),
             Column::Appearance(body) => format!("appearance:{body}"),
             Column::ComponentAppearance(id) => format!("component_appearance:{id}"),
@@ -536,8 +508,6 @@ impl Document {
                     let f = next.feature_mut(*id).ok_or_else(|| DocError::Unknown(format!("configuration `{row}`: feature {id} is gone")))?;
                     f.suppressed = on;
                 }
-<<<<<<< HEAD
-=======
                 Column::SuppressOccurrence(id) => {
                     if !next.occurrences.iter().any(|o| o.id == *id) {
                         return Err(DocError::Unknown(format!("configuration `{row}`: occurrence {id} is gone")));
@@ -548,20 +518,16 @@ impl Document {
                         next.configs.suppressed_occurrences.remove(id);
                     }
                 }
->>>>>>> nguyenhien
                 Column::SuppressJoint(id) => {
                     let on = suppression_cell(v)?;
                     let j = next.joint_mut(*id).ok_or_else(|| DocError::Unknown(format!("configuration `{row}`: joint {id} is gone")))?;
                     j.suppressed = on;
                 }
-<<<<<<< HEAD
-=======
                 Column::SuppressWeld(id) => {
                     let on = suppression_cell(v)?;
                     let weld = next.welds.iter_mut().find(|w| w.id == *id);
                     weld.ok_or_else(|| DocError::Unknown(format!("configuration `{row}`: weld {id} is gone")))?.suppressed = on;
                 }
->>>>>>> nguyenhien
                 Column::Material(body) => match self.material_cell(v)? {
                     Some(material) => {
                         next.materials.insert(body.clone(), material);
@@ -880,19 +846,14 @@ impl Document {
                 Some(expected) => self.feature(*id).is_some_and(|f| expected.feature(*id).is_some_and(|exp| f.suppressed == exp.suppressed)),
                 None => suppression_cell(v).is_ok_and(|on| self.feature(*id).is_some_and(|f| f.suppressed == on)),
             },
-<<<<<<< HEAD
-=======
             Column::SuppressOccurrence(id) => {
                 self.occurrences.iter().any(|o| o.id == *id)
                     && suppression_cell(v).is_ok_and(|on| self.configs.suppressed_occurrences.contains(id) == on)
             }
->>>>>>> nguyenhien
             Column::SuppressJoint(id) => match expected.as_ref() {
                 Some(expected) => self.joint(*id).is_some_and(|j| expected.joint(*id).is_some_and(|exp| j.suppressed == exp.suppressed)),
                 None => suppression_cell(v).is_ok_and(|on| self.joint(*id).is_some_and(|j| j.suppressed == on)),
             },
-<<<<<<< HEAD
-=======
             Column::SuppressWeld(id) => {
                 let weld = |d: &Document| d.welds.iter().find(|w| w.id == *id).map(|w| w.suppressed);
                 match expected.as_ref() {
@@ -900,7 +861,6 @@ impl Document {
                     None => suppression_cell(v).is_ok_and(|on| weld(self) == Some(on)),
                 }
             }
->>>>>>> nguyenhien
             Column::SuppressFolder(id) => expected.as_ref().is_some_and(|expected| self.folder_matches(expected, *id)),
             Column::Param(name) if self.text_param(name).is_some() => self.text_param(name).is_some_and(|p| {
                 // Read as applying the row reads it: a text built from parameters, or a text as typed.
@@ -1130,10 +1090,7 @@ mod tests {
             base_exprs: Vec::new(),
             starts_at: None,
             constraint: None,
-<<<<<<< HEAD
-=======
             center_faces: false,
->>>>>>> nguyenhien
             dynamics: Vec::new(),
         }
     }
@@ -1184,8 +1141,6 @@ mod tests {
         assert_eq!(d.config_key(&Column::SuppressJoint(12)), "suppress_joint:12");
     }
 
-<<<<<<< HEAD
-=======
     /// #33176: a row suppresses one placement and leaves the component's other placement; what
     /// only suppressed placements reach is not placed either, and a joint on one waits for it; a
     /// saved value without its column suppresses nothing; and a removed placement takes its column
@@ -1258,7 +1213,6 @@ mod tests {
         assert_eq!(d, before);
     }
 
->>>>>>> nguyenhien
     fn test_box(d: &mut Document, name: &str) -> u64 {
         d.add_feature(
             crate::FeatureKind::Box {

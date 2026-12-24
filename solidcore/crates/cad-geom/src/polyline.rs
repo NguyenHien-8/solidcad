@@ -32,8 +32,6 @@ pub fn polyline_point_at(line: &[Vec3], t: f64) -> Option<Vec3> {
     line.last().copied()
 }
 
-<<<<<<< HEAD
-=======
 /// Where a point `end` stops along a sampled path (`line`, with its direction `tangents` at each
 /// sample), measured by length along the path: `(total, stop, reached)`. `total` is the path's
 /// length; `reached` how far along it sample `i - 1` lies (0 for `i == 0`). `stop` is where `end`
@@ -69,7 +67,6 @@ pub fn polyline_stop_between(
     (total, stop, reached)
 }
 
->>>>>>> nguyenhien
 /// How far along polyline `line` its point nearest `at` lies, as a part of its length (0 to 1);
 /// `None` when the polyline has no length. A drawing leader picked on an edge keeps this fraction
 /// so it follows the edge when the model changes.
@@ -126,8 +123,6 @@ mod tests {
         assert_eq!(polyline_point_at(&still, 0.5), None);
         assert_eq!(polyline_point_at(&line, f64::NAN), None);
     }
-<<<<<<< HEAD
-=======
 
     /// #33928: a point between two samples' planes is read linearly between them; one before
     /// the first plane, or past the last, has no stop.
@@ -150,5 +145,4 @@ mod tests {
             (100.0, None, 0.0)
         );
     }
->>>>>>> nguyenhien
 }

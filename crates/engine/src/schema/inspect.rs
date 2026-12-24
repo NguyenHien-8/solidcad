@@ -79,19 +79,12 @@ pub struct BodyListParams {
     pub body: String,
 }
 
-<<<<<<< HEAD
-/// Maximum points in one exact classification request.
-pub const MAX_CLASSIFY_POINTS: usize = 256;
-
-/// Classify world-space points against an exact body at its modelling tolerance.
-=======
 /// Maximum points in one exact classification or distance request.
 pub const MAX_CLASSIFY_POINTS: usize = 256;
 
 /// Classify world-space points against an exact body. In the interior of a face the gap may
 /// reach the sum of the body and face tolerances (0.00002 mm if each is 0.00001 mm).
 /// At a vertex the combined body and vertex tolerances apply separately along each axis.
->>>>>>> nguyenhien
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct ClassifyPointsParams {
@@ -99,11 +92,7 @@ pub struct ClassifyPointsParams {
     #[schemars(length(min = 1, max = 512))]
     pub body: String,
     /// One to 256 world-space points in mm. Coordinates must be finite and below 1e9 in size.
-<<<<<<< HEAD
-    #[serde(deserialize_with = "classification_points")]
-=======
     #[serde(deserialize_with = "body_points")]
->>>>>>> nguyenhien
     #[schemars(length(min = 1, max = 256))]
     pub points: Vec<super::types::Point3>,
     /// A face name from model.faces or a point on the face, in world coordinates.
@@ -114,11 +103,7 @@ pub struct ClassifyPointsParams {
     pub face: Option<super::types::FaceRef>,
 }
 
-<<<<<<< HEAD
-fn classification_points<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<super::types::Point3>, D::Error> {
-=======
 fn body_points<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<super::types::Point3>, D::Error> {
->>>>>>> nguyenhien
     let value = Value::deserialize(d)?;
     let points = value.as_array().ok_or_else(|| D::Error::custom("must be a list of points"))?;
     if points.is_empty() || points.len() > MAX_CLASSIFY_POINTS {
@@ -127,8 +112,6 @@ fn body_points<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<super::types::Poin
     points.iter().map(|p| serde_json::from_value(p.clone()).map_err(D::Error::custom)).collect()
 }
 
-<<<<<<< HEAD
-=======
 /// Measure signed distances from world-space points to a closed, exact body.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
@@ -165,7 +148,6 @@ pub struct BodyDistance {
     pub face: String,
 }
 
->>>>>>> nguyenhien
 /// Exact point classes, in input order.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct ClassifyPointsResult {
@@ -186,12 +168,8 @@ pub enum ClassifiedPoint {
     Inside,
     /// Outside the body or in a hole or cavity.
     Outside,
-<<<<<<< HEAD
-    /// On a trimmed boundary face within the body's modelling tolerance.
-=======
     /// On a face, edge or vertex. At a vertex the per-axis test can accept a point farther
     /// from the reported face than the combined body and face tolerances.
->>>>>>> nguyenhien
     On {
         /// Persistent face name, as model.faces lists it.
         face: String,
@@ -755,16 +733,11 @@ fn require_keys(schema: &mut Schema, keys: &[&str]) {
     schema.insert("required".into(), Value::Array(required));
 }
 
-<<<<<<< HEAD
-fn bodies_and_material_required(schema: &mut Schema) {
-    require_keys(schema, &["bodies", "material"]);
-=======
 /// `material.assign` takes its bodies and one of `material` and `entry`.
 fn bodies_and_material_required(schema: &mut Schema) {
     require_keys(schema, &["bodies"]);
     schema.insert("anyOf".into(), json!([{"required": ["material"]}, {"required": ["entry"]}]));
     schema.insert("not".into(), json!({"required": ["material", "entry"]}));
->>>>>>> nguyenhien
 }
 
 /// The message of a handler's parameter error, for a reader the contract shares.
@@ -831,8 +804,6 @@ pub struct DocumentInspectParams {
     /// Give each sketch also its plane and its number of points and constraints. Default: false.
     #[serde(default)]
     pub sketch_counts: Option<bool>,
-<<<<<<< HEAD
-=======
     /// Also name the undo and redo steps, as `undo_history` and `redo_history`: what `edit.undo`
     /// and `edit.redo` would take next, the next one first, without undoing anything. Only the
     /// steps of the part they act on are listed (the open drawing's, else the model's), while
@@ -841,7 +812,6 @@ pub struct DocumentInspectParams {
     /// there are).
     #[serde(default)]
     pub history: Option<bool>,
->>>>>>> nguyenhien
     /// How much of the timeline to give: true (the default) each feature with its state and
     /// timing; `"summary"` each as its id, name and type, with `error`, `warning`, `suppressed`
     /// and `rolled_back` only when it has them (a reply a large design keeps small). Both include
@@ -1008,8 +978,6 @@ pub struct DocumentInspectResult {
     pub undo: usize,
     /// How many redo steps there are.
     pub redo: usize,
-<<<<<<< HEAD
-=======
     /// With `history`: the undo steps `edit.undo` would take, the next one first. Left out
     /// otherwise, and when there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1018,7 +986,6 @@ pub struct DocumentInspectResult {
     /// otherwise, and when there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub redo_history: Vec<HistoryStep>,
->>>>>>> nguyenhien
     /// The parts of the origin that are hidden, by name.
     pub hidden_origin: Vec<String>,
     /// What imports found wrong with the geometry of the parts they brought in, as the Browser
@@ -1030,8 +997,6 @@ pub struct DocumentInspectResult {
     pub param_warnings: Vec<String>,
 }
 
-<<<<<<< HEAD
-=======
 /// One undo or redo step in `document.inspect`'s `history`.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct HistoryStep {
@@ -1041,7 +1006,6 @@ pub struct HistoryStep {
     pub steps: usize,
 }
 
->>>>>>> nguyenhien
 /// A folder in `document.inspect`'s timeline.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct TimelineFolder {
@@ -1084,16 +1048,11 @@ pub struct DocumentParam {
     pub expression: String,
     /// `mm`, `deg` or empty (no unit).
     pub unit: String,
-<<<<<<< HEAD
-    /// What the expression comes to; `null` when it doesn't evaluate.
-    pub value: Option<f64>,
-=======
     /// What the expression comes to, in mm for a length and degrees for an angle; `null` when
     /// it doesn't evaluate.
     pub value: Option<f64>,
     /// Its value in its own unit, as the Parameters window shows it; `null` when it doesn't evaluate.
     pub display_value: Option<f64>,
->>>>>>> nguyenhien
     /// Whether a dimension or feature made it, not the user.
     pub model: bool,
     pub comment: String,
@@ -1145,12 +1104,9 @@ pub struct TimelineEntry {
     /// An informational message when a hole's start moved to the first face.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-<<<<<<< HEAD
-=======
     /// A notice when a join kept touching bodies separate, with the edit to make one body.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<super::features::FeatureNotice>,
->>>>>>> nguyenhien
     /// How long it took to evaluate (ms); `null` when it has no result.
     pub ms: Option<f64>,
 }
@@ -1183,12 +1139,9 @@ pub struct TimelineSummary {
     /// An informational message when a hole's start moved to the first face.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-<<<<<<< HEAD
-=======
     /// A notice when a join kept touching bodies separate, with the edit to make one body.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<super::features::FeatureNotice>,
->>>>>>> nguyenhien
     /// Present, and true, only when it is suppressed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suppressed: Option<bool>,
@@ -1799,11 +1752,7 @@ pub enum MeasureKind {
     Min,
 }
 
-<<<<<<< HEAD
-/// List every command: its id, label, place on the toolbar, icon, shortcut, parameter prose and
-=======
 /// List every command: its id, label, category, ribbon placements, icon, shortcut, parameter prose and
->>>>>>> nguyenhien
 /// whether it can run now.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
@@ -1814,13 +1763,6 @@ pub struct CommandsParams {}
 pub struct CommandEntry {
     /// The command's id, such as `solid.extrude`.
     pub id: String,
-<<<<<<< HEAD
-    pub label: String,
-    /// The toolbar tab it is on; empty when it is on none.
-    pub tab: String,
-    /// The panel of that tab.
-    pub panel: String,
-=======
     /// The command’s own label, not its ribbon caption.
     pub label: String,
     /// The command’s legacy tab category, not its ribbon placement.
@@ -1829,7 +1771,6 @@ pub struct CommandEntry {
     pub panel: String,
     /// Default built-in ribbon placements, in English; empty when absent.
     pub ribbon: Vec<crate::ribbon::Placement>,
->>>>>>> nguyenhien
     pub icon: String,
     pub shortcut: Option<String>,
     /// The parameter documentation, as prose (`engine.describe` has the schemas).
@@ -1851,10 +1792,7 @@ impl From<crate::cmd::CommandInfo> for CommandEntry {
             label: c.label.into(),
             tab: c.tab.into(),
             panel: c.panel.into(),
-<<<<<<< HEAD
-=======
             ribbon: c.ribbon,
->>>>>>> nguyenhien
             icon: c.icon.into(),
             shortcut: c.shortcut.map(Into::into),
             params: c.params.into(),
@@ -1920,14 +1858,11 @@ pub struct MaterialAssignParams {
     #[serde(default, deserialize_with = "material_name", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "material_schema")]
     pub material: Option<String>,
-<<<<<<< HEAD
-=======
     /// A library material entry's id (`library.entry.list`), in place of `material`: it is copied
     /// into the design with a receipt (`library.entry.status`) and assigned in the same undo step.
     /// One of SolidCraft's old built-in materials (Steel, ...) is named, not copied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub entry: Option<String>,
->>>>>>> nguyenhien
 }
 
 fn material_bodies_schema(_: &mut SchemaGenerator) -> Schema {
@@ -1945,8 +1880,6 @@ pub struct MaterialAssignResult {
     pub bodies: Vec<String>,
     /// The material's name as the design has it.
     pub material: String,
-<<<<<<< HEAD
-=======
     /// The library entry given, when `entry` named the material.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub entry: Option<String>,
@@ -1954,7 +1887,6 @@ pub struct MaterialAssignResult {
     /// built-in material is named, not copied).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reused: Option<bool>,
->>>>>>> nguyenhien
     /// In the warn parameter-check mode: what the call's parameters got wrong.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub param_warnings: Vec<String>,

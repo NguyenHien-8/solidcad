@@ -125,11 +125,7 @@ const TURN: f64 = 1e-6;
 /// their point with another are classified. A point the classifier or the limit refuses keeps
 /// the evaluator's normals.
 fn turning(s: &EvalSurface, f: &FacePlan, reach: f64) -> Vec<u32> {
-<<<<<<< HEAD
-    let key = |p: &Vec3| [p.x, p.y, p.z].map(f64::to_bits);
-=======
     let key = |p: &Vec3| [p.x, p.y, p.z].map(|x| if x == 0.0 { 0 } else { x.to_bits() });
->>>>>>> nguyenhien
     let mut shared = BTreeMap::<[u64; 3], Vec<u32>>::new();
     for (k, p) in (0u32..).zip(&f.fixed) {
         shared.entry(key(p)).or_default().push(k);
@@ -394,8 +390,6 @@ pub(crate) fn apply(
     }
     Ok((kept_p, kept_n, triangles))
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -470,4 +464,3 @@ mod tests {
         );
     }
 }
->>>>>>> nguyenhien

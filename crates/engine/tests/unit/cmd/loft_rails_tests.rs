@@ -9,10 +9,7 @@ use std::f64::consts::PI;
 
 use serde_json::Value;
 use solidcraft_derive::json;
-<<<<<<< HEAD
-=======
 use solidcraft_doc::FeatureKind;
->>>>>>> nguyenhien
 use solidcraft_geom::Vec3Geom;
 
 use crate::Session;
@@ -425,8 +422,6 @@ fn four_corner_rails_make_a_frustum_and_are_an_edit() {
     let m = measure(&s, "Frustum");
     assert!((m.volume - want).abs() < 1e-3 * want, "volume {} vs {want}", m.volume);
     assert!((m.bbox.min.x - 500.0).abs() < 1e-6 && (m.bbox.max.x - 510.0).abs() < 1e-6 && (m.bbox.min.z + 20.0).abs() < 1e-6, "{:?}", m.bbox);
-<<<<<<< HEAD
-=======
 
     // A solid loft an older version left leaning (`rails_leaning`) stays so through a redefine that
     // gives its shape the same inputs, and is on its rails, with a word about it, after one that doesn't.
@@ -439,7 +434,6 @@ fn four_corner_rails_make_a_frustum_and_are_an_edit() {
         assert_eq!(leaning(&s), stays, "{body} along {count} rails");
         assert_eq!(said["note"].as_str().is_some_and(|n| n.contains("guide rails")), !stays, "{said}");
     }
->>>>>>> nguyenhien
     let seventeen: Vec<String> = ids.iter().cycle().take(17).cloned().collect();
     assert!(s.execute("timeline.edit", &json!({"feature": "Railed", "set": {"rails": stored(&seventeen)}})).is_err());
 }
@@ -461,8 +455,6 @@ fn a_fuselage_lofted_along_four_rails_can_be_shelled() {
     assert!(hollow > 0.0 && hollow < 0.1 * solid, "{hollow} of {solid}");
 }
 
-<<<<<<< HEAD
-=======
 /// Lofts through circles and ellipses along three and four rails, saved by the 0.69.0 release:
 /// they rebuild to its volumes, with nothing kept as a fixed saved body, so an edit reaches them.
 /// Their sections are spaced as 0.69.0 spaced them, by homogeneous control points; the spacing
@@ -518,7 +510,6 @@ fn a_loft_through_sections_that_close_within_a_rounding_error_builds() {
     }
 }
 
->>>>>>> nguyenhien
 /// The fuselage: ellipses at x = 30, 150 and 380 and fit-point rails along its top, bottom and
 /// both sides.
 const FUSELAGE: &str = r#"[{"command":"sketch.create","params":{"name":"S0","plane":{"origin":[30,0,0],"x_dir":[0,1,0],"y_dir":[0,0,1]}}},{"command":"sketch.ellipse","params":{"center":[0,0.0],"major":[22,0.0],"minor_radius":20.0}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"S1","plane":{"origin":[150,0,0],"x_dir":[0,1,0],"y_dir":[0,0,1]}}},{"command":"sketch.ellipse","params":{"center":[0,5.0],"major":[40,5.0],"minor_radius":40.0}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"S2","plane":{"origin":[380,0,0],"x_dir":[0,1,0],"y_dir":[0,0,1]}}},{"command":"sketch.ellipse","params":{"center":[0,5.0],"major":[10,5.0],"minor_radius":10.0}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"RT","plane":{"origin":[0,0,0],"x_dir":[1,0,0],"y_dir":[0,0,1]}}},{"command":"sketch.spline.fit_point","params":{"points":[[30,20],[80,42],[150,45],[260,35],[380,15]],"ids":["r"]}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"RB","plane":{"origin":[0,0,0],"x_dir":[1,0,0],"y_dir":[0,0,1]}}},{"command":"sketch.spline.fit_point","params":{"points":[[30,-20],[90,-38],[150,-35],[270,-15],[380,-5]],"ids":["r"]}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"RS","plane":{"origin":[0,0,0],"x_dir":[1,0,0],"y_dir":[0,1,0]}}},{"command":"sketch.spline.fit_point","params":{"points":[[30,22.0],[90,40],[150,39.68626966596886],[260,26],[380,8.660254037844386]],"ids":["r"]}},{"command":"sketch.finish","params":{}},{"command":"sketch.create","params":{"name":"RS2","plane":{"origin":[0,0,0],"x_dir":[1,0,0],"y_dir":[0,1,0]}}},{"command":"sketch.spline.fit_point","params":{"points":[[30,-22.0],[90,-40],[150,-39.68626966596886],[260,-26],[380,-8.660254037844386]],"ids":["r"]}},{"command":"sketch.finish","params":{}},{"command":"solid.loft","params":{"sections":[{"sketch":"S0"},{"sketch":"S1"},{"sketch":"S2"}],"body_name":"Fuselage","rails":[{"sketch":"RT","curves":["s1"]},{"sketch":"RB","curves":["s1"]},{"sketch":"RS","curves":["s1"]},{"sketch":"RS2","curves":["s1"]}]}}]"#;
@@ -811,8 +802,6 @@ fn a_half_nose_lofted_along_rails_joins_its_mirror_image_on_x_0() {
         assert!((whole.bbox.min.x + whole.bbox.max.x).abs() <= 1e-6, "rails {rails}: {:?}", whole.bbox);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// `loft-rails-taper-0.69.0.sc` was saved by the SolidCraft 0.69.0 release CLI: a surface loft
 /// ("Loft", body "Skin") through three sections drawn in a 3D sketch, each two lines through three
@@ -901,4 +890,3 @@ fn a_loft_along_three_rails_saved_by_0_69_0_keeps_its_shape_until_it_is_edited()
     assert!(moved["note"].as_str().is_some_and(|n| n.contains("guide rails")), "{moved}");
     assert!((area(&mut s) - flat).abs() < 1e-6 * flat, "its rails changed, its walls are flat: {}, wanted {flat}", area(&mut s));
 }
->>>>>>> nguyenhien

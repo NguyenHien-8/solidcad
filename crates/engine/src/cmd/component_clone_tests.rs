@@ -2861,8 +2861,6 @@ fn namespace_component_copy_avoids_existing_text_names() {
     let reopened = solidcraft_doc::Document::from_json(&target.doc.to_json()).unwrap();
     assert!(reopened.load_warnings.is_empty(), "{:?}", reopened.load_warnings);
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_copy_of_a_component_kept_out_of_the_history_bar_is_kept_out_too() {
@@ -2931,4 +2929,3 @@ fn a_copy_of_an_assembly_follows_the_parameters_its_parts_were_moved_by() {
     assert!(moved.iter().any(|d| d.abs() > 1e-9), "the source's part follows the parameter");
     assert_eq!(shift(&made.transform, &made_after.transform), moved, "the copy's part follows it by as much");
 }
->>>>>>> nguyenhien

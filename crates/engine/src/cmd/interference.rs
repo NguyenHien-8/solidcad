@@ -2,14 +2,6 @@
 //!
 //! Pairs are pruned by exact boxes first (sort and sweep), then by certified contact:
 //! bodies whose boundaries stay apart and neither encloses the other are
-<<<<<<< HEAD
-//! clear without a boolean. The pairs left are intersected exactly and measured, in parallel on
-//! desktop (one after another in the browser), the slowest first, under a time budget: pairs not
-//! finished when it runs out are listed as not checked rather than holding the call. The shared
-//! part is measured as `solidcraft_kernel::measure` measures it (its mass properties alone). A
-//! pair whose bodies have not changed or moved since a call answered it is answered as it was,
-//! without its contact test or boolean ([`PairCache`]).
-=======
 //! clear without a boolean. Two solids whose exact faces cross or nearly touch skip that test and
 //! go straight to the boolean, which answers them exactly for far less than certifying a narrow
 //! gap costs ([`NearFaces`]). The pairs left are intersected exactly
@@ -18,7 +10,6 @@
 //! than holding the call. The shared part is measured as `solidcraft_kernel::measure` measures
 //! it (its mass properties alone). A pair whose bodies have not changed or moved since a call
 //! answered it is answered as it was, without its contact test or boolean ([`PairCache`]).
->>>>>>> nguyenhien
 
 use cad_geom::det::DetMath;
 use std::collections::HashMap;
@@ -88,11 +79,6 @@ struct Done {
     kernel: KernelTimes,
 }
 
-<<<<<<< HEAD
-enum Contact {
-    Apart,
-    Meets,
-=======
 /// What the contact phase says of a pair before any boolean.
 pub(super) enum Contact {
     /// Cleared, by the boxes or the exact contact test.
@@ -103,13 +89,10 @@ pub(super) enum Contact {
     /// intersected without the exact contact test, whose certificate costs most there and which
     /// the boolean replaces.
     Near,
->>>>>>> nguyenhien
     Undecided,
     TimedOut,
 }
 
-<<<<<<< HEAD
-=======
 /// A pair of solids closer than this fraction of the smaller one's size goes to the boolean
 /// without the exact contact test ([`NearFaces`]). Certifying a narrow gap means refining both
 /// boundaries down to it: on a real assembly a pin 0.1 mm clear of its bore took 95 to 135 s, a
@@ -202,7 +185,6 @@ fn near_faces((a, boxes_a): (&Body, &[Aabb3]), (b, boxes_b): (&Body, &[Aabb3])) 
     matches!(solidcraft_kernel::faces_closest(a, &faces_a, b, &faces_b), Ok(Some(d)) if d.distance <= reach)
 }
 
->>>>>>> nguyenhien
 /// Most pairs [`PairCache`] keeps; it starts over when full.
 const MAX_CACHED: usize = 2 * MAX_INTERFERENCE_PAIRS;
 
@@ -325,10 +307,7 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
     let skip = super::clearance::read_skip_within(p, cmd)?;
     let use_envelopes = super::envelopes::use_envelopes(p, cmd)?;
     let ignore_engaged = super::thread_engagement::ignore_requested(p, cmd)?;
-<<<<<<< HEAD
-=======
     let from_drill = super::thread_engagement::from_drill_requested(p, cmd)?;
->>>>>>> nguyenhien
     let st = s.world_state()?;
     // A name that is no body is refused, as inspect.clearance refuses it. Dropped, a misspelled
     // body was never checked and the answer read as no interference (#9740).
@@ -421,18 +400,11 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
     };
 
     // Then prune by contact: pairs whose boundaries stay apart and neither encloses the other
-<<<<<<< HEAD
-    // are clear without a boolean.
-    let unknown: Vec<(usize, usize)> = pairs.iter().zip(&known).filter(|(_, cached)| cached.is_none()).map(|(&pair, _)| pair).collect();
-    #[cfg(test)]
-    let contact_tests = unknown.len();
-=======
     // are clear without a boolean. Solids whose faces come near are left to the boolean.
     let unknown: Vec<(usize, usize)> = pairs.iter().zip(&known).filter(|(_, cached)| cached.is_none()).map(|(&pair, _)| pair).collect();
     #[cfg(test)]
     let contact_tests = unknown.len();
     let near = NearFaces::new(bodies.len());
->>>>>>> nguyenhien
     let contacts = if unknown.is_empty() {
         Vec::new()
     } else {
@@ -441,22 +413,7 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
                 if started.elapsed() >= budget {
                     return Contact::TimedOut;
                 }
-<<<<<<< HEAD
-                let (Some(a), Some(b)) = (bodies.get(i), bodies.get(j)) else {
-                    return Contact::Undecided;
-                };
-                let contact = if solidcraft_kernel::apart(&a.body, &b.body).unwrap_or(false) {
-                    Contact::Apart
-                } else {
-                    match a.body.meets(&b.body) {
-                        Ok(false) => Contact::Apart,
-                        Ok(true) => Contact::Meets,
-                        Err(_) => Contact::Undecided,
-                    }
-                };
-=======
                 let contact = near.contact(&bodies, i, j);
->>>>>>> nguyenhien
                 if started.elapsed() >= budget {
                     return Contact::TimedOut;
                 }
@@ -515,11 +472,7 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
         }
         // A pair whose contact test failed is intersected, but its answer is not kept: the
         // test is tried again next time.
-<<<<<<< HEAD
-        if !matches!(contact, Contact::Meets)
-=======
         if matches!(contact, Contact::Undecided)
->>>>>>> nguyenhien
             && let Some(key) = keys.get_mut(k)
         {
             *key = None;
@@ -660,8 +613,6 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
     let mut thread_engagements = Vec::new();
     let thread_index = super::thread_engagement::ThreadIndex::new(&st);
     let hits = thread_index.sift(hits, |h| (h.overlap.a.as_str(), h.overlap.b.as_str()), ignore_engaged, &mut thread_engagements);
-<<<<<<< HEAD
-=======
     // With `thread_from_drill`, a screw in a plain hole at its thread's drill is told apart too, as a guess.
     let mut assumed_thread_engagements = Vec::new();
     let hits = if from_drill {
@@ -674,7 +625,6 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
     } else {
         hits
     };
->>>>>>> nguyenhien
     let thread_hand_mismatches = thread_index.hand_mismatches(hits.iter().map(|h| (h.overlap.a.as_str(), h.overlap.b.as_str())));
     // Each overlap says whether it is meant to be there; the pairs declared here (with a reason)
     // count from now on, here and in each step's delta.
@@ -712,10 +662,7 @@ pub(super) fn interference(s: &mut Session, p: &Value) -> Result<Value> {
         total_volume_mm3,
         omitted,
         thread_engagements,
-<<<<<<< HEAD
-=======
         assumed_thread_engagements,
->>>>>>> nguyenhien
         thread_hand_mismatches,
         interferences: hits,
         // With `against`, the bodies of `bodies` that were solid, as inspect.clearance counts.

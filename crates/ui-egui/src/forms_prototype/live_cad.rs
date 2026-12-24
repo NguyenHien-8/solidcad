@@ -603,11 +603,7 @@ pub(super) fn restore_fixed_profile_handles(app: &mut SolveApp) {
             mesh.normals = normals;
         }
         surface.index = solidcraft_engine::geom::MeshIndex::new(mesh);
-<<<<<<< HEAD
-        app.forms_prototype.uploaded = 0;
-=======
         app.forms_prototype.scene_serial = app.forms_prototype.scene_serial.wrapping_add(1);
->>>>>>> nguyenhien
     }
 }
 pub(super) fn occlusion(app: &SolveApp) -> Option<(&Mesh, &solidcraft_engine::geom::MeshIndex)> {
@@ -704,11 +700,7 @@ fn accept(app: &mut SolveApp, tolerance: f64, mut source: solidcraft_engine::doc
         }
     }
     restore_fixed_profile_handles(app);
-<<<<<<< HEAD
-    app.forms_prototype.uploaded = 0;
-=======
     app.forms_prototype.scene_serial = app.forms_prototype.scene_serial.wrapping_add(1);
->>>>>>> nguyenhien
 }
 pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
@@ -775,11 +767,7 @@ pub(super) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         live.accepted_identity = identity.clone();
         live.requested = Some(requested);
         live.placement_reuses = live.placement_reuses.saturating_add(1);
-<<<<<<< HEAD
-        app.forms_prototype.uploaded = 0;
-=======
         app.forms_prototype.scene_serial = app.forms_prototype.scene_serial.wrapping_add(1);
->>>>>>> nguyenhien
     }
     if live.requested != Some(requested) {
         live.error = None;
@@ -977,10 +965,7 @@ mod tests {
                 symmetry: None,
                 hierarchy: None,
                 frozen: Default::default(),
-<<<<<<< HEAD
-=======
                 result: None,
->>>>>>> nguyenhien
             };
             let mut app = SolveApp::new(Default::default(), Default::default());
             app.session.forms_prototype = Some(Box::new(solidcraft_engine::forms_prototype::Form::from_definition(definition, 1, None).unwrap()));
@@ -1575,10 +1560,7 @@ mod tests {
                 symmetry: None,
                 hierarchy: None,
                 frozen: Default::default(),
-<<<<<<< HEAD
-=======
                 result: None,
->>>>>>> nguyenhien
             };
             let computed = compute_with_body(definition.clone(), 0.05).unwrap();
             let SelectionGuides::Subdivision(curves) = &computed.exact.guides else { panic!("{kind}: {:?}", computed.exact.guides) };
@@ -1661,10 +1643,7 @@ mod tests {
             matching: None,
             symmetry: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         let computed = compute_with_body(definition.clone(), 0.05).unwrap();
         assert_eq!(*computed.exact.definition, definition);
@@ -2283,10 +2262,7 @@ mod tests {
             symmetry: None,
             hierarchy: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         let Computed { mesh, report, .. } = compute_with_body(definition, 0.05).unwrap();
         assert_eq!(report.patches, 6);

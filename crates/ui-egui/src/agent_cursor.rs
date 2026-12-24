@@ -17,13 +17,9 @@
 //!
 //! The pointer is drawn by the app, so screen recordings capture it. It is off by default (View
 //! settings on the navigation bar, or `ui.agent_cursor {show, speed, follow_camera}`); a call
-<<<<<<< HEAD
-//! with `"animate": false` skips it.
-=======
 //! with `"animate": false` skips it. After [`IDLE`] seconds in which the agent did nothing it
 //! fades out, so it doesn't sit in the model looking busy (#34396); never while a request of the
 //! agent is still running or computing. At the agent's next action it is back where it was.
->>>>>>> nguyenhien
 
 use solidcraft_engine::geom::prelude::*;
 use std::collections::VecDeque;
@@ -182,11 +178,6 @@ pub struct AgentCursor {
     ripples: Vec<(Pos2, f64)>,
     /// The view before a followed sketch (restored when it finishes).
     saved_view: Option<solidcraft_viewport::Camera>,
-<<<<<<< HEAD
-}
-
-impl AgentCursor {
-=======
     /// When the agent last acted or had a request running ([`SolveApp::now`], seconds).
     last_active: f64,
 }
@@ -203,7 +194,6 @@ impl AgentCursor {
         (1.0 - (now - self.last_active - IDLE) / FADE).clamp(0.0, 1.0) as f32
     }
 
->>>>>>> nguyenhien
     /// A request is being acted out (later requests wait behind it).
     pub fn busy(&self) -> bool {
         self.job.is_some()
@@ -220,14 +210,11 @@ impl AgentCursor {
         self.job.as_ref().filter(|j| j.stops.is_empty()).and_then(|j| j.ahead.as_ref()).map(|a| a.steps.clone())
     }
 
-<<<<<<< HEAD
-=======
     /// The agent did something at `now`: a hidden pointer shows again, where it was.
     pub(crate) fn acted(&mut self, now: f64) {
         self.last_active = now;
     }
 
->>>>>>> nguyenhien
     /// Follow the pointer input an agent sends itself (`ui.move`, `ui.click`, `ui.drag`,
     /// `ui.scroll`), as it reaches the app: the pointer goes where the input lands, and a press
     /// leaves a ripple. A request being acted out keeps the pointer meanwhile.
@@ -237,10 +224,7 @@ impl AgentCursor {
         }
         self.pos = Some(at);
         self.anchor = None;
-<<<<<<< HEAD
-=======
         self.acted(now);
->>>>>>> nguyenhien
         if press {
             self.ripples.push((at, now));
         }
@@ -443,8 +427,6 @@ pub fn intercept(app: &mut SolveApp, req: &crate::control::ControlRequest) -> bo
     let (method, params, reply) = (req.method.as_str(), &req.params, &req.reply);
     let ticket = &req.ticket;
     let s = app.ui.agent_cursor;
-<<<<<<< HEAD
-=======
     // A design change of the agent's brings a hidden pointer back, acted out or not
     // (`"animate": false`, the Assistant's). A Plugins-menu run is the user's own.
     if matches!(method, "engine.execute" | "command" | "engine.batch")
@@ -453,7 +435,6 @@ pub fn intercept(app: &mut SolveApp, req: &crate::control::ControlRequest) -> bo
     {
         app.agent.acted(app.now);
     }
->>>>>>> nguyenhien
     if !s.show
         || app.agent.busy()
         || crate::control_job::is_read_only_request(req)
@@ -544,8 +525,6 @@ pub fn step(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.agent.ripples.is_empty() {
         ctx.request_repaint();
     }
-<<<<<<< HEAD
-=======
     // A request of the agent still running or computing, acted out or not, keeps the pointer:
     // over the control channel or from the Assistant.
     if app.agent.job.is_some()
@@ -565,7 +544,6 @@ pub fn step(app: &mut SolveApp, ctx: &egui::Context) {
             ctx.request_repaint();
         }
     }
->>>>>>> nguyenhien
     // The pick the pointer rests on or glides to, where the view draws it now (else it keeps its
     // last place).
     let held = match app.agent.job.as_ref().and_then(|j| j.stops.front()) {
@@ -718,16 +696,12 @@ pub fn paint(app: &SolveApp, ctx: &egui::Context) {
         return;
     }
     let Some(p) = app.agent.pos else { return };
-<<<<<<< HEAD
-    let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Debug, egui::Id::unique("sc_agent_cursor")));
-=======
     let shown = app.agent.shown(app.now);
     if shown <= 0.0 {
         return;
     }
     let mut painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Debug, egui::Id::unique("sc_agent_cursor")));
     painter.set_opacity(shown);
->>>>>>> nguyenhien
     for (at, t0) in &app.agent.ripples {
         let k = ((app.now - t0) / 0.6).clamp(0.0, 1.0) as f32;
         painter.circle_stroke(*at, 6.0 + 22.0 * k, Stroke::new(3.0 * (1.0 - k) + 0.5, agent().gamma_multiply(1.0 - k)));
@@ -935,8 +909,6 @@ mod tests {
         assert_eq!(h.app.agent.pos, Some(pos2(700.0, 360.0)));
     }
 
-<<<<<<< HEAD
-=======
     /// A minute without the agent and the pointer fades out where it stopped, on an idle window
     /// too; the agent's next action brings it back from there (#34396).
     #[test]
@@ -1010,7 +982,6 @@ mod tests {
         assert_eq!(h.app.agent.shown(h.app.now), 1.0, "and it is there when the request is done");
     }
 
->>>>>>> nguyenhien
     /// Acts out a command, then turns the view and draws a frame.
     fn rest_then_turn_view(h: &mut crate::scenario::Harness, params: Value) -> (Pos2, Pos2) {
         let (req, rx) = crate::control::ControlRequest::new("engine.execute", params);

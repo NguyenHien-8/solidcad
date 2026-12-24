@@ -37,15 +37,6 @@ use crate::error::{sweep::SweepFailure, Result, SolidError};
 use crate::math::Vec3;
 use crate::prism::profile::Seg2;
 
-<<<<<<< HEAD
-/// A piece of an open section as the match carries it: the piece and the given piece it is.
-type Piece = (Seg2, usize);
-
-/// An open section as matched so far: its pieces, which go on the run of the piece before, and
-/// where each connector is (the index of the piece it starts at; the count at the end).
-struct Open {
-    pieces: Vec<Piece>,
-=======
 mod space;
 pub use space::{
     match_open_space_loft_sections, space_curve_fraction, space_curve_point, space_paired_points,
@@ -161,13 +152,10 @@ type Piece<S> = (S, usize);
 /// where each connector is (the index of the piece it starts at; the count at the end).
 struct Open<S> {
     pieces: Vec<Piece<S>>,
->>>>>>> nguyenhien
     joined: Vec<bool>,
     at: Vec<usize>,
 }
 
-<<<<<<< HEAD
-=======
 /// A matched section as the match gives it, whatever its pieces: the pieces, the given piece
 /// each is part of, and whether each goes on the run of the piece before.
 type Matched<S> = (Vec<S>, Vec<Vec<usize>>, Vec<bool>);
@@ -181,7 +169,6 @@ type Strip<S> = Vec<Vec<Piece<S>>>;
 /// A joint between runs: the first piece of the run after it, and whether a connector is there.
 type Joint<S> = (Piece<S>, bool);
 
->>>>>>> nguyenhien
 fn off(connector: usize, section: usize) -> SolidError {
     SolidError::sweep(
         OP,
@@ -191,32 +178,20 @@ fn off(connector: usize, section: usize) -> SolidError {
 
 /// The section's pieces with the longest (the last of equal ones) cut in half until there are
 /// `most`.
-<<<<<<< HEAD
-fn halve_pieces(pieces: &mut Vec<Piece>, most: usize) {
-=======
 fn halve_pieces<S: OpenSeg>(pieces: &mut Vec<Piece<S>>, most: usize) {
->>>>>>> nguyenhien
     let mut guard = 0usize;
     while pieces.len() < most && guard < most {
         guard += 1;
         let Some(i) = pieces
             .iter()
             .enumerate()
-<<<<<<< HEAD
-            .max_by(|a, b| length(&a.1 .0).total_cmp(&length(&b.1 .0)))
-=======
             .max_by(|a, b| a.1 .0.length().total_cmp(&b.1 .0.length()))
->>>>>>> nguyenhien
             .map(|(i, _)| i)
         else {
             break;
         };
         let Some(&(s, n)) = pieces.get(i) else { break };
-<<<<<<< HEAD
-        let Some((a, b)) = split_at(&s, 0.5) else {
-=======
         let Some((a, b)) = s.halves(0.5) else {
->>>>>>> nguyenhien
             break;
         };
         pieces.splice(i..=i, [(a, n), (b, n)]);
@@ -224,18 +199,9 @@ fn halve_pieces<S: OpenSeg>(pieces: &mut Vec<Piece<S>>, most: usize) {
 }
 
 /// Where an open section starts and ends, in space.
-<<<<<<< HEAD
-fn ends(s: &LoftSection, pieces: &[Piece]) -> Option<(Vec3, Vec3)> {
-    let (first, last) = (pieces.first()?, pieces.last()?);
-    Some((
-        to_world(s.origin, s.x, s.y, first.0.start()),
-        to_world(s.origin, s.x, s.y, last.0.end()),
-    ))
-=======
 fn ends<C: OpenSection>(s: &C, pieces: &[Piece<C::Seg>]) -> Option<(Vec3, Vec3)> {
     let (first, last) = (pieces.first()?, pieces.last()?);
     Some((s.world(first.0.start()), s.world(last.0.end())))
->>>>>>> nguyenhien
 }
 
 /// Whether a section running from `s` to `e` runs against the one before it (from `ps` to
@@ -260,49 +226,28 @@ fn reversed_joins(joined: &[bool]) -> Vec<bool> {
 /// Section `k`'s pieces cut at its connectors' points, which join nothing (a point within
 /// [`MIN_EDGE`] of a piece's end is that end; two points within it of each other one cut), and
 /// where each connector is.
-<<<<<<< HEAD
-fn cut_at(
-    s: &LoftSection,
-    flags: Option<&Vec<bool>>,
-    connectors: &[Vec<SectionPoint>],
-    k: usize,
-) -> Result<Open> {
-=======
 fn cut_at<C: OpenSection>(
     s: &C,
     flags: Option<&Vec<bool>>,
     connectors: &[Vec<SectionPoint>],
     k: usize,
 ) -> Result<Open<C::Seg>> {
->>>>>>> nguyenhien
     enum Place {
         Start(usize),
         End(usize),
         Inside,
     }
-<<<<<<< HEAD
-    let n = s.segs.len();
-=======
     let apart = <C::Seg as OpenSeg>::apart;
     let n = s.segs().len();
->>>>>>> nguyenhien
     let mut inside: Vec<Vec<(f64, usize)>> = vec![Vec::new(); n];
     let mut places = Vec::new();
     for (c, points) in connectors.iter().enumerate() {
         let p = points.get(k).ok_or_else(|| off(c, k))?;
-<<<<<<< HEAD
-        let seg = s.segs.get(p.piece).ok_or_else(|| off(c, k))?;
-        let q = seg.point_at(p.fraction);
-        places.push(if super::dist(q, seg.start()) <= MIN_EDGE {
-            Place::Start(p.piece)
-        } else if super::dist(q, seg.end()) <= MIN_EDGE {
-=======
         let seg = s.segs().get(p.piece).ok_or_else(|| off(c, k))?;
         let q = seg.point_at(p.fraction);
         places.push(if apart(q, seg.start()) <= MIN_EDGE {
             Place::Start(p.piece)
         } else if apart(q, seg.end()) <= MIN_EDGE {
->>>>>>> nguyenhien
             Place::End(p.piece)
         } else {
             inside
@@ -312,19 +257,11 @@ fn cut_at<C: OpenSection>(
             Place::Inside
         });
     }
-<<<<<<< HEAD
-    let mut pieces: Vec<Piece> = Vec::new();
-    let mut joined: Vec<bool> = Vec::new();
-    let (mut starts, mut finishes) = (Vec::new(), Vec::new());
-    let mut at = vec![0usize; connectors.len()];
-    for (i, seg) in s.segs.iter().enumerate() {
-=======
     let mut pieces: Vec<Piece<C::Seg>> = Vec::new();
     let mut joined: Vec<bool> = Vec::new();
     let (mut starts, mut finishes) = (Vec::new(), Vec::new());
     let mut at = vec![0usize; connectors.len()];
     for (i, seg) in s.segs().iter().enumerate() {
->>>>>>> nguyenhien
         starts.push(pieces.len());
         let flag = i > 0 && flags.and_then(|f| f.get(i)).copied().unwrap_or(false);
         let mut cuts = inside.get(i).cloned().unwrap_or_default();
@@ -334,11 +271,7 @@ fn cut_at<C: OpenSection>(
         let mut owners: Vec<Vec<usize>> = Vec::new();
         let mut from = 0.0;
         for (t, c) in cuts {
-<<<<<<< HEAD
-            if super::dist(seg.point_at(t), seg.point_at(from)) > MIN_EDGE {
-=======
             if apart(seg.point_at(t), seg.point_at(from)) > MIN_EDGE {
->>>>>>> nguyenhien
                 ts.push(t);
                 owners.push(vec![c]);
                 from = t;
@@ -349,19 +282,8 @@ fn cut_at<C: OpenSection>(
                 *x = pieces.len();
             }
         }
-<<<<<<< HEAD
-        let one = Traced {
-            segs: vec![*seg],
-            from: vec![vec![i]],
-            hard: Vec::new(),
-            marks: Vec::new(),
-        };
-        let cut = one.cut(&[ts.clone()], &[]).ok_or_else(|| off(0, k))?;
-        for (j, piece) in cut.segs.iter().enumerate() {
-=======
         let cut = seg.cut(&ts).ok_or_else(|| off(0, k))?;
         for (j, piece) in cut.iter().enumerate() {
->>>>>>> nguyenhien
             if j > 0 {
                 for c in owners.get(j - 1).map_or(&[][..], Vec::as_slice) {
                     if let Some(x) = at.get_mut(*c) {
@@ -387,11 +309,7 @@ fn cut_at<C: OpenSection>(
 /// The connectors in the order they come along the first section (two that meet there in the
 /// order given), refused unless they come in that order along every section and two that meet
 /// on one section meet on all.
-<<<<<<< HEAD
-fn connector_order(open: &[Open]) -> Result<Vec<usize>> {
-=======
 fn connector_order<S>(open: &[Open<S>]) -> Result<Vec<usize>> {
->>>>>>> nguyenhien
     let Some(first) = open.first() else {
         return Ok(Vec::new());
     };
@@ -436,22 +354,12 @@ fn connector_order<S>(open: &[Open<S>]) -> Result<Vec<usize>> {
 
 /// A strip's pieces as runs: each goes on the run before it where `joined` says so and the two
 /// meet without a corner (the kernel's runs break at corners).
-<<<<<<< HEAD
-fn strip_runs(pieces: &[Piece], joined: &[bool]) -> Vec<Vec<Piece>> {
-    let mut out: Vec<Vec<Piece>> = Vec::new();
-    for (i, piece) in pieces.iter().enumerate() {
-        let smooth = i > 0
-            && pieces.get(i - 1).is_some_and(|(before, _)| {
-                let (u, v) = (tangent(before, 1.0), tangent(&piece.0, 0.0));
-                runs::smooth(Vec3::new(u.x, u.y, 0.0), Vec3::new(v.x, v.y, 0.0))
-=======
 fn strip_runs<S: OpenSeg>(pieces: &[Piece<S>], joined: &[bool]) -> Vec<Vec<Piece<S>>> {
     let mut out: Vec<Vec<Piece<S>>> = Vec::new();
     for (i, piece) in pieces.iter().enumerate() {
         let smooth = i > 0
             && pieces.get(i - 1).is_some_and(|(before, _)| {
                 runs::smooth(before.direction(true), piece.0.direction(false))
->>>>>>> nguyenhien
             });
         let goes_on = smooth && joined.get(i).copied().unwrap_or(false);
         match out.last_mut() {
@@ -464,13 +372,8 @@ fn strip_runs<S: OpenSeg>(pieces: &[Piece<S>], joined: &[bool]) -> Vec<Vec<Piece
 
 /// `runs` with the longest cut in half until there are `most`: a run of several pieces at the
 /// joint between them nearest half its length, a run of one piece into its two halves.
-<<<<<<< HEAD
-fn halve_runs(runs: &mut Vec<Vec<Piece>>, most: usize) {
-    let total = |run: &[Piece]| run.iter().map(|(s, _)| length(s)).sum::<f64>();
-=======
 fn halve_runs<S: OpenSeg>(runs: &mut Vec<Vec<Piece<S>>>, most: usize) {
     let total = |run: &[Piece<S>]| run.iter().map(|(s, _)| s.length()).sum::<f64>();
->>>>>>> nguyenhien
     let mut guard = 0usize;
     while runs.len() < most && guard < most {
         guard += 1;
@@ -490,11 +393,7 @@ fn halve_runs<S: OpenSeg>(runs: &mut Vec<Vec<Piece<S>>>, most: usize) {
             let mut before = 0.0;
             let mut best = (1usize, f64::INFINITY);
             for (m, (s, _)) in run.iter().enumerate().take(run.len() - 1) {
-<<<<<<< HEAD
-                before += length(s);
-=======
                 before += s.length();
->>>>>>> nguyenhien
                 if (before - half).abs() < best.1 {
                     best = (m + 1, (before - half).abs());
                 }
@@ -506,11 +405,7 @@ fn halve_runs<S: OpenSeg>(runs: &mut Vec<Vec<Piece<S>>>, most: usize) {
             ]
         } else {
             let Some(&(s, n)) = run.first() else { break };
-<<<<<<< HEAD
-            let Some((a, b)) = split_at(&s, 0.5) else {
-=======
             let Some((a, b)) = s.halves(0.5) else {
->>>>>>> nguyenhien
                 break;
             };
             [vec![(a, n)], vec![(b, n)]]
@@ -521,17 +416,10 @@ fn halve_runs<S: OpenSeg>(runs: &mut Vec<Vec<Piece<S>>>, most: usize) {
 
 /// The end of the last piece of `run` (or its start, with `start`) as a point of section `s` as
 /// given: on the given piece it comes from, at that piece's nearest parameter.
-<<<<<<< HEAD
-fn given_point(s: &LoftSection, piece: &Piece, start: bool) -> Option<SectionPoint> {
-    let (seg, n) = piece;
-    let at = if start { seg.start() } else { seg.end() };
-    let (fraction, _) = nearest_closely(s.segs.get(*n)?, at);
-=======
 fn given_point<C: OpenSection>(s: &C, piece: &Piece<C::Seg>, start: bool) -> Option<SectionPoint> {
     let (seg, n) = piece;
     let at = if start { seg.start() } else { seg.end() };
     let (fraction, _) = s.segs().get(*n)?.nearest(at);
->>>>>>> nguyenhien
     Some(SectionPoint {
         piece: *n,
         fraction,
@@ -563,8 +451,6 @@ pub fn match_open_loft_sections(
     connectors: &[Vec<SectionPoint>],
     max_segments: usize,
 ) -> Result<LoftMatch> {
-<<<<<<< HEAD
-=======
     let (matched, shown) = matched_open(sections, joins, connectors, max_segments)?;
     Ok(LoftMatch {
         sections: matched
@@ -583,7 +469,6 @@ fn matched_open<C: OpenSection>(
     connectors: &[Vec<SectionPoint>],
     max_segments: usize,
 ) -> Result<OpenMatch<C::Seg>> {
->>>>>>> nguyenhien
     let invalid = |reason: &'static str| SolidError::InvalidInput {
         operation: OP,
         reason,
@@ -592,21 +477,10 @@ fn matched_open<C: OpenSection>(
     if count == 0 {
         return Err(invalid("a loft needs sections"));
     }
-<<<<<<< HEAD
-    let finite = |p: crate::math::Point2| p.x.is_finite() && p.y.is_finite();
-    if sections.iter().any(|s| {
-        s.segs.is_empty()
-            || !axes_fit(s)
-            || s.segs
-                .iter()
-                .any(|g| !(finite(g.start()) && finite(g.end())))
-    }) {
-=======
     if sections
         .iter()
         .any(|s| s.segs().is_empty() || !s.framed() || s.segs().iter().any(|g| !g.finite()))
     {
->>>>>>> nguyenhien
         return Err(invalid(
             "an open loft section has no pieces, a point that is not finite or axes that are not a frame",
         ));
@@ -616,32 +490,19 @@ fn matched_open<C: OpenSection>(
             return Err(off(c, points.len().min(count - 1)));
         }
         for (k, (s, p)) in sections.iter().zip(points).enumerate() {
-<<<<<<< HEAD
-            if s.segs.get(p.piece).is_none() || !(0.0..=1.0).contains(&p.fraction) {
-=======
             if s.segs().get(p.piece).is_none() || !(0.0..=1.0).contains(&p.fraction) {
->>>>>>> nguyenhien
                 return Err(off(c, k));
             }
         }
     }
     let pieces_are_runs = !joins.iter().flatten().any(|b| *b);
-<<<<<<< HEAD
-    let most = sections.iter().map(|s| s.segs.len()).max().unwrap_or(0);
-    let mut open: Vec<Open> = Vec::new();
-=======
     let most = sections.iter().map(|s| s.segs().len()).max().unwrap_or(0);
     let mut open: Vec<Open<C::Seg>> = Vec::new();
->>>>>>> nguyenhien
     let mut before: Option<(Vec3, Vec3)> = None;
     for (k, s) in sections.iter().enumerate() {
         let flags = joins.get(k);
         let mut o = if connectors.is_empty() {
-<<<<<<< HEAD
-            let mut pieces: Vec<Piece> = s.segs.iter().copied().zip(0..).collect();
-=======
             let mut pieces: Vec<Piece<C::Seg>> = s.segs().iter().copied().zip(0..).collect();
->>>>>>> nguyenhien
             if pieces_are_runs {
                 halve_pieces(&mut pieces, most);
             }
@@ -672,11 +533,7 @@ fn matched_open<C: OpenSection>(
     }
     // The runs of each section, strip by strip.
     let order = connector_order(&open)?;
-<<<<<<< HEAD
-    let mut strips: Vec<Vec<Vec<Vec<Piece>>>> = Vec::new();
-=======
     let mut strips: Vec<Vec<Strip<C::Seg>>> = Vec::new();
->>>>>>> nguyenhien
     let mut bounding: Vec<Vec<usize>> = Vec::new();
     for o in &open {
         let mut bounds = vec![0usize];
@@ -742,18 +599,11 @@ fn matched_open<C: OpenSection>(
     }
     // The matched sections, and the joints between their runs.
     let mut matched = Vec::new();
-<<<<<<< HEAD
-    let mut joints: Vec<Vec<(Piece, bool)>> = Vec::new();
-    for (o, section) in open.iter().zip(&strips) {
-        let (mut segs, mut from, mut joined) = (Vec::new(), Vec::new(), Vec::new());
-        let mut at_joint: Vec<(Piece, bool)> = Vec::new();
-=======
     let mut joints: Vec<Vec<Joint<C::Seg>>> = Vec::new();
     for (o, section) in open.iter().zip(&strips) {
         let (mut segs, mut from, mut joined): (Vec<C::Seg>, Vec<Vec<usize>>, Vec<bool>) =
             (Vec::new(), Vec::new(), Vec::new());
         let mut at_joint: Vec<Joint<C::Seg>> = Vec::new();
->>>>>>> nguyenhien
         if connectors.is_empty() {
             // As the pieces are: their runs are the skin's to make.
             for ((g, i), j) in o.pieces.iter().zip(&o.joined) {
@@ -763,11 +613,7 @@ fn matched_open<C: OpenSection>(
             }
             for run in section.iter().flatten() {
                 if let Some(first) = run.first() {
-<<<<<<< HEAD
-                    at_joint.push((*first, true));
-=======
                     at_joint.push((*first, false));
->>>>>>> nguyenhien
                 }
             }
         } else {
@@ -794,44 +640,22 @@ fn matched_open<C: OpenSection>(
                 },
             ));
         }
-<<<<<<< HEAD
-        matched.push(MatchedSection {
-            segs,
-            from,
-            joins: joined,
-        });
-=======
         matched.push((segs, from, joined));
->>>>>>> nguyenhien
         joints.push(at_joint);
     }
     let owners = bounding.first().map_or(&[][..], Vec::as_slice);
     let shown = open_shown(sections, &open, &joints, connectors, owners);
-<<<<<<< HEAD
-    Ok(LoftMatch {
-        sections: matched,
-        shown,
-    })
-=======
     Ok((matched, shown))
->>>>>>> nguyenhien
 }
 
 /// The connectors open sections show: their starts and their ends, every connector given, and
 /// every other joint between runs where the sections have as many (`joints[s]`: each run's first
 /// piece and whether a connector is at its start; `owners`: the connector at each strip's start
 /// after the first, in order).
-<<<<<<< HEAD
-fn open_shown(
-    sections: &[LoftSection],
-    open: &[Open],
-    joints: &[Vec<(Piece, bool)>],
-=======
 fn open_shown<C: OpenSection>(
     sections: &[C],
     open: &[Open<C::Seg>],
     joints: &[Vec<Joint<C::Seg>>],
->>>>>>> nguyenhien
     connectors: &[Vec<SectionPoint>],
     owners: &[usize],
 ) -> Vec<ShownConnector> {

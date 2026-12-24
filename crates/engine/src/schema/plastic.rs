@@ -108,16 +108,11 @@ pub struct ManageRulesParams {
 fn rule_name<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     match Value::deserialize(d)? {
         Value::String(name) if !name.trim().is_empty() && name.trim().len() <= MAX_RULE_NAME_BYTES => Ok(Some(name.trim().to_string())),
-<<<<<<< HEAD
-=======
         Value::String(name) => Err(D::Error::custom(whole(rule_name_refusal(Some(&name))))),
->>>>>>> nguyenhien
         _ => Err(D::Error::custom(whole("`name` is required"))),
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What `plastic.manage_rules` says of a `name` that is no rule's name: text over the limit says how
 /// long it is, anything else (empty text, a missing name, another type) is a name that was not given.
 pub(crate) fn rule_name_refusal(given: Option<&str>) -> String {
@@ -127,7 +122,6 @@ pub(crate) fn rule_name_refusal(given: Option<&str>) -> String {
     }
 }
 
->>>>>>> nguyenhien
 /// The pattern says "not blank"; at most 128 bytes once trimmed, which JSON Schema can't count,
 /// is in the field's description and checked by [`rule_name`].
 fn rule_name_schema(_: &mut SchemaGenerator) -> Schema {

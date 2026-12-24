@@ -242,10 +242,6 @@ pub(super) fn align(s: &mut Session, p: &Value) -> Result<Value> {
     // Placements inside a component placed more than once move in every placement of it: the
     // command still runs (as occurrence.move does), and says so for the dialog's warning.
     let shared: Vec<&Vec<u64>> = paths.iter().filter(|path| s.occurrence_shared(path)).collect();
-<<<<<<< HEAD
-    if capture {
-        if world_move != IDENTITY || updates.iter().any(|(id, _, _)| s.pending_moves.contains_key(id)) {
-=======
     // Moves nothing: no turn and a translation within LINEAR_TOL, as a flush align leaves rounding
     // in `d`. `ang` stays 0.0 unless the turn above is past its 1e-12 rad cutoff, and two normals
     // that agree within rounding are about 1e-16 rad apart, so any turn Align makes is a real one.
@@ -255,7 +251,6 @@ pub(super) fn align(s: &mut Session, p: &Value) -> Result<Value> {
         // view's placement stays the view's.
         let updates: Vec<_> = updates.into_iter().filter(|(id, _, _)| !moves_nothing || !crate::cmd::sketch::face::view_entry(s, *id)).collect();
         if !moves_nothing || updates.iter().any(|(id, _, _)| s.pending_moves.contains_key(id)) {
->>>>>>> nguyenhien
             for (id, next, _) in updates {
                 s.clear_pending_move(id);
                 if let Some(x) = s.doc_mut().occurrences.iter_mut().find(|x| x.id == id) {
@@ -265,13 +260,6 @@ pub(super) fn align(s: &mut Session, p: &Value) -> Result<Value> {
                 }
             }
         }
-<<<<<<< HEAD
-    } else {
-        for (id, next, local_delta) in updates {
-            let doc_transform = s.doc.occurrences.iter().find(|o| o.id == id).map(|o| o.transform).unwrap_or(IDENTITY);
-            let prior_uncaptured = s.uncaptured_moves().get(&id).copied();
-            s.pending_moves.insert(id, next);
-=======
     } else if !moves_nothing {
         // Only an align that moves something is a move of the user's own: one that moves nothing
         // leaves the pending moves alone, so a shown exploded view's placement stays the view's.
@@ -279,7 +267,6 @@ pub(super) fn align(s: &mut Session, p: &Value) -> Result<Value> {
             let doc_transform = s.doc.occurrences.iter().find(|o| o.id == id).map(|o| o.transform).unwrap_or(IDENTITY);
             let prior_uncaptured = s.uncaptured_moves().get(&id).copied();
             s.set_pending_move(id, next);
->>>>>>> nguyenhien
             let step = crate::occurrences::captured_move_from_delta(id, solidcraft_doc::MoveSpace::Local, &local_delta, None);
             s.record_pending_move(id, doc_transform, prior_uncaptured, None, next, step);
         }

@@ -59,8 +59,6 @@ fn counts(c: NetCounts) -> String {
     format!("{} x {}", c.u, c.v)
 }
 
-<<<<<<< HEAD
-=======
 /// How far apart two knots on `[0, 1]` can be by rounding alone.
 const SAME_KNOT: f64 = 1e-12;
 
@@ -102,7 +100,6 @@ fn net_change(made_on: &EditFaceBase, field: &EditField, now: &NetNow) -> String
     format!("still has {still} points, but its knots along {along} moved")
 }
 
->>>>>>> nguyenhien
 /// The face an Edit Face's pick names now, or the error saying how it can no longer be followed.
 fn followed_face(body: &str, mb: &ModelBody, at: Vec3) -> Result<usize> {
     crate::appearance::one_face_at(mb, at).map_err(|held| {
@@ -129,16 +126,6 @@ fn changed_face(why: &NetRefused) -> String {
 }
 
 /// The kernel's refusal of the field as the design's error: stopped work is the kernel's, a net
-<<<<<<< HEAD
-/// changed under a moved side says what it was and is, any other refusal keeps its code.
-fn refused(why: NetEditRefused, made_on: &EditFaceBase, now: NetCounts) -> DocError {
-    match why {
-        NetEditRefused::Stopped(words) => DocError::Kernel(kernel::KernelError::Stopped(format!("Edit Face: {words}"))),
-        NetEditRefused::NetChanged { .. } => DocError::Invalid(format!(
-            "Edit Face can't follow its face: its control net changed from {} to {} points, and the edit moves its edges; edit the face again (net_changed)",
-            counts(made_on.count),
-            counts(now)
-=======
 /// changed under a moved side says what changed ([`net_change`]), any other refusal keeps its code.
 fn refused(why: NetEditRefused, made_on: &EditFaceBase, field: &EditField, now: &NetNow) -> DocError {
     match why {
@@ -147,7 +134,6 @@ fn refused(why: NetEditRefused, made_on: &EditFaceBase, field: &EditField, now: 
             "Edit Face can't follow its face: its control net {}, and {}; edit the face again (net_changed)",
             net_change(made_on, field, now),
             if now.rational { "a rational surface takes an edit only on the net it was made on" } else { "the edit moves its edges" }
->>>>>>> nguyenhien
         )),
         NetEditRefused::Net { why, .. } => DocError::Invalid(format!("Edit Face can't follow its face: {} ({})", changed_face(&why), why.code())),
         why => DocError::Invalid(format!("Edit Face: {why} ({})", why.code())),
@@ -182,15 +168,6 @@ pub(super) fn eval(f: &Feature, st: &mut ModelState, warning: &mut Option<String
         ));
     }
     let as_counts = |c: [usize; 2]| NetCounts { u: u32::try_from(c[0]).unwrap_or(u32::MAX), v: u32::try_from(c[1]).unwrap_or(u32::MAX) };
-<<<<<<< HEAD
-    let (now_count, now_degree) = (as_counts(net.count), as_counts(net.degree));
-    let edited = kernel::nets::field_face(&mb.body, fi, &kernel_field(field)).map_err(|why| refused(why, made_on, now_count))?;
-    if now_count != made_on.count || now_degree != made_on.degree {
-        let note = format!(
-            "Edit Face followed a changed face: its net was {} points, now {}; the edit's shape is kept over the new net",
-            counts(made_on.count),
-            counts(now_count)
-=======
     let now = NetNow { degree: as_counts(net.degree), count: as_counts(net.count), knots: None, rational: net.rational };
     let edited = kernel::nets::field_face(&mb.body, fi, &kernel_field(field)).map_err(|why| {
         // Only a changed net's message names the knots. A field that moves nothing is on the
@@ -207,7 +184,6 @@ pub(super) fn eval(f: &Feature, st: &mut ModelState, warning: &mut Option<String
         let note = format!(
             "Edit Face followed a changed face: its control net {}; the edit's shape is kept over the new net",
             net_change(made_on, field, &now)
->>>>>>> nguyenhien
         );
         *warning = Some(match warning.take() {
             Some(prior) => format!("{prior}; {note}"),
@@ -265,16 +241,6 @@ mod tests {
     #[test]
     fn can_t_follow_errors_say_what_changed() {
         let base = EditFaceBase { degree: NetCounts { u: 3, v: 3 }, count: NetCounts { u: 7, v: 7 }, same_sense: Some(true) };
-<<<<<<< HEAD
-        let net = refused(NetEditRefused::NetChanged { face: 2 }, &base, NetCounts { u: 9, v: 7 });
-        assert!(matches!(&net, DocError::Invalid(w) if w.contains("from 7 x 7 to 9 x 7") && w.contains("net_changed")), "{net:?}");
-        let plane = refused(NetEditRefused::Net { face: 0, why: NetRefused::NotSpline { kind: "plane" } }, &base, base.count);
-        assert!(matches!(&plane, DocError::Invalid(w) if w.contains("now a plane surface") && w.contains("no control net to edit")), "{plane:?}");
-        let trimmed = refused(NetEditRefused::Net { face: 0, why: NetRefused::Trimmed }, &base, base.count);
-        assert!(matches!(&trimmed, DocError::Invalid(w) if w.contains("now trimmed")), "{trimmed:?}");
-        assert_eq!(
-            refused(NetEditRefused::Stopped("cancelled".into()), &base, base.count),
-=======
         let clamped = vec![0.0, 0.0, 0.0, 0.0, 0.25, 0.5, 0.75, 1.0, 1.0, 1.0, 1.0];
         let field =
             EditField { degree: base.degree, count: base.count, knots: crate::EditKnots { u: clamped.clone(), v: clamped.clone() }, vectors: vec![] };
@@ -307,13 +273,10 @@ mod tests {
         assert!(matches!(&trimmed, DocError::Invalid(w) if w.contains("now trimmed")), "{trimmed:?}");
         assert_eq!(
             refused(NetEditRefused::Stopped("cancelled".into()), &base, &field, &now),
->>>>>>> nguyenhien
             DocError::Kernel(kernel::KernelError::Stopped("Edit Face: cancelled".into()))
         );
     }
 
-<<<<<<< HEAD
-=======
     /// A sheet from a 2 x 5 net, one of its corners moved by an Edit Face, then its inner knot along
     /// v moved from 0.5 to 0.6 of the way: the counts stay 2 x 5, and the refusal names the knots
     /// along v (#36721). The knots along both run three times as far as before, which moves none.
@@ -363,7 +326,6 @@ mod tests {
         assert!(error.contains(&want) && error.contains("net_changed"), "{error}, want {want}");
     }
 
->>>>>>> nguyenhien
     /// An Edit Face reads and writes as `edit_face`, its pick scoped to its own body.
     #[test]
     fn an_edit_face_round_trips_and_is_scoped_to_its_body() {

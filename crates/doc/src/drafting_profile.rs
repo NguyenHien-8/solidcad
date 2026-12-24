@@ -32,12 +32,9 @@ pub struct DraftingProfile {
     /// Length units other than millimetres keep trailing zeros even when `number` drops them.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub trailing_zeros_outside_mm: bool,
-<<<<<<< HEAD
-=======
     /// Override the sheet border's zone-label dimensions, retaining its other settings.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub border_zones: Option<BorderZones>,
->>>>>>> nguyenhien
     /// The decimals a new length, angle or tolerance gets (a dimension may set its own).
     pub length_decimals: u8,
     pub angle_decimals: u8,
@@ -50,8 +47,6 @@ pub struct DraftingProfile {
     pub general_tolerance: GeneralTolerance,
 }
 
-<<<<<<< HEAD
-=======
 /// Zone dimensions shared by every sheet using a drafting profile.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -71,7 +66,6 @@ impl BorderZones {
     }
 }
 
->>>>>>> nguyenhien
 impl Default for DraftingProfile {
     /// The default templates' profile: ISO's rules with a decimal point.
     fn default() -> Self {
@@ -113,10 +107,7 @@ impl DraftingProfile {
             edition: edition.into(),
             number,
             trailing_zeros_outside_mm: false,
-<<<<<<< HEAD
-=======
             border_zones: None,
->>>>>>> nguyenhien
             length_decimals: 2,
             angle_decimals: 2,
             tolerance_decimals: 2,
@@ -145,15 +136,11 @@ impl DraftingProfile {
                     Repeat::Times,
                 ),
                 DraftingProfile {
-<<<<<<< HEAD
-                    trailing_zeros_outside_mm: true,
-=======
                     // 2: the border's zones, 6 mm labels in a wider strip.
                     version: 2,
                     trailing_zeros_outside_mm: true,
                     // ASME Y14.2-2014 Table 1 gives a 6 mm minimum.
                     border_zones: Some(BorderZones { cap_mm: 6.0, min_cap_mm: 6.0, strip_mm: 10.0, tight_strip_mm: 8.5 }),
->>>>>>> nguyenhien
                     ..DraftingProfile::new("asme_y14_5", "ASME Y14.5", "ASME Y14.5-2018", NumberFormat { trailing_zeros: false, ..point }, Repeat::X)
                 },
             ]
@@ -180,12 +167,9 @@ impl DraftingProfile {
         if [self.length_decimals, self.angle_decimals, self.tolerance_decimals].iter().any(|d| *d > MAX_DECIMALS) {
             return Err(invalid(&format!("a drafting profile gives at most {MAX_DECIMALS} decimals")));
         }
-<<<<<<< HEAD
-=======
         if let Some(zones) = self.border_zones {
             zones.validate()?;
         }
->>>>>>> nguyenhien
         self.general_tolerance.validate(&self.number)
     }
 

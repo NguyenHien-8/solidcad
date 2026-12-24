@@ -112,11 +112,8 @@ const OP_PARTIAL_SPHERE: &str = "primitive::api_primitives::create_partial_spher
 const OP_TORUS: &str = "primitive::api_primitives::create_torus";
 const OP_PARTIAL_TORUS: &str = "primitive::api_primitives::create_partial_torus";
 const OP_OFFSET_PROFILE: &str = "primitive::api_primitives::create_offset_profile";
-<<<<<<< HEAD
-=======
 const OP_POINT: &str = "primitive::api_primitives::create_point";
 const OP_WIRE: &str = "primitive::api_primitives::create_wire";
->>>>>>> nguyenhien
 
 /// `SmApiIsPositiveDim`: a finite dimension (radius, length, height) above
 /// `SM_EFF_ZERO`.
@@ -1115,8 +1112,6 @@ pub fn create_offset_profile(
     Ok(result)
 }
 
-<<<<<<< HEAD
-=======
 /// A standalone vertex-shell B-rep holding a single point at `point` (not upstream, #30918).
 ///
 /// # Errors
@@ -1260,7 +1255,6 @@ pub fn create_wire(k: &mut Kernel, curves: &[Curve]) -> Result<Brep> {
     Ok(brep)
 }
 
->>>>>>> nguyenhien
 /// `new SmBrep()` in `k`'s context ([`crate::topology::brep::p3::new_brep`]).
 fn new_brep(k: &mut Kernel) -> Result<Brep> {
     crate::topology::brep::p3::new_brep(k, USE_DEFAULT, USE_DEFAULT)

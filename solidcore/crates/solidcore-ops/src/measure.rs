@@ -19,18 +19,11 @@ use solidcore::geom::tol::{
 use solidcore::heal::gap::GapFunction;
 use solidcore::intersect::point_class::{PointClassType, PointClassification};
 use solidcore::mass::integrator::properties::{
-<<<<<<< HEAD
-    brep_area_about, brep_area_about_prepared, brep_mass_properties_estimated,
-    brep_mass_properties_estimated_prepared, edge_length, face_area, face_area_prepared,
-    face_centroid, face_centroid_prepared, region_material, AreaAbout, EstimatedMassProperties,
-    MassPropertyRequest, PropertyAttributes,
-=======
     brep_area_about, brep_area_about_prepared, brep_clearly_encloses_volume,
     brep_clearly_encloses_volume_prepared, brep_mass_properties_estimated,
     brep_mass_properties_estimated_prepared, edge_length, face_area, face_area_prepared,
     face_centroid, face_centroid_prepared, face_centroids_prepared, region_material, AreaAbout,
     EstimatedMassProperties, MassPropertyRequest, PropertyAttributes,
->>>>>>> nguyenhien
 };
 pub use solidcore::prism::measure::FaceRun;
 pub use solidcore::prism::measure::StraightBy;
@@ -41,24 +34,16 @@ use solidcore::query::api_queries::{
 use solidcore::query::brep::{BrepClassifier, BrepQuery, LazyBrep, LiveBrepObjects, Ray};
 use solidcore::query::circle_edge;
 use solidcore::query::face::p1 as face_p1;
-<<<<<<< HEAD
-use solidcore::query::face_normal_angle::{normal_angle_interval, normal_angle_interval_on_rounds};
-=======
 use solidcore::query::face_normal_angle::{
     normal_angle_interval, normal_angle_interval_on_arcs, normal_angle_interval_on_rounds,
 };
->>>>>>> nguyenhien
 use solidcore::topology::brep::mirror::transform_matrix;
 use solidcore::topology::brep::p3::{
     brep_copy_mapped, merge_brep, notify_serial, topology_ref, with_kernel_callbacks,
 };
-<<<<<<< HEAD
-use solidcore::topology::brep::{outward_solid_failure, solid_allowing_kinks_failure};
-=======
 use solidcore::topology::brep::{
     outward_solid_failure, solid_allowing_kinks_failure, validity_allowing_kinks, KinkedValidity,
 };
->>>>>>> nguyenhien
 use solidcore::topology::edgeuse::p1 as eu1;
 use solidcore::topology::face::p2::{self as face_p2, face_side_regions};
 use solidcore::topology::face::p4 as face_p4;
@@ -85,10 +70,7 @@ impl Answer for Extent3d {}
 impl Answer for [f64; 3] {}
 impl Answer for Vec<[f64; 3]> {}
 impl Answer for Vec<Option<f64>> {}
-<<<<<<< HEAD
-=======
 impl Answer for Vec<Option<Result<FaceCentroid>>> {}
->>>>>>> nguyenhien
 impl Answer for Vec<Vec<Option<f64>>> {}
 impl Answer for Vec<Result<PointClass>> {}
 impl Answer for Vec<Result<PointLocation>> {}
@@ -261,8 +243,6 @@ pub enum PointClass {
     OnBoundary,
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a run supported just inside a curve leaves the part at its tip. Both starts
 /// must lie on the same solid's boundary. A curve approaching a wall through air thus
 /// keeps its run. A second solid supporting the full run at the tip always wins.
@@ -292,7 +272,6 @@ pub fn leaves_support_edge<B: Copy, E>(
     Ok(leaves)
 }
 
->>>>>>> nguyenhien
 /// Where a point lies against a body ([`Body::locate_points`]), a region the kernel is unsure
 /// of named as that, for the caller's own rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -326,12 +305,8 @@ pub enum ClassifiedPoint {
     Inside,
     /// Outside material, including holes and cavities.
     Outside,
-<<<<<<< HEAD
-    /// On a trimmed face within the body's modelling tolerance.
-=======
     /// A face, edge or vertex hit. A vertex hit can be farther from the reported face
     /// than the combined body and face tolerances because it is tested per axis.
->>>>>>> nguyenhien
     On {
         /// Face index in the supplied record order.
         face: usize,
@@ -381,15 +356,10 @@ pub enum LocateFailure {
 }
 
 /// Where each of `points` lies against `b`, in order: `SmBrep::Point3DClassify` at the body's
-<<<<<<< HEAD
-/// own zone tolerance (`SmTol::GetZoneTol3d`), with boundary intersections, so a point within
-/// that tolerance of a vertex, an edge or a face is on the boundary and never decided by a ray.
-=======
 /// own zone tolerance (`SmTol::GetZoneTol3d`), with boundary intersections. The point carries
 /// the body's zone tolerance. The intersection test adds the vertex, edge or face's own zone
 /// tolerance to it. For a vertex the sum applies separately to each coordinate, so
 /// the distance to the vertex can exceed the sum. A boundary hit needs no ray.
->>>>>>> nguyenhien
 /// The tolerance and one `BrepClassifier` (its private copy of `b`, which a solve may give UV
 /// trim curves, and its search structures) are made once for all the points. The kernel's own
 /// answer, before any rule for a region it is unsure of: [`Body::classify_points`] refuses such
@@ -638,16 +608,6 @@ pub struct EdgeCurve {
     interval: solidcore::geom::extent1d::Extent1d,
 }
 
-<<<<<<< HEAD
-impl Answer for EdgeCurve {}
-impl Answer for MembersClosest {}
-
-/// [`Body::closest_to_points`]' answer inside its kernel call: no refusal, whatever each point
-/// found.
-struct Measured(Vec<Option<MembersClosest>>);
-impl Answer for Measured {}
-
-=======
 /// A box enclosing an edge, least corner then greatest ([`Body::edge_boxes`]); `None` where the
 /// kernel gives none.
 pub type EdgeBox = Option<([f64; 3], [f64; 3])>;
@@ -680,7 +640,6 @@ fn each_measured(found: Vec<solidcore::Result<q::MembersClosest>>) -> solidcore:
     Ok(Measured(measured))
 }
 
->>>>>>> nguyenhien
 /// The closest points of selected exact geometry ([`Body::closest_to_curve`],
 /// [`Body::closest_to_point`], [`Body::closest_faces`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -743,8 +702,6 @@ pub struct FaceCentroid {
     pub centroid: [f64; 3],
 }
 
-<<<<<<< HEAD
-=======
 impl FaceCentroid {
     /// The kernel's answer, refused where it is not finite.
     fn finite((area, centroid): (f64, Point3)) -> Result<Self> {
@@ -759,7 +716,6 @@ impl FaceCentroid {
     }
 }
 
->>>>>>> nguyenhien
 /// A record face of a body: one side of [`Body::faces_cross_at`].
 #[derive(Clone, Copy, Debug)]
 pub struct FaceIn<'a> {
@@ -984,8 +940,6 @@ pub fn box_max_distance_to_point(lo: [f64; 3], hi: [f64; 3], p: [f64; 3]) -> Res
     q::box_max_distance_to_point(point(lo)?, point(hi)?, point(p)?).map_err(status)
 }
 
-<<<<<<< HEAD
-=======
 /// What an extension's least length is measured to ([`reach_to`]).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Toward {
@@ -1025,7 +979,6 @@ pub fn reach_to(from: &[[f64; 3]], toward: Toward) -> Result<f64> {
     }
 }
 
->>>>>>> nguyenhien
 /// Whether two points meet: their distance is within `tol` (the rounded distance of
 /// [`point_distance`], not more than `tol`).
 ///
@@ -1206,8 +1159,6 @@ impl Body {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the body surely encloses a positive volume, decided at a fraction of
     /// [`Body::mass_properties`]' work ([`brep_clearly_encloses_volume`]) and leaving on the body
     /// what that leaves. `false` says nothing (a thin shell, a body turned inside out, one with
@@ -1224,7 +1175,6 @@ impl Body {
         )?
     }
 
->>>>>>> nguyenhien
     /// Every face's area, each counted once (sheets, open shells and partitions between two
     /// material regions too: unlike [`MassPropertiesEstimate::area`], which leaves the
     /// partitions out), at `relative_accuracy` (the kernel's rule: finite and positive,
@@ -1452,18 +1402,11 @@ impl Body {
     }
 
     /// Where `p` lies against this body (`SmBrep::Point3DClassify` at the body's own zone
-<<<<<<< HEAD
-    /// tolerance, with boundary intersections): on the boundary when within that tolerance of a
-    /// face, an edge or a vertex (sheet faces too), else inside a material region or outside. A
-    /// body with no material has no inside. The kernel's classification may add UV trim curves
-    /// to the body.
-=======
     /// tolerance, with boundary intersections). The boundary test combines the body's zone
     /// tolerance with the face, edge or vertex tolerance (sheet faces too). At a vertex
     /// the combined tolerance applies per axis, as in [`locate_points`].
     /// Other points lie inside a material region or outside. A body with no material has no
     /// inside. The kernel's classification may add UV trim curves to the body.
->>>>>>> nguyenhien
     ///
     /// # Errors
     /// [`Error::Argument`] for a coordinate that is not finite; [`Error::UnsureRegion`] for a
@@ -1556,8 +1499,6 @@ impl Body {
         })?
     }
 
-<<<<<<< HEAD
-=======
     /// The body check of the body with kinks allowed, for a sheet as for a solid: valid but for
     /// the kink findings it lists, invalid with the findings that are not kinks, or its pointers
     /// invalid (`solidcore::topology::brep::validity_allowing_kinks`, by the checks' typed
@@ -1571,7 +1512,6 @@ impl Body {
         })?
     }
 
->>>>>>> nguyenhien
     /// How many solids the body has (`SmApiBrepMaterialCensus`, its voids dropped).
     ///
     /// # Errors
@@ -1871,8 +1811,6 @@ impl Body {
         self.closest_to(order, faces, edges, probe, "closest_to_curve")
     }
 
-<<<<<<< HEAD
-=======
     /// A box for each record edge that encloses the edge's exact curve over its interval, least
     /// corner then greatest: the kernel's tight edge box, else its loose one (which also
     /// encloses). `None` for an edge with no finite box, which a search must treat as anywhere.
@@ -1961,7 +1899,6 @@ impl Body {
         Ok(best)
     }
 
->>>>>>> nguyenhien
     /// The closest points of `p` and record faces `faces` and edges `edges`, as
     /// [`Body::closest_to_curve`] measures them; `from` is `p`.
     ///
@@ -2004,25 +1941,6 @@ impl Body {
             .map(|p| point(*p))
             .collect::<Result<Vec<_>>>()?;
         with_body("closest_to_points", self, |k, b| {
-<<<<<<< HEAD
-            let found = q::closest_to_points(k, b, BrepId::from_index(0), &faces, &points)?;
-            let mut measured = Vec::with_capacity(found.len());
-            for c in found {
-                measured.push(match c {
-                    Ok(c) => Some(MembersClosest {
-                        distance: c.distance,
-                        from: array(c.on_probe),
-                        to: array(c.on_members),
-                    }),
-                    // (the kernel ends its call on a stop, so no point brings one here today.
-                    // Kept on purpose: a point's error can be a stop by its type, and a stop is
-                    // never mapped to a point that could not be measured)
-                    Err(e) if e.is_cancelled() => return Err(e),
-                    Err(_) => None,
-                });
-            }
-            Ok(Measured(measured))
-=======
             each_measured(q::closest_to_points(
                 k,
                 b,
@@ -2053,7 +1971,6 @@ impl Body {
             .collect::<Result<Vec<_>>>()?;
         with_body("closest_on_faces", self, |k, b| {
             each_measured(q::closest_on_faces(k, b, BrepId::from_index(0), &pairs)?)
->>>>>>> nguyenhien
         })
         .map(|Measured(found)| found)
     }
@@ -2216,16 +2133,11 @@ impl Body {
     /// edges and vertices (the kernel's ray fire, `topology::brep::p2::ray_fire`, at the body's
     /// own zone tolerance): the entity it meets, by record index, and the distance along the
     /// unit ray. `None` where the ray meets nothing. At a tie the lowest-dimensional entity is
-<<<<<<< HEAD
-    /// the answer, so a ray through an edge names the edge, not one of its faces. The kernel's
-    /// solve may add UV trim curves to the body, as a point classification does.
-=======
     /// the answer, so a ray through an edge names the edge, not one of its faces. A ray through
     /// a vertex names the vertex also where the vertex's edges and faces put the ray's start in
     /// different regions, which the point classification refuses: the start's region is not
     /// read here. The kernel's solve may add UV trim curves to the body, as a point
     /// classification does.
->>>>>>> nguyenhien
     ///
     /// [`Body::face_hit_by_ray`] answers the first face alone, with the point and its (u, v);
     /// this names the edge or vertex a ray passes through, as a pick needs. Both take the ray
@@ -2440,8 +2352,6 @@ impl Body {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// The kernel's face tolerance, floored at the reach-box zone tolerance.
     /// This is the margin used by [`Body::face_boxes`].
     ///
@@ -2470,7 +2380,6 @@ impl Body {
         })
     }
 
->>>>>>> nguyenhien
     /// The rim of record faces `faces`: the record edges with a face of the set on one side only,
     /// in record order. A seam (its face on both sides) and an edge between two faces of the set
     /// are not on it, whether the faces meet smoothly there or not. Empty when the faces close up
@@ -3373,26 +3282,11 @@ impl Body {
         relative_accuracy: f64,
     ) -> Result<FaceCentroid> {
         let f = order::face(order, face)?;
-<<<<<<< HEAD
-        let (area, centroid) = read_else_make(
-=======
         FaceCentroid::finite(read_else_make(
->>>>>>> nguyenhien
             "face_centroid",
             self,
             |k, b| face_centroid_prepared(k, b, f, relative_accuracy),
             |k, b| face_centroid(k, b, f, relative_accuracy),
-<<<<<<< HEAD
-        )??;
-        let c = FaceCentroid {
-            area,
-            centroid: array(centroid),
-        };
-        if !c.area.is_finite() || !c.centroid.iter().all(|x| x.is_finite()) {
-            return Err(Error::Status(crate::error::INVALID_INPUT));
-        }
-        Ok(c)
-=======
         )??)
     }
 
@@ -3430,7 +3324,6 @@ impl Body {
                 found.unwrap_or_else(|| self.face_centroid(order, face, relative_accuracy))
             })
             .collect())
->>>>>>> nguyenhien
     }
 
     /// The outward unit normal of record face `face` if the face is planar, with its proved
@@ -3600,8 +3493,6 @@ impl Body {
         })?
     }
 
-<<<<<<< HEAD
-=======
     /// [`Body::face_normal_angle_interval`] narrowed by exact arc bounds on cylinders and ring
     /// tori ([`solidcore::query::face_normal_angle::normal_angle_interval_on_arcs`]). Used by
     /// extrude To Next so a torus fillet whose bounding ball reaches its minor circle's spine
@@ -3626,7 +3517,6 @@ impl Body {
         })?
     }
 
->>>>>>> nguyenhien
     /// The circular record edge (through `order`) point `p` picks, of the edges listed in
     /// `among` (every edge when it is empty), with its distance: the edge whose circle
     /// ([`circle_edge::edge_circle`]) is nearest `p` within `tolerance`, measured to the edge
@@ -4840,8 +4730,6 @@ pub(crate) mod tests {
     use crate::{make_box, session};
     use solidcore::surface::surface::SurfaceKind;
 
-<<<<<<< HEAD
-=======
     /// A diagonal starts at the top corner. Its perpendicular run goes toward
     /// negative X, where a second plate can support the end of the run.
     #[test]
@@ -4900,7 +4788,6 @@ pub(crate) mod tests {
         );
     }
 
->>>>>>> nguyenhien
     fn all_fixes() {
         session::set_thread_fixes(solidcore::kernel::UpstreamFixes::NAMES.iter().copied()).unwrap();
     }

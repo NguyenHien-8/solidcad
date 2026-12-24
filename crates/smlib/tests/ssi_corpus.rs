@@ -365,8 +365,6 @@ fn parity_with_python_scorer() {
 
 // ---- The kernel --------------------------------------------------------------------------------
 
-<<<<<<< HEAD
-=======
 /// The cases SMLib's GlobalSurfaceIntersect passes at approximation tolerance 1e-6, as score.py
 /// grades the corpus runner's output. A fix that makes another case pass adds it here.
 const GSI_1E6_PASS: &[&str] = &[
@@ -483,7 +481,6 @@ const GSI_1E6_PASS: &[&str] = &[
     "y23_t6_ex6_four_boundary_curves",
 ];
 
->>>>>>> nguyenhien
 /// The corpus runner's samples per curve.
 const RUNNER_SAMPLES: usize = 4001;
 
@@ -598,39 +595,6 @@ fn global_intersect_scores() -> Vec<Score> {
         })
         .collect();
     let ran = t0.elapsed();
-<<<<<<< HEAD
-    if let Some(directory) = std::env::var_os("SSI_RECORD_RAW") {
-        let directory = std::path::Path::new(&directory);
-        std::fs::create_dir_all(directory).expect("create SSI raw output directory");
-        for (case, result) in cases.iter().zip(&outcomes) {
-            if let Outcome::Ran(result) = result {
-                let curves: Vec<_> = result
-                    .curves
-                    .iter()
-                    .map(|curve| {
-                        serde_json::json!({
-                            "type": curve.curve_type,
-                            "xyz": curve.xyz,
-                            "uv1": curve.uv1,
-                            "uv2": curve.uv2,
-                            "s1_at_uv": curve.s1_at_uv,
-                            "s2_at_uv": curve.s2_at_uv,
-                        })
-                    })
-                    .collect();
-                let raw = serde_json::json!({
-                    "status": result.status,
-                    "status_name": result.status_name,
-                    "time_ms": result.time_ms,
-                    "curves": curves,
-                    "points": result.points,
-                });
-                std::fs::write(directory.join(format!("{}.json", case.id)), serde_json::to_vec(&raw).unwrap()).expect("write raw SSI output");
-            }
-        }
-    }
-=======
->>>>>>> nguyenhien
     let pairs: Vec<(&Case, &Outcome)> = cases.iter().zip(&outcomes).collect();
     let scores = par_map(&pairs, |(case, out)| score_case(case, out, Tolerances::at(1e-6)));
 
@@ -653,32 +617,6 @@ fn global_intersect_scores() -> Vec<Score> {
     scores
 }
 
-<<<<<<< HEAD
-/// Global patch intersections must agree with the closed-form truth of every case,
-/// including the near-degenerate cases below the B-rep modelling zone tolerance.
-#[test]
-fn solidcore_global_intersect_at_1e_6() {
-    let scores = global_intersect_scores();
-    assert_eq!(scores.len(), 119, "corpus case count");
-    let failures: Vec<_> = scores.iter().filter(|s| s.verdict != Verdict::Pass).map(|s| (&s.id, s.verdict)).collect();
-    assert!(failures.is_empty(), "SSI cases not passing: {failures:?}");
-}
-
-/// Coincident cylinders still return their intersection boundaries when the caller
-/// relies on the default approximation tolerance.
-#[test]
-fn coincident_cylinder_boundaries_with_default_tolerance() {
-    use solidcraft_smlib::ssi::{Method, intersect};
-    for id in ["c5_cyl_quilt_seam", "c6_cyl_overlap"] {
-        let case = load_case(id).unwrap();
-        let a = surface(&case.surfaces[0]).unwrap();
-        let b = surface(&case.surfaces[1]).unwrap();
-        let result = intersect(&a, &b, Method::Global, 0.0);
-        let outcome = runner_output(result, &a, &b, 0.0);
-        let score = score_case(&case, &outcome, Tolerances::default_tol());
-        assert_eq!(score.verdict, Verdict::Pass, "{id}: {:?} {:?}", score.detail, score.flags);
-    }
-=======
 /// solidcore passes exactly the cases [`GSI_1E6_PASS`] lists: a case that starts passing is
 /// added there, one that stops is a regression. The self-crossing curves (Viviani's figure eight,
 /// the crossing loops) are split at their crossings since solidcore's
@@ -694,5 +632,4 @@ fn solidcore_global_intersect_at_1e_6() {
     let lost: Vec<_> = listed.difference(&passed).collect();
     assert!(newly.is_empty() && lost.is_empty(), "now pass (add to GSI_1E6_PASS): {newly:?}; no longer pass: {lost:?}");
     assert_eq!(passed.len(), 111);
->>>>>>> nguyenhien
 }

@@ -211,16 +211,6 @@ pub type IdMap<V> = nohash_hasher::IntMap<Id, V>;
 ///
 /// Used by [`Id`]'s `Debug` impl so that `Id::unique("foo")` prints as `Id::unique("foo")`,
 /// and `Id::unique("foo").with("bar")` prints as `Id::unique("foo").with("bar")`, etc.
-<<<<<<< HEAD
-#[cfg(debug_assertions)]
-pub(crate) mod id_source {
-    use super::{AsIdSalt, Id, IdMap};
-    use epaint::mutex::RwLock;
-    use std::sync::LazyLock;
-
-    static SOURCE_MAP: LazyLock<RwLock<IdMap<String>>> = LazyLock::new(RwLock::default);
-
-=======
 ///
 /// Entries that have not been seen recently are purged by [`id_source::end_pass`],
 /// so that the map does not grow without bound.
@@ -232,7 +222,6 @@ pub(crate) mod id_source {
     use nohash_hasher::IntMap;
     use std::sync::LazyLock;
 
->>>>>>> nguyenhien
     /// Stored sources are truncated to at most this many bytes.
     ///
     /// Without a limit, an [`Id`] salted with (something containing) its own ancestor,
@@ -240,10 +229,6 @@ pub(crate) mod id_source {
     /// doubles the length of the stored source at every level of nesting.
     const MAX_SOURCE_LEN: usize = 1024;
 
-<<<<<<< HEAD
-    /// Keep the end, since that is the most specific part.
-    pub(crate) fn truncate(mut source: String) -> String {
-=======
     /// Only purge stale entries once a map grows larger than this.
     ///
     /// This keeps the names of long-lived ids (e.g. created once at startup)
@@ -308,7 +293,6 @@ pub(crate) mod id_source {
 
     /// Keep the end, since that is the most specific part.
     fn truncate(mut source: String) -> String {
->>>>>>> nguyenhien
         if MAX_SOURCE_LEN < source.len() {
             let start = source.ceil_char_boundary(source.len() - MAX_SOURCE_LEN);
             source.replace_range(..start, "…");
@@ -316,31 +300,6 @@ pub(crate) mod id_source {
         source
     }
 
-<<<<<<< HEAD
-    pub(super) fn insert_root(id: Id, source: &impl core::fmt::Debug) {
-        if SOURCE_MAP.read().contains_key(&id) {
-            return;
-        }
-        // Format outside the lock since `{source:?}` may itself recurse into [`Id`]'s `Debug` impl.
-        let formatted = truncate(format!("Id::unique({source:?})"));
-        SOURCE_MAP.write().insert(id, formatted);
-    }
-
-    pub(super) fn insert_child(id: Id, parent: Id, salt: &impl AsIdSalt) {
-        if SOURCE_MAP.read().contains_key(&id) {
-            return;
-        }
-        // Look up parent's repr and drop the read guard before formatting,
-        // since `{parent:?}` and `{salt:?}` may themselves recurse into [`Id`]'s `Debug` impl.
-        let cached_parent_repr = SOURCE_MAP.read().get(&parent).cloned();
-        let parent_repr = cached_parent_repr.unwrap_or_else(|| format!("{parent:?}"));
-        let formatted = truncate(format!("{parent_repr}.with({salt:?})"));
-        SOURCE_MAP.write().insert(id, formatted);
-    }
-
-    pub(super) fn get(id: Id) -> Option<String> {
-        SOURCE_MAP.read().get(&id).cloned()
-=======
     /// Purge stale entries and start a new generation.
     ///
     /// Called at the end of each pass.
@@ -401,7 +360,6 @@ pub(crate) mod id_source {
             map.purge(generation_after + 2);
             assert!(map.0.read().is_empty());
         }
->>>>>>> nguyenhien
     }
 }
 

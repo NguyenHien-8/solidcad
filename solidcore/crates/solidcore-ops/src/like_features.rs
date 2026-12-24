@@ -13,12 +13,9 @@ use crate::error::Result;
 pub struct RoundFeature {
     /// Its faces (record face indices), ascending.
     pub faces: Vec<usize>,
-<<<<<<< HEAD
-=======
     /// Its rims (record edge indices), ascending: the circles at its two levels, as many pieces
     /// as they are split into ([`k::RoundFeature::rims`]).
     pub rims: Vec<usize>,
->>>>>>> nguyenhien
     /// The axis point at its lower level along `axis`.
     pub origin: [f64; 3],
     /// The unit axis.
@@ -101,10 +98,7 @@ pub fn like_features(record: &Brep) -> Result<Vec<Vec<RoundFeature>>> {
             g.into_iter()
                 .map(|f| RoundFeature {
                     faces: f.faces,
-<<<<<<< HEAD
-=======
                     rims: f.rims,
->>>>>>> nguyenhien
                     origin: f.origin.to_array(),
                     axis: f.axis.to_array(),
                     radius: f.radius,
@@ -169,8 +163,6 @@ mod tests {
         assert!(faces
             .iter()
             .all(|f| matches!(record.faces[*f].surface, Surface::Cylinder { .. })));
-<<<<<<< HEAD
-=======
         // Each feature's rims are circles of its own radius about two centres, one its origin
         // (the kernel's own test checks the levels; ops computes no geometry).
         let at = |p: [f64; 3]| [um(p[0]), um(p[1]), um(p[2])];
@@ -188,6 +180,5 @@ mod tests {
             assert_eq!(centres.len(), 2, "{f:?}");
             assert!(centres.contains(&at(f.origin)), "{f:?}");
         }
->>>>>>> nguyenhien
     }
 }

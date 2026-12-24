@@ -41,8 +41,6 @@ fn authored_library_search_is_bounded_and_concepts_are_not_runtime_presets() {
     assert_eq!(s.execute("render.library.list", &json!({"kind":"surfaces","query":"SURF-001"})).unwrap()["total"], 1);
 }
 
-<<<<<<< HEAD
-=======
 /// The catalogs are embedded compressed: each unpacks to its source file, byte for byte, and a cut
 /// one is an error.
 #[test]
@@ -69,7 +67,6 @@ fn the_packed_catalogs_unpack_to_their_source_files() {
     }
 }
 
->>>>>>> nguyenhien
 /// A target search may be a whole body name a rename gives: a hundred CJK characters are 300
 /// bytes, under `MAX_BODY_NAME_BYTES`; a longer query is refused.
 #[test]

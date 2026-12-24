@@ -353,8 +353,6 @@ impl PathSpan {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The segment moved to start at `start`, its end where it is, to close a small gap before it:
     /// a line runs from `start`, a free-form span's first control point moves there (no point of it
     /// moves further than the gap), and an arc is turned and scaled about its end, so it stays an
@@ -428,7 +426,6 @@ impl PathSpan {
         }
     }
 
->>>>>>> nguyenhien
     /// The segment carried by the rigid motion `point` of points and `vector` of directions
     /// (a placement); `None` where a carried span no longer evaluates.
     #[must_use]
@@ -559,8 +556,6 @@ mod tests {
 
     use cad_values::Vec2;
 
-<<<<<<< HEAD
-=======
     /// A span moved to a start 0.0006 (0.0004, 0.0004, 0.0002) away starts there, ends where it did
     /// and moves by no more than that anywhere, at the same parameter; an arc stays an arc of its
     /// angle. Half a turn is the longest arc whose points all keep to it; one of 350 degrees (a
@@ -613,7 +608,6 @@ mod tests {
         assert!(long.starting_at(long.start() + off, 1e-2).is_some());
     }
 
->>>>>>> nguyenhien
     /// #29057: a circle and a line on XY run square to Z; a line that rises does not; nothing
     /// runs square to a zero normal, and an empty path runs nowhere.
     #[test]

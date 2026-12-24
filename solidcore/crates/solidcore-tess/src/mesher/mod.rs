@@ -44,10 +44,7 @@
 )]
 use solidcore::math::det;
 
-<<<<<<< HEAD
-=======
 mod ball_seeds;
->>>>>>> nguyenhien
 pub(crate) mod cdt;
 pub(crate) mod collar;
 pub(crate) mod coons;
@@ -56,10 +53,7 @@ pub(crate) mod division;
 pub(crate) mod edges;
 pub(crate) mod grid;
 pub(crate) mod guided;
-<<<<<<< HEAD
-=======
 mod knots;
->>>>>>> nguyenhien
 pub(crate) mod motorcycle;
 pub(crate) mod pieces;
 pub(crate) mod poles;
@@ -298,11 +292,8 @@ pub(crate) struct Prepared {
     pub(crate) unsampled_edges: Vec<crate::RefusedEdge>,
     /// The edges kept to the strict rules though their faces are crowded.
     pub(crate) kept_strict: Vec<crate::RefusedEdge>,
-<<<<<<< HEAD
-=======
     /// The narrow bands' edges whose finer sampling failed ([`keep_narrow_faces_open`]).
     pub(crate) kept_coarse: Vec<crate::RefusedEdge>,
->>>>>>> nguyenhien
     boundaries: Vec<Boundary>,
     /// How each face's pcurves map to its surface's parameters.
     params: Vec<surface::Params>,
@@ -341,10 +332,7 @@ fn plan_with_stations(
         mut nodes,
         unsampled_edges,
         kept_strict,
-<<<<<<< HEAD
-=======
         kept_coarse,
->>>>>>> nguyenhien
         mut boundaries,
         params,
         why,
@@ -356,11 +344,7 @@ fn plan_with_stations(
         .count();
     // One face for `purpose`: its plan, oriented, with its poles of higher order; or the boundary
     // sides the mesh path's shaping split.
-<<<<<<< HEAD
-    let plan_one = |fi: usize, purpose, boundaries: &[Boundary]| -> Result<(Planned, PlanStats)> {
-=======
     let plan_one = |fi: usize, purpose, boundaries: &[Boundary], may_split: bool| -> Result<(Planned, PlanStats)> {
->>>>>>> nguyenhien
         if let Some(Some(e)) = why.get(fi) {
             return Err(e.clone());
         }
@@ -376,28 +360,18 @@ fn plan_with_stations(
             .iter()
             .find(|(f, _)| *f == fi)
             .map(|(_, why)| why.as_str());
-<<<<<<< HEAD
-        let result = plan_or_fill(
-=======
         let result = plan_or_fill_split(
->>>>>>> nguyenhien
             fi,
             kind(face.parameters()),
             eval,
             &fb.loops,
-<<<<<<< HEAD
-=======
             &fb.lines,
->>>>>>> nguyenhien
             &rules,
             *size,
             fb.reach,
             refused,
             purpose,
-<<<<<<< HEAD
-=======
             may_split && matches!(purpose, Purpose::Display),
->>>>>>> nguyenhien
         );
         // A point whose poles the kernel could not tell refuses the face: nothing is taken for
         // its answer. Read before the plan's own error, which may be a later symptom of it.
@@ -468,9 +442,6 @@ fn plan_with_stations(
                     }
                     None => Purpose::Display,
                 };
-<<<<<<< HEAD
-                plan_one(fi, purpose, &boundaries)
-=======
                 // A display face halves its turned sides in the first round only. One halving
                 // takes the node the chord passed (#33085); a fold left after it is one that more
                 // nodes on that side do not mend either, and each further round plans every face of
@@ -478,7 +449,6 @@ fn plan_with_stations(
                 // took the display plan from 0.28 s to 9 s, against 0.46 s with one round.
                 let may_split = shape.is_none() && round == 0;
                 plan_one(fi, purpose, &boundaries, may_split)
->>>>>>> nguyenhien
             },
         );
         // The new nodes of each edge (curve parameters), in edge order.
@@ -786,11 +756,7 @@ fn plan_with_stations(
                         }),
                         None => Purpose::Display,
                     };
-<<<<<<< HEAD
-                    plan_one(fi, purpose, &boundaries)
-=======
                     plan_one(fi, purpose, &boundaries, false)
->>>>>>> nguyenhien
                 },
             );
             for (&fi, r) in affected.iter().zip(redone) {
@@ -816,10 +782,7 @@ fn plan_with_stations(
     let mut stats = PlanStats {
         unsampled_edges,
         kept_strict,
-<<<<<<< HEAD
-=======
         kept_coarse,
->>>>>>> nguyenhien
         ..PlanStats::default()
     };
     // A face no method plans is left out, named in the stats, and the rest of the body is
@@ -868,22 +831,7 @@ fn plan_with_stations(
         return Err(e);
     }
     // Edges a bound of their sampling stopped, named with how far their chords lie off them.
-<<<<<<< HEAD
-    for (edge, n) in nodes.iter().enumerate() {
-        if let Some((cap, sag, excess)) = n.capped {
-            stats.edges_capped.push(crate::CappedEdge {
-                edge,
-                cap,
-                sag,
-                excess,
-                tol: rules.tol,
-                within: sag <= rules.tol,
-            });
-        }
-    }
-=======
     stats.edges_capped.extend(nodes.iter().enumerate().filter_map(|(edge, n)| capped_edge(edge, n)));
->>>>>>> nguyenhien
     plan.edges = nodes
         .into_iter()
         .map(|n| n.points.into_iter().map(kernel::record_vec3).collect())
@@ -899,8 +847,6 @@ fn plan_with_stations(
     Ok((plan, stats))
 }
 
-<<<<<<< HEAD
-=======
 /// The boundary sides of display plan `fp` on `s` under a triangle turned over against the
 /// surface: its facet faces away from the surface's normal at its middle, by its winding in
 /// (u, v). Each side between two of its boundary nodes is asked to be halved ([`plan_at`] keeps
@@ -952,7 +898,6 @@ fn turned_sides_of(s: &poles::Face, fixed: &[Vec3], uv: &[[f64; 2]], triangles: 
     sides
 }
 
->>>>>>> nguyenhien
 /// The curve parameters on face `f`'s edges where its shaping split boundary sides `sides`:
 /// each side is found as a segment of one of its edges (its two end nodes, either way round),
 /// each fraction along it taken to the same fraction of the segment's parameters. A side on no
@@ -1135,11 +1080,7 @@ pub(crate) fn prepare(
         "edge nodes",
         &jobs,
         solved >= PARALLEL_CURVES || jobs.len() >= PARALLEL_EDGES,
-<<<<<<< HEAD
-        |(e, h)| edges::sample_edge_sized(b, *e, &rules, *h, size_at),
-=======
         |(e, h)| edges::sample_edge_sized(b, *e, &rules, *h, size_at, matches!(purpose, Purpose::Display)),
->>>>>>> nguyenhien
     )
     .into_iter()
     .enumerate()
@@ -1167,9 +1108,6 @@ pub(crate) fn prepare(
             }
         });
     }
-<<<<<<< HEAD
-    let kept_strict = relax_crowded_faces(b, &jobs, &rules, &mut nodes);
-=======
     // Narrow bands are kept open on the display's mesh only: the mesh path (an export) keeps its
     // edges' nodes and its crowded faces' relaxing as they were, with no gap to keep to.
     let (gaps, kept_coarse) = if matches!(purpose, Purpose::Display) {
@@ -1178,7 +1116,6 @@ pub(crate) fn prepare(
         (vec![f64::INFINITY; nodes.len()], Vec::new())
     };
     let kept_strict = relax_crowded_faces(b, &jobs, &rules, &gaps, &mut nodes);
->>>>>>> nguyenhien
     for (ei, e) in split_thin_loops(b, &mut nodes) {
         for &fi in edge_faces.get(ei).map_or(&[][..], Vec::as_slice) {
             if let (Some(slot @ None), Some(f)) = (why.get_mut(fi), faces.get(fi)) {
@@ -1261,10 +1198,7 @@ pub(crate) fn prepare(
         nodes,
         unsampled_edges,
         kept_strict,
-<<<<<<< HEAD
-=======
         kept_coarse,
->>>>>>> nguyenhien
         boundaries,
         params,
         why,
@@ -1347,10 +1281,7 @@ fn boundary(
     let mut out = Boundary {
         loops: Vec::with_capacity(face.loops.len()),
         segments: Vec::with_capacity(face.loops.len()),
-<<<<<<< HEAD
-=======
         lines: Vec::new(),
->>>>>>> nguyenhien
         reach,
     };
     // Each vertex's parameters, from the first edge use of the face to start there, then any
@@ -1536,8 +1467,6 @@ fn boundary(
                     }
                 }
             }
-<<<<<<< HEAD
-=======
             // An edge whose pcurve is a straight line in the evaluator's (u, v): one span of
             // degree 1 on two points, under a map that keeps lines straight.
             let straight = !matches!(map, surface::Params::Meridian(_))
@@ -1546,7 +1475,6 @@ fn boundary(
             if straight {
                 out.lines.push(ep.clone());
             }
->>>>>>> nguyenhien
             end = eq.last().copied();
             ep.pop();
             eq.pop();
@@ -1814,21 +1742,14 @@ fn retraced_sides(b: &brep::Brep, fi: usize, edges: &[brep::OrientedEdge]) -> Ve
 /// A face's boundary loops, and for each loop node the edge segment that starts there: the
 /// edge, and the segment's place along it from its start vertex. `reach`: how near a pole a
 /// point of the face is taken as one (see [`poles::Face::pole`]): the tolerance of a vertex
-<<<<<<< HEAD
-/// of it on a patch side collapsed to within that tolerance, else 0.
-=======
 /// of it on a patch side collapsed to within that tolerance, else 0. `lines`: the nodes of each
 /// edge use whose pcurve is a straight line in (u, v), in loop order, both ends included
 /// ([`ring_on_boundary`]).
->>>>>>> nguyenhien
 #[derive(Default)]
 struct Boundary {
     loops: Vec<seam::Loop>,
     segments: Vec<Vec<(u32, u32)>>,
-<<<<<<< HEAD
-=======
     lines: Vec<Vec<Vec3>>,
->>>>>>> nguyenhien
     reach: f64,
 }
 
@@ -2743,14 +2664,6 @@ fn touch_inverted_cycle(
     best.map(|(_, e, _, snaps)| (e, snaps))
 }
 
-<<<<<<< HEAD
-/// Bounded work for the facet angle: a face whose boundary would get more than
-/// [`size::MAX_ANGLE_BOUNDARY`] segments has its curved edges sampled again at twice the angle,
-/// as often as it takes, down to the tolerance alone (a plate with a thousand small holes is
-/// not worth a hundred times the work to draw each hole round). An edge keeps one set of nodes
-/// for both its faces, at the coarser of their levels, so every rim of a crowded face gets the
-=======
->>>>>>> nguyenhien
 /// Segments an edge loop needs to enclose an area in its face's (u, v).
 const MIN_LOOP_SEGMENTS: usize = 3;
 
@@ -2803,9 +2716,6 @@ fn split_thin_loops(b: &brep::Brep, nodes: &mut [edges::Nodes]) -> Vec<(usize, T
     failed
 }
 
-<<<<<<< HEAD
-/// same share whatever the order of the faces.
-=======
 /// Bounded work for the facet angle: a face whose boundary would get more than
 /// [`size::MAX_ANGLE_BOUNDARY`] segments has the curved edges of its small loops sampled again at
 /// twice the angle, as often as it takes, down to the tolerance alone (a plate with a thousand
@@ -2819,15 +2729,11 @@ fn split_thin_loops(b: &brep::Brep, nodes: &mut [edges::Nodes]) -> Vec<(usize, T
 /// screw's thread, each one loop of 62 helix edges, got chords of about 47 degrees whose sag, 0.66
 /// mm, was the strip's width; 9252 display triangles turned against the surface, against 3229
 /// with the outline kept to the angle, nearly all of them slivers under 0.02 mm2).
->>>>>>> nguyenhien
 fn relax_crowded_faces(
     b: &brep::Brep,
     jobs: &[(usize, f64)],
     rules: &size::Rules,
-<<<<<<< HEAD
-=======
     gaps: &[f64],
->>>>>>> nguyenhien
     nodes: &mut [edges::Nodes],
 ) -> Vec<crate::RefusedEdge> {
     let mut kept = Vec::new();
@@ -2842,10 +2748,7 @@ fn relax_crowded_faces(
             .get(e)
             .is_some_and(|e| !matches!(e.curve, Curve::Line { .. }))
     };
-<<<<<<< HEAD
-=======
     let small = small_loop_edges(b, nodes);
->>>>>>> nguyenhien
     let mut level: Vec<u8> = vec![0; nodes.len()];
     for l in 1..=size::MAX_RELAX {
         let segments = |e: &usize| {
@@ -2857,15 +2760,11 @@ fn relax_crowded_faces(
             .iter()
             .filter(|es| es.iter().map(segments).sum::<usize>() > MAX_ANGLE_BOUNDARY)
             .flatten()
-<<<<<<< HEAD
-            .filter(|e| level.get(**e).copied().unwrap_or(0) < l && curved(**e))
-=======
             .filter(|e| {
                 level.get(**e).copied().unwrap_or(0) < l
                     && curved(**e)
                     && small.get(**e).copied().unwrap_or(false)
             })
->>>>>>> nguyenhien
             .copied()
             .collect();
         crowded.sort_unstable();
@@ -2879,13 +2778,6 @@ fn relax_crowded_faces(
         };
         for e in crowded {
             let Some(&(_, h)) = jobs.get(e) else { continue };
-<<<<<<< HEAD
-            // An edge whose coarser sampling fails keeps the nodes it has (valid, only finer),
-            // named with why.
-            if let Some(slot) = nodes.get_mut(e) {
-                match edges::sample_edge(b, e, &relaxed, h) {
-                    Ok(n) => *slot = n,
-=======
             // A coarser angle lets a chord sag up to the tolerance; on a band narrower than that
             // (a thread's flank) the chords of its two sides would cross and its triangles fold
             // onto each other. Each chord keeps to half the edge's gap to its faces' other edges.
@@ -2904,7 +2796,6 @@ fn relax_crowded_faces(
                         Some(reason) => kept.push(crate::RefusedEdge { edge: e, reason }),
                         None => *slot = n,
                     },
->>>>>>> nguyenhien
                     Err(why) => kept.push(crate::RefusedEdge {
                         edge: e,
                         reason: why.to_string(),
@@ -2919,8 +2810,6 @@ fn relax_crowded_faces(
     kept
 }
 
-<<<<<<< HEAD
-=======
 /// The share of a narrow band's width (see [`keep_narrow_faces_open`]) its edges' chords may sag:
 /// half, so the chords of its two sides, each sagging toward the other, can't cross.
 const NARROW_SHARE: f64 = 1.0 / 2.0;
@@ -3315,7 +3204,6 @@ fn extent(nodes: &[edges::Nodes], es: impl Iterator<Item = usize>) -> f64 {
     if squared.is_finite() { squared.sqrt() } else { 0.0 }
 }
 
->>>>>>> nguyenhien
 /// Twice the signed area of a parameter polygon.
 fn area2(uv: &[[f64; 2]]) -> f64 {
     let n = uv.len();
@@ -3557,8 +3445,6 @@ fn holes_beside_outer(dom: &uv::Domain, loops: &mut [seam::Loop]) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// [`plan_or_fill_split`] for a face that does not ask to split its sides (the tests' entry).
 #[cfg(test)]
 #[allow(clippy::too_many_arguments)]
@@ -3577,7 +3463,6 @@ fn plan_or_fill(
     plan_or_fill_split(fi, kind, s, loops, lines, rules, size, reach, refused, purpose, false)
 }
 
->>>>>>> nguyenhien
 /// One face, planned by [`plan_face`]; a face it refuses because its loops cross in (u, v) is
 /// planned once more leniently (see [`Lenient`]) and named in the stats with the first refusal,
 /// so the defect upstream is still reported. When the lenient fill refuses too, the first
@@ -3585,59 +3470,37 @@ fn plan_or_fill(
 /// boundary still crosses itself after [`untangle`] (two edges meeting tangentially at a cusp,
 /// whose chords cross however often they are halved), filled leniently straight away with that
 /// reason. On the mesh path ([`Purpose::Mesh`]) nothing is filled leniently: the first refusal
-<<<<<<< HEAD
-/// is the error.
-#[allow(clippy::too_many_arguments)]
-fn plan_or_fill(
-=======
 /// is the error. `may_split`: as [`plan_face_split`] takes it.
 #[allow(clippy::too_many_arguments)]
 fn plan_or_fill_split(
->>>>>>> nguyenhien
     fi: usize,
     kind: &str,
     s: &poles::Face,
     loops: &[seam::Loop],
-<<<<<<< HEAD
-=======
     lines: &[Vec<Vec3>],
->>>>>>> nguyenhien
     rules: &size::Rules,
     size: (f64, [f64; 2]),
     reach: f64,
     refused: Option<&str>,
     purpose: Purpose<'_>,
-<<<<<<< HEAD
-=======
     may_split: bool,
->>>>>>> nguyenhien
 ) -> Result<(Planned, PlanStats)> {
     let mut stats = PlanStats::default();
     let strict = match refused {
         Some(why) => Err(unsupported(why.to_string())),
-<<<<<<< HEAD
-        None => plan_face(
-=======
         None => plan_face_split(
->>>>>>> nguyenhien
             fi,
             kind,
             s,
             loops,
-<<<<<<< HEAD
-=======
             lines,
->>>>>>> nguyenhien
             rules,
             size,
             reach,
             &mut stats,
             Lenient::No,
             purpose,
-<<<<<<< HEAD
-=======
             may_split,
->>>>>>> nguyenhien
         ),
     };
     if let Purpose::Mesh(_) = purpose {
@@ -3647,29 +3510,19 @@ fn plan_or_fill_split(
         Ok(fp) => Ok((fp, stats)),
         Err(first) => {
             let mut stats = PlanStats::default();
-<<<<<<< HEAD
-            match plan_face(
-=======
             match plan_face_split(
->>>>>>> nguyenhien
                 fi,
                 kind,
                 s,
                 loops,
-<<<<<<< HEAD
-=======
                 lines,
->>>>>>> nguyenhien
                 rules,
                 size,
                 reach,
                 &mut stats,
                 Lenient::Yes,
                 purpose,
-<<<<<<< HEAD
-=======
                 may_split,
->>>>>>> nguyenhien
             ) {
                 Ok(fp) => {
                     stats.lenient.push(RefusedFace {
@@ -4163,15 +4016,9 @@ fn ring_off_boundary(
     fixed: &[Vec3],
     ranges: &[std::ops::Range<usize>],
 ) -> Vec<SplitSide> {
-<<<<<<< HEAD
-    let (Some(&c0), Some(&cm)) = (cap.copies.first(), cap.copies.last()) else {
-        return Vec::new();
-    };
-=======
     if cap.copies.is_empty() {
         return Vec::new();
     }
->>>>>>> nguyenhien
     let (Some(&a), Some(&b)) = (uvs.get(cap.before), uvs.get(cap.after)) else {
         return Vec::new();
     };
@@ -4228,8 +4075,6 @@ fn ring_off_boundary(
     if !cuts {
         return Vec::new();
     }
-<<<<<<< HEAD
-=======
     into_pole(cap, fixed)
 }
 
@@ -4239,7 +4084,6 @@ fn into_pole(cap: &PoleCap, fixed: &[Vec3]) -> Vec<SplitSide> {
     let (Some(&c0), Some(&cm)) = (cap.copies.first(), cap.copies.last()) else {
         return Vec::new();
     };
->>>>>>> nguyenhien
     let (Some(&first), Some(&last), Some(&before), Some(&after)) = (
         fixed.get(c0),
         fixed.get(cm),
@@ -4262,8 +4106,6 @@ fn into_pole(cap: &PoleCap, fixed: &[Vec3]) -> Vec<SplitSide> {
     ]
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the ring of `cap` (straight in (u, v) from the node before the pole to the one after
 /// it) runs along the face's boundary by construction: the boundary from the node after the pole
 /// round to the one before it (the way that does not pass the pole) is one straight side of the
@@ -4309,7 +4151,6 @@ fn ring_on_boundary(
     lines.contains(&chain)
 }
 
->>>>>>> nguyenhien
 /// The inner nodes of the ring of `cap`: the line in (u, v) from the boundary node before the
 /// pole to the one after it (both ends count among its segments: a seam's two nodes are its
 /// ends, one point), divided evenly by the turn round the pole in 3D, not by its parameter (a
@@ -4611,26 +4452,15 @@ fn mesh_seeds(
     (seeds, whole)
 }
 
-<<<<<<< HEAD
-/// One face: boundary loops in 3D (shared edge nodes) to parameters and triangles.
-/// `size`: the face's target side length (mm) and the surface's mean speed along u and v.
-/// `reach`: how near a pole a point is taken as one ([`Boundary::reach`]). `lenient`: the last resort
-/// for a face no method could plan (see [`Lenient`]). `purpose`: on the mesh path every face goes
-/// to constrained Delaunay ([`cdt::mesh`]), however it suits a cheaper layout.
-=======
 /// [`plan_face_split`] for a face that does not ask to split its sides (the tests' entry).
 #[cfg(test)]
->>>>>>> nguyenhien
 #[allow(clippy::too_many_arguments)]
 fn plan_face(
     fi: usize,
     kind: &str,
     s: &poles::Face,
     loops: &[seam::Loop],
-<<<<<<< HEAD
-=======
     lines: &[Vec<Vec3>],
->>>>>>> nguyenhien
     rules: &size::Rules,
     size: (f64, [f64; 2]),
     reach: f64,
@@ -4638,8 +4468,6 @@ fn plan_face(
     lenient: Lenient,
     purpose: Purpose<'_>,
 ) -> Result<Planned> {
-<<<<<<< HEAD
-=======
     plan_face_split(fi, kind, s, loops, lines, rules, size, reach, stats, lenient, purpose, false)
 }
 
@@ -4665,7 +4493,6 @@ fn plan_face_split(
     purpose: Purpose<'_>,
     may_split: bool,
 ) -> Result<Planned> {
->>>>>>> nguyenhien
     let tol = rules.tol;
     let (h, speed) = size;
     // The memory bounds that limit this face, if any ([`crate::Cap`]).
@@ -4738,10 +4565,7 @@ fn plan_face_split(
             h,
             turn: rules.turn,
             scale: speed,
-<<<<<<< HEAD
-=======
             strays: None,
->>>>>>> nguyenhien
         };
         let fill = cdt::Fill {
             seeds: &seeds,
@@ -4801,13 +4625,6 @@ fn plan_face_split(
                         ring_segments(turn, ring_angle),
                     );
                     let far = ring_too_far(cap, &fixed, reach);
-<<<<<<< HEAD
-                    Ok(if far.is_empty() {
-                        ring_off_boundary(cap, &uvs, &fixed, &ranges)
-                    } else {
-                        far
-                    })
-=======
                     if !far.is_empty() {
                         return Ok(far);
                     }
@@ -4826,7 +4643,6 @@ fn plan_face_split(
                             off
                         },
                     )
->>>>>>> nguyenhien
                 })
                 .collect::<std::result::Result<Vec<Vec<SplitSide>>, String>>()
                 .map_err(|why| fail(&why))?
@@ -4904,9 +4720,6 @@ fn plan_face_split(
             return Err(fail("a loop's node is missing"));
         }
         let mpolys: Vec<&[[f64; 2]]> = mranges.iter().filter_map(|r| muv.get(r.clone())).collect();
-<<<<<<< HEAD
-        let (seeds, whole) = mesh_seeds(s, bbox, h, &mpolys, fast, &pos, shape.size_at);
-=======
         // A ball asked for no size function or facet angle is seeded at the side its chord asks for, so there is
         // next to nothing left to refine; any other surface by the lattice.
         let rings: Vec<(Vec3, f64, f64)> = caps
@@ -4936,34 +4749,25 @@ fn plan_face_split(
             Some((_, seeds)) => (seeds, true),
             None => mesh_seeds(s, bbox, h, &mpolys, fast, &pos, shape.size_at),
         };
->>>>>>> nguyenhien
         let eval = |u: f64, v: f64| {
             s.derivs(u, v).map(crate::vec::k3)
                 .map(|(p, su, sv)| (p, su.cross(sv).normalized()))
         };
-<<<<<<< HEAD
-=======
         // A ball has nothing between its points that their middle does not show.
         let knot_lines = ball.is_none().then(|| knots::KnotLines::of(s));
         let strays = |side: [[f64; 2]; 2], ends: [Vec3; 2]| {
             let at = |q: [f64; 2]| s.derivs(q[0], q[1]).map(crate::vec::k3).map(|d| d.0);
             knot_lines.as_ref()?.strays(at, side, ends, tol)
         };
->>>>>>> nguyenhien
         let sag = cdt::Sag {
             eval: &eval,
             tol,
             h,
             turn: rules.turn,
             scale: fast,
-<<<<<<< HEAD
-        };
-        let meshed = cdt::mesh(&muv, &mranges, &seeds, &sag, shape.size_at, MAX_MESH_REFINE)
-=======
             strays: Some(&strays),
         };
         let meshed = cdt::mesh(&muv, &mranges, &seeds, &sag, shape.size_at, refine)
->>>>>>> nguyenhien
             .ok_or_else(|| fail("boundary crosses itself"))?;
         let mut limits: Vec<crate::ShapeLimit> = Vec::new();
         if !whole {
@@ -5029,8 +4833,6 @@ fn plan_face_split(
             Sides::Exhausted => Some(crate::ShapeLimit::Rounds),
             Sides::EdgeNodes => Some(crate::ShapeLimit::EdgeNodes),
         };
-<<<<<<< HEAD
-=======
         // How far a flat point lies off the surface: from the point of its parameters, or off a ball
         // itself, where those of a side's middle lie beside it near a pole, not under it.
         let off = |q: [f64; 2], x: Vec3| match ball {
@@ -5041,7 +4843,6 @@ fn plan_face_split(
             Some(ball) => ball.depth(a, b, c),
             None => off(q, (a + b + c) * (1.0 / 3.0)),
         };
->>>>>>> nguyenhien
         // A curved face refined to the chord alone (#25950): no angle to reach, so no triangle
         // is split for being sharp and no side for being encroached on.
         let chord_only = !planar && shape.curved == crate::CurvedFaces::Chord;
@@ -5053,12 +4854,9 @@ fn plan_face_split(
             budget: MAX_MESH_REFINE.saturating_sub(meshed.extra.len()),
             whole: whole_sides,
             project: &project,
-<<<<<<< HEAD
-=======
             off: &off,
             middle_off: &middle_off,
             strays: &strays,
->>>>>>> nguyenhien
         };
         // Shaped whole: the fans kept as they are, the rings split in the face where they must,
         // the face's own boundary sides on their edges.
@@ -5100,21 +4898,6 @@ fn plan_face_split(
     } else {
         // The face's grid lines, divided only as far as a layout reads them. The bound that thins
         // them is named whether one does or not; a plane's boundary alone has none to name.
-<<<<<<< HEAD
-        let mut division = division::Division::new(s, bbox, rules, h);
-        if !bare && let Some(cap) = division.thin(&uvs) {
-            caps.push(cap);
-        }
-        let structured = match (
-            ranges.len(),
-            if seamed || bare {
-                None
-            } else {
-                grid::quad(&uvs)
-            },
-        ) {
-            (1, Some(q)) => {
-=======
         let quad = if ranges.len() == 1 && !seamed && !bare {
             grid::quad(&uvs)
         } else {
@@ -5131,7 +4914,6 @@ fn plan_face_split(
         }
         let structured = match quad {
             Some(q) => {
->>>>>>> nguyenhien
                 // Interior lines: the boundary's own where opposite sides agree (refined where the
                 // surface turns more between them inside the face), else the division.
                 let lines = |d: usize| {
@@ -5167,11 +4949,6 @@ fn plan_face_split(
                         &grid::interior(lu, bbox[0]),
                         &grid::interior(lv, bbox[1]),
                     )
-<<<<<<< HEAD
-                })
-            }
-            _ => None,
-=======
                     .or_else(|| {
                         grid::structured(
                             &uvs,
@@ -5183,7 +4960,6 @@ fn plan_face_split(
                 })
             }
             None => None,
->>>>>>> nguyenhien
         };
         let structured = match structured {
             // A flat face with no size asked of it is its boundary alone (the Delaunay below).
@@ -5309,8 +5085,6 @@ fn plan_face_split(
                 Purpose::Mesh(_) => uv::domain(s).period,
             },
         };
-<<<<<<< HEAD
-=======
         // A display face that may split its turned sides asks for the split before its sag
         // refinement: the refinement keeps the boundary and so cannot mend a turned side, and
         // the plan is thrown away when the face asks (it is planned again with the side's new
@@ -5322,7 +5096,6 @@ fn plan_face_split(
                 return Ok(Planned::Split(sides));
             }
         }
->>>>>>> nguyenhien
         let refinement = sag::refine(s, tol, &poles, &fixed, &mut all, &mut triangles, limits);
         if refinement.capped {
             caps.push(crate::Cap::Refine);
@@ -5373,8 +5146,6 @@ fn plan_face_split(
             });
         }
     }
-<<<<<<< HEAD
-=======
     // A display triangle turned over on a boundary side: the side's chord passes beyond a node
     // inside the face (a strip narrower than the chord's sag, #33085), which no flip mends,
     // since a boundary side has one triangle. The side is halved on its edge, so both faces
@@ -5387,7 +5158,6 @@ fn plan_face_split(
             return Ok(Planned::Split(sides));
         }
     }
->>>>>>> nguyenhien
     // Both evaluators take a closed spline's parameters inside its active interval.
     for q in &mut all {
         *q = s.wrap(*q);
@@ -5603,10 +5373,7 @@ fn plan_pieces(f: &Region) -> Option<(Vec<[f64; 2]>, Vec<[u32; 3]>)> {
                     h: f.h,
                     turn: f.rules.turn,
                     scale: f.speed,
-<<<<<<< HEAD
-=======
                     strays: None,
->>>>>>> nguyenhien
                 };
                 cdt::triangulate(
                     &luv,

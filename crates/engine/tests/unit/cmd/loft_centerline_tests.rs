@@ -1,11 +1,7 @@
 //! A centerline through solid.loft (#20229): circles lofted along an arc make that part of a
 //! torus, checked against its closed-form volume; the centerline is saved with the feature; and
-<<<<<<< HEAD
-//! what a centerline cannot be, or cannot yet be combined with, is refused.
-=======
 //! what a centerline cannot be, or cannot yet be combined with, is refused. surface.loft takes a
 //! centerline too (#7754): the walls of the same loft, checked against the torus's area.
->>>>>>> nguyenhien
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -13,10 +9,7 @@ use std::f64::consts::PI;
 
 use serde_json::{Value, json};
 use solidcraft_doc::{FeatureKind, SweepRail};
-<<<<<<< HEAD
-=======
 use solidcraft_geom::Vec3Geom;
->>>>>>> nguyenhien
 
 use crate::Session;
 
@@ -155,8 +148,6 @@ fn a_single_rail_through_the_sections_middles_is_followed_as_the_centerline() {
     assert!((guided_volume - want).abs() > 1e-2 * want, "the guide rail was followed as a centerline: {guided_volume}");
 }
 
-<<<<<<< HEAD
-=======
 /// The issue's command sequence, including the two planes normal to a fit-point spline.
 fn fit_point_centerline(end_radius: f64) -> Session {
     let mut s = crate::session();
@@ -255,7 +246,6 @@ fn circles_loft_along_a_spline_that_bends_both_ways() {
     assert!(check.ok(), "{check:?}");
 }
 
->>>>>>> nguyenhien
 /// Breaking the centerline's curve keeps the loft along the whole of it.
 #[test]
 fn a_broken_centerline_curve_is_still_followed_whole() {
@@ -273,8 +263,6 @@ fn a_broken_centerline_curve_is_still_followed_whole() {
     let built = volume(&s, "Elbow");
     assert!((built - want).abs() < 1e-3 * want, "volume {built} vs {want}");
 }
-<<<<<<< HEAD
-=======
 
 fn area(s: &Session, body: &str) -> f64 {
     solidcraft_kernel::measure(&s.world_state().unwrap().body(body).unwrap().body).unwrap().area
@@ -447,4 +435,3 @@ fn a_surface_loft_follows_a_3d_spline() {
     assert!((built - want).abs() < 1e-3 * want, "area {built} vs {want}");
     surface_loft(&mut s, ["Start", "End"], "Back", json!({"centerline": {"sketch": "Space", "curves": [bent_back]}})).unwrap();
 }
->>>>>>> nguyenhien

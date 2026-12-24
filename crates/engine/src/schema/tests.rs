@@ -748,14 +748,11 @@ fn the_profiles_schema_matches_the_contract() {
     ] {
         assert_eq!(conforms(root, node, &v), accepted(&v), "{v}");
     }
-<<<<<<< HEAD
-=======
     for count in [0, 133, 1024, 1025] {
         let v = json!({"type":"sided_curves", "loops":vec![json!([{"curve":"c1","side":"inside"}]); count]});
         assert_eq!(accepted(&v), (1..=1024).contains(&count), "{count} sided profiles");
         assert_eq!(conforms(root, node, &v), accepted(&v), "{count} sided profiles");
     }
->>>>>>> nguyenhien
     // An index is bounded to what the helper reads as a u64. (`conforms` refuses 2^64 above on
     // type alone, so the bound itself is checked here.)
     let index = |b: &Value| b.get("type") == Some(&json!("integer"));
@@ -1340,14 +1337,6 @@ fn revolve_axes_match_the_axis_reader() {
 /// Revolve's `direction` and `convention` take what the handler reads, and its `to` is a point.
 #[test]
 fn revolve_keywords_match_the_handler() {
-<<<<<<< HEAD
-    for (v, accepted) in
-        [(json!("symmetric"), true), (json!("SYMMETRIC"), true), (json!(" symmetric"), false), (json!("negative"), false), (json!(true), false)]
-    {
-        assert_eq!(parse::<RevolveDirection>(v.clone()).is_some(), accepted, "{v}");
-        let schema = input_schema_for::<RevolveDirection>();
-        assert_eq!(conforms(schema.as_value(), schema.as_value(), &v), accepted && v == json!("symmetric"), "schema {v}");
-=======
     for (v, accepted) in [
         (json!("symmetric"), true),
         (json!("SYMMETRIC"), true),
@@ -1360,7 +1349,6 @@ fn revolve_keywords_match_the_handler() {
         assert_eq!(parse::<RevolveDirection>(v.clone()).is_some(), accepted, "{v}");
         let schema = input_schema_for::<RevolveDirection>();
         assert_eq!(conforms(schema.as_value(), schema.as_value(), &v), accepted && (v == json!("symmetric") || v == json!("positive")), "schema {v}");
->>>>>>> nguyenhien
     }
     for (v, accepted) in [
         (json!("sketch_normal"), true),

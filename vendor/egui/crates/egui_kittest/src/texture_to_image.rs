@@ -1,9 +1,4 @@
 use core::iter;
-<<<<<<< HEAD
-use core::mem::size_of;
-use egui_wgpu::wgpu;
-=======
->>>>>>> nguyenhien
 use egui_wgpu::wgpu::{Device, Extent3d, Queue, Texture};
 use image::RgbaImage;
 use std::sync::mpsc::channel;
@@ -64,15 +59,7 @@ pub(crate) fn texture_to_image(device: &Device, queue: &Queue, texture: &Texture
     let data = buffer_slice
         .get_mapped_range()
         .expect("Failed to get mapped range");
-<<<<<<< HEAD
-    let data = data
-        .chunks_exact(buffer_dimensions.padded_bytes_per_row)
-        .flat_map(|row| row.iter().take(buffer_dimensions.unpadded_bytes_per_row))
-        .copied()
-        .collect::<Vec<_>>();
-=======
     let data = buffer_dimensions.unpad(&data);
->>>>>>> nguyenhien
 
     RgbaImage::from_raw(texture.width(), texture.height(), data).expect("Failed to create image")
 }
@@ -96,8 +83,6 @@ impl BufferDimensions {
             padded_bytes_per_row,
         }
     }
-<<<<<<< HEAD
-=======
 
     /// Copy the rows out of the padded buffer, dropping the padding.
     ///
@@ -133,5 +118,4 @@ mod tests {
         assert_eq!(dimensions.unpad(&data), expected);
         assert_eq!(expected.len(), 3 * 4 * 2);
     }
->>>>>>> nguyenhien
 }

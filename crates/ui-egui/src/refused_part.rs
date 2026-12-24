@@ -107,15 +107,6 @@ fn why_key(part: &RefusedPart) -> &'static str {
 
 /// Ring `body`'s refused `face` in the viewport while this is called each frame.
 pub(crate) fn ring(app: &mut SolveApp, body: &str, face: usize) {
-<<<<<<< HEAD
-    if !app.viewport.refused_ring_next.iter().any(|(b, f)| b == body && *f == face) {
-        app.viewport.refused_ring_next.push((body.to_string(), face));
-    }
-}
-
-/// The faces asked for last frame are the ones ringed now; a change is drawn at once.
-pub(crate) fn next_frame(app: &mut SolveApp, ctx: &egui::Context) {
-=======
     ask(app, body, face, false);
 }
 
@@ -144,7 +135,6 @@ pub(crate) fn next_frame(app: &mut SolveApp, ctx: &egui::Context) {
     if !std::mem::take(&mut app.viewport.refused_ring_drawn) {
         return;
     }
->>>>>>> nguyenhien
     let next = std::mem::take(&mut app.viewport.refused_ring_next);
     if next != app.viewport.refused_ring {
         app.viewport.refused_ring = next;
@@ -152,19 +142,12 @@ pub(crate) fn next_frame(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
-<<<<<<< HEAD
-/// Repair the part with the command's defaults (it says why when nothing applies).
-pub(crate) fn repair(app: &mut SolveApp, body: &str) {
-    if let Err(e) = app.run(REPAIR, json!({ "body": body })) {
-        app.set_status(e, true);
-=======
 /// Repair the part with the command's defaults (it says why when nothing applies). The repair
 /// checks and heals the whole part, which takes seconds on a large import: it computes off the
 /// window thread when it takes a while, with a Cancel, as a history change does (#34348).
 pub(crate) fn repair(app: &mut SolveApp, body: &str) {
     if let Err(e) = app.run_heavy(REPAIR, json!({ "body": body })) {
         app.set_status(crate::friendly_error(REPAIR, &e), true);
->>>>>>> nguyenhien
     }
 }
 
@@ -201,8 +184,6 @@ mod tests {
         assert_eq!(text, "Couldn't change Plate. One of its flat faces can't be used for modeling.");
         assert!(!text.contains("SMLib") && !text.contains("SM_ERR"), "{text}");
     }
-<<<<<<< HEAD
-=======
 
     /// A frame whose layout runs twice, the pointer on one row in the first pass and another in the
     /// second, rings the second row's face alone, never both for a frame; and the app's logic run
@@ -266,5 +247,4 @@ mod tests {
         output.textures_delta.clear();
         assert_eq!(h.app.viewport.refused_ring, vec![("Post".to_string(), 3, true), ("Bracket".to_string(), 0, false)]);
     }
->>>>>>> nguyenhien
 }

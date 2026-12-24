@@ -1280,10 +1280,6 @@ pub fn bspline_closest(
     }
     let delta = q - best.pt;
     let d = det::hypot(delta.x, delta.y);
-<<<<<<< HEAD
-    let signed_dist = if cross2(best.d1, delta) >= 0.0 { d } else { -d };
-=======
->>>>>>> nguyenhien
     let t_len = det::hypot(best.d1.x, best.d1.y);
     let is_interior =
         periodic || (best.u > u_min + 1e-7 * domain_len && best.u < u_max - 1e-7 * domain_len);
@@ -1294,8 +1290,6 @@ pub fn bspline_closest(
     let at_right_c0 = (span_hi - best.u).abs() <= span_eps
         && (knot(best.span + k) - knot(best.span + 1)).abs() <= 1e-12;
     let smooth_c1 = !at_left_c0 && !at_right_c0;
-<<<<<<< HEAD
-=======
     // The tangent of span `s` at its end (`at_end`) or start.
     let span_tangent = |s: usize, at_end: bool| -> Option<Vec2> {
         let u = knot(if at_end { s + 1 } else { s });
@@ -1356,7 +1350,6 @@ pub fn bspline_closest(
         _ => cross2(best.d1, delta) >= 0.0,
     };
     let signed_dist = if on_left { d } else { -d };
->>>>>>> nguyenhien
     let ortho_ok = t_len > 1e-12 && dot2(delta, best.d1).abs() <= 1e-6 * t_len * (1.0 + d);
     let normal = if t_len > 1e-12 {
         Vec2::new(-best.d1.y / t_len, best.d1.x / t_len)
@@ -1545,8 +1538,6 @@ mod tests {
         assert!(natural_spans(&vec![Vec2::ZERO; MAX_CONTROLS + 1]).is_err());
     }
 
-<<<<<<< HEAD
-=======
     /// #33568: at a corner the sign was that of the tangent of whichever span was searched
     /// first. The foot of (7.351, 1.229) on this degree-1 spline is the vertex (5.294, 0.515),
     /// where the line turns left by about 150 degrees: the point is outside the bend, on the
@@ -1604,7 +1595,6 @@ mod tests {
         assert_eq!(hit.signed_dist, 0.0009765625, "{hit:?}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn bspline_closest_retains_narrow_spans_and_all_subspan_minima() {
         // CodeRabbit #26025 finding 1: a strictly increasing span narrower than 1e-15 must not be

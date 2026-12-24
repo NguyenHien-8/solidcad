@@ -97,8 +97,6 @@
     "drawing_export.batch_requires_folder": "导出所选图纸页需要目标文件夹。",
     "ui.drawing_export.selected_note": "每个所选图纸页都会作为单独的文件保存到目标文件夹。",
     "ui.drawing_export.selected_sheets": "所选图纸页"
-<<<<<<< HEAD
-=======
   },
   "uk": {
     "drawing_export.batch_cancelled": "Експорт скасовано. Записано {done} з {total} файлів.",
@@ -111,6 +109,5 @@
     "drawing_export.batch_requires_folder": "Для експорту вибраних аркушів потрібна папка призначення.",
     "ui.drawing_export.selected_note": "Кожен вибраний аркуш записується як окремий файл у папку призначення.",
     "ui.drawing_export.selected_sheets": "Вибрані аркуші"
->>>>>>> nguyenhien
   }
 }

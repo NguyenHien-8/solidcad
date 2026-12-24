@@ -120,8 +120,6 @@ fn section_plane_replies_have_no_negative_zero() {
     assert!(signed.is_empty(), "negative zero in a section reply: {signed:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// A plane the session already holds with a negative zero in its normal (a section saved before
 /// the new planes were cleaned of it) is read with plain zeros in every reply that lists it: the
 /// list of planes, and the state the plane kept as a saved section reports.
@@ -146,7 +144,6 @@ fn a_stored_section_planes_negative_zero_is_not_in_the_replies() {
     assert!(signed.is_empty(), "negative zero in a stored plane's reply: {signed:?} of {r}");
 }
 
->>>>>>> nguyenhien
 /// Refs #6206: mirror both a revolve and its rectangular pattern, rather than substituting
 /// two unrelated extrudes. Each annular cylinder has volume π(4² − 2²) × 4 = 48π.
 #[test]
@@ -914,8 +911,6 @@ fn an_offset_face_naming_its_body_is_mirrored_where_that_body_is_now() {
     assert!((m.volume - 41_600.0).abs() < 1e-3, "{}", m.volume);
     assert!((m.bbox.min.x - 18.0).abs() < 1e-6 && (m.bbox.max.x - 122.0).abs() < 1e-6, "{:?}", m.bbox);
 }
-<<<<<<< HEAD
-=======
 
 /// #32727: a Mirror of a Mirror of a body Pattern whose seed alone is moved between the two
 /// Mirrors must copy where the inner Mirror placed its bodies, not where the seed is now.
@@ -1008,4 +1003,3 @@ fn a_nested_mirror_after_a_seed_move_saved_by_0_65_0_says_it_came_out_differentl
     let rebuilt = outer_centres(&opened);
     assert!((rebuilt[0] - 10.0).abs() < 1e-6 && (rebuilt[1] - 30.0).abs() < 1e-6, "after Undo, outer copies sit at [10, 30]: {rebuilt:?}");
 }
->>>>>>> nguyenhien

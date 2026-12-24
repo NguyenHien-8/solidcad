@@ -12,8 +12,6 @@ fn folder_name_counts(app: &SolveApp) -> std::collections::BTreeMap<&str, usize>
     counts
 }
 
-<<<<<<< HEAD
-=======
 /// A placement keeps its numeric column key even when renamed. Only names shared
 /// by several placements need the id in the picker and the header.
 fn occurrence_names(app: &SolveApp) -> std::collections::BTreeMap<u64, String> {
@@ -66,7 +64,6 @@ fn parameter_header(tb: &super::Table, name: &str) -> String {
     tb.parameter_labels.get(name).filter(|_| crate::params_dialog::auto_name(name)).map_or(name, String::as_str).to_owned()
 }
 
->>>>>>> nguyenhien
 /// The Configurations table, its rules and errors.
 pub(super) fn configurations_rows(
     app: &mut SolveApp,
@@ -82,12 +79,6 @@ pub(super) fn configurations_rows(
     let revision = app.session.revision;
     // ... and when what the configurations' last rebuilds left wrong changes, which leaves the
     // revision as it was: Rebuild All, also when it finishes in the background (#28994).
-<<<<<<< HEAD
-    let shown_at = (revision, app.session.config_problems_stamp());
-    if rule_editor.table.as_ref().is_none_or(|shown| shown.0 != shown_at) {
-        let value = app.session.execute("config.table", &json!({})).unwrap_or(Value::Null);
-        let tb = with_units(app, table(&value));
-=======
     // Its labels are in the app's language, so another language makes them again.
     let shown_at = (revision, app.session.config_problems_stamp(), solidcraft_ui_text::language());
     if rule_editor.table.as_ref().is_none_or(|shown| shown.0 != shown_at) {
@@ -95,7 +86,6 @@ pub(super) fn configurations_rows(
         let mut tb = with_units(app, table(&value));
         tb.occurrence_names = occurrence_names(app);
         tb.parameter_labels = parameter_labels(app);
->>>>>>> nguyenhien
         rule_editor.table = Some(std::sync::Arc::new((shown_at, value, tb)));
     }
     let Some(shown) = rule_editor.table.clone() else { return };
@@ -114,10 +104,7 @@ pub(super) fn configurations_rows(
                 .filter(|_| matches!(kind, "component_appearance" | "face_appearance"))
                 .map(str::to_string)
                 .unwrap_or_else(|| match kind {
-<<<<<<< HEAD
-=======
                     "param" => parameter_header(tb, name),
->>>>>>> nguyenhien
                     "material" => format!("{}: {name}", solidcraft_ui_text::tr_label("Material")),
                     "appearance" => format!("{}: {name}", solidcraft_ui_text::tr_label("Appearance")),
                     "suppress" => {
@@ -139,11 +126,8 @@ pub(super) fn configurations_rows(
                             .map_or(name, |joint| joint.name.as_str());
                         format!("{}: {joint_name}", tr!("config.suppress_joint"))
                     }
-<<<<<<< HEAD
-=======
                     "suppress_occurrence" => occurrence_header(tb, name),
                     "suppress_weld" => tr!("config.suppress_weld", name = name),
->>>>>>> nguyenhien
                     "suppress_folder" => {
                         let folder_label = app
                             .session
@@ -208,11 +192,7 @@ pub(super) fn configurations_rows(
                 } else {
                     match tb.columns.get(index - 1).map(|column| column_parts(column).0) {
                         Some("param") => 0.9,
-<<<<<<< HEAD
-                        Some("suppress" | "suppress_joint" | "suppress_folder") => 1.1,
-=======
                         Some("suppress" | "suppress_joint" | "suppress_occurrence" | "suppress_folder" | "suppress_weld") => 1.1,
->>>>>>> nguyenhien
                         Some("material") => 1.2,
                         _ => 1.3,
                     }
@@ -244,11 +224,7 @@ pub(super) fn configurations_rows(
     let swapped = ui
         .horizontal(|ui| {
             let mut swapped = ui.ctx().data_mut(|m| m.get_persisted::<bool>(swapped_id())).unwrap_or(false);
-<<<<<<< HEAD
-            column_menu(app, ui, error, &tb.columns, rule_editor, swapped);
-=======
             column_menu(app, ui, error, tb, rule_editor, swapped);
->>>>>>> nguyenhien
             let toggle = ui_kit::checkbox(ui, tr!("config.as_columns"), &mut swapped);
             crate::scenario::publish_handle("config:as_columns", toggle.rect.center());
             if toggle.changed() {
@@ -377,11 +353,7 @@ pub(super) fn configurations_rows(
                                             .unwrap_or_default()
                                     });
                                     let (kind, _) = column_parts(column);
-<<<<<<< HEAD
-                                    if matches!(kind, "suppress" | "suppress_joint" | "suppress_folder") {
-=======
                                     if matches!(kind, "suppress" | "suppress_joint" | "suppress_occurrence" | "suppress_folder" | "suppress_weld") {
->>>>>>> nguyenhien
                                         let (response, toggled) = suppress_box(ui, column, &value);
                                         crate::scenario::publish_handle(&format!("config:new:cell:{column}"), response.rect.center());
                                         if let Some(on) = toggled {
@@ -457,16 +429,11 @@ pub(super) fn configurations_rows(
         let names: Vec<String> = missed
             .iter()
             .map(|key| match column_parts(key) {
-<<<<<<< HEAD
-                ("suppress", name) => format!("{} {name}", solidcraft_ui_text::tr_label("Suppress")),
-                ("suppress_joint", name) => format!("{} {name}", tr!("config.suppress_joint")),
-=======
                 ("param", name) => parameter_header(tb, name),
                 ("suppress", name) => format!("{} {name}", solidcraft_ui_text::tr_label("Suppress")),
                 ("suppress_joint", name) => format!("{} {name}", tr!("config.suppress_joint")),
                 ("suppress_occurrence", name) => occurrence_header(tb, name),
                 ("suppress_weld", name) => tr!("config.suppress_weld", name = name),
->>>>>>> nguyenhien
                 ("suppress_folder", name) => tr!("config.suppress_folder", name = name),
                 (_, name) => name.to_owned(),
             })
@@ -535,15 +502,12 @@ fn swapped_id() -> egui::Id {
 /// Remove `column` (a column key) from the table.
 fn remove_column(app: &mut SolveApp, error: &mut Option<String>, column: &str) {
     let (kind, name) = column_parts(column);
-<<<<<<< HEAD
-=======
     if kind == "suppress_occurrence"
         && let Ok(id) = name.parse::<u64>()
     {
         *error = app.run("config.column", json!({"occurrence": id, "delete": true})).err();
         return;
     }
->>>>>>> nguyenhien
     if kind == "suppress_folder" {
         let id = app
             .session
@@ -560,8 +524,6 @@ fn remove_column(app: &mut SolveApp, error: &mut Option<String>, column: &str) {
         *error = app.run("config.column", json!({"folder": id, "delete": true})).err();
         return;
     }
-<<<<<<< HEAD
-=======
     if kind == "suppress_weld" {
         let id = app.session.doc.configs.columns.iter().find_map(|c| match c {
             solidcraft_engine::doc::config::Column::SuppressWeld(id) if app.session.doc.config_key(c) == column => Some(*id),
@@ -573,7 +535,6 @@ fn remove_column(app: &mut SolveApp, error: &mut Option<String>, column: &str) {
         };
         return;
     }
->>>>>>> nguyenhien
     if kind == "suppress" {
         // By id: the name may be shared by another feature, and then the key holds the id.
         let id = app
@@ -650,18 +611,11 @@ fn column_menu(
     app: &mut SolveApp,
     ui: &mut egui::Ui,
     error: &mut Option<String>,
-<<<<<<< HEAD
-    columns: &[String],
-    rule_editor: &mut configuration_rules_ui::Editor,
-    swapped: bool,
-) {
-=======
     tb: &super::Table,
     rule_editor: &mut configuration_rules_ui::Editor,
     swapped: bool,
 ) {
     let columns = &tb.columns;
->>>>>>> nguyenhien
     let run = |app: &mut SolveApp, error: &mut Option<String>, id: &str, params: Value| {
         *error = app.run(id, params).err();
     };
@@ -669,13 +623,9 @@ fn column_menu(
     let mut options: Vec<(String, Value)> = Vec::new();
     for p in app.session.doc.all_param_exprs() {
         if !columns.contains(&format!("param:{}", p.0)) {
-<<<<<<< HEAD
-            options.push((format!("{} (parameter)", p.0), json!({ "param": p.0 })));
-=======
             // A feature's input or a sketch dimension says which: "d7" alone doesn't.
             let label = tb.parameter_labels.get(&p.0).cloned().unwrap_or_else(|| format!("{} (parameter)", p.0));
             options.push((label, json!({ "param": p.0 })));
->>>>>>> nguyenhien
         }
     }
     for f in &app.session.doc.features {
@@ -727,8 +677,6 @@ fn column_menu(
     let face_appearance = solidcraft_ui_text::tr_label("Face Appearance");
     let filter_handle = if swapped { "dialog:menu:Add Row:filter" } else { "dialog:menu:Add Column:filter" };
     let draw_menu = |ui: &mut egui::Ui| {
-<<<<<<< HEAD
-=======
         // Only build the placement choices while the menu is open. Include suppressed
         // placements too, so another row can keep them in the assembly.
         let listed: std::collections::BTreeSet<_> = columns.iter().map(String::as_str).collect();
@@ -738,7 +686,6 @@ fn column_menu(
                 options.push((tr!("config.add_suppress_occurrence", name = name), json!({"occurrence":id})));
             }
         }
->>>>>>> nguyenhien
         // A design has many parameters, features and bodies: a filter narrows the list as the
         // Parameters dialog's does. It takes focus as the menu opens, so typing filters at once.
         let search = ui_kit::menu_filter(ui, ui.make_persistent_id("config_column_filter"), filter, "Filter");
@@ -852,11 +799,8 @@ fn column_menu(
                     json!({ "features": [n] })
                 } else if let Some(n) = p.get("joint") {
                     json!({ "joints": [n] })
-<<<<<<< HEAD
-=======
                 } else if let Some(n) = p.get("occurrence") {
                     json!({ "occurrences": [n] })
->>>>>>> nguyenhien
                 } else if let Some(n) = p.get("folder") {
                     json!({ "folders": [n] })
                 } else if let Some(n) = p.get("material") {
@@ -1069,11 +1013,7 @@ fn value_cell(
     };
     let tab_target = [ui_kit::CellKey::Next, ui_kit::CellKey::Previous].into_iter().any(|key| goes(key).is_some());
     let (kind, _) = column_parts(column);
-<<<<<<< HEAD
-    if matches!(kind, "suppress" | "suppress_joint" | "suppress_folder") {
-=======
     if matches!(kind, "suppress" | "suppress_joint" | "suppress_occurrence" | "suppress_folder" | "suppress_weld") {
->>>>>>> nguyenhien
         let (response, toggled) = suppress_box(ui, column, value);
         crate::scenario::publish_handle(&format!("config:cell:{name}:{column}"), response.rect.center());
         if let Some(on) = toggled {

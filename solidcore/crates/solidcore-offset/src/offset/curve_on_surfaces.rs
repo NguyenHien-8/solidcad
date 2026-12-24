@@ -97,11 +97,7 @@ use crate::surface::surface::Surface;
 
 mod analytic;
 
-<<<<<<< HEAD
-use analytic::{on_analytic, Analytic, Path};
-=======
 use analytic::{on_analytic, Analytic, Local, Path};
->>>>>>> nguyenhien
 
 const OP: &str = "offset::curve_on_surfaces";
 
@@ -389,8 +385,6 @@ impl<'a> CheckedPath<'a> {
         budget: &mut usize,
     ) -> Result<(bool, bool)> {
         let interval = self.interval;
-<<<<<<< HEAD
-=======
         // a NURBS curve on a plane or cone in the surface's own axes first, with segments of
         // its own: where that proves nothing, the check below has every segment it had
         if let Some(local) = self.nurbs.as_ref().and_then(|cn| Local::of(cn, s)) {
@@ -400,7 +394,6 @@ impl<'a> CheckedPath<'a> {
                 return Ok((true, false));
             }
         }
->>>>>>> nguyenhien
         if let Some(a) = Analytic::of(s) {
             let proved = match (&self.nurbs, self.segment) {
                 (Some(cn), _) => on_analytic(k, &Path::Nurbs(cn), &a, interval, tol, budget)?,
@@ -1504,10 +1497,7 @@ mod tests {
         use super::super::*;
         use crate::curve::ellipse::{Ellipse, EllipseOptions};
         use crate::curve::line::Line;
-<<<<<<< HEAD
-=======
         use crate::geom::axis2_placement::Axis2Placement;
->>>>>>> nguyenhien
         use crate::geom::vector2d::Vec2;
         use crate::math::det;
         use crate::math::Vec3;
@@ -1598,8 +1588,6 @@ mod tests {
             assert!(!curve_on_surfaces(&k, &l, ivl, [&a, &a], 1e-6).expect("check"));
         }
 
-<<<<<<< HEAD
-=======
         /// The rim where a hole's or a cone's wall meets the flat face round it takes few segments
         /// to prove on both, at the origin and 10 m out, square to the world or leaning; and
         /// the distance is held: a circle 0.9 of it too large is proved there, one 1.1 of it is not.
@@ -1649,7 +1637,6 @@ mod tests {
             }
         }
 
->>>>>>> nguyenhien
         /// A cross-section circle and a ruling of a cylinder are proved on it; a circle of
         /// radius 1e-3 more is not.
         #[test]
@@ -1666,8 +1653,6 @@ mod tests {
             assert!(curve_on_surfaces(&k, &l, ivl, [&cyl, &side], 1e-9).expect("check"));
         }
 
-<<<<<<< HEAD
-=======
         /// The cylinder of radius 5 about the z axis, its frame's axes stored as given.
         fn cylinder_on_frame(k: &Kernel, x: Vec3, y: Vec3) -> Surface {
             let mut c =
@@ -1748,7 +1733,6 @@ mod tests {
             assert!(curve_on_surfaces(&k, &l, ivl, [&cone, &cone], 1_000_300.0).expect("check"));
         }
 
->>>>>>> nguyenhien
         /// The circle at height 4 of a cone of semi-angle 30 degrees has radius
         /// `2 + 4 tan 30`.
         #[test]

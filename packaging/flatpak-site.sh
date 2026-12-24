@@ -6,11 +6,7 @@ trap 'echo "flatpak-site.sh: line $LINENO: \"$BASH_COMMAND\" failed (exit $?)" >
 
 site="${1:?site directory required}"
 tag="${RELEASE_TAG:-}"
-<<<<<<< HEAD
-app_id=io.github.cirnetlab.solidcad
-=======
 app_id=io.tangencylabs.solidcraft
->>>>>>> nguyenhien
 # Compatibility shim (docs/compatibility.md): earlier releases used these app ids (newest first:
 # 0.8 until the move to Tangency Labs, then releases before 0.8). Their refs stay in the
 # repository, marked end-of-life with a rebase to $app_id once a release under $app_id has been
@@ -136,9 +132,6 @@ done
 flatpak build-update-repo --title="SolidCraft" --comment='Official SolidCraft releases' \
   --description='Official Flatpak repository for SolidCraft' \
   --homepage="https://github.com/$GITHUB_REPOSITORY" --default-branch=stable "$repo_dir"
-<<<<<<< HEAD
-test -s "$repo_dir/summary"
-=======
 # Flatpak clients also read the index. An empty one can abort remote-add even
 # when the unindexed summary is intact.
 for name in summary summary.idx; do
@@ -147,7 +140,6 @@ for name in summary summary.idx; do
     exit 1
   fi
 done
->>>>>>> nguyenhien
 cat >"$site/flatpak/solidcraft.flatpakrepo" <<META
 [Flatpak Repo]
 Title=SolidCraft

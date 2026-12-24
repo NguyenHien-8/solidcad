@@ -291,8 +291,6 @@ fn a_small_cylinder_far_from_the_origin_is_proved_on_its_form() {
     ));
 }
 
-<<<<<<< HEAD
-=======
 /// A cylinder of radius 0.1 about 1e4 from the origin, the label a STEP file gives a small
 /// cylinder primitive, passes the kernel's check on its form (#35560). The cylinder the kernel
 /// recognises in the form has its polar circle's knots made from arc lengths of points 1e4 out,
@@ -362,7 +360,6 @@ fn a_small_cylinder_label_far_from_the_origin_passes_the_kernels_check_on_its_fo
     }
 }
 
->>>>>>> nguyenhien
 /// A rational spline that is an extruded circle is its cylinder.
 #[test]
 fn an_extruded_circle_is_its_cylinder() {

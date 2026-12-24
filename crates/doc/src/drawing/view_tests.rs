@@ -630,10 +630,7 @@ fn the_views_rules_are_kept_on_reading() {
         excluded: Excluded::default(),
         line_group: None,
         terminator: None,
-<<<<<<< HEAD
-=======
         saved_zones: false,
->>>>>>> nguyenhien
         scale: None,
     }));
     let other_id = ids::encode(other);

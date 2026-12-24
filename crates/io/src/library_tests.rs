@@ -189,8 +189,6 @@ fn an_unknown_field_inside_a_material_card_reads_as_newer() {
     assert_eq!(refused(&library_at(dir.path()), "carded.json"), &Reason::NewerFormat);
 }
 
-<<<<<<< HEAD
-=======
 /// An entry's schema 2 card reads. A hardness scale this build doesn't know reads as newer, as a
 /// field a newer SolidCraft added does.
 #[test]
@@ -215,7 +213,6 @@ fn a_version_2_card_reads_and_an_unknown_hardness_scale_reads_as_newer() {
     assert_eq!(refused(&library_at(dir.path()), "rubber.json"), &Reason::NewerFormat);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn limits_are_kept_at_their_boundaries() {
     let small = Limits {
@@ -461,24 +458,12 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     // Each entry names its table, with the licence ATTRIBUTION.md gives that table.
     assert!(usable.iter().all(|e| e.provenance.license == "MIT OR Apache-2.0"));
     let from = |source: &str| usable.iter().filter(|e| e.provenance.source_url.as_deref() == Some(source)).count();
-<<<<<<< HEAD
-=======
     let starters = from("crates/doc/embedded/assets/appearances/starter_pack.rs");
->>>>>>> nguyenhien
     assert_eq!(
         [
             from("crates/doc/embedded/assets/materials/library.rs"),
             from("crates/doc/embedded/assets/appearances/library.rs"),
             from("crates/doc/embedded/assets/appearances/opaque_finishes.rs"),
-<<<<<<< HEAD
-            from("crates/doc/embedded/assets/appearances/starter_pack.rs")
-        ],
-        [14, solidcraft_doc::appearance::LIBRARY.len(), solidcraft_doc::appearance::OPAQUE_FINISHES.len(), 34]
-    );
-    // Written out, not read from the starter pack: renaming a preset there must fail here.
-    assert_eq!(
-        ids.get(40..).unwrap(),
-=======
             starters,
         ],
         [14, solidcraft_doc::appearance::LIBRARY.len(), solidcraft_doc::appearance::OPAQUE_FINISHES.len(), 34]
@@ -487,7 +472,6 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     // (its refused glass recipes are not entries) follow the 40 entries counted above, and the curated ones follow them.
     assert_eq!(
         ids.get(40..40 + starters).unwrap(),
->>>>>>> nguyenhien
         [
             "solidcraft.builtin/starter.wood.oak-honey",
             "solidcraft.builtin/starter.wood.oak-smoked",
@@ -579,10 +563,7 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     // Today's values for the 14 old names, exactly.
     let materials: Vec<(&str, f64, Option<([u8; 3], f64)>)> = usable
         .iter()
-<<<<<<< HEAD
-=======
         .filter(|e| e.provenance.source_url.as_deref() == Some(OLD_MATERIALS))
->>>>>>> nguyenhien
         .filter_map(|e| match &e.definition {
             Definition::Material(m) => Some((m.name.as_str(), m.density_g_cm3, m.appearance.as_ref().map(|a| (a.color, a.opacity)))),
             Definition::Appearance(_) => None,
@@ -609,8 +590,6 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// The curated entries' ids within the built-in library, sorted. Like every built-in id, each one
 /// is fixed once shipped.
 const CURATED_IDS: &[&str] = &[
@@ -1109,7 +1088,6 @@ fn the_curated_list_names_every_file_in_its_folder() {
     }
 }
 
->>>>>>> nguyenhien
 /// A link inside a place is never followed: a library can't reach files outside it.
 #[cfg(unix)]
 #[test]
@@ -1397,13 +1375,9 @@ fn a_new_library_is_made_in_its_own_folder_and_read_back_at_once() {
 /// the folder once (the folder check's own words, not the path again in front of them).
 #[test]
 fn a_write_outside_the_callers_folders_names_its_folder_once() {
-<<<<<<< HEAD
-    let dir = tempfile::tempdir().unwrap();
-=======
     // The temporary folder spelled with long names: a caller's folder list refuses Windows short
     // (8.3) names, which `std::env::temp_dir` can give.
     let dir = tempfile::Builder::new().prefix("solidcraft-library-scope-").tempdir_in(crate::vfs::temp_dir()).unwrap();
->>>>>>> nguyenhien
     let place = dir.path().join("libraries");
     std::fs::create_dir_all(&place).unwrap();
     let libraries = libraries_of(vec![row(Place::Folder(path(&place)))]);

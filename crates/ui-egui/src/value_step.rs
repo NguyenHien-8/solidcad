@@ -122,8 +122,6 @@ pub(crate) fn step(ui: &egui::Ui, resp: &egui::Response, text: &mut String) -> b
     true
 }
 
-<<<<<<< HEAD
-=======
 /// Up and down arrows at the right edge of a value field holding a plain number, while stepping
 /// is on (#6477): a click steps the number as Up or Down does, ten with Shift, a tenth with Alt,
 /// keeping its unit and decimal mark. They show only while the pointer is over the field or the
@@ -178,7 +176,6 @@ pub(crate) fn column_width() -> f32 {
     (solidcraft_theme::Tokens::get().control_height * 0.75).round()
 }
 
->>>>>>> nguyenhien
 /// This frame's step count (one per press/notch, ten with Shift, a tenth with Alt) for a
 /// drag-or-type number field (`DragValue`) when `step_values` is on, covering focused arrow/wheel
 /// stepping and hovered wheel stepping. Handled arrow events are consumed so `DragValue` does not

@@ -575,8 +575,6 @@ fn back_and_rotated_footprint_edge_arcs_keep_exact_wall_positions() {
     }
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn update_links_keeps_the_solder_mask_option_and_old_records_mean_none() {
@@ -680,4 +678,3 @@ fn exact_step_components_and_update_links_keep_two_occurrences_and_colours() {
     assert!(!meshes.is_empty());
     assert!(meshes.iter().all(|b| b.body.is_mesh()));
 }
->>>>>>> nguyenhien

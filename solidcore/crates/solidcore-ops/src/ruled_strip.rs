@@ -67,62 +67,6 @@ pub enum Reach<T> {
     Folded,
 }
 
-<<<<<<< HEAD
-/// The strip up to a target, found by building strips of several lengths: `attempt(length)`
-/// builds the strip `length` long and cuts it at the target, `Ok(Some(cut))` where the target
-/// cuts it, `Ok(None)` where the target misses it (wholly or in part), `Err(e)` where it fails,
-/// `folds(&e)` telling a strip that folds over itself.
-///
-/// The first strip is `reach` long. While it folds it is halved (at most [`FOLD_HALVINGS`]
-/// times); the first that does not fold is taken if the target cuts it. One that the target
-/// misses short of a strip that folded is lengthened again by bisection between the two (at
-/// most [`FOLD_BISECTIONS`] times; a strip that fails to build there is nearly folded, its far
-/// edge shrinking to a point, and is taken as folding). So only a target the strip reaches before
-/// it folds is accepted.
-///
-/// # Errors
-/// The first error of `attempt` that is not a fold, from the halving.
-pub fn up_to_target<T, E>(
-    reach: f64,
-    mut attempt: impl FnMut(f64) -> Result<Option<T>, E>,
-    folds: impl Fn(&E) -> bool,
-) -> Result<Reach<T>, E> {
-    let mut length = reach;
-    let mut fold_at = None;
-    let mut found = None;
-    for _ in 0..FOLD_HALVINGS {
-        match attempt(length) {
-            Ok(cut) => {
-                found = Some(cut);
-                break;
-            }
-            Err(e) if folds(&e) => {
-                fold_at = Some(length);
-                length = kernel::halved_length(length);
-            }
-            Err(e) => return Err(e),
-        }
-    }
-    let Some(cut) = found else {
-        return Ok(Reach::Folded);
-    };
-    Ok(match (cut, fold_at) {
-        (Some(cut), _) => Reach::Cut(cut),
-        (None, None) => Reach::Missed,
-        (None, Some(mut hi)) => {
-            let mut lo = length;
-            for _ in 0..FOLD_BISECTIONS {
-                let mid = kernel::length_between(lo, hi);
-                match attempt(mid) {
-                    Ok(Some(cut)) => return Ok(Reach::Cut(cut)),
-                    Ok(None) => lo = mid,
-                    Err(_) => hi = mid,
-                }
-            }
-            Reach::Folded
-        }
-    })
-=======
 /// How [`up_to_target`] reads an attempt's failure.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Refused {
@@ -232,7 +176,6 @@ pub fn up_to_target<T, E>(
         }
     }
     Ok(Reach::Folded)
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -257,10 +200,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-    fn folds(e: &Fail) -> bool {
-        *e == Fail::Fold
-=======
     fn folds(e: &Fail) -> Refused {
         match e {
             Fail::Fold => Refused::TooLong { largest: None },
@@ -297,7 +236,6 @@ mod tests {
             count.set(count.get() + 1);
             attempt(l)
         }
->>>>>>> nguyenhien
     }
 
     /// The cylinder strip's arc leaning 60° in folds 10 / sin 60° = 11.547 out. From 2000 long,
@@ -308,25 +246,6 @@ mod tests {
     fn a_target_short_of_the_fold_is_reached_and_one_past_it_folds() {
         let fold = 11.547_005_383_792_516; // 10 / sin 60° = 20 / sqrt 3 (ops computes no geometry: no sin here)
         assert_eq!(
-<<<<<<< HEAD
-            up_to_target(2000.0, strip(fold, 4.0), folds),
-            Ok(Reach::Cut(4.0))
-        );
-        assert_eq!(
-            up_to_target(2000.0, strip(fold, 10.0), folds),
-            Ok(Reach::Cut(10.0))
-        );
-        assert_eq!(
-            up_to_target(2000.0, strip(fold, 14.0), folds),
-            Ok(Reach::Folded)
-        );
-        assert_eq!(
-            up_to_target(2000.0, strip(f64::INFINITY, 5000.0), folds),
-            Ok(Reach::Missed)
-        );
-        assert_eq!(
-            up_to_target(2000.0, strip(0.0, 1.0), folds),
-=======
             up_to_target(2000.0, 2000.0, strip(fold, 4.0), folds),
             Ok(Reach::Cut(4.0))
         );
@@ -344,7 +263,6 @@ mod tests {
         );
         assert_eq!(
             up_to_target(2000.0, 2000.0, strip(0.0, 1.0), folds),
->>>>>>> nguyenhien
             Ok(Reach::<f64>::Folded)
         );
     }
@@ -352,9 +270,6 @@ mod tests {
     #[test]
     fn an_error_that_is_not_a_fold_is_passed_on() {
         let failing = |_: f64| -> Result<Option<f64>, Fail> { Err(Fail::Other) };
-<<<<<<< HEAD
-        assert_eq!(up_to_target(10.0, failing, folds), Err(Fail::Other));
-=======
         assert_eq!(up_to_target(10.0, 10.0, failing, folds), Err(Fail::Other));
         // so too from a first length short of the longest
         let failing = |_: f64| -> Result<Option<f64>, Fail> { Err(Fail::Other) };
@@ -507,7 +422,6 @@ mod tests {
             let got = up_to_target(1.0, longest, counted(&n, named(11.5, 10.0)), too_long);
             assert_eq!((got, n.get()), (Ok(Reach::Missed), 0), "{longest}");
         }
->>>>>>> nguyenhien
     }
 
     #[test]

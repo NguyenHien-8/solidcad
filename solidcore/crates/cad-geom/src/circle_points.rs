@@ -6,9 +6,6 @@
 //! mark's arm or a centre line's end, dragged along its own line, is moved here too.
 
 use crate::prelude::*;
-<<<<<<< HEAD
-use cad_values::Vec2;
-=======
 use cad_values::{Plane, Vec2, Vec3};
 
 /// The distances from the projected centre of an open arc to its supporting ellipse
@@ -64,7 +61,6 @@ pub fn centre_cross_ends(
     ];
     ends.iter().flatten().all(|p| p.is_finite()).then_some(ends)
 }
->>>>>>> nguyenhien
 
 /// How far `p` stands off the line through `a` along the unit `along`: positive on its left.
 #[must_use]
@@ -178,8 +174,6 @@ mod tests {
             .collect()
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn open_arc_radii_follow_the_view_and_exclude_full_or_edge_on_rims() {
         let plane = Plane {
@@ -219,7 +213,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// The left of a line is positive, its right negative, and a point on it is nothing.
     #[test]
     fn off_line_is_signed_by_side() {

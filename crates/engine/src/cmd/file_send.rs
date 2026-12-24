@@ -83,16 +83,7 @@ pub(super) struct Send<'a> {
 }
 
 fn format_name(f: Format) -> &'static str {
-<<<<<<< HEAD
-    match f {
-        Format::StlBinary | Format::StlAscii => "stl",
-        Format::ThreeMfTagged => "3mf-tagged",
-        Format::Step => "step",
-        _ => "3mf",
-    }
-=======
     if f == Format::THREE_MF_TAGGED { "3mf-tagged" } else { f.extension() }
->>>>>>> nguyenhien
 }
 
 /// Send the bodies to the target named by `r.spec`.
@@ -184,11 +175,7 @@ fn export_for(s: &Session, r: &Send<'_>) -> Result<Exported> {
         let bytes = super::design_copy_bytes(s, r.cmd, &at.to_string_lossy())?;
         return Ok(Exported { bytes, ext: "sc", fell_back: false, bodies: Vec::new(), laid: Default::default() });
     }
-<<<<<<< HEAD
-    if r.format == Format::Step {
-=======
     if r.format == Format::STEP {
->>>>>>> nguyenhien
         let mut bodies = r.bodies.clone();
         if bodies.is_empty() {
             bodies = s.selected_items()?.into_iter().filter_map(|x| if let crate::Sel::Body { name } = x { Some(name) } else { None }).collect();
@@ -201,11 +188,7 @@ fn export_for(s: &Session, r: &Send<'_>) -> Result<Exported> {
             &doc,
             &bodies,
             &[],
-<<<<<<< HEAD
-            Format::Step,
-=======
             Format::STEP,
->>>>>>> nguyenhien
             &s.doc.name,
             &s.doc.metadata,
             solidcraft_io::MeshQuality::Standard,
@@ -312,9 +295,6 @@ fn deliver_via(
     }
     // The file is saved either way; a program that won't start is reported, not fatal.
     match target.open(path, single_instance) {
-<<<<<<< HEAD
-        Ok(()) => say(SlicerDelivery { slicer: Some(target.name.clone()), ..Default::default() }),
-=======
         // Asked for the open window, a slicer whose own one-window setting is off opens each file
         // in a window of its own: say which setting to turn on.
         Ok(()) => say(SlicerDelivery {
@@ -322,7 +302,6 @@ fn deliver_via(
             one_window_setting: single_instance.then(|| target.one_window_off()).flatten().map(String::from),
             ..Default::default()
         }),
->>>>>>> nguyenhien
         Err(e) => say(SlicerDelivery { slicer_error: Some(e), ..Default::default() }),
     };
 }
@@ -416,11 +395,7 @@ mod tests {
             spec: "x",
             bodies: Vec::new(),
             parts: Vec::new(),
-<<<<<<< HEAD
-            format: Format::ThreeMf,
-=======
             format: Format::THREE_MF,
->>>>>>> nguyenhien
             quality: Default::default(),
             dest: Dest::Folder,
             name: None,
@@ -461,11 +436,7 @@ mod tests {
         let out = write_in_folder(&mut s, &design_send(copy(true))).unwrap();
         assert_eq!(file(&out), "_Aux.sc", "{out}");
         let mut mesh = design_send(copy(true));
-<<<<<<< HEAD
-        (mesh.design, mesh.format, mesh.bodies) = (false, Format::StlBinary, vec!["nul".into()]);
-=======
         (mesh.design, mesh.format, mesh.bodies) = (false, Format::STL_BINARY, vec!["nul".into()]);
->>>>>>> nguyenhien
         let out = write_in_folder(&mut s, &mesh).unwrap();
         assert_eq!(file(&out), "_nul.stl", "{out}");
         // A numbered copy is no device and keeps the name it always had.

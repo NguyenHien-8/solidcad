@@ -4,11 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-<<<<<<< HEAD
-use solidcore_record::brep::blend::BlendDefinition;
-=======
 use solidcore_record::brep::blend::{BlendDefinition, ExactNetKindRecord};
->>>>>>> nguyenhien
 use solidcore_record::brep::{Brep, Curve, Loop, Shell, Surface};
 use solidcraft_kernel_api::HeldSurface;
 pub use solidcraft_kernel_api::face_debug::{BlendKind, CurveKind, FaceDebug, FaceKind, SplineNet};
@@ -124,13 +120,10 @@ fn surface_kind(s: &Surface) -> FaceKind {
         Surface::Spline { .. } => FaceKind::Spline,
         Surface::RationalSpline { .. } => FaceKind::Nurbs,
         Surface::PlacedRevolution { .. } => FaceKind::Revolution,
-<<<<<<< HEAD
-=======
         // a round about a circle is stored as a torus, its definition kept with it (Tickets #8049)
         Surface::Blend { definition } if matches!(definition.as_ref(), BlendDefinition::ExactRound(round) if round.net_kind == ExactNetKindRecord::Torus) => {
             FaceKind::Torus
         }
->>>>>>> nguyenhien
         Surface::Blend { .. } => FaceKind::Blend,
         Surface::Sweep { .. } => FaceKind::Sweep,
     }

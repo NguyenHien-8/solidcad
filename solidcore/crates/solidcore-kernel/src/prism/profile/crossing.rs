@@ -78,8 +78,6 @@ pub fn loop_crosses(segs: &[Seg2], group: &[usize], tol: f64) -> bool {
     false
 }
 
-<<<<<<< HEAD
-=======
 /// Whether two separate bounded loops meet, including tangency. Unlike
 /// `loop_crosses`, they have no prescribed joins to discard. The same analytic
 /// line/arc intersections classify both checks; callers supply their input bound.
@@ -117,7 +115,6 @@ pub fn loops_meet(a: &[Seg2], b: &[Seg2], tol: f64) -> bool {
     })
 }
 
->>>>>>> nguyenhien
 /// Where two lines or arcs meet (where they overlap, the ends of the overlap), and their ends
 /// within `tol` of the other. Where both end at one of `joins`, that join is one meeting and
 /// the other comes from it.
@@ -291,8 +288,6 @@ fn circle_circle_from(c1: Point2, c2: Point2, join: Point2) -> Vec<Point2> {
     let foot = c1 + d * (w.dot(d) / len2);
     vec![join, foot * 2.0 - join]
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -330,4 +325,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

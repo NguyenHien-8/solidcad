@@ -21,18 +21,6 @@ pub use solidcraft_kernel_api::asked::{
 pub use solidcraft_kernel_api::asked::{FeatureScope, OpEvent, OpSink, Outcome, feature_scope, set_op_sink};
 use solidcraft_kernel_api::route::Route;
 
-<<<<<<< HEAD
-/// The environment variable that names the kernel a run asks first, as for the loopback
-/// builds (`SOLIDCRAFT_KERNEL=probe`, say).
-pub const KERNEL_ENV: &str = "SOLIDCRAFT_KERNEL";
-
-/// The kernels the router itself handles by name, never registered: solidcore (the default),
-/// and the loopback. The retired `occt` name stays reserved for saved configurations.
-const BUILT_IN: &[&str] = &["solidcore", "loopback", "occt"];
-
-/// Whether this binary has the kernel the router handles itself by `name` ([`BUILT_IN`]):
-/// solidcore always, the loopback only in builds with its feature. A run
-=======
 /// The environment variable that names the kernel a run asks first, as for the loopback and
 /// Open CASCADE builds (`SOLIDCRAFT_KERNEL=probe`, say).
 pub const KERNEL_ENV: &str = "SOLIDCRAFT_KERNEL";
@@ -43,16 +31,12 @@ const BUILT_IN: &[&str] = &["solidcore", "loopback", "occt"];
 
 /// Whether this binary has the kernel the router handles itself by `name` ([`BUILT_IN`]):
 /// solidcore always, the loopback and Open CASCADE only in builds with their features. A run
->>>>>>> nguyenhien
 /// that names one this build lacks runs on solidcore, so a measurement must check this first.
 pub fn built_in(name: &str) -> bool {
     match name.trim() {
         "solidcore" => true,
         "loopback" => cfg!(feature = "backend-loopback"),
-<<<<<<< HEAD
-=======
         "occt" => cfg!(feature = "backend-occt"),
->>>>>>> nguyenhien
         _ => false,
     }
 }
@@ -103,19 +87,6 @@ pub fn route_of(kernel: Option<&str>, route: Option<&str>, compiled: &[Arc<dyn H
         notes.extend(ignored.into_iter().map(|i| format!("{ROUTE_ENV}: `{}` left out: {}", i.part, i.why)));
         chosen = chosen.with(over);
     }
-<<<<<<< HEAD
-    if chosen.first.as_deref() == Some("occt") {
-        notes.push(format!("{ROUTE_ENV}: `*=occt` names the retired OCCT kernel; solidcore runs its operations"));
-        chosen.first = None;
-    }
-    for (op, kernel) in &mut chosen.ops {
-        if kernel == "occt" {
-            notes.push(format!("{ROUTE_ENV}: `{op}=occt` names the retired OCCT kernel; solidcore runs that operation"));
-            *kernel = "solidcore".to_owned();
-        }
-    }
-=======
->>>>>>> nguyenhien
     let mut kernels = Vec::new();
     for name in chosen.kernels() {
         if BUILT_IN.contains(&name) {
@@ -176,15 +147,7 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
     }
     let kernel = kernel.map(str::to_owned).or_else(|| std::env::var(KERNEL_ENV).ok());
     if let Some(name) = kernel.as_deref().map(str::trim).filter(|k| BUILT_IN.contains(k) && !built_in(k)) {
-<<<<<<< HEAD
-        if name == "occt" {
-            log::warn!("{KERNEL_ENV}={name}: the OCCT kernel has been retired; operations without another route run on solidcore");
-        } else {
-            log::warn!("{KERNEL_ENV}={name}: this build has no {name} kernel (its feature is off); operations without another route run on solidcore");
-        }
-=======
         log::warn!("{KERNEL_ENV}={name}: this build has no {name} kernel (its feature is off); solidcore runs everything");
->>>>>>> nguyenhien
     }
     let route = [std::env::var(ROUTE_ENV).ok(), route.map(str::to_owned)].into_iter().flatten().collect::<Vec<_>>().join(",");
     #[cfg_attr(not(feature = "backend-loopback"), expect(unused_mut))]
@@ -462,45 +425,13 @@ mod tests {
         assert_eq!((route.kernel_for("fillet"), route.kernel_for("shell")), (Some("loopback"), None));
     }
 
-<<<<<<< HEAD
-    /// A saved OCCT route warns and normalises to solidcore without changing other routes.
-    #[test]
-    fn retired_occt_routes_warn_and_run_on_solidcore() {
-        let compiled: Vec<Arc<dyn HeldKernel>> = vec![Arc::new(Named("probe"))];
-        let (route, kernels, notes) = route_of(None, Some("fillet=occt"), &compiled);
-        assert!(route.is_all_solidcore() && kernels.is_empty());
-        assert_eq!(route.kernel_for("fillet"), None);
-        assert!(notes.iter().any(|note| note.contains("fillet=occt") && note.contains("retired")));
-
-        let (route, kernels, notes) = route_of(Some("probe"), Some("fillet=occt"), &compiled);
-        assert_eq!(route.kernel_for("fillet"), None);
-        assert_eq!(route.kernel_for("shell"), Some("probe"));
-        assert_eq!(kernels.len(), 1);
-        assert_eq!(notes.len(), 1);
-        assert_eq!(route.spelling().get("fillet").map(String::as_str), Some("solidcore"));
-
-        let (route, kernels, notes) = route_of(Some("probe"), Some("*=occt,fillet=probe"), &compiled);
-        assert_eq!(route.kernel_for("shell"), None);
-        assert_eq!(route.kernel_for("fillet"), Some("probe"));
-        assert_eq!(kernels.len(), 1);
-        assert!(notes.iter().any(|note| note.contains("*=occt") && note.contains("retired")));
-        assert!(!route.spelling().values().any(|name| name == "occt"));
-    }
-
-    /// solidcore is always built in; the loopback only with its feature; any
-=======
     /// solidcore is always built in; the loopback and Open CASCADE only with their features; any
->>>>>>> nguyenhien
     /// other name is not the router's own.
     #[test]
     fn the_routers_own_kernels_are_built_in_only_with_their_features() {
         assert!(built_in("solidcore") && built_in(" solidcore "));
         assert_eq!(built_in("loopback"), cfg!(feature = "backend-loopback"));
-<<<<<<< HEAD
-        assert!(!built_in("occt"), "the retired backend must not be available");
-=======
         assert_eq!(built_in("occt"), cfg!(feature = "backend-occt"));
->>>>>>> nguyenhien
         for other in ["probe", "missing", ""] {
             assert!(!built_in(other), "{other:?}");
         }

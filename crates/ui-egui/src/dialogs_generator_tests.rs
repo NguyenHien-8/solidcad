@@ -152,8 +152,6 @@ fn changing_package_refreshes_the_resolution_in_the_selection_frame() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn installed_library_generators_are_available_without_restart() {
     use solidcraft_engine::generator::installed;
     use std::io::Write;
@@ -264,7 +262,6 @@ fn installed_library_generators_are_available_without_restart() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn typing_a_code_chooses_matching_generator_and_filters_multiple_matches() {
     solidcraft_ui_registry::isolated(|| {
         let (_dir, app, mut d) = opened();
@@ -321,8 +318,6 @@ fn typing_a_code_chooses_matching_generator_and_filters_multiple_matches() {
         assert!(solidcraft_ui_registry::handle_at(&format!("dialog:{label}:HIWIN MGN")).is_none());
     });
 }
-<<<<<<< HEAD
-=======
 
 /// The part-generators library holds generators whose codes begin with free text and whose script
 /// says which codes they make. Typing another generator's code picks that generator, also while the
@@ -390,4 +385,3 @@ fn the_installed_folders_are_walked_at_most_once_a_second() {
         assert_ne!(g.fingerprint.as_ref(), Some(&unwalked), "not walked after the second");
     });
 }
->>>>>>> nguyenhien

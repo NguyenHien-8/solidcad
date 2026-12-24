@@ -887,14 +887,11 @@ pub struct Table {
     pub columns: Vec<String>,
     pub rows: Vec<(String, Vec<String>)>,
     pub active: Option<String>,
-<<<<<<< HEAD
-=======
     /// Placement labels by id, shared by the picker and the headers at this design revision.
     pub occurrence_names: BTreeMap<u64, String>,
     /// Labels, by name, of the parameters a feature or a sketch dimension made: the name with where
     /// it comes from ("d7 (ContourFlange1, Distance)").
     pub parameter_labels: BTreeMap<String, String>,
->>>>>>> nguyenhien
 }
 
 pub fn table(v: &Value) -> Table {
@@ -923,9 +920,6 @@ pub fn table(v: &Value) -> Table {
             Some((name, columns.iter().map(|c| cell(vals.and_then(|m| m.get(c)))).collect()))
         })
         .collect();
-<<<<<<< HEAD
-    Table { columns, rows, active: v.get("active").and_then(Value::as_str).map(str::to_string) }
-=======
     Table {
         columns,
         rows,
@@ -933,7 +927,6 @@ pub fn table(v: &Value) -> Table {
         occurrence_names: BTreeMap::new(),
         parameter_labels: BTreeMap::new(),
     }
->>>>>>> nguyenhien
 }
 
 /// The unit a value of this kind is shown in.
@@ -953,13 +946,6 @@ pub fn column_parts(c: &str) -> (&str, &str) {
 /// The value a table cell edit sends: suppress columns take booleans, parameters expressions.
 pub fn cell_value(column: &str, text: &str) -> Value {
     match column_parts(column).0 {
-<<<<<<< HEAD
-        "suppress" | "suppress_joint" | "suppress_folder" => match text.trim().to_ascii_lowercase().as_str() {
-            "suppressed" | "true" | "yes" | "1" | "off" => json!(true),
-            "unsuppressed" | "false" | "no" | "0" | "on" => json!(false),
-            _ => json!(text),
-        },
-=======
         "suppress" | "suppress_joint" | "suppress_occurrence" | "suppress_folder" | "suppress_weld" => {
             match text.trim().to_ascii_lowercase().as_str() {
                 "suppressed" | "true" | "yes" | "1" | "off" => json!(true),
@@ -967,7 +953,6 @@ pub fn cell_value(column: &str, text: &str) -> Value {
                 _ => json!(text),
             }
         }
->>>>>>> nguyenhien
         _ => json!(text),
     }
 }
@@ -2252,11 +2237,8 @@ mod tests {
         assert_eq!(column_parts("suppress:Fillet1"), ("suppress", "Fillet1"));
         assert_eq!(cell_value("suppress:Fillet1", "Suppressed"), json!(true));
         assert_eq!(cell_value("suppress:Fillet1", "on"), json!(false));
-<<<<<<< HEAD
-=======
         assert_eq!(cell_value("suppress_occurrence:42", "off"), json!(true));
         assert_eq!(cell_value("suppress_occurrence:42", "false"), json!(false));
->>>>>>> nguyenhien
         assert_eq!(cell_value("param:width", "90 mm"), json!("90 mm"));
     }
 
@@ -2467,13 +2449,9 @@ mod tests {
 
     #[test]
     fn configuration_component_and_face_pickers_start_fresh_and_clear_inherited() {
-<<<<<<< HEAD
-        for (component, width) in [(true, 1400), (false, 900)] {
-=======
         // 1000 wide: the view is narrower than the table's card (in a window under 960 the card
         // lies along the view's bottom instead).
         for (component, width) in [(true, 1400), (false, 1000)] {
->>>>>>> nguyenhien
             let mut h = crate::scenario::Harness::new();
             h.call("ui.resize", json!({"width":width,"height":720}));
             if component {
@@ -2562,13 +2540,9 @@ mod tests {
 
     #[test]
     fn configuration_table_actions_stay_on_one_line_at_normal_and_narrow_widths() {
-<<<<<<< HEAD
-        for width in [1400, 900] {
-=======
         // 1000 wide: the view is narrower than the table's card (in a window under 960 the card
         // lies along the view's bottom instead).
         for width in [1400, 1000] {
->>>>>>> nguyenhien
             let mut harness = crate::scenario::Harness::new();
             harness.call("ui.resize", json!({"width": width, "height": 720}));
             harness

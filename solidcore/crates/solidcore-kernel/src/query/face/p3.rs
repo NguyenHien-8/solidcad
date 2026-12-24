@@ -118,11 +118,8 @@
 //! - **Loops.** The trimmed-face search (WR-588) takes its cells from an explicit
 //!   stack, not recursion, bounded at `FACE_EXTREME_MAX_DEPTH` (16 halvings) and
 //!   `FACE_EXTREME_MAX_CELLS` (4096 cells); a cell past either counts with its own bound.
-<<<<<<< HEAD
-=======
 //!   Not the fork's (#37200): a B-spline face's cells left at the cell limit are searched on,
 //!   the one with the greatest bound first, up to as many again ([`greatest_first`]).
->>>>>>> nguyenhien
 //!   Not the fork's (#21660): on a surface open both ways the search starts from the box of
 //!   the face's UV trims, not the surface's whole domain; a cell no trim box meets whose
 //!   middle is outside the face is set aside; a surface without a subpatch (an offset) is
@@ -162,11 +159,8 @@
 //!   derivative vanishes and the step-off never clamps). The bisector tries at most 6
 //!   angles per edge use. No recursion.
 
-<<<<<<< HEAD
-=======
 mod greatest_first;
 
->>>>>>> nguyenhien
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -2691,12 +2685,8 @@ fn net_cell(net: &NetSurface, cell: &Extent2d, dir: Vec3) -> Result<Option<NetCe
 ///
 /// otherwise the cell is divided ([`cell_division`]: at the knots inside it, a way within
 /// one span left whole while the other has a knot inside, else at its middles; WR-651).
-<<<<<<< HEAD
-/// A cell left at [`FACE_EXTREME_MAX_DEPTH`] or past [`FACE_EXTREME_MAX_CELLS`] counts
-=======
 /// A B-spline face's cells left at [`FACE_EXTREME_MAX_CELLS`] go to [`greatest_first::settle`]
 /// (#37200). Any other cell left at [`FACE_EXTREME_MAX_DEPTH`] or past that limit counts
->>>>>>> nguyenhien
 /// with its own bound (its enclosure's, else [`unsolved_cell_top`]). The cells are an explicit stack (no recursion), taken last
 /// first, as the fork's.
 ///
@@ -2976,8 +2966,6 @@ fn face_directed_max_with<'b>(
             divided += 1;
             divided > limits.max_cells
         };
-<<<<<<< HEAD
-=======
         // Not the fork's (#37200): at the cell limit the cells left, this one among them, are
         // still to be cut finer where it matters most.
         if let (true, Some(rounding), true) =
@@ -2996,7 +2984,6 @@ fn face_directed_max_with<'b>(
             best = greatest_first::settle(k, lb, &search, left, best, &mut set_aside, solve)?;
             break;
         }
->>>>>>> nguyenhien
         if exhausted {
             // The cell's own bound, never below `best`: no point of the cell lies above it
             // (#16249: its `-BIG_DOUBLE` threw away the box so far). Not the solver's
@@ -5199,8 +5186,6 @@ mod tests {
         calculate_tight_bounding_box(&k, &b, f).unwrap().max().z
     }
 
-<<<<<<< HEAD
-=======
     /// #37200: a face that touches a plane along slanted trims is boxed to that plane. Over the
     /// triangle with barycentric coordinates `a, b, c` the height field is
     /// `27 (27 a b c)^2`: 27 at the triangle's centre, where `a b c` is greatest (1/27), and zero
@@ -5278,7 +5263,6 @@ mod tests {
         assert!((bx.max().z - 27.0).abs() <= 1e-6, "z max {}", bx.max().z);
     }
 
->>>>>>> nguyenhien
     /// #16356's ridge: `g` rises to 1.2791354208441552 at v = 0.20863 (exact in rationals),
     /// dips and rises to 1.45 near v = 0.89.
     const RIDGE: [f64; 6] = [0.2, 2.8, 0.2, 0.2, 2.2, 1.2];

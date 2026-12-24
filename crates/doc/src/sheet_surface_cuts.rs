@@ -2593,11 +2593,6 @@ fn onto_panels(
             out.sheet.cuts.push(Cut { panel: anchor, region: back.region(region) });
         }
     }
-<<<<<<< HEAD
-    Ok((out, taken))
-}
-
-=======
     if strict {
         keep_overhangs(sk, &mut out).map_err(|e| e.to_string())?;
     }
@@ -2630,7 +2625,6 @@ pub(crate) fn keep_overhangs(sk: &SurfaceSheet, out: &mut SurfaceSheet) -> std::
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// Panel `p` of `sk` grown by what `now` has of it within its holes, when that is what the
 /// feature's walls `others` (the ones not read in the panel's region, in its `slab`) lie on:
 /// material through the panel with square walls, joined to the panel (a round in an inside corner

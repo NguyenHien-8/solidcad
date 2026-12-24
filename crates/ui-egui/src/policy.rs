@@ -1,10 +1,6 @@
 //! Settings an organization's administrator sets for the people who use this computer (#10260).
 //!
-<<<<<<< HEAD
-//! On Windows the administrator writes values under `Software\Policies\CIRNET CAD`, with Group
-=======
 //! On Windows the administrator writes values under `Software\Policies\SolidCraft`, with Group
->>>>>>> nguyenhien
 //! Policy or Intune (the templates are in `packaging/windows/policies/`). On macOS they are a
 //! managed preference of the app's domain ([`MACOS_DOMAIN`]), from a configuration profile or MDM.
 //! On Linux and FreeBSD they are the JSON file [`SYSTEM_FILE`]. A value there is mandatory: it
@@ -24,11 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-<<<<<<< HEAD
-pub const KEY: &str = r"Software\Policies\CIRNET CAD";
-=======
 pub const KEY: &str = r"Software\Policies\SolidCraft";
->>>>>>> nguyenhien
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";
@@ -222,15 +214,10 @@ pub enum Setting {
 /// The organization's name, shown as "Managed by {name}". Mandatory only; it locks nothing.
 pub const ORGANIZATION_NAME: &str = "OrganizationName";
 
-<<<<<<< HEAD
-/// The update feed: an https URL that answers like GitHub's `releases/latest` (#25187). Mandatory
-/// only; it locks no preference.
-=======
 /// The newest version an organization approves for updates.
 pub const UPDATE_MAX_VERSION: &str = "UpdateMaxVersion";
 
 /// The organization's https update feed; mandatory only.
->>>>>>> nguyenhien
 pub const UPDATE_FEED_URL: &str = "UpdateFeedUrl";
 
 /// The longest update feed URL, in characters.
@@ -249,11 +236,7 @@ pub const LOG_FOLDER: &str = "LogFolder";
 pub const MAX_LOG_FOLDER: usize = 4096;
 
 /// The macOS preference domain of the managed values: the app's bundle identifier.
-<<<<<<< HEAD
-pub const MACOS_DOMAIN: &str = "io.github.cirnetlab.solidcad";
-=======
 pub const MACOS_DOMAIN: &str = "io.tangencylabs.solidcraft";
->>>>>>> nguyenhien
 
 /// Where macOS keeps the managed preferences a profile installs: the computer's in this folder,
 /// a user's in its subfolder named after the user.
@@ -303,10 +286,7 @@ pub struct Layer {
     pub settings_profiles: Vec<String>,
     /// [`UPDATE_FEED_URL`], when it is a valid https URL (see [`clean_feed_url`]).
     pub update_feed_url: Option<String>,
-<<<<<<< HEAD
-=======
     pub update_max_version: Option<semver::Version>,
->>>>>>> nguyenhien
 }
 
 impl Layer {
@@ -403,8 +383,6 @@ impl Layer {
             update_check_hours,
             organization: text(ORGANIZATION_NAME),
             log_folder,
-<<<<<<< HEAD
-=======
             update_max_version: match get(UPDATE_MAX_VERSION) {
                 Some(Value::Text(text)) => match semver::Version::parse(text.trim()) {
                     Ok(version) => Some(version),
@@ -419,7 +397,6 @@ impl Layer {
                 }
                 None => None,
             },
->>>>>>> nguyenhien
             update_feed_url,
             settings_profiles,
         }
@@ -447,10 +424,7 @@ impl Layer {
             || self.organization.is_some()
             || !self.settings_profiles.is_empty()
             || self.update_feed_url.is_some()
-<<<<<<< HEAD
-=======
             || self.update_max_version.is_some()
->>>>>>> nguyenhien
             || self.log_folder.is_some()
     }
 
@@ -477,10 +451,7 @@ impl Layer {
             log_folder: self.log_folder.or(under.log_folder),
             settings_profiles,
             update_feed_url: self.update_feed_url.or(under.update_feed_url),
-<<<<<<< HEAD
-=======
             update_max_version: self.update_max_version.or(under.update_max_version),
->>>>>>> nguyenhien
         }
     }
 }
@@ -714,16 +685,12 @@ impl Policy {
         self.mandatory.organization.as_deref()
     }
 
-<<<<<<< HEAD
-    /// The administrator's update feed ([`UPDATE_FEED_URL`]); None: update checks ask GitHub.
-=======
     /// The mandatory approval limit; invalid and recommended values do not apply.
     pub fn update_max_version(&self) -> Option<&semver::Version> {
         self.mandatory.update_max_version.as_ref()
     }
 
     /// The administrator's update feed; None: update checks ask GitHub.
->>>>>>> nguyenhien
     pub fn update_feed_url(&self) -> Option<&str> {
         self.mandatory.update_feed_url.as_deref()
     }
@@ -2251,10 +2218,7 @@ mod tests {
             USAGE_STATISTICS,
             UPDATE_CHECK_INTERVAL,
             UPDATE_FEED_URL,
-<<<<<<< HEAD
-=======
             UPDATE_MAX_VERSION,
->>>>>>> nguyenhien
         ]) {
             assert!(admx.contains(&format!(r#"valueName="{name}""#)), "{name} is missing from solidcraft.admx");
             assert!(adml.contains(&format!(r#"<string id="{name}">"#)), "{name} is missing from solidcraft.adml");
@@ -2349,8 +2313,6 @@ mod tests {
         assert!(mobileconfig.contains(&format!("<string>{MACOS_DOMAIN}</string>")));
     }
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod update_max_version_tests {
@@ -2376,4 +2338,3 @@ mod update_max_version_tests {
         }
     }
 }
->>>>>>> nguyenhien

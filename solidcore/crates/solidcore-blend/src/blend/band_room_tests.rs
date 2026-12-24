@@ -1,21 +1,14 @@
 //! The band's room against closed forms: a box edge, a notch, a wedge closing to a point,
-<<<<<<< HEAD
-//! faces closing at both ends, a leaning end, and a radius law refused where it runs out.
-=======
 //! faces closing at both ends, a leaning end, a radius law refused where it runs out, and a
 //! boundary edge with no hull ahead of the edge that limits the room, and a rational law's
 //! rounding bound.
->>>>>>> nguyenhien
 
 use super::*;
 use crate::boolean::api_brep::boolean_difference;
 use crate::curve::curve::Curve;
-<<<<<<< HEAD
-=======
 use crate::geom::extent1d::Extent1d;
 use crate::nurbs::b_spline_curve::p1::{BSplineCurveForm, CanonicalData, KnotType};
 use crate::nurbs::math::CPoint;
->>>>>>> nguyenhien
 use crate::primitive::api_curves::create_line_segment;
 use crate::primitive::api_primitives::create_box;
 use crate::query::api_queries::edge_closest_point;
@@ -208,8 +201,6 @@ fn a_radius_law_is_refused_where_the_room_runs_out() {
     let follows = FilletLaw::of_radii(1, &[0.0, 0.0, 1.0, 1.0], &[15.0, 0.0], reversed).unwrap();
     law_fits_band(&k, &mut b, e, &stations, &follows).unwrap();
 }
-<<<<<<< HEAD
-=======
 
 /// The box edge's top face with one of its side edges stripped of its curve, so it has no
 /// hull to bound the room by, read before the back edge 20 away: the side edge proves no
@@ -348,4 +339,3 @@ fn a_rational_law_within_its_rounding_of_the_room_is_not_refused() {
     let law = FilletLaw::bspline(curve, &Extent1d::from_raw(0.0, 1.0));
     law_fits_band(&k, &mut b, e, &[0.5], &law).unwrap();
 }
->>>>>>> nguyenhien

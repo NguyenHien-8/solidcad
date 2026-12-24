@@ -126,14 +126,11 @@
 //!   the points' size ([`meridian_rounding`]): upstream's fixed degrees refused a sphere of
 //!   radius 2.5 at 1e5 (180 + 6.7e-10 degrees). Near the origin the default half-meridian
 //!   test widens from `1e-12` to about `1e-12 + 8e-12` degrees for radius 2.5.
-<<<<<<< HEAD
-=======
 //! - **A patch starting near a pole** (not upstream): `IsNurbSurfaceSphere`,
 //!   `RebuildSTEPFromNURBParameters` and the polar converter take the sphere's axis, longitude
 //!   start and sweep angles from the parallel at the middle of the patch where the first one is
 //!   too narrow for them to hold at the equator (`parallel_is_lost`). Elsewhere the first one,
 //!   as upstream.
->>>>>>> nguyenhien
 //! - **Parent calls.** `Transform` finishes in `SmSurfOfRevolution::Transform` (status
 //!   ignored), its polar-converter rebuild given the sphere's iso circles as upstream's
 //!   virtual call does; `ReadFromDB` reads the parent record with
@@ -158,11 +155,7 @@ use crate::geom::geom_utility::p2::{
 };
 use crate::geom::tol::{are_same, are_same_to_tol, is_zero};
 use crate::geom::vector2d::Point2;
-<<<<<<< HEAD
-use crate::geom::vector3d::{asin, sqrt, Point3, Vec3};
-=======
 use crate::geom::vector3d::{sqrt, Point3, Vec3};
->>>>>>> nguyenhien
 use crate::kernel::Kernel;
 use crate::math::det;
 use crate::math::{
@@ -252,11 +245,7 @@ pub struct SphereStepInversion {
 /// [`Sphere::radius`] about the Z axis of the placement. STEP parameters are the
 /// longitude `u` (from the X axis about Z) and the latitude `v` (from the equator
 /// towards the Z axis), both in degrees.
-<<<<<<< HEAD
-#[derive(Debug, Clone)]
-=======
 #[derive(Clone)]
->>>>>>> nguyenhien
 pub struct Sphere {
     /// The `SmSurfOfRevolution` base object.
     pub base: SurfOfRevolution,
@@ -264,8 +253,6 @@ pub struct Sphere {
     pub radius: f64,
     /// `m_bInsideOut`.
     pub(crate) inside_out: bool,
-<<<<<<< HEAD
-=======
     /// Not upstream (solidcraft#37283): whether [`Sphere::step_inversion`] takes every point's
     /// latitude from its distance to the axis ([`Sphere::set_latitude_from_axis`]).
     pub(crate) latitude_from_axis: bool,
@@ -284,7 +271,6 @@ impl std::fmt::Debug for Sphere {
         }
         s.finish()
     }
->>>>>>> nguyenhien
 }
 
 /// `is >> value` of a double: stores the extracted value unless the stream's sentry
@@ -307,14 +293,11 @@ fn gen_circle<'a>(gen: Option<&'a Curve>, op: &'static str) -> Result<&'a Ellips
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The distance from a sphere's axis, as a share of its radius, up to which
 /// [`Sphere::step_inversion`] takes a point's latitude from that distance rather than from the
 /// height alone, whose rounding grows as the inverse of this share.
 const NEAR_POLE: f64 = 1e-3;
 
->>>>>>> nguyenhien
 /// `SM_ARE_SAME_TO_TOL(len, full, tol)` of the closed tests, `tol` in degrees.
 fn closed_tol_deg(radius: f64) -> f64 {
     EFF_ZERO / max2(1.0, radius) * 180.0 / PI
@@ -334,10 +317,7 @@ impl Sphere {
             base: SurfOfRevolution::empty(),
             radius: UNDEF_DOUBLE,
             inside_out: false,
-<<<<<<< HEAD
-=======
             latitude_from_axis: false,
->>>>>>> nguyenhien
         }
     }
 
@@ -403,10 +383,7 @@ impl Sphere {
             base,
             radius,
             inside_out: opts.inside_out,
-<<<<<<< HEAD
-=======
             latitude_from_axis: false,
->>>>>>> nguyenhien
         })
     }
 
@@ -481,11 +458,7 @@ impl Sphere {
         let shape = self.shape();
         self.base
             .make_nurb_with_sweep_params_using(k, None, &|s, k, p, t| {
-<<<<<<< HEAD
-                Ok(iso_curve(s, shape, k, p, t, None, false)?.curve)
-=======
                 converter_circle(s, shape, k, p, t)
->>>>>>> nguyenhien
             })
     }
 
@@ -504,11 +477,7 @@ impl Sphere {
         let shape = self.shape();
         self.base
             .reparameterize_using(k, trim_domain, &|s, k, p, t| {
-<<<<<<< HEAD
-                Ok(iso_curve(s, shape, k, p, t, None, false)?.curve)
-=======
                 converter_circle(s, shape, k, p, t)
->>>>>>> nguyenhien
             })
     }
 
@@ -527,11 +496,7 @@ impl Sphere {
         let shape = self.shape();
         self.base
             .adjust_step_uv_domain_using(k, new_step_uv_domain, &|s, k, p, t| {
-<<<<<<< HEAD
-                Ok(iso_curve(s, shape, k, p, t, None, false)?.curve)
-=======
                 converter_circle(s, shape, k, p, t)
->>>>>>> nguyenhien
             })
     }
 
@@ -550,11 +515,7 @@ impl Sphere {
             k,
             new_nurb_uv_domain,
             &|s, k, uv| convert_uv_from_nurbs_to_step(s, k, uv),
-<<<<<<< HEAD
-            &|s, k, p, t| Ok(iso_curve(s, shape, k, p, t, None, false)?.curve),
-=======
             &|s, k, p, t| converter_circle(s, shape, k, p, t),
->>>>>>> nguyenhien
         )
     }
 
@@ -628,10 +589,7 @@ impl Sphere {
             base,
             radius,
             inside_out: read.inside_out,
-<<<<<<< HEAD
-=======
             latitude_from_axis: false,
->>>>>>> nguyenhien
         };
         sphere.rebuild_polar_converter(k)?;
         sphere.sync_domain_with_converters();
@@ -641,14 +599,8 @@ impl Sphere {
     /// `RebuildPolarConverter` with the sphere's iso circles.
     pub(crate) fn rebuild_polar_converter(&mut self, k: &Kernel) -> Result<()> {
         let shape = self.shape();
-<<<<<<< HEAD
-        self.base.rebuild_polar_converter(k, &|s, k, p, t| {
-            Ok(iso_curve(s, shape, k, p, t, None, false)?.curve)
-        })
-=======
         self.base
             .rebuild_polar_converter(k, &|s, k, p, t| converter_circle(s, shape, k, p, t))
->>>>>>> nguyenhien
     }
 
     const fn shape(&self) -> Shape {
@@ -666,8 +618,6 @@ impl Sphere {
 
     // ---- access ---------------------------------------------------------------------
 
-<<<<<<< HEAD
-=======
     /// Not upstream (solidcraft#37283): with `on`, [`Sphere::step_inversion`] takes every point's
     /// latitude from its distance to the axis, the poles and the rest of the sphere alike. The
     /// two forms differ by roundings, and where edges of ball parts run on each other a boolean
@@ -677,7 +627,6 @@ impl Sphere {
         self.latitude_from_axis = on;
     }
 
->>>>>>> nguyenhien
     /// The `SmSurfOfRevolution` base object.
     #[must_use]
     pub const fn base(&self) -> &SurfOfRevolution {
@@ -2500,18 +2449,11 @@ impl Sphere {
         } else {
             (true, &iso_u, &iso_v)
         };
-<<<<<<< HEAD
-        let ref_frame = ref_iso.reference_frame.ok_or_else(missing)?;
-        let other_frame = other_iso.reference_frame.ok_or_else(missing)?;
-        let rad = other_iso.radius.ok_or_else(missing)?;
-        let sweep_ivl = ref_iso.angles.ok_or_else(missing)?;
-=======
         let other_frame = other_iso.reference_frame.ok_or_else(missing)?;
         let rad = other_iso.radius.ok_or_else(missing)?;
         let (ref_frame, sweep_ivl) =
             sweep_frame(k, test, swap_uv, ref_iso, (rad, corners), scaled_zero)?
                 .ok_or_else(missing)?;
->>>>>>> nguyenhien
 
         // don't make negative radius spheres
         if rad <= EFF_ZERO {
@@ -2776,18 +2718,11 @@ impl Sphere {
         } else {
             (true, &iso_u, &iso_v)
         };
-<<<<<<< HEAD
-        let ref_frame = ref_iso.reference_frame.ok_or_else(missing)?;
-        let other_frame = other_iso.reference_frame.ok_or_else(missing)?;
-        let rad = other_iso.radius.ok_or_else(missing)?;
-        let sweep_ivl = ref_iso.angles.ok_or_else(missing)?;
-=======
         let other_frame = other_iso.reference_frame.ok_or_else(missing)?;
         let rad = other_iso.radius.ok_or_else(missing)?;
         let (ref_frame, sweep_ivl) =
             sweep_frame(k, srf, swap_uv, ref_iso, (rad, corners), scaled_zero)?
                 .ok_or_else(missing)?;
->>>>>>> nguyenhien
 
         // get sphere orientation and size
         let sphere_origin = other_frame.origin();
@@ -3084,11 +3019,6 @@ impl Sphere {
         let d_y = vec.dot(y_axis);
         let d_z = vec.dot(z_axis);
 
-<<<<<<< HEAD
-        // Get Spherical Coordinates (degrees)
-        let d_u = det::atan2(d_y, d_x) * 180.0 / PI; //  dU range:[-180 to 180]
-        let d_v = asin(d_z / self.radius) * 180.0 / PI; //  dV range:[-90 to 90]
-=======
         // Not upstream (solidcraft#32271): near a pole the latitude comes from the height against
         // the distance from the axis, not `asin(d_z / radius)`. Within sqrt(radius ulp(radius))
         // of a pole (1.35e-4 at radius 1e4) the height rounds to the radius, so `asin` gave the
@@ -3116,7 +3046,6 @@ impl Sphere {
         } else {
             det::atan2(d_z, off_axis) * 180.0 / PI //  dV range:[-90 to 90]
         };
->>>>>>> nguyenhien
 
         // set output
         let mut uv = Point2::new(d_u, d_v);
@@ -3229,11 +3158,7 @@ impl Sphere {
             k,
             rotate_n_move,
             scale,
-<<<<<<< HEAD
-            &|s, k, p, t| Ok(iso_curve(s, shape, k, p, t, None, false)?.curve),
-=======
             &|s, k, p, t| converter_circle(s, shape, k, p, t),
->>>>>>> nguyenhien
             notify,
         ))?;
 
@@ -3307,8 +3232,6 @@ impl Revolved for Sphere {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream: whether a parallel of radius `near` on a sphere of radius `radius`, the points'
 /// coordinates up to `size`, is too narrow for the sphere's frame and sweep angles to be read
 /// off it.
@@ -3393,7 +3316,6 @@ fn converter_circle(
     Ok(own)
 }
 
->>>>>>> nguyenhien
 /// `SmSphere::CreateIsoParametricCurve` of the surface of revolution `rev` of a sphere
 /// of `shape` (also called from the base class's rebuilds, where it is virtual).
 fn iso_curve(
@@ -3646,22 +3568,16 @@ impl crate::geom::content::Content for Sphere {
             base,
             radius,
             inside_out,
-<<<<<<< HEAD
-=======
             latitude_from_axis,
->>>>>>> nguyenhien
         } = self;
         d.tag(0x5F);
         base.content(d)?;
         d.f64(*radius);
         d.bool(*inside_out);
-<<<<<<< HEAD
-=======
         // only where it is set, so that every other sphere keeps the digest it had
         if *latitude_from_axis {
             d.bool(true);
         }
->>>>>>> nguyenhien
         Some(())
     }
 }
@@ -4050,8 +3966,6 @@ mod tests {
         assert_eq!(pole.location, LocationType::Pole);
     }
 
-<<<<<<< HEAD
-=======
     /// solidcraft#32271: a point a hair from a pole of a large sphere inverts to its own place,
     /// not the pole. Within sqrt(r ulp(r)) of a pole (1.35e-4 at r = 1e4) its height rounds to
     /// the radius, and the latitude `asin(height / r)` was 90 degrees: the point was put on the
@@ -4182,7 +4096,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// fork dfc7cb6 (`SmSphere::CreateTrimmedCircleSegments` and the other intersection
     /// callers, `if(!SmSurface::STEPInversionAnswered(eInv)) { SER(eInv) ; }`): the
     /// centre of a sphere no larger than the tolerance does not answer, and the failure
@@ -4280,8 +4193,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A sphere patch that starts a hair off a pole is recognised from its own NURB wherever it
     /// sits, and its formula agrees at the converted parameters with its own NURB (test 8 of the
     /// surface check) and with the input net, within that test's tolerance. Its first parallel
@@ -4350,7 +4261,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A small or far sphere recognized from its retained NURB keeps its STEP U and V
     /// intervals aligned with its polar converter and generator circle, passing
     /// `Surface::assert_valid` (including `SmSurfOfRevolution::Test #2/#7` and
@@ -4400,8 +4310,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #33610: a unit sphere at the origin against the plane z = 0 bounded to x in [1, 5],
     /// y in [-5, 5]. The sphere's section is the unit circle in z = 0, which meets the
     /// bounded plane only where it touches the side x = 1, at (1, 0, 0): one touch point,
@@ -4476,7 +4384,6 @@ mod tests {
         assert!(wrong.is_empty(), "{wrong:#?}");
     }
 
->>>>>>> nguyenhien
     /// A sphere far from the origin, offset there and then moved, keeps its STEP V interval
     /// and its generator circle's the same, and passes `SmSurfOfRevolution::Test #2` and
     /// `SmSphere::Test #1` (#32859). The move recomputes the generator's interval from its

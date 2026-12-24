@@ -250,8 +250,6 @@ pub fn seg_end_tangent(s: &Seg2) -> Vec2 {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How far a closed outline turns at each segment's start, and along each segment (radians),
 /// positive towards its inside: at a convex corner or along a boss's arc, whichever way round the
 /// outline runs. An arc turns by its sweep; any other curve by the angle between its end
@@ -344,7 +342,6 @@ pub fn turns_in_within(path: &[(Vec2, f64)], within: f64) -> f64 {
     most
 }
 
->>>>>>> nguyenhien
 /// The segment the other way round.
 pub fn seg_reversed(s: &Seg2) -> Seg2 {
     match *s {
@@ -492,8 +489,6 @@ pub fn segs_reach(segs: &[Seg2], pad: f64) -> Option<(Vec2, Vec2)> {
         .then_some((low, high))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a point [`seg_point_at`] computes on `s` can lie within `near` of a point on `other`:
 /// `false` only when the boxes round them ([`segs_reach`], the one of `other` grown by `near`)
 /// are apart, so no point of `s` comes that close to `other`. `true` when either has no box, as
@@ -508,7 +503,6 @@ pub fn segs_may_meet(s: &Seg2, other: &Seg2, near: f64) -> bool {
     low.x <= other_high.x && other_low.x <= high.x && low.y <= other_high.y && other_low.y <= high.y
 }
 
->>>>>>> nguyenhien
 /// The plane through `origin` with the given axes, re-orthonormalised; `None` if degenerate.
 pub fn plane_new(origin: Vec3, x: Vec3, y: Vec3) -> Option<Plane> {
     let x = unit3(x)?;
@@ -539,8 +533,6 @@ pub fn plane_to_world_weighted(p: &Plane, q: Vec2, w: f64) -> [f64; 4] {
     [r.x * w, r.y * w, r.z * w, w]
 }
 
-<<<<<<< HEAD
-=======
 /// Which of plane `p`'s three frame planes faces the direction `toward` most squarely, as the
 /// plane through `through`: 0 is `p`'s own (its x and y), 1 the plane of its y and normal, 2 that
 /// of its normal and x, each kept right-handed (normal x, then y). `p`'s own wins unless another
@@ -574,7 +566,6 @@ pub fn plane_frame_facing(
     Some((which, plane_new(through, u, v)?))
 }
 
->>>>>>> nguyenhien
 /// The plane turned over: the same origin and x axis, y reversed, so a turn that is clockwise
 /// on `p` is counter-clockwise on it.
 pub fn plane_turned_over(p: &Plane) -> Plane {
@@ -735,11 +726,7 @@ pub fn loop_ends_onto_line(
     let n = segs.len();
     // Where each junction (the end of segment i, the start of the next) would go, worked from the
     // loop as drawn.
-<<<<<<< HEAD
-    let mut moves: Vec<Option<Vec2>> = (0..n)
-=======
     let moves: Vec<Option<Vec2>> = (0..n)
->>>>>>> nguyenhien
         .map(|i| {
             let (Some(&s), Some(&t)) = (segs.get(i), segs.get((i + 1) % n)) else {
                 return None;
@@ -763,10 +750,6 @@ pub fn loop_ends_onto_line(
             (q.dist(p) < reach && seg_start(&t).dist(q) < reach).then_some(q)
         })
         .collect();
-<<<<<<< HEAD
-    // Each segment with the moves at both its ends, until no segment ends off the line, turns
-    // back or shrinks to nothing: a segment that would leaves both its ends as drawn.
-=======
     with_junctions_at(segs, moves, on_line, |_, e| across(e).abs())
 }
 
@@ -837,7 +820,6 @@ fn with_junctions_at(
     off: impl Fn(Vec2, Vec2) -> f64,
 ) -> Vec<Seg2> {
     let n = segs.len();
->>>>>>> nguyenhien
     loop {
         let out: Vec<Seg2> = segs
             .iter()
@@ -852,14 +834,6 @@ fn with_junctions_at(
         let mut kept = true;
         for (k, (s, s2)) in segs.iter().zip(&out).enumerate() {
             let (before, after) = (k.checked_sub(1).unwrap_or(n - 1), k);
-<<<<<<< HEAD
-            let off = |m: Option<&Option<Vec2>>, e: Vec2| {
-                m.is_some_and(Option::is_some) && across(e).abs() > on_line
-            };
-            if off(moves.get(before), seg_start(s2))
-                || off(moves.get(after), seg_end(s2))
-                || turns_back_or_vanishes(s, s2, on_line)
-=======
             let astray = |m: usize, e: Vec2| {
                 moves
                     .get(m)
@@ -870,7 +844,6 @@ fn with_junctions_at(
             if astray(before, seg_start(s2))
                 || astray(after, seg_end(s2))
                 || turns_back_or_vanishes(s, s2, near)
->>>>>>> nguyenhien
             {
                 for m in [before, after] {
                     if let Some(x) = moves.get_mut(m).filter(|x| x.is_some()) {
@@ -1198,8 +1171,6 @@ pub fn runs_along(start: Vec2, end: Vec2, a: Vec2, b: Vec2, tol: f64) -> bool {
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     /// An L of two 1 x 1 legs with a quarter round of radius 0.25 on the corner at the origin:
     /// five square corners, four of them out and the one inside in, and the round's quarter turn,
     /// the same from the inside whichever way round the outline runs.
@@ -1350,7 +1321,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A circle of radius 1 a million along the x axis meets it where its centre is 0.99999 above
     /// it, about 0.00447 either side, and misses it where the centre is 1.00001 above: the gap of
     /// 1e-5 survives the million (#3598). A centre on the line meets it a radius either side.
@@ -1366,8 +1336,6 @@ mod tests {
         assert_eq!((a, b), (Vec2::new(0.0, 3.0), Vec2::new(0.0, 7.0)));
     }
 
-<<<<<<< HEAD
-=======
     /// A cut's corner a hair off a line goes onto it, whatever meets there: the foot of the line
     /// for lines and curves, the circle's meeting with it for an arc (the circle of radius 1 round
     /// (3, 0.6) meets y = 0 at x = 3 ± 0.8).
@@ -1431,7 +1399,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A short arc lying wholly a hair past the line (tangency-labs/solidcore#3598): moving
     /// either end onto the line where its circle meets it turns the arc back, and moving both
     /// shrinks it to nothing, so both ends stay as drawn. The same loop with one end past and
@@ -1799,8 +1766,6 @@ mod tests {
         assert_eq!(segs_reach(&segs[..1], f64::NAN), None);
     }
 
-<<<<<<< HEAD
-=======
     /// A zigzag cubic span from (0, -10) to (10, 10) reaches only 0 <= x <= 10: a short line at
     /// x = 1000 inside its height cannot meet it, nor one far above it; a line across it can, so
     /// can one 0.5 past its hull's corner within 1, and a piece without a box rules nothing out.
@@ -1857,7 +1822,6 @@ mod tests {
         ));
     }
 
->>>>>>> nguyenhien
     /// A plane at (1, 2, 3) with x along world y and y along world z: sketch (2, 5) is
     /// (1, 2 + 2, 3 + 5) = (1, 4, 8), and at weight 0.5 its homogeneous form is (0.5, 2, 4, 0.5).
     #[test]

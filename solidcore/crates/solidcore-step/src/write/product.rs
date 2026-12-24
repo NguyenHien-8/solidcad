@@ -103,26 +103,19 @@ pub struct Exported {
     /// An unreachable product has no body maps; a face used by no shell has id 0.
     pub face_ids: Vec<Vec<Vec<u64>>>,
     /// `EDGE_CURVE` entity ids, indexed as `face_ids` by product and body, then record edge.
-<<<<<<< HEAD
-    /// An edge used by no written face has id 0.
-=======
     /// An edge used by no written face has id 0, and so has a whole sphere's seam, unless it was
     /// asked for ([`bodies_keeping_edges`]).
->>>>>>> nguyenhien
     pub edge_ids: Vec<Vec<Vec<u64>>>,
     /// `VERTEX_POINT` entity ids, indexed as `face_ids` by product and body, then record vertex.
     /// A vertex no written edge ends at has id 0.
     pub vertex_ids: Vec<Vec<Vec<u64>>>,
 }
 
-<<<<<<< HEAD
-=======
 /// The FILE_NAME preprocessor version SolidCraft's exports write. The reader knows its own files
 /// by it: a surface model of closed shells only, in such a file, is a closed surface
 /// (`crate::topology`), where in another system's file it is taken as the solid it encloses.
 pub const PREPROCESSOR: &str = "SolidCraft";
 
->>>>>>> nguyenhien
 /// Header fields. Each is written as given; an empty field is written as an empty string.
 #[derive(Clone, Debug, Default)]
 pub struct Header {
@@ -286,8 +279,6 @@ pub fn products_with_face_names(
     header: &Header,
     face_name: impl Fn(usize, usize, usize) -> String,
 ) -> Result<Exported> {
-<<<<<<< HEAD
-=======
     products_naming(products, root, header, face_name, |_, _, _| false)
 }
 
@@ -301,7 +292,6 @@ fn products_naming(
     face_name: impl Fn(usize, usize, usize) -> String,
     keep_edge: impl Fn(usize, usize, usize) -> bool,
 ) -> Result<Exported> {
->>>>>>> nguyenhien
     if products.is_empty() || root >= products.len() {
         return Err(ExportError::Nothing);
     }
@@ -447,14 +437,6 @@ fn products_naming(
         let mut product_vertices = Vec::new();
         for (bi, b) in p.bodies.iter().enumerate() {
             let before = w.non_finite();
-<<<<<<< HEAD
-            let written = topology::brep_with_face_names(&mut GeomWriter::new(&mut w), b.record, &b.name, &|fi| face_name(pi, bi, fi))
-                .map_err(|reason| ExportError::Body { name: b.name.clone(), reason })?;
-            if w.non_finite() != before {
-                return Err(ExportError::NotFinite { name: b.name.clone() });
-            }
-            let items: Vec<u64> = written.solids.iter().copied().chain(written.sheets).collect();
-=======
             let written = topology::brep_with_face_names(&mut GeomWriter::new(&mut w), b.record, &b.name, &|fi| face_name(pi, bi, fi), &|e| {
                 keep_edge(pi, bi, e)
             })
@@ -463,7 +445,6 @@ fn products_naming(
                 return Err(ExportError::NotFinite { name: b.name.clone() });
             }
             let items: Vec<u64> = written.solids.iter().copied().chain(written.sheets).chain(written.closed_sheets).collect();
->>>>>>> nguyenhien
             if let Some(c) = &b.color {
                 for item in &items {
                     styled.push(style(&mut w, *item, c));
@@ -501,12 +482,8 @@ fn products_naming(
             if !items.is_empty() {
                 materials.push((b, items.clone(), body_ctx));
             }
-<<<<<<< HEAD
-            for (runs, items) in [(&mut solid_runs, written.solids), (&mut sheet_runs, written.sheets.into_iter().collect())] {
-=======
             let surface_items: Vec<u64> = written.sheets.into_iter().chain(written.closed_sheets).collect();
             for (runs, items) in [(&mut solid_runs, written.solids), (&mut sheet_runs, surface_items)] {
->>>>>>> nguyenhien
                 if items.is_empty() {
                     continue;
                 }
@@ -763,12 +740,6 @@ pub fn bodies_with_face_ids(bodies: Vec<ExportBody<'_>>, header: &Header) -> Res
 ///
 /// As [`products`].
 pub fn bodies_with_face_names(bodies: Vec<ExportBody<'_>>, header: &Header, face_name: impl Fn(usize, usize) -> String) -> Result<Exported> {
-<<<<<<< HEAD
-    let name =
-        if header.file_name.is_empty() { "Part".to_string() } else { strip_suffix(strip_suffix(&header.file_name, ".step"), ".stp").to_string() };
-    let p = ExportProduct { part_number: header.part_number.clone(), revision: header.revision.clone(), name, bodies, children: Vec::new() };
-    products_with_face_names(&[p], 0, header, |_, body, face| face_name(body, face))
-=======
     bodies_keeping_edges(bodies, header, face_name, |_, _| false)
 }
 
@@ -789,7 +760,6 @@ pub fn bodies_keeping_edges(
         if header.file_name.is_empty() { "Part".to_string() } else { strip_suffix(strip_suffix(&header.file_name, ".step"), ".stp").to_string() };
     let p = ExportProduct { part_number: header.part_number.clone(), revision: header.revision.clone(), name, bodies, children: Vec::new() };
     products_naming(&[p], 0, header, |_, body, face| face_name(body, face), |_, body, edge| keep_edge(body, edge))
->>>>>>> nguyenhien
 }
 
 /// `name` without every trailing `suffix`, compared without regard to ASCII case.
@@ -1614,8 +1584,6 @@ mod tests {
             assert_eq!(bodies(vec![made("A", Some(&bad))], &Header::default()), Err(ExportError::Material { name: "A".into() }), "{density}");
         }
     }
-<<<<<<< HEAD
-=======
 
     /// #35269: a closed surface body (a closed shell whose enclosed region is marked void rather
     /// than solid) writes a `SHELL_BASED_SURFACE_MODEL` over a `CLOSED_SHELL` in a
@@ -1673,5 +1641,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

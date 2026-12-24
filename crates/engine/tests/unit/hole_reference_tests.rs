@@ -877,8 +877,6 @@ fn a_cone_stands_on_the_centre_of_a_round_edge() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_distance_without_a_unit_is_read_in_the_designs_unit() {
     // #36809: in an inch design a plain 0.5 is 0.5 in, as the feature is built, not 0.5 mm. The
     // face x = 30 of a step runs from z = 2 to z = 10, and one distance is from an edge of the
@@ -977,7 +975,6 @@ fn what_stands_on_references_keeps_the_place_a_plain_number_gives_it() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_bad_cone_reference_is_refused() {
     let mut s = plate();
     let before = s.doc.features.len();

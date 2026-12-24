@@ -99,11 +99,7 @@ use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::nurbs::knots::Side;
 
 use super::p1::{
-<<<<<<< HEAD
-    evaluate_1st_derivatives, get_surface_cache, FindPsNormalEnfo, SurfaceSolveContext,
-=======
     evaluate_1st_derivatives, make_surface_cache, FindPsNormalEnfo, SurfaceSolveContext,
->>>>>>> nguyenhien
 };
 use super::p2::{LsiGlobalSolver, SurfaceEval, B_SPLINE_SURFACE_TYPE};
 use super::p4::is_point_on_normal;
@@ -131,8 +127,6 @@ pub const SS_VMAX: u64 = 8;
 /// `SM_SS_UNKNOWN`: singularities not yet tested.
 pub const SS_UNKNOWN: u64 = 16;
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#32208): whether `point` lies within `tol_3d` of the pole of one of the
 /// singular sides `sides` (the `SS_*` bits), whose points `poles` are `[UMinPole, VMinPole,
 /// UMaxPole, VMaxPole]` as [`Surface::is_singularity_with_poles`] reads them.
@@ -153,7 +147,6 @@ pub(crate) fn within_a_pole(point: Point3, sides: u64, poles: &[Point3; 4], tol_
         .any(|(side, &pole)| (sides & side) != 0 && point.closer_than(tol_3d, pole))
 }
 
->>>>>>> nguyenhien
 /// `SM_XSECT_TOL_3D` (`2 * SM_ZONE_TOL_3D`).
 const XSECT_TOL_3D: f64 = 2.0 * ZONE_TOL_3D;
 
@@ -1501,15 +1494,9 @@ impl Surface {
     /// # Errors
     ///
     /// [`SolidError::Unported`]: `GetFace`/`SmFace::GetTolerance` for an owned surface
-<<<<<<< HEAD
-    /// without the face tolerance cached ([`Surface::owner_zone_tol_3d`]) and the
-    /// surface caches (`smsurf_GetSurfaceCache`). The status of the UV-guess
-    /// `LocalSurfaceSurfaceIntersect` is ignored, as upstream (no answer).
-=======
     /// without the face tolerance cached ([`Surface::owner_zone_tol_3d`]), and those of
     /// building the untrimmed surface caches ([`make_surface_cache`]). The status of the
     /// UV-guess `LocalSurfaceSurfaceIntersect` is ignored, as upstream (no answer).
->>>>>>> nguyenhien
     #[allow(clippy::too_many_arguments)] // upstream's argument list
     pub fn local_surface_surface_intersect_xyz<O: SolutionObject>(
         &self,
@@ -1540,20 +1527,6 @@ impl Surface {
             // offsets. It does not read the standalone subdivision tree. Check
             // the same surface evaluations used to set up that tree and let the
             // global point solver build the search data it actually uses.
-<<<<<<< HEAD
-            if surface.is_unowned_normal_offset_screw() {
-                super::p1::cache_tolerances(kernel, surface)?;
-            } else {
-                get_surface_cache(kernel, surface, None::<NoObject>)?;
-            }
-        }
-
-        // nearest point of each surface (statuses ignored upstream; passed on as the
-        // fork does, WR-663, tangency-labs/smlib 21dcf69)
-        let nearest =
-            |s: &Self, domain: &Extent2d, fallback_domain: &Extent2d| -> Result<Option<Point2>> {
-                let mut sols = s.global_point_solve::<O>(
-=======
             if surface.is_unowned_normal_offset_screw() || kernel.context.doing_boolean() {
                 super::p1::cache_tolerances(kernel, surface)?;
             } else {
@@ -1566,7 +1539,6 @@ impl Surface {
         let nearest =
             |s: &Self, domain: &Extent2d, fallback_domain: &Extent2d| -> Result<Option<Point2>> {
                 let mut sols = s.global_point_solve_point_test_off::<O>(
->>>>>>> nguyenhien
                     kernel,
                     None,
                     domain,
@@ -1578,11 +1550,7 @@ impl Surface {
                 )?;
                 if sols.is_empty() {
                     if let Some(g2) = opt_xyz_guess2 {
-<<<<<<< HEAD
-                        sols = s.global_point_solve::<O>(
-=======
                         sols = s.global_point_solve_point_test_off::<O>(
->>>>>>> nguyenhien
                             kernel,
                             None,
                             fallback_domain,
@@ -3272,11 +3240,7 @@ mod tests {
             surface: &Surface,
             handle: Option<NoObject>,
         ) -> Result<crate::surface::surface_cache::p1::SurfaceCache<NoObject>> {
-<<<<<<< HEAD
-            get_surface_cache(k, surface, handle)
-=======
             super::super::p1::get_surface_cache(k, surface, handle)
->>>>>>> nguyenhien
         }
 
         fn face_queries(
@@ -3401,8 +3365,6 @@ mod tests {
             assert_eq!(typed.surface_failure(), Some(&failure));
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn local_surface_surface_intersect_xyz_accepts_face_owned_surfaces() {
@@ -3459,5 +3421,4 @@ mod tests {
             assert!(p.distance(guess) < 1e-12, "got {p:?}");
         }
     }
->>>>>>> nguyenhien
 }

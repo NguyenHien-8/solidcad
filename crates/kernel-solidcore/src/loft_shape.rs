@@ -75,11 +75,6 @@ pub(crate) fn leaves(shape: &LoftShape, reversed: bool) -> Result<[OpsLeave; 2]>
     Ok(if reversed { [leave_ops(b), leave_ops(a)] } else { [leave_ops(a), leave_ops(b)] })
 }
 
-<<<<<<< HEAD
-/// The refusal of end angles and strengths, and of ends above `g0`, on a loft that follows guide
-/// rails.
-pub(crate) fn refuse_leave_with_rails(shape: &LoftShape, rails: usize) -> Result<()> {
-=======
 /// The refusal of end angles and strengths, and of ends above `g0`, on a surface loft that
 /// follows guide rails.
 pub(crate) fn refuse_leave_with_rails(shape: &LoftShape, rails: usize) -> Result<()> {
@@ -93,17 +88,12 @@ pub(crate) fn refuse_leave_with_rails(shape: &LoftShape, rails: usize) -> Result
 /// The refusal of end angles and strengths on a loft that follows guide rails: the rails set how
 /// the loft leaves its sections.
 pub(crate) fn refuse_angle_with_rails(shape: &LoftShape, rails: usize) -> Result<()> {
->>>>>>> nguyenhien
     if rails > 0 && !shape.leaves_default() {
         return Err(KernelError::Invalid(
             "a loft that follows guide rails takes no end angle or strength: remove the rails, or set both ends back to angle 0 and strength 1"
                 .into(),
         ));
     }
-<<<<<<< HEAD
-    if rails > 0 && !shape.free_ends() {
-        return Err(KernelError::Invalid("not supported yet: guide rails on a loft whose ends are above g0".into()));
-=======
     Ok(())
 }
 
@@ -113,7 +103,6 @@ pub(crate) fn refuse_angle_with_rails(shape: &LoftShape, rails: usize) -> Result
 pub(crate) fn refuse_ends_with_many_rails(shape: &LoftShape, rails: usize) -> Result<()> {
     if rails > 2 && !shape.free_ends() {
         return Err(KernelError::Invalid("not supported yet: three or more guide rails on a loft whose ends are above g0".into()));
->>>>>>> nguyenhien
     }
     Ok(())
 }

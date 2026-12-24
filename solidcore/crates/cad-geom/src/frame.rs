@@ -157,8 +157,6 @@ pub fn z_frame(z: [f64; 3], x: Option<[f64; 3]>) -> Result<[[f64; 3]; 3], ZFrame
     ])
 }
 
-<<<<<<< HEAD
-=======
 /// Two z axes nearer than this (the sine of the angle between them) count as parallel in
 /// [`tilt_turns`].
 ///
@@ -210,14 +208,11 @@ pub fn tilt_turns([x, y, z]: [[f64; 3]; 3], against: bool, tilt: f64) -> Option<
     .then_some([turn, spin])
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     type Axes = [[f64; 3]; 3];
 
     fn rows(a: Axes, b: Axes) -> Axes {
@@ -297,7 +292,6 @@ mod tests {
         assert_eq!(tilt_turns([[f64::NAN; 3]; 3], true, 0.5), None);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_z_frame_is_proper_takes_the_shortest_turn_and_keeps_a_given_x() {
         let s = std::f64::consts::FRAC_1_SQRT_2;

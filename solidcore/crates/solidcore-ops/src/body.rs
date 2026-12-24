@@ -499,8 +499,6 @@ impl BodyGuard<'_> {
     pub(crate) fn set_trusted_record(&mut self) {
         self.0.trusted_record = true;
     }
-<<<<<<< HEAD
-=======
 
     /// Replaces any attribute with `id` on each target entity with the supplied application
     /// attribute, leaving geometry, topology and tolerances untouched so the body's proof,
@@ -532,7 +530,6 @@ impl BodyGuard<'_> {
         }
         Ok(())
     }
->>>>>>> nguyenhien
 }
 
 /// What a [`Body`]'s B-rep is now, as a token ([`Body::stamp`]): two stamps are equal only when
@@ -802,11 +799,7 @@ impl Body {
     /// # Errors
     /// Those of [`Body::copy_with_order`].
     pub(crate) fn copy_counted_with_order(&self, order: &Order) -> Result<(Body, Order, u64)> {
-<<<<<<< HEAD
-        let (copy, order, edits) = read_held("SmApiBrepCopy", self, |k, held| {
-=======
         let (copy, order, trusted_record, edits) = read_held("SmApiBrepCopy", self, |k, held| {
->>>>>>> nguyenhien
             let b: &Brep = held;
             let (copy, map) = brep_copy_mapped(k, b)?;
             let Some(faces) = copies_of(&map, &order.faces, EntityRef::Face, |e| match e {
@@ -841,12 +834,6 @@ impl Body {
                     edges,
                     vertices,
                 },
-<<<<<<< HEAD
-                held.0.edits,
-            )))
-        })??;
-        Ok((Body::new(copy), order, edits))
-=======
                 held.0.trusted_record,
                 held.0.edits,
             )))
@@ -856,7 +843,6 @@ impl Body {
             out.lock().set_trusted_record();
         }
         Ok((out, order, edits))
->>>>>>> nguyenhien
     }
 
     /// Moves this body by the affine `matrix` (`SmBrep::Transform(matrix, TRUE)`): rows 0-2 the
@@ -875,10 +861,6 @@ impl Body {
         if map.is_regular(REGULAR_RATIO) != Verdict::Yes {
             return Err(Error::Argument);
         }
-<<<<<<< HEAD
-        with_body("SmBrep::Transform", self, |k, b| {
-            Ok(transform_matrix(k, b, matrix, true).map_err(status))
-=======
         // A body built from a trusted record keeps the tolerances it states (#19593). A
         // similarity keeps each edge's distance to its trims, times its scale, as the tolerances
         // are scaled: only the rounding of the moved points is left, and the move proves and
@@ -893,7 +875,6 @@ impl Body {
             let res = transform_matrix(k, b, matrix, true).map_err(status);
             b.set_validate_only(was);
             Ok(res)
->>>>>>> nguyenhien
         })?
     }
 
@@ -1510,13 +1491,6 @@ pub(crate) fn finish_closed(
 /// The kernel's error from the solid test.
 pub(crate) fn finish_proved(
     k: &mut Kernel,
-<<<<<<< HEAD
-    mut b: Brep,
-    expect: Expect,
-) -> solidcore::Result<Result<(Brep, Option<Outward>)>> {
-    if b.face_list().is_empty() {
-        return Ok(Err(Error::Empty));
-=======
     b: Brep,
     expect: Expect,
 ) -> solidcore::Result<Result<(Brep, Option<Outward>)>> {
@@ -1536,16 +1510,11 @@ fn finish_proved_or_keep(
 ) -> solidcore::Result<FinishOutcome> {
     if b.face_list().is_empty() {
         return Ok(Err((Error::Empty, b)));
->>>>>>> nguyenhien
     }
     if !expect.solid {
         // a Roll-over's result on an input not proved outward (`Expect::valid_as`)
         if let Some(test) = invalid_as_held(k, &mut b, expect)? {
-<<<<<<< HEAD
-            return Ok(Err(Error::NotSolidBecause(test)));
-=======
             return Ok(Err((Error::NotSolidBecause(test), b)));
->>>>>>> nguyenhien
         }
         return Ok(Ok((b, None)));
     }
@@ -1558,20 +1527,6 @@ fn finish_proved_or_keep(
     let outward = if closed {
         match prove_naming(k, &mut b)? {
             Ok(outward) => outward,
-<<<<<<< HEAD
-            Err(test) => return Ok(Err(Error::NotSolidBecause(test))),
-        }
-    } else {
-        // the topology test failed first, so it is the one named
-        return Ok(Err(Error::NotSolidBecause(if expect.touching {
-            SolidTest::NotClosedSolids
-        } else {
-            SolidTest::NotManifold
-        })));
-    };
-    if let Some(test) = invalid_as_held(k, &mut b, expect)? {
-        return Ok(Err(Error::NotSolidBecause(test)));
-=======
             Err(test) => return Ok(Err((Error::NotSolidBecause(test), b))),
         }
     } else {
@@ -1587,7 +1542,6 @@ fn finish_proved_or_keep(
     };
     if let Some(test) = invalid_as_held(k, &mut b, expect)? {
         return Ok(Err((Error::NotSolidBecause(test), b)));
->>>>>>> nguyenhien
     }
     Ok(Ok((b, Some(outward))))
 }
@@ -1653,13 +1607,8 @@ impl std::fmt::Debug for FinishJudge {
 }
 
 /// `judge`'s verdict on a copy of `b` ([`FinishJudge`]), on a thread of its own whose calls
-<<<<<<< HEAD
-/// run as `k`'s call runs: its stop token and fuel, its fixes and its "Certify geometry".
-/// `None` where it cannot say or its thread panicked.
-=======
 /// run as `k`'s call runs: its stop token and fuel, its fixes and its "Certify geometry"
 /// ([`judged_apart`]). `None` where it cannot say or its thread panicked.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// The kernel's, from the copy; the blend's stop or its fuel running out
@@ -1667,11 +1616,6 @@ impl std::fmt::Debug for FinishJudge {
 fn judged(k: &mut Kernel, b: &Brep, judge: FinishJudge) -> solidcore::Result<Option<bool>> {
     let copy = Body::from_kernel(brep_copy(k, b)?);
     let stop = k.cancel.clone();
-<<<<<<< HEAD
-    let fuel = crate::fuel::current();
-    let (fixes, certify) = (k.fixes, k.certify_geometry);
-    let verdict = std::thread::scope(|s| {
-=======
     let verdict = judged_apart(copy, judge, stop, k.fixes, k.certify_geometry);
     k.check_cancelled("blend finish judge")?;
     Ok(verdict)
@@ -1709,7 +1653,6 @@ fn judged_apart(
 ) -> Option<bool> {
     let fuel = crate::fuel::current();
     std::thread::scope(|s| {
->>>>>>> nguyenhien
         // A thread the system refuses (the browser build has none) is a judge that cannot say:
         // the result goes to the level-2 check, as before there was a judge.
         std::thread::Builder::new()
@@ -1730,13 +1673,7 @@ fn judged_apart(
             .join()
             .ok()
             .flatten()
-<<<<<<< HEAD
-    });
-    k.check_cancelled("blend finish judge")?;
-    Ok(verdict)
-=======
     })
->>>>>>> nguyenhien
 }
 
 /// Where `expect` holds the result to its input's validity ([`Expect::with_valid`]), the test
@@ -1785,17 +1722,6 @@ fn invalid_as_held(
 /// The kernel's error from the solid test and the validity check.
 pub fn finish_under(
     k: &mut Kernel,
-<<<<<<< HEAD
-    mut b: Brep,
-    expect: Expect,
-    contract: Contract,
-) -> solidcore::Result<Result<(Brep, Option<Outward>)>> {
-    if contract == Contract::Proved {
-        return finish_proved(k, b, expect);
-    }
-    if b.face_list().is_empty() {
-        return Ok(Err(Error::Empty));
-=======
     b: Brep,
     expect: Expect,
     contract: Contract,
@@ -1816,36 +1742,24 @@ pub(crate) fn finish_under_or_keep(
     }
     if b.face_list().is_empty() {
         return Ok(Err((Error::Empty, b)));
->>>>>>> nguyenhien
     }
     if expect.solid
         && !is_manifold_solid(&b)?
         && !(expect.touching && brep_is_closed_touching_solids(&b)?)
     {
-<<<<<<< HEAD
-        return Ok(Err(Error::NotSolid));
-    }
-    if let Some(test) = invalid_as_held(k, &mut b, expect)? {
-        return Ok(Err(Error::NotSolidBecause(test)));
-=======
         return Ok(Err((Error::NotSolid, b)));
     }
     if let Some(test) = invalid_as_held(k, &mut b, expect)? {
         return Ok(Err((Error::NotSolidBecause(test), b)));
->>>>>>> nguyenhien
     }
     Ok(Ok((b, None)))
 }
 
 /// Copies of each attribute `from` carries in `src`.
-<<<<<<< HEAD
-fn attribute_copies(src: &Brep, from: EntityRef) -> Vec<solidcore::geom::attribute::Attribute> {
-=======
 pub(crate) fn attribute_copies(
     src: &Brep,
     from: EntityRef,
 ) -> Vec<solidcore::geom::attribute::Attribute> {
->>>>>>> nguyenhien
     src.entity_attributes(from)
         .into_iter()
         .map(|(_, a)| a.make_copy())
@@ -2022,8 +1936,6 @@ pub fn make_torus(center: [f64; 3], major_radius: f64, minor_radius: f64) -> Res
     })
 }
 
-<<<<<<< HEAD
-=======
 /// A standalone point body holding one vertex shell at `at` (#30918).
 ///
 /// # Errors
@@ -2057,7 +1969,6 @@ pub fn make_wire(curves: &[crate::sweep::Curve]) -> Result<Body> {
     })?
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
@@ -2794,8 +2705,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     /// solidcore#3714: `Body::attach` (both initial attachment and replacement) keeps a body's
     /// `Outward` proof, `Template` primitive certificate, and warmed `RayCache`.
@@ -3378,5 +3287,4 @@ mod tests {
             assert_eq!(w_rec.vertices.len(), want_vertices, "{label}: vertex count");
         }
     }
->>>>>>> nguyenhien
 }

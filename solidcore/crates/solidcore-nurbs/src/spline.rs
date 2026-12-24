@@ -310,12 +310,9 @@ fn span_of(len: usize, at: &impl Fn(usize) -> Option<f64>, p: usize, n: usize, u
         return None;
     }
     let (lo, hi) = (at(p)?, at(n)?);
-<<<<<<< HEAD
-=======
     if !(lo.is_finite() && hi.is_finite() && lo <= hi) {
         return None;
     }
->>>>>>> nguyenhien
     let slack = DOMAIN_ROUNDING * f64::EPSILON * lo.abs().max(hi.abs()).max(1.0);
     if u < lo - slack || u > hi + slack {
         return None;
@@ -334,8 +331,6 @@ fn span_of(len: usize, at: &impl Fn(usize) -> Option<f64>, p: usize, n: usize, u
     Some(k)
 }
 
-<<<<<<< HEAD
-=======
 /// The knots and control points of a B-spline (degree `p`) that shape it on `[a, b]`, a
 /// sub-interval of its domain: those of the spans `[a, b]` meets, from the control point `p`
 /// before the span of `a` to the last of the span `b` ends. A B-spline of its own, the same
@@ -350,7 +345,6 @@ fn spans_met<'a>(p: usize, knots: &'a [f64], ctrl: &'a [HPoint], a: f64, b: f64)
     }
 }
 
->>>>>>> nguyenhien
 /// The piece of a B-spline (degree `p`, knots, homogeneous control points) on `[a, b]`, a
 /// sub-interval of its domain, as a clamped B-spline of its own whose domain is exactly
 /// `[a, b]`: the same points at the same parameters. Exact up to rounding: Boehm insertion of
@@ -370,16 +364,7 @@ pub fn segment(p: usize, knots: &[f64], ctrl: &[HPoint], a: f64, b: f64) -> Spli
     // run on them alone (knot insertion changes control points only within p spans of the
     // knot), where copying the whole curve for each insertion made cutting a curve into its
     // spans quadratic in them.
-<<<<<<< HEAD
-    let ia = knots.get(..n).map_or(p, |k| k.partition_point(|&x| x <= a)).saturating_sub(1).max(p);
-    let ib = knots.get(p + 1..=n).map_or(n, |k| p + 1 + k.partition_point(|&x| x < b)).min(n);
-    let (lk, lc) = match (knots.get(ia - p..ib + p + 1), ctrl.get(ia - p..ib)) {
-        (Some(k), Some(c)) => (k, c),
-        _ => (knots, ctrl),
-    };
-=======
     let (lk, lc) = spans_met(p, knots, ctrl, a, b);
->>>>>>> nguyenhien
     // The knots a cut reads are the window's: a knot equal to `a` or `b` lies in it (the window
     // runs p knots past each end's span), so counting there gives the multiplicity, and no step
     // reads a knot outside it. Every cut checks them, inserting or not; the whole curve's knot
@@ -422,8 +407,6 @@ pub fn segment(p: usize, knots: &[f64], ctrl: &[HPoint], a: f64, b: f64) -> Spli
     Ok((out, points))
 }
 
-<<<<<<< HEAD
-=======
 /// The most times [`strays`] halves a piece before it stops looking and answers that the curve
 /// strays.
 const MAX_STRAY_CUTS: usize = 256;
@@ -511,7 +494,6 @@ pub fn strays(
     false
 }
 
->>>>>>> nguyenhien
 /// Bernstein polynomial `Bᵢ,ₚ(x)`.
 pub fn bernstein(p: usize, i: usize, x: f64) -> f64 {
     if i > p {
@@ -645,8 +627,6 @@ impl NurbsSurface {
         self.ctrl.get(j * self.count[0] + i).copied().unwrap_or(HPoint::ZERO)
     }
 
-<<<<<<< HEAD
-=======
     /// The largest distance of a control point from the first: the size of the whole surface, also
     /// where its corners coincide or lie along one line (a tube's all lie on its seam). Every point
     /// of the surface is within it of the first control point, by the convex hull of the net.
@@ -657,7 +637,6 @@ impl NurbsSurface {
         points.map(|p| p.dist(first)).fold(0.0, f64::max)
     }
 
->>>>>>> nguyenhien
     /// The parameter domain `[[u₀, u₁], [v₀, v₁]]`.
     pub fn domain(&self) -> [[f64; 2]; 2] {
         let d = |k: usize| {
@@ -674,8 +653,6 @@ impl NurbsSurface {
             .ok_or_else(|| SplineError::Invalid(format!("the surface cannot be evaluated at ({u}, {v})")))
     }
 
-<<<<<<< HEAD
-=======
     /// The widest gap between this surface along the straight parameter line `line` and `other`
     /// along `other_line`, at `steps + 1` even steps of both from end to end: 0 where two patches
     /// share a seam. It samples, so it is not a bound.
@@ -695,7 +672,6 @@ impl NurbsSurface {
         Ok(widest)
     }
 
->>>>>>> nguyenhien
     /// An exact rational isoparametric curve segment. `dir` is its varying
     /// parameter; the other parameter is fixed. The returned ends are clamped.
     pub fn iso_curve_segment(&self, dir: Dir, fixed: f64, range: [f64; 2]) -> SplineResult<(Vec<f64>, Vec<HPoint>)> {
@@ -890,8 +866,6 @@ pub(crate) mod tests {
         (0..=200).map(|k| k as f64 / 200.0).collect()
     }
 
-<<<<<<< HEAD
-=======
     /// A square tube 6 × 8 across and 24 long, closed on a seam along z: its four corners lie on
     /// the seam and say only that it is 24 long, but the control point across the square's
     /// diagonal at the far end is `√(6² + 8² + 24²) = 26` from the first. Weights move no control
@@ -910,7 +884,6 @@ pub(crate) mod tests {
         assert_eq!(point.reach(), 0.0);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn basis_partition_of_unity_non_negative_compact_support() {
         let p = 3;
@@ -953,8 +926,6 @@ pub(crate) mod tests {
         assert!(worst < 1e-5, "derivative error {worst}");
     }
 
-<<<<<<< HEAD
-=======
     /// A cubic with as many knots as a spline may have, its control points at y 1 up to its middle
     /// and at y -1 past it, over [0, 1]. A stretch from inside one half to inside the other cannot
     /// take the knots its two cuts add to the whole curve's, but it strays by 1 from the axis and
@@ -980,7 +951,6 @@ pub(crate) mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn span_search_finds_the_last_non_empty_span_at_or_before_u() {
         let p = 3;
@@ -1310,8 +1280,6 @@ pub(crate) mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn the_gap_between_two_surfaces_is_measured_along_matching_parameter_lines() {
         let flat = |z: [f64; 2]| {
             let points = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)].map(|(x, y)| Vec3::new(x, y, if x == 0.0 { z[0] } else { z[1] }));
@@ -1330,7 +1298,6 @@ pub(crate) mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn bezier_segments_lie_on_the_curve() {
         let mut rng = Lcg(5);
         let ctrl: Vec<HPoint> = (0..4).map(|_| HPoint::weighted(Vec3::new(rng.unit(), rng.unit(), 0.0), 0.5 + rng.unit())).collect();
@@ -1396,10 +1363,6 @@ impl<const N: usize> CurveN<N> {
         if n <= p || self.knots.len() != n + p + 1 || !t.is_finite() {
             return None;
         }
-<<<<<<< HEAD
-        let t = t.clamp(*self.knots.get(p)?, *self.knots.get(n)?);
-        let span = crate::span_of(&self.knots, p, n, t);
-=======
         if !self.knots.iter().all(|k| k.is_finite()) || self.knots.windows(2).any(|w| w[0] > w[1]) {
             return None;
         }
@@ -1423,7 +1386,6 @@ impl<const N: usize> CurveN<N> {
         if !(t >= k_lo && t <= k_hi) {
             return None;
         }
->>>>>>> nguyenhien
         let b = crate::basis_ders(&self.knots, span, p, t)?;
         let (mut x, mut dx) = ([0.0; N], [0.0; N]);
         let ctrl = self.ctrl.get(span - p..=span)?;
@@ -1433,22 +1395,15 @@ impl<const N: usize> CurveN<N> {
                 *dk += dn * ck;
             }
         }
-<<<<<<< HEAD
-=======
         if !x.iter().chain(&dx).all(|v| v.is_finite()) {
             return None;
         }
->>>>>>> nguyenhien
         Some((x, dx))
     }
 
     /// The speed in space (the length of the first three coordinates' derivative) at `t`.
     fn speed(&self, t: f64) -> Option<f64> {
-<<<<<<< HEAD
-        let (_, d) = self.eval(t)?;
-=======
         let (_, d) = self.eval_unchecked_knots(t)?;
->>>>>>> nguyenhien
         Some(d.iter().take(3).map(|x| x * x).sum::<f64>().sqrt())
     }
 
@@ -1492,12 +1447,9 @@ impl ArcLength {
         if n <= p || c.knots.len() != n + p + 1 || n > MAX_KNOTS {
             return None;
         }
-<<<<<<< HEAD
-=======
         if !c.knots.iter().all(|k| k.is_finite()) || c.knots.windows(2).any(|w| w[0] > w[1]) {
             return None;
         }
->>>>>>> nguyenhien
         let mut pieces = Vec::new();
         let mut total = 0.0;
         for w in c.knots.get(p..=n)?.windows(2) {
@@ -1609,8 +1561,6 @@ mod curve_n_tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn hostile_curve_n_and_span_of_bounds_return_none_without_panicking() {
@@ -1674,5 +1624,4 @@ mod curve_n_tests {
         assert!(valid.eval(0.5).is_some());
         assert!(ArcLength::of(&valid).is_some());
     }
->>>>>>> nguyenhien
 }

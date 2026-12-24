@@ -507,16 +507,6 @@ pub enum NetEditRefused {
     /// its own, a trimmed face, periodic or unclamped knots, a body with no exact faces.
     #[error("face {face}: {why}")]
     Net { face: usize, why: NetRefused },
-<<<<<<< HEAD
-    /// The face is on a rational B-spline surface: the kernel's certified bound takes polynomial
-    /// surfaces only, so how far a refit moved could not be said.
-    #[error("face {face} is on a rational surface, whose refit has no certified bound yet")]
-    Rational { face: usize },
-    /// The kernel could not certify the face's refit within the tolerance: `bound` is its
-    /// certified bound of how far the face moved, an upper bound (the largest distance between
-    /// matching Bézier control points, with rounding allowed), which can exceed the tolerance
-    /// though every point of the refit lies within it. It is neither the distance the face moved
-=======
     /// The face is on a rational surface, which the edit does not take yet: an Edit Face field
     /// that is not on the rational net's own. Rebuild Surface takes rational faces.
     #[error("face {face} is on a rational surface, which this edit does not take yet")]
@@ -526,7 +516,6 @@ pub enum NetEditRefused {
     /// matching Bézier control points, or for a face on a rational surface the farthest Bézier
     /// point of the difference over the face's weights, with rounding allowed), which can exceed
     /// the tolerance though every point of the refit lies within it. It is neither the distance the face moved
->>>>>>> nguyenhien
     /// nor the best a fit at these degrees and spans could do.
     #[error("face {face}'s refit could not be certified within the tolerance: its certified bound is {bound:.3e}")]
     PastTolerance { face: usize, bound: f64 },
@@ -557,14 +546,9 @@ pub enum NetEditRefused {
     #[error("edge {edge} would go from G{before} to {} (normals {angle_before_deg:.3}° apart before, {angle_after_deg:.3}° after)", reached(*.after))]
     ContinuityLost { edge: usize, before: u8, after: Option<u8>, angle_before_deg: f64, angle_after_deg: f64 },
     /// An offset field ([`ControlNets::field_face`]) moves a side of face `face`, whose control net
-<<<<<<< HEAD
-    /// is no longer the one the field was made on (its point counts differ), so the points of that
-    /// side that move cannot be named. Make the edit again on the face as it is now.
-=======
     /// is no longer the one the field was made on, and another face uses that side's edge (or the
     /// face uses it twice), so the neighbour's points that move with it cannot be named. An edge of
     /// this face alone follows the new net. Make the edit again on the face as it is now.
->>>>>>> nguyenhien
     #[error("face {face}'s control net changed since its edit was made, and the edit moves one of its sides")]
     NetChanged { face: usize },
     /// The fit would sample more points, or its certified bound cut the surfaces into more patch
@@ -610,8 +594,6 @@ impl NetEditRefused {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The most control points a given net has along u or v ([`ControlNets::sheet_from_net`]): a
 /// face of more cannot be picked (the spline ray-pick bound).
 pub const MAX_NET_LINE_POINTS: usize = 16_384;
@@ -732,7 +714,6 @@ impl NetSheetRefused {
     }
 }
 
->>>>>>> nguyenhien
 /// A kernel's control nets ([`crate::OpKind::ControlNets`]).
 pub trait ControlNets: Backend {
     /// The control net of the B-spline surface face `face` of `body` lies on (its index in the
@@ -780,8 +761,6 @@ pub trait ControlNets: Backend {
         Err(NetEditRefused::Unsupported)
     }
 
-<<<<<<< HEAD
-=======
     /// A sheet body of one face on the B-spline surface `net` gives, over the surface's whole
     /// natural box: its sides are its edges, a side collapsed to a point has none, a closed
     /// direction has one seam edge used twice, and the face faces the surface's natural normal
@@ -803,7 +782,6 @@ pub trait ControlNets: Backend {
         Err(NetSheetRefused::Unsupported)
     }
 
->>>>>>> nguyenhien
     /// `body` with face `face` (its index in the body's record) displaced in place by `field`
     /// over the face's own parameter box (Edit Face): the same faces, edges, vertices and loops in
     /// the same order. The face must be on a B-spline surface of its own and be that surface's
@@ -916,8 +894,6 @@ mod tests {
         assert_eq!(Continuity::default(), Continuity::Keep, "an edit keeps what smoothness it found unless told otherwise");
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn net_sheet_refusals_have_their_own_codes() {
         let all = [
@@ -943,7 +919,6 @@ mod tests {
         assert_eq!(side_codes.len(), 4);
     }
 
->>>>>>> nguyenhien
     /// solidcraft#32946's review: an edge that would not even meet (G0) says so; it is not read
     /// as G0. The code is the same either way.
     #[test]

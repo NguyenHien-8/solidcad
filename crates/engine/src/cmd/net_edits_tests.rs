@@ -246,17 +246,6 @@ fn a_g0_rebuild_reports_the_angle_after_at_each_edge() {
     assert!(edges.iter().filter(|e| e["kind"] == "free").all(|e| e["angle_after_deg"].is_null()), "{r}");
 }
 
-<<<<<<< HEAD
-/// T6: a fit spline turned a quarter turn about Y is a rational surface, whose refit has no
-/// certified bound: refused (rational).
-#[test]
-fn a_rational_face_is_refused() {
-    let mut s = Session::default();
-    let curve = spline(&mut s, json!("XY"), "Profile", json!([[10, 0], [14, 5], [12, 10]]), false);
-    run(&mut s, "surface.revolve", json!({"sketch": "Profile", "curves": [curve], "axis": "y", "angle": "90 deg", "body_name": "Turned"}));
-    let why = refused(&mut s, json!({"faces": [[14, 5, 0]], "degree": {"u": 3, "v": 3}, "spans": {"u": 4, "v": 4}, "tolerance": 0.1}));
-    assert!(why.contains("rational"), "{why}");
-=======
 /// T6 (#34063): a fit spline turned a quarter turn about Y is a rational surface (each section
 /// one quarter circle, weights 1, √2/2, 1), rebuilt to a non-rational 7 × 7 cubic net. The refit
 /// is a least-squares fit at the surface's own parameters (four samples a control point and one
@@ -344,7 +333,6 @@ fn the_whole_turn_with_a_straight_profile_is_past_its_tolerance() {
     whole_turn(&mut s);
     let why = refused(&mut s, json!({"faces": [[15, 0, 10]], "body": "R", "degree": {"u": 3, "v": 1}, "spans": {"u": 8, "v": 1}, "tolerance": 1.0}));
     assert!(why.contains("past_tolerance"), "{why}");
->>>>>>> nguyenhien
 }
 
 /// T7: the lens with a Ø6 hole cut across it: its wall is trimmed, and refused (trimmed).
@@ -607,8 +595,6 @@ fn a_hidden_body_in_another_frame_does_not_move_a_pick() {
         assert_eq!(r["faces"][0]["after"]["count"], json!({"u": 11, "v": 2}), "{hidden} hidden: {r}");
     }
 }
-<<<<<<< HEAD
-=======
 
 // ---- surface.from_net ------------------------------------------------------------------------
 
@@ -792,4 +778,3 @@ fn a_sheet_from_a_net_is_redefined_in_place_where_it_is_shown() {
     let back = shown(&s);
     assert!(near(back.min, moved.min) && near(back.max, moved.max), "{back:?} vs {moved:?}");
 }
->>>>>>> nguyenhien

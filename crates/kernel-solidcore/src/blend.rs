@@ -180,12 +180,6 @@ pub fn fillet_g2(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
     let checked = || crate::checks::fillet_g2(edges, radius);
     body.require_brep("G2 fillet")?;
     checked()?;
-<<<<<<< HEAD
-    let plain = crate::blend_smlib::fillet_g2(body, edges, radius).and_then(|b| closed(body, b));
-    or_carried_on(plain, body, edges, radius, |carried| crate::blend_smlib::fillet_g2(carried, edges, radius))
-}
-
-=======
     let plain = crate::blend_smlib::fillet_g2(body, edges, radius).and_then(|b| closed(body, b)).and_then(|b| joined(body, b));
     or_carried_on(plain, body, edges, radius, |carried| crate::blend_smlib::fillet_g2(carried, edges, radius))
 }
@@ -222,7 +216,6 @@ fn open_loops(body: &Body) -> Result<usize> {
     Ok(runs.len())
 }
 
->>>>>>> nguyenhien
 /// `plain` (a blend of `edges` as SMLib builds it), and where SMLib refuses the blend of a
 /// single edge as too large or fails it as an operation, the concave blend whose contact line
 /// runs off the flat face it rolls on, built by carrying that face on
@@ -248,15 +241,11 @@ pub(crate) fn or_carried_on(plain: Result<Body>, body: &Body, edges: &[Vec3], re
 /// don't see but which show as holes in the model. A fillet either closes the solid or is
 /// refused. Faces of `input` that crossed already and that the fillet carried over unchanged
 /// (a sliver an earlier boolean left far from the rounds, #1488) are not the fillet's doing.
-<<<<<<< HEAD
-fn closed(input: &Body, b: Body) -> Result<Body> {
-=======
 /// A result whose enclosed volume is not positive is refused as too large ([`inside_out`]).
 fn closed(input: &Body, b: Body) -> Result<Body> {
     if inside_out(input, &b) {
         return Err(too_large("the rounds are too large for the body: they would turn it inside out"));
     }
->>>>>>> nguyenhien
     let after = b.crossed_faces()?;
     if after.is_empty() {
         return Ok(b);
@@ -271,8 +260,6 @@ fn closed(input: &Body, b: Body) -> Result<Body> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the blend of a solid `input` gave `b` with no positive enclosed volume: two rounds
 /// that each overflow both their faces and meet past them can come back turned inside out, with
 /// no error and no crossed face (#33882). The volume is [`crate::measure_mass`]'s, which the body
@@ -289,7 +276,6 @@ fn inside_out(input: &Body, b: &Body) -> bool {
     }
 }
 
->>>>>>> nguyenhien
 pub use solidcraft_kernel_api::FilletOverflow;
 pub use solidcraft_kernel_api::FilletTurn;
 
@@ -303,8 +289,6 @@ pub fn fillet_overflow_scope(overflow: FilletOverflow) -> solidcraft_smlib::Over
     })
 }
 
-<<<<<<< HEAD
-=======
 pub use solidcraft_kernel_api::ChamferCorner;
 
 /// Every equal chamfer this thread makes closes a corner where every edge meeting it is
@@ -317,7 +301,6 @@ pub fn chamfer_corner_scope(corner: ChamferCorner) -> solidcraft_smlib::ChamferC
     })
 }
 
->>>>>>> nguyenhien
 /// Every chamfer this thread makes until the returned scope is dropped is made as chamfers saved
 /// before their sizes were measured exactly were built, where `as_before`: a knife edge (two
 /// faces tangent along it, folded back on each other) by the ball, the chord between the
@@ -366,8 +349,6 @@ pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTur
         }
         out => out,
     };
-<<<<<<< HEAD
-=======
     // last, the rounds cut off by an open run of walls square to their face, after every other
     // answer above (solidcore#3466)
     let out = match out {
@@ -382,13 +363,10 @@ pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTur
         }),
         out => out,
     };
->>>>>>> nguyenhien
     op.end(&out);
     out
 }
 
-<<<<<<< HEAD
-=======
 /// A caller's last try at a refused blend (the blend cut off by an open run of walls square to
 /// its face, [`crate::blend_smlib::fillet_removing_into_square_walls`]) as an answer: `None`
 /// where that is refused too, the refusal before it standing; a stop or a cancel is passed on.
@@ -400,7 +378,6 @@ fn last_try<T>(built: Result<T>) -> Result<Option<T>> {
     }
 }
 
->>>>>>> nguyenhien
 /// [`fillet_removing`] in one go: SMLib's rounds of `edges`, or where it refuses them, the round
 /// of a single edge or of a closed loop carried on past its flat face.
 fn fillet_carrying(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn) -> Result<(Body, Vec<Vec3>)> {
@@ -560,15 +537,6 @@ fn carries_a_face<T>(found: std::result::Result<Vec<T>, solidcore_ops::Error>) -
 
 /// What `instead` builds after a blend failed with `e`, or, where it builds nothing, `e` with
 /// the code it had before (`instead`'s own calls that fail replace the kernel's record of the
-<<<<<<< HEAD
-/// last failure, so `e` would lose its code). A failure of `instead` itself is its own.
-fn or_refused<T>(e: KernelError, instead: impl FnOnce() -> Result<Option<T>>) -> Result<T> {
-    let code = crate::failure::code_for(&e);
-    match instead()? {
-        Some(built) => Ok(built),
-        None if cancelled() => Err(crate::watch::cancelled_error("blend")),
-        None => Err(crate::failure::remember(e, code)),
-=======
 /// last failure, so `e` would lose its code). A failed construction keeps a named size
 /// refusal: it explains what to change, whereas the fallback built no replacement body.
 fn or_refused<T>(e: KernelError, instead: impl FnOnce() -> Result<Option<T>>) -> Result<T> {
@@ -579,7 +547,6 @@ fn or_refused<T>(e: KernelError, instead: impl FnOnce() -> Result<Option<T>>) ->
         Err(KernelError::Failed(_)) if matches!(&e, KernelError::TooLarge(_)) && e.largest_fit().is_some() => Err(crate::failure::remember(e, code)),
         Err(failed) => Err(failed),
         Ok(None) => Err(crate::failure::remember(e, code)),
->>>>>>> nguyenhien
     }
 }
 
@@ -1376,13 +1343,8 @@ fn interacting_groups(body: &Body, pts: &[Vec3]) -> Option<Vec<Vec<usize>>> {
 pub fn chamfer(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
     let _span = solidcraft_profile::span("kernel", "chamfer");
     body.require_brep("chamfer")?;
-<<<<<<< HEAD
-    if !(distance.is_finite() && distance > 1e-6 && distance < 1e6) {
-        return Err(KernelError::Invalid("chamfer size must be positive".into()));
-=======
     if !crate::checks::blend_size_ok(distance) {
         return Err(crate::checks::blend_size_refusal(distance, "chamfer size", "chamfer size must be positive"));
->>>>>>> nguyenhien
     }
     if edges.is_empty() || edges.len() > 1000 {
         return Err(KernelError::Invalid("select 1…1000 edges".into()));
@@ -1411,22 +1373,12 @@ pub fn chamfer_sides(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, fl
     let _span = solidcraft_profile::span("kernel", "chamfer_sides");
     body.require_brep("chamfer")?;
     // Each refusal names the size that is wrong: a second distance of 0 is not an angle.
-<<<<<<< HEAD
-    let ok = |x: f64| x.is_finite() && x > 1e-6 && x < 1e6;
-    if !ok(d1) {
-        return Err(KernelError::Invalid("chamfer size must be positive".into()));
-    }
-    match side {
-        ChamferSide::Distance(d) if !ok(d) => {
-            return Err(KernelError::Invalid("the chamfer's second distance must be positive".into()));
-=======
     if !crate::checks::blend_size_ok(d1) {
         return Err(crate::checks::blend_size_refusal(d1, "chamfer size", "chamfer size must be positive"));
     }
     match side {
         ChamferSide::Distance(d) if !crate::checks::blend_size_ok(d) => {
             return Err(crate::checks::blend_size_refusal(d, "the chamfer's second distance", "the chamfer's second distance must be positive"));
->>>>>>> nguyenhien
         }
         ChamferSide::Angle(a) if !(a.is_finite() && a > 1e-3 && a < std::f64::consts::PI - 1e-3) => {
             return Err(KernelError::Invalid("the chamfer angle must be more than 0° and less than 180°".into()));
@@ -1634,9 +1586,6 @@ fn chamfer_carrying_face_tried(body: &Body, edges: &[Vec3], distance: f64) -> Re
             }
             // (#2695) a concave chamfer whose leg stands proud of the outside surface past the
             // walls' rims, clipped there
-<<<<<<< HEAD
-            attempts::run_opt("app.chamfer.filled_past_rim", || filled_past_rim(body, edges, distance, |carried| chamfer(carried, edges, distance)))
-=======
             if let Some(b) = attempts::run_opt("app.chamfer.filled_past_rim", || {
                 filled_past_rim(body, edges, distance, |carried| chamfer(carried, edges, distance))
             })? {
@@ -1645,7 +1594,6 @@ fn chamfer_carrying_face_tried(body: &Body, edges: &[Vec3], distance: f64) -> Re
             // last, the chamfer cut off by an open run of walls square to its face
             // (solidcore#3466)
             attempts::run_opt("app.chamfer.into_square_walls", || last_try(crate::blend_smlib::chamfer_into_square_walls(body, edges, distance)))
->>>>>>> nguyenhien
         }),
         plain => plain,
     }
@@ -2365,8 +2313,6 @@ mod tests {
     use super::*;
     use cad_geom::det::DetMath;
     use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
-<<<<<<< HEAD
-=======
     use std::f64::consts::PI;
 
     /// solidcore#3466: the round 2.8 of a window's outer top edge in a wall 3 thick (x 0 to 3,
@@ -2466,7 +2412,6 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 
     /// A blend refused (code kind 6) whose fallback fails a call of its own (kind 7) on the way
     /// to building nothing keeps its own code, not the fallback's (#24567's review: a round of
@@ -2491,13 +2436,10 @@ mod tests {
         let own = || Err::<Option<u8>, _>(remember(KernelError::Failed("the carried round failed".into()), Some(fallback.clone())));
         let e = or_refused(refused(), own).unwrap_err();
         assert_eq!((code_for(&e), e), (Some(fallback.clone()), KernelError::Failed("the carried round failed".into())));
-<<<<<<< HEAD
-=======
         let named =
             KernelError::TooLarge(format!("the fillet is larger than the faces beside its edges allow; {}", largest_fit_note("radius", 0.625)));
         assert_eq!(or_refused(named.clone(), own), Err(named.clone()));
         assert_eq!(or_refused(named, || Ok(Some(3_u8))), Ok(3));
->>>>>>> nguyenhien
         clear();
     }
 
@@ -2629,8 +2571,6 @@ mod tests {
         assert!(valid.ok(), "{valid:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// The rim of a slot whose end arcs come within 1.14 mm of the plate's side (#33563): its
     /// edges close on themselves in one plane as a boss's foot does, but they are convex, so the
     /// recipe for a foot, which keeps what the round adds, does not apply. A round of 1.5 mm is
@@ -2661,7 +2601,6 @@ mod tests {
         assert!(matches!(refused, Err(KernelError::TooLarge(_))), "{refused:?}");
     }
 
->>>>>>> nguyenhien
     /// The pick on the boss's concave base edge of [`boss_on_rounded_plate`].
     const BOSS_EDGE: Vec3 = Vec3::new(26.796894836538296, -10.5, -12.0);
 
@@ -3873,12 +3812,8 @@ mod tests {
             E::DraftCutsThrough { at, depth: 0.5 },
             E::BlendsNotFollowed { exact: true, why: "a surface that cannot be continued".into() },
             E::CornerUnsupported { why: Some("four edges".into()), at: Some(at) },
-<<<<<<< HEAD
-            E::FaceClosesToPoint { at: Some(at) },
-=======
             E::FaceClosesToPoint { at: Some(at), walls_gap: None },
             E::FaceClosesToPoint { at: Some(at), walls_gap: Some(0.15) },
->>>>>>> nguyenhien
             E::TurnRefused { room: false, why: "a curved side edge".into(), at: Some(at) },
             E::CornerRefused { corner: 2 },
             E::NoEffect,
@@ -3889,11 +3824,8 @@ mod tests {
             E::Record(solidcraft_smlib::import::Unsupported::NotYet("a part")),
             E::Solidcore("smlib_chamfer_sides: the kernel's failure".into()),
             E::Refused(Ops::Status(1001)),
-<<<<<<< HEAD
-=======
             // a generic failure ops names: it stands for 1001, and its words say so (#34272)
             E::Refused(Ops::NoSectorForNewEdgeuse),
->>>>>>> nguyenhien
             E::Refused(Ops::NoRoom),
             // a call made inside another is no user's stop: it stays the call's failure
             E::Refused(Ops::Reentered),
@@ -3968,8 +3900,6 @@ mod tests {
         assert_eq!(KernelError::Failed("SMLib chamfer: operation: the blend failed (status 1001): x".into()).wrapper_status(), None);
     }
 
-<<<<<<< HEAD
-=======
     /// The integral of `f` over `[0, b]` (Simpson).
     fn integral(b: f64, f: impl Fn(f64) -> f64) -> f64 {
         let n = 2000;
@@ -4089,7 +4019,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A blend carried on past its flat face that fails at a step with a failed call of the
     /// solidcore wrapper keeps that call's error, and its status, after the step: the same words
     /// as before it was kept. A step whose words lost their fit note, or that failed otherwise,
@@ -4549,8 +4478,6 @@ mod tests {
         assert_eq!(named_fit("the trim leaks"), None);
     }
 
-<<<<<<< HEAD
-=======
     /// #31451: a round refused as too large names only a size the application keeps. The issue's
     /// own steps, as the CLI runs them: the 60 x 40 x 25 box ([`crate::box_solid`]) with its
     /// corner at (100000, -200000, 50000) (k = 1 of the issue's table; the origin, k = 2 and k = 4
@@ -4610,7 +4537,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// The largest-fit clause comes out of a refusal with its separator, and nothing else does.
     #[test]
     fn the_fit_note_comes_out_with_its_separator() {

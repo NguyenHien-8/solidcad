@@ -57,11 +57,7 @@ pub use spline::{
     EvalCurve, EvalSurface, Partials, MAX_EVAL_KNOTS, MAX_EVAL_POINTS, MAX_PARTIAL_ORDER,
     MAX_SPLINE_DEGREE,
 };
-<<<<<<< HEAD
-pub use surface::{face_flux, face_flux_resolved, Axes, SurfaceEval};
-=======
 pub use surface::{face_flux, face_flux_resolved, Axes, MatchSide, MatchSideError, SurfaceEval};
->>>>>>> nguyenhien
 pub use uv::{Domain, Starts};
 
 /// Why a curve or surface cannot be evaluated.

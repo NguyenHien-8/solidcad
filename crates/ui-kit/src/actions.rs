@@ -143,8 +143,6 @@ pub fn icon_button_at(ui: &mut Ui, rect: egui::Rect, icon: &str, label: &str) ->
     icon_button_colored(ui, rect, icon, label, None)
 }
 
-<<<<<<< HEAD
-=======
 /// [`icon_button_at`] that stays lit while `on`: the selected fill behind its icon, and it reports
 /// itself selected (`on`) to screen readers, like a toggle in a toolbar. Tokens: icon button
 /// tokens; `selected_bg, selected_ink`.
@@ -153,7 +151,6 @@ pub fn icon_toggle_at(ui: &mut Ui, rect: egui::Rect, icon: &str, label: &str, on
     icon_button_with_state(ui, id, rect, icon, label, None, IconPresentation::Normal, Some(on))
 }
 
->>>>>>> nguyenhien
 /// What [`filter_button_at`] drew: the button, its badge (when something is picked) and what the
 /// open list's `add` returned.
 pub struct FilterButton<R> {
@@ -237,14 +234,6 @@ fn icon_button_with_id(
     ink: Option<egui::Color32>,
     presentation: IconPresentation,
 ) -> Response {
-<<<<<<< HEAD
-    let t = Tokens::get();
-    let response = ui.interact(rect, id, egui::Sense::click());
-    if response.clicked() {
-        response.request_focus();
-    }
-    if response.hovered() && presentation != IconPresentation::Bare {
-=======
     icon_button_with_state(ui, id, rect, icon, label, ink, presentation, None)
 }
 
@@ -277,7 +266,6 @@ fn icon_button_with_state(
     if lit {
         ui.painter().rect_filled(rect, t.control_radius, t.selected_bg);
     } else if response.hovered() && presentation != IconPresentation::Bare {
->>>>>>> nguyenhien
         ui.painter().rect_filled(rect, t.control_radius, t.hover);
     }
     let paint = if presentation == IconPresentation::Mirrored { crate::icons::paint_ink_mirrored } else { crate::icons::paint_ink };
@@ -289,13 +277,9 @@ fn icon_button_with_state(
             _ => rect.shrink(t.form_icon_inset),
         },
         icon,
-<<<<<<< HEAD
-        ink.unwrap_or(if response.hovered() || response.has_focus() {
-=======
         ink.unwrap_or(if lit {
             t.selected_ink
         } else if response.hovered() || response.has_focus() {
->>>>>>> nguyenhien
             t.form_ink
         } else if presentation == IconPresentation::Quiet {
             t.form_dim.lerp_to_gamma(t.control_fill, 0.35)
@@ -303,14 +287,10 @@ fn icon_button_with_state(
             t.form_dim
         }),
     );
-<<<<<<< HEAD
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), solidcraft_ui_text::tr_label(label)));
-=======
     match on {
         Some(on) => response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), on, solidcraft_ui_text::tr_label(label))),
         None => response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), solidcraft_ui_text::tr_label(label))),
     }
->>>>>>> nguyenhien
     pointer_on_hover(ui, &response);
     response.backing_on_hover_text(solidcraft_ui_text::tr_label(label))
 }
@@ -810,12 +790,8 @@ fn button_row_surface<const N: usize>(ui: &mut Ui, key: &str, states: [bool; N],
 }
 
 /// Shared button variants preserve native sizing and enabled-button translation.
-<<<<<<< HEAD
-#[derive(Clone, Copy)]
-=======
 #[derive(Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
->>>>>>> nguyenhien
 pub enum Button {
     DangerOutlined,
     Normal,
@@ -879,11 +855,8 @@ fn button_widget(label: egui::WidgetText, options: Button) -> impl egui::Widget 
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A push button in one of the kit's variants. Runs `on_press` when pressed.
 #[crate::plugin]
->>>>>>> nguyenhien
 pub fn button(ui: &mut Ui, label: impl Into<egui::WidgetText>, options: Button) -> Response {
     let label = label.into();
     let key = label.text().to_owned();

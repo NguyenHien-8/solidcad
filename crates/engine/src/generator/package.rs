@@ -496,8 +496,6 @@ impl Package {
         false
     }
 
-<<<<<<< HEAD
-=======
     /// Whether `code` starts with a fixed prefix of one of this package's templates. A template
     /// that begins with free text has none: it reads almost any code, and only its script knows
     /// which of them it makes.
@@ -509,7 +507,6 @@ impl Package {
         })
     }
 
->>>>>>> nguyenhien
     /// Read a code against the templates: which one fit, and its fields.
     pub fn read_code(&self, code: &str) -> Result<(usize, Params), Refusal> {
         let list: Vec<Template> = self.templates.iter().map(|t| t.template.clone()).collect();

@@ -105,11 +105,8 @@ fn cylinder_end_at_obeys_a_cancelled_watch() {
 
     let body = cylinder(Vec3::ZERO, Vec3::Z, 2.0, 5.0).unwrap().keeping_meshes();
     assert!(crate::watch::watching(std::sync::Arc::new(Cancelled), || crate::cylinder_end_at(&body, Vec3::ZERO)).is_none());
-<<<<<<< HEAD
-=======
     let [(face, _)] = cylinder_walls(&body)[..] else { panic!("expected one cylindrical wall") };
     assert!(crate::watch::watching(std::sync::Arc::new(Cancelled), || crate::cylinder_face(&body, face)).is_none());
->>>>>>> nguyenhien
     assert!(body.meshes.as_ref().unwrap().made.lock().unwrap().is_empty());
 }
 
@@ -140,8 +137,6 @@ fn cylinder_end_at_distinguishes_a_bore_from_a_mesh_body() {
     assert!(crate::cylinder_end_at(&triangles, Vec3::Z * 3.0).is_none());
 }
 
-<<<<<<< HEAD
-=======
 fn cylinder_walls(body: &Body) -> Vec<(usize, f64)> {
     (0..body.face_count())
         .filter_map(|face| match crate::face_surface(body, face) {
@@ -231,7 +226,6 @@ fn cylinder_face_reaches_the_peak_of_a_traced_rim() {
     assert!((a.max(b) - p.max(q)).abs() <= tol, "indexed: {}, by point: {}", a.max(b), p.max(q));
 }
 
->>>>>>> nguyenhien
 /// A placed copy that shows its original's display is planned as the original, moved: the same
 /// triangles on every face, its points the original's placed (so within the original's chord of
 /// the copy's surfaces), and the original planned once for every copy.
@@ -353,15 +347,6 @@ fn a_mesh_kept_by_record_is_the_mesh_made_afresh() {
     assert!(same_mesh(&other.mesh(&ot).unwrap(), &other.mesh_of(&other.mesh_plan(&ot).unwrap()).unwrap()));
 }
 
-<<<<<<< HEAD
-/// `Body::faces` reads the triangles of `Body::mesh` at its tolerance, to the bit, without the
-/// display edges' flags: its areas and centroids are those of the flagged mesh, the unflagged
-/// triangles kept by record never stand in for a mesh (the next `mesh` is the flagged one made
-/// afresh), and a flagged mesh kept first is read as it is.
-#[test]
-fn face_centres_read_the_meshes_triangles_without_its_edge_flags() {
-    let faces_of = |m: &Mesh, n: usize| -> Vec<(u64, [u64; 3])> {
-=======
 /// `Body::mesh_face_centres` reads the triangles of `Body::mesh` at its tolerance, to the bit,
 /// without the display edges' flags: its centres are the area-weighted ones saved piece numbers were
 /// given by, the unflagged triangles kept by record never stand in for a mesh (the next `mesh` is the
@@ -370,7 +355,6 @@ fn face_centres_read_the_meshes_triangles_without_its_edge_flags() {
 fn mesh_face_centres_read_the_meshes_triangles_without_its_edge_flags() {
     let bits = |centres: &[Vec3]| -> Vec<[u64; 3]> { centres.iter().map(|c| [c.x.to_bits(), c.y.to_bits(), c.z.to_bits()]).collect() };
     let centres_of = |m: &Mesh, n: usize| -> Vec<[u64; 3]> {
->>>>>>> nguyenhien
         let mut acc = vec![(0.0_f64, Vec3::ZERO); n];
         for (t, f) in m.triangles.iter().zip(&m.tri_face) {
             let [a, b, c] = m.tri(t).unwrap();
@@ -379,36 +363,6 @@ fn mesh_face_centres_read_the_meshes_triangles_without_its_edge_flags() {
             slot.0 += ar;
             slot.1 += (a + b + c) * (ar / 3.0);
         }
-<<<<<<< HEAD
-        acc.into_iter()
-            .map(|(ar, c)| {
-                let c = if ar > 0.0 { c / ar } else { Vec3::ZERO };
-                (ar.to_bits(), [c.x.to_bits(), c.y.to_bits(), c.z.to_bits()])
-            })
-            .collect()
-    };
-    let bits = |fs: &[FaceInfo]| -> Vec<(u64, [u64; 3])> {
-        fs.iter().map(|f| (f.area.to_bits(), [f.centroid.x.to_bits(), f.centroid.y.to_bits(), f.centroid.z.to_bits()])).collect()
-    };
-    let tol = 0.01;
-    let t = crate::MeshTolerance::chord(tol);
-    // Unflagged first: the faces of the flagged mesh made afresh.
-    let body = plate();
-    let fresh = body.mesh_of(&body.mesh_plan(&t).unwrap()).unwrap();
-    let faces = body.faces(tol).unwrap();
-    assert_eq!(bits(&faces), faces_of(&fresh, body.face_count()));
-    // The triangles kept for the record are not given for a mesh: that is flagged, as made afresh.
-    assert!(same_mesh(&body.mesh(&t).unwrap(), &fresh));
-    // Flagged first (now kept): the same faces again.
-    assert_eq!(bits(&body.faces(tol).unwrap()), bits(&faces));
-    // A body made anew, meshed before its faces are asked for.
-    let other = plate();
-    let mesh = other.mesh(&t).unwrap();
-    assert_eq!(bits(&other.faces(tol).unwrap()), faces_of(&mesh, other.face_count()));
-    assert!(same_mesh(&other.mesh(&t).unwrap(), &mesh));
-}
-
-=======
         bits(&acc.into_iter().map(|(ar, c)| if ar > 0.0 { c / ar } else { Vec3::ZERO }).collect::<Vec<_>>())
     };
     let tol = 0.01;
@@ -577,7 +531,6 @@ fn a_mesh_bodys_picked_face_index_is_its_one_listed_face() {
     assert!((faces[0].area - 24.0).abs() < 1e-12 && faces[0].centroid.dist(Vec3::new(1.0, 1.0, 1.0)) < 1e-12, "{:?}", faces[0]);
 }
 
->>>>>>> nguyenhien
 /// #24520: the export of the issue's 20 x 10 x 5 box with its flat faces compact is the 12
 /// triangles of its six rectangles; `export_mesh` is `export_mesh_with` shaped, bit for bit, and
 /// gives more.
@@ -754,8 +707,6 @@ fn a_full_memo_keeps_the_finer_plan_it_just_made() {
     let kept = share.0.plans.lock().unwrap();
     assert!(kept.iter().any(|(k, _)| *k == t.key()), "the display plan was pushed out");
 }
-<<<<<<< HEAD
-=======
 
 /// A 20 x 20 x 12 mm block (the hole's axis the z axis through its middle) with the void of
 /// revolution `section` ((radius, z) points) cut from it.
@@ -827,4 +778,3 @@ fn cylinder_face_reaches_the_peak_of_a_curved_rim_without_a_mesh() {
     assert!((a.max(b) - 20.0).abs() <= tolerance, "{face:?}");
     assert_eq!(body.cached_mesh_count(), before, "the pick and extent query do not tessellate");
 }
->>>>>>> nguyenhien

@@ -1081,9 +1081,6 @@ impl<O: ClassObject> CurveClassification<O> {
                 )?;
             }
             // end GWC:CHANGED_SSS
-<<<<<<< HEAD
-            for solution in solutions.as_slice() {
-=======
             // Not upstream (#24694): the largest gap between a loose vertex's point and its
             // edges' curve ends, when it is a large part of the vertex's tolerance
             let loose_gap = if ordinary_contact && k.caches.loose_vertex_reach.get() {
@@ -1102,7 +1099,6 @@ impl<O: ClassObject> CurveClassification<O> {
                 {
                     continue;
                 }
->>>>>>> nguyenhien
                 // Match IsWithinXSectTol3dOfFaces' strict incidence bound, including
                 // when the legacy large-gap projection would admit this contact.
                 if contact_bound.is_some_and(|bound| solution.start.solution_value >= bound) {
@@ -2219,8 +2215,6 @@ fn counts_differ<O: ClassObject>(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#24694): the largest gap between `vertex`'s point and the curve end of
 /// each of its open edges nearer that point, when it passes a quarter of `vertex_zone` (a
 /// loose vertex, as a part read at a coarse stated tolerance holds); `None` otherwise and
@@ -2288,7 +2282,6 @@ fn vertex_end_gap(
     Ok(gap)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;

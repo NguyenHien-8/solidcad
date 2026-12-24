@@ -92,8 +92,6 @@ impl SketchState {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Body picks use unique world names. Components and sketches can share display names.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Parent<'a> {
@@ -191,7 +189,6 @@ pub(crate) fn active_component(app: &SolveApp) -> Option<Text> {
     Some(Text::Msg { id: MessageId("status.active_component".into()), args: [("name".into(), Arg::Text(name))].into() })
 }
 
->>>>>>> nguyenhien
 /// What the bar shows now.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Contents<T> {
@@ -255,8 +252,6 @@ mod tests {
     use super::*;
 
     #[test]
-<<<<<<< HEAD
-=======
     fn selection_counts_keep_only_shared_parents_and_track_the_active_sketch() {
         use solidcraft_engine::Sel;
         let mut app = SolveApp::new(Default::default(), Default::default());
@@ -350,7 +345,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn status_line_intent_opens_and_closes_units() {
         use crate::ui_intent::{Act, ActionRef, Intent, ModuleId, NodeId, NodeKind, Phase, TestHost, UiAction};
         let mut app = SolveApp::new(Default::default(), Default::default());

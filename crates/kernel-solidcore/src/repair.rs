@@ -20,12 +20,8 @@
 //!    edge's, stays as it was.
 //! 3. A loop of free edges no pair explains is a missing face: Patch on that loop is offered (and
 //!    made, and sewn in, when asked), planar only where the faces around it are that plane; where
-<<<<<<< HEAD
-//!    they are curved the patch meets them tangent (G1). Extending the neighbours is not done.
-=======
 //!    they are curved the patch meets them tangent (G1). Loops in one plane, one around the others,
 //!    are the edges of one flat face with holes. Extending the neighbours is not done.
->>>>>>> nguyenhien
 //!
 //! Past step 0, nothing is moved: a face rebuilt keeps its surface, a sewn edge keeps its curve (SMLib keeps
 //! one of the pair), a patch is a new face. What was done comes back in [`RepairReport`].
@@ -231,8 +227,6 @@ pub fn repair(body: &Body, opts: &RepairOptions) -> Result<(Body, RepairReport)>
         }
         None => std::borrow::Cow::Borrowed(body_step0c),
     };
-<<<<<<< HEAD
-=======
     let body_step0d: &Body = &body;
 
     // 0e. A part SMLib takes whose check still fails a face loop (`SmTrimmingTools::Test #3`
@@ -272,7 +266,6 @@ pub fn repair(body: &Body, opts: &RepairOptions) -> Result<(Body, RepairReport)>
         }
         None => std::borrow::Cow::Borrowed(body_step0d),
     };
->>>>>>> nguyenhien
     let body: &Body = &body;
 
     // 0a. A closed solid proved inside out (a negative volume, #21738), healed as step 0 says,
@@ -322,20 +315,12 @@ pub fn repair(body: &Body, opts: &RepairOptions) -> Result<(Body, RepairReport)>
     // Compute holes from the post-stitch free edges: stitch_no_worse can close additional
     // unpaired free edges that lie within its stitch tolerance.
     let remaining = if pairs.is_empty() { free } else { free_edges(current.record())? };
-<<<<<<< HEAD
-    for l in &loops_of(current.record(), &remaining) {
-        report.holes.push(hole(current.record(), l));
-    }
-    if opts.patch_holes && !report.holes.is_empty() {
-        let (patched, post_gap) = patch_holes(current, &mut report.holes, opts.gap)?;
-=======
     let loops = loops_of(current.record(), &remaining);
     for l in &loops {
         report.holes.push(hole(current.record(), l));
     }
     if opts.patch_holes && !report.holes.is_empty() {
         let (patched, post_gap) = patch_holes(current, &loops, &mut report.holes, opts.gap)?;
->>>>>>> nguyenhien
         current = patched;
         merge_gap_report(&mut report.gap_repaired, post_gap);
     }
@@ -365,13 +350,10 @@ pub fn repair(body: &Body, opts: &RepairOptions) -> Result<(Body, RepairReport)>
                     }
                     if !gap_refused.is_empty() {
                         RepairRefusal::GapRepairRefused { check, refused: gap_refused }.into()
-<<<<<<< HEAD
-=======
                     } else if crate::tolerance_heal::only_loop_failures(&check) {
                         // what is left is face loops the loop heal could not fix: said so, with
                         // what to do (#34348)
                         RepairRefusal::LoopsLeft(check).into()
->>>>>>> nguyenhien
                     } else {
                         RepairRefusal::CheckFails(check).into()
                     }
@@ -392,16 +374,10 @@ pub fn repair(body: &Body, opts: &RepairOptions) -> Result<(Body, RepairReport)>
         let changed_after_heal = report.reoriented || !report.rebuilt.is_empty() || !report.sewn.is_empty() || report.holes.iter().any(|h| h.patched);
         report.check = if !changed_after_heal {
             report
-<<<<<<< HEAD
-                .seam_healed
-                .as_ref()
-                .map(|s| s.check.clone())
-=======
                 .loop_healed
                 .as_ref()
                 .map(|l| l.check.clone())
                 .or_else(|| report.seam_healed.as_ref().map(|s| s.check.clone()))
->>>>>>> nguyenhien
                 .or_else(|| report.cusp_healed.as_ref().map(|c| c.check.clone()))
                 .or_else(|| report.gap_repaired.as_ref().map(|g| g.check.clone()))
                 .or_else(|| report.healed.as_ref().map(|h| h.check.clone()))
@@ -945,13 +921,6 @@ fn merge_gap_report(slot: &mut Option<crate::GapRepair>, next: Option<crate::Gap
 }
 
 /// `body` with each hole patched (Patch on its loop, at its continuity) and the patches sewn in
-<<<<<<< HEAD
-/// along the hole's own edges; a hole whose patch fails keeps why.
-fn patch_holes(body: Body, holes: &mut [Hole], repair_gap: f64) -> Result<(Body, Option<crate::GapRepair>)> {
-    let mut patches = Vec::new();
-    let mut tol = body.tolerance();
-    for h in holes.iter_mut() {
-=======
 /// along the hole's own edges; a hole whose patch fails keeps why. `loops` are the holes' edges, one
 /// for one. A flat loop around others in its plane bounds one face with them
 /// ([`crate::fill::holed_loops`]): a patch on each loop alone would cover the inner ones twice.
@@ -980,7 +949,6 @@ fn patch_holes(body: Body, loops: &[Vec<u32>], holes: &mut [Hole], repair_gap: f
         if together.contains(&k) {
             continue;
         }
->>>>>>> nguyenhien
         let spec = crate::PatchSpec { continuity: h.continuity, ..crate::PatchSpec::default() };
         match crate::patch_edges_with(&body, &h.edges, &spec) {
             Ok(p) => {
@@ -1079,8 +1047,6 @@ mod tests {
         assert!((measure(&fixed).unwrap().volume - 6000.0).abs() < 1e-6);
     }
 
-<<<<<<< HEAD
-=======
     /// `solid` without its faces at `gone`, repaired with its holes patched: the solid again, each
     /// missing face one face. The area is checked too: a face covered twice adds to it.
     #[track_caller]
@@ -1158,7 +1124,6 @@ mod tests {
         comes_back(&pinned, &[[1.0, 1.0, 0.0], [10.0, 10.0, 0.0]], 3);
     }
 
->>>>>>> nguyenhien
     /// Repair Part says "nothing to repair" only of a part SMLib's check ran on and passed: a
     /// part the check does not run on (SMLib refuses it) is said to be not checked instead, and
     /// is still left as it is.
@@ -2273,8 +2238,6 @@ mod tests {
         let vol = measure(&repaired).unwrap().volume;
         assert!((vol - want_vol).abs() <= 1e-4 * want_vol, "{vol} vs {want_vol}");
     }
-<<<<<<< HEAD
-=======
 
     /// The index of `r`'s face whose every edge lies at height `z`.
     fn face_at_height(r: &b::Brep, z: f64) -> usize {
@@ -2428,5 +2391,4 @@ mod tests {
         assert_eq!((fixed.face_count(), fixed.edge_count()), (plate.face_count(), plate.edge_count()));
         assert!((measure(&fixed).unwrap().volume - want).abs() < 1e-9 * want);
     }
->>>>>>> nguyenhien
 }

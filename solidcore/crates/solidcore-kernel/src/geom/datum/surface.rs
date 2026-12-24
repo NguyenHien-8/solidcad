@@ -97,12 +97,8 @@ pub fn analytic_of(s: &Surface) -> Result<Analytic> {
 }
 
 /// The same surface with each direction made unit. Refuses `NoDirection` for a zero direction,
-<<<<<<< HEAD
-/// and `invalid_input` for a radius, major or minor radius not finite and positive, a cone's
-=======
 /// and `invalid_input` for a radius, major or minor radius not finite and positive (a major
 /// radius may be negative, more than minus the minor: a lemon's), a cone's
->>>>>>> nguyenhien
 /// half-angle outside (0, π/2), or a coordinate not finite.
 pub fn normalised(a: &Analytic) -> Result<Analytic> {
     match *a {
@@ -156,10 +152,6 @@ pub fn normalised(a: &Analytic) -> Result<Analytic> {
             minor,
         } => {
             ensure_finite(&[centre, axis])?;
-<<<<<<< HEAD
-            ensure_positive(major)?;
-            ensure_positive(minor)?;
-=======
             ensure_positive(minor)?;
             // A negative ring radius is a lemon, the inner part of a torus whose tube is wider
             // than its ring: its tube circles are about the ring point across the axis, so the
@@ -169,7 +161,6 @@ pub fn normalised(a: &Analytic) -> Result<Analytic> {
             } else {
                 ensure_positive(major)?;
             }
->>>>>>> nguyenhien
             Ok(Analytic::Torus {
                 centre,
                 axis: unit(axis)?,
@@ -335,12 +326,8 @@ pub fn facing_point(
             major,
             minor,
         } => {
-<<<<<<< HEAD
-            // On the outer equator, where the tube's normal points along the turned direction.
-=======
             // On the outer equator, where the tube's normal points along the turned direction: on
             // a lemon (`major` negative) its own widest circle, `minor - |major|` from the axis.
->>>>>>> nguyenhien
             let d = around(axis, centre, at, towards, angle, tol)?;
             Ok(centre + d * (major + minor))
         }

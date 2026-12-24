@@ -1532,8 +1532,6 @@ fn align_coaxial_frames(faces: &mut [PartFace], edges: &[PartEdge], tol: f64) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The fewest faces worked out beside each other rather than one after another: on a smaller body
 /// starting the threads costs as much as it saves.
 const FACES_BESIDE: usize = 256;
@@ -1563,7 +1561,6 @@ fn each_in_order<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> Result<R> + Sy
         .collect()
 }
 
->>>>>>> nguyenhien
 /// The schema 4 record of `parts`: each face its pcurves (the caller's exact ones where given,
 /// else `pcurve::pcurves`) and parameter box; the faces grouped into shells through shared edges;
 /// closed shells (every edge used twice in them) enclosing material, or a cavity where the
@@ -1645,14 +1642,7 @@ pub(crate) fn assemble(parts: Parts, solid: bool) -> Result<Assembled> {
     // pcurves give, then every pcurve again on the forms, exactly.
     drop(edge_forms);
     let face_pcurves = solidcraft_profile::span("kernel", "sew.face_pcurves");
-<<<<<<< HEAD
-    let mut pcs: Vec<Vec<Vec<Curve2>>> = Vec::with_capacity(nf);
-    let mut domains = Vec::with_capacity(nf);
-    let mut face_forms: Vec<Option<b::Surface>> = Vec::with_capacity(nf);
-    for (fi, (f, ls)) in faces.iter().zip(&loops).enumerate() {
-=======
     let on_form = |fi: usize, f: &PartFace, ls: &[Vec<(u32, bool, Option<&Curve2>)>]| -> Result<OnForm> {
->>>>>>> nguyenhien
         let failed = |e: pcurve::Error| KernelError::Failed(format!("sew: face {fi}: {e}"));
         // Edges folded across a bend: B-spline edges with no given pcurve on a cylinder or cone.
         let folded_on = |form: Option<&b::Surface>| -> Vec<(u32, Curve2)> {
@@ -1691,11 +1681,6 @@ pub(crate) fn assemble(parts: Parts, solid: bool) -> Result<Assembled> {
         let on = form.as_ref().unwrap_or(&f.surface);
         let folded_form = if form.is_some() { folded_on(form.as_ref()) } else { Vec::new() };
         let pc = pcurve::pcurves_within(on, &uses_of(&edges, &forms, ls, &folded_form, tol)?, tol, form_box).map_err(failed)?;
-<<<<<<< HEAD
-        domains.push(domain_of(on, &pc).ok_or_else(|| fail(format!("face {fi} has no area in its parameters")))?);
-        pcs.push(pc);
-        face_forms.push(form);
-=======
         let domain = domain_of(on, &pc).ok_or_else(|| fail(format!("face {fi} has no area in its parameters")))?;
         Ok(OnForm { pcurves: pc, domain, form })
     };
@@ -1707,7 +1692,6 @@ pub(crate) fn assemble(parts: Parts, solid: bool) -> Result<Assembled> {
         pcs.push(made.pcurves);
         domains.push(made.domain);
         face_forms.push(made.form);
->>>>>>> nguyenhien
     }
     drop(face_pcurves);
     let users = edge_users(edges.len(), &faces)?;
@@ -2143,8 +2127,6 @@ mod tests {
         assert!(v.ok(), "{v:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// A 1 mm plate with an `n` x `n` grid of 2 mm round holes at a 4 mm pitch, and its volume.
     fn perforated(n: usize) -> (Vec<FaceSpec>, f64) {
         let at = |x: f64, y: f64, z: f64| Vec3::new(x, y, z);
@@ -2229,7 +2211,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_sewn_box() {
         let p = |x: f64, y: f64, z: f64| Vec3::new(x, y, z);

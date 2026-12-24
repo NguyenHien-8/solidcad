@@ -7,13 +7,10 @@
 //! | [`certified_distance`] | none     |
 //! | [`certified_distance_in`] | none  |
 //! | [`patch_points`]       | none     |
-<<<<<<< HEAD
-=======
 //! | [`certified_rational_distance`] | none |
 //! | [`certified_rational_distance_in`] | none |
 //! | [`RATIONAL_DEPTH`]     | none     |
 //! | [`RATIONAL_SPLITS`]    | none     |
->>>>>>> nguyenhien
 //!
 //! The surface form of [`crate::nurbs::crv_deviation::certified_distance`]. Both surfaces are
 //! moved into their own frame (minus the first's corner control point), cut into Bézier
@@ -37,9 +34,6 @@
 //! kernel ([`certified_distance_in`]) the work polls the kernel's cancel token before each stage
 //! of cutting a surface into patches and at each row of patches.
 //!
-<<<<<<< HEAD
-//! Deviations: none (no upstream counterpart). Non-rational 3D surfaces only, of degrees 1 to
-=======
 //! [`certified_rational_distance`] bounds a rational surface `S = A / W` (`A` its homogeneous
 //! points, `W` its weights, all positive) against a non-rational one `P`, such as its refit. Both
 //! are moved into `S`'s frame (minus `c`, `S`'s first Euclidean control point: `A' = A - c W`,
@@ -75,7 +69,6 @@
 //!
 //! Deviations: none (no upstream counterpart). Non-rational 3D surfaces only (but the first of
 //! [`certified_rational_distance`], rational with positive weights), of degrees 1 to
->>>>>>> nguyenhien
 //! [`MAX_DEGREE`], their knot vectors clamped on one domain.
 
 use crate::error::query::QueryFailure;
@@ -87,10 +80,6 @@ use crate::nurbs::math::{gamma, CPoint, NOW, NOZ};
 use crate::nurbs::srf_basic::{Direction, Surface};
 use crate::nurbs::srf_tool::p1::{decompose_to_bez, insert_knots};
 use crate::nurbs::srf_tool::p2::elevate_degree;
-<<<<<<< HEAD
-
-const OP: &str = "nurbs::srf_deviation::certified_distance";
-=======
 use crate::offset::construction::bernstein::{Bernstein2, Binomials, Bounded};
 
 const OP: &str = "nurbs::srf_deviation::certified_distance";
@@ -103,7 +92,6 @@ pub const RATIONAL_DEPTH: usize = 4;
 /// The most quarterings one [`certified_rational_distance`] call makes, its patches together:
 /// past it, every piece is bounded as it is.
 pub const RATIONAL_SPLITS: usize = 4096;
->>>>>>> nguyenhien
 
 /// A bound `d` with `|a(u, v) - b(u, v)| <= d` at every parameter of the surfaces' common
 /// domain, every rounding of computing it included: the largest distance between the control
@@ -192,16 +180,12 @@ fn distance(a: &Surface, b: &Surface, poll: &dyn Fn() -> Result<()>) -> Result<f
     let (pa, ea) = patches(a, b, degrees, size, poll)?;
     let (pb, eb) = patches(b, a, degrees, size, poll)?;
     let mismatch = || {
-<<<<<<< HEAD
-        SolidError::query(OP, QueryFailure::Defect { why: "both surfaces are cut into Bézier patches at the union of their knots and raised to the same degrees, so their patches pair up span by span with nets of one size" })
-=======
         SolidError::query(
             OP,
             QueryFailure::Defect {
                 why: "both surfaces are cut into Bézier patches at the union of their knots and raised to the same degrees, so their patches pair up span by span with nets of one size",
             },
         )
->>>>>>> nguyenhien
     };
     if pa.len() != pb.len() {
         return Err(mismatch());
@@ -238,10 +222,6 @@ fn distance(a: &Surface, b: &Surface, poll: &dyn Fn() -> Result<()>) -> Result<f
     Ok(bound)
 }
 
-<<<<<<< HEAD
-/// Refuses a surface the bound does not take (see [`certified_distance`]'s errors).
-fn check(s: &Surface) -> Result<()> {
-=======
 /// A bound `d` with `|r(u, v) - p(u, v)| <= d` at every parameter of the surfaces' common domain,
 /// `r` rational and `p` not, every rounding of computing it included: the longest Euclidean point
 /// `N_ij / W_ij` of `(r - p)` written over `r`'s weights on each common Bézier patch (module
@@ -513,7 +493,6 @@ fn check(s: &Surface) -> Result<()> {
 /// [`certified_distance`]'s errors), or for `rational` a rational one, every weight positive and
 /// finite (the first surface of [`certified_rational_distance`]).
 fn check_as(s: &Surface, op: &'static str, rational: bool) -> Result<()> {
->>>>>>> nguyenhien
     let (p, q) = s.degrees();
     let rows = s.n().saturating_add(1);
     let cols = s.m().saturating_add(1);
@@ -523,11 +502,7 @@ fn check_as(s: &Surface, op: &'static str, rational: bool) -> Result<()> {
         && s.v_knots().len() == cols + q + 1)
     {
         return Err(SolidError::invalid_input(
-<<<<<<< HEAD
-            OP,
-=======
             op,
->>>>>>> nguyenhien
             "a degree of 0 or past the most, or knots that do not fit the net",
         ));
     }
@@ -537,18 +512,6 @@ fn check_as(s: &Surface, op: &'static str, rational: bool) -> Result<()> {
     });
     let knots_ok = s.u_knots().iter().chain(s.v_knots()).all(|k| k.is_finite());
     if !(points_ok && knots_ok) {
-<<<<<<< HEAD
-        return Err(SolidError::invalid_input(OP, "numbers not finite"));
-    }
-    if s.rows().flatten().any(|c| c.w != NOW) {
-        return Err(SolidError::invalid_input(OP, "a rational surface"));
-    }
-    if s.rows().flatten().any(|c| c.z == NOZ) {
-        return Err(SolidError::invalid_input(OP, "a 2D surface"));
-    }
-    if !clamped(s.u_knots(), p) || !clamped(s.v_knots(), q) {
-        return Err(SolidError::invalid_input(OP, "knots not clamped"));
-=======
         return Err(SolidError::invalid_input(op, "numbers not finite"));
     }
     if rational {
@@ -572,7 +535,6 @@ fn check_as(s: &Surface, op: &'static str, rational: bool) -> Result<()> {
     }
     if !clamped(s.u_knots(), p) || !clamped(s.v_knots(), q) {
         return Err(SolidError::invalid_input(op, "knots not clamped"));
->>>>>>> nguyenhien
     }
     Ok(())
 }
@@ -619,8 +581,6 @@ fn missing(knots: &[f64], other: &[f64]) -> Vec<f64> {
 fn patches(
     s: &Surface,
     other: &Surface,
-<<<<<<< HEAD
-=======
     degrees: (usize, usize),
     size: f64,
     poll: &dyn Fn() -> Result<()>,
@@ -635,7 +595,6 @@ fn patches(
 fn cut(
     s: &Surface,
     [other_u, other_v]: [&[f64]; 2],
->>>>>>> nguyenhien
     (qu, qv): (usize, usize),
     size: f64,
     poll: &dyn Fn() -> Result<()>,
@@ -644,20 +603,12 @@ fn cut(
     // patch points bounds each stage's work
     poll()?;
     let mut refined = s.clone();
-<<<<<<< HEAD
-    let in_u = missing(s.u_knots(), other.u_knots());
-=======
     let in_u = missing(s.u_knots(), other_u);
->>>>>>> nguyenhien
     if !in_u.is_empty() {
         poll()?;
         refined = insert_knots(&refined, &in_u, Direction::U)?;
     }
-<<<<<<< HEAD
-    let in_v = missing(s.v_knots(), other.v_knots());
-=======
     let in_v = missing(s.v_knots(), other_v);
->>>>>>> nguyenhien
     if !in_v.is_empty() {
         poll()?;
         refined = insert_knots(&refined, &in_v, Direction::V)?;
@@ -890,8 +841,6 @@ mod tests {
         assert_eq!(missing(&a, &b), vec![0.2, 0.4, 0.7, 0.95]);
         assert!(missing(&a, &a).is_empty());
     }
-<<<<<<< HEAD
-=======
 
     /// `s` with every control point given weight `w` (its homogeneous point `w P`): the same
     /// surface, rational.
@@ -1220,5 +1169,4 @@ mod tests {
         ));
         assert!(certified_rational_distance_in(&Kernel::default(), &r, &p, 0.0).is_ok());
     }
->>>>>>> nguyenhien
 }

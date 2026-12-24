@@ -324,12 +324,6 @@ pub struct TracePlacement {
 }
 
 impl TracePlacement {
-<<<<<<< HEAD
-    /// Anchored images use their displayed frame; other images use the canvas transform.
-    pub fn new(canvas: &Canvas, frame: Option<[Vec2; 4]>, [w, h]: [usize; 2]) -> Self {
-        let (sin, cos) = canvas.angle.det_sin_cos();
-        let width = w as f64;
-=======
     /// Anchored images use their displayed frame; an image stretched to an explicit height
     /// (`Canvas::height`) uses its own corners, which carry the stretch; other images use the
     /// canvas transform at their pixels' aspect.
@@ -337,7 +331,6 @@ impl TracePlacement {
         let (sin, cos) = canvas.angle.det_sin_cos();
         let width = w as f64;
         let frame = frame.or_else(|| canvas.height.map(|_| canvas.corners()));
->>>>>>> nguyenhien
         Self { frame, center: canvas.center, flip: canvas.flip, sin, cos, scale: canvas.width / width, width, height: h as f64 }
     }
 
@@ -1300,8 +1293,6 @@ mod tests {
     /// upright (#19112): [`drawing`] stored 200 x 100 with orientation 6 shows 100 x 200, the ring
     /// above the square, so the outlines run taller than wide. The region preview reads the same
     /// upright pixels.
-<<<<<<< HEAD
-=======
     /// [`drawing`] 100 mm wide at (10, 5), stretched to 100 mm high (its pixels' aspect gives
     /// 50): its square, pixels x 120..180 and y 20..80, shows at x 20..50 and y -25..35. A pick
     /// on it traces it there, where the stretched image is drawn, not at the pixels' aspect (y
@@ -1327,7 +1318,6 @@ mod tests {
         assert!(near(lo(&ys), -25.0, 1.0) && near(hi(&ys), 35.0, 1.0), "y {} .. {}", lo(&ys), hi(&ys));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_turned_picture_is_traced_as_its_canvas_shows_it() {
         let img = drawing();

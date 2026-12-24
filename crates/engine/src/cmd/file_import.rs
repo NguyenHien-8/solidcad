@@ -519,12 +519,8 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
     let cores = 1usize;
     if targets.len() > 1 && cores > 1 && !solidcraft_doc::progress::cancelled() {
         enum RealignPayload {
-<<<<<<< HEAD
-            Step(std::sync::Arc<str>),
-=======
             /// The text, and how the feature reads it (`Feature::closed_surface_models`).
             Step(std::sync::Arc<str>, bool),
->>>>>>> nguyenhien
             Records(solidcraft_doc::SharedRecords),
         }
         // Deduplicate identical STEP or records payloads so shared imports decode once across worker threads.
@@ -533,10 +529,7 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
         let mut target_job: Vec<usize> = Vec::with_capacity(targets.len());
         for &idx in &targets {
             let FeatureKind::Import { step, records, .. } = &doc.features[idx].kind else { continue };
-<<<<<<< HEAD
-=======
             let closed_surface_models = doc.features[idx].closed_surface_models;
->>>>>>> nguyenhien
             let (key, payload) = match records {
                 Some(r) => {
                     let (hash, len) = solidcraft_doc::kernel::records_digest(r).map_or((0, 0), |d| (d.hash, d.bytes));
@@ -545,25 +538,17 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
                 None => {
                     let mut h = std::collections::hash_map::DefaultHasher::new();
                     step.hash(&mut h);
-<<<<<<< HEAD
-                    ((0u8, h.finish(), step.len()), RealignPayload::Step(step.clone()))
-=======
                     (
                         (if closed_surface_models { 2u8 } else { 0u8 }, h.finish(), step.len()),
                         RealignPayload::Step(step.clone(), closed_surface_models),
                     )
->>>>>>> nguyenhien
                 }
             };
             let found = by_key.get(&key).and_then(|jobs| {
                 jobs.iter().copied().find(|&j| match (&unique[j], &payload) {
-<<<<<<< HEAD
-                    (RealignPayload::Step(a), RealignPayload::Step(b)) => std::sync::Arc::ptr_eq(a, b) || a.as_ref() == b.as_ref(),
-=======
                     (RealignPayload::Step(a, ca), RealignPayload::Step(b, cb)) => {
                         ca == cb && (std::sync::Arc::ptr_eq(a, b) || a.as_ref() == b.as_ref())
                     }
->>>>>>> nguyenhien
                     (RealignPayload::Records(a), RealignPayload::Records(b)) => a == b,
                     _ => false,
                 })
@@ -587,11 +572,7 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
                     return None;
                 }
                 match payload {
-<<<<<<< HEAD
-                    RealignPayload::Step(step) => solidcraft_doc::kernel::step_import_shared_with_workers(step, inner).ok(),
-=======
                     RealignPayload::Step(step, closed) => solidcraft_doc::kernel::step_import_shared_with_workers_mode(step, inner, *closed).ok(),
->>>>>>> nguyenhien
                     RealignPayload::Records(r) => solidcraft_doc::kernel::records_import_shared_with_workers(r, inner).ok(),
                 }
             })
@@ -602,11 +583,7 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
             unique
                 .iter()
                 .map(|payload| match payload {
-<<<<<<< HEAD
-                    RealignPayload::Step(step) => solidcraft_doc::kernel::step_import_shared(step).ok(),
-=======
                     RealignPayload::Step(step, closed) => solidcraft_doc::kernel::step_import_selection_shared_mode(step, None, *closed).ok(),
->>>>>>> nguyenhien
                     RealignPayload::Records(r) => solidcraft_doc::kernel::records_import_shared(r).ok(),
                 })
                 .collect()
@@ -630,11 +607,7 @@ pub(crate) fn realign_imports(doc: &mut solidcraft_doc::Document) -> Vec<std::sy
         // A file that doesn't read fails the feature when it is evaluated, which reports it.
         let Ok(imp) = (match records {
             Some(r) => solidcraft_doc::kernel::records_import_shared(r),
-<<<<<<< HEAD
-            None => solidcraft_doc::kernel::step_import_shared(step),
-=======
             None => solidcraft_doc::kernel::step_import_selection_shared_mode(step, None, f.closed_surface_models),
->>>>>>> nguyenhien
         }) else {
             continue;
         };
@@ -654,11 +627,8 @@ pub(crate) struct Placed {
     pub name: String,
     /// Components made below it (an assembly's parts and sub-assemblies).
     pub components: usize,
-<<<<<<< HEAD
-=======
     /// Component ids in the source plan's slot order, for hybrid exact/mesh imports.
     pub slot_components: Vec<u64>,
->>>>>>> nguyenhien
     /// The rigid group holding its contents together, with how many occurrences it holds.
     pub rigid_group: Option<(u64, usize)>,
 }
@@ -680,20 +650,12 @@ pub(crate) fn component_name(path: &str, name: Option<&str>) -> String {
 }
 
 /// The name a component made from the file at `path` takes: the file's name without its
-<<<<<<< HEAD
-/// extension (`B.sc` → "B"), or `None` when that is empty. A component inserted from or
-/// extracted to a design file is named after the file, not the name stored inside it: a copy
-/// of `A.sc` saved as `B.sc` comes in as "B".
-pub(crate) fn file_stem_name(path: &std::path::Path) -> Option<String> {
-    path.file_stem().map(|s| s.to_string_lossy().trim().to_string()).filter(|s| !s.is_empty())
-=======
 /// extension (`B.sc` → "B", a Creo `plate.prt.3` → "plate"), or `None` when that is empty. A component inserted from or
 /// extracted to a design file is named after the file, not the name stored inside it: a copy
 /// of `A.sc` saved as `B.sc` comes in as "B".
 pub(crate) fn file_stem_name(path: &std::path::Path) -> Option<String> {
     let path = solidcraft_io::creo_unversioned(&path.to_string_lossy());
     std::path::Path::new(&path).file_stem().map(|s| s.to_string_lossy().trim().to_string()).filter(|s| !s.is_empty())
->>>>>>> nguyenhien
 }
 
 /// Add an import feature `kind` (named `feature_name`, with the file's `body_names`) inside a
@@ -872,11 +834,7 @@ pub(crate) fn add_into_component(
         built_names.iter().zip(materials).filter_map(|(name, m)| Some((name.as_deref()?, m.as_ref()?))).collect();
     assign_materials(s, id, &stated);
     let name = s.doc.components.iter().find(|c| c.id == top).map(|c| c.name.clone()).unwrap_or_default();
-<<<<<<< HEAD
-    Ok((id, Placed { component: top, occurrence: top_occ, name, components: comps.len(), rigid_group }))
-=======
     Ok((id, Placed { component: top, occurrence: top_occ, name, components: comps.len(), slot_components: comps, rigid_group }))
->>>>>>> nguyenhien
 }
 
 /// Give each of the feature's bodies named in `stated` the physical material its file states
@@ -947,11 +905,7 @@ fn file_material(doc: &mut solidcraft_doc::Document, m: &solidcraft_kernel::File
     } else {
         (1..=solidcraft_doc::MAX_USER_MATERIALS + 1).map(|k| format!("{name} (imported {k})")).find(|n| doc.material_name(n).is_none())?
     };
-<<<<<<< HEAD
-    doc.user_materials.push(solidcraft_doc::UserMaterial { name: new.clone(), density, appearance: None, physical_card: None });
-=======
     doc.user_materials.push(solidcraft_doc::UserMaterial { name: new.clone(), density, appearance: None, physical_card: None, origin: None });
->>>>>>> nguyenhien
     Some(new)
 }
 
@@ -1101,11 +1055,7 @@ pub(crate) fn add_design(s: &mut Session, design: &solidcraft_io::NativeDesign, 
     let (top, top_occ) = new_component(s, name)?;
     let made = add_design_in(s, design, top)?;
     let name = s.doc.components.iter().find(|c| c.id == top).map(|c| c.name.clone()).unwrap_or_default();
-<<<<<<< HEAD
-    Ok((made, Placed { component: top, occurrence: top_occ, name, components: 0, rigid_group: None }))
-=======
     Ok((made, Placed { component: top, occurrence: top_occ, name, components: 0, slot_components: Vec::new(), rigid_group: None }))
->>>>>>> nguyenhien
 }
 
 /// Add a design rebuilt from a file (as [`add_design`] does) inside component `top`, which

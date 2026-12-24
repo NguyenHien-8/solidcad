@@ -50,11 +50,7 @@ use std::rc::Rc;
 use crate::error::{Result, SolidError};
 use crate::geom::certified::next_up;
 use crate::geom::extent2d::Extent2d;
-<<<<<<< HEAD
-use crate::kernel::Kernel;
-=======
 use crate::kernel::{ContactReading, Kernel};
->>>>>>> nguyenhien
 use crate::math::{Point2, Vec3, BIG_DOUBLE, PI};
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::nurbs::knots::Side;
@@ -211,8 +207,6 @@ struct ResidualEval {
 /// less than this ratio per step when that rate cannot bring it to an accepted point in the
 /// iterations left (`STALL_MARGIN`), after at least `STALL_MIN_ITS` iterations.
 const STALL_RATIO: f64 = 0.5;
-<<<<<<< HEAD
-=======
 /// The first and the least damping of [`TangentTracer::solve`]'s Levenberg-Marquardt steps,
 /// as the fork.
 const FORK_DAMPING: (f64, f64) = (1e-3, 1e-12);
@@ -227,7 +221,6 @@ const FORK_DAMPING: (f64, f64) = (1e-3, 1e-12);
 /// starts as Gauss-Newton (its start is a predicted point near the curve) and damps more only
 /// where a step fails, eightfold each time. A pair with no such contact is solved as the fork.
 const HIGHER_ORDER_DAMPING: (f64, f64) = (1e-12, 1e-24);
->>>>>>> nguyenhien
 /// How far above the largest accepted cost the extrapolated cost must stay.
 const STALL_MARGIN: f64 = 1e4;
 /// Iterations a solve always runs before the stall test.
@@ -250,12 +243,9 @@ pub(crate) struct TangentTracer<'a> {
     pub tangent: bool,
     /// `m_iFix2` / `m_dFix2`: a second parameter held on a domain boundary.
     fix2: Cell<Option<(usize, f64)>>,
-<<<<<<< HEAD
-=======
     /// Not the fork's (#33606): [`Self::probe`] found a contact of higher order on the pair, so
     /// [`Self::solve`] damps its steps by [`HIGHER_ORDER_DAMPING`].
     higher_order: Cell<bool>,
->>>>>>> nguyenhien
     /// Not the fork's: the evaluations [`Self::eval`] made, shared with the tracer's
     /// copies ([`Self::solve_node`]'s). An evaluation depends only on the surface and the
     /// point, so a point asked for again (a step's start, the centre of a probe's
@@ -288,10 +278,7 @@ impl<'a> TangentTracer<'a> {
             sign: 1.0,
             tangent: true,
             fix2: Cell::new(None),
-<<<<<<< HEAD
-=======
             higher_order: Cell::new(false),
->>>>>>> nguyenhien
             evals: Rc::new(RefCell::new(HashMap::new())),
         }
     }
@@ -632,16 +619,12 @@ impl<'a> TangentTracer<'a> {
         for &ri in &cur.r {
             cost += ri * ri;
         }
-<<<<<<< HEAD
-        let mut lambda = 1e-3;
-=======
         let (lambda_start, lambda_floor) = if self.higher_order.get() {
             HIGHER_ORDER_DAMPING
         } else {
             FORK_DAMPING
         };
         let mut lambda = lambda_start;
->>>>>>> nguyenhien
         let mut it = 0;
         while it < 200 && cost > 1e-34 {
             let mut a = [[0.0_f64; 4]; 4];
@@ -709,11 +692,7 @@ impl<'a> TangentTracer<'a> {
                             break;
                         }
                     }
-<<<<<<< HEAD
-                    lambda = smax(lambda / 4.0, 1e-12);
-=======
                     lambda = smax(lambda / 4.0, lambda_floor);
->>>>>>> nguyenhien
                     stepped = true;
                     if step < 1e-15 {
                         converged = true;
@@ -1189,8 +1168,6 @@ impl<'a> TangentTracer<'a> {
         Ok(false)
     }
 
-<<<<<<< HEAD
-=======
     /// One pass of [`Self::probe`] at radius `r`: the contact found along each of the
     /// probe's directions into `hits`, and whether three neighbouring directions found it
     /// along themselves (the surfaces read as coincident around `p`).
@@ -1469,7 +1446,6 @@ impl<'a> TangentTracer<'a> {
         }))
     }
 
->>>>>>> nguyenhien
     /// `Probe`: the tangent-plane directions in which the contact continues from `p`
     /// (24 directions on a circle of radius `2e-3` model sizes, clustered within 30
     /// degrees) into `dirs`; their number, or -1 when the surfaces coincide around `p`.
@@ -1523,50 +1499,6 @@ impl<'a> TangentTracer<'a> {
         };
         let e1 = unit(a - n * n.dot(a));
         let e2 = n.cross(e1);
-<<<<<<< HEAD
-        let r = 2e-3 * self.size;
-        let mut hits: Vec<Vec3> = Vec::new();
-        // whether the contact found in each direction lies along it
-        let mut along = [false; PROBE_DIRS as usize];
-        let cos_half_step = det::cos(PI / f64::from(PROBE_DIRS));
-        for (jj, along_jj) in (0..PROBE_DIRS).zip(along.iter_mut()) {
-            let th = 2.0 * PI * f64::from(jj) / f64::from(PROBE_DIRS);
-            let d = e1 * det::cos(th) + e2 * det::sin(th);
-            let Some(duv) = self.drop_dir(k, &p.x, d)? else {
-                continue;
-            };
-            let mut xg = [
-                p.x[0] + r * duv[0],
-                p.x[1] + r * duv[1],
-                p.x[2] + r * duv[2],
-                p.x[3] + r * duv[3],
-            ];
-            let q_pt = p.p + d * r;
-            let Some(q) = self.solve(k, &mut xg, SolveMode::Plane, q_pt, d, None, 0.0)? else {
-                continue;
-            };
-            let off = len(q.p - q_pt);
-            if off > 0.35 * r {
-                continue;
-            }
-            // a point where the surfaces are only within tolerance of each other is on no
-            // crossing to continue along (#18930)
-            if !self.tangent && self.meets(k, &q.x)? == Some(false) {
-                continue;
-            }
-            let h = q.p - p.p;
-            let h_t = h - n * n.dot(h);
-            *along_jj = h_t.dot(d) > cos_half_step * len(h_t);
-            hits.push(unit(h));
-        }
-        let coincident = along
-            .iter()
-            .zip(along.iter().cycle().skip(1))
-            .zip(along.iter().cycle().skip(2))
-            .any(|((&a, &b), &c)| a && b && c);
-        if coincident {
-            return Ok(-1);
-=======
         // Not the fork's (#33606): a contact of higher order (a quartic touching a plane
         // along a line) keeps the surfaces within tolerance of each other a long way
         // across the curve, so at the first radius every direction finds a contact along
@@ -1598,7 +1530,6 @@ impl<'a> TangentTracer<'a> {
             }
             self.higher_order.set(true);
             r *= 4.0;
->>>>>>> nguyenhien
         }
         // cluster
         let cos30 = det::cos(deg2rad(30.0));
@@ -1781,8 +1712,6 @@ pub(crate) fn tc_tangents(c: &[TcPt], closed: bool) -> Result<(Vec<Vec3>, Vec<f6
     Ok((tan, fd))
 }
 
-<<<<<<< HEAD
-=======
 /// Unit directions of the plane of `e1` and `e2`, one for each line through a point that
 /// [`TangentTracer::probe`] looks along.
 fn probe_lines(e1: Vec3, e2: Vec3) -> impl Iterator<Item = Vec3> {
@@ -1801,15 +1730,11 @@ fn unless_cancelled<T>(r: Result<T>) -> Result<Option<T>> {
     }
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;
-<<<<<<< HEAD
-=======
     use crate::kernel::ContactReadings;
->>>>>>> nguyenhien
     use crate::nurbs::b_spline_surface::BSplineSurface;
     use crate::nurbs::math::CPoint;
     use crate::nurbs::srf_basic::Surface as NurbSurface;
@@ -1903,8 +1828,6 @@ mod tests {
         (n, dirs)
     }
 
-<<<<<<< HEAD
-=======
     /// A spline strip over `[-1, 1]^2` of the given degree in x, straight in y, its control
     /// heights over the Greville abscissae of `knots`: `z` is a function of x alone.
     fn strip(p: usize, knots: &[f64], heights: &[f64]) -> Surface {
@@ -2128,7 +2051,6 @@ mod tests {
         ));
     }
 
->>>>>>> nguyenhien
     /// The plane `z = 0` over `[cx - 1, cx + 1] x [cy - 1, cy + 1]`, as a plane.
     fn plane_at(cx: f64, cy: f64) -> Surface {
         Surface::from(Plane::new(

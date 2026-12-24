@@ -86,12 +86,6 @@ pub fn linear(basis: &Plane, a: Vec3, b: Vec3, direction: LinearDirection, readi
             shown.dot(along).abs()
         }
     };
-<<<<<<< HEAD
-    require(value > EPS, "the dimension would read 0: the points line up across the direction it measures")?;
-    Ok(Measured { value, foreshortened: out_of_plane(basis, d) })
-}
-
-=======
     require(value > EPS, reads_zero(direction, shown))?;
     Ok(Measured { value, foreshortened: out_of_plane(basis, d) })
 }
@@ -125,7 +119,6 @@ pub const READS_ZERO_ALONG: &str =
 pub const READS_ZERO_END_ON: &str =
     "the dimension would read 0: one point is behind the other in this view. Pick points that are apart in this view, or measure in another view";
 
->>>>>>> nguyenhien
 /// What a chain of linear dimensions reads: one member from each point to the next, and the
 /// overall from the first to the last, which the members add up to.
 #[derive(Clone, Debug, PartialEq)]
@@ -363,14 +356,6 @@ pub enum SilhouetteSide {
     Far,
 }
 
-<<<<<<< HEAD
-/// The distance between silhouette `a_side` of cylinder `a` and silhouette `b_side` of cylinder
-/// `b` as the view through `basis` shows them, along `direction` as [`linear`] takes it (aligned:
-/// square to the silhouettes). The silhouettes must be parallel on the view, and the axes apart
-/// there, or near and far would mean nothing. Also the ways from each axis to its silhouette, for
-/// where the dimension is drawn. Foreshortened when the axes aren't parallel in the model or the
-/// silhouettes lie at different depths.
-=======
 /// The way across the view that names near and far for a cylinder whose silhouettes run `across`
 /// (its [`silhouette_side`]) from its axis through `from`, beside another whose axis passes through
 /// `to`: toward the other's axis. When the axes are one line on the view, as a turned part's steps
@@ -386,7 +371,6 @@ pub fn toward_axis(across: Vec3, from: Vec3, to: Vec3) -> Vec3 {
 /// by [`toward_axis`], so on one axis they read the step between the radii, or across it their sum.
 /// Also the ways from each axis to its silhouette, for where the dimension is drawn. Foreshortened
 /// when the axes aren't parallel in the model or the silhouettes lie at different depths.
->>>>>>> nguyenhien
 pub fn between_silhouettes(
     basis: &Plane,
     a: &Cylinder,
@@ -399,14 +383,7 @@ pub fn between_silhouettes(
     require(round(a) && round(b), "a cylinder has a point on its axis within 1e12 mm of the origin, and a radius over 0")?;
     let (wa, wb) = (silhouette_side(basis, a.axis)?, silhouette_side(basis, b.axis)?);
     require(wa.cross(wb).len() <= PARALLEL, "the cylinders' silhouettes aren't parallel in this view")?;
-<<<<<<< HEAD
-    // How far b's axis is from a's on the view, square to them.
-    let gap = (b.origin - a.origin).dot(wa);
-    require(gap.abs() > EPS, "the cylinders' axes are one line in this view: give each one's diameter instead")?;
-    let toward = wa * gap.signum();
-=======
     let toward = toward_axis(wa, a.origin, b.origin);
->>>>>>> nguyenhien
     let way = |side, toward: Vec3| if side == SilhouetteSide::Near { toward } else { -toward };
     let (a_way, b_way) = (way(a_side, toward), way(b_side, -toward));
     let (pa, pb) = (a.origin + a_way * a.radius, b.origin + b_way * b.radius);

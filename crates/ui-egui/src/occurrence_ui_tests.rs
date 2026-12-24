@@ -1045,20 +1045,13 @@ fn dragging_selected_occurrence_rows_onto_the_top_of_a_sibling_reorders_them_tog
     h.frames(3);
 
     let row = |id: u64| crate::scenario::handle_at(&format!("row:occurrence:{id}")).unwrap();
-<<<<<<< HEAD
-=======
     let undo = h.app.session.undo.len();
->>>>>>> nguyenhien
     let (from, to) = (row(d), row(a));
     assert_eq!(h.call("ui.drag", json!({"x0":from.x,"y0":from.y,"x1":to.x,"y1":to.y - 10.0,"steps":12}))["ok"], true);
     h.frames(3);
 
     let expected = [b, d, a, c].map(|id| solidcraft_engine::doc::BrowserEntry::item(&id.to_string())).to_vec();
     assert_eq!(h.app.session.doc.browser_order.get("0/components"), Some(&expected), "both selected rows move before A");
-<<<<<<< HEAD
-    assert!(row(b).y < row(d).y && row(d).y < row(a).y && row(a).y < row(c).y, "the selected rows keep their relative order");
-    assert!(h.app.session.doc.occurrences.iter().all(|o| o.parent == 0), "none moved into another");
-=======
     assert_eq!(h.app.session.undo.len(), undo + 1, "flat sibling reorder is a single undo step");
     assert!(row(b).y < row(d).y && row(d).y < row(a).y && row(a).y < row(c).y, "the selected rows keep their relative order");
     assert!(h.app.session.doc.occurrences.iter().all(|o| o.parent == 0), "none moved into another");
@@ -1074,7 +1067,6 @@ fn dragging_selected_occurrence_rows_onto_the_top_of_a_sibling_reorders_them_tog
     let expected = [c, b, a, d].map(|id| solidcraft_engine::doc::BrowserEntry::item(&id.to_string())).to_vec();
     assert_eq!(h.app.session.doc.browser_order.get("0/components"), Some(&expected), "dragged siblings keep displayed order");
     assert_eq!(h.app.session.undo.len(), undo + 1, "flat sibling reorder remains a single undo step");
->>>>>>> nguyenhien
 }
 
 /// #10218: the design's Sketches folder offers Move Sketches to the Part They're On for its
@@ -1300,8 +1292,6 @@ fn save_selection_lists_a_named_selection_whose_select_picks_the_components_agai
     assert_eq!(h.app.session.doc.named_selections[0].items.len(), 1);
 }
 
-<<<<<<< HEAD
-=======
 /// #33830: the Select icon on a named selection picks its parts and leaves the keyboard
 /// free, so Isolate (Ctrl+I) works on that selection.
 #[test]
@@ -1329,7 +1319,6 @@ fn isolate_works_after_the_select_button_on_a_named_selection() {
     assert!(h.app.session.occurrence_hidden(&[placed[2]]), "the part that was not in the selection is hidden");
 }
 
->>>>>>> nguyenhien
 /// A part inside an assembly, active, with a closed sketch of its own on XY: (harness, assembly,
 /// part).
 fn nested_part_active() -> (Harness, u64, u64) {

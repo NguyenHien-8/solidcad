@@ -55,32 +55,23 @@ use super::series::Trunc;
 use super::station::{as_b_spline, GnStation, Nurbs, STATION_ROUNDING_ULPS, STATION_STEP};
 use crate::error::blend::{BlendFailure, SectionInput, SectionLimit, SectionProof};
 use crate::error::{Result, SolidError};
-<<<<<<< HEAD
-=======
 use crate::geom::axis2_placement::Axis2Placement;
->>>>>>> nguyenhien
 use crate::kernel::Kernel;
 use crate::math::Vec3;
 use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::math::{gamma, NOW};
 use crate::nurbs::srf_tool::p1::decompose_to_bez;
-<<<<<<< HEAD
-=======
 use crate::surface::implicit::AnalyticSupport;
->>>>>>> nguyenhien
 use crate::surface::procedural_blend::ProceduralBlend;
 use crate::surface::surface::Surface;
 
 const OP: &str = "blend::fillet_section::recertify";
 
-<<<<<<< HEAD
-=======
 /// The distance proved, and the equal area thumbweight's enclosure
 /// ([`recertify_with_thumbweight`]).
 type Proved = (f64, Option<[f64; 2]>);
 
->>>>>>> nguyenhien
 /// A homogeneous control point `(w P, w)`.
 pub(super) type Hpt = (Vec3, f64);
 
@@ -580,12 +571,8 @@ pub(super) fn pieces(pb: &ProceduralBlend, ld: usize, degree_s: usize) -> Result
 /// The work is done in the round's own frame ([`frame_of`]): the blend is moved by
 /// minus its centre (supports, leader and net), so the certificate's enclosures, the
 /// net's distance from its rows and the floor follow the round's size, not where it lies;
-<<<<<<< HEAD
-/// the move's own rounding is added to the net's distance.
-=======
 /// the move's own rounding is added to the net's distance. A net not proved there is tried in
 /// other frames, and with finer levels, before it is refused ([`recertify_near_tangent`]).
->>>>>>> nguyenhien
 pub fn recertify(k: &Kernel, pb: &ProceduralBlend) -> Result<f64> {
     Ok(recertify_with_thumbweight(k, pb)?.0)
 }
@@ -597,16 +584,6 @@ pub fn recertify(k: &Kernel, pb: &ProceduralBlend) -> Result<f64> {
 /// # Errors
 ///
 /// Those of [`recertify`].
-<<<<<<< HEAD
-pub fn recertify_with_thumbweight(
-    k: &Kernel,
-    pb: &ProceduralBlend,
-) -> Result<(f64, Option<[f64; 2]>)> {
-    crate::profile::profile_scope!(k, "blend::certificate::recertify");
-    let (centre, shift, reach) = frame_of(pb.net())?;
-    let local = pb.translated(k, centre * -1.0)?;
-    recertify_in_frame(k, &local, pb.bound(), shift, reach)?.ok_or_else(|| {
-=======
 pub fn recertify_with_thumbweight(k: &Kernel, pb: &ProceduralBlend) -> Result<Proved> {
     crate::profile::profile_scope!(k, "blend::certificate::recertify");
     let (centre, shift, reach) = frame_of(pb.net())?;
@@ -615,13 +592,10 @@ pub fn recertify_with_thumbweight(k: &Kernel, pb: &ProceduralBlend) -> Result<Pr
         return Ok(proved);
     }
     recertify_near_tangent(k, pb, (local, shift), reach)?.ok_or_else(|| {
->>>>>>> nguyenhien
         SolidError::invalid_input(OP, "the net is not within its bound of its definition")
     })
 }
 
-<<<<<<< HEAD
-=======
 /// How many levels past [`super::certificate::SPAN_MAX_LEVEL`] a net not proved with those is
 /// tried with ([`recertify_near_tangent`]).
 const DEEPER_LEVELS: u32 = 4;
@@ -729,7 +703,6 @@ fn motion_rounding(k: &Kernel, pb: &ProceduralBlend, place: &Axis2Placement) -> 
     Ok(2.0 * gamma(32) * size)
 }
 
->>>>>>> nguyenhien
 /// The bound of a blend whose net was edited after it was built (#17015: a fillet's join
 /// at a corner sets an end row of it to its neighbour's), proved as [`recertify`] proves
 /// a net, against `ceiling` in place of its old bound: the largest over its spans of the
@@ -748,11 +721,7 @@ fn motion_rounding(k: &Kernel, pb: &ProceduralBlend, place: &Axis2Placement) -> 
 pub fn rebound(k: &Kernel, pb: &ProceduralBlend, ceiling: f64) -> Result<Option<f64>> {
     let (centre, shift, reach) = frame_of(pb.net())?;
     let local = pb.translated(k, centre * -1.0)?;
-<<<<<<< HEAD
-    let Some((achieved, _)) = recertify_in_frame(k, &local, ceiling, shift, reach)? else {
-=======
     let Some((achieved, _)) = recertify_in_frame(k, &local, ceiling, shift, reach, 0)? else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     let floor = precision_floor(k, local.supports(), local.definition().order, local.net())?;
@@ -770,12 +739,8 @@ pub fn rebound(k: &Kernel, pb: &ProceduralBlend, ceiling: f64) -> Result<Option<
 /// [`recertify_with_thumbweight`] of a blend already in its own frame, against `bound`,
 /// its net's distance from its rows taken as at least `shift` more; `reach` is the blend's
 /// farthest control point from the origin before moving to its own frame.
-<<<<<<< HEAD
-/// `None` where the net is not proved within `bound`.
-=======
 /// `deeper` is how many levels past the last the certificate may take
 /// ([`SpanReuse::deeper`]). `None` where the net is not proved within `bound`.
->>>>>>> nguyenhien
 #[allow(clippy::too_many_lines)]
 fn recertify_in_frame(
     k: &Kernel,
@@ -783,12 +748,8 @@ fn recertify_in_frame(
     bound: f64,
     shift: f64,
     reach: f64,
-<<<<<<< HEAD
-) -> Result<Option<(f64, Option<[f64; 2]>)>> {
-=======
     deeper: u32,
 ) -> Result<Option<Proved>> {
->>>>>>> nguyenhien
     // a round between a plane and a wall pushed out of it, built in closed form on the
     // profile: its own certificate, the build's (`wall_plane`); any other net, or one it
     // does not prove, as below
@@ -1037,10 +998,7 @@ fn recertify_in_frame(
         // not stop this run a level short of it where its rounding differs from that run's
         let mut reuse = SpanReuse {
             to_target: true,
-<<<<<<< HEAD
-=======
             deeper,
->>>>>>> nguyenhien
             ..SpanReuse::default()
         };
         let certified = gn_certify_span_reusing(

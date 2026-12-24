@@ -2780,11 +2780,7 @@ mod tests {
             e.surface_failure(),
             Some(&SurfaceFailure::OperationNotTaken)
         );
-<<<<<<< HEAD
-        assert_eq!(e.kind(), crate::error::ErrorKind::InvalidInput);
-=======
         assert_eq!(e.kind(), crate::error::ErrorKind::Unsupported);
->>>>>>> nguyenhien
     }
 
     #[test]

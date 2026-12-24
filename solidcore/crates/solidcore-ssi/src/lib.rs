@@ -154,8 +154,6 @@ pub fn global_surface_intersect(
 ) -> Result<Intersection, Error> {
     let (a, exact_a) = patch::patch_with_exact(k, surface1, domain1)?;
     let (b, exact_b) = patch::patch_with_exact(k, surface2, domain2)?;
-<<<<<<< HEAD
-=======
     // A source-bound single-pair equator path owns its terminal events. On any
     // unsupported chart, unresolved event, or failed fitting, leave legacy SSI
     // inputs untouched and proceed into the original dispatcher.
@@ -172,7 +170,6 @@ pub fn global_surface_intersect(
             vertices: Vec::new(),
         });
     }
->>>>>>> nguyenhien
     let mut options =
         approx_tol_3d.map_or_else(Options::default, |t| shapes::resolving(t, &[&a, &b]));
     options.exact_nets =
@@ -263,17 +260,11 @@ pub fn intersect(
 
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-    use solidcore::curve::curve::Curve;
-    use solidcore::geom::vector2d::{Point2, Vec2};
-    use solidcore::geom::vector3d::Vec3;
-=======
     use solidcore::curve::curve::{Curve, CurveKind};
     use solidcore::geom::vector2d::{Point2, Vec2};
     use solidcore::geom::vector3d::Vec3;
     use solidcore::nurbs::b_spline_curve::p1::{BSplineCurveForm, CanonicalData, KnotType};
     use solidcore::nurbs::b_spline_curve::BSplineCurve;
->>>>>>> nguyenhien
     use solidcore::surface::cone::Cone;
     use solidcore::surface::plane::Plane;
     use solidcore::surface::sphere::{Sphere, SphereOptions};
@@ -2265,8 +2256,6 @@ mod tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     // Finite rectangle clipping regressions use analytic sphere/plane geometry as
     // the independent oracle, not the solver or its rounded NURB output.
@@ -2568,5 +2557,4 @@ mod tests {
             "bridge has an independent interior violation"
         );
     }
->>>>>>> nguyenhien
 }

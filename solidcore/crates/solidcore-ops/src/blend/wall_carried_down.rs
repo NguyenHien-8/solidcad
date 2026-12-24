@@ -22,11 +22,7 @@ use solidcore::EntityRef;
 
 use super::{
     blend_expect, blend_impl_in, done, picked_on, untagged, Asked, Blend, BlendOptions, Blended,
-<<<<<<< HEAD
-    Corners, EdgeTurn, InTurn, Picked, TurnMade, PICKED_ID, TURN_MADE_ID,
-=======
     Corners, EdgeTurn, InTurn, Picked, SplitEnds, TurnMade, PICKED_ID, TURN_MADE_ID,
->>>>>>> nguyenhien
 };
 use crate::body::{Body, Expect};
 use crate::boolean::{boolean_with, BooleanOp};
@@ -142,10 +138,7 @@ fn end_piece(
     end: &TangentEnd,
     size: f64,
     options: BlendOptions,
-<<<<<<< HEAD
-=======
     split: SplitEnds,
->>>>>>> nguyenhien
 ) -> Result<Option<(Body, Body)>> {
     let Some(model) = bool_op(
         prism(&end.lower)?,
@@ -181,10 +174,7 @@ fn end_piece(
         Corners::Filled,
         options,
         InTurn::Yes,
-<<<<<<< HEAD
-=======
         split,
->>>>>>> nguyenhien
     )?;
     mark_made(&model, &made.made)?;
     let wedge = prism(&end.wedge)?;
@@ -256,10 +246,7 @@ pub(super) fn round_ending_under_a_wall(
         edges,
         each,
         edge_turns,
-<<<<<<< HEAD
-=======
         split,
->>>>>>> nguyenhien
     } = asked;
     let Some((&size, rest)) = each.split_first() else {
         return Ok(None);
@@ -325,11 +312,7 @@ pub(super) fn round_ending_under_a_wall(
         edge_turns,
         size,
     };
-<<<<<<< HEAD
-    let (out, made) = match build(laid, options, expect) {
-=======
     let (out, made) = match build(laid, options, expect, split) {
->>>>>>> nguyenhien
         Ok(Some(built)) => built,
         Err(e) if stops(&e) => return Err(e),
         Ok(None) | Err(_) => return Err(refusal(&plan, size)),
@@ -367,10 +350,7 @@ fn build(
     laid: Laid<'_>,
     options: BlendOptions,
     expect: Expect,
-<<<<<<< HEAD
-=======
     split: SplitEnds,
->>>>>>> nguyenhien
 ) -> Result<Option<(Body, Vec<usize>)>> {
     let Laid {
         snapshot,
@@ -387,11 +367,7 @@ fn build(
     // the pieces at the touch points, and their wedges
     let (mut pieces, mut wedges) = (Vec::new(), Vec::new());
     for end in &plan.ends {
-<<<<<<< HEAD
-        let Some((piece, wedge)) = end_piece(snapshot, plan, end, size, options)? else {
-=======
         let Some((piece, wedge)) = end_piece(snapshot, plan, end, size, options, split)? else {
->>>>>>> nguyenhien
             return Ok(None);
         };
         pieces.push(piece);
@@ -481,10 +457,7 @@ fn build(
         Corners::Filled,
         options,
         InTurn::Yes,
-<<<<<<< HEAD
-=======
         split,
->>>>>>> nguyenhien
     )?;
     mark_made(&rounded, &made.made)?;
     let Some(taken) = bool_op(lowered, rounded, BooleanOp::Subtract, options)? else {

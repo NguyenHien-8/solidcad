@@ -35,10 +35,7 @@ use crate::error::{EntityRef, Failure, Result, Site, SolidError, TargetEdge, Tar
 use crate::geom::extent1d::Extent1d;
 use crate::geom::extent2d::Extent2d;
 use crate::geom::global_solver::{SolutionRequested, SolverOperation};
-<<<<<<< HEAD
-=======
 use crate::geom::tol::contact_reach;
->>>>>>> nguyenhien
 use crate::kernel::Kernel;
 use crate::math::{det, max2, Point2, Point3, Vec2, Vec3, EFF_ZERO, EFF_ZERO_SQRT};
 use crate::nurbs::b_spline_curve::BSplineCurve;
@@ -844,11 +841,7 @@ impl OffsetExecutive {
         let mut gone: BTreeSet<FaceId> = BTreeSet::new();
         let mut gone_orig: BTreeSet<FaceId> = BTreeSet::new();
         for &(face, _) in closed_edges {
-<<<<<<< HEAD
-            if gone.contains(&face) || !face3::is_degenerate(kernel, b, face, false, None)? {
-=======
             if gone.contains(&face) || !closes_to_nothing(kernel, b, face)? {
->>>>>>> nguyenhien
                 continue;
             }
             gone.insert(face);
@@ -1000,13 +993,10 @@ impl OffsetExecutive {
         let mut gone_eus: BTreeSet<EdgeuseId> = BTreeSet::new();
         let body = notifications.result_brep;
         for &face in &gone_list {
-<<<<<<< HEAD
-=======
             let next_to = self.faces_next_to(original, b, face, &gone)?;
             centre_closed_strip(kernel, b, face, &next_to, notifications)?;
         }
         for &face in &gone_list {
->>>>>>> nguyenhien
             for e in face4::edges(b, face, None, false, None)? {
                 gone_eus.extend(edge::edgeuses(b, e, None, None)?);
             }
@@ -1037,8 +1027,6 @@ impl OffsetExecutive {
         self.forget_faces(&gone)
     }
 
-<<<<<<< HEAD
-=======
     /// The offset faces next to offset face `face`, without those in `gone`: each whose
     /// original face, or original edge for a step wall, has a vertex in common with `face`'s.
     /// The offset faces are separate sheets here, so the original tells which ones meet.
@@ -1076,7 +1064,6 @@ impl OffsetExecutive {
         Ok(next_to)
     }
 
->>>>>>> nguyenhien
     /// `CloseLoopGap(pFace, pEdgeuse, bAtStart, crVertexPoint, dTol)`: one gap closed
     /// (see [`OffsetExecutive::close_loop_gaps`]). Returns the segment added to the face's
     /// loop, its ends as the loop runs and, where it is no straight segment, its curve
@@ -1851,16 +1838,12 @@ impl OffsetExecutive {
             return Ok(false);
         }
         let (p, q) = (b.vertex(start)?, b.vertex(end)?);
-<<<<<<< HEAD
-        let tol = max2(b.edge(e)?.tolerance, max2(p.tolerance, q.tolerance));
-=======
         // (#32548) as long as the tolerance, to rounding, is within it: read sharply, the four
         // sides of a square top that wide closed or stayed by their last digits
         let tol = contact_reach(
             max2(b.edge(e)?.tolerance, max2(p.tolerance, q.tolerance)),
             max2(p.point.max_dimension(), q.point.max_dimension()),
         );
->>>>>>> nguyenhien
         let at = p.point;
         // NaN refuses: a distance that is not finite is no closed edge
         let close = q.point.distance(at) <= tol;
@@ -1907,11 +1890,7 @@ impl OffsetExecutive {
                     of_e0 = true;
                 }
             }
-<<<<<<< HEAD
-            if of_e0 && face3::is_degenerate(kernel, b, g, false, None)? {
-=======
             if of_e0 && closes_to_nothing(kernel, b, g)? {
->>>>>>> nguyenhien
                 closes_a_face = true;
                 break;
             }
@@ -2083,8 +2062,6 @@ fn closed_back_across(
     Ok((once && back_edge == edge && back == this_orig).then_some(other))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether offset face `f` closed to nothing: `IsDegenerate`, or (not upstream) a flat face that
 /// `IsDegenerate` finds so with its edges' tolerances read as [`contact_reach`] reads them, the
 /// smallest for the whole face: every edge that short (#32548), or the two sides of a strip that
@@ -2255,7 +2232,6 @@ fn straight_ends(kernel: &Kernel, b: &Brep, e: EdgeId) -> Result<Option<[Point3;
     Ok(straight.then_some([start, end]))
 }
 
->>>>>>> nguyenhien
 /// (#1126) Whether an edge on `curve` whose two vertices met at a gap may be squeezed into
 /// that point: only a straight one. Its curve keeps its old ends (the vertices moved, not
 /// the curve), and a straight edge between two vertices at one point is that point, where a
@@ -3881,14 +3857,11 @@ impl OffsetExecutive {
         let tol = 10.0 * max2(original.tolerance(), approx_tol);
         let mut corners: BTreeMap<VertexId, CornerSplit> = BTreeMap::new();
         for v0 in bp1::vertices(original, None)? {
-<<<<<<< HEAD
-=======
             // a corner no face moves at stays one point, and testing it extends its faces, which
             // a corner patch may not allow (solidcraft#34784)
             if self.keeps_vertex(original, v0)? {
                 continue;
             }
->>>>>>> nguyenhien
             if let Some(split) = corner_split(original, b, v0, &sheet_of, tol)? {
                 corners.insert(v0, split);
             } else if let Some(split) =
@@ -4744,8 +4717,6 @@ mod tests {
             .any(|&v| at(&b, v).distance(inner) < 1e-9));
     }
 
-<<<<<<< HEAD
-=======
     /// Review 6470677437 of #37141: only the faces next to a closed strip are made to meet on its
     /// middle line. On a box, the faces next to its top are its four sides, not its bottom, and
     /// not a side that closed too.
@@ -4866,7 +4837,6 @@ mod tests {
         assert_eq!(stored(&b), 0);
     }
 
->>>>>>> nguyenhien
     fn mapped_gap() -> (
         OffsetExecutive,
         Brep,

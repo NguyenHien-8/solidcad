@@ -8,9 +8,6 @@
 //! A box or a cylinder made alone in its B-rep is convex and knows its own outside, so its
 //! closing glue takes the half its outside face use is in and fires no ray, where that ray
 //! would leave nothing else in the body: every length beyond the stitch's reach (80 times
-<<<<<<< HEAD
-//! the tolerance), and a size the tolerance serves.
-=======
 //! the tolerance), and a size the tolerance serves. The stitch's end then reads the
 //! infinite region off the same face use, the B-rep being that one closed solid, and fires
 //! no ray either.
@@ -19,7 +16,6 @@
 //! it is made. Made alone, its outside is the side its normal points away from its centre
 //! (a ring torus: from the middle of its tube there), and the split takes the half that
 //! face use is in with no ray.
->>>>>>> nguyenhien
 //! [`Kernel::work_counters`] counts each search (`infinite_region_searches`), the same on
 //! every machine.
 #![allow(
@@ -32,16 +28,6 @@
 use std::f64::consts::PI;
 
 use solidcore::geom::axis2_placement::Axis2Placement;
-<<<<<<< HEAD
-use solidcore::kernel::UpstreamFixes;
-use solidcore::mass::integrator::properties::brep_volume_default;
-use solidcore::math::{Point3, Vec3};
-use solidcore::nurbs::knots::Side;
-use solidcore::primitive::api_primitives::{create_box, create_cone, create_cylinder};
-use solidcore::primitive::primitive_creation::p1::PrimitiveCreation;
-use solidcore::topology::brep::{p1, p3};
-use solidcore::topology::Brep;
-=======
 use solidcore::heal::stitch;
 use solidcore::kernel::UpstreamFixes;
 use solidcore::mass::integrator::properties::{brep_area, brep_volume_default};
@@ -54,7 +40,6 @@ use solidcore::primitive::primitive_creation::p1::PrimitiveCreation;
 use solidcore::topology::brep::p1::SetRegionVoidType;
 use solidcore::topology::brep::{p1, p3};
 use solidcore::topology::{edge, Brep};
->>>>>>> nguyenhien
 use solidcore::{Kernel, Result};
 
 fn kernel(solidcraft: bool) -> Kernel {
@@ -130,20 +115,12 @@ fn searches(
     n
 }
 
-<<<<<<< HEAD
-/// A box or a cylinder made alone in its B-rep runs one search, the one at the stitch's
-/// end: the glue that closes its shell takes the infinite half of the region it splits
-/// from the solid's own outside. With a ray fired there too, there were two.
-#[test]
-fn a_box_or_a_cylinder_made_alone_searches_for_its_infinite_region_once() {
-=======
 /// A box or a cylinder made alone in its B-rep runs no search: the glue that closes its
 /// shell takes the infinite half of the region it splits from the solid's own outside, and
 /// the stitch's end reads it off the same face use. With a ray fired at the closing glue
 /// there were two searches, and one with a ray fired at the stitch's end alone.
 #[test]
 fn a_box_or_a_cylinder_made_alone_does_not_search_for_its_infinite_region() {
->>>>>>> nguyenhien
     for solidcraft in [true, false] {
         let p = Point3::new(10.0, 20.0, -1.0);
         let counts = (
@@ -162,11 +139,7 @@ fn a_box_or_a_cylinder_made_alone_does_not_search_for_its_infinite_region() {
                 PI * 16.0 * 14.0,
             ),
         );
-<<<<<<< HEAD
-        assert_eq!(counts, (1, 1), "SolidCraft's fixes: {solidcraft}");
-=======
         assert_eq!(counts, (0, 0), "SolidCraft's fixes: {solidcraft}");
->>>>>>> nguyenhien
     }
 }
 
@@ -212,8 +185,6 @@ fn a_cone_searches_at_each_closure() {
     assert_eq!((pointed, frustum), (2, 2));
 }
 
-<<<<<<< HEAD
-=======
 /// Which uses of `b`'s edges hold a UV trim curve, edge by edge.
 fn trimmed_uses(b: &Brep) -> Vec<bool> {
     let mut held = Vec::new();
@@ -389,7 +360,6 @@ fn the_infinite_region_taken_without_a_search_is_the_one_a_search_finds() {
     assert_search_agrees(&mut k, &b);
 }
 
->>>>>>> nguyenhien
 /// A box added to a B-rep that already holds one is not alone: the region its closing
 /// glue splits need not be the one outside it, and the glue searches as upstream's does.
 #[test]
@@ -406,11 +376,7 @@ fn a_box_added_to_a_b_rep_that_holds_another_searches_at_its_closure() {
             .unwrap();
         counts.push(k.work_counters.infinite_region_searches());
     }
-<<<<<<< HEAD
-    assert_eq!(counts, [1, 2]);
-=======
     assert_eq!(counts, [0, 2]);
->>>>>>> nguyenhien
     assert_eq!(p1::regions(&b, None).unwrap().len(), 3);
     assert_eq!(p1::faces(&b, None).unwrap().len(), 12);
 }

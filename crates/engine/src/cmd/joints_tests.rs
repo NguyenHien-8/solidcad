@@ -692,8 +692,6 @@ fn joint_text_references_refuse_name_and_id_collisions() {
     assert!(s.doc.assembly.joints.is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// A joint that Delete Joint or Delete takes away takes the motion study keys on it and its hidden
 /// mark with it. Left behind, `motion.list` showed the key under the joint's number, its angles
 /// read as millimetres, and `motion.play` listed the joint among the values it set.
@@ -719,7 +717,6 @@ fn deleting_a_joint_takes_its_study_keys_and_hidden_mark_with_it() {
     }
 }
 
->>>>>>> nguyenhien
 /// A hinge leaf (oracle 63's knuckle geometry): a 40 x 30 x 3 plate and an r4 knuckle along X
 /// at y = 33, z = 4.
 fn leaf(s: &mut Session, name: &str) {
@@ -2858,8 +2855,6 @@ fn a_tilt_and_a_links_offset_are_read_back_as_they_were_typed() {
     assert_eq!(r["joints"][0]["links"][0]["offset"], json!(30.0), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// `joint.list` gives a joint's fixed turn beside its value, so a part standing at 30 degrees with
 /// its value at 0 is explained (#32128). The far end of the arm is 20 from the hinge at y 20, z 2.5,
 /// level with it where nothing turns the arm, and turns right-handed about +X.
@@ -2905,7 +2900,6 @@ fn a_joints_fixed_angle_is_listed_beside_its_value() {
     check(&mut hinge(json!({"values": [30], "angle": 0})), 0.0, 30.0, at_30);
 }
 
->>>>>>> nguyenhien
 /// A link that turns the rocker 100 times as far as its dial: a small turn of the dial is a full
 /// turn of the rocker, which it can't make.
 #[test]
@@ -2996,10 +2990,7 @@ fn a_turn_carried_in_by_any_link_is_followed() {
         coupling: None,
         lift: Vec::new(),
         carried_cam: false,
-<<<<<<< HEAD
-=======
         offset_expr: None,
->>>>>>> nguyenhien
     });
     let r = run(&mut s, "joint.drive", json!({"joint": "A", "value": 720}));
     assert!(r["stopped_by_loop"].is_object(), "{r}");
@@ -3029,10 +3020,7 @@ fn a_loop_value_moves_through_whichever_link_carries_it() {
         coupling: None,
         lift: Vec::new(),
         carried_cam: false,
-<<<<<<< HEAD
-=======
         offset_expr: None,
->>>>>>> nguyenhien
     });
     let r = run(&mut s, "joint.drive", json!({"joint": "Crank", "value": 60}));
     assert!(r["stopped_by_loop"].is_null() && r["conflicts"].as_array().map(Vec::len) == Some(0), "{r}");
@@ -4950,8 +4938,6 @@ fn new_joints_generate_type_prefixed_names_or_keep_custom_name() {
     assert_eq!(r3["name"], "CustomRigid");
 }
 
-<<<<<<< HEAD
-=======
 /// An automatic name says the joint's type, so changing the type changes it to the name a new joint
 /// of that type gets, in one undo; a name somebody typed stays (#36080).
 #[test]
@@ -5059,7 +5045,6 @@ fn a_pick_inside_a_sub_assembly_names_the_occurrence_and_path_that_take_it() {
     assert_eq!(s.doc.assembly.joints.len(), 1);
 }
 
->>>>>>> nguyenhien
 /// A sub-assembly placed twice: Board (holding Header, a 10 mm cube from the origin, turned 90
 /// degrees about Z and moved 20 mm along Y in Board, so its top's centre is at (-5, 25, 10)) at
 /// the origin and again at +100 mm X, both grounded, and a free 2 mm Probe cube from the origin.
@@ -8484,10 +8469,7 @@ fn hinged_to_root(n: u64, joints: u64) -> Session {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
         dynamics: Vec::new(),
     };
     let mut s = Session::default();
@@ -8591,10 +8573,7 @@ fn a_body_move_holds_the_most_joints_with_one_look_at_the_design() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
         dynamics: Vec::new(),
     };
     let n = 100_000u64;
@@ -8987,10 +8966,7 @@ fn a_solve_of_the_most_conflicts_names_their_parts_from_one_look() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
         dynamics: Vec::new(),
     };
     let mut s = Session::default();
@@ -9053,10 +9029,7 @@ fn listing_the_most_joints_looks_their_parts_up_once() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
         dynamics: Vec::new(),
     };
     let mut s = Session::default();

@@ -273,8 +273,6 @@ fn zone_tolerance(owner: PlaneOwner) -> Result<f64> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#33610): whether a graze `point` of a clipped curve already lies on the
 /// clip's output, within `tol`: on a touch made before, or on an end of a kept stretch (a
 /// side tangent where the curve crosses into the domain). A point curve must not lie on
@@ -286,7 +284,6 @@ fn graze_lies_on_output(point: Point3, touches: &[Point3], kept_ends: &[Point3],
         .any(|q| q.distance(point) <= tol)
 }
 
->>>>>>> nguyenhien
 impl Plane {
     // ---- new surfaces -----------------------------------------------------------------
 
@@ -1140,11 +1137,8 @@ impl Plane {
         let mut proper_crossings = true;
         // init output
         let mut curves_3d = Vec::new();
-<<<<<<< HEAD
-=======
         // Not upstream (#33610): the curve parameters of the skipped grazing solutions
         let mut grazes: Vec<f64> = Vec::new();
->>>>>>> nguyenhien
 
         // locals
         let ivl = curve.natural_interval();
@@ -1260,10 +1254,7 @@ impl Plane {
                     )?
                 {
                     proper_crossings = false;
-<<<<<<< HEAD
-=======
                     grazes.push(solution.start.param(0)?);
->>>>>>> nguyenhien
                     continue;
                 }
 
@@ -1414,8 +1405,6 @@ impl Plane {
 
         // build an output curve for every keeper interval
         let mut prev_keep: Option<u8> = None;
-<<<<<<< HEAD
-=======
         let mut touches: Vec<Point3> = Vec::new();
         // Not upstream (#33610): the ends of the kept stretches. A graze there (a side
         // tangent at the point where the curve crosses into the domain) is on a kept
@@ -1429,16 +1418,11 @@ impl Plane {
                 }
             }
         }
->>>>>>> nguyenhien
         for ((&s_param, &e_param), &keep) in starts.iter().zip(&ends).zip(&keeps) {
             // degenerate curves for tangency intersections
             if keep == 0 && prev_keep == Some(0) {
                 // Create a degenerate curve - at the curve point (statuses ignored)
                 let point = curve.evaluate_point(k, s_param)?;
-<<<<<<< HEAD
-                let bsp = BSplineCurve::create_degenerate_curve(3, point)?;
-                curves_3d.push(Curve::from(bsp));
-=======
                 // Not upstream (#33610): a graze kept from the stretch before may be this
                 // same point; one touch is made of it.
                 if !touches.iter().any(|q| q.distance(point) <= tol_3d) {
@@ -1446,14 +1430,11 @@ impl Plane {
                     curves_3d.push(Curve::from(bsp));
                     touches.push(point);
                 }
->>>>>>> nguyenhien
             }
             prev_keep = Some(keep);
 
             // skip intervals outside the square
             if keep == 0 {
-<<<<<<< HEAD
-=======
                 // Not upstream (#33610): a grazing solution skipped above, in a stretch
                 // outside the domain, is where the curve touches a side from outside: the
                 // stretch's only point in the domain, a touch. Upstream drops it, so a
@@ -1474,7 +1455,6 @@ impl Plane {
                         touches.push(point);
                     }
                 }
->>>>>>> nguyenhien
                 continue;
             }
 
@@ -2932,8 +2912,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #33610: a circle tangent to a side of the domain from outside meets the domain in its
     /// tangent point only, a touch; one tangent from inside stays whole, and one clear of the
     /// domain gives nothing.
@@ -3087,7 +3065,6 @@ mod tests {
         assert!(!graze_lies_on_output(top, &[], &[], tol));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn clipped_sub_tolerance_tails_are_point_contacts() {
         let k = Kernel::default();

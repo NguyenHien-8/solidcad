@@ -252,8 +252,6 @@ fn body_by_a_tool_ending_inside_is_refused() {
     assert!(rel(volume(&b), 1000.0) < 1e-12);
 }
 
-<<<<<<< HEAD
-=======
 /// A closed B-spline tube, radius 3 about the vertical through (5, 5) (its circle nine
 /// rational points, weights 1 and √½), from z = −2 to 12, as a face tool against the cube: its
 /// ends are outside the cube, and the only sides of its box that meet the cube's inside are
@@ -301,7 +299,6 @@ fn a_tube_meeting_the_body_only_along_its_seam_is_as_it_is() {
     );
 }
 
->>>>>>> nguyenhien
 /// A tool that ends in a face of the body cuts it through all the same: the plane x = 3 with
 /// one edge in the cube's bottom, its top, its side y = 0 or its side y = 10 and reaching over
 /// the cube elsewhere, then with all four edges in those faces (the cube's own section). An
@@ -1212,8 +1209,6 @@ fn a_faceted_body_cut_on_its_flat_top_splits() {
     assert_eq!(below.counts().unwrap(), [14, 27, 15]);
     assert_eq!(above.counts().unwrap(), [10, 20, 12]);
 }
-<<<<<<< HEAD
-=======
 
 /// tangency-labs/solidcraft#35235: a cylinder exactly tangent to a box's top face cuts the box
 /// all the way through into one closed solid below and two closed wedges above that kiss along
@@ -1395,4 +1390,3 @@ fn a_block_with_spline_corners_splits_far_from_the_origin() {
         }
     }
 }
->>>>>>> nguyenhien

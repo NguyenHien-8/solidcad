@@ -254,8 +254,6 @@ fn a_spline_fillet_keeps_its_individual_handles_without_a_radius_arrow() {
     assert!(h.at(&json!({"handle":"fillet_r0"})).is_ok());
     assert!(h.at(&json!({"handle":"fillet_r2"})).is_ok());
 }
-<<<<<<< HEAD
-=======
 
 /// #34073: a spline fillet on a picked face (no edge picked) shows its radius curve and
 /// handles from the start the dialog sends, as an edge pick does, and Swap Ends moves the
@@ -291,4 +289,3 @@ fn a_spline_fillet_on_a_face_shows_its_start_and_swap_ends_moves_it() {
     let after = h.at(&json!({"handle": "fillet_r0"})).expect("the start's handle shows after Swap Ends");
     assert!((before[0] - after[0]).det_hypot(before[1] - after[1]) > 20.0, "Swap Ends moves the start's handle: {before:?} vs {after:?}");
 }
->>>>>>> nguyenhien

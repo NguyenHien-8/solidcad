@@ -103,8 +103,6 @@ impl DependencyGraph {
                 }
             }
 
-<<<<<<< HEAD
-=======
             // Upstream features referenced dynamically as body, tool, or target inputs.
             for feat_id in f.kind.feature_body_ids() {
                 if feat_id.0 != f.id && id_to_index.contains_key(&feat_id.0) {
@@ -112,7 +110,6 @@ impl DependencyGraph {
                 }
             }
 
->>>>>>> nguyenhien
             // 2. Persistent face and edge references (e.g. F<id>:face)
             for name in &f.face_names {
                 if let Some(creator) = solidcraft_engine::doc::persistent_name::made_by(name)
@@ -671,24 +668,16 @@ fn collect_plane_prereqs(plane: &PlaneRef, prereqs: &mut BTreeSet<u64>, name_to_
             collect_geo_prereqs(b, prereqs, name_to_id, body_producers);
             collect_geo_prereqs(c, prereqs, name_to_id, body_producers);
         }
-<<<<<<< HEAD
-        PlaneRef::Tangent { face, .. } | PlaneRef::AlongPath { path: face, .. } => {
-            collect_geo_prereqs(face, prereqs, name_to_id, body_producers);
-=======
         PlaneRef::Tangent { face, reference, point, .. } => {
             collect_geo_prereqs(face, prereqs, name_to_id, body_producers);
             for r in [reference, point].into_iter().flatten() {
                 collect_geo_prereqs(r, prereqs, name_to_id, body_producers);
             }
->>>>>>> nguyenhien
         }
         PlaneRef::Sketch { sketch } => {
             prereqs.insert(sketch.0);
         }
-<<<<<<< HEAD
-=======
         PlaneRef::AlongPath { path, .. } => collect_geo_prereqs(path, prereqs, name_to_id, body_producers),
->>>>>>> nguyenhien
         _ => {}
     }
 }
@@ -717,12 +706,9 @@ fn collect_geo_prereqs(geo: &GeoRef, prereqs: &mut BTreeSet<u64>, name_to_id: &H
         GeoRef::Plane { plane } => {
             collect_plane_prereqs(plane, prereqs, name_to_id, body_producers);
         }
-<<<<<<< HEAD
-=======
         GeoRef::Snap { of, .. } => {
             collect_geo_prereqs(of, prereqs, name_to_id, body_producers);
         }
->>>>>>> nguyenhien
         _ => {}
     }
 }
@@ -750,11 +736,7 @@ fn collect_point_prereqs(def: &PointDef, prereqs: &mut BTreeSet<u64>, name_to_id
         PointDef::At { point } | PointDef::Center { of: point } | PointDef::AlongPath { path: point, .. } => {
             collect_geo_prereqs(point, prereqs, name_to_id, body_producers);
         }
-<<<<<<< HEAD
-        PointDef::TwoEdges { a, b } | PointDef::EdgeAndPlane { edge: a, plane: b } => {
-=======
         PointDef::TwoEdges { a, b } | PointDef::EdgeAndPlane { edge: a, plane: b, .. } => {
->>>>>>> nguyenhien
             collect_geo_prereqs(a, prereqs, name_to_id, body_producers);
             collect_geo_prereqs(b, prereqs, name_to_id, body_producers);
         }
@@ -996,8 +978,6 @@ mod tests {
         assert_eq!(lip_corridor.min_slot, 2);
         assert_eq!(lip_corridor.max_slot, 6);
     }
-<<<<<<< HEAD
-=======
 
     /// Construction features placed on a snap point depend on the sketch or body behind that snap
     /// point, so the history view keeps them after their source in every movable corridor (#36369).
@@ -1084,5 +1064,4 @@ mod tests {
         let combine_slot = graph.id_to_index[&combine_id];
         assert!(move_corridor.min_slot > combine_slot, "MoveJoined cannot reorder before JoinBosses: {move_corridor:?}");
     }
->>>>>>> nguyenhien
 }

@@ -15,15 +15,6 @@
 //! face's, as the general shell makes them. The cut is the kernel's boolean.
 //!
 //! **History.** As the offset executive does, no face of the body keeps an offset role an earlier
-<<<<<<< HEAD
-//! offset left on it, and each face of the cut prism is marked the offset copy of the face it is
-//! the offset of (`ids::OFFSET_ROLE_COPY`) and carries that face's tags (ops' operand tag and an
-//! application's provenance, ids at or above `ids::USER_1`): the result's inner walls and floor
-//! read as `OffsetOf` those faces, as the general shell's do.
-//!
-//! Deviations: none (no upstream counterpart). Recursion: none.
-
-=======
 //! offset left on it, each face of the cut prism is marked the offset copy of the face it is
 //! the offset of (`ids::OFFSET_ROLE_COPY`) and carries that face's tags (ops' operand tag and an
 //! application's provenance, ids at or above `ids::USER_1`), and each inner and rim edge and
@@ -34,18 +25,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
->>>>>>> nguyenhien
 use super::extrude::extrude_region;
 use super::inset::inset_convex_loop;
 use super::measure;
 use super::profile::{Loop2, Region2, Seg2};
 use crate::eval::Frame;
 use crate::geom::a_object::BooleanOperation;
-<<<<<<< HEAD
-use crate::geom::attribute::{ids, Attribute, Behavior};
-=======
 use crate::geom::attribute::{ids, Attribute, AttributeValue, Behavior};
->>>>>>> nguyenhien
 use crate::geom::tol::zone_tol3d;
 use crate::geom::vector3d::Vec3;
 use crate::math::{Point2, Vec2};
@@ -53,10 +39,7 @@ use crate::query::face::p1::{point_3d_classify_at, Point3dClassifyOptions};
 use crate::surface::surface::SurfaceKind;
 use crate::topology::brep::p2::is_manifold_solid;
 use crate::topology::brep::p3::brep_copy;
-<<<<<<< HEAD
-=======
 use crate::topology::{edge, vertex, EdgeId, VertexId};
->>>>>>> nguyenhien
 use crate::{Brep, FaceId, Kernel, SolidError};
 use solidcore_kernel::boolean::api_brep as sm;
 use solidcore_kernel::boolean::operand_tolerances::{matched_tolerances, sized_tolerances};
@@ -220,50 +203,23 @@ pub(crate) fn route(
     // result keeps the role an earlier offset left on it, and each face of the cut prism is the
     // offset copy of its source face, carrying that face's tags (the callers' provenance and
     // ops' own operand tag) so its history reads `OffsetOf` that face.
-<<<<<<< HEAD
-    clear_offset_roles(b)?;
-    for (&f, &g) in sources.iter().zip(&targets) {
-        let carried: Vec<_> = b
-            .entity_attributes(EntityRef::Face(f))
-            .into_iter()
-            .filter(|(_, a)| {
-                a.attribute_id() >= ids::USER_1 || a.attribute_id() == ids::OPS_HISTORY
-            })
-            .map(|(_, a)| a.make_copy())
-            .collect();
-        for a in carried {
-            tool.add_attribute(EntityRef::Face(g), a)?;
-        }
-=======
     for (&f, &g) in sources.iter().zip(&targets) {
         copy_carried_attributes(b, EntityRef::Face(f), &mut tool, EntityRef::Face(g))?;
->>>>>>> nguyenhien
         tool.add_attribute(
             EntityRef::Face(g),
             Attribute::long(ids::OFFSET_ROLE, ids::OFFSET_ROLE_COPY, Behavior::Copy),
         )?;
     }
     let mut body = brep_copy(k, b)?;
-<<<<<<< HEAD
-    sized_tolerances(k, &mut body, &mut tool)?;
-    matched_tolerances(k, &mut body, &mut tool)?;
-    let made = sm::boolean(k, body, tool, BooleanOperation::Difference)?.result;
-=======
     clear_offset_roles(&mut body)?;
     sized_tolerances(k, &mut body, &mut tool)?;
     matched_tolerances(k, &mut body, &mut tool)?;
     let mut made = sm::boolean(k, body, tool, BooleanOperation::Difference)?.result;
->>>>>>> nguyenhien
     // The shell has the body's faces but the opened one, an inner wall for each side and the
     // floor: anything else is not the shell this route stands for.
     if made.face_list().len() != 2 * sources.len() + 1 || !is_manifold_solid(&made)? {
         return Ok(Err("the cut is not the expected shell"));
     }
-<<<<<<< HEAD
-    Ok(Ok(made))
-}
-
-=======
     if let Err(why) = propagate_inner_edge_and_vertex_attributes(
         k,
         b,
@@ -534,7 +490,6 @@ fn match_corner_index(segs: &[Seg2], p: Point2, tol: f64) -> Option<usize> {
     found
 }
 
->>>>>>> nguyenhien
 /// Every [`ids::OFFSET_ROLE`] on `b`'s faces removed (the executive's `clear_offset_roles`).
 fn clear_offset_roles(b: &mut Brep) -> crate::Result<()> {
     for f in b.face_list().to_vec() {
@@ -600,8 +555,6 @@ impl Place<'_> {
         );
         o + x * p.x + y * p.y + x.cross(y) * level
     }
-<<<<<<< HEAD
-=======
 
     /// The 2D coordinates of `p` projected onto the frame's plane.
     fn project(&self, p: Vec3) -> Point2 {
@@ -609,7 +562,6 @@ impl Place<'_> {
         let d = p - v(self.frame.origin);
         Point2::new(d.dot(v(self.frame.x_axis)), d.dot(v(self.frame.y_axis)))
     }
->>>>>>> nguyenhien
 }
 
 /// A point inside the convex loop `lp`: the mean of its segments' middles.

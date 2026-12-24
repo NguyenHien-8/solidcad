@@ -15,19 +15,11 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec::new("material.properties.va
     .doc_only()
     .contract(&VALIDATE_CONTRACT)
     .output(output_schema_for::<CardValidated>)
-<<<<<<< HEAD
-    .params("card: schema_version 1 engineering material card in SI units. Returns numerical consistency, derived isotropic moduli, missing conditions and sources needing review. Read-only; does not assign/save properties or provide an analysis solver. See docs/physical-material-cards.md"),
-    CommandSpec::new("material.properties.directional", "Directional Elastic Modulus", crate::checked!("material.properties.directional", directional)).icon("material").noundo().doc_only()
-        .contract(&DIRECTIONAL_CONTRACT)
-        .output(output_schema_for::<CardModulus>)
-        .params("card: schema_version 1 engineering material card; direction: three finite nonzero-vector components in the card's material-local axes. Returns normalized direction, Young modulus in Pa and source/condition review. Read-only constitutive query; no structural solver, persistence or body-axis assignment. See docs/physical-material-cards.md")];
-=======
     .params("card: schema_version 1, 2 or 3 engineering material card in SI units. Returns numerical consistency, derived isotropic moduli, missing conditions, properties without a basis and sources needing review. Read-only; does not assign/save properties or provide an analysis solver. See docs/physical-material-cards.md"),
     CommandSpec::new("material.properties.directional", "Directional Elastic Modulus", crate::checked!("material.properties.directional", directional)).icon("material").noundo().doc_only()
         .contract(&DIRECTIONAL_CONTRACT)
         .output(output_schema_for::<CardModulus>)
         .params("card: schema_version 1, 2 or 3 engineering material card; direction: three finite nonzero-vector components in the card's material-local axes. Returns normalized direction, Young modulus in Pa and source/condition review. Read-only constitutive query; no structural solver, persistence or body-axis assignment. See docs/physical-material-cards.md")];
->>>>>>> nguyenhien
 
 fn directional(_: &mut Session, params: &Value) -> Result<Value> {
     let cmd = "material.properties.directional";
@@ -172,8 +164,6 @@ mod tests {
         card["properties"][0]["data"]["model"]["poisson_ratio"] = json!(0.6);
         assert!(s.execute("material.properties.validate", &json!({"card":card})).is_err());
     }
-<<<<<<< HEAD
-=======
     /// A schema 2 card's report names the properties without a basis, and the directional
     /// query reads its one elasticity past repeated strengths.
     #[test]
@@ -198,7 +188,6 @@ mod tests {
         assert!(refused.contains("schema_version 2"), "{refused}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn validation_preserves_document_history_selection_and_evaluation() {
         let mut s = Session::default();

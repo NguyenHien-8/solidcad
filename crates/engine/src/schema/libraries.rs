@@ -542,8 +542,6 @@ pub struct ListedEntry {
     pub file: String,
     /// Why it can't be used.
     pub why: Option<String>,
-<<<<<<< HEAD
-=======
     /// A material entry the user starred (`library.entry.favorite`); absent otherwise. A starred
     /// appearance is a Render library favourite, by its look.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -716,5 +714,4 @@ pub struct LibraryPick {
     /// `library.entry.status` words them.
     pub state: String,
     pub why: Option<String>,
->>>>>>> nguyenhien
 }

@@ -547,8 +547,6 @@ fn uv_tol_towards(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `uv_a` and `uv_b` both lie on the same open degenerate boundary iso-curve of `surface`
 /// (such as the collapsed pole of a ball triangle patch, where every parameter along that side
 /// evaluates to one 3D point, excluding closed/periodic poles whose opposite seam ends must stay
@@ -606,7 +604,6 @@ fn same_degenerate_boundary(
     Ok(false)
 }
 
->>>>>>> nguyenhien
 #[allow(clippy::too_many_arguments)]
 pub(super) fn join_two_fillet_verts_by_curves_resolved<'s>(
     k: &Kernel,
@@ -661,101 +658,6 @@ pub(super) fn join_two_fillet_verts_by_curves_resolved<'s>(
     while curr_fv != end_fv && made_connection {
         made_connection = false;
 
-<<<<<<< HEAD
-        // for every SideEdgeuse
-        let mut ii = 0;
-        while ii < copy_side_eus.len() {
-            let side_eu = *copy_side_eus
-                .get(ii)
-                .ok_or_else(|| broken_link(OP_JOIN, SIDE_EU_PAST_LIST))?;
-            let curr_edge =
-                eu1::edge(fb.brep(), side_eu)?.ok_or_else(|| broken_link(OP_JOIN, EU_NO_EDGE))?;
-            let curve = fb.brep().edge(curr_edge)?.curve.as_ref();
-            let edge_start = edge::vertex(fb.brep(), curr_edge)?;
-            let edge_end = edge::other_vertex(fb.brep(), curr_edge, edge_start)?;
-            let side_uv_curve = eu1::uv_trim_curve(fb.brep(), side_eu)?.0;
-
-            // skip edges not connected to the current FilletVertex
-            if edge_start != curr_fv && edge_end != curr_fv {
-                ii += 1;
-                continue;
-            }
-
-            // Found 'NEXT' curve
-            let side_ivl = side_uv_curve.map(Curve::natural_interval);
-            let (orient, next_fv) = if edge_start == curr_fv {
-                (OrientType::Same, edge_end)
-            } else {
-                (OrientType::Opposite, edge_start)
-            };
-
-            // when testing in 2D with UVTrimCurves - skip Curves with bad gaps - no
-            // skips in 3D
-            if let (true, Some(side_uv), Some(side_ivl)) = (do_2d_test, side_uv_curve, side_ivl) {
-                // get ordered endParameters
-                let mut start_param = side_ivl.min();
-                let mut end_param = side_ivl.max();
-                if orient == OrientType::Opposite {
-                    core::mem::swap(&mut end_param, &mut start_param);
-                }
-
-                // when distance between last and current curve endPoints is out of
-                // tolerance
-                let start_pnt = side_uv.evaluate_point(k, start_param)?;
-                let uv_dist = start_pnt.distance(end_pnt);
-
-                if uv_dist > uv_tol {
-                    // (not upstream; #18204) `uv_tol` is the tolerance of a gap along
-                    // u; the gap is too large by the tolerance in its own direction
-                    let gap_tol = match fillet_surface {
-                        Some(surface) if uv_dist > 0.0 => {
-                            let dir = Vec2::new(
-                                (start_pnt.x - end_pnt.x) / uv_dist,
-                                (start_pnt.y - end_pnt.y) / uv_dist,
-                            );
-                            let tol_3d = crate::geom::tol::approx_tol3d(k, d3d_tolerance);
-                            uv_tol_towards(k, surface, tol_3d, uv_tol, dir)?
-                        }
-                        _ => uv_tol,
-                    };
-
-                    // skip curves with large gaps
-                    if uv_dist > 20.0 * gap_tol {
-                        ii += 1;
-                        continue; // Too much of a gap
-                    }
-
-                    // for slightly out of tolerance gaps - test 3D distance between
-                    // endPoints
-                    let surface =
-                        fillet_surface.ok_or_else(|| broken_link(OP_JOIN, GEOM_NO_SURFACE))?;
-                    let uv_start = Point2::new(start_pnt.x, start_pnt.y);
-                    let uv_end = Point2::new(end_pnt.x, end_pnt.y);
-                    let s3d_start_pnt = surface.evaluate_point(k, uv_start)?;
-                    let s3d_end_pnt = surface.evaluate_point(k, uv_end)?;
-                    let gap = s3d_start_pnt.distance(s3d_end_pnt);
-
-                    // reject gaps larger than 10*tolerance
-                    if gap > 10.0 * d3d_tolerance {
-                        ii += 1;
-                        continue;
-                    }
-                } // end 2D gap larger than tolerance check
-
-                // found a keeper edge -increment EndPoint
-                end_pnt = side_uv.evaluate_point(k, end_param)?;
-            } // end 2DTest check
-
-            // Add Edge to Arrays - prepare for next iteration
-            curves_3d.push(curve.cloned());
-            uv_curves.push(side_uv_curve.cloned());
-            curve_orients.push(orient);
-            copy_side_eus.remove(ii);
-            curr_fv = next_fv;
-            made_connection = true;
-            break;
-        } // end iter every sideEdgeuse
-=======
         // for every SideEdgeuse: try direct UV-tolerance matches first; only fall back to a
         // same-degenerate-pole match (e.g. a collapsed ball-patch pole) if no direct match exists.
         for allow_pole_jump in [false, true] {
@@ -870,7 +772,6 @@ pub(super) fn join_two_fillet_verts_by_curves_resolved<'s>(
                 break;
             }
         }
->>>>>>> nguyenhien
     } // end while trying to connect to target endFilletVertex
 
     Ok(curr_fv == end_fv)
@@ -2676,11 +2577,7 @@ impl FilletBrep {
         guess_edge_parameter: f64,
         tsect: &mut TsectPnt,
     ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-        let rollover = self.rollover_guesses(g)?;
-=======
         let rollover = self.rollover_guesses_for_rail(g, rail_index, tsect)?;
->>>>>>> nguyenhien
         let geometry = self.geom_mut(g)?;
         // NER( pFS )
         if geometry.fillet_solver().is_none() {
@@ -2768,8 +2665,6 @@ impl FilletBrep {
         Ok(out)
     }
 
-<<<<<<< HEAD
-=======
     /// Overrides `rollover_guesses(g)` on `rail_index` with `tsect`'s other-surface UV when
     /// `tsect` already carries a valid intersection point. A tangent-rollover rail bounded by a
     /// rollover seam vertex at one end and an open-end corner vertex at the other has
@@ -2800,7 +2695,6 @@ impl FilletBrep {
         Ok(rollover)
     }
 
->>>>>>> nguyenhien
     /// Intersect with access to the actual geometry's mutable offset objects.
     ///
     /// # Errors
@@ -2817,11 +2711,7 @@ impl FilletBrep {
         guess: f64,
         tsect: &mut TsectPnt,
     ) -> Result<Option<f64>> {
-<<<<<<< HEAD
-        let rollover = self.rollover_guesses(g)?;
-=======
         let rollover = self.rollover_guesses_for_rail(g, rail_index, tsect)?;
->>>>>>> nguyenhien
         let geometry = self.geom_mut(g)?;
         if geometry.fillet_solver().is_none() {
             return Err(broken_link(OP_RAIL_EU, GEOM_NO_SOLVER));
@@ -4670,15 +4560,10 @@ mod tests {
     }
 
     /// `CalcFilletEnd` on a body whose side edge's curve stops at the fillet vertex: a
-<<<<<<< HEAD
-    /// quadratic whose first two control points coincide has a zero first derivative at
-    /// its start, so the side tangent there has no direction. The fillet end is refused
-=======
     /// curve of degree 6 whose first six control points coincide has no derivative of order
     /// 1 to 5 at its start, so the side tangent there has no direction the evaluation finds
     /// (a curve that only stalls there, with a second derivative, has one since #33566, the
     /// way it leaves the point, and is not refused). The fillet end is refused
->>>>>>> nguyenhien
     /// at that edge and parameter, a refusal no size decides (`SideEdgeDegenerate`), under
     /// upstream's `SM_ERR`; at an interior parameter the same curve has a tangent and the
     /// refusal is not raised.
@@ -4686,13 +4571,8 @@ mod tests {
     fn fillet_end_refuses_a_side_edge_whose_tangent_vanishes() {
         let k = Kernel::default();
 
-<<<<<<< HEAD
-        // the body: a side edge from (0, 0, 0) to (0, 0, 1) on a quadratic with its first
-        // control point repeated, and an edge use the fillet vertices are classified to
-=======
         // the body: a side edge from (0, 0, 0) to (0, 0, 1) on a curve of degree 6 with its
         // first control point six times, and an edge use the fillet vertices are classified to
->>>>>>> nguyenhien
         let mut target = Brep::new();
         let o = Point3::new(0.0, 0.0, 0.0);
         let top = Point3::new(0.0, 0.0, 1.0);
@@ -4701,17 +4581,10 @@ mod tests {
         let te = target.add_edge(ta, tb).unwrap();
         let stalled = BSplineCurve::create_canonical(&CanonicalData {
             dim: 3,
-<<<<<<< HEAD
-            degree: 2,
-            control_points: &[o, o, top],
-            form: BSplineCurveForm::Unspecified,
-            knot_multiplicities: &[3, 3],
-=======
             degree: 6,
             control_points: &[o, o, o, o, o, o, top],
             form: BSplineCurveForm::Unspecified,
             knot_multiplicities: &[7, 7],
->>>>>>> nguyenhien
             knots: &[0.0, 1.0],
             knot_type: KnotType::Unspecified,
             weights: None,
@@ -5203,8 +5076,6 @@ mod tests {
             Some(2)
         );
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn same_degenerate_boundary_matches_open_pole_and_excludes_closed_pole() {
@@ -5270,5 +5141,4 @@ mod tests {
         )
         .unwrap());
     }
->>>>>>> nguyenhien
 }

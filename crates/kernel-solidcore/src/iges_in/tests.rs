@@ -722,8 +722,6 @@ fn a_root_surface_that_cannot_be_read_is_named_in_a_warning() {
     assert!(imp.warnings.iter().any(|w| w.contains("DE 3 (type 118 form 1)")), "{:?}", imp.warnings);
 }
 
-<<<<<<< HEAD
-=======
 /// Curves, points and notes that nothing points at are not read: the import says how many and
 /// where the first is. The curves a trimmed surface's boundary uses are in use and are not counted.
 #[test]
@@ -769,7 +767,6 @@ fn the_free_wireframe_count_is_kept_past_the_cap_on_warnings() {
     assert!(imp.warnings.iter().any(|w| w.starts_with("1 free curve not read")), "{:?}", imp.warnings.last());
 }
 
->>>>>>> nguyenhien
 /// A B-spline surface whose u or v knots decrease (0, 9.8, 9.3, 1) is refused with a warning that
 /// names it, as a curve is, and the good patch beside it still comes in. It used to panic on an
 /// inverted clamp while its natural boundary was evaluated (#30880).

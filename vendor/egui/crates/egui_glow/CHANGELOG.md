@@ -6,8 +6,6 @@ Changes since the last release can be found at <https://github.com/emilk/egui/co
 
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 Nothing new
 
@@ -16,7 +14,6 @@ Nothing new
 Nothing new
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - 2026-10-15
 * Eframe: fall back to a compatibility-profile OpenGL context [#8655](https://github.com/emilk/egui/pull/8655) by [@crmne](https://github.com/crmne)
 

@@ -340,8 +340,6 @@ fn a_step_file_can_be_inserted_at_a_matrix() {
     assert!(d.doc.features.is_empty() && d.doc.occurrences.is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// `translate` moves the inserted file's component, after `up`, in the same command (one undo
 /// step) and with `split_to_files`; combining it with `matrix` or passing a malformed value is
 /// refused before anything is added.
@@ -418,7 +416,6 @@ fn a_step_file_can_be_inserted_with_translate() {
     }
 }
 
->>>>>>> nguyenhien
 /// Generated body labels become part names, and the saved assembly retains its components
 /// and repeated placements without needing the source file.
 #[test]
@@ -769,8 +766,6 @@ fn step_box_with_zero_support_control_row_is_closed() {
     assert!((total_volume(&mut s) - 1.).abs() < 1e-10);
     std::fs::remove_dir_all(dir).unwrap();
 }
-<<<<<<< HEAD
-=======
 
 /// `ring-torus-step-0.67.1.sc` was saved by SolidCraft 0.67.1 from a STEP import of a complete ring
 /// torus (major radius 7 mm, minor radius 2 mm: the face is a surface of revolution of a closed
@@ -824,4 +819,3 @@ fn a_bar_with_tiny_rounds_saved_open_by_0_70_0_becomes_a_solid() {
     let got = bar["volume_mm3"].as_f64().unwrap();
     assert!((got - volume).abs() < 1e-8, "{got} against {volume}");
 }
->>>>>>> nguyenhien

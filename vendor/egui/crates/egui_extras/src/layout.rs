@@ -1,11 +1,7 @@
-<<<<<<< HEAD
-use egui::{IdSalt, Pos2, Rect, Response, Sense, Ui, UiBuilder, emath::GuiRounding as _};
-=======
 use egui::{
     IdSalt, Margin, Pos2, Rangef, Rect, Response, Sense, Stroke, Ui, UiBuilder, Vec2,
     emath::GuiRounding as _,
 };
->>>>>>> nguyenhien
 
 #[derive(Clone, Copy)]
 pub(crate) enum CellSize {
@@ -33,8 +29,6 @@ pub(crate) enum CellDirection {
     Vertical,
 }
 
-<<<<<<< HEAD
-=======
 /// Where a row is in a [`crate::Table`].
 #[derive(Clone, Copy, Default)]
 pub(crate) struct TableRowPosition {
@@ -95,7 +89,6 @@ pub(crate) struct TableCellPosition {
     pub(crate) separator_left: ColumnSeparator,
 }
 
->>>>>>> nguyenhien
 /// Flags used by [`StripLayout::add`].
 #[derive(Clone, Copy, Default)]
 pub(crate) struct StripLayoutFlags {
@@ -105,12 +98,9 @@ pub(crate) struct StripLayoutFlags {
     pub(crate) selected: bool,
     pub(crate) overline: bool,
 
-<<<<<<< HEAD
-=======
     /// Set for table cells, which are styled with [`egui::style::TableStyle`].
     pub(crate) table_cell: Option<TableCellPosition>,
 
->>>>>>> nguyenhien
     /// Used when we want to accurately measure the size of this cell.
     pub(crate) sizing_pass: bool,
 }
@@ -128,8 +118,6 @@ pub struct StripLayout<'l> {
 
     cell_layout: egui::Layout,
     sense: Sense,
-<<<<<<< HEAD
-=======
 
     /// Space between cells.
     ///
@@ -144,7 +132,6 @@ pub struct StripLayout<'l> {
     /// The margins of the edge cells that stick out of the table.
     /// Nothing is painted there. Only used in tables.
     outside: Margin,
->>>>>>> nguyenhien
 }
 
 impl<'l> StripLayout<'l> {
@@ -156,10 +143,7 @@ impl<'l> StripLayout<'l> {
     ) -> Self {
         let rect = ui.available_rect_before_wrap();
         let pos = rect.left_top();
-<<<<<<< HEAD
-=======
         let spacing = ui.spacing().item_spacing;
->>>>>>> nguyenhien
 
         Self {
             ui,
@@ -169,12 +153,6 @@ impl<'l> StripLayout<'l> {
             max: pos,
             cell_layout,
             sense,
-<<<<<<< HEAD
-        }
-    }
-
-    fn cell_rect(&self, width: &CellSize, height: &CellSize) -> Rect {
-=======
             spacing,
             cell_margin: Margin::ZERO,
             outside: Margin::ZERO,
@@ -206,33 +184,21 @@ impl<'l> StripLayout<'l> {
     /// Rounded to the ui grid.
     fn outer_rect(&self, width: &CellSize, height: &CellSize) -> Rect {
         let margin = self.cell_margin.sum();
->>>>>>> nguyenhien
         Rect {
             min: self.cursor,
             max: Pos2 {
                 x: match width {
-<<<<<<< HEAD
-                    CellSize::Absolute(width) => self.cursor.x + width,
-                    CellSize::Remainder => self.rect.right(),
-                },
-                y: match height {
-                    CellSize::Absolute(height) => self.cursor.y + height,
-=======
                     CellSize::Absolute(width) => self.cursor.x + width + margin.x,
                     CellSize::Remainder => self.rect.right(),
                 },
                 y: match height {
                     CellSize::Absolute(height) => self.cursor.y + height + margin.y,
->>>>>>> nguyenhien
                     CellSize::Remainder => self.rect.bottom(),
                 },
             },
         }
-<<<<<<< HEAD
-=======
         // Column widths can be anything, but the cells should be aligned to the ui grid:
         .round_ui()
->>>>>>> nguyenhien
     }
 
     fn set_pos(&mut self, rect: Rect) {
@@ -241,38 +207,23 @@ impl<'l> StripLayout<'l> {
 
         match self.direction {
             CellDirection::Horizontal => {
-<<<<<<< HEAD
-                self.cursor.x = rect.right() + self.ui.spacing().item_spacing.x;
-            }
-            CellDirection::Vertical => {
-                self.cursor.y = rect.bottom() + self.ui.spacing().item_spacing.y;
-=======
                 self.cursor.x = rect.right() + self.spacing.x;
             }
             CellDirection::Vertical => {
                 self.cursor.y = rect.bottom() + self.spacing.y;
->>>>>>> nguyenhien
             }
         }
     }
 
     pub(crate) fn empty(&mut self, width: CellSize, height: CellSize) {
-<<<<<<< HEAD
-        self.set_pos(self.cell_rect(&width, &height));
-=======
         self.set_pos(self.outer_rect(&width, &height));
->>>>>>> nguyenhien
     }
 
     /// This is the innermost part of [`crate::Table`] and [`crate::Strip`].
     ///
-<<<<<<< HEAD
-    /// Return the used space (`min_rect`) plus the [`Response`] of the whole cell.
-=======
     /// `width` and `height` are inner sizes (see [`crate::TableBuilder`]).
     ///
     /// Return the used inner rect (`min_rect`) plus the [`Response`] of the whole cell.
->>>>>>> nguyenhien
     pub(crate) fn add(
         &mut self,
         flags: StripLayoutFlags,
@@ -281,44 +232,6 @@ impl<'l> StripLayout<'l> {
         child_ui_id_salt: IdSalt,
         add_cell_contents: impl FnOnce(&mut Ui),
     ) -> (Rect, Response) {
-<<<<<<< HEAD
-        let max_rect = self.cell_rect(&width, &height);
-
-        // Make sure we don't have a gap in the stripe/frame/selection background:
-        let item_spacing = self.ui.spacing().item_spacing;
-        let gapless_rect = max_rect.expand2(0.5 * item_spacing).round_ui();
-
-        if flags.striped {
-            self.ui.painter().rect_filled(
-                gapless_rect,
-                egui::CornerRadius::ZERO,
-                self.ui.visuals().faint_bg_color,
-            );
-        }
-
-        if flags.selected {
-            self.ui.painter().rect_filled(
-                gapless_rect,
-                egui::CornerRadius::ZERO,
-                self.ui.visuals().selection.bg_fill,
-            );
-        }
-
-        if flags.hovered && !flags.selected && self.sense.interactive() {
-            self.ui.painter().rect_filled(
-                gapless_rect,
-                egui::CornerRadius::ZERO,
-                self.ui.visuals().widgets.hovered.bg_fill,
-            );
-        }
-
-        let mut child_ui = self.cell(flags, max_rect, child_ui_id_salt, add_cell_contents);
-
-        let used_rect = child_ui.min_rect();
-
-        // Make sure we catch clicks etc on the _whole_ cell:
-        child_ui.set_min_size(max_rect.size());
-=======
         let separator = flags
             .table_cell
             .map_or(ColumnSeparator::None, |cell| cell.separator_left);
@@ -412,21 +325,10 @@ impl<'l> StripLayout<'l> {
 
         // Make sure we catch clicks etc on the _whole_ cell, including its margin:
         child_ui.expand_to_include_rect(outer_rect);
->>>>>>> nguyenhien
 
         let allocation_rect = if self.ui.is_sizing_pass() {
             if flags.clip {
                 // Clipped content must not increase the parent's measured minimum size.
-<<<<<<< HEAD
-                used_rect.intersect(max_rect)
-            } else {
-                used_rect
-            }
-        } else if flags.clip {
-            max_rect
-        } else {
-            max_rect | used_rect
-=======
                 used_outer_rect.intersect(outer_rect)
             } else {
                 used_outer_rect
@@ -435,7 +337,6 @@ impl<'l> StripLayout<'l> {
             outer_rect
         } else {
             outer_rect | used_outer_rect
->>>>>>> nguyenhien
         };
 
         self.set_pos(allocation_rect);
@@ -444,9 +345,6 @@ impl<'l> StripLayout<'l> {
 
         let response = child_ui.response();
 
-<<<<<<< HEAD
-        (used_rect, response)
-=======
         (used_inner_rect, response)
     }
 
@@ -465,26 +363,17 @@ impl<'l> StripLayout<'l> {
         }
         self.cursor.y += stroke.width;
         self.max.y = self.max.y.max(self.cursor.y);
->>>>>>> nguyenhien
     }
 
     /// only needed for layouts with multiple lines, like [`Table`](crate::Table).
     pub fn end_line(&mut self) {
         match self.direction {
             CellDirection::Horizontal => {
-<<<<<<< HEAD
-                self.cursor.y = self.max.y + self.ui.spacing().item_spacing.y;
-                self.cursor.x = self.rect.left();
-            }
-            CellDirection::Vertical => {
-                self.cursor.x = self.max.x + self.ui.spacing().item_spacing.x;
-=======
                 self.cursor.y = self.max.y + self.spacing.y;
                 self.cursor.x = self.rect.left();
             }
             CellDirection::Vertical => {
                 self.cursor.x = self.max.x + self.spacing.x;
->>>>>>> nguyenhien
                 self.cursor.y = self.rect.top();
             }
         }
@@ -498,13 +387,6 @@ impl<'l> StripLayout<'l> {
         self.ui.expand_to_include_rect(rect);
     }
 
-<<<<<<< HEAD
-    /// Return the Ui to which the contents where added
-    fn cell(
-        &mut self,
-        flags: StripLayoutFlags,
-        max_rect: Rect,
-=======
     /// Return the Ui to which the contents where added.
     ///
     /// The Ui is at `inner_rect`, and clipped to `outer_rect` (see [`crate::TableBuilder`]).
@@ -513,7 +395,6 @@ impl<'l> StripLayout<'l> {
         flags: StripLayoutFlags,
         outer_rect: Rect,
         inner_rect: Rect,
->>>>>>> nguyenhien
         child_ui_id_salt: IdSalt,
         add_cell_contents: impl FnOnce(&mut Ui),
     ) -> Ui {
@@ -521,11 +402,7 @@ impl<'l> StripLayout<'l> {
         let mut ui_builder = UiBuilder::new()
             .scope_id(child_ui_id)
             .ui_stack_info(egui::UiStackInfo::new(egui::UiKind::TableCell))
-<<<<<<< HEAD
-            .max_rect(max_rect)
-=======
             .max_rect(inner_rect)
->>>>>>> nguyenhien
             .layout(self.cell_layout)
             .sense(self.sense);
         if flags.sizing_pass {
@@ -535,11 +412,7 @@ impl<'l> StripLayout<'l> {
         let mut child_ui = self.ui.new_child(ui_builder);
 
         if flags.clip {
-<<<<<<< HEAD
-            child_ui.shrink_clip_rect(max_rect);
-=======
             child_ui.shrink_clip_rect(outer_rect);
->>>>>>> nguyenhien
 
             if !child_ui.is_sizing_pass() {
                 // Better to truncate (if we can), rather than hard clipping:
@@ -552,17 +425,6 @@ impl<'l> StripLayout<'l> {
             child_ui.style_mut().visuals.override_text_color = Some(stroke_color);
         }
 
-<<<<<<< HEAD
-        if flags.overline {
-            child_ui.painter().hline(
-                max_rect.x_range(),
-                max_rect.top(),
-                child_ui.visuals().widgets.noninteractive.bg_stroke,
-            );
-        }
-
-=======
->>>>>>> nguyenhien
         add_cell_contents(&mut child_ui);
 
         child_ui

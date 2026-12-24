@@ -32,10 +32,7 @@ use std::sync::Arc;
 use solidcore::curve::curve::Curve;
 use solidcore::error::SolidError;
 use solidcore::geom::context::NotifyCallback;
-<<<<<<< HEAD
-=======
 use solidcore::geom::global_solver::ran_past_branch_limit;
->>>>>>> nguyenhien
 use solidcore::geom::object::{NotifyOperation, ObjectRef};
 use solidcore::math::det;
 use solidcore::nurbs::b_spline_curve::p1::{
@@ -572,8 +569,6 @@ fn an_open_arc_drafted_past_its_centre_is_not_the_whole_cone() {
         }
     });
 }
-<<<<<<< HEAD
-=======
 
 /// #13766 (panic fuzz `body_queries:18284262140922664241`): a taper extrude of an ellipse far
 /// from the origin (centre x = 1e15, radii 0.95 and 6.73) at 36 degrees, here to a height of
@@ -606,4 +601,3 @@ fn an_offset_trim_whose_solve_runs_past_the_branch_bound_is_refused() {
         }
     });
 }
->>>>>>> nguyenhien

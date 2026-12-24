@@ -1522,11 +1522,7 @@ fn circular_regions_reject_eccentric_multiple_and_mixed_holes_without_radius_sna
         assert_eq!(region, before);
     }
     // A distinct concentric radius is not malformed merely because its gap is
-<<<<<<< HEAD
-    // below a geometry epsilon. Later unresolved root ordering may still refuse.
-=======
     // below a geometry epsilon.
->>>>>>> nguyenhien
     let thin = circular_region(
         center,
         5.0,
@@ -1795,8 +1791,6 @@ fn a_hatch_line_through_a_stepped_bore_corner_orders_its_contacts_exactly() {
     let length: f64 = nominal.iter().map(|(a, b)| a.dist(*b)).sum();
     assert_segments(&drawn, &nominal, length);
 }
-<<<<<<< HEAD
-=======
 
 /// `x` moved by `n` units in the last place.
 fn ulps(x: f64, n: i32) -> f64 {
@@ -2035,4 +2029,3 @@ fn near_line((c, d): Segment, a: Vec2, b: Vec2) -> bool {
     let off = |q: Vec2| (b - a).perp().dot(q - a).abs() / b.dist(a);
     off(c) < TOL && off(d) < TOL
 }
->>>>>>> nguyenhien

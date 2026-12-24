@@ -151,10 +151,6 @@ fn bending_toward_ball(
     };
     let m = su.cross(sv);
     let dl = m.length();
-<<<<<<< HEAD
-    // (a NaN length is a pole too)
-    if dl.is_nan() || dl <= EFF_ZERO * su.length() * sv.length() || dl <= 0.0 {
-=======
     // (a NaN length is a pole too) (T-7758) so is a point where one partial vanishes against
     // the other, as on a boundary that collapses to a point (the end of a chamfer that pinches
     // out where its faces meet tangentially): there `|Su x Sv|` is about `|Su| |Sv|` however
@@ -164,7 +160,6 @@ fn bending_toward_ball(
     let (lu, lv) = (su.length(), sv.length());
     let scale = lu.max(lv);
     if dl.is_nan() || dl <= EFF_ZERO * lu * lv || dl <= EFF_ZERO * scale * scale || dl <= 0.0 {
->>>>>>> nguyenhien
         return Ok(None);
     }
     let n = m * ((if off < 0.0 { -1.0 } else { 1.0 }) / dl);
@@ -1735,8 +1730,6 @@ fn meridian_line(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How far, in units of the unit roundoff times the largest coordinate of a coaxial
 /// round's edge, a face's radius may lie from the one it was made with
 /// ([`rail_below_resolution`]): a cylinder worked back out of a quarter circle's NURBS form
@@ -1745,7 +1738,6 @@ fn meridian_line(
 /// 1.4e-11 60 from the origin: no modelling size.
 const PLACEMENT_ROUNDING_ULPS: f64 = 1024.0;
 
->>>>>>> nguyenhien
 /// The foot of `m` on a meridian line (its direction a unit vector).
 fn foot_on(line: ([f64; 2], [f64; 2]), m: [f64; 2]) -> [f64; 2] {
     let ([px, py], [dx, dy]) = line;
@@ -1769,16 +1761,11 @@ fn foot_on(line: ([f64; 2], [f64; 2]), m: [f64; 2]) -> [f64; 2] {
 /// `r_i(t) = R_e + t (r_i - R_e) / d` for the solver's radius `d`, and the rail closes
 /// to a point at `t0 = -R_e / g` (`g` that slope) and leaves the resolution at
 /// `r_i(t) = 2 tol R_e / C_e`. A rail at a point to rounding (`|r_i| <= EFF_ZERO (1 +
-<<<<<<< HEAD
-/// R_e)`: the ball's centre on the axis, a chamfer as wide as the round it runs round)
-/// is not refused: it builds as the cone's apex. Nor is the rail of a round of circular
-=======
 /// R_e) + PLACEMENT_ROUNDING_ULPS u S`, `u` the unit roundoff and `S` the largest
 /// coordinate of the edge's ends, middle and the axis point: the ball's centre on the
 /// axis, a chamfer as wide as the round it runs round, an equal round meeting a cylinder
 /// whose radius carries the rounding of coordinates far from the origin) is not refused:
 /// it builds as the cone's apex. Nor is the rail of a round of circular
->>>>>>> nguyenhien
 /// section whose ends the part's own tolerance `t_p` makes one vertex (`C_e |r_i| / R_e <=
 /// 2 t_p`) and which the generator puts on the axis (`|r_i| < tol`): it builds as that point,
 /// the ball's pole (#31946). A rail on the far side of the axis from
@@ -1905,9 +1892,6 @@ pub fn rail_below_resolution(
         return Ok(None);
     };
 
-<<<<<<< HEAD
-    let point_zero = EFF_ZERO * (1.0 + edge_radius);
-=======
     // `r` is a face's radius less the ball's, and a face's radius is known only to the
     // rounding of the world coordinates it was placed or found in: a round's cylinder read
     // back from its NURBS form 2.2e5 from the origin came back up to 5.8e-11 off the radius it
@@ -1918,7 +1902,6 @@ pub fn rail_below_resolution(
         .iter()
         .fold(0.0_f64, |m, p| m.max(p.max_dimension()));
     let point_zero = EFF_ZERO * (1.0 + edge_radius) + PLACEMENT_ROUNDING_ULPS * f64::EPSILON * size;
->>>>>>> nguyenhien
     let mut worst: Option<RailBelowResolution> = None;
     for face in [face_a, face_b] {
         let r = foot_on(face, centre)[0];
@@ -3556,8 +3539,6 @@ mod tests {
         };
         assert!(fixed_centre(&touching, &ring, near, tol).is_none());
     }
-<<<<<<< HEAD
-=======
 
     /// T-7758: a biquadratic patch whose boundary `u = 0` collapses to one point, as a chamfer
     /// between two cylinders pinches out where they meet tangentially, its net there off that
@@ -3631,5 +3612,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

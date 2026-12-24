@@ -1910,8 +1910,6 @@ fn midpoint_rejects_wrong_picks_without_changing_the_sketch() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// MidPoint given another sketch's line by its bare id, while a 3D sketch is edited (#29512): the
 /// refusal says the id is not in that sketch and gives the reference that names the line. It names
 /// a sketch only when exactly one has the id, and the command never picks the sketch itself.
@@ -1963,7 +1961,6 @@ fn midpoint_refusal_says_how_to_name_a_line_of_another_sketch() {
     }
 }
 
->>>>>>> nguyenhien
 /// A two-curve constraint picked on one curve twice is refused, leaving the sketch and the undo
 /// history as they were. Parallel, collinear, equal or concentric with itself always held (a
 /// constraint that did nothing); perpendicular or tangent to itself never could, and the refusal
@@ -2265,8 +2262,6 @@ fn a_constraint_that_squeezes_a_side_to_a_hair_is_refused() {
     assert_eq!(sketch(&s), before);
 }
 
-<<<<<<< HEAD
-=======
 /// A sketch as an edit can leave it: the vertical line `l2` is stored 30 mm long, but both its
 /// ends lie on the slanted fixed line `l1`, so it solves (and shows) with no length. `l3` and
 /// `l4` are free lines that nothing ties to it.
@@ -2339,7 +2334,6 @@ fn a_line_already_shrunk_to_a_point_does_not_hide_another_that_would_shrink() {
     assert_eq!(s.undo.len(), undo);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn coincident_circles_lie_on_each_other() {
     let mut s = new_sketch();
@@ -3046,8 +3040,6 @@ fn a_point_placed_by_an_expression_says_so_unfixes_and_refuses_a_move() {
     assert_eq!(serde_json::to_value(sketch(&s)).unwrap(), before, "the sketch does not change");
 }
 
-<<<<<<< HEAD
-=======
 /// A point already fixed, or placed by an expression, takes a new expression through
 /// `sketch.point` with its own `id`: it keeps its id and the lines on it, follows the new
 /// parameter, and a point that is free still refuses the id as taken.
@@ -3101,7 +3093,6 @@ fn sketch_point_with_the_id_of_a_held_point_puts_it_on_new_expressions() {
     assert_eq!(serde_json::to_value(sketch(&s)).unwrap(), before);
 }
 
->>>>>>> nguyenhien
 /// A negative value on a sided distance dimension flips the free side to the opposite side of its
 /// reference and stores the positive magnitude; intrinsic sizes (length, radius) still refuse it.
 #[test]

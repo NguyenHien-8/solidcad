@@ -12,11 +12,7 @@ use solidcraft_sketch::{
 
 use super::drawing_dimension::tolerance_in;
 use super::{CommandSpec, in_sketch};
-<<<<<<< HEAD
-use crate::params::{bad, bool_, direction2, direction3, expr, move2, num, req_expr, req_vec2, str_, string_list, vec2, vec3};
-=======
 use crate::params::{bad, bool_, direction2, direction3, expr, move2, num, number_problem, req_expr, req_vec2, str_, string_list, vec2, vec3};
->>>>>>> nguyenhien
 use crate::schema::drawing_dimension::ToleranceParam;
 use crate::schema::frame::SketchSolve;
 use crate::schema::sketch::{
@@ -42,11 +38,7 @@ use crate::schema::sketch_shapes::{
     RectSides, RectThreePointParams, RectTwoPointParams, RoundedRectResult, SlotCenterToCenterParams, SlotOverallParams,
 };
 use crate::schema::{TypedContract, output_schema_for};
-<<<<<<< HEAD
-use crate::{EngineError, Result, Session, SketchEntry, Snapshot};
-=======
 use crate::{EngineError, Result, Sel, Session, SketchEntry, Snapshot};
->>>>>>> nguyenhien
 use solidcraft_sketch::DimensionRole;
 use solidcraft_sketch::tolerance::check_annotation;
 
@@ -153,11 +145,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .icon("sketch_cancel")
         .enabled(super::has_sketch_edit)
         .contract(&EXIT_CONTRACT).output(output_schema_for::<crate::schema::drawing_sketch::CancelResult>)
-<<<<<<< HEAD
-        .params("Leaves the sketch without keeping what changed since it was created or opened for editing: the design goes back to how it was then (a new sketch is removed), as one step that Undo brings back. Refused when the undo history no longer leads back to that point (use Undo instead). restore_marker?: bool (default true); false transfers the temporary marker to another editor"),
-=======
         .params("Leaves the sketch without keeping what changed since it was created or opened for editing: the design goes back to how it was then (a new sketch is removed), as one step that Undo brings back. Refused when the undo history no longer leads back to that point (use Finish Sketch instead: it leaves the sketch as it is now, and removes one opened in the window that has nothing in it). restore_marker?: bool (default true); false transfers the temporary marker to another editor"),
->>>>>>> nguyenhien
     CommandSpec::new("sketch.line", "Line", crate::checked!("sketch.line", draw_line))
         .in_sketch_part()
         .at("SKETCH", "CREATE")
@@ -291,11 +279,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&SLOT_OVERALL_CONTRACT)
         .output(output_schema_for::<crate::schema::sketch_shapes::SlotResult>)
         .params(concat!("p0, p1: overall ends (a coordinate may be an expression over the design's parameters, such as [\"-L/4\", 0]: a point is then added there, fixed, and follows them) (the first arc in the returned curves is at the p1 end, the second at the p0 end), width: number or expression (an expression naming a parameter is a dimension driven by it); returns centre_line (construction, between the arc centres) and middle (the point held at its midpoint)", sketch_target_doc!(), connect_doc!(), created_doc!())),
-<<<<<<< HEAD
-    CommandSpec::new("sketch.point", "Point", crate::checked!("sketch.point", draw_point)).in_sketch_part().at("SKETCH", "CREATE").icon("point").enabled(in_sketch).contract(&POINT_CONTRACT).output(output_schema_for::<PointResult>).params(concat!("point: [x,y] (each a number or an expression over the design's parameters and the sketch's other points (\"p1.x\"): the point is then fixed where it comes to and follows them; text naming no parameter, such as \"5\", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the point) or a snap: \"mid:<line>\" (held at the line's midpoint), \"on:<curve>:x,y\" (on the curve near x,y), \"x:<a>+<b>:x,y\" (at the crossing of two curves near x,y), {vertex: [x,y,z]} or {on_edge: [x,y,z]} of the model; id?", sketch_target_doc!(), connect_doc!(), created_doc!())),
-=======
     CommandSpec::new("sketch.point", "Point", crate::checked!("sketch.point", draw_point)).in_sketch_part().at("SKETCH", "CREATE").icon("point").enabled(in_sketch).contract(&POINT_CONTRACT).output(output_schema_for::<PointResult>).params(concat!("point: [x,y] (each a number or an expression over the design's parameters and the sketch's other points (\"p1.x\"): the point is then fixed where it comes to and follows them; text naming no parameter, such as \"5\", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the point) or a snap: \"mid:<line>\" (held at the line's midpoint), \"on:<curve>:x,y\" (on the curve near x,y), \"x:<a>+<b>:x,y\" (at the crossing of two curves near x,y), {vertex: [x,y,z]} or {on_edge: [x,y,z]} of the model; id? (an id naming a point already fixed or placed by expressions puts that point at `point`, keeping its id and constraints)", sketch_target_doc!(), connect_doc!(), created_doc!())),
->>>>>>> nguyenhien
     CommandSpec::new("sketch.dimension", "Sketch Dimension", crate::checked!("sketch.dimension", dimension))
         .in_sketch_part()
         .at("SKETCH", "CREATE")
@@ -305,11 +289,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&DIMENSION_CONTRACT)
         .output(output_schema_for::<DimensionResult>)
         .params(concat!(
-<<<<<<< HEAD
-        "entities: [refs] (3D sketch geometry too, #10608: a drawn 3D line for its length, two 3D points such as \"w1.start\" for their distance, with type distance_x / distance_y / distance_z for the run along an axis, two drawn 3D lines for the angle between them, a drawn 3D arc for its radius, two points one of them an included model point or a 2D point, a 3D point and a plane (xy / yz / xz, a construction plane's name, or {face: [x,y,z], body?} on a planar model face) for its distance from the plane (keeping the side it is on), a drawn 3D line and a plane for its angle to the plane (0 to 90°); driven and value work as below; a line midpoint is \"mid:line_id\"; a model edge or vertex, {edge: [x,y,z], body?} or {vertex: [x,y,z], body?}, is projected into the sketch first and measured there: a point against the projected edge measures the distance to it), type?: auto|distance|aligned|offset|horizontal|distance_x|vertical|distance_y|length|radius|diameter|major|minor|angle|sweep|arc_length|overall_length (aligned and offset are distance; sweep: an arc's angle; overall_length: two arc caps, their centre distance plus both radii), orientation?: aligned|horizontal|vertical (with type auto or distance: measure that way wherever text_at is), value?: number or expression (default: current; a bare number is in the design's units, e.g. 2 means 2 in in an inch design; give a unit such as \"50 mm\" to override), or `name = expression` (e.g. \"width = 40\"; also `#name = expression`), which adds the user parameter `name` with that expression and dimensions with `name` (refused when the name is taken or reserved; the reply's `defined` names it); text_at?: [x, y]; driven?: bool (default false; true places a driven (reference) dimension, which measures, constrains nothing and takes no value); name?: with driven, a read-only parameter that holds the measured value (trimmed; refused when the name is taken or not valid); tolerance?: {plus, minus} or {upper, lower} in the design's units (degrees for an angle), or {fit: \"H7\"}; refused in a 3D sketch. Two points or a line off the axes: with auto, text_at across from them (between the perpendiculars through them, or a tenth of their distance past) is the distance between them; pulled further past an end, up or down from it horizontal, sideways vertical. Two midpoints: placing text above or below their bounding box measures horizontally, beside it vertically, anywhere else (inside it or past its corners) the distance between them. Two lines: the angle between them (acute, or 180° − it when the value is nearer that) unless text_at picks a sector. A line and a circle or arc: the distance from the line to its edge (the gap, or how far the edge reaches past a line that cuts it; 0 is tangent); dimension the centre point for the distance to the centre. far?: [refs] of circles or arcs among the entities (an id, or a model edge as entities names it) to measure to their far edge, the side facing away from the other entity (#26202): from a line, the distance to the far edge; from a point, the distance to the far edge, across the centre; between two circles, the far edge of each one named (both: the overall extent, centre distance plus both radii); a slot's two caps both named: its overall length. A point and a circle or arc: the distance from the point to its edge (or how far within it a point inside lies), along the radius through the point, or along x or y with type horizontal or vertical (to its leftmost or rightmost point, or its lowest or highest: the one on the point's side of the centre, with far the other one); with auto, text_at chooses as for two points. Two circles or arcs: the gap between their edges (or how far they overlap when they cross, or the narrowest gap between them when one lies inside the other), or the centre-to-centre distance when they are the two caps of a slot; along the line through their centres, or along x or y with type horizontal or vertical (between their leftmost and rightmost points, or their lowest and highest, with the same edges); with auto, text_at chooses as for two points, the circles' reach (their centres and measured edges) standing for the points: across from it aligned, pulled past an end up or down horizontal, sideways vertical. An ellipse: a half-axis, the distance from the centre to an axis end (major or minor; with auto, text_at pulled across the major axis gives the major half-axis, pulled out past an end of it the minor one, the minor without text_at; previous_axis?: major|minor, the half-axis an earlier placement chose, kept while text_at is near the boundary between them; the reply's axis names the one chosen; with auto, when a driving dimension already holds one half-axis (or its whole axis), the other one, wherever text_at is; without its major axis line the major half-axis goes to the ellipse's own major end, without its minor axis line the minor half-axis is the minor radius); any other type, radius among them, the minor radius; an ellipse's axis line with auto: its length, the whole axis, wherever text_at is; half_axes?: bool (default true; false: with auto, the minor radius wherever text_at is, as before half-axes, which the Dimension tool sends with Draw ellipses with their axes off). An arc and one of its end points: the arc's length (type arc_length does it from the arc alone). A dimension the sketch already determines is refused (naming what determines it); if_redundant?: \"driven\" places it as a driven (reference) dimension instead. scale_sketch?: bool (the dimension tool sends the Sketch preference, on by default): when this is the sketch's first length dimension and nothing in the sketch fixes a size (no other driving length dimension, nothing fixed or projected), the whole sketch scales to the value instead of distorting: about the origin when the drawing is tied to it (joined to the origin, or constrained to a sketch axis), otherwise about the middle of the drawing, so it stays where it was drawn (#11043); scale_about_origin?: bool (default false; the dimension tool sends the Sketch preference) scales about the origin always, as before #11043. Returns measured in unit (mm or deg); param: the parameter that holds the value (for a driven dimension, its name, or null); driven: true for a driven dimension; type; expression: a driving dimension's value as stored; scaled: the factor when the sketch was scaled; axis: an ellipse's half-axis; defined; redundant: true when if_redundant placed it as driven, and in a 2D sketch determined_by: the constraints that determine it, as \"id (Name)\"; constraint: a 3D sketch dimension's id",
-=======
         "entities: [refs] (3D sketch geometry too, #10608: a drawn 3D line for its length, two 3D points such as \"w1.start\" for their distance, with type distance_x / distance_y / distance_z for the run along an axis, two drawn 3D lines for the angle between them, a drawn 3D arc for its radius, two points one of them an included model point or a 2D point, a 3D point and a plane (xy / yz / xz, a construction plane's name, or {face: [x,y,z], body?} on a planar model face) for its distance from the plane (keeping the side it is on), a drawn 3D line and a plane for its angle to the plane (0 to 90°); driven and value work as below; a line midpoint is \"mid:line_id\"; a model edge or vertex, {edge: [x,y,z], body?} or {vertex: [x,y,z], body?}, is projected into the sketch first and measured there: a point against the projected edge measures the distance to it), type?: auto|distance|aligned|offset|horizontal|distance_x|vertical|distance_y|length|radius|diameter|major|minor|angle|sweep|arc_length|overall_length (aligned and offset are distance; sweep: an arc's angle; overall_length: two arc caps, their centre distance plus both radii), orientation?: aligned|horizontal|vertical (with type auto or distance: measure that way wherever text_at is), value?: number or expression (default: current; a bare number is in the design's units, e.g. 2 means 2 in in an inch design; give a unit such as \"50 mm\" to override), or `name = expression` (e.g. \"width = 40\"; also `#name = expression`), which adds the user parameter `name` with that expression and dimensions with `name` (refused when the name is taken or reserved; the reply's `defined` names it); text_at?: [x, y]; text_offset?: [x, y], where the text goes in the form the dimension stores it (relative to the dimension, as the Dimension tool's automatic placement sends it): kept as given, where text_at's place would be converted against the sketch as the command leaves it, so it holds when a first dimension scales the sketch; text_at still chooses what is measured. driven?: bool (default false; true places a driven (reference) dimension, which measures, constrains nothing and takes no value); name?: with driven, a read-only parameter that holds the measured value (trimmed; refused when the name is taken or not valid); tolerance?: {plus, minus} or {upper, lower} in the design's units (degrees for an angle), or {fit: \"H7\"}; refused in a 3D sketch. Two points or a line off the axes: with auto, text_at across from them (between the perpendiculars through them, or a tenth of their distance past) is the distance between them; pulled further past an end, up or down from it horizontal, sideways vertical. Two midpoints: placing text above or below their bounding box measures horizontally, beside it vertically, anywhere else (inside it or past its corners) the distance between them. Two lines: the angle between them (acute, or 180° − it when the value is nearer that) unless text_at picks a sector. A line and a circle or arc: the distance from the line to its edge (the gap, or how far the edge reaches past a line that cuts it; 0 is tangent); dimension the centre point for the distance to the centre. far?: [refs] of circles or arcs among the entities (an id, or a model edge as entities names it) to measure to their far edge, the side facing away from the other entity (#26202): from a line, the distance to the far edge; from a point, the distance to the far edge, across the centre; between two circles, the far edge of each one named (both: the overall extent, centre distance plus both radii); a slot's two caps both named: its overall length. A point and a circle or arc: the distance from the point to its edge (or how far within it a point inside lies), along the radius through the point, or along x or y with type horizontal or vertical (to its leftmost or rightmost point, or its lowest or highest: the one on the point's side of the centre, with far the other one); with auto, text_at chooses as for two points. Two circles or arcs: the gap between their edges (or how far they overlap when they cross, or the narrowest gap between them when one lies inside the other), or the centre-to-centre distance when they are the two caps of a slot; along the line through their centres, or along x or y with type horizontal or vertical (between their leftmost and rightmost points, or their lowest and highest, with the same edges); with auto, text_at chooses as for two points, the circles' reach (their centres and measured edges) standing for the points: across from it aligned, pulled past an end up or down horizontal, sideways vertical. An ellipse: a half-axis, the distance from the centre to an axis end (major or minor; with auto, text_at pulled across the major axis gives the major half-axis, pulled out past an end of it the minor one, the minor without text_at; previous_axis?: major|minor, the half-axis an earlier placement chose, kept while text_at is near the boundary between them; the reply's axis names the one chosen; with auto, when a driving dimension already holds one half-axis (or its whole axis), the other one, wherever text_at is; without its major axis line the major half-axis goes to the ellipse's own major end, without its minor axis line the minor half-axis is the minor radius); any other type, radius among them, the minor radius; an ellipse's axis line with auto: its length, the whole axis, wherever text_at is; half_axes?: bool (default true; false: with auto, the minor radius wherever text_at is, as before half-axes, which the Dimension tool sends with Draw ellipses with their axes off). An arc and one of its end points: the arc's length (type arc_length does it from the arc alone). A dimension the sketch already determines is refused (naming what determines it); if_redundant?: \"driven\" places it as a driven (reference) dimension instead. scale_sketch?: bool (the dimension tool sends the Sketch preference, on by default): when this is the sketch's first length dimension and nothing in the sketch fixes a size (no other driving length dimension, nothing fixed or projected), the whole sketch scales to the value instead of distorting: about the origin when the drawing is tied to it (joined to the origin, or constrained to a sketch axis), otherwise about the middle of the drawing, so it stays where it was drawn (#11043); scale_about_origin?: bool (default false; the dimension tool sends the Sketch preference) scales about the origin always, as before #11043. Returns measured in unit (mm or deg); param: the parameter that holds the value (for a driven dimension, its name, or null); driven: true for a driven dimension; type; expression: a driving dimension's value as stored; scaled: the factor when the sketch was scaled; axis: an ellipse's half-axis; defined; redundant: true when if_redundant placed it as driven, and in a 2D sketch determined_by: the constraints that determine it, as \"id (Name)\"; constraint: a 3D sketch dimension's id",
->>>>>>> nguyenhien
         sketch_target_doc!(),
     )),
     CommandSpec::new("sketch.constraint.horizontal_vertical", "Horizontal/Vertical", crate::checked!("sketch.constraint.horizontal_vertical", c_horizontal_vertical))
@@ -696,12 +676,9 @@ impl EditSteps {
         if !links_fresh {
             super::sketch_project::refresh(s, doc, id, &mut sk);
         }
-<<<<<<< HEAD
-=======
         if strict && let Some(shown) = shown_if_shrunk(s, doc, id, live_driven.as_ref(), &sk) {
             sk = shown;
         }
->>>>>>> nguyenhien
         // The stored sketch is solved for its stored values.
         let stored = sk.driving_values();
         // The constraints the sketch has before the edit: a conflict message must not name one the
@@ -792,8 +769,6 @@ impl EditSteps {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The stored sketch `sk` solved, when solving it as it is shrinks a curve to a point: `None`
 /// when it shrinks none, does not solve or throws points far away. An edit that isn't strict
 /// stores such a sketch as it was before the solve ([`settle`]), so the curve has a stored length
@@ -820,7 +795,6 @@ fn shown_if_shrunk(
     (rep.keeps_orientation() && shrunk(sk, &solved).is_some() && !flung(sk, &solved) && wire_collapse(sk, &solved).is_none()).then_some(solved)
 }
 
->>>>>>> nguyenhien
 /// An edit's solve outcome: with `strict`, a solve that fails or turns the sketch over is an
 /// error; otherwise such a sketch is stored as the edit left it before the solve, its values
 /// and geometry together, so the stored sketch stays solved for its stored values.
@@ -1189,11 +1163,7 @@ fn can_merge_points(sk: &Sketch, survive: usize, remove: usize) -> bool {
     })
 }
 
-<<<<<<< HEAD
-fn merge_points(sk: &mut Sketch, survive: usize, remove: usize) -> Option<usize> {
-=======
 pub(super) fn merge_points(sk: &mut Sketch, survive: usize, remove: usize) -> Option<usize> {
->>>>>>> nguyenhien
     if !can_merge_points(sk, survive, remove) {
         return None;
     }
@@ -1429,11 +1399,7 @@ const POINT_MUST: &str = "a point's coordinates must be numbers or expressions o
 pub(crate) const CORNER_MUST: &str = "must be a point [x, y] or a snap: \"mid:<line>\", \"on:<curve>:x,y\", \"x:<a>+<b>:x,y\", \"vertex:x,y,z\", {vertex: [x,y,z]} or {on_edge: [x,y,z]}";
 
 /// What a point argument must be, when it is none of the forms [`parg`] reads.
-<<<<<<< HEAD
-const POINT_ARG_MUST: &str = "a point must be [x, y], a point id like \"l1.end\", or {at, ref}";
-=======
 const POINT_ARG_MUST: &str = "a point must be [x, y] of numbers (each below 1e9 in size), a point id like \"l1.end\", or {at, ref}";
->>>>>>> nguyenhien
 
 /// Whether `v` is a point argument [`parg`] reads, looking only at the JSON: what the design
 /// decides (an unknown point id, an expression naming no parameter) stays the handler's. `snaps`:
@@ -1811,21 +1777,11 @@ fn new_sketch(s: &mut Session, p: &Value) -> Result<CreateResult> {
         Some(_) => return Err(bad(cmd, "`activate_part` must be true or false")),
     };
     let frame = plane_frame(p, cmd)?;
-<<<<<<< HEAD
-    let plane = plane_ref(s, p, cmd)?;
-=======
->>>>>>> nguyenhien
     // On a face of another component's body, `activate_part` activates that component at the
     // picked placement first, as `component.activate` would, and the sketch is made there. It
     // stays active, as after an explicit activate, so what is built from the sketch lands in the
     // same part. On an error the active component goes back to what it was.
     let owner = match p.get("plane") {
-<<<<<<< HEAD
-        Some(value) if activate && face::is_face(p) => face::pick_owner(s, value, &plane, cmd)?,
-        _ => None,
-    };
-    let Some((component, path)) = owner.filter(|(component, _)| *component != s.active_component) else {
-=======
         Some(value) if activate && face::is_face(p) => {
             // Only the face's owner is read here: the component active now is not the one the
             // sketch is made in, so it is not checked as the author (an exploded view may move
@@ -1840,7 +1796,6 @@ fn new_sketch(s: &mut Session, p: &Value) -> Result<CreateResult> {
     };
     let Some((component, path)) = owner.filter(|(component, _)| *component != s.active_component) else {
         let plane = plane_ref(s, p, cmd)?;
->>>>>>> nguyenhien
         return create_sketch_on(s, p, plane, frame, cmd);
     };
     let before = (s.active_component, s.active_occurrence_path.clone());
@@ -1921,8 +1876,6 @@ pub(super) fn sketch_on_plane(s: &mut Session, p: &Value, mut plane: PlaneRef, i
     let comp = s.active_component;
     let id = s.doc_mut().add_feature_in(kind, name, comp)?;
     s.active_sketch = Some(id);
-<<<<<<< HEAD
-=======
     if !s.selection.is_empty() {
         let mut selection = Vec::with_capacity(s.selection.len());
         for item in std::mem::take(&mut s.selection) {
@@ -1933,7 +1886,6 @@ pub(super) fn sketch_on_plane(s: &mut Session, p: &Value, mut plane: PlaneRef, i
         }
         s.selection = selection;
     }
->>>>>>> nguyenhien
     s.sketching_view = Some(sketching_view);
     s.sketch_entry = Some(SketchEntry { sketch: id, ..before });
     let name = s.doc.feature(id).map(|f| f.name.clone()).unwrap_or_default();
@@ -2044,8 +1996,6 @@ fn edit_sketch(s: &mut Session, p: &Value) -> Result<Value> {
         }
     }
     s.active_sketch = Some(id);
-<<<<<<< HEAD
-=======
     if !s.selection.is_empty() {
         let mut selection = Vec::with_capacity(s.selection.len());
         for item in std::mem::take(&mut s.selection) {
@@ -2056,7 +2006,6 @@ fn edit_sketch(s: &mut Session, p: &Value) -> Result<Value> {
         }
         s.selection = selection;
     }
->>>>>>> nguyenhien
     s.sketching_view = Some(sketching_view);
     s.revision += 1;
     Ok(json!({"sketch": id, "sketching_view": sketching_view, "name": name}))
@@ -2074,10 +2023,7 @@ fn entry_point(s: &Session, working_features: std::collections::BTreeSet<u64>) -
         restore_marker: None,
         pending_moves: s.pending_moves.clone(),
         exploded: s.exploded.clone(),
-<<<<<<< HEAD
-=======
         exploded_view: s.exploded_view,
->>>>>>> nguyenhien
         pending_move_records: s.pending_move_records.clone(),
         pending_joint_bases: s.pending_joint_bases.clone(),
         last_capture_state: s.last_capture_state.clone(),
@@ -2096,11 +2042,7 @@ fn restore_on_exit(cmd: &str, p: &Value) -> Result<bool> {
 /// Cancel Sketch (#3838): the design as it was when the open sketch was entered. The entry is
 /// used only while the undo history still runs through it: the same steps before it, and every
 /// step since taken in this sketch. Otherwise the steps since can't be told apart from others,
-<<<<<<< HEAD
-/// and Undo is the way back.
-=======
 /// and Finish Sketch is the way out.
->>>>>>> nguyenhien
 fn cancel_sketch(s: &mut Session, p: &Value) -> Result<Value> {
     if s.sheet_sketching() {
         return super::drawing_sketch::cancel(s, p);
@@ -2151,16 +2093,12 @@ fn cancel_sketch(s: &mut Session, p: &Value) -> Result<Value> {
             && since.iter().enumerate().all(|(i, snap)| snap.active_sketch == Some(id) || (i == 0 && entry_state(&snap.doc)))
     });
     let Some(entry) = current else {
-<<<<<<< HEAD
-        return Err(bad(cmd, "the undo history no longer leads back to where this sketch was opened: use Undo to go back"));
-=======
         let way_out = if goes_when_finished(s, id) {
             "use Finish Sketch to leave it, which removes the sketch because it is empty now"
         } else {
             "use Finish Sketch to leave it as it is now"
         };
         return Err(bad(cmd, format!("the undo history no longer leads back to where this sketch was opened: {way_out}")));
->>>>>>> nguyenhien
     };
     let created = entry.doc.feature(id).is_none();
     let marker = if restore { entry.restore_marker.unwrap_or(entry.doc.marker) } else { s.doc.marker };
@@ -2187,8 +2125,6 @@ fn finish_sketch(s: &mut Session, p: &Value) -> Result<Value> {
     finish_model_edit(s, restore, true)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether Finish Sketch removes the sketch `id` instead of keeping it. Only a sketch a person
 /// entered from the UI goes when nothing was drawn in it; one a script or an agent made stays, so
 /// a command that creates it and edits it later still finds it.
@@ -2196,7 +2132,6 @@ fn goes_when_finished(s: &Session, id: u64) -> bool {
     s.sketch_by_person == Some(id) && sketch_store::read(&s.doc, id).is_ok_and(crate::edit_start::empty_geometry)
 }
 
->>>>>>> nguyenhien
 /// Finish the model receiver even when another window has a drawing open. `fold` groups the
 /// sketch's own steps into one undo step, as Finish Sketch does. Another edit that finishes
 /// the sketch leaves them apart (#15414): one Undo then takes back one change of the sketch,
@@ -2222,31 +2157,18 @@ pub(crate) fn finish_model_edit(s: &mut Session, restore: bool, fold: bool) -> R
             }
         }
         s.selection.clear();
-<<<<<<< HEAD
-    }
-    // Only a sketch a person entered from the UI goes when nothing was drawn in it; one a script or an
-    // agent made stays, so a command that creates it and edits it later still finds it.
-    let by_person = s.sketch_by_person.take();
-    if let Some(id) = id
-        && by_person == Some(id)
-        && sketch_store::read(&s.doc, id).is_ok_and(crate::edit_start::empty_geometry)
-    {
-=======
     } else if let Some(sketch) = id {
         qualify_selected_sketch_points(s, sketch);
     }
     let goes = id.filter(|id| goes_when_finished(s, *id));
     s.sketch_by_person = None;
     if let Some(id) = goes {
->>>>>>> nguyenhien
         s.doc_mut().delete_feature(id)?;
     }
     s.revision += 1;
     Ok(json!({"sketch": id, "profiles": profiles}))
 }
 
-<<<<<<< HEAD
-=======
 /// Bare `SketchPoint` selections that belong to the sketch just finished keep their sketch id
 /// (`<sketch>:<point>`) when the edit ends without clearing the selection, so later reads
 /// (`selection.get`, Measure) still resolve to this sketch rather than a later sketch with the
@@ -2271,7 +2193,6 @@ pub(crate) fn qualify_selected_sketch_points(s: &mut Session, sketch: u64) {
     s.selection = out;
 }
 
->>>>>>> nguyenhien
 /// Where the steps of this sketch's edit begin in the history: the step after the one that held
 /// the design as it was when the sketch was opened. The anchor may have moved when the undo
 /// limit trimmed older steps; if it is gone, only a stack entirely from this sketch counts.
@@ -2347,10 +2268,7 @@ fn finish_edit_history(s: &mut Session, entry: &SketchEntry, marker: Option<usiz
             active_sheet_sketch: s.active_sheet_sketch.clone(),
             pending_moves: entry.pending_moves.clone(),
             exploded: entry.exploded.clone(),
-<<<<<<< HEAD
-=======
             exploded_view: entry.exploded_view,
->>>>>>> nguyenhien
             pending_move_records: entry.pending_move_records.clone(),
             pending_joint_bases: entry.pending_joint_bases.clone(),
             last_capture_state: entry.last_capture_state.clone(),
@@ -2681,11 +2599,7 @@ fn rect_result(sk_out: (Vec<String>, Vec<String>), (sides, corners): (RectSides,
 /// coordinate typed as an expression (as a `sketch.line` point is): where it is now and the
 /// expressions that place it.
 pub(super) fn corner_arg(doc: &solidcraft_doc::Document, sk: &Sketch, p: &Value, k: &str, cmd: &str, paper: bool) -> Result<(Vec2, PointExprs)> {
-<<<<<<< HEAD
-    let v = p.get(k).ok_or_else(|| bad(cmd, format!("`{k}` must be a point [x, y]")))?;
-=======
     let v = p.get(k).ok_or_else(|| bad(cmd, format!("`{k}` must be a point [x, y] of numbers (each below 1e9 in size)")))?;
->>>>>>> nguyenhien
     match expr_point_in(doc, sk, v, cmd, paper)? {
         Some((at, exprs)) => Ok((at, exprs.unwrap_or_default())),
         None => Ok((req_vec2(cmd, p, k)?, PointExprs::default())),
@@ -2862,12 +2776,8 @@ fn rect_rounded(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let half = 0.5 * (a.x - b.x).abs().min((a.y - b.y).abs());
     if half > 1e-9 && r >= half - 1e-9 {
-<<<<<<< HEAD
-        return Err(bad(cmd, format!("the radius must be less than half the shorter side ({half:.3} mm)")));
-=======
         let shown = super::sketch_modify::length_shown(&s.doc, half, || format!("{half:.3} mm"));
         return Err(bad(cmd, format!("the radius must be less than half the shorter side ({shown})")));
->>>>>>> nguyenhien
     }
     let mut rect = p.clone();
     if let Some(o) = rect.as_object_mut() {
@@ -3147,23 +3057,15 @@ pub(super) fn radius_arg(p: &Value, cmd: &str) -> Result<f64> {
     let r = match (num(p, "radius"), num(p, "diameter")) {
         (Some(r), _) => r,
         // `radius` wins over `diameter` whatever its form, so a bad one is not passed over.
-<<<<<<< HEAD
-        (None, _) if p.get("radius").is_some_and(|v| !v.is_null()) => return Err(bad(cmd, "`radius` must be a number")),
-=======
         (None, _) if p.get("radius").is_some_and(|v| !v.is_null()) => return Err(bad(cmd, format!("`radius` {}", number_problem(p.get("radius"))))),
->>>>>>> nguyenhien
         (None, Some(d)) => d / 2.0,
         // A value that is there but is no number is not a missing one.
         _ => {
             let given = ["radius", "diameter"].into_iter().find(|k| p.get(k).is_some_and(|v| !v.is_null()));
-<<<<<<< HEAD
-            return Err(bad(cmd, given.map_or_else(|| "needs `radius` or `diameter`".to_string(), |k| format!("`{k}` must be a number"))));
-=======
             return Err(bad(
                 cmd,
                 given.map_or_else(|| "needs `radius` or `diameter`".to_string(), |k| format!("`{k}` {}", number_problem(p.get(k)))),
             ));
->>>>>>> nguyenhien
         }
     };
     if r > 1e-9 { Ok(r) } else { Err(bad(cmd, "radius must be positive")) }
@@ -3182,14 +3084,10 @@ fn circle_size(s: &Session, p: &Value, cmd: &str) -> Result<(f64, Option<(String
     }
     let (v, e) = length_expr(s, p, key, cmd)?;
     let r = if key == "diameter" { v / 2.0 } else { v };
-<<<<<<< HEAD
-    if !(r > 1e-9 && r < 1e8) {
-=======
     if r >= 1e8 {
         return Err(bad(cmd, "radius must be less than 1e8"));
     }
     if r.is_nan() || r <= 1e-9 {
->>>>>>> nguyenhien
         return Err(bad(cmd, "radius must be positive"));
     }
     Ok((r, e.map(|e| (e, key == "diameter"))))
@@ -3256,12 +3154,6 @@ pub(super) fn slot_width(s: &Session, p: &Value, cmd: &str) -> Result<(f64, Opti
             (w, driven.then_some(e))
         }
         // A value that is there but is no number is not a missing one.
-<<<<<<< HEAD
-        Some(v) if !v.is_null() && num(p, "width").is_none() => return Err(bad(cmd, "`width` must be a number")),
-        _ => (num(p, "width").unwrap_or(0.0), None),
-    };
-    if w > 1e-9 && w < 1e9 { Ok((w, driven)) } else { Err(bad(cmd, "`width` must be positive")) }
-=======
         Some(v) if !v.is_null() && num(p, "width").is_none() => return Err(bad(cmd, format!("`width` {}", number_problem(Some(v))))),
         _ => (num(p, "width").unwrap_or(0.0), None),
     };
@@ -3269,7 +3161,6 @@ pub(super) fn slot_width(s: &Session, p: &Value, cmd: &str) -> Result<(f64, Opti
         return Err(bad(cmd, "`width` must be less than 1e9"));
     }
     if w > 1e-9 { Ok((w, driven)) } else { Err(bad(cmd, "`width` must be positive")) }
->>>>>>> nguyenhien
 }
 
 /// The diameter dimension on round end `cap` that a slot whose width was typed as `driven` (an
@@ -3850,12 +3741,6 @@ fn draw_point(s: &mut Session, p: &Value) -> Result<Value> {
         return point_reply(pid, Vec::new(), info);
     }
     let ((pid, cons), info) = edit(s, p, cmd, false, |sk, doc| {
-<<<<<<< HEAD
-        let i = match expr_point_in(doc, sk, p.get("point").unwrap_or(&Value::Null), cmd, paper)? {
-            Some((at, Some(exprs))) => add_placed_point(sk, at, exprs, id.as_deref())?,
-            Some((at, None)) => sk.add_point(at, id.as_deref())?,
-            None => sk.add_point(req_vec2(cmd, p, "point")?, id.as_deref())?,
-=======
         let (at, exprs) = match expr_point_in(doc, sk, p.get("point").unwrap_or(&Value::Null), cmd, paper)? {
             Some(placed) => placed,
             None => (req_vec2(cmd, p, "point")?, None),
@@ -3871,7 +3756,6 @@ fn draw_point(s: &mut Session, p: &Value) -> Result<Value> {
         let i = match exprs {
             Some(exprs) => add_placed_point(sk, at, exprs, id.as_deref())?,
             None => sk.add_point(at, id.as_deref())?,
->>>>>>> nguyenhien
         };
         let mut tracked = [i];
         // A point given an id keeps it: merged into the point it lands on, the id would be gone.
@@ -3882,8 +3766,6 @@ fn draw_point(s: &mut Session, p: &Value) -> Result<Value> {
     point_reply(pid, cons, info)
 }
 
-<<<<<<< HEAD
-=======
 /// Point `q` is one a command can put somewhere else on purpose: fixed (by its flag, by its
 /// expressions or by a Fix constraint), not the origin and not projected.
 fn held_in_place(sk: &Sketch, q: usize) -> bool {
@@ -3926,7 +3808,6 @@ fn replace_held_point(sk: &mut Sketch, q: usize, at: Vec2, exprs: Option<PointEx
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// The reply of `sketch.point`, built from [`PointResult`].
 fn point_reply(point: String, constraints: Vec<String>, sketch: Value) -> Result<Value> {
     let reply = PointResult { point, constraints, sketch, created: None, param_warnings: Vec::new() };
@@ -5141,13 +5022,10 @@ fn c_collinear(s: &mut Session, p: &Value) -> Result<Value> {
 }
 fn c_midpoint(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "sketch.constraint.midpoint";
-<<<<<<< HEAD
-=======
     if let Some(reply) = super::sketch_3d::midpoint_3d(s, p, cmd)? {
         return Ok(reply);
     }
     midpoint_ids_known(s, p, cmd)?;
->>>>>>> nguyenhien
     let p = &super::sketch_project::project_operands(s, p, cmd, &["a", "b", "point", "line"])?;
     let p = &line_stays(s, p, cmd);
     let pick = |sk: &mut Sketch| -> Result<ConstraintKind> {
@@ -5216,8 +5094,6 @@ fn c_midpoint(s: &mut Session, p: &Value) -> Result<Value> {
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Refuses a MidPoint id that names nothing in the sketch, with the reference that names another
 /// sketch's curve or point (#29512). Ids repeat from one sketch to the next, so the command never
 /// picks the sketch itself; the refusal names one only when no other sketch has the id.
@@ -5257,7 +5133,6 @@ fn midpoint_ids_known(s: &Session, p: &Value, cmd: &str) -> Result<()> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// A point and a line picked for MidPoint, the point first: the line first instead, so the point
 /// goes to the line's middle and the line stays (the first pick stays, see `apply_in_order`).
 /// Picked the other way, the line turned about its far end to bring its middle to the point (an
@@ -5777,11 +5652,8 @@ fn dimension_result(s: &mut Session, p: &Value) -> Result<DimensionResult> {
     // not silently become an omitted value and drive the current measurement.
     let value = if s.sheet_sketching() && p.get("value").is_some() { Some(crate::params::req_expr(cmd, p, "value")?) } else { expr(p, "value") };
     let text_at = p.get("text_at").and_then(vec2);
-<<<<<<< HEAD
-=======
     // An explicit offset that does not parse is refused, never read as left out.
     let text_offset = crate::params::opt_vec2(cmd, p, "text_offset")?;
->>>>>>> nguyenhien
     let mut driven = bool_(p, "driven").unwrap_or(false);
     let driven_name = str_(p, "name").map(str::trim).filter(|n| !n.is_empty()).map(str::to_string);
     // On an annotation plane every dimension measures the model and never drives it (RFC 0025).
@@ -6231,11 +6103,7 @@ fn dimension_result(s: &mut Session, p: &Value) -> Result<DimensionResult> {
             let name = k.name();
             let id = sk.add_constraint(k, None)?;
             new_id = id.clone();
-<<<<<<< HEAD
-            place_text(sk, &id, text_at);
-=======
             place_text(sk, &id, text_at, text_offset);
->>>>>>> nguyenhien
             if let Some(c) = sk.constraints.iter_mut().find(|c| c.id == id) {
                 c.driven = true;
                 c.driven_param = dname.clone();
@@ -6269,11 +6137,7 @@ fn dimension_result(s: &mut Session, p: &Value) -> Result<DimensionResult> {
             k.set_value(wanted);
             let name = k.name();
             let id = sk.add_constraint(k, Some(authored.clone()))?;
-<<<<<<< HEAD
-            place_text(sk, &id, text_at);
-=======
             place_text(sk, &id, text_at, text_offset);
->>>>>>> nguyenhien
             return Ok((authored, name, measured(is_angle, cur)));
         }
         if let Some((name, rhs)) = &defines {
@@ -6349,11 +6213,7 @@ fn dimension_result(s: &mut Session, p: &Value) -> Result<DimensionResult> {
         {
             sk.add_constraint(ConstraintKind::Parallel { a: l, b: r }, None)?;
         }
-<<<<<<< HEAD
-        place_text(sk, &id, text_at);
-=======
         place_text(sk, &id, text_at, text_offset);
->>>>>>> nguyenhien
         Ok((pname, name, measured(is_angle, cur)))
     })?;
     // Report what the dimension measures once the sketch is solved, not the geometry before.
@@ -6659,13 +6519,6 @@ fn ellipse_half_axis(
 }
 
 /// Keep a dimension's text where it was placed (`at`, sketch coordinates), relative to the
-<<<<<<< HEAD
-/// dimension so it follows the geometry.
-fn place_text(sk: &mut Sketch, id: &str, at: Option<Vec2>) {
-    let Some(i) = sk.constraints.iter().position(|c| c.id == id) else { return };
-    let text = match (at, sk.constraints.get(i).and_then(|c| solidcraft_sketch::dim_frame(sk, &c.kind))) {
-        (Some(at), Some(f)) => Some(solidcraft_sketch::encode_text(&f, at)),
-=======
 /// dimension so it follows the geometry. `offset`, the place already in that relative form,
 /// is kept as given instead: it is where the text goes whatever the command did to the sketch
 /// before storing it (a first dimension that scales the sketch), as the Dimension tool's
@@ -6675,7 +6528,6 @@ fn place_text(sk: &mut Sketch, id: &str, at: Option<Vec2>, offset: Option<Vec2>)
     let text = match (at, offset, sk.constraints.get(i).and_then(|c| solidcraft_sketch::dim_frame(sk, &c.kind))) {
         (_, Some(offset), Some(_)) => Some(offset),
         (Some(at), None, Some(f)) => Some(solidcraft_sketch::encode_text(&f, at)),
->>>>>>> nguyenhien
         _ => None,
     };
     if let Some(c) = sk.constraints.get_mut(i) {
@@ -6697,11 +6549,7 @@ fn dimension_text(s: &mut Session, p: &Value) -> Result<Value> {
             .find(|c| c.kind.is_dimension() && (c.id == key || c.param.as_deref() == Some(key.as_str())))
             .ok_or_else(|| bad(cmd, format!("no dimension `{key}` in this sketch")))?;
         let id = c.id.clone();
-<<<<<<< HEAD
-        place_text(sk, &id, at);
-=======
         place_text(sk, &id, at, None);
->>>>>>> nguyenhien
         Ok(id)
     })?;
     reply(cmd, DimensionTextResult { dimension: id, sketch: info, param_warnings: Vec::new() })
@@ -7473,19 +7321,12 @@ fn move_points(s: &mut Session, p: &Value) -> Result<Value> {
         // Every point is found before any moves, so `near` reads the sketch as it was.
         let mut picked = Vec::with_capacity(moves.len());
         for (k, m) in moves.iter().enumerate() {
-<<<<<<< HEAD
-            let to = req_vec2(cmd, m, "to").map_err(|_| bad(cmd, format!("moves[{k}]: `to` must be a point [x, y]")))?;
-            let q = match m.get("near") {
-                Some(v) => {
-                    let at = vec2(v).ok_or_else(|| bad(cmd, format!("moves[{k}]: `near` must be a point [x, y]")))?;
-=======
             let to = req_vec2(cmd, m, "to")
                 .map_err(|_| bad(cmd, format!("moves[{k}]: `to` must be a point [x, y] of numbers (each below 1e9 in size)")))?;
             let q = match m.get("near") {
                 Some(v) => {
                     let at =
                         vec2(v).ok_or_else(|| bad(cmd, format!("moves[{k}]: `near` must be a point [x, y] of numbers (each below 1e9 in size)")))?;
->>>>>>> nguyenhien
                     let mut d: Vec<(f64, usize)> = (0..sk.points.len()).filter_map(|i| Some((sk.point(i)?.dist(at), i))).collect();
                     d.sort_by(|a, b| a.0.total_cmp(&b.0));
                     match d.as_slice() {
@@ -7553,11 +7394,7 @@ fn drag_frame(s: &mut Session, p: &Value, live: bool) -> Result<(Value, Option<c
     let to = req_vec2(cmd, p, "to")?;
     let from = match p.get("from") {
         None | Some(Value::Null) => to,
-<<<<<<< HEAD
-        Some(v) => vec2(v).ok_or_else(|| bad(cmd, "`from` must be a point [x, y]"))?,
-=======
         Some(v) => vec2(v).ok_or_else(|| bad(cmd, "`from` must be a point [x, y] of numbers (each below 1e9 in size)"))?,
->>>>>>> nguyenhien
     };
     if s.sheet_sketching() {
         // The drawing editor publishes a complete gesture once. Live frames remain

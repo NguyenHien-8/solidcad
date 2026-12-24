@@ -1079,15 +1079,12 @@ pub struct SketchView {
     /// 3D sketch: drawing may leave the sketch plane.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub three_d: bool,
-<<<<<<< HEAD
-=======
     /// The sketch was started by 3D Sketch, with no plane chosen: its plane is only a frame, and a
     /// 3D tool's click in empty space lands on the frame plane facing the view (#19426). A sketch
     /// on a picked plane, with 3D turned on afterwards, keeps that plane for its clicks. Only the
     /// app's tools read it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub no_plane_chosen: bool,
->>>>>>> nguyenhien
     /// The sketch's own colour, as red, green and blue (#18115). While the sketch is not being
     /// edited, its finished curves take it in the view and its icon is drawn in it; projected,
     /// lost, construction, centreline and locked curves keep their theme colours. None: the
@@ -2962,8 +2959,6 @@ impl Sketch {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The tangent handles a move of the points `moved` carries along, each with its offset from
     /// its fit point: the handle at every moved fit point of a fit spline that is not in
     /// `natural` (whose handles [`Sketch::renew_natural_handles`] places). A handle that moves
@@ -3011,7 +3006,6 @@ impl Sketch {
         }
     }
 
->>>>>>> nguyenhien
     /// A fit spline's handle points, and where its fit points would put them.
     fn natural_handles(&self, curve: usize) -> Option<(Vec<usize>, Vec<Vec2>)> {
         let CurveKind::Spline { pts, control: false, periodic, handles, .. } = &self.curves.get(curve)?.kind else {

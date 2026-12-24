@@ -1010,12 +1010,9 @@ struct Model {
     objects: BTreeMap<u32, Object>,
     materials: HashMap<u32, Vec<Option<[f32; 3]>>>,
     build: Vec<Ref>,
-<<<<<<< HEAD
-=======
     /// The slice stacks of the slice extension, which are not read: their `vertex` elements are
     /// 2D points of a layer, not the vertices of a mesh.
     slice_stacks: usize,
->>>>>>> nguyenhien
 }
 
 /// The model parts of a package by key: the root model's key, the parts read, the parts that are
@@ -1069,11 +1066,8 @@ fn parse_model(xml: &[u8], root: bool, records: &mut usize) -> Result<Model> {
     let mut cur_mat: Option<u32> = None;
     let mut elements = 0usize;
     let mut seen_model = false;
-<<<<<<< HEAD
-=======
     // Inside a slice stack, whose elements are not read.
     let mut in_slice_stack = false;
->>>>>>> nguyenhien
     loop {
         let ev = rd.read_event().map_err(|e| IoError::Invalid(format!("3MF model XML: {e}")))?;
         let (e, empty) = match &ev {
@@ -1088,10 +1082,7 @@ fn parse_model(xml: &[u8], root: bool, records: &mut usize) -> Result<Model> {
                         }
                     }
                     b"basematerials" => cur_mat = None,
-<<<<<<< HEAD
-=======
                     b"slicestack" => in_slice_stack = false,
->>>>>>> nguyenhien
                     _ => {}
                 }
                 continue;
@@ -1110,9 +1101,6 @@ fn parse_model(xml: &[u8], root: bool, records: &mut usize) -> Result<Model> {
             return bad("model too large");
         }
         let tag = e.local_name();
-<<<<<<< HEAD
-        match tag.as_ref() {
-=======
         if in_slice_stack {
             continue;
         }
@@ -1121,7 +1109,6 @@ fn parse_model(xml: &[u8], root: bool, records: &mut usize) -> Result<Model> {
                 m.slice_stacks += 1;
                 in_slice_stack = !empty;
             }
->>>>>>> nguyenhien
             b"vertex" => {
                 let Some((_, o)) = cur.as_mut() else { return bad("vertex outside an object") };
                 if o.positions.len() >= MAX_ELEMENTS {
@@ -1474,13 +1461,10 @@ pub fn read_3mf(bytes: &[u8]) -> Result<(Vec<MeshObject>, Vec<String>)> {
     let Some(model) = pkg.parts.get(&pkg.root) else { return bad("no root model") };
     let mut out = Vec::new();
     let mut warnings = Vec::new();
-<<<<<<< HEAD
-=======
     let slice_stacks: usize = pkg.parts.values().map(|m| m.slice_stacks).sum();
     if slice_stacks > 0 {
         warnings.push(format!("{slice_stacks} slice stack(s) of the 3MF slice extension are not read: a body comes from the meshes of the objects"));
     }
->>>>>>> nguyenhien
     let mut total = 0usize;
     // Bodies of root model objects without a name of their own: (index in `out`, object id).
     let mut unnamed = Vec::new();
@@ -1523,9 +1507,6 @@ pub fn read_3mf(bytes: &[u8]) -> Result<(Vec<MeshObject>, Vec<String>)> {
         }
     }
     if out.is_empty() {
-<<<<<<< HEAD
-        return bad(warnings.first().cloned().unwrap_or_else(|| "no meshes to build".into()));
-=======
         // The slice-stack note leads `warnings` when there is one; the failure itself comes after it,
         // and both are said.
         let note = usize::from(slice_stacks > 0);
@@ -1536,7 +1517,6 @@ pub fn read_3mf(bytes: &[u8]) -> Result<(Vec<MeshObject>, Vec<String>)> {
             (None, None) => "no meshes to build".into(),
         };
         return bad(message);
->>>>>>> nguyenhien
     }
     Ok((out, warnings))
 }
@@ -2237,8 +2217,6 @@ pub(crate) mod tests {
         assert!((v6 / 6.0 - 2.0 * 1000.0 / 6.0).abs() < 1e-6, "{}", v6 / 6.0);
     }
 
-<<<<<<< HEAD
-=======
     /// The slice extension's stacks hold 2D `vertex` elements, one set a layer: they are not the
     /// vertices of a mesh. A package with a stack beside a mesh gives the mesh and says the stack
     /// was left out; it was refused as `vertex outside an object`.
@@ -2277,7 +2255,6 @@ pub(crate) mod tests {
         assert!(error.contains("vertex outside an object"), "{error}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn hostile_packages_are_errors() {
         let head = r#"<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>"#;

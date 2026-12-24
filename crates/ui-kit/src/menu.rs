@@ -686,21 +686,6 @@ impl<'a> MenuItem<'a> {
         let t = Tokens::get();
         let enabled = self.enabled && ui.is_enabled();
         let hot = enabled && (self.highlighted || (!self.suppress_pointer_hot && (response.hovered() || response.has_focus())));
-<<<<<<< HEAD
-        let ink = if self.danger {
-            t.form_error
-        } else if hot {
-            t.form_primary
-        } else {
-            t.form_ink
-        };
-        let dim = if self.danger {
-            t.form_error
-        } else if hot {
-            t.form_primary
-        } else {
-            t.form_dim
-=======
         let (ink, dim) = if self.danger {
             (t.form_error, t.form_error)
         } else if hot {
@@ -709,7 +694,6 @@ impl<'a> MenuItem<'a> {
             (ink, ink)
         } else {
             (t.form_ink, t.form_dim)
->>>>>>> nguyenhien
         };
         let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(r));
         let mut painter = painter;
@@ -737,10 +721,6 @@ impl<'a> MenuItem<'a> {
                 Icon::Kit(name @ ("window_here" | "window_other")) => icons::paint_ink(&painter, icon, name, t.text_dim),
                 Icon::Kit(name) if self.danger => icons::paint_danger(&painter, icon, name, 1.0),
                 Icon::Kit(name) if self.accent.is_some() => icons::paint_accented(&painter, icon, name, self.accent, 1.0),
-<<<<<<< HEAD
-                Icon::Kit(name) if hot => icons::paint_ink(&painter, icon, name, dim),
-=======
->>>>>>> nguyenhien
                 plain => plain.paint_plain(&painter, icon, 1.0),
             }
         }
@@ -791,8 +771,6 @@ impl<'a> MenuItem<'a> {
         job.wrap.max_rows = 1;
         let galley = painter.layout_job(job);
         if self.show_label {
-<<<<<<< HEAD
-=======
             // A label cut short says the rest on hover, as the note on the right does, also on a row
             // that is off. Only shown: it is the row's name already, and a hover text would take the
             // place of the description the row's own tip gives a screen reader.
@@ -802,7 +780,6 @@ impl<'a> MenuItem<'a> {
                     ui.label(label);
                 });
             }
->>>>>>> nguyenhien
             painter.galley(pos2(left, r.center().y - galley.size().y / 2.0), galley, ink);
         }
         response.widget_info(|| match self.checked {
@@ -1131,8 +1108,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A label wider than its row is cut short, and says the whole of it on hover; one that fits
     /// adds no hover.
     #[test]
@@ -1175,7 +1150,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn menu_navigation_skips_disabled_rows_and_wraps() {
         let ctx = crate::test_support::context();

@@ -27,13 +27,9 @@ use solidcraft_doc::{ModelState, ThreadInfo};
 
 use crate::Result;
 use crate::params::bad;
-<<<<<<< HEAD
-use crate::schema::clearance::{IGNORE_THREAD_ENGAGEMENT_MESSAGE, ThreadEngagement, ThreadHandMismatch};
-=======
 use crate::schema::clearance::{
     AssumedThreadEngagement, IGNORE_THREAD_ENGAGEMENT_MESSAGE, THREAD_FROM_DRILL_MESSAGE, ThreadEngagement, ThreadHandMismatch,
 };
->>>>>>> nguyenhien
 
 /// How far two thread axes may lie apart and still be one (mm).
 const AXIS_DISTANCE_TOL: f64 = 0.01;
@@ -54,8 +50,6 @@ pub(super) fn ignore_requested(p: &Value, cmd: &str) -> Result<bool> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How far a plain hole may be larger than its thread's tap drill and still be read as its (mm).
 const DRILL_SLACK_MM: f64 = 0.1;
 
@@ -87,7 +81,6 @@ fn bore_on_axis(body: &solidcraft_kernel::Body, screw: &ThreadInfo, lo: f64, hi:
         .max_by(|x, y| x.1.total_cmp(&y.1))
 }
 
->>>>>>> nguyenhien
 /// The threads of a world state, cosmetic and modelled, by the body they are on.
 pub(super) struct ThreadIndex<'a> {
     by_body: HashMap<&'a str, Vec<&'a ThreadInfo>>,
@@ -170,8 +163,6 @@ impl<'a> ThreadIndex<'a> {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// `items` (pairs of two bodies and the volume they share, read by `names`) without the pairs
     /// that are a threaded part of the library in a plain hole of the other body, a guess: no thread
     /// is declared on the screw's axis in the other body, a bore on it is between the thread's minor
@@ -233,7 +224,6 @@ impl<'a> ThreadIndex<'a> {
             .collect()
     }
 
->>>>>>> nguyenhien
     /// `items` (pairs of bodies, named by `names`) without the thread engagements when `ignore`;
     /// each engagement found is added to `found` either way.
     pub(super) fn sift<T>(&self, items: Vec<T>, names: impl Fn(&T) -> (&str, &str), ignore: bool, found: &mut Vec<ThreadEngagement>) -> Vec<T> {

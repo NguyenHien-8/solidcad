@@ -215,10 +215,7 @@ pub fn run<'a>(mut options: RunOptions, create: impl FnOnce(Created) -> Box<dyn 
     viewports.insert(ViewportId::ROOT, Viewport::new(ViewportIdPair::ROOT, ViewportClass::Root, options.viewport, None));
     let shared = Rc::new(RefCell::new(Shared {
         ctx: ctx.clone(),
-<<<<<<< HEAD
-=======
         began: Instant::now(),
->>>>>>> nguyenhien
         painter,
         viewports,
         by_window: HashMap::new(),
@@ -267,8 +264,6 @@ struct Viewport {
     pointer: Pointer,
 }
 
-<<<<<<< HEAD
-=======
 impl Drop for Viewport {
     /// The app is quitting, or the window handed them on ([`Viewport::hand_textures_to`]): texture
     /// changes still waiting for a paint are dropped on purpose (egui's development check stops
@@ -278,7 +273,6 @@ impl Drop for Viewport {
     }
 }
 
->>>>>>> nguyenhien
 /// The pointer a window's widgets asked for: an icon, or a picture of its own.
 #[derive(Clone, Default)]
 struct Pointer {
@@ -305,8 +299,6 @@ fn keep_pointer(mut output: egui::PlatformOutput, pointer: &Pointer) -> egui::Pl
 }
 
 impl Viewport {
-<<<<<<< HEAD
-=======
     /// A window that closes before its next paint passes the texture changes waiting for it to
     /// `other`: all windows share their textures, and egui sends each change only once. They are
     /// older than what `other` waits to paint, so they go first.
@@ -315,7 +307,6 @@ impl Viewport {
         other.pending_delta.append(newer);
     }
 
->>>>>>> nguyenhien
     fn new(ids: ViewportIdPair, class: ViewportClass, builder: ViewportBuilder, ui_cb: Option<Arc<DeferredViewportUiCallback>>) -> Self {
         Self {
             ids,
@@ -354,11 +345,8 @@ impl Viewport {
 /// What the loop and the immediate viewport renderer share.
 struct Shared {
     ctx: egui::Context,
-<<<<<<< HEAD
-=======
     /// When the run began: the one clock of every window ([`on_clock`]).
     began: Instant,
->>>>>>> nguyenhien
     painter: Painter,
     viewports: ViewportIdMap<Viewport>,
     by_window: HashMap<WindowId, ViewportId>,
@@ -542,11 +530,7 @@ impl Shared {
         let window = viewport.window.clone()?;
         egui_winit::update_viewport_info(&mut viewport.info, &self.ctx, &window, false);
         let state = viewport.state.as_mut()?;
-<<<<<<< HEAD
-        let mut input = state.take_egui_input(&window);
-=======
         let mut input = on_clock(state.take_egui_input(&window), self.began);
->>>>>>> nguyenhien
         input.viewports = infos;
         if let Some(info) = input.viewports.get_mut(&id) {
             *info = viewport.info.clone();
@@ -620,15 +604,11 @@ impl Shared {
         // A pass only lists the viewports it showed; the main window always stays.
         let gone: Vec<ViewportId> = self.viewports.keys().copied().filter(|id| *id != ViewportId::ROOT && !shown.contains(id)).collect();
         for id in gone {
-<<<<<<< HEAD
-            if let Some(window) = self.viewports.remove(&id).and_then(|v| v.window) {
-=======
             let Some(mut closed) = self.viewports.remove(&id) else { continue };
             if let Some(root) = self.viewports.get_mut(&ViewportId::ROOT) {
                 closed.hand_textures_to(root);
             }
             if let Some(window) = closed.window.take() {
->>>>>>> nguyenhien
                 self.by_window.remove(&window.id());
             }
         }
@@ -701,22 +681,14 @@ fn render_immediate(shared: &Rc<RefCell<Shared>>, immediate: ImmediateViewport<'
     let Some((input, _window)) = input else {
         // Nothing to paint into yet: only the output's texture changes are kept, for the
         // window's first paint.
-<<<<<<< HEAD
-        let output = ctx.run_ui(windowless_input(ids.this), |ui| viewport_ui_cb(ui));
-=======
         let output = ctx.run_ui(at_running_pass(&ctx, windowless_input(ids.this)), |ui| viewport_ui_cb(ui));
->>>>>>> nguyenhien
         match shared.try_borrow_mut() {
             Ok(mut shared) => set_aside(output, shared.viewports.get_mut(&ids.this).map(|v| &mut v.pending_delta)),
             Err(_) => set_aside(output, None),
         }
         return;
     };
-<<<<<<< HEAD
-    let output = ctx.run_ui(input, |ui| viewport_ui_cb(ui));
-=======
     let output = ctx.run_ui(at_running_pass(&ctx, input), |ui| viewport_ui_cb(ui));
->>>>>>> nguyenhien
     match shared.try_borrow_mut() {
         Ok(mut shared) => shared.finish(ids.this, output, [0.0; 4], None),
         Err(_) => log::warn!("An immediate viewport's frame was dropped: the windows were busy"),
@@ -748,8 +720,6 @@ fn shown_class(id: ViewportId, class: ViewportClass, callback: bool) -> Viewport
     if id != ViewportId::ROOT && !callback { ViewportClass::Immediate } else { class }
 }
 
-<<<<<<< HEAD
-=======
 /// `input` on the clock all windows share. `egui_winit` keeps a clock for each window, and a newer
 /// window's runs behind by the time it took to open. The windows share one egui context and its
 /// animations, so its passes went back in time, and an animation both windows show ran the wrong
@@ -767,7 +737,6 @@ fn at_running_pass(ctx: &egui::Context, mut input: egui::RawInput) -> egui::RawI
     input
 }
 
->>>>>>> nguyenhien
 /// The input of a pass for viewport `id`, which has no window yet: no events, and default info
 /// for `id` itself. egui's pass reads the current viewport's info from the input and panics
 /// without it (#24651).
@@ -838,23 +807,13 @@ impl Runner<'_> {
     }
 
     /// The app's logic alone, without painting: no input is taken or hooked, so the next pass
-<<<<<<< HEAD
-    /// still has it.
-=======
     /// still has it. A close of the main window the app does not cancel ends the loop here, as in
     /// a painted pass: a window the compositor gives no frames (Wayland: covered, on another
     /// workspace) is closed by its logic passes alone, by a stop signal for one (#35638).
->>>>>>> nguyenhien
     fn run_logic(&mut self, event_loop: &ActiveEventLoop) {
         let Some(app) = self.app.as_mut() else { return };
         let (ctx, render_state, viewports) = {
             let shared = self.shared.borrow();
-<<<<<<< HEAD
-            let viewports = shared.viewports.iter().map(|(id, v)| (*id, v.info.clone())).collect();
-            (shared.ctx.clone(), shared.painter.render_state(), viewports)
-        };
-        let output = logic_pass(app.as_mut(), &ctx, render_state.as_ref(), viewports);
-=======
             let viewports: ViewportIdMap<ViewportInfo> = shared.viewports.iter().map(|(id, v)| (*id, v.info.clone())).collect();
             (shared.ctx.clone(), shared.painter.render_state(), viewports)
         };
@@ -863,7 +822,6 @@ impl Runner<'_> {
         if close_goes_ahead(close_requested, output.viewport_commands.get(&ViewportId::ROOT).map(Vec::as_slice)) {
             event_loop.exit();
         }
->>>>>>> nguyenhien
         let mut shared = self.shared.borrow_mut();
         if let Some(viewport) = shared.viewports.get_mut(&ViewportId::ROOT)
             && let (Some(window), Some(state)) = (viewport.window.clone(), viewport.state.as_mut())
@@ -958,17 +916,10 @@ impl Runner<'_> {
             }),
         };
         // The app answers a close with `ViewportCommand::CancelClose` in the same pass.
-<<<<<<< HEAD
-        let canceled = output.viewport_output.get(&ViewportId::ROOT).is_some_and(|root| root.commands.contains(&egui::ViewportCommand::CancelClose));
-        let clear = if root { app.clear_color(&ctx.global_style().visuals) } else { [0.0; 4] };
-        self.shared.borrow_mut().finish(id, output, clear, Some(event_loop));
-        if close_requested && !canceled {
-=======
         let closes = close_goes_ahead(close_requested, output.viewport_output.get(&ViewportId::ROOT).map(|root| root.commands.as_slice()));
         let clear = if root { app.clear_color(&ctx.global_style().visuals) } else { [0.0; 4] };
         self.shared.borrow_mut().finish(id, output, clear, Some(event_loop));
         if closes {
->>>>>>> nguyenhien
             event_loop.exit();
         } else if root {
             self.maybe_save();
@@ -1156,8 +1107,6 @@ fn repaint_still_wanted(current: u64, asked_in: u64) -> bool {
     current == asked_in || asked_in.checked_add(1) == Some(current)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a pass ends the app: the main window was asked to close (`close_requested`, in the
 /// input the pass ran with) and the app did not answer with `ViewportCommand::CancelClose` among
 /// the main window's commands of that pass (`root_commands`).
@@ -1165,7 +1114,6 @@ fn close_goes_ahead(close_requested: bool, root_commands: Option<&[ViewportComma
     close_requested && !root_commands.is_some_and(|commands| commands.contains(&ViewportCommand::CancelClose))
 }
 
->>>>>>> nguyenhien
 /// Whether a window in these states gets no `RedrawRequested` from the window system, so the loop
 /// must paint it itself. A hidden or minimized window gets no such event on Windows.
 fn paints_without_redraw_request(visible: Option<bool>, minimized: Option<bool>) -> bool {
@@ -1300,8 +1248,6 @@ mod tests {
         super::set_aside(again, None);
     }
 
-<<<<<<< HEAD
-=======
     /// A window closed before its next paint (quitting, or closing a pop-out) still holds the
     /// texture changes set aside for that paint. Dropping it must not trip egui's development
     /// check for texture changes nobody handled, which ended the app with a crash report.
@@ -1333,7 +1279,6 @@ mod tests {
         assert!(made.iter().all(|id| root.pending_delta.set.contains_key(id)), "the main window uploads them at its next paint");
     }
 
->>>>>>> nguyenhien
     /// #25444: exercise the runner callback, not just the input constructor. Before #24651's
     /// fix, a non-root viewport without a window panicked in RawInput::viewport before its UI
     /// ran. No design or GPU is needed to reproduce that backend invariant violation.
@@ -1373,8 +1318,6 @@ mod tests {
         assert_eq!(new_surface(true, true), NewSurface::Drawn);
     }
 
-<<<<<<< HEAD
-=======
     /// Two windows show the same closed animation (the command search's list): it stays closed in
     /// the window opened later. On its own clock, which runs behind, each of that window's passes
     /// went back in time and opened it.
@@ -1425,7 +1368,6 @@ mod tests {
         assert!(shown.iter().all(|(_, open)| *open == 0.0), "the closed list shows: {shown:?}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_repaint_asked_for_during_the_last_pass_still_paints() {
         assert!(super::repaint_still_wanted(7, 7), "asked before the running pass ended");
@@ -1608,8 +1550,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// An app that closes as SolidCraft's does: once it may quit it asks the main window to
     /// close, and it cancels a close while it may not.
     struct Quitting {
@@ -1663,7 +1603,6 @@ mod tests {
         assert!(super::close_goes_ahead(true, None), "nothing said: the close goes ahead");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn only_a_hidden_or_minimized_window_paints_without_a_request() {
         assert!(paints_without_redraw_request(Some(false), Some(false)), "hidden");

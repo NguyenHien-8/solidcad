@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-//! CLI ergonomics and flag safety tests for `mcp`, `snapshot`, `run`, and `exec`.
-=======
 //! CLI ergonomics and flag safety tests for `mcp`, `snapshot`, `thumbnail`, `run`, and `exec`.
->>>>>>> nguyenhien
 
 use std::io::Write;
 use std::net::TcpListener;
@@ -228,8 +224,6 @@ fn snapshot_accepts_param_and_params_file_overrides() {
     assert!(stdout.contains("--param") && stdout.contains("--params-file"), "{stdout}");
 }
 
-<<<<<<< HEAD
-=======
 /// `snapshot` always writes a PNG, so `--out` names a `.png` file (any letter case): another
 /// extension, or none, is refused before any work, instead of leaving PNG bytes in `shot.jpg`.
 #[test]
@@ -287,7 +281,6 @@ fn an_icon_that_cannot_be_written_in_full_leaves_the_old_file_whole() {
     assert_eq!(names, ["icon.png"], "a partial file was left beside it");
 }
 
->>>>>>> nguyenhien
 /// A command script saved under a design's name runs none of its commands: `snapshot`, `eval`,
 /// `run` and `render` on a `.sc` or `.solidcraft` file someone sent write nothing but their own
 /// output (and refuse it), while the same script as a `.json` file runs as before.
@@ -561,8 +554,6 @@ fn a_run_leaves_the_step_import_it_converted_for_the_next_one() {
     let kept = std::fs::read_dir(&cache).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "step-import")).count();
     assert_eq!(kept, 1, "the import is kept when the run has ended");
 }
-<<<<<<< HEAD
-=======
 
 fn thumbnail(design: &Path, out: &Path) -> Output {
     cli().arg("thumbnail").arg(design).arg("--out").arg(out).output().unwrap()
@@ -713,4 +704,3 @@ fn icon_size_that_is_not_a_whole_number_in_range_is_refused_instead_of_replaced(
     let bytes = std::fs::read(&png).unwrap();
     assert_eq!(u32::from_be_bytes(bytes[16..20].try_into().unwrap()), 64);
 }
->>>>>>> nguyenhien

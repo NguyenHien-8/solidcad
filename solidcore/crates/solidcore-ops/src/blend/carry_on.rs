@@ -200,8 +200,6 @@ fn blended_within<O: CarryOnOps>(
     ops.boolean(rounded, &waste, CarryOnBool::Cut).ok()?
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the material `added` to the body reaches behind `c`'s other face, where a blend adds none
 /// ([`CarriedFace::behind_other`]): the slab cut a bore through that face in two, and the blend
 /// filled the end past the slab as a pocket. `false` where the other face is no plane, or where a
@@ -228,7 +226,6 @@ fn fills_behind_other<O: CarryOnOps>(ops: &O, c: &CarriedFace, added: &O::Body, 
         .any(|s| matches!(ops.boolean(added, s, CarryOnBool::Intersect), Ok(Some(_))))
 }
 
->>>>>>> nguyenhien
 /// A concave blend on one straight edge whose contact line runs off the flat face it rolls on,
 /// built with that face carried on, for each of `found` (the edge's carried faces, as
 /// [`super::carried_faces`] gives them) in turn until one builds: `blend` of the edge on `body`
@@ -243,14 +240,9 @@ fn fills_behind_other<O: CarryOnOps>(ops: &O, c: &CarriedFace, added: &O::Body, 
 /// outside the body, the slab and the kept region, with no composed history; where that fails
 /// too, the first route's failure.
 ///
-<<<<<<< HEAD
-/// A face whose blend fails with the face carried on, or that rolls off the other face and
-/// loses the carried face, gives way to the next. `Ok(None)` where no face builds and none
-=======
 /// A face whose blend fails with the face carried on, that rolls off the other face and
 /// loses the carried face, or whose blend adds material behind the other face
 /// ([`fills_behind_other`]), gives way to the next. `Ok(None)` where no face builds and none
->>>>>>> nguyenhien
 /// failed at a later step.
 ///
 /// # Errors
@@ -348,19 +340,6 @@ pub fn carry_on<O: CarryOnOps>(
             })
             .and_then(|kept| {
                 let what = "joining the added material to the body";
-<<<<<<< HEAD
-                ops.boolean(body, &kept, CarryOnBool::Union)
-                    .map_err(failed(what))?
-                    .ok_or_else(nothing(what))
-            });
-        let (joined, history) = match joined_direct {
-            Ok(joined) => (joined, true),
-            Err(first) => (
-                blended_within(ops, body, &slab, &rounded, &keep, room.block).ok_or(first)?,
-                false,
-            ),
-        };
-=======
                 let joined = ops
                     .boolean(body, &kept, CarryOnBool::Union)
                     .map_err(failed(what))?
@@ -379,7 +358,6 @@ pub fn carry_on<O: CarryOnOps>(
         if added.is_some_and(|added| fills_behind_other(ops, c, &added, room.room)) {
             return Err(None);
         }
->>>>>>> nguyenhien
         let joined = ops
             .closed(joined)
             .map_err(failed("checking that the result is closed"))?;

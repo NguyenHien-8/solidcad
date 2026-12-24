@@ -1,17 +1,10 @@
 //! SolidCraft headless command line.
 //!
 //! ```text
-<<<<<<< HEAD
-//! solidcraft-cli run <script.json|-|design.sc|part.step|mesh.3mf> [--in design|part.step|mesh.3mf] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings]
-//!                    [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--flat-faces shaped|compact] [--curved-faces shaped|chord] [--script-relative]
-//!                    [--param NAME=EXPR]... [--params-file FILE.json]
-//! solidcraft-cli eval <script.json|design.sc|part.step> [--in design.sc|part.step] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] (alias: inspect) measurements as JSON
-=======
 //! solidcraft-cli run <script.json|-|design.sc|part.step|mesh.3mf> [--in design|part.step|mesh.3mf] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--fail-on-missing-fonts]
 //!                    [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--flat-faces shaped|compact] [--curved-faces shaped|chord] [--script-relative]
 //!                    [--param NAME=EXPR]... [--params-file FILE.json]
 //! solidcraft-cli eval <script.json|design.sc|part.step> [--in design.sc|part.step] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--fail-on-missing-fonts] (alias: inspect) measurements as JSON
->>>>>>> nguyenhien
 //! solidcraft-cli check <design.sc|script.json> [--drawing ID|NAME] [--sheet ID|NAME] [--json-out FILE] Check Drawing on its drawings; exit 1 on findings
 //! solidcraft-cli script <design.sc> [--out script.json]     the design's history as a command script
 //! solidcraft-cli textconv <design.sc|design.json|drawing.scdwg|template.scdwgt> a design, drawing or template file as text, for git diff
@@ -24,21 +17,14 @@
 //!                                                             the standard Assistant model test (#4851) on a running app
 //! solidcraft-cli snapshot <script.json|design> [--in design|part.step] --out shot.png [--width W] [--height H] [--view iso|front|top|…|NAME | --camera JSON] [--no-grid] [--no-axes] [--transparent] [--labels bodies] [--quality LEVEL] [--supersample 1|2]
 //!                                                             [--body NAME:opacity=0.3,color=#rrggbb]... [--tool NAME]... [--section z=27] [--param NAME=EXPR]... [--params-file FILE.json]
-<<<<<<< HEAD
-=======
 //! solidcraft-cli thumbnail <design.sc> --out picture.png      the preview picture saved in the design, without opening it
->>>>>>> nguyenhien
 //! solidcraft-cli exec [--in design.sc|part.step] [--save FILE] <command> [json-params] run one command on an empty design or --in
 //! solidcraft-cli commands [FILTER] [--schemas]              the command registry as JSON, with --schemas each command's JSON Schemas
 //! solidcraft-cli recipe <recipe.json>                         translate an oracle recipe to a script
 //! solidcraft-cli oracle <case-dir>...                         replay recipes and compare with expected.json
 //! solidcraft-cli kernel-cases [--json] [--dumps=DIR] [--validation=MODE] <case-dir>... the kernel regression rig (tests/kernel-cases)
 //! solidcraft-cli mcp [--headless] [--in design|script] [--connect HOST:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]
-<<<<<<< HEAD
-//!                    [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE]
-=======
 //!                    [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE] [--conjure [--conjure-text-only]]
->>>>>>> nguyenhien
 //!                    [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE] [--http-session-designs]]
 //!                                                             MCP server on stdio or local loopback Streamable HTTP (docs/mcp.md)
 //! solidcraft-cli mcp setup [--dry-run] [--client NAME] [--live] (alias: mcp install) add it to OpenCode, Claude Desktop, Claude Code, Cursor
@@ -79,10 +65,7 @@ mod render;
 #[cfg(feature = "solidcore")]
 mod spatial;
 mod textconv;
-<<<<<<< HEAD
-=======
 mod thumbnail;
->>>>>>> nguyenhien
 
 use std::process::ExitCode;
 
@@ -101,19 +84,11 @@ struct Command {
 }
 
 /// `run`'s lines in the usage.
-<<<<<<< HEAD
-const USAGE_RUN: &str = "  solidcraft-cli run <script.json|-|design.sc|part.step> [--in design.sc|part.step] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--profile-out trace.json] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--validation each_step|each_feature|off]\n                     [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--flat-faces shaped|compact] [--curved-faces shaped|chord] [--script-relative]\n                     [--param NAME=EXPR]... [--params-file FILE.json]\n  solidcraft-cli run --in <design.sc|part.step> [--out FILE]...\n      (--fail-on-import-warnings exits 1 on any STEP, mesh or point cloud input warning before running a script\n       or writing the design, exports or report, even with --allow-errors)\n      (a timeline feature that fails fails the run and nothing is written; --allow-errors writes anyway)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: the run names it\n       on stderr and fails, as a failed feature does; --allow-errors exits 0 anyway)\n      (a step of the script that fails stops the run, with --allow-errors too: nothing is written, and --results\n       gives {results: those of the steps before it, error: {step, command, error}}, to --json-out FILE as well)\n      (-: read the command script or recipe as JSON from stdin)\n      (--quality: how closely an STL, OBJ or 3MF --out follows curved faces, as file.export's quality: a chord of\n       2e-4, 5e-5 or 1e-5 of each body's size, never under 1 µm, default standard)\n      (--chord MM: instead of --quality, one chord tolerance in mm (0.001 to 1000) for every body in a mesh --out;\n       refused with --quality)\n      (--flat-faces compact: the faces on a plane of an STL, OBJ or 3MF --out meshed from their boundary alone, so a box is 12\n       triangles; --curved-faces chord: the curved faces refined to the chord alone, not shaped to a 25° smallest angle; as\n       file.export's flat_faces and curved_faces, default shaped for both; a --out in another format is written as before,\n       and with no mesh --out at all either is refused)\n      (--validation: when SMLib's full check runs on the features computed (diagnostics.validation), default each_feature)\n      (--param-check checks each step against its command's contract: warn reports on stderr, strict stops the run)\n      (--param NAME=EXPR sets an existing parameter as parameters.change does, before the script's own commands run and without\n       touching the file; repeat it to set several, applied in the order given. --params-file FILE.json holds {\"NAME\": \"EXPR\", ...},\n       applied before any --param. The first step that sets a parameter the script adds itself (parameters.add) takes the value\n       given instead, so a script can be a template; its later parameters.change steps still apply. A script given as --in is\n       refused. An unknown name, a missing `=` or a bad expression fails the run. Also taken by eval and snapshot)\n      (--script-relative runs command file paths from the positional script's folder; command-line file paths\n       stay relative to the caller's folder, which remains the default for scripts without this option)\n      (--timings prints {timings: [{index, command, ms}], total_ms} for a script, with --results its results too;\n       --profile adds each command's profile: {boolean_ms, tessellate_ms, other_ms}, the kernel's share)\n      (--profile also records where the time goes, SMLib's calls, kernel operations, features, commands and import stages,\n       and prints the table to stderr: count, total, self time and longest per span; --profile-out FILE writes the spans\n       as a Chrome trace for chrome://tracing or ui.perfetto.dev; SOLIDCRAFT_PROFILE=1 does the same for any command)\n";
-/// `eval`'s lines in the usage.
-const USAGE_SKILL: &str = "  solidcraft-cli skill [NAME [FILE]]\n      (the guides for AI agents that ship in this build, the ones the MCP server's skill_reference serves. An agent that\n       writes command scripts for run reads the solidcraft-modeling guide and its reference.md before its first command.\n       Alone: each guide, when to use it and its files. NAME prints that guide's SKILL.md; FILE names another of its\n       files, such as reference.md)\n";
-
-const USAGE_EVAL: &str = "  solidcraft-cli eval <script.json|design.sc|part.step> [--in design.sc|part.step] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--quiet] [--profile] [--profile-out trace.json] [--validation each_step|each_feature|off]     (alias: inspect)\n  solidcraft-cli eval --in <script.json|design.sc|part.step> [--json-out FILE]\n      (--fail-on-import-warnings as for run, before running a script or writing a report)\n      (with both inputs, runs the positional script on --in before measuring; does not automatically save the modified design)\n      (--json-out FILE writes the JSON that run (with --results, else the measurement) and eval print to FILE instead of stdout,\n       as plain UTF-8: a shell's > can re-encode it, e.g. Windows PowerShell adds a byte-order mark)\n      (--profile, --profile-out and --validation as for run; --quiet prints no report to stdout, as for run: the exit status\n       still says whether a feature failed or a body could not be measured, and a --json-out file is still written)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: eval names it on stderr\n       and exits 1, as a failed feature does; --allow-errors exits 0 anyway)\n";
-=======
 const USAGE_RUN: &str = "  solidcraft-cli run <script.json|-|design.sc|part.step> [--in design.sc|part.step] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--profile-out trace.json] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--fail-on-missing-fonts] [--validation each_step|each_feature|off]\n                     [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--flat-faces shaped|compact] [--curved-faces shaped|chord] [--script-relative]\n                     [--param NAME=EXPR]... [--params-file FILE.json]\n  solidcraft-cli run --in <design.sc|part.step> [--out FILE]...\n      (missing sketch fonts warn on stderr; --fail-on-missing-fonts exits 1 before --out or --save, even with --allow-errors)\n      (--fail-on-import-warnings exits 1 on any STEP, mesh or point cloud input warning before running a script\n       or writing the design, exports or report, even with --allow-errors)\n      (a timeline feature that fails fails the run and nothing is written; --allow-errors writes anyway)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: the run names it\n       on stderr and fails, as a failed feature does; --allow-errors exits 0 anyway)\n      (a step of the script that fails stops the run, with --allow-errors too: nothing is written, and --results\n       gives {results: those of the steps before it, error: {step, command, error}}, to --json-out FILE as well)\n      (-: read the command script or recipe as JSON from stdin)\n      (--quality: how closely an STL, OBJ or 3MF --out follows curved faces, as file.export's quality: a chord of\n       2e-4, 5e-5 or 1e-5 of each body's size, never under 1 µm, default standard)\n      (--chord MM: instead of --quality, one chord tolerance in mm (0.001 to 1000) for every body in a mesh --out;\n       refused with --quality)\n      (--flat-faces compact: the faces on a plane of an STL, OBJ or 3MF --out meshed from their boundary alone, so a box is 12\n       triangles; --curved-faces chord: the curved faces refined to the chord alone, not shaped to a 25° smallest angle; as\n       file.export's flat_faces and curved_faces, default shaped for both; a --out in another format is written as before,\n       and with no mesh --out at all either is refused)\n      (--validation: when SMLib's full check runs on the features computed (diagnostics.validation), default each_feature)\n      (--param-check checks each step against its command's contract: warn reports on stderr, strict stops the run)\n      (--param NAME=EXPR sets an existing parameter as parameters.change does, before the script's own commands run and without\n       touching the file; repeat it to set several, applied in the order given. --params-file FILE.json holds {\"NAME\": \"EXPR\", ...},\n       applied before any --param. The first step that sets a parameter the script adds itself (parameters.add) takes the value\n       given instead, so a script can be a template; its later parameters.change steps still apply. A script given as --in is\n       refused. An unknown name, a missing `=` or a bad expression fails the run. Also taken by eval and snapshot)\n      (--script-relative runs command file paths from the positional script's folder; command-line file paths\n       stay relative to the caller's folder, which remains the default for scripts without this option)\n      (--timings prints {timings: [{index, command, ms}], total_ms} for a script, with --results its results too;\n       --profile adds each command's profile: {boolean_ms, tessellate_ms, other_ms}, the kernel's share)\n      (--profile also records where the time goes, SMLib's calls, kernel operations, features, commands and import stages,\n       and prints the table to stderr: count, total, self time and longest per span; --profile-out FILE writes the spans\n       as a Chrome trace for chrome://tracing or ui.perfetto.dev; SOLIDCRAFT_PROFILE=1 does the same for any command)\n";
 /// `eval`'s lines in the usage.
 const USAGE_SKILL: &str = "  solidcraft-cli skill [NAME [FILE]]\n      (the guides for AI agents that ship in this build, the ones the MCP server's skill_reference serves. An agent that\n       writes command scripts for run reads the solidcraft-modeling guide and its reference.md before its first command.\n       Alone: each guide, when to use it and its files. NAME prints that guide's SKILL.md; FILE names another of its\n       files, such as reference.md)\n";
 
 const USAGE_EVAL: &str = "  solidcraft-cli eval <script.json|design.sc|part.step> [--in design.sc|part.step] [--json-out FILE] [--allow-errors] [--fail-on-import-warnings] [--fail-on-missing-fonts] [--quiet] [--profile] [--profile-out trace.json] [--validation each_step|each_feature|off]     (alias: inspect)\n  solidcraft-cli eval --in <script.json|design.sc|part.step> [--json-out FILE]\n      (missing sketch fonts warn on stderr; --fail-on-missing-fonts exits 1 after the report, even with --allow-errors)\n      (--fail-on-import-warnings as for run, before running a script or writing a report)\n      (with both inputs, runs the positional script on --in before measuring; does not automatically save the modified design)\n      (--json-out FILE writes the JSON that run (with --results, else the measurement) and eval print to FILE instead of stdout,\n       as plain UTF-8: a shell's > can re-encode it, e.g. Windows PowerShell adds a byte-order mark)\n      (--profile, --profile-out and --validation as for run; --quiet prints no report to stdout, as for run: the exit status\n       still says whether a feature failed or a body could not be measured, and a --json-out file is still written)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: eval names it on stderr\n       and exits 1, as a failed feature does; --allow-errors exits 0 anyway)\n";
->>>>>>> nguyenhien
 /// `check`'s lines in the usage.
 const USAGE_CHECK: &str = "  solidcraft-cli check <design.sc|script.json> [--drawing ID|NAME] [--sheet ID|NAME] [--json-out FILE]\n      (Check Drawing, drawing.check, on each drawing of the design, or the one --drawing names, by id or name: prints\n       {drawings: [{id, name, check: drawing.check's reply}], findings: the total}, or writes it to --json-out FILE;\n       --sheet checks that sheet only; exits with 1 when anything is found, after the report, and on an error, with none)\n";
 /// `script`'s lines in the usage.
@@ -130,11 +105,8 @@ const USAGE_BENCH_AGENT: &str = "  solidcraft-cli bench-agent [--scale F] [--sav
 const USAGE_BENCH_ASSISTANT: &str = "  solidcraft-cli bench-assistant --connect 127.0.0.1:PORT [--token T] --base-url URL --model NAME [--tasks 1,2,5] [--repeat N] [--timeout-s 300] [--json out.json] [--markdown out.md]\n";
 /// `snapshot`'s lines in the usage.
 const USAGE_SNAPSHOT: &str = "  solidcraft-cli snapshot <script.json|design> [--in design.sc|part.step] --out shot.png [--width W] [--height H] [--view NAME | --camera JSON] [--no-grid] [--no-axes] [--transparent] [--labels bodies]\n      [--body NAME:opacity=0.3,color=#rrggbb]... [--tool NAME]... [--section z=27] [--quality coarse|normal|fine|ultra] [--supersample 1|2]\n      [--param NAME=EXPR]... [--params-file FILE.json]\n  solidcraft-cli snapshot --in <design.sc|part.step> --out shot.png ...\n      (as with run, --in starts from a design and the script runs on top of it; an option snapshot doesn't take is an error;\n       --param NAME=EXPR and --params-file FILE.json override existing parameters of the design before any script runs, without\n       touching the file, as in run and eval;\n       --view: iso, front, back, top, bottom, left, right, or the name of a view saved in the design with view.save;\n       --camera: {target: [x,y,z], yaw, pitch, distance, fov?} in mm and radians, as the MCP screenshot takes it (docs/mcp.md);\n       --no-grid and --no-axes leave the ground grid (on Z 0) and the origin's axes out of the picture;\n       --transparent: a transparent background instead of the gradient: alpha 0 where nothing is drawn,\n         the model opaque, its anti-aliased edges and see-through bodies partly so; drawn twice (over black\n         and over white), so it takes about twice as long; the grid and the axes stay unless left out;\n       --labels bodies: put body names or numbers on the model and list labelled, unlabelled and hidden bodies in the JSON reply;\n       --body: how one body is drawn, as appearance.assign takes it: opacity 0-1 (below 1 is see-through, so what is inside\n         it shows) and color #rrggbb, either or both, once per body;\n       --tool: draw this body solid in the tool colour and every other body see-through, so a cut's or a join's tool body\n         is visible inside the material it meets; NAME may also be a part inserted by parts.insert or file.insert_step, or\n         one of its placements, by the name it was given: the bodies inside it are drawn; a later --body overrides it;\n       --section: cut the model as inspect.section does, so the inside shows: z=27 (the plane through that world\n         coordinate, keeping the smaller side), add ,flip to keep the other side, or XY, XZ, YZ, or its own JSON;\n       --quality: the display quality the bodies are meshed at, as the app's setting (default normal);\n       --supersample: on a GPU, draw the picture this many times larger each way and filter it down, as the app's\n         Supersampling (default 2 on a hardware GPU, 1 on a software one; pictures use the GPU's best anti-aliasing, up to 8x))\n";
-<<<<<<< HEAD
-=======
 /// `thumbnail`'s lines in the usage.
 const USAGE_THUMBNAIL: &str = "  solidcraft-cli thumbnail <design.sc> --out picture.png\n      (writes the preview picture a save keeps in the design, without opening the design or drawing it again;\n       a design with no saved picture is an error; snapshot draws a new picture)\n";
->>>>>>> nguyenhien
 /// `render`'s lines in the usage.
 const USAGE_RENDER: &str = "  solidcraft-cli render <script.json|design> --out image.png [--setup NAME] [--width W] [--height H] [--transparent] [--overwrite] [--timeout SECONDS]\n      [--progressive] [--samples N] [--max-depth N] [--seed N] [--exposure EV] [--lighting FILE.json] [--environment FILE.json] [--tone-map reinhard|aces_fitted] [--legacy-memory-admission]\n      --legacy-memory-admission skips available-RAM checks; fixed shared/host budgets and allocation limits still apply.\n";
 /// `exec`'s lines in the usage.
@@ -151,11 +123,7 @@ const USAGE_KERNEL_CASES: &str = "  solidcraft-cli kernel-cases <case-dir>... [-
 const USAGE_FUZZ: &str =
     "  solidcraft-cli fuzz [--from N] [--count N] [--jobs J] [--timeout S] [--steps N] [--minimise] [--out DIR] [--report FILE]\n";
 /// `mcp`'s lines in the usage.
-<<<<<<< HEAD
-const USAGE_MCP: &str = "  solidcraft-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE] [--http-session-designs]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so local clients share one warm session by default; requires Authorization:\n       Bearer <token> supplied via --http-token-file / SOLIDCRAFT_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--http-session-designs with --http and --headless: start each session with a blank design, up to 8.\n       Save before closing the session or leaving it idle for an hour. Cannot use --in or --connect.)\n      (--compact, SOLIDCRAFT_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       SOLIDCRAFT_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or SOLIDCRAFT_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n      (--step-log FILE or SOLIDCRAFT_MCP_STEP_LOG=FILE: append one JSON line per step that gets a delta, or that is\n       refused while one was asked: {tool, index?, command, params, delta or error, expect?, expectation?}; local only)\n  solidcraft-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
-=======
 const USAGE_MCP: &str = "  solidcraft-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE] [--conjure [--conjure-text-only]]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE] [--http-session-designs]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so local clients share one warm session by default; requires Authorization:\n       Bearer <token> supplied via --http-token-file / SOLIDCRAFT_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--http-session-designs with --http and --headless: start each session with a blank design, up to 8.\n       Save before closing the session or leaving it idle for an hour. Cannot use --in or --connect.)\n      (--compact, SOLIDCRAFT_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, conjure_mode, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       SOLIDCRAFT_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or SOLIDCRAFT_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n      (--conjure: start in Conjure mode with automatic step deltas, isometric model\n       screenshots, invalid-solid rollback, and Conjure tools; add --conjure-text-only\n       alongside --conjure to omit automatic per-step screenshots)\n      (--step-log FILE or SOLIDCRAFT_MCP_STEP_LOG=FILE: append one JSON line per step that gets a delta, or that is\n       refused while one was asked: {tool, index?, command, params, delta or error, expect?, expectation?}; local only)\n  solidcraft-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
->>>>>>> nguyenhien
 /// The plugin operations' lines in the usage. The macro holds one text for each operation, so
 /// `plugin --help` prints both and an operation's own `--help` prints its own lines alone
 /// (#19237): what the operation does, its arguments and its exit codes.
@@ -213,10 +181,7 @@ const COMMANDS: &[Command] = &[
     Command { name: "bench-agent", usage: USAGE_BENCH_AGENT, listed: true },
     Command { name: "bench-assistant", usage: USAGE_BENCH_ASSISTANT, listed: true },
     Command { name: "snapshot", usage: USAGE_SNAPSHOT, listed: true },
-<<<<<<< HEAD
-=======
     Command { name: "thumbnail", usage: USAGE_THUMBNAIL, listed: true },
->>>>>>> nguyenhien
     Command { name: "render", usage: USAGE_RENDER, listed: true },
     Command { name: "exec", usage: USAGE_EXEC, listed: true },
     Command { name: "commands", usage: USAGE_COMMANDS, listed: true },
@@ -572,10 +537,7 @@ fn run_command(args: &[String]) -> Result<(), String> {
         Some("textconv") => textconv::run(&args[1..]),
         Some("export-snapshot") => cmd_export_snapshot(&args[1..]),
         Some("snapshot") => cmd_snapshot(&args[1..]),
-<<<<<<< HEAD
-=======
         Some("thumbnail") => thumbnail::run(&args[1..]),
->>>>>>> nguyenhien
         Some("render") => render::run(&args[1..]),
         Some("exec") => cmd_exec(&args[1..]),
         Some("gpu") => cmd_gpu(&args[1..]),
@@ -604,12 +566,8 @@ fn run_command(args: &[String]) -> Result<(), String> {
         Some("licences" | "licenses") => {
             // Written, not print!ed: a closed pipe (`| head`) is not a crash.
             use std::io::Write as _;
-<<<<<<< HEAD
-            let _ = std::io::stdout().lock().write_all(solidcraft_engine::licences::all().as_bytes());
-=======
             let text = solidcraft_engine::licences::all().map_err(|e| e.to_string())?;
             let _ = std::io::stdout().lock().write_all(text.as_bytes());
->>>>>>> nguyenhien
             Ok(())
         }
         // Hidden, for the kill-mid-save test: save a large design over and over.
@@ -944,26 +902,6 @@ fn read_input(path: &str, InputOptions { check, validation, fail_on_import_warni
     }
     let bytes = solidcraft_engine::io::limits::read(path, solidcraft_engine::io::limits::Kind::Design).map_err(|e| format!("{path}: {e}"))?;
     if solidcraft_engine::io::is_design_container(&bytes) {
-<<<<<<< HEAD
-        // As Open (and `bench-open`) reads it: with the model the file keeps, so a design saved
-        // with its model is not evaluated again (a 226-feature design took two minutes to open
-        // for a one-line export). The model is taken only when every feature's fingerprint
-        // matches; otherwise the timeline is evaluated as before.
-        // A file with provenance gives no model: it is evaluated from its timeline, never from a
-        // cache the signature does not cover (as `doc.open`). Read from the bytes already read, so
-        // the model and that decision come from one file.
-        let (doc, saved) = solidcraft_engine::io::read_design_with_model(&bytes).map_err(|e| format!("{path}: {e}"))?;
-        // `--profile` (or SOLIDCRAFT_PROFILE) records the evaluation, as before the model was taken.
-        // Asked of this command, not read off the process-wide profiler, which a kernel case
-        // running beside it switches on too.
-        let saved = if profiling::asked() { None } else { saved };
-        for warning in
-            solidcraft_engine::cmd::component_link_open_warning(&doc, path).into_iter().chain(doc.newer_file.iter().flat_map(|file| file.warnings()))
-        {
-            warn(&warning);
-        }
-        let mut session = Session::opened_at_validating(doc, saved.as_ref(), Some(path), validation);
-=======
         // Only this command's profiling request disables reuse. A kernel case running
         // beside it can also switch on the process-wide profiler.
         let (mut session, warnings) =
@@ -971,30 +909,20 @@ fn read_input(path: &str, InputOptions { check, validation, fail_on_import_warni
         for warning in warnings {
             warn(&warning);
         }
->>>>>>> nguyenhien
         // As a window's `doc.open` sets it: the file's stamp, so `doc.info`'s `disk` says what
         // was read from the file, on the command line as in the window (#30605).
         session.disk = solidcraft_engine::io::design_lock::stamp(path);
         session.param_check = check;
         return Ok(session);
     }
-<<<<<<< HEAD
-    let v: Value = serde_json::from_slice(&bytes).map_err(|e| format!("{path}: {e}"))?;
-    if v.get("format").and_then(Value::as_str).is_some_and(|f| solidcraft_engine::doc::format::version_of(f).is_some()) {
-=======
     if says_design(&bytes).map_err(|e| format!("{path}: {e}"))? {
->>>>>>> nguyenhien
         let opened = s.execute("doc.open", &json!({"path": path})).map_err(|e| e.to_string())?;
         for warning in opened["warnings"].as_array().into_iter().flatten().filter_map(Value::as_str) {
             warn(warning);
         }
     } else {
         script_path(path)?;
-<<<<<<< HEAD
-        let script = script_of(v)?;
-=======
         let script = script_of(serde_json::from_slice(&bytes).map_err(|e| format!("{path}: {e}"))?)?;
->>>>>>> nguyenhien
         run_script_warning(&mut s, path, &script)?;
     }
     Ok(s)
@@ -1157,10 +1085,7 @@ fn positional_index(args: &[String]) -> Option<usize> {
                     | "--profile"
                     | "--allow-errors"
                     | "--fail-on-import-warnings"
-<<<<<<< HEAD
-=======
                     | "--fail-on-missing-fonts"
->>>>>>> nguyenhien
                     | "--no-grid"
                     | "--no-axes"
                     | "--schemas"
@@ -1210,10 +1135,6 @@ fn is_script(path: &str) -> bool {
     if solidcraft_engine::io::is_design_container(&bytes) {
         return false;
     }
-<<<<<<< HEAD
-    serde_json::from_slice::<Value>(&bytes)
-        .is_ok_and(|v| !v.get("format").and_then(Value::as_str).is_some_and(|f| solidcraft_engine::doc::format::version_of(f).is_some()))
-=======
     says_design(&bytes).is_ok_and(|design| !design)
 }
 
@@ -1277,7 +1198,6 @@ fn says_design(bytes: &[u8]) -> serde_json::Result<bool> {
     let format = Format { top: true }.deserialize(&mut json)?;
     json.end()?;
     Ok(format.is_some_and(|f| solidcraft_engine::doc::format::version_of(&f).is_some()))
->>>>>>> nguyenhien
 }
 
 /// `--json-out FILE`: where the JSON a command prints goes instead of stdout.
@@ -1339,9 +1259,6 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
             "--param",
             "--params-file",
         ],
-<<<<<<< HEAD
-        &["--quiet", "--results", "--timings", "--profile", "--allow-errors", "--fail-on-import-warnings", "--script-relative"],
-=======
         &[
             "--quiet",
             "--results",
@@ -1352,7 +1269,6 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
             "--fail-on-missing-fonts",
             "--script-relative",
         ],
->>>>>>> nguyenhien
         true,
     )?;
     let validation = validation_flag("run", args)?;
@@ -1441,10 +1357,7 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     // The checks of what the script imported end before anything is checked, written or
     // measured, as those of the design it opened did (`load_with`).
     settle_import_checks(&mut s);
-<<<<<<< HEAD
-=======
     check_sketch_fonts(&s, args)?;
->>>>>>> nguyenhien
     // A feature that fails leaves the bodies as they were before it (a parameter change can
     // break a feature without failing the command that made it): writing them would hand out
     // the wrong part with success, so fail the run unless asked to write it anyway.
@@ -1814,11 +1727,7 @@ fn export_face_modes<'a>(cmd: &str, args: &'a [String]) -> Result<Vec<(&'static 
 /// files `flat_faces` and `curved_faces` apply to.
 fn writes_mesh(out: &str) -> bool {
     use solidcraft_engine::io::Format;
-<<<<<<< HEAD
-    matches!(Format::from_name(out), Ok(Format::StlBinary | Format::StlAscii | Format::ThreeMf | Format::ThreeMfTagged | Format::Obj))
-=======
     Format::from_name(out).is_ok_and(|f| f.takes("flat_faces"))
->>>>>>> nguyenhien
 }
 
 /// `--validation MODE` (`diagnostics.validation`): the default, each_feature, when not given.
@@ -2025,8 +1934,6 @@ fn with_schemas(s: &mut Session, list: Value) -> Result<Value, String> {
     Ok(Value::Array(out))
 }
 
-<<<<<<< HEAD
-=======
 /// Only recheck fonts on sketches with a warning. The same lookup as the sketch distinguishes
 /// a missing face from a missing glyph or a lost projection without parsing the warning text.
 fn check_sketch_fonts(s: &Session, args: &[String]) -> Result<(), String> {
@@ -2052,7 +1959,6 @@ fn check_sketch_fonts(s: &Session, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// Runs `solidcraft-cli eval` (and its `inspect` alias), opening the input design or script with the requested `--validation` mode and reporting both `inspect.measure` and `document.inspect`.
 fn cmd_eval(args: &[String]) -> Result<(), String> {
     let json_out = json_out(args)?;
@@ -2060,11 +1966,7 @@ fn cmd_eval(args: &[String]) -> Result<(), String> {
         "eval",
         args,
         &["--in", "--json-out", "--profile-out", "--validation", "--param", "--params-file"],
-<<<<<<< HEAD
-        &["--profile", "--allow-errors", "--fail-on-import-warnings", "--quiet"],
-=======
         &["--profile", "--allow-errors", "--fail-on-import-warnings", "--fail-on-missing-fonts", "--quiet"],
->>>>>>> nguyenhien
         true,
     )?;
     let validation = validation_flag("eval", args)?;
@@ -2101,10 +2003,7 @@ fn cmd_eval(args: &[String]) -> Result<(), String> {
     if json_out.is_some() || !args.iter().any(|a| a == "--quiet") {
         print_json(&out, json_out)?;
     }
-<<<<<<< HEAD
-=======
     check_sketch_fonts(&s, args)?;
->>>>>>> nguyenhien
     // The report shows a failing feature in `timeline[].error` and a body the kernel can't measure
     // in `bodies[].error`; the exit status says so too, as `run`'s does, so a script that checks
     // only the status doesn't take a broken rebuild for a good one. `--allow-errors` keeps status 0
@@ -2310,13 +2209,10 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
         return Err(usage());
     }
     let out = flag(args, "--out").ok_or("snapshot needs --out FILE.png")?;
-<<<<<<< HEAD
-=======
     // The picture is always a PNG: any other name would hold PNG bytes under the wrong extension.
     if !std::path::Path::new(out).extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) {
         return Err(format!("snapshot: --out must be a .png file, not `{out}`: the picture is always a PNG"));
     }
->>>>>>> nguyenhien
     let label_bodies = match flag(args, "--labels") {
         Some("bodies") => true,
         Some(mode) => return Err(format!("snapshot: --labels must be `bodies`, not `{mode}`")),
@@ -2396,11 +2292,7 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
     } else {
         (capture::png(&scene, &cam, w, h)?, None)
     };
-<<<<<<< HEAD
-    std::fs::write(out, &png.bytes).map_err(|e| format!("{out}: {e}"))?;
-=======
     write_picture(out, &png.bytes)?;
->>>>>>> nguyenhien
     let mut reply = json!({"path": out, "width": w, "height": h, "bytes": png.bytes.len(), "renderer": png.renderer});
     if let Some(labels) = labels {
         labels.write_to(&mut reply);
@@ -2412,8 +2304,6 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
     print_line(&pretty(&reply))
 }
 
-<<<<<<< HEAD
-=======
 /// Write a picture or an icon as the exporters write their files: after the scope check and through the
 /// atomic writer, so a full disk or a crash leaves the file that was there whole, not empty.
 fn write_picture(out: &str, bytes: &[u8]) -> Result<(), String> {
@@ -2425,14 +2315,10 @@ fn write_picture(out: &str, bytes: &[u8]) -> Result<(), String> {
 const ICON_MIN_SIZE: usize = 8;
 const ICON_MAX_SIZE: usize = 2048;
 
->>>>>>> nguyenhien
 /// The app icon: the SolidCraft logo, drawn in code on a transparent background
 /// (so packages need no committed image). `.ico` holds the Windows sizes as PNGs.
 fn cmd_icon(args: &[String]) -> Result<(), String> {
     let out = flag(args, "--out").ok_or("icon needs --out FILE.png or FILE.ico")?;
-<<<<<<< HEAD
-    let size: usize = flag(args, "--size").and_then(|x| x.parse().ok()).unwrap_or(256).clamp(8, 2048);
-=======
     let size: usize = match flag(args, "--size") {
         Some(raw) => raw
             .parse::<usize>()
@@ -2441,7 +2327,6 @@ fn cmd_icon(args: &[String]) -> Result<(), String> {
             .ok_or_else(|| format!("icon: --size must be a whole number of pixels from {ICON_MIN_SIZE} to {ICON_MAX_SIZE}, not `{raw}`"))?,
         None => 256,
     };
->>>>>>> nguyenhien
     let bytes = if out.to_ascii_lowercase().ends_with(".ico") {
         let pngs: Vec<(usize, Vec<u8>)> =
             [16, 20, 24, 32, 40, 48, 64, 128, 256].into_iter().map(|s| icon_png(s).map(|p| (s, p))).collect::<Result<_, _>>()?;
@@ -2449,11 +2334,7 @@ fn cmd_icon(args: &[String]) -> Result<(), String> {
     } else {
         icon_png(size)?
     };
-<<<<<<< HEAD
-    std::fs::write(out, &bytes).map_err(|e| format!("{out}: {e}"))?;
-=======
     write_picture(out, &bytes)?;
->>>>>>> nguyenhien
     print_line(&pretty(&json!({"path": out, "bytes": bytes.len()})))
 }
 
@@ -2577,11 +2458,8 @@ const MCP_SWITCH_FLAGS: &[&str] = &[
     solidcraft_mcp::STRUCTURED_FLAG,
     solidcraft_mcp::ALL_TOOLS_FLAG,
     solidcraft_mcp::STEP_MODE_FLAG,
-<<<<<<< HEAD
-=======
     solidcraft_mcp::CONJURE_FLAG,
     solidcraft_mcp::CONJURE_TEXT_ONLY_FLAG,
->>>>>>> nguyenhien
 ];
 
 struct McpHttpArgs {
@@ -2670,8 +2548,6 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
     if render_gpu && flag(args, "--connect").is_some() {
         return Err("mcp: --render-gpu installs a headless image host; a connected application owns its own device".into());
     }
-<<<<<<< HEAD
-=======
     if let Some(addr) = flag(args, "--connect") {
         if !addr.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).is_some_and(|p| p != 0) {
             return Err(format!("mcp: --connect wants HOST:PORT, such as 127.0.0.1:7878, not `{addr}`"));
@@ -2681,21 +2557,17 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
             return Err(format!("mcp: --connect only connects to this machine: {why}"));
         }
     }
->>>>>>> nguyenhien
     install_renderer();
     let options = solidcraft_mcp::Options::from_args_and_env(args).map_err(|e| format!("mcp: {e}"))?;
     if options.compact {
         solidcraft_engine::note!("solidcraft mcp: compact output (inspect_design summarises sketches; tool JSON is not pretty-printed)");
     }
-<<<<<<< HEAD
-=======
     if options.conjure {
         let mode = if options.conjure_text_only { "text-only" } else { "visual + numeric" };
         solidcraft_engine::note!(
             "solidcraft mcp: Conjure mode ({mode}: auto step delta, auto-rollback on broken solids, capture_views, cross_section, compare_picture, finalize_part)"
         );
     }
->>>>>>> nguyenhien
     let allowed: Vec<std::path::PathBuf> = flags(args, "--allow-path").into_iter().map(std::path::PathBuf::from).collect();
     let scope = (!args.iter().any(|a| a == "--allow-any-path")).then(|| solidcraft_mcp::agent_scope(allowed.iter().cloned()));
     if let Some(s) = &scope {
@@ -3092,11 +2964,6 @@ mod tests {
 
     use super::{
         MCP_SWITCH_FLAGS, MCP_VALUED_FLAGS, SCRIPT_ON_A_DESIGN, eval_problems, export_chord, known_args, measure_ok, one_positional, parse_exec_args,
-<<<<<<< HEAD
-        parse_mcp_http_args, read_session, skipped_body_lines,
-    };
-
-=======
         parse_mcp_http_args, read_session, says_design, skipped_body_lines,
     };
 
@@ -3131,7 +2998,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// An argument that is not valid Unicode is refused, by name, never a crash (`std::env::args`
     /// panics on it) and never read with `�` in its bad part, which as a file to write would be
     /// another file. Arguments that are all Unicode are read as given.
@@ -3219,8 +3085,6 @@ mod tests {
         assert_eq!(volume(&s).to_bits(), volume(&built).to_bits());
     }
 
-<<<<<<< HEAD
-=======
     /// With no model in the file, the first `--in` evaluates it. Later runs and
     /// `doc.open` can take that evaluation without changing the source file (#29965).
     #[test]
@@ -3251,7 +3115,6 @@ mod tests {
         assert!(open().model.recomputed > 0, "profiling still measures the rebuild");
     }
 
->>>>>>> nguyenhien
     /// A STEP file loads with SMLib's check of its parts ended, so `eval` reports what the check
     /// found every run, not only when the check ended before the report was written (#5727).
     #[test]
@@ -3507,8 +3370,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn mcp_connect_refuses_another_machine_before_connecting() {
         for addr in ["example.com:7878", "192.168.1.10:7878", "[2001:db8::1]:7878", "0.0.0.0:7878"] {
             let err = crate::cmd_mcp(&strs(&["--connect", addr])).unwrap_err();
@@ -3522,7 +3383,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn export_chord_validates_bounds_and_duplicates() {
         assert_eq!(export_chord("run", &strs(&[])).unwrap(), None);
         assert_eq!(export_chord("run", &strs(&["--chord", "0.05"])).unwrap(), Some(0.05));

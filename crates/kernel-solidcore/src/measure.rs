@@ -446,8 +446,6 @@ mod tests {
         assert!(crate::pull_side::faces_on_pull_plane(&holed, &none).is_err());
     }
 
-<<<<<<< HEAD
-=======
     /// Whether a face's normals turn past an angle, through the adapter (#35612): the loft of
     /// #35612's issue, between ellipses 30 × 20 at x = 0 and 20 × 12 at x = 100 (each four
     /// quarter conics, as a sketch's ellipse goes to the loft), pulled along +y. Its side (one
@@ -492,7 +490,6 @@ mod tests {
         assert!(crate::pull_side::normals_past(&body, &faces, &pull, 4.0).is_err());
     }
 
->>>>>>> nguyenhien
     /// A body's exact box is measured once and its clones share it; a moved copy is a new body
     /// and measures its own.
     #[test]
@@ -1131,8 +1128,6 @@ mod tests {
         let joined = crate::union_apart(&rows[..15]).unwrap().expect("rows apart");
         assert_eq!(joined.lumps().map_or(0, |l| l.len()), 15);
     }
-<<<<<<< HEAD
-=======
 
     /// #35280: `merged_topology` (which feeds `inspect.measure` top-level counts and `face_types`)
     /// must not drop small real features or weld their distinct vertices because the rest of the
@@ -1166,5 +1161,4 @@ mod tests {
         assert_eq!((m.merged.faces, m.merged.edges, m.merged.vertices), (6, 12, 8), "merged loft counts: {:?}", m.merged);
         assert_eq!(m.merged.face_types.get("plane").copied(), Some(6), "loft plane count: {:?}", m.merged.face_types);
     }
->>>>>>> nguyenhien
 }

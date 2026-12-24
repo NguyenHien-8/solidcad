@@ -1,25 +1,13 @@
 //! Selection and move interaction on a drawing sheet. What is selected is the session's
 //! selection (`Sel::Drawing`), picked with the same click, Shift/Ctrl and box rules as the model,
 //! so Delete, Escape and Select All work on it through the shared paths.
-<<<<<<< HEAD
-=======
 use std::collections::{BTreeMap, BTreeSet};
 
->>>>>>> nguyenhien
 use cad_values::Vec2;
 use egui::{Align2, PointerButton, Rect, Stroke, pos2};
 use serde_json::json;
 use solidcraft_engine::{
     Sel,
-<<<<<<< HEAD
-    doc::{drawing::Drawing, ids::encode},
-    drawing_scene::{self, BalloonState, CentreState, SheetObject},
-    geom::{Aabb2, paper::ObjectKind},
-};
-use solidcraft_theme::Tokens;
-
-use super::{HOVER_BAND, OnScreen};
-=======
     cmd::DimensionDrag,
     doc::{drawing::Drawing, ids::encode},
     drawing_scene::{self, BalloonState, CentreState, SheetObject},
@@ -29,7 +17,6 @@ use solidcraft_theme::Tokens;
 
 use super::{HOVER_BAND, Marks, OnScreen, text_snap::TextSnap};
 use crate::drawing_workspace::edge_pick::RELAYOUT_PX;
->>>>>>> nguyenhien
 use crate::{SolveApp, drawing_workspace};
 
 #[derive(Default)]
@@ -42,8 +29,6 @@ pub(super) struct State {
     /// The box round a dimension's text on paper, as of a revision: looked up once while the
     /// pointer stays over that dimension with the Dimension tool in hand ([`over_text`]).
     text_box: Option<(u64, u64, Vec<Aabb2>)>,
-<<<<<<< HEAD
-=======
     /// The dimensions a sheet drag lays out where they go ([`live_dimensions`]), kept between frames.
     live: Vec<Live>,
     /// Where the text of the one dimension being dragged snaps.
@@ -117,7 +102,6 @@ pub(super) mod inspects {
     pub(crate) fn take() -> usize {
         RUN.with(|run| run.replace(0))
     }
->>>>>>> nguyenhien
 }
 
 #[derive(Clone, Copy)]
@@ -185,8 +169,6 @@ fn origin(app: &SolveApp, response: &egui::Response, at: OnScreen, objects: &[Sh
     Some((view_at(objects, pointer, at)?, pointer))
 }
 
-<<<<<<< HEAD
-=======
 // As in navigation::handle, a latched tool takes precedence over a mapped left
 // drag. Orbit can stay latched after leaving Design and permits sheet edits.
 fn camera_drag(app: &SolveApp) -> bool {
@@ -194,7 +176,6 @@ fn camera_drag(app: &SolveApp) -> bool {
     matches!(app.viewport.nav.or(app.viewport.primary_nav), Some(NavMode::Pan | NavMode::Zoom))
 }
 
->>>>>>> nguyenhien
 pub(super) fn owns_drag(
     app: &SolveApp,
     response: &egui::Response,
@@ -208,11 +189,7 @@ pub(super) fn owns_drag(
     // With the Dimension tool in hand what is placed on the sheet still drags, as a sketch's
     // dimension text does; a view does not.
     let tool = drawing_workspace::placing_dimension(app);
-<<<<<<< HEAD
-    !matches!(app.viewport.nav, Some(crate::viewport::NavMode::Pan | crate::viewport::NavMode::Zoom))
-=======
     !camera_drag(app)
->>>>>>> nguyenhien
         && !drawing_workspace::placing_view(app)
         && !drawing_workspace::placing_note(app)
         && !drawing_workspace::placing_balloon(app)
@@ -266,24 +243,6 @@ pub(super) fn placed(kind: ObjectKind) -> bool {
     )
 }
 
-<<<<<<< HEAD
-/// Start a drag of `items` on `drawing`'s sheet from the pointer at `pointer` on paper. It shows
-/// where they go and moves them once, on release, as a view's drag does: a move every frame
-/// rebuilt the sheet every frame (#30731).
-///
-/// The one exception: a drag with a dimension's text in it, alone or in a selection, still moves
-/// as the pointer goes. Moving that text lays the dimension's lines out again, and the engine can't
-/// yet lay out one dimension at a new place for a preview. When it can, this branch goes.
-fn begin_sheet_drag(app: &SolveApp, drawing: &Drawing, items: Vec<(crate::dim_view::Dragged, Vec2)>, pointer: Vec2) {
-    let dimension = items.iter().any(|(item, _)| matches!(item, crate::dim_view::Dragged::Drawing(id) if drawing.dimension(*id).is_some()));
-    if dimension {
-        crate::dim_view::begin_group_drag(app, items, pointer);
-    } else {
-        crate::dim_view::begin_preview_drag(app, items, pointer);
-    }
-}
-
-=======
 /// The dimensions among `items` that a sheet drag by `way` lays out where they go, each alone
 /// ([`DimensionDrag`]): every dragged dimension but one whose view moves too, dragged or lined up with
 /// a dragged view that follows it ([`views_moved`]). That one goes with its view as it is, as
@@ -387,7 +346,6 @@ pub(super) fn balloon_arrow(drawing: &Drawing, groups: &[(Vec2, Vec<u64>)], id: 
     Some([tip + shift(balloon.view), head + shift(id)])
 }
 
->>>>>>> nguyenhien
 /// What a drag from `hit` moves.
 fn dragged(hit: &drawing_scene::Hit) -> crate::dim_view::Dragged {
     match hit.kind {
@@ -433,11 +391,8 @@ pub(super) fn over_text(app: &mut SolveApp, id: u64, point: Vec2, band: f64) -> 
     let kept = app.drawing_workspace.page.view_tools.text_box.take().filter(|(of, at, _)| *of == id && *at == revision);
     let (.., texts) = kept.unwrap_or_else(|| {
         // Each of its texts' boxes: a chain has one for each member.
-<<<<<<< HEAD
-=======
         #[cfg(test)]
         inspects::count();
->>>>>>> nguyenhien
         let read = app.run("drawing.dimension.inspect", json!({"dimension": encode(id)})).ok();
         let boxes = read.as_ref().and_then(|read| read["layout"]["text_boxes"].as_array()).into_iter().flatten();
         let texts = boxes
@@ -457,10 +412,7 @@ pub(super) fn over_text(app: &mut SolveApp, id: u64, point: Vec2, band: f64) -> 
 /// Cancel a view's drag; the selection stays (Escape clears it next).
 pub(super) fn clear(app: &mut SolveApp) -> bool {
     let tools = &mut app.drawing_workspace.page.view_tools;
-<<<<<<< HEAD
-=======
     tools.snap = None;
->>>>>>> nguyenhien
     let region = tools.region.take().is_some();
     tools.drag.take().is_some() || region
 }
@@ -568,8 +520,6 @@ impl Canvas<'_> {
             .is_some_and(|(hit, pointer)| !super::detail_region::is_outline(self.objects, &hit, pointer, HOVER_BAND / self.at.scale))
     }
 
-<<<<<<< HEAD
-=======
     /// Starts a sheet drag of `items` from `pointer`, shown where it goes. A drag that holds a dimension
     /// laid out alone ([`live_dimensions`]) doesn't move it while the pointer rests: what it shows is
     /// already the dimension's own layout, and each rest's move would lay the whole sheet out again.
@@ -579,15 +529,11 @@ impl Canvas<'_> {
         crate::dim_view::begin_preview_drag(app, items, pointer, rests);
     }
 
->>>>>>> nguyenhien
     pub(super) fn show(self, app: &mut SolveApp, ui: &mut egui::Ui, placing: bool) {
         if !self.interactive {
             app.drawing_workspace.page.view_tools.drag = None;
             app.drawing_workspace.page.view_tools.region = None;
-<<<<<<< HEAD
-=======
             app.drawing_workspace.page.view_tools.live.clear();
->>>>>>> nguyenhien
             app.drawing_workspace.page.view_tools.centre = None;
             return;
         }
@@ -597,18 +543,11 @@ impl Canvas<'_> {
             crate::tool_modifiers::selection_click(crate::tool_modifiers::Held::from_modifiers(mods), app.preferences.selection_shift_add_only);
         // The Dimension tool leaves what is placed on the sheet draggable, as the sketch's does.
         let tool = placing && drawing_workspace::placing_dimension(app);
-<<<<<<< HEAD
-        let navigating = matches!(app.viewport.nav, Some(crate::viewport::NavMode::Pan | crate::viewport::NavMode::Zoom));
-        if navigating {
-            state.drag = None;
-            state.region = None;
-=======
         let navigating = camera_drag(app);
         if navigating {
             state.drag = None;
             state.region = None;
             state.snap = None;
->>>>>>> nguyenhien
             state.centre = None;
             if dragging_dimension() {
                 crate::dim_view::drag_end();
@@ -653,11 +592,7 @@ impl Canvas<'_> {
         {
             // Dragging a sole-selected balloon's leader arrow tip repositions the tip
             // independently of the balloon head, in mm from its view's centre, in one undo step.
-<<<<<<< HEAD
-            begin_sheet_drag(app, self.drawing, vec![(crate::dim_view::Dragged::BalloonTip(balloon_id), tip_mm - view_centre)], pointer);
-=======
             self.begin_preview(app, vec![(crate::dim_view::Dragged::BalloonTip(balloon_id), tip_mm - view_centre)], pointer);
->>>>>>> nguyenhien
         } else if !navigating
             && !tool
             && self.response.drag_started_by(PointerButton::Primary)
@@ -666,12 +601,8 @@ impl Canvas<'_> {
         {
             // A drag from one of several selected things moves them all together by the pointer's
             // way, as a sketch drags its selected geometry: one undo step.
-<<<<<<< HEAD
-            begin_sheet_drag(app, self.drawing, items, pointer);
-=======
             state.snap = None;
             self.begin_preview(app, items, pointer);
->>>>>>> nguyenhien
         } else if !navigating
             && self.response.drag_started_by(PointerButton::Primary)
             && let Some((hit, pointer)) = placed_origin(app, self.response, self.at, self.objects)
@@ -683,13 +614,9 @@ impl Canvas<'_> {
             if self.drawing.has_object(hit.object) && !selected(app, self.drawing.id).contains(&hit.object) {
                 crate::viewport::select(app, Some(pick(self.drawing.id, hit.object)), false, false);
             }
-<<<<<<< HEAD
-            begin_sheet_drag(app, self.drawing, vec![(dragged(&hit), Vec2::ZERO)], pointer);
-=======
             // One dimension's text snaps as it goes ([`TextSnap`]).
             state.snap = (hit.kind == ObjectKind::Dimension).then(|| TextSnap::ask(app, hit.object, pointer, Vec2::ZERO)).flatten();
             self.begin_preview(app, vec![(dragged(&hit), Vec2::ZERO)], pointer);
->>>>>>> nguyenhien
         } else if tool {
             // Nothing else of the sheet's own with the tool in hand: its clicks are picks.
             state.drag = None;
@@ -730,26 +657,14 @@ impl Canvas<'_> {
         }
         if dragging_dimension() {
             if crate::dim_view::preview().is_some() && ui.input(|input| input.key_pressed(egui::Key::Escape)) {
-<<<<<<< HEAD
-                // Esc leaves what the drag moves where it was before the drag.
-=======
                 // Esc leaves what the drag moves where it was before the drag. This frame's sheet left
                 // the dimensions laid out alone out: they show where they are.
                 self.paint_live(app, &mut state.live, Vec2::ZERO);
->>>>>>> nguyenhien
                 crate::dim_view::drag_cancel(app);
             } else {
                 if let Some(pointer) = self.response.interact_pointer_pos()
                     && (self.response.dragged_by(PointerButton::Primary) || self.response.drag_stopped())
                 {
-<<<<<<< HEAD
-                    crate::dim_view::drag_to(app, self.at.paper(pointer));
-                }
-                if self.response.drag_stopped() || !ui.input(|input| input.pointer.primary_down()) {
-                    crate::dim_view::drag_finish(app);
-                } else if let Some((items, way, whole)) = crate::dim_view::preview() {
-                    self.preview_placed(app, &items, way, whole);
-=======
                     let paper = self.at.paper(pointer);
                     let free = ui.input(|input| input.modifiers.alt);
                     let to = state.snap.as_mut().map_or(paper, |snap| snap.pointer(paper, self.at, free));
@@ -784,7 +699,6 @@ impl Canvas<'_> {
                     crate::dim_view::drag_finish(app);
                 } else if let Some((items, way, whole)) = crate::dim_view::preview() {
                     self.preview_placed(app, &mut state.live, &items, way, whole);
->>>>>>> nguyenhien
                 }
             }
         } else if let Some(drag) = state.drag {
@@ -807,12 +721,9 @@ impl Canvas<'_> {
                 state.drag = None;
             }
         }
-<<<<<<< HEAD
-=======
         if crate::dim_view::preview().is_none() {
             state.live.clear();
         }
->>>>>>> nguyenhien
         app.drawing_workspace.page.view_tools = state;
     }
 
@@ -840,22 +751,6 @@ impl Canvas<'_> {
     }
 
     /// Where a sheet drag shown as a preview puts what it moves, as [`Self::preview`] shows a view's:
-<<<<<<< HEAD
-    /// each thing's own marks moved by `way`, in the accent colour. A balloon's arrow still ends on
-    /// its tip, and a dragged tip's arrow still starts at its balloon: a line shows each.
-    fn preview_placed(&self, app: &SolveApp, items: &[(crate::dim_view::Dragged, Vec2)], way: Vec2, whole: Vec2) {
-        use crate::dim_view::Dragged;
-        let t = Tokens::get();
-        let page = &app.drawing_workspace.page;
-        let owners: Vec<u64> = items.iter().filter_map(|(item, _)| if let Dragged::Drawing(id) = item { Some(*id) } else { None }).collect();
-        let labels: Vec<u64> = items.iter().filter_map(|(item, _)| if let Dragged::Label(view) = item { Some(*view) } else { None }).collect();
-        if let Some(marks) = &page.marks {
-            let shifted = OnScreen { target: self.at.target - way, ..self.at };
-            let ppp = self.painter.ctx().pixels_per_point();
-            let visible = shifted.visible(self.painter.clip_rect());
-            marks.paint_dragged(self.painter, &shifted, visible, ppp, &page.pictures, self.objects, &owners, &labels, t.accent);
-        }
-=======
     /// each thing's own marks moved as far as the move on release moves it ([`preview_moves`]), in the
     /// accent colour, but a dimension whose view stays laid out where it goes ([`Self::paint_live`]):
     /// its lines run from what it measures, which stays. A balloon's arrow still ends on its tip, and a
@@ -884,7 +779,6 @@ impl Canvas<'_> {
             marks.keep_dragged_groups(groups.len());
         }
         self.paint_live(app, live, way);
->>>>>>> nguyenhien
         let arrow = Stroke::new(1.0, t.accent);
         let balloon = |id: u64| {
             let balloon = self.drawing.balloons.by_id(id)?;
@@ -895,13 +789,8 @@ impl Canvas<'_> {
             match item {
                 Dragged::Drawing(id) => {
                     let tip = self.balloons.iter().find(|state| state.balloon == *id).and_then(|state| state.tip_mm);
-<<<<<<< HEAD
-                    if let (Some((_, at)), Some(tip)) = (balloon(*id), tip) {
-                        self.painter.line_segment([self.at.screen(tip), self.at.screen(at + way)], arrow);
-=======
                     if let Some([tip, head]) = tip.and_then(|tip| balloon_arrow(self.drawing, &groups, *id, tip)) {
                         self.painter.line_segment([self.at.screen(tip), self.at.screen(head)], arrow);
->>>>>>> nguyenhien
                     }
                 }
                 // `from` is where the tip was when the drag began, before any of the way moved: the
@@ -918,8 +807,6 @@ impl Canvas<'_> {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Each dimension of `live` laid out where `way` puts it, in the accent: what the release draws
     /// there, at the sheet's tolerance. Laid out again only once the pointer has gone a point past
     /// where it was last laid out for ([`RELAYOUT_PX`], as the Dimension tool's preview is), or the
@@ -952,7 +839,6 @@ impl Canvas<'_> {
         }
     }
 
->>>>>>> nguyenhien
     fn preview(&self, app: &SolveApp, drag: Drag, to: Vec2, cursor: Vec2) {
         let mut draft = self.drawing.clone();
         let Ok(moved) = draft.move_view(drag.view, to, false) else { return };

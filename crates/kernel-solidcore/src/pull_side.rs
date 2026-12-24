@@ -7,11 +7,7 @@
 use solidcore_ops::face_surface::Analytic;
 use solidcore_ops::pull_side as ps;
 use solidcore_record::Vec3;
-<<<<<<< HEAD
-use solidcraft_kernel_api::pull_side::{Catch, FaceFacts, Lie, PlaneFaces, Pull, Shape, Tangent};
-=======
 use solidcraft_kernel_api::pull_side::{Catch, FaceFacts, Lie, NormalsPast, PlaneFaces, Pull, Shape, Tangent};
->>>>>>> nguyenhien
 
 use crate::{Body, FaceSurface, KernelError, Result};
 
@@ -98,8 +94,6 @@ pub fn faces_on_pull_plane(b: &Body, pull: &Pull) -> Result<PlaneFaces> {
     let faces = on.faces.ok_or_else(|| KernelError::Invalid("pull side: a pull with no direction".into()))?;
     Ok(PlaneFaces { count: faces.count(), along: faces.along, against: faces.against })
 }
-<<<<<<< HEAD
-=======
 
 /// Whether each face of `b` in `faces` (record face indices) has an outward normal that turns
 /// more than `angle` (radians) from `pull`'s direction anywhere on it, in order: solidcore's
@@ -123,4 +117,3 @@ pub fn normals_past(b: &Body, faces: &[usize], pull: &Pull, angle: f64) -> Resul
         })
         .collect())
 }
->>>>>>> nguyenhien

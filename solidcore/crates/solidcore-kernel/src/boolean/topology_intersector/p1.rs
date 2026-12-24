@@ -323,8 +323,6 @@ pub(super) fn contains<O: PartialEq>(list: &[O], item: &O) -> bool {
     list.iter().any(|x| x == item)
 }
 
-<<<<<<< HEAD
-=======
 /// Update `processed_faces` when `del_face` is merged into `sav_face`: replace the first
 /// occurrence of `del_face` (if present) with `sav_face`, then append `sav_face`. Backed by
 /// `positions` (`face -> sorted indices`) so lookup stays O(log P) while preserving exact
@@ -353,7 +351,6 @@ fn record_coincident_survivor<O: Ord + Copy>(
     positions.entry(sav_face).or_default().insert(push_pos);
 }
 
->>>>>>> nguyenhien
 /// `SmTArray::AddUnique`.
 pub(super) fn add_unique<O: PartialEq>(list: &mut Vec<O>, item: O) -> bool {
     if contains(list, &item) {
@@ -4140,11 +4137,8 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
 
         // Locals
         let mut gap = 0.0;
-<<<<<<< HEAD
-=======
         let faces_to_delete_set: BTreeSet<O> = faces_to_delete.iter().copied().collect();
         let mut processed_positions: BTreeMap<O, BTreeSet<usize>> = BTreeMap::new();
->>>>>>> nguyenhien
 
         for &edge in input_edges {
             let Some(edge) = edge else {
@@ -4252,11 +4246,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                         // Delete one face, and add pointers to lists.
                         let mut del_face = face1;
                         let mut sav_face = face2;
-<<<<<<< HEAD
-                        if contains(faces_to_delete, &face2) {
-=======
                         if faces_to_delete_set.contains(&face2) {
->>>>>>> nguyenhien
                             del_face = face2;
                             sav_face = face1;
                         }
@@ -4290,22 +4280,12 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                         // In the case of three or more faces all coincident (or
                         // certain error conditions), pDelFace could be contained in
                         // rProcessedFaces.  In that case, set that entry to pSavFace.
-<<<<<<< HEAD
-                        if let Some(pos) = out.processed_faces.iter().position(|f| *f == del_face) {
-                            if let Some(slot) = out.processed_faces.get_mut(pos) {
-                                *slot = sav_face;
-                            }
-                        }
-
-                        out.processed_faces.push(sav_face);
-=======
                         record_coincident_survivor(
                             &mut out.processed_faces,
                             &mut processed_positions,
                             del_face,
                             sav_face,
                         );
->>>>>>> nguyenhien
                         out.deleted_faces.push(del_face);
 
                         brep.update_object_tolerance(
@@ -7310,8 +7290,6 @@ mod tests {
         assert!(r.is_ok(), "{r:?}");
         assert!(vertex::tolerance(&b, v).unwrap() >= 1.001e-3);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn record_coincident_survivor_matches_linear_position_across_chains() {
@@ -7337,5 +7315,4 @@ mod tests {
             assert_eq!(fast, reference);
         }
     }
->>>>>>> nguyenhien
 }

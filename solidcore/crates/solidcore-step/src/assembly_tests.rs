@@ -1765,8 +1765,6 @@ fn a_ball_cut_flat_whose_flat_has_no_pcurves_is_left_as_read() {
     assert_eq!((asm.faces[ball].surface.clone(), asm.faces[ball].loops.clone()), before, "the sphere face is kept as read");
 }
 
-<<<<<<< HEAD
-=======
 /// A void the reader leaves out (a flat sheet written on both sides, [`Assembly::drop_flat_voids`])
 /// keeps its faces in the assembly, out of every shell, and they settle nothing (#34575). On the
 /// ball cut flat, such a face on the cut's circle that runs it the same way as the sphere face
@@ -1783,7 +1781,6 @@ fn faces_left_out_of_the_shells_neither_confirm_nor_stop_a_completion() {
     assert_eq!(asm.complete_outsides(&[vec![(0, true)]]), Ok(0), "the flat is out of the shells");
 }
 
->>>>>>> nguyenhien
 /// A ball of radius 10.5 about the origin (axis +z, seam towards +x) as OpenCASCADE writes its
 /// sphere when holes miss the seam (#7075): one face bounded by `pole` as a vertex loop and by
 /// one circle of radius 3 for each of `rims`, about the unit direction it is given (`true`:
@@ -1936,8 +1933,6 @@ fn a_slit_beside_a_sphere_faces_rims_is_its_seam_or_says_which_side_the_face_is(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The sphere of radius 5 about the origin (axis +z, x axis +x) as a program that writes no seams
 /// bounds it (#34324): one face, bounded by a circle for each of `rims` alone, the sphere's at `h`
 /// along the unit direction `d` as `(d, h, hole)`, run clockwise about the outward normal where
@@ -2148,7 +2143,6 @@ fn a_sphere_face_round_a_c_shaped_rim_gets_the_spheres_seam() {
     assert!(x.cross(y).dist(Vec3::new(0.0, 0.0, 1.0)) < 1e-12 && x.x < det::cos(outer), "the axis stays, the seam is clear of the rim: {x:?}");
 }
 
->>>>>>> nguyenhien
 /// #34295: the seam among several slits from pole to pole is the first that no rim reaches, and a
 /// rim that reaches a slit only between the samples of its edge keeps that slit from being the
 /// seam. A rim of radius 3 on the ball of 10.5 reaches asin(3 / 10.5) either side of its centre,
@@ -2338,8 +2332,6 @@ fn a_three_band_cylinder_with_inner_window_assigns_window_to_its_band() {
     assert_eq!(loop_counts, vec![1, 2, 1], "middle band carries the window hole, outer bands have 1 loop each");
 }
 
-<<<<<<< HEAD
-=======
 /// Faces with one circle each around a cylinder, which has no pole to close them at: one refusal
 /// names all of them, and a band between two circles is not among them. One such face alone is
 /// named as before.
@@ -2364,7 +2356,6 @@ fn every_face_with_one_bound_around_an_open_surface_is_named_in_one_refusal() {
     assert!(named.ends_with("(3 such faces: face #1, face #2, face #3)"), "{named}");
 }
 
->>>>>>> nguyenhien
 /// The rim's winding and height range also come from its whole spline, even though it has no
 /// analytic circle record. Construct it as the exact rational form of the upper circle.
 #[test]
@@ -2486,14 +2477,9 @@ fn invalid_multi_band_loop_layouts_are_refused() {
     check_refused("mis-ordered ++--", run_circles(&[(0.0, true), (4.0, true), (6.0, false), (10.0, false)]));
     // Leading - on open cylinder (-, +, -, +).
     check_refused("leading - on cylinder", run_circles(&[(0.0, false), (4.0, true), (6.0, false), (10.0, true)]));
-<<<<<<< HEAD
-    // Two same-sign loops (+, +).
-    check_refused("two +u loops", run_circles(&[(0.0, true), (10.0, true)]));
-=======
     // Two same-sign loops (+, +) that nowhere meet bound one band (#36157); on one circle, none.
     assert_eq!(run_circles(&[(0.0, true), (10.0, true)]).unwrap().brep.faces.len(), 1);
     check_refused("two +u loops on one circle", run_circles(&[(0.0, true), (0.0, true)]));
->>>>>>> nguyenhien
     // Coincident rims at the same z = 4.
     check_refused("coincident rims", run_circles(&[(0.0, true), (4.0, false), (4.0, true), (10.0, false)]));
 
@@ -2544,8 +2530,6 @@ fn invalid_multi_band_loop_layouts_are_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Two rims winding alike bound a band only where they are the face's only loops and apart
 /// (#36157): otherwise the face keeps its typed refusal. On a cylinder, and on an elliptic spline
 /// closed around u (semi-axes 3 and 2), above a rim at z = 0:
@@ -2596,7 +2580,6 @@ fn two_rims_winding_alike_that_meet_or_have_a_third_are_refused() {
     }
 }
 
->>>>>>> nguyenhien
 /// How far back along its line each edge of [`far_held_box`] is held: 1 km, as a producer that
 /// measures a line's parameter from any point on it (OCCT, so FreeCAD) can hold a short edge.
 const FAR: f64 = 1.0e6;
@@ -2836,8 +2819,6 @@ fn pcurves_are_not_taken_on_an_edge_whose_line_was_held_again() {
         asm.add_face_with_pcurves(0, plane, vec![Bound::Edges(uses)], Some(0), true, vec![pcurves]).expect_err("pcurves on the old parameters");
     assert!(refused.contains("held from its own start"), "{refused}");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn whole_spline_requires_all_sides_to_be_accounted_for() {
@@ -2860,4 +2841,3 @@ fn whole_spline_requires_all_sides_to_be_accounted_for() {
     assert!(asm.whole_spline(&surface(false, true, true), &[]).is_ok());
     assert_eq!((asm.edges.len(), asm.vertices.len()), (1, 2));
 }
->>>>>>> nguyenhien

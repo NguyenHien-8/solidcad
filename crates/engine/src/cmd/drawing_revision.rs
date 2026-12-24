@@ -228,11 +228,7 @@ pub(super) fn tags(record: &RevisionRecord) -> Vec<TagResult> {
 }
 
 /// Sets what `set` gives on row `id`.
-<<<<<<< HEAD
-fn apply(record: &mut RevisionRecord, id: u64, set: &RowSet, cmd: &str) -> Result<()> {
-=======
 pub(super) fn apply(record: &mut RevisionRecord, id: u64, set: &RowSet, cmd: &str) -> Result<()> {
->>>>>>> nguyenhien
     let texts = [
         (Field::Revision, &set.revision),
         (Field::Description, &set.description),

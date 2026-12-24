@@ -519,8 +519,6 @@ impl Transform {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the linear part is a similarity: the images of the axes are of one length and
     /// at right angles, so the map is a rotation or a reflection times one scale, and a
     /// translation. Both are held to [`EFF_ZERO`] relative to the scale squared. A map with an
@@ -543,7 +541,6 @@ impl Transform {
             .all(|d| d.abs() <= zero)
     }
 
->>>>>>> nguyenhien
     /// Whether this finite affine map is a rotation or reflection and a translation.
     /// Axis lengths and mutual dot products use `axis_tol`; the homogeneous entries use
     /// `affine_tol`. Both tolerances must be finite and positive.
@@ -2303,8 +2300,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A turn or a mirror times one scale is a similarity at any size; a stretch or a shear of
     /// `1e-9` is none, nor is a map that is not finite or flattens everything.
     #[test]
@@ -2342,7 +2337,6 @@ mod tests {
         assert!(!similar([0.0; 3], [0.0; 3], [0.0; 3]));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn rigid_maps_include_reflections_but_reject_scale_shear_and_hostile_entries() {
         let rigid = |m: Transform| m.is_rigid(1e-6, 1e-12);

@@ -15,8 +15,6 @@ use crate::slicer_icon;
 const MAX_ENTRIES: usize = 5_000;
 /// Largest desktop entry read.
 const MAX_DESKTOP_BYTES: u64 = 64 * 1024;
-<<<<<<< HEAD
-=======
 /// Largest slicer settings file read: OrcaSlicer's and Bambu Studio's are tens of kilobytes.
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
@@ -25,7 +23,6 @@ const MAX_SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
 /// could hold the caller until the system gives up.
 #[cfg(not(target_arch = "wasm32"))]
 const SETTINGS_WAIT: std::time::Duration = std::time::Duration::from_millis(250);
->>>>>>> nguyenhien
 /// The file types (`MimeType=`) that make a desktop entry a program to send a mesh to: 3MF (and
 /// the name Windows software gave it) and STL.
 const MESH_TYPES: &[&str] = &["model/3mf", "application/vnd.ms-3mfdocument", "model/stl", "application/sla"];
@@ -115,8 +112,6 @@ pub struct Target {
     pub on_url_swap_below: Option<u32>,
     /// When it has to be started alone and waited for before it can be sent a file.
     pub ready: Option<WaitRule>,
-<<<<<<< HEAD
-=======
     /// Its own setting that makes a launch with a file add it to the window already open, for a
     /// slicer with no flag that does it.
     pub one_window: Option<OneWindowSetting>,
@@ -135,7 +130,6 @@ pub struct OneWindowSetting {
     pub file: &'static str,
     /// The setting's name in the slicer's Preferences, to point the user to it.
     pub label: &'static str,
->>>>>>> nguyenhien
 }
 
 impl Target {
@@ -152,10 +146,7 @@ impl Target {
         single_instance: None,
         on_url_swap_below: None,
         ready: None,
-<<<<<<< HEAD
-=======
         one_window: None,
->>>>>>> nguyenhien
     };
 
     /// The formats of a slicer that also reads STEP: PrusaSlicer since 2.4 and the slicers built on
@@ -191,10 +182,7 @@ const TARGETS: &[Target] = &[
         keys: &["bambustudio"],
         exes: &["bambu-studio", "BambuStudio", "bambu-studio.exe"],
         formats: Target::WITH_STEP,
-<<<<<<< HEAD
-=======
         one_window: Some(OneWindowSetting { folder: "BambuStudio", file: "BambuStudio.conf", label: "Keep only one Bambu Studio instance" }),
->>>>>>> nguyenhien
         ..Target::SLICER
     },
     Target {
@@ -203,10 +191,7 @@ const TARGETS: &[Target] = &[
         keys: &["orcaslicer"],
         exes: &["orca-slicer", "OrcaSlicer", "orca-slicer.exe"],
         formats: Target::WITH_STEP,
-<<<<<<< HEAD
-=======
         one_window: Some(OneWindowSetting { folder: "OrcaSlicer", file: "OrcaSlicer.conf", label: "Allow only one OrcaSlicer instance" }),
->>>>>>> nguyenhien
         ..Target::SLICER
     },
     Target {
@@ -606,8 +591,6 @@ fn entries(dir: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(dir).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).take(MAX_ENTRIES).collect()).unwrap_or_default()
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a settings read is out: one at most, so a settings folder that stalls holds one thread,
 /// not one per send (#22558 review).
 #[cfg(not(target_arch = "wasm32"))]
@@ -644,7 +627,6 @@ fn within<T: Send + 'static>(
     rx.recv_timeout(limit).ok().flatten()
 }
 
->>>>>>> nguyenhien
 fn file_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
@@ -854,23 +836,6 @@ const MAX_PLIST_BYTES: u64 = 256 * 1024;
 /// never by running the program; `None` when there is no such file, it is not an XML property list,
 /// or neither value has a version in it.
 fn bundle_version(app: &Path) -> Option<String> {
-<<<<<<< HEAD
-    use std::io::Read as _;
-    // A link to a pipe or a device says it is empty and never ends, and opening a pipe waits for a
-    // writer: only a file is opened (the link followed), and no more of it is read than a property
-    // list may take.
-    let plist = app.join("Contents/Info.plist");
-    if !std::fs::metadata(&plist).ok()?.is_file() {
-        return None;
-    }
-    let file = std::fs::File::open(plist).ok()?;
-    let mut text = String::new();
-    file.take(MAX_PLIST_BYTES + 1).read_to_string(&mut text).ok()?;
-    if text.len() as u64 > MAX_PLIST_BYTES {
-        return None;
-    }
-    plist_version(&text)
-=======
     plist_version(&read_small_file(&app.join("Contents/Info.plist"), MAX_PLIST_BYTES)?)
 }
 
@@ -885,7 +850,6 @@ fn read_small_file(path: &Path, max: u64) -> Option<String> {
     let mut text = String::new();
     std::fs::File::open(path).ok()?.take(max + 1).read_to_string(&mut text).ok()?;
     (text.len() as u64 <= max).then_some(text)
->>>>>>> nguyenhien
 }
 
 /// [`bundle_version`] of the text of an `Info.plist`.
@@ -1099,8 +1063,6 @@ fn resolve_in(detected: Vec<Slicer>, chosen: &[String], spec: &str) -> Option<Sl
     picked.into_iter().find(|(p, s)| p.as_str() == spec || (!wanted.is_empty() && named(s))).map(|(_, s)| s)
 }
 
-<<<<<<< HEAD
-=======
 /// The user's settings folder, where slicers keep their settings: `%APPDATA%` on Windows,
 /// `~/Library/Application Support` on macOS, `$XDG_CONFIG_HOME` or `~/.config` elsewhere.
 #[cfg(not(target_arch = "wasm32"))]
@@ -1125,7 +1087,6 @@ fn one_window_in(text: &str) -> Option<bool> {
     json.get("app")?.get("single_instance")?.as_bool()
 }
 
->>>>>>> nguyenhien
 /// `args` with the file added: at the end, or inside the `@@ … @@` pair of a Flatpak command, which
 /// is how Flatpak lets the application see a file (`@@u` would hand it over as a URI).
 #[cfg(not(target_arch = "wasm32"))]
@@ -1188,8 +1149,6 @@ impl Slicer {
         TARGETS.iter().find(|t| t.id == self.kind()).unwrap_or(&Target::SLICER)
     }
 
-<<<<<<< HEAD
-=======
     /// The name of this slicer's own one-window setting when its settings file says it is off, so
     /// the slicer opens each file it is started with in a window of its own ([`OneWindowSetting`]).
     /// `None` when the slicer has no such setting, the setting is on, the file can't be read, or
@@ -1224,7 +1183,6 @@ impl Slicer {
         (one_window_in(&text) == Some(false)).then_some(setting.label)
     }
 
->>>>>>> nguyenhien
     /// Which known slicer this is, by identity: its id without the install part, or for a program
     /// the user picked, the one its name says (as for its icon). Empty for any other program.
     fn kind(&self) -> &str {
@@ -1270,13 +1228,9 @@ impl Slicer {
     fn spawn(&self, args: Vec<String>) -> std::io::Result<()> {
         use std::process::{Command, Stdio};
         let program = self.command.first().ok_or_else(|| std::io::Error::other("no program to start"))?;
-<<<<<<< HEAD
-        let mut child = Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()?;
-=======
         let mut command = Command::new(program);
         without_appimage_variables(command.args(args)).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
         let mut child = command.spawn()?;
->>>>>>> nguyenhien
         // A launcher that hands the file to an open slicer exits at once: reap it so it never lingers as a
         // zombie. Only when the system gives a thread: the slicer is started either way, and an unreaped
         // launcher costs less than an app that crashed on a busy machine.
@@ -1381,8 +1335,6 @@ enum Bus {
     Unknown,
 }
 
-<<<<<<< HEAD
-=======
 /// The variables the AppImage runtime sets for SolidCraft alone. A program started from here must not
 /// inherit them: a slicer installed on the system that keeps an inherited `APPDIR` looks for its own
 /// libraries under SolidCraft's mount, and exits at once (ticket T-7599).
@@ -1398,7 +1350,6 @@ fn without_appimage_variables(command: &mut std::process::Command) -> &mut std::
     command
 }
 
->>>>>>> nguyenhien
 /// The session bus's names, as `busctl --user --no-legend --no-pager list` (`program` is
 /// `busctl`) prints them, or why they could not be had.
 fn bus_list(program: &str, limit: std::time::Duration) -> Bus {
@@ -1563,8 +1514,6 @@ pub(crate) mod test_support {
 
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-=======
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_slicer_is_started_without_the_appimage_variables() {
@@ -1576,7 +1525,6 @@ mod tests {
             assert!(removed.iter().any(|r| r == name), "{name} is passed on: {removed:?}");
         }
     }
->>>>>>> nguyenhien
     #[cfg(unix)]
     use super::test_support::fake_program;
     use super::*;
@@ -1837,8 +1785,6 @@ mod tests {
         assert_eq!(args(&flatpak, true), ["run", "com.prusa3d.PrusaSlicer", "--single-instance", "@@", "/t/a.3mf", "@@"]);
     }
 
-<<<<<<< HEAD
-=======
     /// OrcaSlicer and Bambu Studio take a file into the open window only with their own one-window
     /// setting on (#22558: on Windows, `--single-instance` starts no window and loses the file). The
     /// setting is read from their settings file, JSON followed by a checksum line: off names the
@@ -1932,7 +1878,6 @@ mod tests {
         assert_eq!(within(&SLOT, std::time::Duration::from_secs(5), || Some(3)), Some(3));
     }
 
->>>>>>> nguyenhien
     #[cfg(unix)]
     #[test]
     fn only_detected_slicers_and_chosen_programs_can_be_resolved() {

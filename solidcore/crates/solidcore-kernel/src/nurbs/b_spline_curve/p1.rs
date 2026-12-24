@@ -1276,11 +1276,6 @@ impl BSplineCurve {
     /// The point and derivatives `0..=num_derivs` at `t` (`Evaluate`), from the left
     /// (`from_left`) or right at a knot. Outside the natural interval `t` is clamped
     /// unless out-of-bounds evaluation is enabled. With `non_zero_tangents` (default
-<<<<<<< HEAD
-    /// `FALSE` in `SmBSplineCurve.h`, `TRUE` in `SmCurve.h`) a first derivative shorter than `1.1 * SM_EFF_ZERO * (1 +
-    /// max|P|)` is replaced by the second derivative scaled to that length (negated
-    /// past the middle of the interval).
-=======
     /// `FALSE` in `SmBSplineCurve.h`, `TRUE` in `SmCurve.h`) a first derivative shorter than
     /// `1.1 * SM_EFF_ZERO * (1 + max|P|)` is replaced by the direction the curve has there,
     /// scaled to that length: its first longer derivative, of order `k`, where the curve
@@ -1292,7 +1287,6 @@ impl BSplineCurve {
     /// so a curve whose first five are all zero there keeps its zero. Upstream took the
     /// second derivative only, negated past the middle of the interval, and only when two
     /// derivatives were asked for (#33566).
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -1362,45 +1356,14 @@ impl BSplineCurve {
         let side = if from_left { Side::Left } else { Side::Right };
         crv_derivs_into(cur, t, side, out).map_err(SolidError::nurbs_routine(OP_EVAL))?;
 
-<<<<<<< HEAD
-        // When asked, find a direction for zero-length first derivatives from the
-        // 2nd derivative value.
-=======
         // When asked, find a direction for a zero-length first derivative from the first
         // derivative after it that is not zero.
->>>>>>> nguyenhien
         if non_zero_tangents {
             let p0 = out.first().copied().unwrap_or(Vec3::UNDEF);
             let scaled_zero = EFF_ZERO * (1.0 + p0.max_dimension());
             let new_len = 1.1 * scaled_zero;
 
             let d1 = out.get(1).copied().unwrap_or(Vec3::UNDEF);
-<<<<<<< HEAD
-            if num_derivs >= 1 && d1.length_squared() < new_len * new_len {
-                if num_derivs < 2 {
-                    // recurse so the next section sets the 1st derivative; the call
-                    // takes the `SmBSplineCurve.h` default `bNonZeroTangents = FALSE`,
-                    // so it returns the exact (zero) first derivative
-                    let vals = self
-                        .evaluate(t, 2, from_left, false)
-                        .unwrap_or_else(|_| vec![Vec3::UNDEF; 3]);
-                    if let (Some(slot), Some(&v)) = (out.get_mut(1), vals.get(1)) {
-                        *slot = v;
-                    }
-                } else {
-                    let d2 = out.get(2).copied().unwrap_or(Vec3::UNDEF);
-                    let len = d2.length();
-                    if len > new_len {
-                        let mut d1 = (new_len / len) * d2;
-                        // at the 'top' of the domain the degenerate derivative is
-                        // shrinking, so it points against the 2nd derivative
-                        if t > self.natural_interval().mid() {
-                            d1 *= -1.0;
-                        }
-                        if let Some(slot) = out.get_mut(1) {
-                            *slot = d1;
-                        }
-=======
             if d1.length_squared() < new_len * new_len {
                 // The exact derivatives past those asked for: a polynomial piece has none
                 // after its degree. Without them the first derivative stays as it is.
@@ -1436,7 +1399,6 @@ impl BSplineCurve {
                     let sign = if arriving && k % 2 == 0 { -1.0 } else { 1.0 };
                     if let Some(slot) = out.get_mut(1) {
                         *slot = (sign * new_len / len) * d;
->>>>>>> nguyenhien
                     }
                 }
             }
@@ -2586,13 +2548,6 @@ mod tests {
         );
         let exact = c.evaluate(0.0, 1, false, false).unwrap();
         assert_eq!(exact[1], Vec3::ZERO);
-<<<<<<< HEAD
-        // One derivative: the recursion binds bNonZeroTangents = FALSE (as upstream).
-        let one = c.evaluate(0.0, 1, false, true).unwrap();
-        assert_eq!(one[1], Vec3::ZERO);
-        let fixed = c.evaluate(0.0, 2, false, true).unwrap();
-        assert!(fixed[1].length() > 0.0);
-=======
         // The direction is the same however many derivatives are asked for (upstream gave
         // zero with one), and from either side: only the right one exists at the start.
         let fixed = c.evaluate(0.0, 2, false, true).unwrap();
@@ -2654,7 +2609,6 @@ mod tests {
                 }
             }
         }
->>>>>>> nguyenhien
     }
 
     #[test]

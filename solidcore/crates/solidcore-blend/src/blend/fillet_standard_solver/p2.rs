@@ -3002,8 +3002,6 @@ impl FilletSolverOps for ConstantDistanceFs {
         )
     }
 
-<<<<<<< HEAD
-=======
     /// The first rail's orientation on the radius unknown [`ConstantDistanceFs::load_jacobian`]
     /// adds last: the first offset is `o0 * r`, so its rate with respect to `r` is `o0`.
     fn first_offset_rate(
@@ -3019,7 +3017,6 @@ impl FilletSolverOps for ConstantDistanceFs {
         Ok(Some((column, o0)))
     }
 
->>>>>>> nguyenhien
     /// `SmConstantDistanceFS::LoadInitialValues` ([`ConstantDistanceFs::load_initial_values`]).
     ///
     /// Every upstream caller passes `*GetSurface(lRailIndex)` as `crSurface1`, so the
@@ -3164,12 +3161,8 @@ impl CircularCrossSectionFsg {
     /// Refines a circular skin at a collapsed end until its full fitting domain
     /// meets the radius tolerance about the traced centre line. Knot insertion
     /// leaves the input rails' geometry unchanged. A trial is installed only
-<<<<<<< HEAD
-    /// after it passes the bound. If no refinement passes, keep the original fit.
-=======
     /// after it passes the bound. If refinement cannot prove the bound, the
     /// ordinary skin and its matching rails remain in place.
->>>>>>> nguyenhien
     pub(crate) fn create_radius_checked_skin(
         &self,
         k: &Kernel,
@@ -3627,14 +3620,11 @@ pub struct CircleBall {
     ///
     /// [`FilletSolver::chamfer`]: crate::blend::fillet_solver::p1::FilletSolver::chamfer
     pub chamfer: Option<crate::surface::procedural_blend::chamfer::ChamferDefinition>,
-<<<<<<< HEAD
-=======
     /// Whether that chamfer keeps its edge's own offset beside a curved face
     /// ([`FilletSolver::chamfer_keeps_own_offset`]).
     ///
     /// [`FilletSolver::chamfer_keeps_own_offset`]: crate::blend::fillet_solver::p1::FilletSolver::chamfer_keeps_own_offset
     pub keeps_own_offset: bool,
->>>>>>> nguyenhien
     /// `GetThisAngTolRad()`.
     pub ang_tol_rad: f64,
     /// A variable-radius solver's round (`static_cast<SmVariableRadiusFS *>`, 0d43b4c;
@@ -4229,9 +4219,6 @@ impl super::p1::LinearCrossSectionFsg {
         else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        let rolled = [rolled_on(o1), rolled_on(o2)];
-=======
         // a round's face, for a chamfer held at every station only: its net, where that lies
         // within the tolerance of the round (the certificate encloses no chord on a round by its
         // definition). There is no other way to build that chamfer (`NetNotCertified`), and one of
@@ -4248,7 +4235,6 @@ impl super::p1::LinearCrossSectionFsg {
             }
             _ => face,
         });
->>>>>>> nguyenhien
         let bases = [rolled[0].as_ref(), rolled[1].as_ref()];
         let mut planes = true;
         for b in bases {
@@ -4343,10 +4329,6 @@ impl super::p1::LinearCrossSectionFsg {
                 chamfer,
             );
         }
-<<<<<<< HEAD
-        let mut gn = GnSectionFsg::chord();
-        gn.build_chord(
-=======
         if ball.keeps_own_offset {
             if let Some(made) = chord_on_flat_faces(
                 k,
@@ -4368,7 +4350,6 @@ impl super::p1::LinearCrossSectionFsg {
         }
         let mut gn = GnSectionFsg::chord();
         let built = gn.build_chord(
->>>>>>> nguyenhien
             k,
             center_line,
             [rail1, rail2],
@@ -4377,12 +4358,6 @@ impl super::p1::LinearCrossSectionFsg {
             uv,
             offsets,
             chamfer,
-<<<<<<< HEAD
-        )
-    }
-}
-
-=======
         )?;
         // on a round's net the chamfer is its own certified net alone: its definition would end
         // where the round's net does, and a later shell or fillet could not extend it past there
@@ -4609,7 +4584,6 @@ fn set_line(c: &mut BSplineCurve, dim: u64, points: [Point3; 2], ivl: [f64; 2]) 
     })
 }
 
->>>>>>> nguyenhien
 /// A chamfer between planes by its definition (#2486), the chord's exact class: the line
 /// its offsets meet in (`X . n_i = P_i . n_i + r_i`, the faces' unit normals `n_i` towards
 /// it), the plane square to the centre line's ends cutting it there, the feet `L - r_i n_i`
@@ -4639,10 +4613,6 @@ fn chord_between_planes(
     use crate::blend::fillet_exact::ClassInputs;
     use crate::geom::extent2d::Extent2d;
     use crate::geom::vector2d::Vec2;
-<<<<<<< HEAD
-    use crate::nurbs::b_spline_curve::{BSplineCurveForm, CanonicalData, KnotType};
-=======
->>>>>>> nguyenhien
     use crate::surface::plane::Plane;
     use crate::surface::procedural_blend::exact::ExactRound;
     use crate::surface::surface::SurfaceKind;
@@ -4701,28 +4671,8 @@ fn chord_between_planes(
         &Extent2d::from_bounds(s0, 0.0, s1, 1.0),
     );
     // the feet's lines and their uv lines on the faces
-<<<<<<< HEAD
-    // the degree-1 line from a to b over [s0, s1]
-    let set_line = |c: &mut BSplineCurve, dim: u64, a: Point3, b: Point3| -> Result<()> {
-        let (pts, knots) = ([a, b], [s0, s1]);
-        c.set_canonical(&CanonicalData {
-            dim,
-            degree: 1,
-            control_points: &pts,
-            form: BSplineCurveForm::Unspecified,
-            knot_multiplicities: &[2, 2],
-            knots: &knots,
-            knot_type: KnotType::Unspecified,
-            weights: None,
-            trim: None,
-        })
-    };
-    let mut leader = center_line.clone();
-    set_line(&mut leader, 3, l0, l1)?;
-=======
     let mut leader = center_line.clone();
     set_line(&mut leader, 3, [l0, l1], [s0, s1])?;
->>>>>>> nguyenhien
     leader.set_out_of_bounds_enabled(true);
     let mut feet_uv = [Point2::new(0.0, 0.0); 2];
     for (((rail, w), (f, pl)), fuv) in rails
@@ -4734,22 +4684,13 @@ fn chord_between_planes(
         let w0 = pl.project_point_to_uv_domain(f[0]);
         let w1 = pl.project_point_to_uv_domain(f[1]);
         *fuv = w0;
-<<<<<<< HEAD
-        set_line(rail, 3, f[0], f[1])?;
-=======
         set_line(rail, 3, [f[0], f[1]], [s0, s1])?;
->>>>>>> nguyenhien
         let dim = w.dim;
         set_line(
             w,
             dim,
-<<<<<<< HEAD
-            Point3::new(w0.x, w0.y, 0.0),
-            Point3::new(w1.x, w1.y, 0.0),
-=======
             [Point3::new(w0.x, w0.y, 0.0), Point3::new(w1.x, w1.y, 0.0)],
             [s0, s1],
->>>>>>> nguyenhien
         )?;
     }
     // what the class is read with: the faces at the feet, the centre's signed offsets
@@ -5266,8 +5207,6 @@ mod tests {
         )
     }
 
-<<<<<<< HEAD
-=======
     /// #36730: a bar's top drawn as one spline, flat up to y = 0.7925 and bent up from there. Under
     /// a line on the flat it is the plane z = 8; under one on the bend, or across the joint, it is
     /// none. Its control points moved by more than their rounding are no plane either.
@@ -5413,7 +5352,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_collapsed_round_keeps_the_original_fit_when_no_radius_bound_passes() {
         let k = Kernel::default();

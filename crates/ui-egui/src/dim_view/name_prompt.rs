@@ -83,13 +83,8 @@ pub(super) fn show_alone(app: &mut SolveApp, ctx: &egui::Context) {
     match draw(app, ctx, &mut naming, None) {
         Some(true) => {
             let name = naming.name.trim().to_string();
-<<<<<<< HEAD
-            if name.is_empty() {
-                naming.error = Some(tr!("dialog.dimension_name_driven_empty").to_string());
-=======
             if let Some(why) = not_a_name(&name) {
                 naming.error = Some(why);
->>>>>>> nguyenhien
             } else {
                 match app.run("sketch.toggle_driven", json!({"constraint": naming.constraint, "driven": true, "name": name})) {
                     Ok(_) => return,
@@ -236,8 +231,6 @@ fn draw(app: &SolveApp, ctx: &egui::Context, naming: &mut Naming, param: Option<
     answer
 }
 
-<<<<<<< HEAD
-=======
 /// Why `typed` cannot be a name at all: nothing is typed, or it is a value such as `38` or `38 mm`,
 /// typed to set the dimension's size (#35213). The second says how the dimension takes a value.
 fn not_a_name(typed: &str) -> Option<String> {
@@ -251,24 +244,15 @@ fn not_a_name(typed: &str) -> Option<String> {
     })
 }
 
->>>>>>> nguyenhien
 /// Name the dimension as typed and insert the name; a refused name stays in the prompt with why.
 fn accept(app: &mut SolveApp, ctx: &egui::Context, e: &mut Edit) {
     let Some(naming) = e.naming.as_mut() else { return };
     let name = naming.name.trim().to_string();
-<<<<<<< HEAD
-    // The new dimension in the box takes its own name when it is made: not that one.
-    if name.is_empty() {
-        naming.error = Some(tr!("dialog.dimension_name_driven_empty").to_string());
-        return;
-    }
-=======
     if let Some(why) = not_a_name(&name) {
         naming.error = Some(why);
         return;
     }
     // The new dimension in the box takes its own name when it is made: not that one.
->>>>>>> nguyenhien
     if e.draft.is_some() && name == e.param {
         naming.error = Some(tr!("dialog.dimension_name_driven_taken", name = &name).to_string());
         return;

@@ -592,8 +592,6 @@ pub(crate) fn find_brep_region_of_other_face_with_void(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream: the region of `target` that the inside of face `f` of `source` lies in, for a
 /// face no edge point of which placed it (every point tried lies on `target`'s boundary). Two
 /// balls that overlap by a little more than a face tolerance (1.2e-5 against 1e-5) meet in a
@@ -683,7 +681,6 @@ pub(crate) fn face_inside_region(
     Ok(found)
 }
 
->>>>>>> nguyenhien
 fn find_brep_region_of_other_face_inner(
     k: &Kernel,
     brep: &mut Brep,
@@ -895,9 +892,6 @@ fn find_brep_region_of_other_face_inner(
             }
         }
     }
-<<<<<<< HEAD
-    Ok(fallback)
-=======
     if fallback.is_some() {
         return Ok(fallback);
     }
@@ -909,7 +903,6 @@ fn find_brep_region_of_other_face_inner(
     let query = query.get_or_insert_with(|| BrepQuery::of_brep(brep));
     let inside = face_inside_region(k, query, brep, other, other_face)?;
     Ok(inside.filter(|&r| is_eligible(brep, r).unwrap_or(false)))
->>>>>>> nguyenhien
 }
 
 /// Classify an unmated other-operand face use into a primary region using a caller-owned
@@ -1129,8 +1122,6 @@ fn brep_shells(k: &mut Kernel, brep: &Brep) -> Result<Vec<ShellId>> {
     crate::topology::brep::p1::shells(k, brep, None)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `e` has exactly one distinct loop-edgeuse face (`edge::faces(b, e, None)?.len() == 1`)
 /// without allocating edgeuse or face vectors.
 fn edge_has_single_face(b: &Brep, e: EdgeId) -> Result<bool> {
@@ -1150,7 +1141,6 @@ fn edge_has_single_face(b: &Brep, e: EdgeId) -> Result<bool> {
     Ok(first.is_some())
 }
 
->>>>>>> nguyenhien
 /// Remove topological intersection edges and redundant vertices. `check_all_edges`
 /// defaults to true upstream; false checks only the intersection lists with live
 /// mates. In both modes the vertex list is the intersection list plus the deleted
@@ -1209,11 +1199,7 @@ pub fn boolean_post_process_with_notifications(
         // WR-602 (the fork's tangency-labs/smlib@cac11ea): an edge of the fillet's input,
         // or one between two of its faces, stays, unless one face lies on both its sides:
         // removing that slit merges no faces.
-<<<<<<< HEAD
-        if relations.kept_edges.contains(&e) && edge::faces(brep, e, None)?.len() != 1 {
-=======
         if relations.kept_edges.contains(&e) && !edge_has_single_face(brep, e)? {
->>>>>>> nguyenhien
             continue;
         }
         if !kept_faces.is_empty() {
@@ -1317,23 +1303,6 @@ pub fn boolean_post_process_with_notifications(
         // period may have taken in a face straddling the seam (`CoverCoincidentSurface`):
         // the merged face is the periodic face whose seam runs on through that part. Add
         // the missing piece of the seam, splitting the edges that cross it, as a face on a
-<<<<<<< HEAD
-        // periodic surface has it.
-        let before_seam: BTreeSet<EdgeId> = face_edges(brep, keep)?.into_iter().collect();
-        crate::topology::face::p1::complete_merged_face_seam(
-            k,
-            brep,
-            notifications.as_deref_mut(),
-            keep,
-        )?;
-        // #26436: the seam the completion has just put in has the merged face on both its
-        // sides too, but it is the face's own seam, not an operand edge left inside it.
-        // Queued, it was removed again (the loop split, its orientation walked), the
-        // completion put a new one back, and that one was queued in its turn, without end.
-        for face_edge in face_edges(brep, keep)? {
-            if !before_seam.contains(&face_edge) && edge::faces(brep, face_edge, None)?.len() == 1 {
-                queued.insert(face_edge);
-=======
         // periodic surface has it. A plane is never periodic, so `complete_merged_face_seam`
         // is a no-op on planar faces.
         let is_plane =
@@ -1359,18 +1328,13 @@ pub fn boolean_post_process_with_notifications(
                 {
                     queued.insert(face_edge);
                 }
->>>>>>> nguyenhien
             }
         }
         // WR-304: an operand edge between two faces that are now one bounds the
         // merged face on both sides (a slit); check it by the same test.
         for face_edge in face_edges(brep, keep)? {
-<<<<<<< HEAD
-            if edge::faces(brep, face_edge, None)?.len() == 1 && queued.insert(face_edge) {
-=======
             if !queued.contains(&face_edge) && edge_has_single_face(brep, face_edge)? {
                 queued.insert(face_edge);
->>>>>>> nguyenhien
                 edges.push(face_edge);
                 left_inside_face.insert(face_edge);
             }
@@ -1952,8 +1916,6 @@ pub struct TemporaryBrepTransform {
 }
 
 impl TemporaryBrepTransform {
-<<<<<<< HEAD
-=======
     /// Magnitude of the world-coordinate origin shift applied to the operands, or `0.0`
     /// when no shift was applied.
     #[must_use]
@@ -1970,7 +1932,6 @@ impl TemporaryBrepTransform {
         self.inverse
     }
 
->>>>>>> nguyenhien
     /// Explicit destructor for a completed scope with borrowed operands. `false`
     /// identifies the primary operand and `true` the other; the callback applies
     /// the placement with its live context and notification/attribute state.
@@ -2057,13 +2018,6 @@ pub fn temporary_brep_transform(
     let bbox1 = qbrep::calculate_bounding_box(primary_kernel, brep, BoundingBoxOptions::default())?;
     let bbox2 = qbrep::calculate_bounding_box(other_kernel, other, BoundingBoxOptions::default())?;
     let bbox = bbox1.union(&bbox2);
-<<<<<<< HEAD
-
-    // when bbox is very large - translate its center to the origin
-    let center = bbox.evaluate(0.5, 0.5, 0.5);
-    let shift = (center.length_squared() > MIN_SHIFT_CENTER_LENGTH_SQ).then(|| -center);
-    Ok(TemporaryBrepShift { shift })
-=======
     Ok(TemporaryBrepShift {
         shift: temporary_shift_of_box(&bbox),
     })
@@ -2081,7 +2035,6 @@ pub fn temporary_brep_transform(
 pub fn temporary_shift_of_box(bbox: &crate::geom::extent3d::Extent3d) -> Option<Vec3> {
     let center = bbox.evaluate(0.5, 0.5, 0.5);
     (center.length_squared() > MIN_SHIFT_CENTER_LENGTH_SQ).then(|| -center)
->>>>>>> nguyenhien
 }
 
 /// The translation [`temporary_brep_transform`] decided on (`m_bNeedsTranslation`,

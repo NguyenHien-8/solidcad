@@ -5,8 +5,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 Nothing new
 
@@ -25,7 +23,6 @@ Nothing new
 * Fix double-click on `Table` column separator to auto-size the column [#8961](https://github.com/emilk/egui/pull/8961) by [@emilk](https://github.com/emilk)
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - 2026-10-15
 ### ⭐ Added
 * Add JSON to the simple syntax highlighter in egui_extras [#8632](https://github.com/emilk/egui/pull/8632) by [@emilk](https://github.com/emilk)

@@ -321,13 +321,9 @@ impl Painter {
         let Some(old_state) = self.surfaces.remove(&viewport_id) else {
             return Ok(());
         };
-<<<<<<< HEAD
-        let (requested_w, requested_h, resizing) = (old_state.requested.0, old_state.requested.1, old_state.resizing);
-=======
         let live = window.inner_size();
         let (requested_w, requested_h) = recreate_extent(old_state.requested, (live.width, live.height));
         let resizing = old_state.resizing;
->>>>>>> nguyenhien
 
         let surface = if let Some(host) = &self.surface_host
             && let Some(backend) = self.render_state.as_ref().map(|rs| rs.adapter.get_info().backend)
@@ -535,13 +531,9 @@ impl Painter {
         if let Some(host) = &self.surface_host {
             host.resize(viewport_id, requested.0, requested.1);
         }
-<<<<<<< HEAD
-        Self::configure_surface(surface_state, render_state, &self.config.surface);
-=======
         if Self::configure_surface(surface_state, render_state, &self.config.surface) {
             surface_state.needs_reconfigure = false;
         }
->>>>>>> nguyenhien
 
         if let Some(depth_format) = self.options.depth_stencil_format {
             self.depth_texture_view.insert(
@@ -686,17 +678,6 @@ impl Painter {
         let extent = window.inner_size();
         let can_present = window_can_present(extent.width, extent.height, window.is_minimized());
 
-<<<<<<< HEAD
-        // If the previous frame produced `CurrentSurfaceTexture::Lost`, the action match
-        // below set `needs_recreate`. Recreate the surface now, before re-borrowing
-        // `self.render_state` / `self.surfaces` for the rest of the paint.
-        if can_present
-            && self.surfaces.get(&viewport_id).is_some_and(|s| s.needs_recreate)
-            && let Err(err) = self.recreate_surface(viewport_id, window)
-        {
-            log::error!("Failed to recreate surface for {viewport_id:?}: {err}");
-            return vsync_sec;
-=======
         let mut configured_this_frame = false;
 
         // If the previous frame produced `CurrentSurfaceTexture::Lost`, the action match
@@ -719,7 +700,6 @@ impl Painter {
         {
             self.resize_and_generate_depth_texture_view_and_msaa_view(viewport_id, width, height);
             configured_this_frame = true;
->>>>>>> nguyenhien
         }
 
         let Some(render_state) = self.render_state.as_mut() else {
@@ -756,15 +736,11 @@ impl Painter {
 
         let output_frame = if can_present {
             if surface_state.needs_reconfigure || surface_state.config_failed {
-<<<<<<< HEAD
-                let frame_allowed = Self::configure_surface(surface_state, render_state, &self.config.surface);
-=======
                 let frame_allowed = if configured_this_frame {
                     !surface_state.config_failed
                 } else {
                     Self::configure_surface(surface_state, render_state, &self.config.surface)
                 };
->>>>>>> nguyenhien
                 surface_state.needs_reconfigure = false;
                 if !frame_allowed {
                     return vsync_sec;
@@ -1113,8 +1089,6 @@ pub(crate) fn window_can_present(width: u32, height: u32, minimized: Option<bool
     width > 0 && height > 0 && minimized != Some(true)
 }
 
-<<<<<<< HEAD
-=======
 /// The live client size to reconcile `SurfaceState` to before presenting, or `None` when the
 /// window cannot present or its surface already matches `live`.
 ///
@@ -1133,7 +1107,6 @@ pub(crate) fn recreate_extent(old_requested: (u32, u32), live: (u32, u32)) -> (u
     if live.0 > 0 && live.1 > 0 { live } else { old_requested }
 }
 
->>>>>>> nguyenhien
 /// Releases textures marked for destruction from `renderer` and `shadow`.
 pub(crate) fn free_textures(
     renderer: &mut egui_wgpu::Renderer,

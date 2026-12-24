@@ -98,10 +98,7 @@ pub const DOCUMENTED: &[&str] = &[
     "form.blend.export",
     "form.blend.import",
     "form.edit_face",
-<<<<<<< HEAD
-=======
     "form.extrude",
->>>>>>> nguyenhien
     "form.pipe",
     "form.prototype.close",
     "form.prototype.commit",
@@ -433,10 +430,7 @@ pub const DOCUMENTED: &[&str] = &[
     "view.navigate",
     "view.navigation_bar",
     "view.parts_library",
-<<<<<<< HEAD
-=======
     "view.quick_measure",
->>>>>>> nguyenhien
     "view.rename",
     "view.review",
     "view.ribbon_tabs_only",
@@ -514,11 +508,7 @@ pub fn illustration(ui: &mut egui::Ui, command: &str) {
     if let Some(texture) = picture(ui.ctx(), command) {
         let ppp = ui.ctx().pixels_per_point().max(0.5);
         ui.add_space(4.0);
-<<<<<<< HEAD
-        ui.image(egui::load::SizedTexture::new(texture.id(), texture.size_vec2() / ppp));
-=======
         ui.image(egui::load::SizedTexture::new(texture.id(), texture.resolution_vec2() / ppp));
->>>>>>> nguyenhien
     }
 }
 
@@ -643,11 +633,7 @@ mod tests {
                 assert!(rows(16..112), "{id}: empty picture");
                 assert!(!rows(0..16) && !rows(112..128), "{id}: the artwork leaves the 4:3 band");
                 let image = band(source, look, 240).unwrap_or_else(|| panic!("{id}: no band"));
-<<<<<<< HEAD
-                assert_eq!(image.size, [240, 180]);
-=======
                 assert_eq!(image.resolution(), [240, 180]);
->>>>>>> nguyenhien
             }
         }
     }
@@ -655,11 +641,7 @@ mod tests {
     #[test]
     fn a_picture_follows_the_workspace_accent_and_keeps_its_shape() {
         crate::test_support::host_data();
-<<<<<<< HEAD
-        let alpha = |image: &egui::ColorImage| image.pixels.iter().map(|c| c.a()).collect::<Vec<_>>();
-=======
         let alpha = |image: &egui::ColorImage| image.pixels().iter().map(|c| c.a()).collect::<Vec<_>>();
->>>>>>> nguyenhien
         for (id, source) in ILLUSTRATIONS {
             for dark in [false, true] {
                 let look = |accent| Look { dark, accent, vision: solidcraft_theme::ColorVision::Off, palette: None };
@@ -667,11 +649,7 @@ mod tests {
                 for name in ["surface", "form", "mesh", "sketch"] {
                     let accent = icon_svg::accent_index(name).unwrap_or_else(|| panic!("accent {name}"));
                     let image = band(source, look(Some(accent)), 240).unwrap_or_else(|| panic!("{id}: no band"));
-<<<<<<< HEAD
-                    assert_ne!(image.pixels, blue.pixels, "{id}: the {name} accent changes the colours");
-=======
                     assert_ne!(image.pixels(), blue.pixels(), "{id}: the {name} accent changes the colours");
->>>>>>> nguyenhien
                     assert_eq!(alpha(&image), alpha(&blue), "{id}: the {name} accent keeps the shape");
                 }
             }
@@ -693,11 +671,7 @@ mod tests {
     #[test]
     fn a_picture_is_drawn_for_an_illustrated_command_only() {
         let ctx = crate::fonts::test_context();
-<<<<<<< HEAD
-        assert!(picture(&ctx, "solid.sweep").is_some_and(|t| t.size() == [240, 180]));
-=======
         assert!(picture(&ctx, "solid.sweep").is_some_and(|t| t.resolution() == [240, 180]));
->>>>>>> nguyenhien
         assert!(picture(&ctx, "solid.extrude").is_none());
     }
 

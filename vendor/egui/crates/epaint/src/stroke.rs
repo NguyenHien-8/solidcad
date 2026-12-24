@@ -3,11 +3,7 @@ use core::fmt::Debug;
 
 use emath::GuiRounding as _;
 
-<<<<<<< HEAD
-use super::{Color32, ColorMode, Pos2, Rect, emath};
-=======
 use super::{Color32, ColorMode, Pos2, Rect};
->>>>>>> nguyenhien
 
 /// Describes the width and color of a line.
 ///
@@ -40,8 +36,6 @@ impl Stroke {
         self.width <= 0.0 || self.color == Color32::TRANSPARENT
     }
 
-<<<<<<< HEAD
-=======
     /// Interpolate the width (linearly) and the color (in gamma space) towards `other`.
     ///
     /// `t = 0` gives `self`, and `t = 1` gives `other`.
@@ -53,7 +47,6 @@ impl Stroke {
         }
     }
 
->>>>>>> nguyenhien
     /// For vertical or horizontal lines:
     /// round the stroke center to produce a sharp, pixel-aligned line.
     pub fn round_center_to_pixel(&self, pixels_per_point: f32, coord: &mut f32) {

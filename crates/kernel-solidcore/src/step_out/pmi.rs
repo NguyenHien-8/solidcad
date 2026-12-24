@@ -33,11 +33,7 @@
 //! - a basic (theoretical) or reference (auxiliary) dimension has a `DESCRIPTIVE_REPRESENTATION_ITEM`
 //!   named `dimensional note` with that word in its value's representation.
 
-<<<<<<< HEAD
-use std::collections::BTreeMap;
-=======
 use std::collections::{BTreeMap, BTreeSet};
->>>>>>> nguyenhien
 use std::fmt::Write as _;
 
 use solidcore_record::brep::Brep;
@@ -256,8 +252,6 @@ fn collect_refs(params: &[Param], out: &mut Vec<u64>) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The edges `pmi` is on, by body and record edge: those it names, and those ending at a vertex it
 /// names. The export writes each of them even where it is a whole sphere's seam, which it
 /// otherwise leaves out, so the PMI has its EDGE_CURVE or VERTEX_POINT to refer to.
@@ -286,7 +280,6 @@ pub(super) fn edges_named(records: &[&Brep], pmi: &StepPmi) -> BTreeSet<(usize, 
     out
 }
 
->>>>>>> nguyenhien
 /// The STEP text of a single-part export of `records` with `pmi` written into its DATA section
 /// (the text as it is when `pmi` is empty). `face_ids`, `edge_ids` and `vertex_ids` are the
 /// export's own (`StepExport::face_ids`, `StepExport::edge_ids`, `StepExport::vertex_ids`). Refused, with nothing written, when a record names a face or edge the

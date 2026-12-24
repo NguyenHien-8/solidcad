@@ -108,21 +108,14 @@
           (pkgs.lib.versionAtLeast pkgs.rustc.version (pkgs.lib.importTOML ./Cargo.toml).workspace.package.rust-version)
           "SolidCraft requires the Rust version advertised in Cargo.toml; update the pinned nixpkgs input.";
           pkgs.rustPlatform.buildRustPackage {
-<<<<<<< HEAD
-          pname = "solidcad";
-=======
           pname = "solidcraft";
->>>>>>> nguyenhien
           version = (pkgs.lib.importTOML ./Cargo.toml).workspace.package.version;
           src = self;
 
           cargoLock = {
             lockFile = ./Cargo.lock;
-<<<<<<< HEAD
-=======
             # Covers all crates from the temporary wgpu backport in Cargo.toml.
             outputHashes."wgpu-30.0.2" = "sha256-6C19DOejqQvIhuKFehblBBVo+02JQX7d9ZpmhaSP0AM=";
->>>>>>> nguyenhien
           };
 
           # The CLI draws the same packaging icons as the other Linux distributions.
@@ -152,23 +145,6 @@
 
           postInstall = ''
             mkdir -p "$out/share/doc/solidcraft"
-<<<<<<< HEAD
-            for file in LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt; do
-              cp "$file" "$out/share/doc/solidcraft/"
-            done
-            cp solidcore/LICENSE "$out/share/doc/solidcraft/SOLIDCORE-LICENSE"
-            cp solidcore/NOTICE "$out/share/doc/solidcraft/SOLIDCORE-NOTICE"
-            cp solidcore/ATTRIBUTION.md "$out/share/doc/solidcraft/SOLIDCORE-ATTRIBUTION.md"
-            ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-              install -Dm644 assets/platforms/linux/io.github.cirnetlab.solidcad.desktop \
-                $out/share/applications/io.github.cirnetlab.solidcad.desktop
-              install -Dm644 assets/platforms/linux/io.github.cirnetlab.solidcad.workshop-links.desktop \
-                $out/share/applications/io.github.cirnetlab.solidcad.workshop-links.desktop
-              install -Dm644 assets/platforms/linux/io.github.cirnetlab.solidcad.mime.xml \
-                $out/share/mime/packages/io.github.cirnetlab.solidcad.xml
-              for size in 16 24 32 48 64 128 256 512; do
-                icon=$out/share/icons/hicolor/''${size}x''${size}/apps/io.github.cirnetlab.solidcad.png
-=======
             cp LICENSE-MIT LICENSE-APACHE LICENSE-BRAND NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt "$out/share/doc/solidcraft/"
             ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
               install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.desktop \
@@ -179,20 +155,12 @@
                 $out/share/mime/packages/io.tangencylabs.solidcraft.xml
               for size in 16 24 32 48 64 128 256 512; do
                 icon=$out/share/icons/hicolor/''${size}x''${size}/apps/io.tangencylabs.solidcraft.png
->>>>>>> nguyenhien
                 mkdir -p "$(dirname "$icon")"
                 cp assets/icons/app/linux/exports/hicolor/''${size}x''${size}/apps/io.tangencylabs.solidcraft.png "$icon" >/dev/null
                 # The file types' document icons, named in the shared-mime-info file.
                 mkdir -p $out/share/icons/hicolor/''${size}x''${size}/mimetypes
-<<<<<<< HEAD
-                for source in assets/icons/documents/linux/exports/hicolor/''${size}x''${size}/mimetypes/*.png; do
-                  name="$(basename "$source" | sed 's/io\.tangencylabs\.solidcraft/io.github.cirnetlab.solidcad/g')"
-                  cp "$source" "$out/share/icons/hicolor/''${size}x''${size}/mimetypes/$name"
-                done
-=======
                 cp assets/icons/documents/linux/exports/hicolor/''${size}x''${size}/mimetypes/*.png \
                   $out/share/icons/hicolor/''${size}x''${size}/mimetypes/
->>>>>>> nguyenhien
               done
             ''}
           '';

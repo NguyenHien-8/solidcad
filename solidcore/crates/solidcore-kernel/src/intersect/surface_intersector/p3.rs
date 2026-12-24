@@ -128,10 +128,7 @@ use crate::nurbs::b_spline_curve::p2::BoundingBoxRequest;
 use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::b_spline_surface::SurfParamType;
-<<<<<<< HEAD
-=======
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
->>>>>>> nguyenhien
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::gamma;
 use crate::surface::implicit::AnalyticSupport::{self, Cylinder, Torus};
@@ -142,11 +139,7 @@ use crate::surface::surface::p2::surface_cache;
 use crate::surface::surface::p2::TsectCurveType;
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::surface::surface_cache::face_context::FaceQueries;
-<<<<<<< HEAD
-use crate::surface::surface_cache::p1::SurfaceCacheState;
-=======
 use crate::surface::surface_cache::p1::{read_caches, CacheReader, SurfaceCacheState};
->>>>>>> nguyenhien
 use crate::surface::surface_cache::{SolveModes, SurfaceCache};
 use crate::topology::ObjectHandle;
 use std::sync::Arc;
@@ -294,8 +287,6 @@ fn ignored<T>(r: Result<T>) -> Result<Option<T>> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// How far along a side of a surface's domain, as a part of its length, [`shared_boundary_end`]
 /// looks whether the side runs on along the other surface's: far enough that two circles that
 /// touch are apart by more than the tolerance.
@@ -322,7 +313,6 @@ fn side_tangent(k: &Kernel, surface: &Surface, uv: Point2, along_v: bool) -> Res
         .and_then(|d| d.unitize().ok()))
 }
 
->>>>>>> nguyenhien
 /// Not upstream (tangency-labs/solidcore#3718): the end of a trace that runs into a side of one
 /// surface's domain whose curve lies on the other surface: a boundary the two surfaces share.
 ///
@@ -340,15 +330,11 @@ fn side_tangent(k: &Kernel, surface: &Surface, uv: Point2, along_v: bool) -> Res
 /// was), and the side's point there lies on a side of the other surface's domain within `tol`; ten times `tol`
 /// where `next` is a tangent or singular point, which the corrector solves to that (the
 /// issue's step lands 1.25e-5 above the circle at a tolerance of 5e-6, the surfaces' planes
-<<<<<<< HEAD
-/// 5e-7 rad apart). The end is that
-=======
 /// 5e-7 rad apart). And the two sides run along each other from there, or cross there: two
 /// circles that only touch there are no shared boundary, and the trace runs on. Where the
 /// sides cross (a round's rail that ends on the edge of the wall it runs into, on a thickened
 /// loft, #36577), the trace goes through the point where they do and runs along at most one of
 /// them, so it leaves the domain of the other there: the corner is its end. The end is that
->>>>>>> nguyenhien
 /// point, with both surfaces' parameters and `prev`'s tangent, the branch the trace is on (at
 /// the junction the surfaces' normals are parallel and give none), as at a junction of two
 /// traced branches ([`super::p4`]'s `end_on_previous_tangent`, #26766). `None` otherwise.
@@ -455,13 +441,6 @@ fn shared_boundary_end<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
             // (a round's contact edge on the cylinder it leaves, #15417's G2 joins) is a curve
             // the trace may run beside, not an end
             let mut on_other_side = false;
-<<<<<<< HEAD
-            for q in sides_of(&other_domain, other_uv) {
-                if ignored(other.evaluate_point(k, q))?.is_some_and(|q| q.distance(on_side) <= tol)
-                {
-                    on_other_side = true;
-                    break;
-=======
             // whether one of them crosses this side there, rather than runs along or touches it
             let mut crosses = false;
             let own = side_tangent(k, surface, side, out.x != 0.0)?;
@@ -472,14 +451,11 @@ fn shared_boundary_end<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
                 on_other_side = true;
                 if let (Some(own), Some(its)) = (own, side_tangent(k, other, q, across.x != 0.0)?) {
                     crosses |= own.cross(its).length() > SIDES_CROSS_SINE;
->>>>>>> nguyenhien
                 }
             }
             if !on_other_side {
                 continue;
             }
-<<<<<<< HEAD
-=======
             // and the side runs on along it: two sides that only touch at this point (a round's
             // foot circle that just reaches the foot of the boss beside it) are no boundary the
             // surfaces share, and the trace crosses there
@@ -521,7 +497,6 @@ fn shared_boundary_end<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
             if !runs_on {
                 continue;
             }
->>>>>>> nguyenhien
             let uvs = match s {
                 SrfIndex::First => [side, other_uv],
                 SrfIndex::Second => [other_uv, side],
@@ -906,16 +881,6 @@ impl SurfaceIntersector<'_> {
             boundary_on,
         );
         let second = caches.get(1).map_or(first, boundary_on);
-<<<<<<< HEAD
-        self.find_boundary_start_points_under(
-            k,
-            caches,
-            [first, second],
-            intersection_box,
-            out,
-            queries,
-        )
-=======
         read_caches(caches, |caches| {
             self.find_boundary_start_points_under(
                 k,
@@ -926,17 +891,12 @@ impl SurfaceIntersector<'_> {
                 queries,
             )
         })
->>>>>>> nguyenhien
     }
 
     /// [`SurfaceIntersector::find_boundary_start_points_with_queries`] whose solves
     /// on `caches[i]` run in `modes[i]` (indexed as the caches are), not in the
-<<<<<<< HEAD
-    /// caches' own modes; the caches keep their flags.
-=======
     /// caches' own modes; the caches are only read, their iso boundary curves kept by
     /// their readers.
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -945,11 +905,7 @@ impl SurfaceIntersector<'_> {
     pub(crate) fn find_boundary_start_points_under<O: Copy + PartialEq>(
         &mut self,
         k: &Kernel,
-<<<<<<< HEAD
-        caches: &mut [SurfaceCache<O>],
-=======
         caches: &mut [CacheReader<'_, O>],
->>>>>>> nguyenhien
         modes: [SolveModes; 2],
         intersection_box: &Extent3d,
         out: &mut TsectCurves,
@@ -1542,11 +1498,7 @@ impl SurfaceIntersector<'_> {
     fn add_boundary_curve<O: Copy + PartialEq>(
         &mut self,
         k: &Kernel,
-<<<<<<< HEAD
-        caches: &[SurfaceCache<O>],
-=======
         caches: &[CacheReader<'_, O>],
->>>>>>> nguyenhien
         tgt: &Curve,
         sol: &Solution<()>,
         l_side: usize,
@@ -2907,8 +2859,6 @@ impl SurfaceIntersector<'_> {
     /// lines of either surface across which a first derivative jumps, solves for the crossing
     /// point on the earliest such line and returns its UV positions and arriving evaluation
     /// sides.
-<<<<<<< HEAD
-=======
     ///
     /// Where `prev_tsp` is on a line of one surface, a line of the other met within the tolerance
     /// of it is passed over: two surfaces can have lines a rounding error apart (the offsets of
@@ -2919,7 +2869,6 @@ impl SurfaceIntersector<'_> {
     /// them runs, not as the surface does past the second, and corners too near for a span are
     /// joined afterwards ([`Self::collapse_pole_spans`]). So are two such lines of the other
     /// surface right after `prev_tsp`, and a line near enough for that joining.
->>>>>>> nguyenhien
     fn cross_knot_line(
         &mut self,
         k: &Kernel,
@@ -2937,14 +2886,11 @@ impl SurfaceIntersector<'_> {
             prev_tsp.uv_pos(SrfIndex::First),
             prev_tsp.uv_pos(SrfIndex::Second),
         ];
-<<<<<<< HEAD
-=======
         let prev_on_line = [0, 1].map(|i: usize| {
             matches!((lines.get(i), prev_uvs.get(i)), (Some(l), Some(&uv)) if l.within_zero(uv) != [None; 2])
         });
         // corners this near are joined after the trace
         let joined_gap = ZONE_TOL_3D / 10.0;
->>>>>>> nguyenhien
         let mut target_uvs = next_uvs;
         let mut solved_pos = None;
         // At most a few retries if curving onto one knot line reveals an earlier crossing on
@@ -2964,11 +2910,7 @@ impl SurfaceIntersector<'_> {
             }
             candidates.sort_by(|(fa, _, _), (fb, _, _)| fa.total_cmp(fb));
             let mut solved_this_round = None;
-<<<<<<< HEAD
-            for (frac, srf, line) in candidates {
-=======
             for &(frac, srf, line) in &candidates {
->>>>>>> nguyenhien
                 let (p_uv, t_uv) = match srf {
                     SrfIndex::First => (prev_uvs[0], target_uvs[0]),
                     SrfIndex::Second => (prev_uvs[1], target_uvs[1]),
@@ -2980,13 +2922,6 @@ impl SurfaceIntersector<'_> {
                 if let Some((on_uvs, on_pos)) =
                     self.solve_knot_line_crossing(k, prev_tsp, target_uvs, srf, line, frac)?
                 {
-<<<<<<< HEAD
-                    let on_uv = match srf {
-                        SrfIndex::First => on_uvs[0],
-                        SrfIndex::Second => on_uvs[1],
-                    };
-                    if line.jumps_at(k, self.surface(srf), on_uv)? {
-=======
                     let (on_uv, same_corner) = match srf {
                         SrfIndex::First => (on_uvs[0], prev_on_line[1] && !prev_on_line[0]),
                         SrfIndex::Second => (on_uvs[1], prev_on_line[0] && !prev_on_line[1]),
@@ -3014,7 +2949,6 @@ impl SurfaceIntersector<'_> {
                         && line.jumps_at(k, self.surface(srf), on_uv)?
                         && !self.curve_kinks_at(k, srf, line, on_uvs)?
                     {
->>>>>>> nguyenhien
                         solved_this_round = Some((on_uvs, on_pos));
                         break;
                     }
@@ -3037,8 +2971,6 @@ impl SurfaceIntersector<'_> {
         }))
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the intersection curve itself turns where it crosses `line` of `cross_srf` at `uvs`,
     /// by more than the check of a B-spline curve allows at a knot (its test 8): the surface has a
     /// crease there, not only a jump in speed. A corner on such a line is a curve with a kink, which
@@ -3091,7 +3023,6 @@ impl SurfaceIntersector<'_> {
         )
     }
 
->>>>>>> nguyenhien
     /// Solves `S_cross(knot, w) = S_other(u', v')` by 3x3 Newton starting from linear
     /// interpolation at `frac` along the UV chord from `prev_tsp` to `next_uvs`, keeping the
     /// crossing surface's coordinate fixed on `line.knot` and evaluating on the arriving side.
@@ -3445,8 +3376,6 @@ impl SurfaceIntersector<'_> {
         let Some(mut corner) = corner_opt else {
             return Ok(None);
         };
-<<<<<<< HEAD
-=======
         // where the curve itself turns (a crease of the surface), a corner would be a kink: the
         // trace goes on as it came ([`Self::curve_kinks_at`])
         let turn = on
@@ -3456,7 +3385,6 @@ impl SurfaceIntersector<'_> {
         if turn.is_ok_and(|turn| turn <= crate::nurbs::b_spline_curve::p3::COSINE_TOL) {
             return Ok(None);
         }
->>>>>>> nguyenhien
         // Only re-test the arriving span when `at` was moved or had non-arriving tangents
         // (e.g. snapped by `trace_test` onto a through point on the knot line).
         let changed = on.uv_pos(SrfIndex::First) != at_pt.uv_pos(SrfIndex::First)
@@ -3719,11 +3647,7 @@ impl SurfaceIntersector<'_> {
     ///    of the trace, or is at the start point without crossing a seam): a crossing
     ///    start point with a non-parallel tangent plane is removed; the trace is done
     ///    unless the start point is a crossing on a domain boundary the curve runs
-<<<<<<< HEAD
-    ///    along;
-=======
     ///    along (within the limit of the boundary test below);
->>>>>>> nguyenhien
     /// 3. the start of the trace (a closed curve, at least two spans on);
     /// 4. the end point (unless the span starts the curve at it, a seam).
     ///
@@ -3997,11 +3921,7 @@ fn check_snapped_span_domains(
     to: &TsectPnt,
     uv_tol: [f64; 2],
 ) -> Result<()> {
-<<<<<<< HEAD
-    let step = to.curve_parameter - from.curve_parameter;
-=======
     let step = super::p1::span_speed(from, to);
->>>>>>> nguyenhien
     for (i, s) in [SrfIndex::First, SrfIndex::Second].into_iter().enumerate() {
         let uv_span = HermiteCurve::from_2d(
             from.uv_pos(s),
@@ -4060,15 +3980,12 @@ fn periodic_uvs_near(
     uvs
 }
 
-<<<<<<< HEAD
-=======
 /// The largest UV derivative across a boundary of a domain whose larger side is `size` with
 /// which a curve runs along that boundary rather than across it ([`test_point_with`]).
 fn along_boundary_limit(size: f64) -> f64 {
     EFF_ZERO_SQRT * (1.0 + size) * 10.0
 }
 
->>>>>>> nguyenhien
 /// [`SurfaceIntersector::test_point`] on the intersector of `v`, the snapping
 /// ([`update_tsect_point_with`]) dispatched to `v`.
 ///
@@ -4190,16 +4107,6 @@ pub fn test_point_with<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
             }
 
             // a crossing start point on a boundary the curve runs along is a
-<<<<<<< HEAD
-            // through point
-            let done = if start_tsp.point_type == IntersectionPointType::Crossing {
-                let along = |on: ExtentPointType, across: ExtentPointType, d: f64| {
-                    (on == ExtentPointType::Start || on == ExtentPointType::End)
-                        && across == ExtentPointType::Inside
-                        && is_zero(d)
-                };
-                let u0 = along(
-=======
             // through point (not upstream: along it as the boundary test below has it, where
             // upstream asks for a derivative across it of zero. A curve that hugs a boundary
             // meets it at several start points; a trace that ended on one the boundary test
@@ -4215,34 +4122,24 @@ pub fn test_point_with<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
                 };
                 let u0 = along(
                     SrfIndex::First,
->>>>>>> nguyenhien
                     start_tsp.u_param_type(SrfIndex::First),
                     start_tsp.v_param_type(SrfIndex::First),
                     start_tsp.uv_deriv(SrfIndex::First).x,
                 );
                 let u1 = along(
-<<<<<<< HEAD
-=======
                     SrfIndex::Second,
->>>>>>> nguyenhien
                     start_tsp.u_param_type(SrfIndex::Second),
                     start_tsp.v_param_type(SrfIndex::Second),
                     start_tsp.uv_deriv(SrfIndex::Second).x,
                 );
                 let v0 = along(
-<<<<<<< HEAD
-=======
                     SrfIndex::First,
->>>>>>> nguyenhien
                     start_tsp.v_param_type(SrfIndex::First),
                     start_tsp.u_param_type(SrfIndex::First),
                     start_tsp.uv_deriv(SrfIndex::First).y,
                 );
                 let v1 = along(
-<<<<<<< HEAD
-=======
                     SrfIndex::Second,
->>>>>>> nguyenhien
                     start_tsp.v_param_type(SrfIndex::Second),
                     start_tsp.u_param_type(SrfIndex::Second),
                     start_tsp.uv_deriv(SrfIndex::Second).y,
@@ -4366,11 +4263,7 @@ pub fn test_point_with<'s, V: super::p4::IntersectorVirtuals<'s> + ?Sized>(
         let domain = at(&v.intersector().uv_domains, s);
         let size = domain.max_dimension();
         let tol = EFF_ZERO * (1.0 + size) * 100.0;
-<<<<<<< HEAD
-        let ang_tol = EFF_ZERO_SQRT * (1.0 + size) * 10.0;
-=======
         let ang_tol = along_boundary_limit(size);
->>>>>>> nguyenhien
 
         // check NextTSP to see if its crossing a boundary
         let (on, bi_norm) = domain.is_point_on_boundary(next_tsp.uv_pos(s), tol);
@@ -4592,11 +4485,7 @@ impl<O: Copy + PartialEq> FaceQueries<SolveObject> for TrimmedFaceContext<'_, O>
 }
 
 /// `surface.GlobalCurveIntersect(domain, curve, interval, tol, solutions)`, which
-<<<<<<< HEAD
-/// upstream runs on the surface's one cache: here on a copy of `cache` (the
-=======
 /// upstream runs on the surface's one cache: here on a copy of the cache of `reader` (the
->>>>>>> nguyenhien
 /// intersector's cache of `surface`; its handles, which name only the surface, become
 /// the [`SolveObject`] of the surface; a cache naming no surface cannot serve the leaf
 /// solves, so the solve then builds its own, in its own modes). The solve on the copy
@@ -4604,11 +4493,7 @@ impl<O: Copy + PartialEq> FaceQueries<SolveObject> for TrimmedFaceContext<'_, O>
 /// kept).
 ///
 /// `lent` is the copy the solves of one surface's boundary curves share (not upstream,
-<<<<<<< HEAD
-/// #26359; the caller starts it empty for each surface and does not change `cache`
-=======
 /// #26359; the caller starts it empty for each surface and does not change `reader`
->>>>>>> nguyenhien
 /// meanwhile). Each solve took two copies of its own, each a pass over the surface's
 /// whole decomposition, where it only reads: the tree, line and point solves read the
 /// cache, and only the trace of a curve lying on the surface changes one. So when the
@@ -4624,11 +4509,7 @@ impl<O: Copy + PartialEq> FaceQueries<SolveObject> for TrimmedFaceContext<'_, O>
 fn surface_global_curve_intersect<O: Copy + PartialEq>(
     k: &Kernel,
     surface: &Surface,
-<<<<<<< HEAD
-    cache: &SurfaceCache<O>,
-=======
     reader: &CacheReader<'_, O>,
->>>>>>> nguyenhien
     modes: SolveModes,
     domain: &Extent2d,
     curve: &Curve,
@@ -4637,19 +4518,12 @@ fn surface_global_curve_intersect<O: Copy + PartialEq>(
     queries: Option<&dyn FaceQueries<O>>,
     lent: &mut Option<Arc<SurfaceCache<SolveObject>>>,
 ) -> Result<Vec<Solution<()>>> {
-<<<<<<< HEAD
-=======
     let cache = reader.cache();
->>>>>>> nguyenhien
     let surface_object = SolveObject::Surface(surface.natural_uv_domain_with_nurb(k)?);
     let curve_object = SolveObject::Curve(curve.natural_interval());
     let copy = || -> Result<SurfaceCache<SolveObject>> {
         k.work_counters.add_boundary_solve_cache_copy();
-<<<<<<< HEAD
-        cache.map_handles(|_| Ok(surface_object))
-=======
         reader.map_handles(|_| Ok(surface_object))
->>>>>>> nguyenhien
     };
     // a trimmed cache of a face's surface: the solve's point solves classify their
     // fast-drop solutions on that face (GlobalPointSolve -> pFace->PointClassify)
@@ -4663,11 +4537,7 @@ fn surface_global_curve_intersect<O: Copy + PartialEq>(
         let lends = cache.tree().is_some()
             && !matches!(surface.kind(), SurfaceKind::Plane(_))
             && surface.face()?.is_some()
-<<<<<<< HEAD
-            && cache.reads_leave_unchanged()?;
-=======
             && reader.reads_leave_unchanged()?;
->>>>>>> nguyenhien
         if lends {
             let shared = if let Some(shared) = lent {
                 Arc::clone(shared)
@@ -4768,22 +4638,14 @@ struct DropAndTrim {
 fn surface_drop_and_trim_curve<O: Copy + PartialEq>(
     k: &Kernel,
     surface: &Surface,
-<<<<<<< HEAD
-    cache: Option<&SurfaceCache<O>>,
-=======
     cache: Option<&CacheReader<'_, O>>,
->>>>>>> nguyenhien
     domain: &Extent2d,
     curve: &Curve,
     interval: &Extent1d,
     tol: f64,
 ) -> Result<DropAndTrim> {
     let r = match cache {
-<<<<<<< HEAD
-        Some(c) if c.surface_handle().is_some() => {
-=======
         Some(c) if c.cache().surface_handle().is_some() => {
->>>>>>> nguyenhien
             let surface_object = SolveObject::Surface(surface.natural_uv_domain_with_nurb(k)?);
             let mut trace_cache = c.map_handles(|_| Ok(surface_object))?;
             surface.drop_and_trim_curve_in::<ObjectHandle, SolveObject>(
@@ -5333,8 +5195,6 @@ mod tests {
         assert!(si.start_points().is_empty());
     }
 
-<<<<<<< HEAD
-=======
     /// A trace that runs along a boundary passes a start point there whose derivative across
     /// the boundary is within the limit the boundary test uses, and ends at one that crosses.
     /// (Ending at the first cut the curve of a G^2 round's band at its second start point.)
@@ -5372,7 +5232,6 @@ mod tests {
         assert_eq!(done_at(-1.1 * limit), Some(true));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn update_rejects_alias() {
         let k = &Kernel::default();
@@ -5592,15 +5451,10 @@ mod tests {
         let mut caches = caches_with(built);
         let mut si = intersector(&k, &a, &b);
         let mut out = TsectCurves::default();
-<<<<<<< HEAD
-        si.find_boundary_start_points_under(&k, &mut caches, [boundary; 2], &all, &mut out, None)
-            .expect("boundary start points");
-=======
         read_caches(&mut caches, |caches| {
             si.find_boundary_start_points_under(&k, caches, [boundary; 2], &all, &mut out, None)
         })
         .expect("boundary start points");
->>>>>>> nguyenhien
         assert!(caches.iter().all(|c| c.solve_modes() == built));
         let overridden = found(&si, &out);
         assert!(!overridden.0.is_empty());
@@ -5623,8 +5477,6 @@ mod tests {
         assert!(caches.iter().all(|c| c.solve_modes() == built));
     }
 
-<<<<<<< HEAD
-=======
     /// The boundary search on the caches themselves finds what it finds on exact copies of
     /// them, to the last bit (`{:?}` prints a number so that it reads back the same), and
     /// leaves the caches as they were. A wavy spline sheet meets a plane, and a level one
@@ -5699,7 +5551,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A boundary curve whose trim to the domain ends at a knot just inside it is
     /// intersected over its own interval (#17450). The first surface is the unit square
     /// of the plane z = 0 as a rational B-spline with a double knot at u = 0.5, and its
@@ -6149,8 +6000,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #37162: two `C0` knot lines so close together that the curve between them would be a point.
     /// Where the strip between them is as fast as the sheet after it, the curve turns one corner
     /// there, not two with a span of coincident control points between them. Where it is not, the
@@ -6356,7 +6205,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// Regression for #32914 follow-ups:
     /// 1. A step starting within parameter zero of a `C0` knot line is leaving that line, not
     ///    crossing it, so `crossed_sorted` must not clip it back onto the knot.

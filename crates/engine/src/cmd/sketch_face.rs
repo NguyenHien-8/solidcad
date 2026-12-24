@@ -343,12 +343,9 @@ fn capture_impl(
         };
         return Ok(Err(NoSuchFace(bad(cmd, missing))));
     };
-<<<<<<< HEAD
-=======
     // The face, or the component the sketch would be made in, is where an exploded view shows
     // it, which is not where the design has it (#31065).
     refuse_exploded(s, path.iter().chain(&author_path), cmd)?;
->>>>>>> nguyenhien
     if fixed {
         return Ok(Ok(PlaneRef::Custom { plane }));
     }
@@ -364,13 +361,9 @@ fn capture_impl(
                         | "this face has no supported construction certificate; choose a fixed plane instead"
                 ) =>
         {
-<<<<<<< HEAD
-            if path.iter().any(|id| s.pending_moves.contains_key(id) && !author_path.contains(id)) {
-=======
             // An exploded view's entry that got this far moves nothing (a zero move): no position
             // to capture, and Capture Position would not take it.
             if path.iter().any(|id| s.pending_moves.contains_key(id) && !view_entry(s, *id) && !author_path.contains(id)) {
->>>>>>> nguyenhien
                 return Err(bad(cmd, "capture the source occurrence position before generating a legacy face profile across components"));
             }
             None
@@ -419,8 +412,6 @@ pub(in crate::cmd) fn anchor_mut(mut plane: &mut PlaneRef) -> Option<&mut solidc
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Occurrence `id`'s entry of `pending_moves` is an exploded view's placement, not a move of the
 /// user's own: still the one `explode.show` put there ([`Session::uncaptured_moves`]).
 pub(crate) fn view_entry(s: &Session, id: u64) -> bool {
@@ -465,7 +456,6 @@ fn refuse_exploded<'a>(s: &Session, ids: impl IntoIterator<Item = &'a u64>, cmd:
     Err(bad(cmd, format!("`{name}` is shown in {view}: show it assembled (explode.show with no view) first")))
 }
 
->>>>>>> nguyenhien
 pub(in crate::cmd) fn capture_positions(s: &mut Session, plane: &PlaneRef) -> Result<()> {
     let mut involved = std::collections::BTreeSet::new();
     if let Some(anchor) = anchor(plane) {
@@ -474,9 +464,6 @@ pub(in crate::cmd) fn capture_positions(s: &mut Session, plane: &PlaneRef) -> Re
     } else {
         involved.extend(s.active_occurrence_path.clone().unwrap_or_else(|| s.doc.first_path(s.active_component)));
     }
-<<<<<<< HEAD
-    let changes: Vec<_> = involved.into_iter().filter_map(|id| s.pending_moves.get(&id).copied().map(|matrix| (id, matrix))).collect();
-=======
     // An exploded view's placements are display only: they are never written into the design.
     // A backstop: a face pick is refused before this (`capture_impl`), but a caller may pass a
     // plane captured earlier.
@@ -485,7 +472,6 @@ pub(in crate::cmd) fn capture_positions(s: &mut Session, plane: &PlaneRef) -> Re
     // is left to the view, never written into the design.
     let changes: Vec<_> =
         involved.into_iter().filter(|id| !view_entry(s, *id)).filter_map(|id| s.pending_moves.get(&id).copied().map(|matrix| (id, matrix))).collect();
->>>>>>> nguyenhien
     for (id, matrix) in &changes {
         let occurrence = s
             .doc_mut()

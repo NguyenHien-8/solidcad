@@ -1982,8 +1982,6 @@ fn a_circle_picked_on_the_rim_with_z_is_the_holes_centre_and_follows_it() {
         assert!(near(place(&s, "Pin", Vec3::new(100.0, 20.0, 0.0)), Vec3::new(hx, 20.0, 10.0)), "HX {hx}: the pin sits on the hole");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A plate grounded in the design and a block mated to the plate's top face.
 fn mated_plate_and_block() -> Session {
@@ -2042,4 +2040,3 @@ fn a_delete_that_breaks_no_mate_names_none() {
     let r = run(&mut s, "selection.delete", json!({"items": [{"type": "feature", "id": spare}]}));
     assert!(r.get("would_fail_joints").is_none(), "{r}");
 }
->>>>>>> nguyenhien

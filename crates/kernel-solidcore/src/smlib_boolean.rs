@@ -36,9 +36,6 @@ mod smlib {
 
     /// `a` and `b` combined by `op` in SMLib, with the history SMLib's tags give (none where a
     /// body's face and edge order cannot be matched to SMLib's). `None`: the result is empty.
-<<<<<<< HEAD
-    pub(crate) fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
-=======
     /// Where it fails and a contact of the two could be read otherwise, it is tried again with
     /// that reading ([`solidcore_ops::session::settling_contacts`], #36480).
     pub(crate) fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
@@ -67,7 +64,6 @@ mod smlib {
 
     /// [`boolean`] with the contacts read as this thread's calls read them.
     fn boolean_as_read(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
->>>>>>> nguyenhien
         a.require_brep("a boolean")?;
         b.require_brep("a boolean")?;
         let shaft = if op == BoolOp::Cut
@@ -191,10 +187,6 @@ mod smlib {
     }
 
     /// The union of `bodies` in one SMLib call, each tagged as its own operand, checked once:
-<<<<<<< HEAD
-    /// the result's history is over `bodies` in order. At least one body.
-    pub(crate) fn union_all(bodies: &[&Body]) -> Result<Body> {
-=======
     /// the result's history is over `bodies` in order. At least one body. Tried again as
     /// [`boolean`] is.
     pub(crate) fn union_all(bodies: &[&Body]) -> Result<Body> {
@@ -203,7 +195,6 @@ mod smlib {
 
     /// [`union_all`] with the contacts read as this thread's calls read them.
     fn union_all_as_read(bodies: &[&Body]) -> Result<Body> {
->>>>>>> nguyenhien
         if bodies.len() > solidcraft_smlib::MAX_UNION_BREPS {
             return Err(KernelError::Invalid(format!("a union takes at most {} bodies", solidcraft_smlib::MAX_UNION_BREPS)));
         }

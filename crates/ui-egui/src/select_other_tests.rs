@@ -2174,8 +2174,6 @@ fn lost_frame_chip_events_cannot_reserve_or_apply_a_filter() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A pen hold driven through the platform's pen events, as the web app sends them: pressed at
 /// `from`, held still past the hold, moved to `to` and lifted there. Returns whether a selection
@@ -2280,4 +2278,3 @@ fn a_pen_hold_that_moves_and_lifts_in_one_frame_leaves_no_button_down() {
     assert!(!h.ctx.input(|i| i.pointer.secondary_down()), "no right button left down");
     assert!(!crate::pen_wheel::is_open(&h.app));
 }
->>>>>>> nguyenhien

@@ -2,12 +2,8 @@
 //! a sheet's boundary edge moved onto it; the curve a halfway plane meets a halfway cylinder (or a
 //! bore) in, an ellipse read in a sheet's frame as exact quarters, and a round sheet's end carried
 //! along its axis ([`solidcore::surface::mid_joint`], at the kernel's angular and zone
-<<<<<<< HEAD
-//! tolerances). Ops converts the arrays; the kernel computes. [`join_on_circles`] is the
-=======
 //! tolerances), and which of a sheet's sides lie along a wall's edge or a line
 //! ([`sides_along`]). Ops converts the arrays; the kernel computes. [`join_on_circles`] is the
->>>>>>> nguyenhien
 //! construction of a flat sheet's circle joints: the kernel's regions about each circle and its
 //! coverage test, sequenced with the exact planar booleans.
 
@@ -15,15 +11,6 @@ use solidcore::prism::profile as kp;
 use solidcore::surface::face_pair::OutwardPlane as KernelPlane;
 use solidcore::surface::mid_joint::{
     along_axis_to_plane as kernel_along_axis, area_left, band_coverage as kernel_band_coverage,
-<<<<<<< HEAD
-    circle_joint_bands, circle_on_plane as kernel_circle_on_plane,
-    ellipse_in_frame as kernel_ellipse_in_frame, joint_lines as kernel_joint_lines,
-    joint_lines_counts, move_edge_onto_line as kernel_move_edge,
-    onto_cylinder as kernel_onto_cylinder, plane_meets_cylinder as kernel_plane_meets_cylinder,
-    planes_angle as kernel_planes_angle, planes_meeting as kernel_planes_meeting, Coverage,
-    Ellipse3, JointCircle as KernelJointCircle, Line3, Meeting as KernelMeeting,
-    PlaneCylinder as KernelPlaneCylinder, SheetOnPlane as KernelSheet,
-=======
     circle_joint_bands, circle_on_plane as kernel_circle_on_plane, corner_count,
     ellipse_in_frame as kernel_ellipse_in_frame, joint_lines as kernel_joint_lines,
     joint_lines_counts, move_edge_onto_line as kernel_move_edge,
@@ -33,7 +20,6 @@ use solidcore::surface::mid_joint::{
     Coverage, EdgeMove as KernelEdgeMove, Ellipse3, JointCircle as KernelJointCircle, Line3,
     Meeting as KernelMeeting, PlaneCylinder as KernelPlaneCylinder, SheetOnPlane as KernelSheet,
     MOVE, SIDES,
->>>>>>> nguyenhien
 };
 use solidcore::surface::mid_sheet::Frame as KernelFrame;
 use solidcore::Vec3;
@@ -141,30 +127,6 @@ pub fn planes_meeting(a: &OutwardPlane, b: &OutwardPlane) -> Result<Option<Line>
     })
 }
 
-<<<<<<< HEAD
-/// Edge `edge` of the planar polygon `polygon` (from its corner `edge` to the next) moved onto
-/// `line`, with the edges beside it met again there: the sheet grows where the line lies outside
-/// the polygon and shrinks where it lies inside. `None` when the edge is not parallel to the line
-/// within the angular tolerance, or a neighbouring edge is.
-///
-/// # Errors
-/// The kernel's refusal ([`crate::Error::Status`]) of fewer than three or too many corners, a
-/// corner or line that is not finite, an edge past the corners, two corners at one place, or a
-/// line outside the polygon's plane.
-pub fn move_edge_onto_line(
-    polygon: &[[f64; 3]],
-    edge: usize,
-    line: &Line,
-) -> Result<Option<Vec<[f64; 3]>>> {
-    let corners: Vec<Vec3> = polygon.iter().copied().map(vec).collect();
-    let line = Line3 {
-        point: vec(line.point),
-        direction: vec(line.direction),
-    };
-    run("mid_joint::move_edge_onto_line", |k| {
-        Ok(kernel_move_edge(k, &corners, edge, &line)?
-            .map(|moved| moved.into_iter().map(array).collect()))
-=======
 /// What [`move_edge_onto_line`] did with a side
 /// ([`solidcore::surface::mid_joint::EdgeMove`]).
 #[derive(Clone, Debug, PartialEq)]
@@ -275,7 +237,6 @@ pub fn sides_along(polygon: &[[f64; 3]], along: &Along, slack: f64) -> Result<Ve
             }),
         };
         kernel_sides_along(k, &corners, &along, slack)
->>>>>>> nguyenhien
     })
 }
 
@@ -323,12 +284,9 @@ pub struct PlanesAngle {
     pub angle: f64,
     /// Whether they are square to each other within the kernel's angular tolerance.
     pub square: bool,
-<<<<<<< HEAD
-=======
     /// Whether they are parallel to the kernel's precision (the angle effectively zero), not a
     /// slight kink.
     pub parallel: bool,
->>>>>>> nguyenhien
 }
 
 impl Answer for PlanesAngle {}
@@ -346,10 +304,7 @@ pub fn planes_angle(a: &OutwardPlane, b: &OutwardPlane) -> Result<PlanesAngle> {
         Ok(PlanesAngle {
             angle: got.angle,
             square: got.square,
-<<<<<<< HEAD
-=======
             parallel: got.parallel,
->>>>>>> nguyenhien
         })
     })
 }
@@ -1015,13 +970,9 @@ mod tests {
             [40.0, 1.0, 20.0],
             [2.0, 1.0, 20.0],
         ];
-<<<<<<< HEAD
-        let moved = move_edge_onto_line(&leg, 3, &joint).unwrap().unwrap();
-=======
         let EdgeMove::Moved(moved) = move_edge_onto_line(&leg, 3, &joint).unwrap() else {
             panic!("not moved");
         };
->>>>>>> nguyenhien
         let near = |p: &[f64; 3], x: f64, z: f64| {
             (p[0] - x).abs() < 1e-12 && (p[1] - 1.0).abs() < 1e-12 && (p[2] - z).abs() < 1e-12
         };
@@ -1054,8 +1005,6 @@ mod tests {
         assert!(move_edge_onto_line(&sheet, 0, &line).is_err());
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn a_side_on_its_line_or_one_that_would_fold_is_said_through_ops() {
         // The 4 x 2 sheet's left side (corner 3 to 0, x = 0): on the line x = 0 already, not on
@@ -1140,7 +1089,6 @@ mod tests {
         ));
     }
 
->>>>>>> nguyenhien
     /// A record holding only edges: circles of radius 1 about the origin in frame (`x`, `y`), each
     /// with `uses` uses.
     fn circle_edges(edges: &[([f64; 3], [f64; 3], usize)]) -> Brep {

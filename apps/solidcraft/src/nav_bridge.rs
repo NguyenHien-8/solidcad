@@ -15,11 +15,6 @@
 //! reader thread turns them into cap travel (`space_mouse::drag_travel`) and the egui thread hands
 //! that on a frame at a time, as the cap would move the view as far. `view` shows a standard view
 //! as a 3D mouse key set to it does.
-<<<<<<< HEAD
-
-use std::io::{ErrorKind, Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpStream};
-=======
 //!
 //! A device app that asks for it in its hello (`"state": 1`) also hears what SolidCraft is doing,
 //! so its display can show a screen for each place and grey the keys that would do nothing:
@@ -33,7 +28,6 @@ use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpStream};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError};
->>>>>>> nguyenhien
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -66,8 +60,6 @@ const VIEW_HEIGHT: f64 = 600.0;
 const MOTION_HOLD: Duration = Duration::from_millis(500);
 /// The six axes of a `motion` message, in the order of a 3D mouse's reading.
 const MOTION_AXES: [&str; 6] = ["tx", "ty", "tz", "rx", "ry", "rz"];
-<<<<<<< HEAD
-=======
 /// The least time between two looks at the state for a device app, so each state line goes at
 /// most ten times a second.
 const STATE_EVERY: Duration = Duration::from_millis(100);
@@ -107,7 +99,6 @@ const PLACES: &[(&str, &str)] = &[
     ("drawing", "drawing"),
     ("render", "render"),
 ];
->>>>>>> nguyenhien
 
 /// A device app's 3D mouse, from the first `motion` or `button` it sent on this connection.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -152,8 +143,6 @@ struct Shared {
     cap: Option<Cap>,
     /// Counts connections, so keys held across a reconnect are not pressed again.
     generation: u32,
-<<<<<<< HEAD
-=======
     /// Whether the connected device app asked for state lines (`"state": 1` in its hello).
     state: bool,
     /// The commands the device app named in its last `watch` line; none before it sent one, and
@@ -178,7 +167,6 @@ impl Outbox {
     fn take(&mut self) -> Vec<String> {
         [self.context.take(), self.unavailable.take()].into_iter().flatten().collect()
     }
->>>>>>> nguyenhien
 }
 
 impl Shared {
@@ -279,11 +267,6 @@ fn consume_at(line: &[u8], mode: &mut Mode, shared: &mut Shared, now: Instant) -
             }
             true
         }
-<<<<<<< HEAD
-        Some("hello") => {
-            shared.connected = name(msg.get("server")).or_else(|| shared.connected.clone());
-            shared.device = name(msg.get("device"));
-=======
         Some("watch") => {
             shared.watch = Some(watched(&msg));
             true
@@ -293,7 +276,6 @@ fn consume_at(line: &[u8], mode: &mut Mode, shared: &mut Shared, now: Instant) -
             shared.device = name(msg.get("device"));
             // Version 1 of the state lines; a later version keeps them.
             shared.state = msg.get("state").and_then(Value::as_u64).is_some_and(|version| version >= 1);
->>>>>>> nguyenhien
             true
         }
         _ => false,
@@ -341,10 +323,6 @@ fn hello() -> Value {
     json!({"t": "hello", "app": "solidcraft", "version": env!("CARGO_PKG_VERSION")})
 }
 
-<<<<<<< HEAD
-/// Reads one connection until the device app closes it, it fails, or the preferences no longer
-/// ask for this port; then forgets what it had.
-=======
 /// A place's id for a device app, from the name SolidCraft keeps for it ([`where_now`]): its id in
 /// [`PLACES`], else (a plugin's tab or workspace) one made from the name ([`made_id`]).
 ///
@@ -452,7 +430,6 @@ fn write_state(mut stream: TcpStream, wake: Receiver<()>, shared: &Mutex<Shared>
 
 /// Reads one connection until the device app closes it, it fails, or the preferences no longer
 /// ask for this port; then forgets what it had. A writer thread sends the state lines meanwhile.
->>>>>>> nguyenhien
 fn serve(mut stream: TcpStream, port: u16, ctx: &Context, shared: &Mutex<Shared>) {
     // Without a read timeout the reader couldn't notice the bridge being switched off.
     if stream.set_read_timeout(Some(READ_WAKE)).is_err() || writeln!(stream, "{}", hello()).is_err() {
@@ -460,37 +437,6 @@ fn serve(mut stream: TcpStream, port: u16, ctx: &Context, shared: &Mutex<Shared>
     }
     let _ = stream.set_nodelay(true);
     log::info!("navigation bridge: connected to 127.0.0.1:{port}");
-<<<<<<< HEAD
-    if let Some(mut shared) = lock(shared) {
-        shared.connected = Some("?".into());
-        shared.generation = shared.generation.wrapping_add(1);
-    }
-    ctx.request_repaint();
-    let (mut lines, mut mode) = (Lines::default(), Mode::default());
-    let mut chunk = [0_u8; 4096];
-    while lock(shared).is_some_and(|shared| shared.wanted == Some(port)) {
-        match stream.read(&mut chunk) {
-            Ok(0) => break,
-            Ok(size) => {
-                let mut news = false;
-                if let Some(mut shared) = lock(shared) {
-                    lines.feed(chunk.get(..size).unwrap_or_default(), |line| news |= consume(line, &mut mode, &mut shared));
-                }
-                if news {
-                    ctx.request_repaint();
-                }
-            }
-            Err(error) if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted) => {}
-            Err(error) => {
-                log::info!("navigation bridge: connection lost: {error}");
-                break;
-            }
-        }
-    }
-    if let Some(mut shared) = lock(shared) {
-        *shared = Shared { wanted: shared.wanted, generation: shared.generation, height: shared.height, ..Shared::default() };
-    }
-=======
     std::thread::scope(|scope| {
         // One wake-up stands for any number of lines, so leaving one never waits.
         let (wake, woken) = std::sync::mpsc::sync_channel(1);
@@ -534,7 +480,6 @@ fn serve(mut stream: TcpStream, port: u16, ctx: &Context, shared: &Mutex<Shared>
             *shared = Shared { wanted: shared.wanted, generation: shared.generation, height: shared.height, ..Shared::default() };
         }
     });
->>>>>>> nguyenhien
     ctx.request_repaint();
 }
 
@@ -575,8 +520,6 @@ pub struct NavBridge {
     last_frame: Option<Instant>,
     /// The last frame handed the drag-like messages' travel on, so the next still one is the cap at rest.
     travelling: bool,
-<<<<<<< HEAD
-=======
     /// The state as last left for the device app.
     reported: Reported,
 }
@@ -590,18 +533,13 @@ struct Reported {
     at: Option<Instant>,
     context: Option<Vec<String>>,
     unavailable: Option<Vec<String>>,
->>>>>>> nguyenhien
 }
 
 impl NavBridge {
     /// Headless lifecycle tests do not start the device-app reader.
     #[cfg(test)]
     pub fn inactive() -> Self {
-<<<<<<< HEAD
-        Self { shared: Arc::new(Mutex::new(Shared::default())), last_frame: None, travelling: false }
-=======
         Self { shared: Arc::new(Mutex::new(Shared::default())), last_frame: None, travelling: false, reported: Reported::default() }
->>>>>>> nguyenhien
     }
 
     pub fn start(ctx: &Context) -> Self {
@@ -610,11 +548,7 @@ impl NavBridge {
         if let Err(error) = std::thread::Builder::new().name("solidcraft-nav-bridge".into()).spawn(move || reader(worker_ctx, worker_state)) {
             log::warn!("navigation bridge: reader could not start: {error}");
         }
-<<<<<<< HEAD
-        Self { shared, last_frame: None, travelling: false }
-=======
         Self { shared, last_frame: None, travelling: false, reported: Reported::default() }
->>>>>>> nguyenhien
     }
 
     #[cfg_attr(not(any(target_os = "windows", target_os = "macos")), allow(dead_code))]
@@ -692,8 +626,6 @@ impl NavBridge {
             }
         }
         self.travelling = travelling;
-<<<<<<< HEAD
-=======
         self.report_state(app, ctx, now);
     }
 
@@ -763,7 +695,6 @@ fn leave_state(shared: &mut Shared, generation: u32, context: Option<String>, un
         && let Err(TrySendError::Disconnected(())) = wake.try_send(())
     {
         shared.wake = None;
->>>>>>> nguyenhien
     }
 }
 
@@ -1154,8 +1085,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Whether `id` is a place id a device app accepts: `^[a-z][a-z0-9.-]{0,39}$`.
     fn fits_the_pattern(id: &str) -> bool {
         let mut chars = id.chars();
@@ -1489,7 +1418,6 @@ mod tests {
         assert!(after.wake.is_none() && after.connected.is_none() && after.wanted == Some(port), "still wanted, so the reader connects again");
     }
 
->>>>>>> nguyenhien
     /// `view` shows the standard view as the 3D mouse key set to it does, and only with the bridge on.
     #[test]
     fn a_view_message_shows_the_standard_view() {

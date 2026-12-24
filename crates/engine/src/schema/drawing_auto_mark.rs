@@ -10,10 +10,7 @@ use serde_json::Value;
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct SetParams {
-<<<<<<< HEAD
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
->>>>>>> nguyenhien
     pub view: ViewIdParam,
     pub enabled: bool,
 }
@@ -22,10 +19,7 @@ pub struct SetParams {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct ViewParams {
-<<<<<<< HEAD
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
->>>>>>> nguyenhien
     pub view: ViewIdParam,
 }
 
@@ -33,10 +27,7 @@ pub struct ViewParams {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct ExcludeParams {
-<<<<<<< HEAD
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
->>>>>>> nguyenhien
     pub view: ViewIdParam,
     pub edge: EdgeParam,
 }
@@ -45,10 +36,7 @@ pub struct ExcludeParams {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct IncludeParams {
-<<<<<<< HEAD
-=======
     /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
->>>>>>> nguyenhien
     pub view: ViewIdParam,
     pub reference: Value,
 }

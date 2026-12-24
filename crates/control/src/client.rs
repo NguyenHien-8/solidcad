@@ -6,11 +6,7 @@
 //! anything an app adds to its parameters, is the caller's.
 
 use std::io::{BufRead, BufReader, Read, Write};
-<<<<<<< HEAD
-use std::net::{TcpStream, ToSocketAddrs};
-=======
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
->>>>>>> nguyenhien
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -40,8 +36,6 @@ const CAPABILITIES_TIMEOUT: Duration = Duration::from_secs(2);
 /// How long connecting to the app may take.
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(800);
 
-<<<<<<< HEAD
-=======
 /// Why `addr` (`host:port`) is not an address on this machine, or `None` when it is: a loopback
 /// IP (`127.0.0.1`, `[::1]`) or `localhost`. An app's control channel listens on loopback only,
 /// and a client sends the app's token with its first request, so a client never connects anywhere
@@ -56,7 +50,6 @@ pub fn not_loopback(addr: &str) -> Option<String> {
     })
 }
 
->>>>>>> nguyenhien
 /// How often a long wait is reported ([`Connection::with_progress`]).
 const PROGRESS_EVERY: Duration = Duration::from_secs(30);
 
@@ -218,11 +211,8 @@ pub struct Connection {
     document: &'static str,
     addr: String,
     port: u16,
-<<<<<<< HEAD
-=======
     /// Looks `addr` up, once for each socket opened ([`Connection::open_stream`]).
     resolve: fn(&str) -> std::io::Result<Vec<SocketAddr>>,
->>>>>>> nguyenhien
     conn: Option<(BufReader<TcpStream>, TcpStream)>,
     /// Counts the connections made, so a caller can tell a fresh one from the one it asked.
     serial: u64,
@@ -263,10 +253,7 @@ impl Connection {
             document: "design",
             addr: addr.to_string(),
             port,
-<<<<<<< HEAD
-=======
             resolve: |addr| Ok(addr.to_socket_addrs()?.collect()),
->>>>>>> nguyenhien
             conn: None,
             serial: 0,
             next_id: 1,
@@ -381,26 +368,6 @@ impl Connection {
         }
     }
 
-<<<<<<< HEAD
-    /// Connect afresh. Failing to reach the app at all is `NotConnected`, so [`Connection::explain`]
-    /// can tell it from a connection lost during a call.
-    ///
-    /// # Errors
-    /// `NotConnected` when nothing listens at the address (or it does not resolve).
-    pub fn connect(&mut self) -> std::io::Result<()> {
-        self.disconnect();
-        let not_connected = |e: std::io::Error| std::io::Error::new(std::io::ErrorKind::NotConnected, e);
-        let mut last = std::io::Error::new(std::io::ErrorKind::NotFound, format!("cannot resolve {}", self.addr));
-        for sa in self.addr.to_socket_addrs().map_err(not_connected)? {
-            match TcpStream::connect_timeout(&sa, CONNECT_TIMEOUT) {
-                Ok(s) => {
-                    s.set_nodelay(true).ok();
-                    s.set_read_timeout(Some(READ_TIMEOUT)).ok();
-                    let read = s.try_clone()?;
-                    self.conn = Some((BufReader::new(read), s));
-                    self.serial += 1;
-                    return Ok(());
-=======
     /// Look the address up with `resolve` instead of the system (tests: a `localhost` that a hosts
     /// file points at another machine).
     #[doc(hidden)]
@@ -430,7 +397,6 @@ impl Connection {
                 Ok(s) => {
                     s.set_nodelay(true).ok();
                     return Ok(s);
->>>>>>> nguyenhien
                 }
                 Err(e) => last = e,
             }
@@ -438,8 +404,6 @@ impl Connection {
         Err(not_connected(last))
     }
 
-<<<<<<< HEAD
-=======
     /// Connect afresh. Failing to reach the app at all is `NotConnected`, so [`Connection::explain`]
     /// can tell it from a connection lost during a call.
     ///
@@ -455,7 +419,6 @@ impl Connection {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// See whether the app is there now; the error says why not. The connection doesn't stay
     /// open: the app closes one that shows no token within a few seconds, and the first call may
     /// be long away. That call connects again.
@@ -506,14 +469,6 @@ impl Connection {
     /// first when not connected. Any failure closes the connection (a timed-out read leaves a
     /// late reply on the stream).
     fn roundtrip(&mut self, line: &str) -> std::io::Result<String> {
-<<<<<<< HEAD
-        self.roundtrip_waiting(line, false)
-    }
-
-    /// [`Connection::roundtrip`]; with `patient`, a read that times out goes on while the app's
-    /// patient wait lasts ([`Connection::patient_left`]).
-    fn roundtrip_waiting(&mut self, line: &str, patient: bool) -> std::io::Result<String> {
-=======
         self.roundtrip_inner(line, WaitMode::Single)
     }
 
@@ -522,7 +477,6 @@ impl Connection {
     /// ([`WaitMode::Patient`]), or a [`Request::once`] call that wakes periodically up to
     /// [`ONCE_TIMEOUT`] to emit progress while waiting for the app's reply ([`WaitMode::Once`]).
     fn roundtrip_inner(&mut self, line: &str, mut mode: WaitMode<'_>) -> std::io::Result<String> {
->>>>>>> nguyenhien
         if self.conn.is_none() {
             self.connect()?;
         }
@@ -534,11 +488,6 @@ impl Connection {
             self.disconnect();
             return Err(e);
         }
-<<<<<<< HEAD
-        let mut reply = Vec::new();
-        let mut extended = false;
-        let read = loop {
-=======
         let sink_interval = self.progress_sink.is_some().then_some(self.progress_interval);
         let mut tracker = match &mode {
             WaitMode::Once { total, .. } => Some(ReadProgressTracker::new(*total, sink_interval)),
@@ -554,7 +503,6 @@ impl Connection {
                 self.set_read_timeout(slice);
                 extended = true;
             }
->>>>>>> nguyenhien
             let Some((reader, _)) = self.conn.as_mut() else { break Err(std::io::Error::other("not connected")) };
             let left = MAX_REPLY.saturating_sub(u64::try_from(reply.len()).unwrap_or(MAX_REPLY));
             match reader.by_ref().take(left).read_until(b'\n', &mut reply) {
@@ -562,12 +510,6 @@ impl Connection {
                     break Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "connection closed"));
                 }
                 Ok(_) => break String::from_utf8(reply).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e)),
-<<<<<<< HEAD
-                Err(e) if patient && matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
-                    let Some(left) = self.patient_left(started) else { break Err(e) };
-                    self.set_read_timeout(left);
-                    extended = true;
-=======
                 Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
                     let elapsed = started.elapsed();
                     match &mut mode {
@@ -593,7 +535,6 @@ impl Connection {
                             self.emit_wait_progress(what, elapsed.as_secs(), action, progress_step);
                         }
                     }
->>>>>>> nguyenhien
                 }
                 Err(e) => break Err(e),
             }
@@ -606,8 +547,6 @@ impl Connection {
         read
     }
 
-<<<<<<< HEAD
-=======
     fn emit_wait_progress(&self, what: &str, secs: u64, action: WakeAction, progress_step: &mut u64) {
         if action.emit_text {
             (self.progress)(&format!("{what} is running in the app ({secs} s)"));
@@ -618,7 +557,6 @@ impl Connection {
         }
     }
 
->>>>>>> nguyenhien
     /// How much longer a request sent at `started` may wait for its reply when this connection's
     /// app holds every request up to its patient wait before saying it is still running (the
     /// Assistant's endpoint: a person may have to allow the request): that wait and
@@ -645,22 +583,14 @@ impl Connection {
         capabilities.get("patient_wait_ms").and_then(Value::as_u64).map(Duration::from_millis)
     }
 
-<<<<<<< HEAD
-    fn roundtrip_with_timeout(&mut self, line: &str, timeout: Option<Duration>) -> std::io::Result<String> {
-=======
     fn roundtrip_with_timeout(&mut self, line: &str, timeout: Option<Duration>, what: &str, progress_step: &mut u64) -> std::io::Result<String> {
->>>>>>> nguyenhien
         if self.conn.is_none() {
             self.connect()?;
         }
         if let Some(t) = timeout {
             self.set_read_timeout(t);
         }
-<<<<<<< HEAD
-        let reply = self.roundtrip_waiting(line, true);
-=======
         let reply = self.roundtrip_inner(line, WaitMode::Patient { what, progress_step });
->>>>>>> nguyenhien
         if timeout.is_some() {
             self.set_read_timeout(READ_TIMEOUT);
         }
@@ -764,18 +694,10 @@ impl Connection {
 
     /// Wait up to `limit` for the outstanding request, asking `control.pending` now and then and
     /// reporting how long it takes. An error: the connection, and so the reply, was lost.
-<<<<<<< HEAD
-    fn wait_outstanding(&mut self, limit: Duration, initial_step: u64) -> Result<Waited, CallError> {
-        let start = Instant::now();
-        let mut told = start;
-        let mut sink_told = start;
-        let mut step = initial_step;
-=======
     fn wait_outstanding(&mut self, limit: Duration, progress_step: &mut u64, mut sink_reported: bool) -> Result<Waited, CallError> {
         let start = Instant::now();
         let mut told = start;
         let mut sink_told = start;
->>>>>>> nguyenhien
         loop {
             let Some(o) = &self.outstanding else { return Ok(Waited::Nothing) };
             let what = o.what.clone();
@@ -797,15 +719,9 @@ impl Connection {
             }
             if r.get("done").and_then(Value::as_bool) == Some(true) {
                 self.outstanding = None;
-<<<<<<< HEAD
-                if step > 0 {
-                    step += 1;
-                    self.emit_progress(step, None, format!("{what} finished in the app"));
-=======
                 if sink_reported {
                     *progress_step += 1;
                     self.emit_progress(*progress_step, None, format!("{what} finished in the app"));
->>>>>>> nguyenhien
                 }
                 return Ok(Waited::Done(r.get("reply").cloned().unwrap_or(Value::Null)));
             }
@@ -818,18 +734,11 @@ impl Connection {
                 (self.progress)(&format!("{what} is still running in the app ({secs} s); waiting for it"));
                 told = Instant::now();
             }
-<<<<<<< HEAD
-            if self.progress_sink.is_some() && (step == 0 || sink_told.elapsed() >= self.progress_interval) {
-                step += 1;
-                let secs = self.outstanding.as_ref().map_or(0, Outstanding::secs);
-                self.emit_progress(step, None, format!("{what} is still running in the app ({secs} s); waiting for it"));
-=======
             if self.progress_sink.is_some() && (!sink_reported || sink_told.elapsed() >= self.progress_interval) {
                 *progress_step += 1;
                 sink_reported = true;
                 let secs = self.outstanding.as_ref().map_or(0, Outstanding::secs);
                 self.emit_progress(*progress_step, None, format!("{what} is still running in the app ({secs} s); waiting for it"));
->>>>>>> nguyenhien
                 sink_told = Instant::now();
             }
             let mut sleep_left = self.waits.poll.min(limit.saturating_sub(waited));
@@ -875,15 +784,9 @@ impl Connection {
 
     /// Before a new request: wait for one still running from an earlier call, keeping its end for
     /// `pending`. Still running after the wait: the new request is not sent.
-<<<<<<< HEAD
-    fn settle_earlier(&mut self) -> Result<(), CallError> {
-        let Some(what) = self.outstanding.as_ref().map(|o| o.what.clone()) else { return Ok(()) };
-        match self.wait_outstanding(self.waits.settle, 0) {
-=======
     fn settle_earlier(&mut self, progress_step: &mut u64) -> Result<(), CallError> {
         let Some(what) = self.outstanding.as_ref().map(|o| o.what.clone()) else { return Ok(()) };
         match self.wait_outstanding(self.waits.settle, progress_step, false) {
->>>>>>> nguyenhien
             Ok(Waited::Done(reply)) => self.settled = Some(Settled::Finished { what, reply }),
             Ok(Waited::Nothing) => {}
             Ok(Waited::Running) => return Err(self.still_running(true)),
@@ -906,12 +809,8 @@ impl Connection {
             };
         }
         let Some(what) = self.outstanding.as_ref().map(|o| o.what.clone()) else { return json!({"pending": null}) };
-<<<<<<< HEAD
-        match self.wait_outstanding(self.waits.settle, 0) {
-=======
         let mut progress_step = 0u64;
         match self.wait_outstanding(self.waits.settle, &mut progress_step, false) {
->>>>>>> nguyenhien
             Ok(Waited::Done(reply)) => json!({"pending": what, "done": true, "reply": reply}),
             Ok(Waited::Nothing) => json!({"pending": null}),
             Ok(Waited::Running) => json!({"pending": what, "done": false, "running_s": self.outstanding.as_ref().map_or(0, Outstanding::secs)}),
@@ -944,12 +843,8 @@ impl Connection {
     /// # Errors
     /// As [`Connection::exchange`].
     pub fn exchange_with_timeout(&mut self, request: Request, retry_busy: bool, read_timeout: Option<Duration>) -> Result<Value, CallError> {
-<<<<<<< HEAD
-        self.exchange_inner(request, retry_busy, read_timeout, None)
-=======
         let mut progress_step = 0u64;
         self.exchange_inner(request, retry_busy, read_timeout, None, &mut progress_step)
->>>>>>> nguyenhien
     }
 
     /// [`Connection::exchange`] on the current socket. Use after checking a capability that a
@@ -958,12 +853,8 @@ impl Connection {
     /// # Errors
     /// As [`Connection::exchange`], with [`CallError::Lost`] if the checked connection is gone.
     pub fn exchange_on_current(&mut self, request: Request, retry_busy: bool) -> Result<Value, CallError> {
-<<<<<<< HEAD
-        self.exchange_inner(request, retry_busy, None, Some(self.serial()))
-=======
         let mut progress_step = 0u64;
         self.exchange_inner(request, retry_busy, None, Some(self.serial()), &mut progress_step)
->>>>>>> nguyenhien
     }
 
     fn exchange_inner(
@@ -972,52 +863,25 @@ impl Connection {
         retry_busy: bool,
         read_timeout: Option<Duration>,
         connection: Option<u64>,
-<<<<<<< HEAD
-    ) -> Result<Value, CallError> {
-        let Request { method, params, what, effect, once, read_only } = request;
-        if method != "control.running" && !read_only {
-            self.settle_earlier()?;
-=======
         progress_step: &mut u64,
     ) -> Result<Value, CallError> {
         let Request { method, params, what, effect, once, read_only } = request;
         if method != "control.running" && !read_only {
             self.settle_earlier(progress_step)?;
->>>>>>> nguyenhien
         }
         let again = retry_busy.then(|| params.clone());
         let sent = Instant::now();
         let line = self.request_line(&method, params);
-<<<<<<< HEAD
-=======
         let step_before_read = *progress_step;
->>>>>>> nguyenhien
         let reply = if let Some(serial) = connection {
             if self.conn.is_none() || self.serial() != serial {
                 return Err(CallError::Lost(format!("the app connection changed before {what} was sent")));
             }
-<<<<<<< HEAD
-            self.roundtrip_with_timeout(&line, read_timeout)
-=======
             self.roundtrip_with_timeout(&line, read_timeout, &what, progress_step)
->>>>>>> nguyenhien
         } else if once {
             // A fresh connection (an idle one may have been closed by an app restart; connecting
             // again sends nothing).
             self.connect().or_else(|_| self.connect()).and_then(|()| {
-<<<<<<< HEAD
-                self.set_read_timeout(read_timeout.map_or(ONCE_TIMEOUT, |t| ONCE_TIMEOUT.max(t)));
-                let r = self.roundtrip(&line);
-                self.set_read_timeout(READ_TIMEOUT);
-                r
-            })
-        } else {
-            self.roundtrip_with_timeout(&line, read_timeout).or_else(|lost| {
-                if matches!(lost.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) {
-                    return Err(lost);
-                }
-                self.roundtrip_with_timeout(&line, read_timeout)
-=======
                 let total = read_timeout.map_or(ONCE_TIMEOUT, |t| ONCE_TIMEOUT.max(t));
                 self.roundtrip_inner(&line, WaitMode::Once { total, what: &what, progress_step })
             })
@@ -1027,7 +891,6 @@ impl Connection {
                     return Err(lost);
                 }
                 self.roundtrip_with_timeout(&line, read_timeout, &what, progress_step)
->>>>>>> nguyenhien
                     .map_err(|e| if e.kind() == std::io::ErrorKind::NotConnected && lost.kind() != e.kind() { lost } else { e })
             })
         }
@@ -1047,16 +910,6 @@ impl Connection {
                 self.waits.pending.as_secs()
             );
             (self.progress)(&msg);
-<<<<<<< HEAD
-            let initial_step = if self.progress_sink.is_some() {
-                self.emit_progress(1, None, msg);
-                1
-            } else {
-                0
-            };
-            let document = self.document;
-            return match self.wait_outstanding(self.waits.pending, initial_step)? {
-=======
             let sink_reported = if self.progress_sink.is_some() {
                 *progress_step += 1;
                 self.emit_progress(*progress_step, None, msg);
@@ -1066,7 +919,6 @@ impl Connection {
             };
             let document = self.document;
             return match self.wait_outstanding(self.waits.pending, progress_step, sink_reported)? {
->>>>>>> nguyenhien
                 Waited::Done(reply) => Ok(reply),
                 Waited::Nothing => Err(CallError::Lost(format!(
                     "{what} timed out in the app, which kept no result for it: inspect the {document} before sending it again"
@@ -1081,17 +933,12 @@ impl Connection {
             && let Some(params) = again
         {
             self.outstanding = Some(Outstanding { what: "an earlier request".into(), effect: None, since: Instant::now() });
-<<<<<<< HEAD
-            self.settle_earlier()?;
-            return self.exchange_inner(Request { method, params, what, effect, once, read_only }, false, read_timeout, connection);
-=======
             self.settle_earlier(progress_step)?;
             return self.exchange_inner(Request { method, params, what, effect, once, read_only }, false, read_timeout, connection, progress_step);
         }
         if *progress_step > step_before_read {
             *progress_step += 1;
             self.emit_progress(*progress_step, None, format!("{what} finished in the app"));
->>>>>>> nguyenhien
         }
         Ok(v)
     }
@@ -1106,11 +953,6 @@ impl Connection {
     }
 }
 
-<<<<<<< HEAD
-#[cfg(test)]
-#[path = "client_tests.rs"]
-mod tests;
-=======
 /// How [`Connection::roundtrip_inner`] handles socket read timeouts.
 enum WaitMode<'a> {
     /// Single bounded read using the socket's current timeout.
@@ -1242,4 +1084,3 @@ mod read_progress_tracker_tests {
         assert!(text_count >= 120, "expected >=120 text updates over ONCE_TIMEOUT, got {text_count}");
     }
 }
->>>>>>> nguyenhien

@@ -610,11 +610,7 @@ fn the_frames_turn_about_no_axis_along_the_path() {
         },
     ];
     for piece in pieces {
-<<<<<<< HEAD
-        let w = worst(piece, &plain);
-=======
         let w = worst(piece.clone(), &plain);
->>>>>>> nguyenhien
         assert!(w < 1e-9, "{piece:?}: {w}");
     }
     let turning = Laws {
@@ -815,8 +811,6 @@ fn the_caller_s_twist_and_scale_limits_refuse_past_them() {
     }
     stations(&k, &path, Vec3::X, &limited(-4.0 * TAU, 100.0), &at).unwrap();
 }
-<<<<<<< HEAD
-=======
 
 /// C(t)=(20t,6t-2t^3,0) starts at zero curvature but is regular everywhere.
 /// Its tangent angle decreases from atan(0.3) to zero, so its total turn is
@@ -846,4 +840,3 @@ fn a_spline_starting_at_zero_curvature_gets_stations() {
         assert!((u - i as f64 / 17.0).abs() < 1e-14);
     }
 }
->>>>>>> nguyenhien

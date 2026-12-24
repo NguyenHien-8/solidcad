@@ -1099,8 +1099,6 @@ fn weld_tack_modes_and_butt_choices_save_only_applicable_dimensions() {
     assert_eq!(p["symbol_standard"], "aws_a2_4_2020");
 }
 
-<<<<<<< HEAD
-=======
 /// W42 (#24180): a design with a weld standard of its own starts the panel on it, whatever the
 /// preference; without one, the preference as before.
 #[test]
@@ -1237,7 +1235,6 @@ fn an_edited_weld_keeps_the_settings_the_panel_does_not_show() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn weld_standard_preference_is_validated_reset_on_design_and_copied_at_start() {
     let mut app = app();

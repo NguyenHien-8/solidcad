@@ -203,8 +203,6 @@ fn issue_32292_fillet_small_shelled_cylinder_far_from_origin() {
     }
     assert!(failures.is_empty(), "#32292 failures:\n{}", failures.join("\n"));
 }
-<<<<<<< HEAD
-=======
 
 /// A 30 x 30 x 10 block with a radius 5 bore, its top rim rounded 2. The round is a torus, and
 /// so is its image in a shell, in an offset of the whole solid and in STEP. Each volume is the
@@ -250,4 +248,3 @@ fn a_bore_rims_round_is_a_torus_through_shell_offset_and_step() {
     assert_eq!(step.matches("TOROIDAL_SURFACE(").count(), faces, "STEP");
     check("STEP", &step_import(&step).unwrap().bodies[0].body, whole);
 }
->>>>>>> nguyenhien

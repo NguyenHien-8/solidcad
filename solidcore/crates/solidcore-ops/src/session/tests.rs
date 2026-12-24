@@ -983,8 +983,6 @@ fn a_boolean_out_of_fuel_is_refused_and_one_within_it_builds() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #30917: `fuel::counting` measures the fuel spent by finished (and limited) ops calls on this
 /// thread, while leaving ordinary unlimited calls outside the scope without a counter on their
 /// normal parallel path.
@@ -1093,7 +1091,6 @@ fn counting_reports_fuel_spent_by_finished_and_limited_calls() {
     assert_eq!(run("unlimited after", |k| Ok(k.cancel.is_none())), Ok(true));
 }
 
->>>>>>> nguyenhien
 /// Runs `f` on another thread and gives its answer: a failure here rather than a test that hangs
 /// when `f` waits for a call that does not end. The limit is no measure of speed: `f` is free to
 /// take all of it, and only a wait with no end fails.

@@ -1,13 +1,7 @@
 //! The straight runs of a closed loop and the corners where two of them meet, a loop that is one
-<<<<<<< HEAD
-//! whole circle, and where two parallel lines face each other: the plain 2D maths a flat pattern's
-//! own lines and points are named and measured by (a drawing dimension on a flat pattern view,
-//! SolidCraft #19754).
-=======
 //! whole circle, where two parallel lines face each other, and the stretches straight edges share:
 //! the plain 2D maths a flat pattern's own lines and points are named and measured by (a drawing
 //! dimension on a flat pattern view, SolidCraft #19754).
->>>>>>> nguyenhien
 //!
 //! | Function | What it gives |
 //! |---|---|
@@ -18,11 +12,8 @@
 //! | [`foot`] | the foot of a point on a line |
 //! | [`facing`] | a point on one of two parallel lines where they overlap, and its foot on the other |
 //! | [`circle_marks`] | a whole circle's start, middle and end |
-<<<<<<< HEAD
-=======
 //! | [`shared_sides`] | the stretches of one set of straight edges that another shares across a direction |
 //! | [`join_stretches`] | stretches on one line that overlap or meet, made one |
->>>>>>> nguyenhien
 
 use cad_values::{Loop2, Seg2, Vec2};
 
@@ -222,8 +213,6 @@ pub fn circle_marks(center: Vec2, radius: f64) -> [Vec2; 3] {
     [arc.start(), arc.mid(), arc.end()]
 }
 
-<<<<<<< HEAD
-=======
 /// The stretches of the edges `mine` that the edges `others` share, of those of `mine` that run
 /// across the unit direction `e` (the cosine between them under `square`), each as its two ends.
 /// Two edges share what of them lies on one line, within `on_line`, when that is longer than
@@ -293,7 +282,6 @@ pub fn join_stretches(mut stretches: Vec<[Vec2; 2]>, on_line: f64) -> Vec<[Vec2;
     out
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -474,8 +462,6 @@ mod tests {
         );
         assert!(mid.dist(Vec2::new(25.0, 40.0)) < 1e-12, "{mid:?}");
     }
-<<<<<<< HEAD
-=======
 
     /// Of an edge up x = 0 and one along x, only the first runs across +x: another on its line
     /// from y 4 to 20 shares it from 4 to its end at 10. One off the line, or only touching its
@@ -516,5 +502,4 @@ mod tests {
             ]
         );
     }
->>>>>>> nguyenhien
 }

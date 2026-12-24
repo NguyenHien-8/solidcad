@@ -65,10 +65,7 @@ fn bend(angle: f64, datum: Datum, span: (f64, f64)) -> Bend {
         tails: (Tail::Keep, Tail::Trim),
         relief: (Relief::None, Relief::None),
         k_factor: None,
-<<<<<<< HEAD
-=======
         keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
     }
 }
 
@@ -1506,8 +1503,6 @@ fn perforation_holes_the_masses_are_refused_for() {
     assert_eq!(refused(&panels, Vec2::new(50.0, 40.0), T), Some(HoleRefusal::OnRoll));
 }
 
-<<<<<<< HEAD
-=======
 /// The bracket with its base's region `base`: its sharp still runs along y = 0 from x 0 to 100.
 fn bracket_with_base(b: Bend, base: Region2) -> Sheet {
     let mut sheet = bracket(b);
@@ -1658,7 +1653,6 @@ fn a_hole_under_a_bend_whose_kept_arc_starts_off_its_carried_side_is_refused() {
     assert_eq!(zone.cuts.len(), 1, "{:?}", zone.cuts);
 }
 
->>>>>>> nguyenhien
 /// A bend's zone `w` wide along x from 0 to `len`, its near edge on y = 0.
 fn zone_along_x(len: f64, w: f64) -> Zone {
     Zone {
@@ -1667,10 +1661,7 @@ fn zone_along_x(len: f64, w: f64) -> Zone {
         near: [Vec2::new(0.0, 0.0), Vec2::new(len, 0.0)],
         far: [Vec2::new(0.0, w), Vec2::new(len, w)],
         panels: [0, 1],
-<<<<<<< HEAD
-=======
         cuts: Vec::new(),
->>>>>>> nguyenhien
     }
 }
 
@@ -1772,8 +1763,6 @@ fn perforation_holes_cut_into_the_solid_are_those_on_a_flat_panel() {
     assert_eq!(cut_holes(&panels, &material, &bends, &one, &[footprint(50.5)]), Err(HoleRefusal::KeepOut { field: 7 }));
     assert!(cut_holes(&panels, &material, &bends, &one, &[footprint(52.5)]).is_ok());
 }
-<<<<<<< HEAD
-=======
 
 /// #34871: a slanted panel edge that widens into a bend's band past the bend's end, with nothing
 /// supporting it past the bend relief's width on the kept side of the tangent line, must be
@@ -1846,4 +1835,3 @@ fn slanted_overhang_unsupported_outside_band_is_trimmed_without_relief_slot() {
     let trims_a: Vec<_> = supported.trims.iter().filter(|tr| tr.panel == 0).collect();
     assert_eq!(trims_a.len(), 2, "supported panel keeps its relief slot: {trims_a:?}");
 }
->>>>>>> nguyenhien

@@ -386,8 +386,6 @@ impl Document {
         JointOrigin { occurrence: top.id, inside, snap: side.snap.clone() }
     }
 
-<<<<<<< HEAD
-=======
     /// [`Self::through_subassembly`] for many joint sides at once, indexing occurrences once.
     pub fn through_subassemblies(&self, sides: &mut [JointOrigin]) {
         let structured =
@@ -409,7 +407,6 @@ impl Document {
         }
     }
 
->>>>>>> nguyenhien
     /// The transform of `o`, the last occurrence of `path`, in its parent, as the world shows
     /// it along that path: the one an occurrence above it on the path has for its own copy of
     /// it (a pose), else its own. `path` is occurrence ids from any ancestor down to `o`. For

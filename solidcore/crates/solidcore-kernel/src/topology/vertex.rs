@@ -3482,8 +3482,6 @@ mod tests {
         (k, b, v, e, before)
     }
 
-<<<<<<< HEAD
-=======
     /// A source point on a seam of the other object does not move a vertex the object
     /// already had (`PointClassification::set_src_on_seam`): only a vertex the merge makes by
     /// splitting an edge is kept at the source point. The chain's middle vertex v1 at
@@ -3528,7 +3526,6 @@ mod tests {
         assert_eq!(tolerance(&b, v[1]).unwrap(), ZONE_TOL_3D);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn issue_21511_sss_point_carries_its_edge_ends() {
         // the issue's moves (0.36 to 24.5 off the edges' ends), each onto a line pair, a

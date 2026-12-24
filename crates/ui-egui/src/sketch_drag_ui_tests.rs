@@ -252,8 +252,6 @@ fn a_viewport_drag_solves_the_sketch_live_and_rebuilds_the_model_on_release() {
     assert!(point(&h, "l1.start").dist(Vec2::new(5.0, 5.0)) < 1e-9);
 }
 
-<<<<<<< HEAD
-=======
 /// #37132: with the undo history full, dragging a sketch point is still one undo step.
 #[test]
 fn a_point_drag_is_one_undo_step_with_a_full_history() {
@@ -283,7 +281,6 @@ fn a_point_drag_is_one_undo_step_with_a_full_history() {
     assert!(point(&h, "l1.start").dist(Vec2::new(5.0, 5.0)) < 1e-9);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_dragged_line_that_stops_short_stays_under_the_cursor_when_it_can_follow_again() {
     let mut h = Harness::new();

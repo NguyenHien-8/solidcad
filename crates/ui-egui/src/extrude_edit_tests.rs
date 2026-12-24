@@ -2588,9 +2588,6 @@ fn extrude_body_name_row_shows_for_new_body_and_a_typed_name_is_sent() {
     // Editing shows the name the body has, and keeps it.
     open(&mut h);
     assert!(shows(&h));
-<<<<<<< HEAD
-    assert_eq!(sent(&h).as_deref(), Some("Main"));
-=======
     assert_eq!(h.app.dialog.as_ref().unwrap().extra.get("body_name"), Some(&json!("Main")));
     // An unchanged name is not sent, so the feature keeps its own (#29701).
     assert_eq!(sent(&h), None);
@@ -2598,7 +2595,6 @@ fn extrude_body_name_row_shows_for_new_body_and_a_typed_name_is_sent() {
     assert!(h.app.dialog.is_none(), "{:?}", h.app.session.log);
     assert!(h.app.session.world_state().unwrap().body("Main").is_some());
     open(&mut h);
->>>>>>> nguyenhien
     // Join and Cut hide the row and send no name.
     for operation in [1, 2] {
         if let Some(Kind::Extrude { operation: op, .. }) = h.app.dialog.as_mut().map(|d| &mut d.kind) {
@@ -3271,8 +3267,6 @@ fn rib_and_web_take_a_name_as_the_feature_is_made() {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn rib_draft_and_pull_survive_opening_the_feature_editor() {
     for command in ["solid.rib", "solid.web"] {
@@ -3298,7 +3292,6 @@ fn rib_draft_and_pull_survive_opening_the_feature_editor() {
     }
 }
 
->>>>>>> nguyenhien
 /// The distance typed in the Extrude window.
 fn window_distance(h: &Harness) -> String {
     match h.app.dialog.as_ref().map(|d| &d.kind) {

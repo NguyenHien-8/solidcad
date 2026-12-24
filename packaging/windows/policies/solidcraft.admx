@@ -7,11 +7,7 @@
 -->
 <policyDefinitions xmlns="http://www.microsoft.com/GroupPolicy/PolicyDefinitions" revision="1.10" schemaVersion="1.0">
   <policyNamespaces>
-<<<<<<< HEAD
-    <target prefix="solidcraft" namespace="CirnetLab.Policies.CirnetCad" />
-=======
     <target prefix="solidcraft" namespace="TangencyLabs.Policies.SolidCraft" />
->>>>>>> nguyenhien
   </policyNamespaces>
   <resources minRequiredRevision="1.0" />
   <supportedOn>
@@ -20,10 +16,7 @@
       <definition name="SUPPORTED_SolidCraft_0_46" displayName="$(string.SUPPORTED_SolidCraft_0_46)" />
       <definition name="SUPPORTED_SolidCraft_0_51" displayName="$(string.SUPPORTED_SolidCraft_0_51)" />
       <definition name="SUPPORTED_SolidCraft_0_54" displayName="$(string.SUPPORTED_SolidCraft_0_54)" />
-<<<<<<< HEAD
-=======
       <definition name="SUPPORTED_SolidCraft_0_70" displayName="$(string.SUPPORTED_SolidCraft_0_70)" />
->>>>>>> nguyenhien
     </definitions>
   </supportedOn>
   <categories>
@@ -31,11 +24,7 @@
     <category name="Recommended" displayName="$(string.Recommended)"><parentCategory ref="SolidCraft" /></category>
   </categories>
   <policies>
-<<<<<<< HEAD
-    <policy name="CheckForUpdates" class="Both" displayName="$(string.CheckForUpdates)" explainText="$(string.CheckForUpdates_Explain)" presentation="$(presentation.CheckForUpdates)" key="Software\Policies\CIRNET CAD" valueName="CheckForUpdates">
-=======
     <policy name="CheckForUpdates" class="Both" displayName="$(string.CheckForUpdates)" explainText="$(string.CheckForUpdates_Explain)" presentation="$(presentation.CheckForUpdates)" key="Software\Policies\SolidCraft" valueName="CheckForUpdates">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_44" />
       <enabledValue>
@@ -45,22 +34,14 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="UpdateCheckInterval" class="Both" displayName="$(string.UpdateCheckInterval)" explainText="$(string.UpdateCheckInterval_Explain)" presentation="$(presentation.UpdateCheckInterval)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="UpdateCheckInterval" class="Both" displayName="$(string.UpdateCheckInterval)" explainText="$(string.UpdateCheckInterval_Explain)" presentation="$(presentation.UpdateCheckInterval)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
         <decimal id="UpdateCheckInterval" valueName="UpdateCheckInterval" required="true" minValue="1" maxValue="168" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="UsageStatistics" class="Both" displayName="$(string.UsageStatistics)" explainText="$(string.UsageStatistics_Explain)" presentation="$(presentation.UsageStatistics)" key="Software\Policies\CIRNET CAD" valueName="UsageStatistics">
-=======
     <policy name="UsageStatistics" class="Both" displayName="$(string.UsageStatistics)" explainText="$(string.UsageStatistics_Explain)" presentation="$(presentation.UsageStatistics)" key="Software\Policies\SolidCraft" valueName="UsageStatistics">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -70,31 +51,20 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="OrganizationName" class="Both" displayName="$(string.OrganizationName)" explainText="$(string.OrganizationName_Explain)" presentation="$(presentation.OrganizationName)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="OrganizationName" class="Both" displayName="$(string.OrganizationName)" explainText="$(string.OrganizationName_Explain)" presentation="$(presentation.OrganizationName)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_44" />
       <elements>
         <text id="OrganizationName" valueName="OrganizationName" maxLength="64" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="UpdateFeedUrl" class="Both" displayName="$(string.UpdateFeedUrl)" explainText="$(string.UpdateFeedUrl_Explain)" presentation="$(presentation.UpdateFeedUrl)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="UpdateFeedUrl" class="Both" displayName="$(string.UpdateFeedUrl)" explainText="$(string.UpdateFeedUrl_Explain)" presentation="$(presentation.UpdateFeedUrl)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
         <text id="UpdateFeedUrl" valueName="UpdateFeedUrl" maxLength="2048" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="DefaultUnits" class="Both" displayName="$(string.DefaultUnits)" explainText="$(string.DefaultUnits_Explain)" presentation="$(presentation.DefaultUnits)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="UpdateMaxVersion" class="Both" displayName="$(string.UpdateMaxVersion)" explainText="$(string.UpdateMaxVersion_Explain)" presentation="$(presentation.UpdateMaxVersion)" key="Software\Policies\SolidCraft">
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_70" />
@@ -103,7 +73,6 @@
       </elements>
     </policy>
     <policy name="DefaultUnits" class="Both" displayName="$(string.DefaultUnits)" explainText="$(string.DefaultUnits_Explain)" presentation="$(presentation.DefaultUnits)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
@@ -136,22 +105,14 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="Language" class="Both" displayName="$(string.Language)" explainText="$(string.Language_Explain)" presentation="$(presentation.Language)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="Language" class="Both" displayName="$(string.Language)" explainText="$(string.Language_Explain)" presentation="$(presentation.Language)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
         <text id="Language" valueName="Language" maxLength="16" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="ReopenDesigns" class="Both" displayName="$(string.ReopenDesigns)" explainText="$(string.ReopenDesigns_Explain)" presentation="$(presentation.ReopenDesigns)" key="Software\Policies\CIRNET CAD" valueName="ReopenDesigns">
-=======
     <policy name="ReopenDesigns" class="Both" displayName="$(string.ReopenDesigns)" explainText="$(string.ReopenDesigns_Explain)" presentation="$(presentation.ReopenDesigns)" key="Software\Policies\SolidCraft" valueName="ReopenDesigns">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -161,11 +122,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="ShowDiscordButton" class="Both" displayName="$(string.ShowDiscordButton)" explainText="$(string.ShowDiscordButton_Explain)" presentation="$(presentation.ShowDiscordButton)" key="Software\Policies\CIRNET CAD" valueName="ShowDiscordButton">
-=======
     <policy name="ShowDiscordButton" class="Both" displayName="$(string.ShowDiscordButton)" explainText="$(string.ShowDiscordButton_Explain)" presentation="$(presentation.ShowDiscordButton)" key="Software\Policies\SolidCraft" valueName="ShowDiscordButton">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -175,11 +132,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="ShowDonateButton" class="Both" displayName="$(string.ShowDonateButton)" explainText="$(string.ShowDonateButton_Explain)" presentation="$(presentation.ShowDonateButton)" key="Software\Policies\CIRNET CAD" valueName="ShowDonateButton">
-=======
     <policy name="ShowDonateButton" class="Both" displayName="$(string.ShowDonateButton)" explainText="$(string.ShowDonateButton_Explain)" presentation="$(presentation.ShowDonateButton)" key="Software\Policies\SolidCraft" valueName="ShowDonateButton">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -189,11 +142,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="AgentControl" class="Both" displayName="$(string.AgentControl)" explainText="$(string.AgentControl_Explain)" presentation="$(presentation.AgentControl)" key="Software\Policies\CIRNET CAD" valueName="AgentControl">
-=======
     <policy name="AgentControl" class="Both" displayName="$(string.AgentControl)" explainText="$(string.AgentControl_Explain)" presentation="$(presentation.AgentControl)" key="Software\Policies\SolidCraft" valueName="AgentControl">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -203,22 +152,14 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="AgentTurnLimit" class="Both" displayName="$(string.AgentTurnLimit)" explainText="$(string.AgentTurnLimit_Explain)" presentation="$(presentation.AgentTurnLimit)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="AgentTurnLimit" class="Both" displayName="$(string.AgentTurnLimit)" explainText="$(string.AgentTurnLimit_Explain)" presentation="$(presentation.AgentTurnLimit)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
         <decimal id="AgentTurnLimit" valueName="AgentTurnLimit" required="true" minValue="0" maxValue="200" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="AiFeatures" class="Both" displayName="$(string.AiFeatures)" explainText="$(string.AiFeatures_Explain)" presentation="$(presentation.AiFeatures)" key="Software\Policies\CIRNET CAD" valueName="AiFeatures">
-=======
     <policy name="AiFeatures" class="Both" displayName="$(string.AiFeatures)" explainText="$(string.AiFeatures_Explain)" presentation="$(presentation.AiFeatures)" key="Software\Policies\SolidCraft" valueName="AiFeatures">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -228,11 +169,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="AiPermissions" class="Both" displayName="$(string.AiPermissions)" explainText="$(string.AiPermissions_Explain)" presentation="$(presentation.AiPermissions)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="AiPermissions" class="Both" displayName="$(string.AiPermissions)" explainText="$(string.AiPermissions_Explain)" presentation="$(presentation.AiPermissions)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
@@ -255,11 +192,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="AiToolbarButton" class="Both" displayName="$(string.AiToolbarButton)" explainText="$(string.AiToolbarButton_Explain)" presentation="$(presentation.AiToolbarButton)" key="Software\Policies\CIRNET CAD" valueName="AiToolbarButton">
-=======
     <policy name="AiToolbarButton" class="Both" displayName="$(string.AiToolbarButton)" explainText="$(string.AiToolbarButton_Explain)" presentation="$(presentation.AiToolbarButton)" key="Software\Policies\SolidCraft" valueName="AiToolbarButton">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -269,11 +202,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="ConnectAiApps" class="Both" displayName="$(string.ConnectAiApps)" explainText="$(string.ConnectAiApps_Explain)" presentation="$(presentation.ConnectAiApps)" key="Software\Policies\CIRNET CAD" valueName="ConnectAiApps">
-=======
     <policy name="ConnectAiApps" class="Both" displayName="$(string.ConnectAiApps)" explainText="$(string.ConnectAiApps_Explain)" presentation="$(presentation.ConnectAiApps)" key="Software\Policies\SolidCraft" valueName="ConnectAiApps">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -283,22 +212,14 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="ThemeFile" class="Both" displayName="$(string.ThemeFile)" explainText="$(string.ThemeFile_Explain)" presentation="$(presentation.ThemeFile)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="ThemeFile" class="Both" displayName="$(string.ThemeFile)" explainText="$(string.ThemeFile_Explain)" presentation="$(presentation.ThemeFile)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
         <text id="ThemeFile" valueName="ThemeFile" maxLength="4096" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="AllowCrashReports" class="Both" displayName="$(string.AllowCrashReports)" explainText="$(string.AllowCrashReports_Explain)" presentation="$(presentation.AllowCrashReports)" key="Software\Policies\CIRNET CAD" valueName="AllowCrashReports">
-=======
     <policy name="AllowCrashReports" class="Both" displayName="$(string.AllowCrashReports)" explainText="$(string.AllowCrashReports_Explain)" presentation="$(presentation.AllowCrashReports)" key="Software\Policies\SolidCraft" valueName="AllowCrashReports">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <enabledValue>
@@ -308,22 +229,14 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="SettingsProfile" class="Both" displayName="$(string.SettingsProfile)" explainText="$(string.SettingsProfile_Explain)" presentation="$(presentation.SettingsProfile)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="SettingsProfile" class="Both" displayName="$(string.SettingsProfile)" explainText="$(string.SettingsProfile_Explain)" presentation="$(presentation.SettingsProfile)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
         <text id="SettingsProfile" valueName="SettingsProfile" maxLength="4096" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="AllowEasyPrint" class="Both" displayName="$(string.AllowEasyPrint)" explainText="$(string.AllowEasyPrint_Explain)" presentation="$(presentation.AllowEasyPrint)" key="Software\Policies\CIRNET CAD" valueName="AllowEasyPrint">
-=======
     <policy name="AllowEasyPrint" class="Both" displayName="$(string.AllowEasyPrint)" explainText="$(string.AllowEasyPrint_Explain)" presentation="$(presentation.AllowEasyPrint)" key="Software\Policies\SolidCraft" valueName="AllowEasyPrint">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -333,11 +246,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="AllowProblemReports" class="Both" displayName="$(string.AllowProblemReports)" explainText="$(string.AllowProblemReports_Explain)" presentation="$(presentation.AllowProblemReports)" key="Software\Policies\CIRNET CAD" valueName="AllowProblemReports">
-=======
     <policy name="AllowProblemReports" class="Both" displayName="$(string.AllowProblemReports)" explainText="$(string.AllowProblemReports_Explain)" presentation="$(presentation.AllowProblemReports)" key="Software\Policies\SolidCraft" valueName="AllowProblemReports">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -347,11 +256,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="DxfDashedHiddenLines" class="Both" displayName="$(string.DxfDashedHiddenLines)" explainText="$(string.DxfDashedHiddenLines_Explain)" presentation="$(presentation.DxfDashedHiddenLines)" key="Software\Policies\CIRNET CAD" valueName="DxfDashedHiddenLines">
-=======
     <policy name="DxfDashedHiddenLines" class="Both" displayName="$(string.DxfDashedHiddenLines)" explainText="$(string.DxfDashedHiddenLines_Explain)" presentation="$(presentation.DxfDashedHiddenLines)" key="Software\Policies\SolidCraft" valueName="DxfDashedHiddenLines">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -361,11 +266,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RibbonLabels" class="Both" displayName="$(string.RibbonLabels)" explainText="$(string.RibbonLabels_Explain)" presentation="$(presentation.RibbonLabels)" key="Software\Policies\CIRNET CAD" valueName="RibbonLabels">
-=======
     <policy name="RibbonLabels" class="Both" displayName="$(string.RibbonLabels)" explainText="$(string.RibbonLabels_Explain)" presentation="$(presentation.RibbonLabels)" key="Software\Policies\SolidCraft" valueName="RibbonLabels">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -375,11 +276,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="StatusBar" class="Both" displayName="$(string.StatusBar)" explainText="$(string.StatusBar_Explain)" presentation="$(presentation.StatusBar)" key="Software\Policies\CIRNET CAD" valueName="StatusBar">
-=======
     <policy name="StatusBar" class="Both" displayName="$(string.StatusBar)" explainText="$(string.StatusBar_Explain)" presentation="$(presentation.StatusBar)" key="Software\Policies\SolidCraft" valueName="StatusBar">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -389,11 +286,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="MeshExportFormat" class="Both" displayName="$(string.MeshExportFormat)" explainText="$(string.MeshExportFormat_Explain)" presentation="$(presentation.MeshExportFormat)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="MeshExportFormat" class="Both" displayName="$(string.MeshExportFormat)" explainText="$(string.MeshExportFormat_Explain)" presentation="$(presentation.MeshExportFormat)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -416,11 +309,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="MeshExportQuality" class="Both" displayName="$(string.MeshExportQuality)" explainText="$(string.MeshExportQuality_Explain)" presentation="$(presentation.MeshExportQuality)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="MeshExportQuality" class="Both" displayName="$(string.MeshExportQuality)" explainText="$(string.MeshExportQuality_Explain)" presentation="$(presentation.MeshExportQuality)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -443,11 +332,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="SavedModelCompression" class="Both" displayName="$(string.SavedModelCompression)" explainText="$(string.SavedModelCompression_Explain)" presentation="$(presentation.SavedModelCompression)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="SavedModelCompression" class="Both" displayName="$(string.SavedModelCompression)" explainText="$(string.SavedModelCompression_Explain)" presentation="$(presentation.SavedModelCompression)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
@@ -470,11 +355,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="DxfOrigin" class="Both" displayName="$(string.DxfOrigin)" explainText="$(string.DxfOrigin_Explain)" presentation="$(presentation.DxfOrigin)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="DxfOrigin" class="Both" displayName="$(string.DxfOrigin)" explainText="$(string.DxfOrigin_Explain)" presentation="$(presentation.DxfOrigin)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -492,11 +373,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="Layout" class="Both" displayName="$(string.Layout)" explainText="$(string.Layout_Explain)" presentation="$(presentation.Layout)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="Layout" class="Both" displayName="$(string.Layout)" explainText="$(string.Layout_Explain)" presentation="$(presentation.Layout)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -514,11 +391,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="Slicer" class="Both" displayName="$(string.Slicer)" explainText="$(string.Slicer_Explain)" presentation="$(presentation.Slicer)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="Slicer" class="Both" displayName="$(string.Slicer)" explainText="$(string.Slicer_Explain)" presentation="$(presentation.Slicer)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -601,11 +474,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="Theme" class="Both" displayName="$(string.Theme)" explainText="$(string.Theme_Explain)" presentation="$(presentation.Theme)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="Theme" class="Both" displayName="$(string.Theme)" explainText="$(string.Theme_Explain)" presentation="$(presentation.Theme)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -748,44 +617,28 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="InterfaceFont" class="Both" displayName="$(string.InterfaceFont)" explainText="$(string.InterfaceFont_Explain)" presentation="$(presentation.InterfaceFont)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="InterfaceFont" class="Both" displayName="$(string.InterfaceFont)" explainText="$(string.InterfaceFont_Explain)" presentation="$(presentation.InterfaceFont)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
         <text id="InterfaceFont" valueName="InterfaceFont" maxLength="64" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="DxfTolerance" class="Both" displayName="$(string.DxfTolerance)" explainText="$(string.DxfTolerance_Explain)" presentation="$(presentation.DxfTolerance)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="DxfTolerance" class="Both" displayName="$(string.DxfTolerance)" explainText="$(string.DxfTolerance_Explain)" presentation="$(presentation.DxfTolerance)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
         <text id="DxfTolerance" valueName="DxfTolerance" maxLength="16" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="LogFolder" class="Both" displayName="$(string.LogFolder)" explainText="$(string.LogFolder_Explain)" presentation="$(presentation.LogFolder)" key="Software\Policies\CIRNET CAD">
-=======
     <policy name="LogFolder" class="Both" displayName="$(string.LogFolder)" explainText="$(string.LogFolder_Explain)" presentation="$(presentation.LogFolder)" key="Software\Policies\SolidCraft">
->>>>>>> nguyenhien
       <parentCategory ref="SolidCraft" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
         <text id="LogFolder" valueName="LogFolder" maxLength="4096" required="true" expandable="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedDefaultUnits" class="Both" displayName="$(string.DefaultUnits)" explainText="$(string.RecommendedDefaultUnits_Explain)" presentation="$(presentation.DefaultUnits)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedDefaultUnits" class="Both" displayName="$(string.DefaultUnits)" explainText="$(string.RecommendedDefaultUnits_Explain)" presentation="$(presentation.DefaultUnits)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
@@ -818,22 +671,14 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedLanguage" class="Both" displayName="$(string.Language)" explainText="$(string.RecommendedLanguage_Explain)" presentation="$(presentation.Language)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedLanguage" class="Both" displayName="$(string.Language)" explainText="$(string.RecommendedLanguage_Explain)" presentation="$(presentation.Language)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <elements>
         <text id="Language" valueName="Language" maxLength="16" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedReopenDesigns" class="Both" displayName="$(string.ReopenDesigns)" explainText="$(string.RecommendedReopenDesigns_Explain)" presentation="$(presentation.ReopenDesigns)" key="Software\Policies\CIRNET CAD\Recommended" valueName="ReopenDesigns">
-=======
     <policy name="RecommendedReopenDesigns" class="Both" displayName="$(string.ReopenDesigns)" explainText="$(string.RecommendedReopenDesigns_Explain)" presentation="$(presentation.ReopenDesigns)" key="Software\Policies\SolidCraft\Recommended" valueName="ReopenDesigns">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -843,11 +688,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedShowDiscordButton" class="Both" displayName="$(string.ShowDiscordButton)" explainText="$(string.RecommendedShowDiscordButton_Explain)" presentation="$(presentation.ShowDiscordButton)" key="Software\Policies\CIRNET CAD\Recommended" valueName="ShowDiscordButton">
-=======
     <policy name="RecommendedShowDiscordButton" class="Both" displayName="$(string.ShowDiscordButton)" explainText="$(string.RecommendedShowDiscordButton_Explain)" presentation="$(presentation.ShowDiscordButton)" key="Software\Policies\SolidCraft\Recommended" valueName="ShowDiscordButton">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -857,11 +698,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedShowDonateButton" class="Both" displayName="$(string.ShowDonateButton)" explainText="$(string.RecommendedShowDonateButton_Explain)" presentation="$(presentation.ShowDonateButton)" key="Software\Policies\CIRNET CAD\Recommended" valueName="ShowDonateButton">
-=======
     <policy name="RecommendedShowDonateButton" class="Both" displayName="$(string.ShowDonateButton)" explainText="$(string.RecommendedShowDonateButton_Explain)" presentation="$(presentation.ShowDonateButton)" key="Software\Policies\SolidCraft\Recommended" valueName="ShowDonateButton">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_46" />
       <enabledValue>
@@ -871,22 +708,14 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedThemeFile" class="Both" displayName="$(string.ThemeFile)" explainText="$(string.RecommendedThemeFile_Explain)" presentation="$(presentation.ThemeFile)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedThemeFile" class="Both" displayName="$(string.ThemeFile)" explainText="$(string.RecommendedThemeFile_Explain)" presentation="$(presentation.ThemeFile)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
         <text id="ThemeFile" valueName="ThemeFile" maxLength="4096" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedDxfDashedHiddenLines" class="Both" displayName="$(string.DxfDashedHiddenLines)" explainText="$(string.RecommendedDxfDashedHiddenLines_Explain)" presentation="$(presentation.DxfDashedHiddenLines)" key="Software\Policies\CIRNET CAD\Recommended" valueName="DxfDashedHiddenLines">
-=======
     <policy name="RecommendedDxfDashedHiddenLines" class="Both" displayName="$(string.DxfDashedHiddenLines)" explainText="$(string.RecommendedDxfDashedHiddenLines_Explain)" presentation="$(presentation.DxfDashedHiddenLines)" key="Software\Policies\SolidCraft\Recommended" valueName="DxfDashedHiddenLines">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -896,11 +725,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedRibbonLabels" class="Both" displayName="$(string.RibbonLabels)" explainText="$(string.RecommendedRibbonLabels_Explain)" presentation="$(presentation.RibbonLabels)" key="Software\Policies\CIRNET CAD\Recommended" valueName="RibbonLabels">
-=======
     <policy name="RecommendedRibbonLabels" class="Both" displayName="$(string.RibbonLabels)" explainText="$(string.RecommendedRibbonLabels_Explain)" presentation="$(presentation.RibbonLabels)" key="Software\Policies\SolidCraft\Recommended" valueName="RibbonLabels">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -910,11 +735,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedStatusBar" class="Both" displayName="$(string.StatusBar)" explainText="$(string.RecommendedStatusBar_Explain)" presentation="$(presentation.StatusBar)" key="Software\Policies\CIRNET CAD\Recommended" valueName="StatusBar">
-=======
     <policy name="RecommendedStatusBar" class="Both" displayName="$(string.StatusBar)" explainText="$(string.RecommendedStatusBar_Explain)" presentation="$(presentation.StatusBar)" key="Software\Policies\SolidCraft\Recommended" valueName="StatusBar">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <enabledValue>
@@ -924,11 +745,7 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedMeshExportFormat" class="Both" displayName="$(string.MeshExportFormat)" explainText="$(string.RecommendedMeshExportFormat_Explain)" presentation="$(presentation.MeshExportFormat)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedMeshExportFormat" class="Both" displayName="$(string.MeshExportFormat)" explainText="$(string.RecommendedMeshExportFormat_Explain)" presentation="$(presentation.MeshExportFormat)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -951,11 +768,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedMeshExportQuality" class="Both" displayName="$(string.MeshExportQuality)" explainText="$(string.RecommendedMeshExportQuality_Explain)" presentation="$(presentation.MeshExportQuality)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedMeshExportQuality" class="Both" displayName="$(string.MeshExportQuality)" explainText="$(string.RecommendedMeshExportQuality_Explain)" presentation="$(presentation.MeshExportQuality)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -978,11 +791,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedSavedModelCompression" class="Both" displayName="$(string.SavedModelCompression)" explainText="$(string.RecommendedSavedModelCompression_Explain)" presentation="$(presentation.SavedModelCompression)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedSavedModelCompression" class="Both" displayName="$(string.SavedModelCompression)" explainText="$(string.RecommendedSavedModelCompression_Explain)" presentation="$(presentation.SavedModelCompression)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_54" />
       <elements>
@@ -1005,11 +814,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedDxfOrigin" class="Both" displayName="$(string.DxfOrigin)" explainText="$(string.RecommendedDxfOrigin_Explain)" presentation="$(presentation.DxfOrigin)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedDxfOrigin" class="Both" displayName="$(string.DxfOrigin)" explainText="$(string.RecommendedDxfOrigin_Explain)" presentation="$(presentation.DxfOrigin)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -1027,11 +832,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedLayout" class="Both" displayName="$(string.Layout)" explainText="$(string.RecommendedLayout_Explain)" presentation="$(presentation.Layout)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedLayout" class="Both" displayName="$(string.Layout)" explainText="$(string.RecommendedLayout_Explain)" presentation="$(presentation.Layout)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -1049,11 +850,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedSlicer" class="Both" displayName="$(string.Slicer)" explainText="$(string.RecommendedSlicer_Explain)" presentation="$(presentation.Slicer)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedSlicer" class="Both" displayName="$(string.Slicer)" explainText="$(string.RecommendedSlicer_Explain)" presentation="$(presentation.Slicer)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -1136,11 +933,7 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedTheme" class="Both" displayName="$(string.Theme)" explainText="$(string.RecommendedTheme_Explain)" presentation="$(presentation.Theme)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedTheme" class="Both" displayName="$(string.Theme)" explainText="$(string.RecommendedTheme_Explain)" presentation="$(presentation.Theme)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
@@ -1283,22 +1076,14 @@
         </enum>
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedInterfaceFont" class="Both" displayName="$(string.InterfaceFont)" explainText="$(string.RecommendedInterfaceFont_Explain)" presentation="$(presentation.InterfaceFont)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedInterfaceFont" class="Both" displayName="$(string.InterfaceFont)" explainText="$(string.RecommendedInterfaceFont_Explain)" presentation="$(presentation.InterfaceFont)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>
         <text id="InterfaceFont" valueName="InterfaceFont" maxLength="64" required="true" />
       </elements>
     </policy>
-<<<<<<< HEAD
-    <policy name="RecommendedDxfTolerance" class="Both" displayName="$(string.DxfTolerance)" explainText="$(string.RecommendedDxfTolerance_Explain)" presentation="$(presentation.DxfTolerance)" key="Software\Policies\CIRNET CAD\Recommended">
-=======
     <policy name="RecommendedDxfTolerance" class="Both" displayName="$(string.DxfTolerance)" explainText="$(string.RecommendedDxfTolerance_Explain)" presentation="$(presentation.DxfTolerance)" key="Software\Policies\SolidCraft\Recommended">
->>>>>>> nguyenhien
       <parentCategory ref="Recommended" />
       <supportedOn ref="SUPPORTED_SolidCraft_0_51" />
       <elements>

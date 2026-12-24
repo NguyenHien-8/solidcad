@@ -917,11 +917,7 @@ pub fn sketch_lines_with_sampler(
     determined: &[bool],
     sampler: impl FnMut(&Sketch, usize, &Plane) -> Vec<Vec<Vec3>>,
 ) -> Vec<(Vec<Vec3>, Rgb, bool)> {
-<<<<<<< HEAD
-    sketch_lines_in(sk, plane, active, determined, None, sampler, &Palette::DEFAULT)
-=======
     sketch_lines_in(sk, plane, active, determined, None, &[], sampler, &Palette::DEFAULT)
->>>>>>> nguyenhien
 }
 
 /// [`sketch_lines_with_sampler`] for a sketch given a colour of its own (#18115), `own`, which
@@ -935,9 +931,6 @@ pub fn sketch_lines_in_own_color(
     own: Option<[u8; 3]>,
     sampler: impl FnMut(&Sketch, usize, &Plane) -> Vec<Vec<Vec3>>,
 ) -> Vec<(Vec<Vec3>, Rgb, bool)> {
-<<<<<<< HEAD
-    sketch_lines_in(sk, plane, active, determined, own, sampler, &Palette::DEFAULT)
-=======
     sketch_lines_in(sk, plane, active, determined, own, &[], sampler, &Palette::DEFAULT)
 }
 
@@ -971,7 +964,6 @@ pub fn sketch_lines_in_own_color_and_text(
     sampler: impl FnMut(&Sketch, usize, &Plane) -> Vec<Vec<Vec3>>,
 ) -> Vec<(Vec<Vec3>, Rgb, bool)> {
     sketch_lines_in(sk, plane, active, determined, own, text_colors, sampler, &Palette::DEFAULT)
->>>>>>> nguyenhien
 }
 
 /// [`sketch_lines_with_sampler`] in the colours of `p`. A sketch's own colour `own` (#18115)
@@ -985,10 +977,7 @@ fn sketch_lines_in(
     active: bool,
     determined: &[bool],
     own: Option<[u8; 3]>,
-<<<<<<< HEAD
-=======
     text_colors: &[Option<[u8; 3]>],
->>>>>>> nguyenhien
     mut sampler: impl FnMut(&Sketch, usize, &Plane) -> Vec<Vec<Vec3>>,
     p: &Palette,
 ) -> Vec<(Vec<Vec3>, Rgb, bool)> {
@@ -1030,8 +1019,6 @@ fn sketch_lines_in(
         } else {
             p.sketch
         };
-<<<<<<< HEAD
-=======
         // Custom text colours apply only to finished, ordinary text curves.
         // While editing, sketch state colours retain priority.
         let col = if !active && sk.is_text_curve(i) && !c.fixed && !c.centerline && !c.construction {
@@ -1039,7 +1026,6 @@ fn sketch_lines_in(
         } else {
             col
         };
->>>>>>> nguyenhien
         for part in sampler(sk, i, plane) {
             out.push((part, col, c.construction || c.centerline));
         }
@@ -1308,8 +1294,6 @@ impl Default for Guides {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What a model render (`ui.render`, the MCP `screenshot`) takes to show bodies differently in
 /// that one picture: `isolate` and `hide` (body names, as `browser.visibility`'s `items`, or
 /// occurrence paths, as its `paths`) and `opacity` (a list of `browser.opacity` parameters).
@@ -1376,7 +1360,6 @@ pub fn picture_shown(s: &Session, p: &serde_json::Value) -> Result<Option<Sessio
     Ok(Some(copy))
 }
 
->>>>>>> nguyenhien
 /// [`scene_with_section`] with the grid and the axes shown or left out.
 pub fn scene_with_guides(s: &Session, cam: &Camera, section: &[SectionPlane], guides: Guides) -> Result<Scene> {
     scene_with_palette_and_guides(s, cam, section, world_curve_parts, &Palette::DEFAULT, guides)
@@ -1739,12 +1722,8 @@ fn build_scene(
             tracked_ok = false;
         }
         let own = s.doc.sketch_color(ss.feature);
-<<<<<<< HEAD
-        for (pts, col, cons) in sketch_lines_in(&ss.sketch, &ss.plane, active, &ss.report.curve_determined, own, &mut sampler, p) {
-=======
         let text_colors = sketch_text_colors(&s.doc, ss.feature, &ss.sketch);
         for (pts, col, cons) in sketch_lines_in(&ss.sketch, &ss.plane, active, &ss.report.curve_determined, own, &text_colors, &mut sampler, p) {
->>>>>>> nguyenhien
             sc.lines.push(SceneLine { points: pts, color: col, alpha: 1.0, width: if cons { 1.0 } else { 1.6 }, on_top: active, motion_slot: 0 });
         }
         for wire in &ss.sketch.wires {
@@ -2296,21 +2275,14 @@ pub fn construction_points(s: &Session) -> Vec<(u64, String, Vec3)> {
 fn constructs(s: &Session) -> Vec<(u64, String, solidcraft_doc::construct::ConstructGeom)> {
     use solidcraft_doc::construct::ConstructGeom;
     let st = s.model.state();
-<<<<<<< HEAD
-=======
     // Each component's frame once: finding it reads the whole design.
     let mut frames = std::collections::HashMap::new();
->>>>>>> nguyenhien
     st.construct
         .iter()
         .filter_map(|c| {
             let f = s.doc.feature(c.feature).filter(|f| !f.suppressed)?;
             // With a joint drag's shown frame, so it follows its part while that is dragged.
-<<<<<<< HEAD
-            let m = s.shown_component_transform(f.component);
-=======
             let m = *frames.entry(f.component).or_insert_with(|| s.shown_component_transform(f.component));
->>>>>>> nguyenhien
             if solidcraft_doc::is_identity(&m) {
                 return Some((c.feature, c.name.clone(), c.geom.clone()));
             }
@@ -2434,8 +2406,6 @@ mod tests {
         assert_eq!((bare.lines.len(), bare.grid.len()), (edges, 0));
     }
 
-<<<<<<< HEAD
-=======
     /// A model render's own `isolate`, `hide` and `opacity` change what that one picture shows
     /// (hardware inside a printed part, without making its material see-through), and leave the
     /// design, what it shows and its undo history as they were.
@@ -2490,7 +2460,6 @@ mod tests {
         assert!(!copy.section_hatch);
     }
 
->>>>>>> nguyenhien
     /// An origin axis hidden with `browser.visibility` stays out of headless renders, as it does
     /// out of the viewport, whatever the render's own switch says; the grid is not the origin.
     #[test]

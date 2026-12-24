@@ -264,10 +264,7 @@ fn a_panel_full_of_parts_placed_by_relations_stays_solved() {
                 base_exprs: Vec::new(),
                 starts_at: None,
                 constraint: None,
-<<<<<<< HEAD
-=======
                 center_faces: false,
->>>>>>> nguyenhien
                 dynamics: Vec::new(),
             };
             if let Some(q) = solidcraft_doc::joints::relation_values(&s.doc, &s.model.state(), &j) {
@@ -478,8 +475,6 @@ fn a_mate_moves_the_part_only_across_the_gap() {
     assert!(near(place(&s, "Block", corners[0]), Vec3::new(30.0, 40.0, 15.0), 1e-6));
 }
 
-<<<<<<< HEAD
-=======
 /// A 100 x 100 x 10 plate and a 20 mm block standing 30 mm beyond the plate's edge in x and
 /// 40 mm above the plate's top face: two parts whose faces do not overlap, so a mate between
 /// them shows what it does with the gap and with the part's place in the plane.
@@ -616,7 +611,6 @@ fn a_design_saved_before_the_change_opens_with_its_parts_where_they_were() {
     assert!(near(centred, corner - Vec3::new(90.0, 0.0, 40.0), 1e-6), "the faces' centres meet: {centred:?}");
 }
 
->>>>>>> nguyenhien
 /// A part's own datum plane and axis are references too: a block mated onto the plate's XY plane
 /// drops onto it, and a point on the plate's Z axis brings its corner onto that axis. Insert and
 /// tangent need a rim or a radius, which an axis has not.

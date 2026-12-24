@@ -711,81 +711,6 @@ fn tip_angle_180_builds_flat_bottom_and_out_of_range_tip_angles_are_refused() {
     }
 }
 
-<<<<<<< HEAD
-/// #9088: through-all counterbore `cb_depth` and countersink `head_clearance` at or past the far
-/// exit face are refused on `solid.hole` and hole edits.
-#[test]
-fn through_all_counterbore_and_countersink_head_clearance_past_exit_are_refused() {
-    let mut s = crate::session();
-    plate(&mut s);
-
-    for bad_cb in [10, 20] {
-        let err = s
-            .execute("solid.hole", &json!({"position": [15, 20, 10], "diameter": 3, "type": "counterbore", "cb_diameter": 6, "cb_depth": bad_cb}))
-            .unwrap_err()
-            .to_string();
-        assert!(err.contains("shallower than it"), "cb_depth {bad_cb}: {err}");
-    }
-    for bad_hc in [10, 20] {
-        let err = s
-            .execute(
-                "solid.hole",
-                &json!({"position": [45, 20, 10], "diameter": 3, "type": "countersink", "cs_diameter": 7, "head_clearance": bad_hc}),
-            )
-            .unwrap_err()
-            .to_string();
-        assert!(err.contains("shallower than the hole"), "head_clearance {bad_hc}: {err}");
-    }
-    assert!(holes(&run(&mut s, "inspect.holes", json!({}))).is_empty());
-
-    // Valid through-all counterbore and countersink succeed, and edits pushing them to/past the
-    // exit face are refused via both `timeline.edit` and `timeline.redefine`.
-    run(&mut s, "solid.hole", json!({"position": [15, 20, 10], "diameter": 3, "type": "counterbore", "cb_diameter": 6, "cb_depth": 4, "name": "CB"}));
-    run(
-        &mut s,
-        "solid.hole",
-        json!({"position": [45, 20, 10], "diameter": 3, "type": "countersink", "cs_diameter": 7, "head_clearance": 4, "name": "CS"}),
-    );
-    for bad in [10, 20] {
-        let e1 = s.execute("timeline.edit", &json!({"feature": "CB", "set": {"hole.cb_depth": bad}})).unwrap_err().to_string();
-        assert!(e1.contains("shallower than it"), "edit cb_depth {bad}: {e1}");
-        let e2 = s
-            .execute(
-                "timeline.redefine",
-                &json!({"feature": "CB", "command": "solid.hole", "params": {"position": [15, 20, 10], "diameter": 3, "type": "counterbore", "cb_diameter": 6, "cb_depth": bad}}),
-            )
-            .unwrap_err()
-            .to_string();
-        assert!(e2.contains("shallower than it"), "redefine cb_depth {bad}: {e2}");
-        let e3 = s.execute("timeline.edit", &json!({"feature": "CS", "set": {"hole.head_clearance": bad}})).unwrap_err().to_string();
-        assert!(e3.contains("shallower than the hole"), "edit head_clearance {bad}: {e3}");
-        let e4 = s
-            .execute(
-                "timeline.redefine",
-                &json!({"feature": "CS", "command": "solid.hole", "params": {"position": [45, 20, 10], "diameter": 3, "type": "countersink", "cs_diameter": 7, "head_clearance": bad}}),
-            )
-            .unwrap_err()
-            .to_string();
-        assert!(e4.contains("shallower than the hole"), "redefine head_clearance {bad}: {e4}");
-    }
-
-    // Turning a blind counterbore or countersink with recess >= plate thickness into through-all
-    // via `timeline.edit` is also refused.
-    run(
-        &mut s,
-        "solid.hole",
-        json!({"position": [30, 10, 10], "diameter": 3, "depth": 12, "type": "counterbore", "cb_diameter": 6, "cb_depth": 10, "name": "BlindCB"}),
-    );
-    let err = s.execute("timeline.edit", &json!({"feature": "BlindCB", "set": {"depth": null}})).unwrap_err().to_string();
-    assert!(err.contains("shallower than it"), "clearing depth on BlindCB: {err}");
-    run(
-        &mut s,
-        "solid.hole",
-        json!({"position": [30, 30, 10], "diameter": 3, "depth": 12, "type": "countersink", "cs_diameter": 7, "head_clearance": 10, "name": "BlindCS"}),
-    );
-    let err = s.execute("timeline.edit", &json!({"feature": "BlindCS", "set": {"depth": null}})).unwrap_err().to_string();
-    assert!(err.contains("shallower than the hole"), "clearing depth on BlindCS: {err}");
-=======
 /// A through hole whose counterbore or head clearance is as deep as the plate, or deeper, is a
 /// plain hole as wide as that recess, from `solid.hole` and from every edit that makes it so
 /// (#32267; #9088 refused it).
@@ -1011,7 +936,6 @@ fn a_countersink_that_cuts_nothing_does_not_meet_the_other_seat() {
         let want = 2400.0 * height - removed;
         assert!((volume - want).abs() <= 1e-9 * want, "{p}: {volume}, not {want}");
     }
->>>>>>> nguyenhien
 }
 
 /// #9088: saved 0.55 documents holding out-of-range tip angles or full-depth through-all recesses
@@ -1093,8 +1017,6 @@ fn a_hole_cut_open_by_a_pocket_wall_keeps_its_place_and_depth() {
         assert_eq!(hole["source_feature"]["name"], name, "{out}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #2470: a modeled `solid.thread` on a shackle, a U-bow swept along a line, an arc and a line,
 /// with two eyes joined at its ends and a pin bore cut through them, overflowed a 1 MiB stack
@@ -1143,4 +1065,3 @@ fn a_modelled_thread_in_a_shackle_bore_builds_on_the_app_stack() {
         .join()
         .expect("the shackle script panicked on an 8 MiB stack");
 }
->>>>>>> nguyenhien

@@ -43,10 +43,7 @@ use crate::nurbs::math::{gamma, CPoint, NOW, UNIT};
 use crate::nurbs::srf_basic::{Direction, Surface as NlSurface};
 use crate::nurbs::srf_tool::p1::extract_iso_crv;
 use crate::SolidError;
-<<<<<<< HEAD
-=======
 use std::collections::HashMap;
->>>>>>> nguyenhien
 
 /// Whether the oriented pcurves wind clockwise, using a certified signed area. `None`
 /// means the bounds on the signed area could not establish its sign.
@@ -1212,14 +1209,9 @@ fn each_pcurve(
     tolerance: f64,
 ) -> Result<Vec<Vec<Result<Curve2>>>> {
     super::check::surface(surface_record).map_err(|e| Error::Invalid(e.to_string()))?;
-<<<<<<< HEAD
-    // A seam edge used twice is worked out once.
-    let mut done: Vec<(u32, Result<Curve2>)> = Vec::new();
-=======
     // A seam edge used twice is worked out once: each edge's use worked out so far, by edge (a
     // perforated plate's face has an edge or more for every hole).
     let mut done: HashMap<u32, Result<Curve2>> = HashMap::new();
->>>>>>> nguyenhien
     let mut out = Vec::new();
     for (w, l) in loops.iter().enumerate() {
         let mut pcs = Vec::new();
@@ -1238,11 +1230,7 @@ fn each_pcurve(
                     .map_err(|e| Error::Invalid(format!("loop {w} use {i}: {e}")))?));
                 continue;
             }
-<<<<<<< HEAD
-            if let Some((_, pc)) = done.iter().find(|(e, _)| *e == u.edge) {
-=======
             if let Some(pc) = done.get(&u.edge) {
->>>>>>> nguyenhien
                 pcs.push(pc.clone());
                 continue;
             }
@@ -1272,11 +1260,7 @@ fn each_pcurve(
             if let Err(e @ (Error::Invalid(_) | Error::TooLarge(_))) = pc {
                 return Err(e);
             }
-<<<<<<< HEAD
-            done.push((u.edge, pc.clone()));
-=======
             done.insert(u.edge, pc.clone());
->>>>>>> nguyenhien
             pcs.push(pc);
         }
         out.push(pcs);
@@ -2093,8 +2077,6 @@ fn move_by(c: &mut Curve2, d: usize, by: f64) {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Prove that the entire lifted span from the trim's end to `at` stays within
 /// `reach` of its lift at `at`. Undecidable enclosures are refused.
 #[must_use]
@@ -2245,7 +2227,6 @@ fn within_knots(
     Some([x.lo.max(lo).min(hi), x.hi.max(lo).min(hi)])
 }
 
->>>>>>> nguyenhien
 /// The point of pcurve `c` at `t` (`None` outside its interval or for a malformed record).
 pub fn eval(c: &Curve2, t: f64) -> Option<[f64; 2]> {
     let (knots, h): (&[f64], Vec<[f64; 3]>) = match c {

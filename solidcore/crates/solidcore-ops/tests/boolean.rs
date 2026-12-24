@@ -59,8 +59,6 @@ fn two_overlapping_boxes() {
     assert!(near(volume(&i), 1.0), "{}", volume(&i));
 }
 
-<<<<<<< HEAD
-=======
 /// The roofs touch at x = 0. For a positive gap they share only the
 /// vertical edge, even when the local curvature check accepts them as
 /// coincident (#32311). The cutter covers the overlap in both cases.
@@ -123,7 +121,6 @@ fn subtract_extrusions_with_a_shared_tangent_edge() {
     }
 }
 
->>>>>>> nguyenhien
 /// A coarse operand can carry a wide tolerance on an edge well away from the join.
 /// The copied edge lies on two planes. Its endpoint may be displaced from the edge and
 /// the third plane while the exact boundary of the box is unchanged.
@@ -868,8 +865,6 @@ fn boxes_touching_along_an_edge_union_to_a_closed_body() {
     assert_eq!(u.solid_count().unwrap(), 2);
 }
 
-<<<<<<< HEAD
-=======
 /// tangency-labs/solidcraft#32209: two cubes of side s that overlap by e along an edge, their
 /// tops and bottoms in one plane, at the origin and moved to (100000, -200000, 50000), square to
 /// the axes and turned. Moved far away and turned, a corner's coordinates are rounded by more
@@ -939,7 +934,6 @@ fn cubes_overlapping_by_a_hair_along_an_edge_join_in_every_pose() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// A 20 mm box with a closed void at its middle: a 10 mm cube void, or a sphere void of radius 5.
 fn box_with_void(cube: bool) -> Body {
     let tool = if cube {
@@ -1157,8 +1151,6 @@ fn a_boss_overhanging_a_block_edge_by_the_tolerance_sum_is_valid() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #32156: a rod penetrates a plate by 2e-5 mm at either model scale.
 /// The end caps are circular segments, not coincident chord/arc pairs.
 /// Expected volumes are the issue's closed-form segment areas times rod length;
@@ -1306,7 +1298,6 @@ fn issue_32156_two_cylinders_overlapping_by_the_tolerance_sum() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// A 0.68 mm sphere and a box whose edge runs 1.5e-4 inside it, 4.2e-6 deep, across the
 /// sphere's seam, with a corner 9.8e-6 outside the sphere (`ub175` of the kernel's golden unit
 /// `boolean.api_brep`). The vertex on the seam stands for three points up to 2.17e-5 apart and
@@ -4228,8 +4219,6 @@ fn a_ball_whose_pole_lies_on_a_posts_wall_joins_it_at_every_size() {
     assert!(failed.is_empty(), "{} failed: {failed:#?}", failed.len());
 }
 
-<<<<<<< HEAD
-=======
 /// #32499: the ball of #31802 on the post's -y side. From the pole the wall leaves the ball's
 /// seam by x²/2r at x along it, and the end of the piece the two share lies at x²/2r = 1.33e-5
 /// mm (post r 2, x = 0.0073), 1.34e-5 (r 2.5, x = 0.0082) and 1.009e-5 (r 1.5, x = 0.0055):
@@ -4274,7 +4263,6 @@ fn a_ball_on_the_minus_y_wall_joins_at_the_four_remaining_sizes() {
     assert!(failed.is_empty(), "{} failed: {failed:#?}", failed.len());
 }
 
->>>>>>> nguyenhien
 /// The post and ball of #31802 on either side of the post, the wall running through one pole or
 /// (the taller post) through both: joined, cut and intersected, each either way round.
 #[test]
@@ -4881,22 +4869,15 @@ fn folded_cavity() -> impl Fn(&str) -> Body {
 }
 
 /// The kernel misses where the tool meets the cavity's fold and answered empty, so the cavity
-<<<<<<< HEAD
-/// vanished without an error. It is refused, or keeps at least the cavity less the tool.
-=======
 /// vanished without an error. On the empty-refuted path the bounded self-intersection probe now
 /// identifies the cavity's nose fold (faces 2 and 4 crossing transversely), or a cut keeps at
 /// least the cavity less the tool.
->>>>>>> nguyenhien
 #[test]
 fn a_cut_answered_empty_while_the_body_has_a_vertex_outside_the_tool_is_refused() {
     all_fixes();
     let body = folded_cavity();
     let (vc, vt) = (volume(&body("cavity")), volume(&body("tool")));
     match boolean(body("cavity"), body("tool"), BooleanOp::Subtract) {
-<<<<<<< HEAD
-        Err(e) => assert_eq!(e.name(), "EmptyRefuted", "{e}"),
-=======
         Err(Error::OperandSelfIntersects {
             face_a,
             face_b,
@@ -4906,7 +4887,6 @@ fn a_cut_answered_empty_while_the_body_has_a_vertex_outside_the_tool_is_refused(
             assert_eq!((face_a, face_b, in_other), (2, 4, false));
             assert!(at.iter().all(|c| c.is_finite()), "{at:?}");
         }
->>>>>>> nguyenhien
         Ok(Some(r)) => {
             let v = volume(&r);
             assert!(v >= vc - vt && v <= vc, "{v} of {vc} less at most {vt}");
@@ -4915,23 +4895,15 @@ fn a_cut_answered_empty_while_the_body_has_a_vertex_outside_the_tool_is_refused(
     }
 }
 
-<<<<<<< HEAD
-/// The same missed crossing made a real overlap "empty". It is refused, or is no larger than
-/// the tool.
-=======
 /// The same missed crossing made a real overlap "empty". On the empty-refuted path the bounded
 /// self-intersection probe now identifies `front`'s nose fold (faces 49 and 92 crossing
 /// transversely), or an intersection is no larger than the tool.
->>>>>>> nguyenhien
 #[test]
 fn an_intersection_answered_empty_while_a_vertex_lies_in_the_other_operand_is_refused() {
     all_fixes();
     let body = folded_cavity();
     let tool = body("tool");
     match boolean(body("front"), body("tool"), BooleanOp::Intersect) {
-<<<<<<< HEAD
-        Err(e) => assert_eq!(e.name(), "EmptyRefuted", "{e}"),
-=======
         Err(Error::OperandSelfIntersects {
             face_a,
             face_b,
@@ -4941,7 +4913,6 @@ fn an_intersection_answered_empty_while_a_vertex_lies_in_the_other_operand_is_re
             assert_eq!((face_a, face_b, in_other), (49, 92, false));
             assert!(at.iter().all(|c| c.is_finite()), "{at:?}");
         }
->>>>>>> nguyenhien
         Ok(Some(r)) => {
             let (v, vt) = (volume(&r), volume(&tool));
             assert!(v > 0.0 && v <= vt, "{v} of at most {vt}");
@@ -5054,8 +5025,6 @@ fn a_box_and_a_cylinder_touching_at_a_rim_point_intersect_to_nothing() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #36299: the join of a pocketed part and a fill plugging half of its arch-shaped pocket
 /// (the run-on of `round_ring_step(RingPocket::Arch, 1.0)` in `tests/blend.rs`, the first of
 /// its two unions). The point is a corner of both operands and inside the join, 1.72 mm from
@@ -5108,23 +5077,12 @@ fn a_ray_through_a_vertex_whose_votes_split_still_names_the_vertex() {
     assert!((hit.distance - 4.6).abs() < 1e-9, "{hit:?}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_refused_empty_cut_names_a_vertex_of_the_body_outside_the_tool() {
     all_fixes();
     let body = folded_cavity();
     let (vc, vt) = (volume(&body("cavity")), volume(&body("tool")));
     match boolean(body("cavity"), body("tool"), BooleanOp::Subtract) {
-<<<<<<< HEAD
-        Err(Error::EmptyRefuted { at }) => {
-            assert_eq!(
-                body("cavity").classify_point(at).unwrap(),
-                PointClass::OnBoundary
-            );
-            assert_eq!(
-                body("tool").classify_point(at).unwrap(),
-                PointClass::Outside
-=======
         Err(Error::OperandSelfIntersects {
             face_a,
             face_b,
@@ -5137,7 +5095,6 @@ fn a_refused_empty_cut_names_a_vertex_of_the_body_outside_the_tool() {
                     && (at[1] - 16.6684).abs() <= 0.05
                     && (at[2] - -1.0263).abs() <= 0.05,
                 "crossing point {at:?} moved off the cavity nose fold"
->>>>>>> nguyenhien
             );
         }
         Ok(Some(r)) => {
@@ -5148,8 +5105,6 @@ fn a_refused_empty_cut_names_a_vertex_of_the_body_outside_the_tool() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The volume of a tube of radius 1 swept 20 along +x from a circle on a plane turned `deg`
 /// about z from square to x, joined to a ball of radius 1 centred on the far cap's centre
 /// (#35905). The tube is an oblique cylinder: its volume is the disc's area times its height
@@ -5239,7 +5194,6 @@ fn a_ball_on_the_end_of_a_slightly_tilted_tube_joins_or_is_refused() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn truly_empty_differences_and_intersections_are_not_refuted() {
     all_fixes();
@@ -6794,8 +6748,6 @@ fn a_ball_a_hair_past_touching_the_wall_round_it_cuts_the_body_in_two() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-<<<<<<< HEAD
-=======
 /// tangency-labs/solidcraft#34750 (#31836): a 30000/8000 torus about Z and a coaxial cylinder of
 /// radius 22000.00002, 2e-5 past touching the tube's inner side. The two cross in two circles,
 /// and between them the torus's band lies within the tube's sagitta over their chord, 2e-5, of
@@ -6835,7 +6787,6 @@ fn a_torus_a_hair_past_a_coaxial_cylinder_keeps_its_band() {
     );
 }
 
->>>>>>> nguyenhien
 /// The record index of the face of `r` all of whose vertices have coordinate `axis` at `at`.
 fn flat_record_face(r: &Record, axis: usize, at: f64) -> usize {
     (0..r.faces.len())
@@ -8847,20 +8798,12 @@ fn coplanar_pocket_with_narrow_gap_cuts_cleanly_across_record_roundtrip() {
     let (b1_rt, _) = Body::from_record(&rec1, true).unwrap();
     let (b2_rt, _) = Body::from_record(&rec2, true).unwrap();
     for (name, a, b) in [
-<<<<<<< HEAD
-        ("native_native", b1.copy().unwrap(), b2.copy().unwrap()),
-        ("rt_native", b1_rt.copy().unwrap(), b2.copy().unwrap()),
-        ("native_rt", b1.copy().unwrap(), b2_rt.copy().unwrap()),
-        ("rt_rt", b1_rt, b2_rt),
-    ] {
-=======
         ("native_native", &b1, &b2),
         ("rt_native", &b1_rt, &b2),
         ("native_rt", &b1, &b2_rt),
         ("rt_rt", &b1_rt, &b2_rt),
     ] {
         let (a, b) = (a.copy().unwrap(), b.copy().unwrap());
->>>>>>> nguyenhien
         let r = boolean(a, b, BooleanOp::Subtract)
             .unwrap_or_else(|e| panic!("{name}: {e:?}"))
             .expect("non-empty cut");
@@ -9454,8 +9397,6 @@ fn a_torus_cut_a_hair_inside_its_seams_tangency_keeps_its_half() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#31834: a torus about Z (R 30000, r 8000) and a block whose base, square to the axis,
 /// passes g = 1e-4 below the torus's top circle. The plane crosses the tube at rho = R -+ h, h =
 /// sqrt(g (2 r - g)) = 1.26491, so it cuts the torus in two circles, and the block holds the thin
@@ -9541,7 +9482,6 @@ fn a_plane_a_hair_below_a_large_toruss_top_cuts_its_ring() {
     assert_eq!(left.counts().unwrap()[0], 1);
 }
 
->>>>>>> nguyenhien
 /// The blind coaxial cut in issue #29913 leaves one connected solid. Its two cylinder walls,
 /// two full discs and top annulus make five faces. Four circles and two cylinder seams make
 /// six edges and put one vertex on each circle.
@@ -12819,8 +12759,6 @@ fn cylinder_cut_tangent_to_shelled_spline_wall_across_seams() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The issue's two half-space intersections must partition the block, including
 /// a slab at either end. Volumes follow length * width * retained height.
 #[test]
@@ -12866,7 +12804,6 @@ fn near_face_plane_partitions_small_and_large_blocks() {
     }
 }
 
->>>>>>> nguyenhien
 /// The boss touches the block only at z = 25: their volumes add exactly.
 #[test]
 fn a_boss_overhanging_a_block_edge_resolves_its_bottom_sliver() {
@@ -13058,8 +12995,6 @@ fn two_sided_revolve_cut_tangent_to_bore_matches_other_order() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #19255: a pocket of radius 0.145 about (1.85498, 0), 1 mm deep from z = 1 down to the
 /// bottom face z = 0 of a 2 mm extrusion of eight cubic Bézier pieces closed at (2, 0). Its
 /// floor's rim crosses the last piece at y ≈ -9.37e-3 and y ≈ -6.84e-4, at a sine of 0.027,
@@ -13180,7 +13115,6 @@ fn a_circular_pocket_near_a_fixed_spline_seam_leaves_one_valid_solid() {
     );
 }
 
->>>>>>> nguyenhien
 /// Regression for #30084: cutting a small torus (R=0.2, r=0.056) in half by a plane through
 /// its centre that touches it at two points (normal (0.28, 0, 0.96), intersection = two
 /// crossing Villarceau circles) must build a valid closed solid of volume pi^2 * R * r^2,
@@ -15020,8 +14954,6 @@ fn issue_31718_notch_through_cone_apex_and_axis() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #34987: a block's underside 0.0001 or 0.00015 below the apex of a cone leaning 5 or 20
 /// degrees cuts a small ellipse round the apex, which the ellipse's own start and the
 /// cone's seam cut into two arcs between the same two vertices. The two arcs were taken
@@ -15115,7 +15047,6 @@ fn issue_34987_leaning_cone_apex_under_a_block_face_keeps_both_arcs() {
     );
 }
 
->>>>>>> nguyenhien
 /// #31833: two orthogonal crossing cylinders far from the origin whose intersection curve meets
 /// a cylinder seam must place the seam intersection vertex and its incident edge ends accurately
 /// so `CheckLevel::All` (specifically face test 36, seam near-miss) accepts the valid solid and
@@ -15376,8 +15307,6 @@ fn issue_31839_sphere_nearly_tangent_to_cone_base_circle_step_nurb() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #29915: a cone of base radius 30 and height 40 intersected with a ball about its apex that
 /// reaches `e` past the base. For `e` of exactly 0.00002, the sum of the two edges' tolerances,
 /// the ball's lowest point is that far from the base, and the side of the base the ball is on was
@@ -15444,7 +15373,6 @@ fn a_ball_about_a_cones_apex_reaching_twice_the_tolerance_past_the_base_is_cut_a
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// #32157: intersecting a block holding a spherical void of radius `r` with a concentric ball
 /// of radius `r + 0.00002` produces a valid spherical shell 0.00002 thick. Its inner-shell
 /// containment check (`SmBrep::Test #12`, `is_inner_shell_of`) must keep the ray's crossings
@@ -16278,8 +16206,6 @@ fn issue_32310_trimmed_surf_of_extrusion_union_within_boundary_tol() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A block with a twisted leg on top, and a cut behind the block whose lower front edge lies on
 /// the block's upper back edge, end for end.
 ///
@@ -16451,7 +16377,6 @@ fn a_cut_a_fraction_of_the_tolerance_off_a_body_edge_splits_the_twisted_face() {
     }
 }
 
->>>>>>> nguyenhien
 /// SolidCraft #32272: cutting a scale-1000 torus (`R = 30000, r = 8000`) with a plane a
 /// small distance `g` (`-0.00002` to `+0.001`) off its seam meridian plane `y = 0` must
 /// succeed and pass `CheckLevel::All` without tying the cut curve onto the seam circle.
@@ -16676,8 +16601,6 @@ fn issue_32272_torus_cut_near_seam_meridian_at_scale_1000() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// Two balls of radius 5 overlapping by `h` (centres `10 - h` apart) meet in a lens of
 /// volume π(4r + d)h²/12, d = 2r − h, 2r − d = h.
 fn thin_lens(h: f64) -> (Body, Body, f64) {
@@ -16797,7 +16720,6 @@ fn a_union_with_a_body_of_two_solid_regions_keeps_both() {
     assert!(report.is_valid(), "{}", report.text);
 }
 
->>>>>>> nguyenhien
 /// #34101: a cone frustum (`make_cone([0,0,0], 4, 1, 6)`, radius 4 at z = 0 to 1 at z = 6)
 /// and a rod of radius 1 and length 3 lying on it along one ruling (axis parallel to the
 /// ruling through (0, 4, 0), one radius off it), united into two solids touching along the
@@ -16874,8 +16796,6 @@ fn cone_united_with_tangent_rod_cut_keeps_both_solids() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #33520: a boolean with a body that has two solid regions (a 20 x 20 x 20 box with a 5 x 5 x 5
 /// box merged inside it via `boolean_merge`, volume 8000, `solid_count` 2) and a cylinder of
 /// radius 5 at (14, 14) from z = -1 to z = 21 must keep all material in the inner solid region
@@ -17071,7 +16991,6 @@ fn issue_33520_union_with_multi_region_body_keeps_all_material() {
     );
 }
 
->>>>>>> nguyenhien
 /// #32800: inward Viviani cylinder cut from a sphere at scale 1000 (`R = 10_000`, `r = 5_000`,
 /// cylinder centred at `(r + g, 0, 0)` with `g = -0.00002`). Both sphere poles lie `|g|` inside
 /// the cylinder, and the intersection curve passes `|g|` from each pole on the `-x` side.
@@ -17440,8 +17359,6 @@ fn a_union_whose_face_loops_would_touch_is_refused_not_returned_invalid() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Two equal balls of radius 5, the second moved 3e-5 along y (#33616): their union is
 /// 2V − lens, their common part the lens π(4r + d)(2r − d)²/12, and each less the other the
 /// crescent V − lens, about 2.4e-3. The circle they meet in runs within the tolerance of both
@@ -17487,7 +17404,6 @@ fn balls_a_hair_apart_never_give_an_operand_back() {
     }
 }
 
->>>>>>> nguyenhien
 /// The cube (-5,-5,-10)-(5,5,0) less the half-space below the plane z = s·y (a block turned
 /// atan(s) about the x axis): the wedge under the half of the top where y < 0, of volume
 /// 10 · 5 · 5s / 2 = 125 s, 5s thick at its end. The top lies within the tolerance of the
@@ -17533,8 +17449,6 @@ fn a_wedge_a_hair_steep_is_cut_or_empty_never_refused() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #32208: a cone (base radius 15, height 20, apex up) whose apex sits 0.00002 or 0.00005 inside
 /// a block's underside, joined to or intersected with the block, at sizes 1 and 1000. The
 /// underside cuts the cone in a circle of radius 15/20 times the depth (1.5e-5 at 0.00002),
@@ -17674,7 +17588,6 @@ fn issue_32208_cone_apex_a_hair_inside_a_block_face_joins_and_intersects() {
     );
 }
 
->>>>>>> nguyenhien
 /// Forms QA's join: a thickened Form surfaced on a box's top face (box 60 x 40 x 20 about
 /// z = 10, the Form's cage raised 10-18 mm inside, thickened 3 mm) united with the box, both as
 /// SolidCraft hands them over (records). The Form's rim is the limit curve of its cage's edge:
@@ -17719,8 +17632,6 @@ fn a_form_resting_on_a_box_joins_with_trims_that_run_straight_into_its_corner_po
     let report = back.check(CheckLevel::All).unwrap();
     assert!(report.is_valid(), "{}", report.text);
 }
-<<<<<<< HEAD
-=======
 
 /// A cylinder of `radius` along X from x = -20 to 20 with its axis at height `z`.
 fn x_rod(z: f64, radius: f64) -> Body {
@@ -18717,4 +18628,3 @@ fn stacked_bspline_extrusions_with_short_end_leg_merge_without_spurious_continua
         assert!(report.is_valid(), "leg={leg}: {}", report.text);
     }
 }
->>>>>>> nguyenhien

@@ -17,10 +17,7 @@ const COMMANDS: &[(&str, &str)] = &[
     ("bench-open", "bench-open"),
     ("bench-agent", "bench-agent"),
     ("snapshot", "snapshot"),
-<<<<<<< HEAD
-=======
     ("thumbnail", "thumbnail"),
->>>>>>> nguyenhien
     ("render", "render"),
     ("exec", "exec"),
     ("commands", "commands"),
@@ -51,10 +48,7 @@ const LISTED: &[&str] = &[
     "bench-open",
     "bench-agent",
     "snapshot",
-<<<<<<< HEAD
-=======
     "thumbnail",
->>>>>>> nguyenhien
     "render",
     "exec",
     "commands",

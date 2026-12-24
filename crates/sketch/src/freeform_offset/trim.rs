@@ -69,12 +69,9 @@ struct Raw {
     /// form in the offset (#4590 on the tracker); everything else, a corner and a bridge
     /// between pieces included, is free-form.
     kinds: Vec<Kind>,
-<<<<<<< HEAD
-=======
     /// Which curve of the chain (its place in the order given) each piece of `pieces` comes
     /// from; a corner or a bridge after a curve counts as that curve's.
     curves: Vec<usize>,
->>>>>>> nguyenhien
     d: f64,
     closed: bool,
 }
@@ -164,18 +161,11 @@ impl Raw {
         }
         let mut segs = Vec::new();
         let mut seg_kinds = Vec::new();
-<<<<<<< HEAD
-        // Counted to the end of the chain when it is over the limit, so the refusal can say
-        // how many pieces it has (#30286).
-        let mut count = 0usize;
-        for (curve, forward) in order {
-=======
         let mut seg_curves = Vec::new();
         // Counted to the end of the chain when it is over the limit, so the refusal can say
         // how many pieces it has (#30286).
         let mut count = 0usize;
         for (place, (curve, forward)) in order.iter().enumerate() {
->>>>>>> nguyenhien
             // Lines and arcs of the chain come from their analytic form, free-form curves exactly.
             let mut pieces = sk.exact_pieces(*curve);
             if pieces.is_empty() {
@@ -195,10 +185,7 @@ impl Raw {
                 count = count.saturating_add(exact.len());
                 if count <= MAX_PIECES {
                     seg_kinds.extend(std::iter::repeat_n(kind, exact.len()));
-<<<<<<< HEAD
-=======
                     seg_curves.extend(std::iter::repeat_n(place, exact.len()));
->>>>>>> nguyenhien
                     segs.extend(exact);
                 }
             }
@@ -215,18 +202,12 @@ impl Raw {
         let closed = first.0.dist(last.1) <= SNAP;
         let mut pieces = Vec::with_capacity(segs.len() * 2);
         let mut kinds = Vec::with_capacity(segs.len() * 2);
-<<<<<<< HEAD
-        for (i, seg) in segs.iter().enumerate() {
-            pieces.push(Src::Seg(*seg));
-            kinds.push(seg_kinds.get(i).copied().unwrap_or(Kind::Free));
-=======
         let mut curves = Vec::with_capacity(segs.len() * 2);
         for (i, seg) in segs.iter().enumerate() {
             let place = seg_curves.get(i).copied().unwrap_or(0);
             pieces.push(Src::Seg(*seg));
             kinds.push(seg_kinds.get(i).copied().unwrap_or(Kind::Free));
             curves.push(place);
->>>>>>> nguyenhien
             let j = if i + 1 < segs.len() {
                 i + 1
             } else if closed {
@@ -254,32 +235,20 @@ impl Raw {
                 if let Some(c) = corner(&previous, &line, d)? {
                     pieces.push(c);
                     kinds.push(Kind::Free);
-<<<<<<< HEAD
-                }
-                pieces.push(Src::Seg(line));
-                kinds.push(Kind::Free);
-=======
                     curves.push(place);
                 }
                 pieces.push(Src::Seg(line));
                 kinds.push(Kind::Free);
                 curves.push(place);
->>>>>>> nguyenhien
                 previous = line;
             }
             if let Some(c) = corner(&previous, next, d)? {
                 pieces.push(c);
                 kinds.push(Kind::Free);
-<<<<<<< HEAD
-            }
-        }
-        Ok(Self { pieces, kinds, d, closed })
-=======
                 curves.push(place);
             }
         }
         Ok(Self { pieces, kinds, curves, d, closed })
->>>>>>> nguyenhien
     }
 }
 
@@ -807,13 +776,9 @@ fn test_parameter(raw: &Raw, a: f64, b: f64) -> f64 {
 }
 
 /// The kept arcs of the plain offset, between consecutive crossings.
-<<<<<<< HEAD
-fn kept_arcs(raw: &Raw, crossings: &[Crossing], us: &[f64], src: &[Vec2]) -> Result<Vec<Arc>> {
-=======
 /// `ends`: where an open offset starts and ends (`0` and the span, unless [`free_ends`] cut
 /// them back); a closed one ignores them.
 fn kept_arcs(raw: &Raw, crossings: &[Crossing], us: &[f64], src: &[Vec2], ends: (f64, f64)) -> Result<Vec<Arc>> {
->>>>>>> nguyenhien
     let n = raw.span();
     let norm = |u: f64| if raw.closed { u.rem_euclid(n) } else { u };
     let mut cuts: Vec<(f64, End)> =
@@ -831,15 +796,9 @@ fn kept_arcs(raw: &Raw, crossings: &[Crossing], us: &[f64], src: &[Vec2], ends: 
             }
         }
     } else {
-<<<<<<< HEAD
-        let mut all = vec![(0.0, End::Free)];
-        all.extend(cuts);
-        all.push((n, End::Free));
-=======
         let mut all = vec![(ends.0, End::Free)];
         all.extend(cuts.into_iter().filter(|c| c.0 > ends.0 && c.0 < ends.1));
         all.push((ends.1, End::Free));
->>>>>>> nguyenhien
         bounds.extend(all.windows(2).map(|w| (w[0], w[1])));
     }
     let near = Nearness::new(raw, us, src);
@@ -864,8 +823,6 @@ fn kept_arcs(raw: &Raw, crossings: &[Crossing], us: &[f64], src: &[Vec2], ends: 
     Ok(arcs)
 }
 
-<<<<<<< HEAD
-=======
 /// Where an open plain offset that never crosses itself is cut back at its free ends, when it
 /// runs nearer to the source than the distance there: past a fold over a bend tighter than the
 /// distance right at the end, say a spline whose last control points nearly meet, its tail
@@ -881,7 +838,6 @@ fn free_ends(raw: &Raw, us: &[f64], src: &[Vec2], crossings: &[Crossing]) -> Opt
     cad_geom::offset_ends::cut_back_free_ends(raw.span(), us, |u| raw.point(u).and_then(|q| nearer_than_offset(raw, us, src, &near, q)).ok())
 }
 
->>>>>>> nguyenhien
 /// The plain-offset pieces a kept arc runs over: `(piece, from, to)` in local parameters.
 fn arc_pieces(raw: &Raw, arc: &Arc) -> Result<Vec<(usize, f64, f64)>> {
     let mut out = Vec::new();
@@ -1745,28 +1701,16 @@ fn folds_at_a_sample(raw: &Raw) -> bool {
 
 /// The tightest bend on the offset side (radius and the source point there), if the
 /// distance is larger than it.
-<<<<<<< HEAD
-fn tightest_fold(raw: &Raw, us: &[f64]) -> Option<(f64, Vec2)> {
-    let mut worst: Option<(f64, Vec2)> = None;
-=======
 fn tightest_fold(raw: &Raw, us: &[f64]) -> Option<(f64, Vec2, f64)> {
     let mut worst: Option<(f64, Vec2, f64)> = None;
->>>>>>> nguyenhien
     for u in us {
         let Ok(Some((_, k))) = raw.local(*u) else { continue };
         if raw.d * k >= 1.0 {
             let radius = 1.0 / k.abs();
-<<<<<<< HEAD
-            if worst.is_none_or(|(r, _)| radius < r)
-                && let Ok(p) = raw.source(*u)
-            {
-                worst = Some((radius, p));
-=======
             if worst.is_none_or(|(r, _, _)| radius < r)
                 && let Ok(p) = raw.source(*u)
             {
                 worst = Some((radius, p, *u));
->>>>>>> nguyenhien
             }
         }
     }
@@ -1808,17 +1752,6 @@ fn samples(raw: &Raw) -> Vec<f64> {
     out
 }
 
-<<<<<<< HEAD
-/// An error that names the bend the offset folds over, when it does.
-fn explain(raw: &Raw, us: &[f64], distance: f64, error: crate::SketchError) -> crate::SketchError {
-    match tightest_fold(raw, us) {
-        Some((radius, at)) => bad(&format!(
-            "the offset distance {:.4} mm is larger than the tightest bend on that side (radius {radius:.4} mm near ({:.3}, {:.3})), and the offset could not be trimmed there: {error}",
-            distance.abs(),
-            at.x,
-            at.y
-        )),
-=======
 /// An error that names the bend the offset folds over, when it does, and the curve of the chain
 /// `order` it is on, so a long outline says which curve to redraw (#33927).
 fn explain(sk: &Sketch, order: &[(usize, bool)], raw: &Raw, us: &[f64], distance: f64, error: crate::SketchError) -> crate::SketchError {
@@ -1839,7 +1772,6 @@ fn explain(sk: &Sketch, order: &[(usize, bool)], raw: &Raw, us: &[f64], distance
                 at.y
             ))
         }
->>>>>>> nguyenhien
         None => error,
     }
 }
@@ -1885,13 +1817,8 @@ impl Sketch {
         let cornered = raw.pieces.iter().any(|p| matches!(p, Src::Corner { .. }));
         match self.add_trimmed_offset(&raw, &us, !cornered, None) {
             Ok(curves) => Ok(FreeformOffsetOutput::Unlinked(curves)),
-<<<<<<< HEAD
-            Err(Trim::NothingToTrim) => Err(explain(&raw, &us, distance, plain)),
-            Err(Trim::Failed(error)) => Err(explain(&raw, &us, distance, error)),
-=======
             Err(Trim::NothingToTrim) => Err(explain(self, &[(source, forward)], &raw, &us, distance, plain)),
             Err(Trim::Failed(error)) => Err(explain(self, &[(source, forward)], &raw, &us, distance, error)),
->>>>>>> nguyenhien
         }
     }
 
@@ -1917,11 +1844,7 @@ impl Sketch {
         match self.add_trimmed_offset(&raw, &us, false, None) {
             Ok(curves) => Ok(curves),
             Err(Trim::NothingToTrim) => Err(bad("offset chain produced nothing")),
-<<<<<<< HEAD
-            Err(Trim::Failed(error)) => Err(explain(&raw, &us, distance, error)),
-=======
             Err(Trim::Failed(error)) => Err(explain(self, order, &raw, &us, distance, error)),
->>>>>>> nguyenhien
         }
     }
 
@@ -1942,14 +1865,10 @@ impl Sketch {
             }
         };
         if crossings.is_empty() && require_crossing {
-<<<<<<< HEAD
-            return Err(Trim::NothingToTrim);
-=======
             let src = us.iter().map(|u| raw.source(*u)).collect::<Result<Vec<_>>>()?;
             if free_ends(raw, us, &src, &crossings).is_none() {
                 return Err(Trim::NothingToTrim);
             }
->>>>>>> nguyenhien
         }
         let fitted = match self.kept_curves(raw, us, &crossings, Fit::Exact, &[]) {
             Ok(fitted) => fitted,
@@ -2026,9 +1945,6 @@ impl Sketch {
     /// between its crossings, each fitted and certified.
     fn kept_curves(&self, raw: &Raw, us: &[f64], crossings: &[Crossing], mode: Fit, held: &[CurveKind]) -> Result<Vec<Fitted>> {
         let src = us.iter().map(|u| raw.source(*u)).collect::<Result<Vec<_>>>()?;
-<<<<<<< HEAD
-        let arcs = kept_arcs(raw, crossings, us, &src)?;
-=======
         match self.kept_curves_between(raw, us, &src, crossings, mode, held, (0.0, raw.span())) {
             Ok(fitted) => Ok(fitted),
             // An open offset whose end comes back nearer to the source than the distance cannot be
@@ -2053,7 +1969,6 @@ impl Sketch {
         ends: (f64, f64),
     ) -> Result<Vec<Fitted>> {
         let arcs = kept_arcs(raw, crossings, us, src, ends)?;
->>>>>>> nguyenhien
         let mut work = MAX_OFFSET_WORK;
         let mut fitted = Vec::with_capacity(arcs.len());
         let mut made = 0usize;
@@ -2709,8 +2624,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_hook_at_an_open_splines_end_is_trimmed_from_its_offset() {
         // #33927: the last two control points nearly meet, so the spline ends in a hook far
         // smaller than the distance. On the hook's inner side the plain offset folds and its tail
@@ -2821,7 +2734,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn hostile_offsets_never_panic() {
         let (sk, source) = spline(&COOKIE, true);
         let (chain, order) = bezier_chain();

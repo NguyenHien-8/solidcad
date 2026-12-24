@@ -31,10 +31,7 @@ fn sampler_keeps_style_precedence_hidden_references_text_and_disjoint_parts() {
                 height: 2.,
                 angle: 0.,
                 font: None,
-<<<<<<< HEAD
-=======
                 color: None,
->>>>>>> nguyenhien
                 style: Default::default(),
                 exprs: Default::default(),
             },
@@ -455,8 +452,6 @@ fn a_sketch_colour_draws_the_finished_sketch_in_it() {
     assert!(drawn(None).iter().all(|l| l.1 == colors::SKETCH_DONE));
 }
 
-<<<<<<< HEAD
-=======
 /// Custom text colours apply to finished sketches, but not while the sketch is being edited.
 #[test]
 fn text_curves_use_custom_colors_only_when_finished() {
@@ -498,7 +493,6 @@ fn text_curves_use_custom_colors_only_when_finished() {
     assert_eq!(active[1].1, colors::SKETCH);
 }
 
->>>>>>> nguyenhien
 /// #18115: `sketch.set_color` gives a sketch a colour and takes it away; undo and redo step
 /// through both.
 #[test]
@@ -521,8 +515,6 @@ fn a_sketch_colour_is_set_cleared_undone_and_redone() {
     s.execute("edit.redo", &json!({})).unwrap();
     assert_eq!(s.doc.sketch_color(sketch), Some(own));
 }
-<<<<<<< HEAD
-=======
 
 /// #28108: a text's colour is only display. A new one is drawn at once, from the design, while
 /// neither the sketch nor the extrude made from it is built again.
@@ -550,4 +542,3 @@ fn a_new_text_colour_is_drawn_without_building_the_model_again() {
     assert_eq!(s.model.last_recomputed, 0, "a colour built the extrude again");
     assert!(drawn(&s, blue) && !drawn(&s, red), "the finished sketch shows the new colour");
 }
->>>>>>> nguyenhien

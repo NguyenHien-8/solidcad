@@ -7,11 +7,7 @@
 //! A relation is made where the parts are: its values start as the nearest that meet it, so B
 //! moves no further than the relation needs.
 
-<<<<<<< HEAD
-use super::{Joint, component_bodies, component_of, least_squares, link_of, occurrence_world, resolve_origin};
-=======
 use super::{Constraint, Joint, Snap, component_bodies, component_of, least_squares, link_of, occurrence_world, resolve_origin};
->>>>>>> nguyenhien
 use crate::{Document, IDENTITY, Mat, ModelState, mat_inverse, mat_mul};
 
 /// Starting turns tried for each angle value: the nearest values may lie a half turn away.
@@ -72,20 +68,13 @@ pub(super) fn values_between(j: &Joint, fa: &Mat, fb: &Mat, size: f64) -> Option
         }
     }
     // Angles within a half turn of 0.
-<<<<<<< HEAD
-    best.map(|(_, mut q)| {
-=======
     let mut q = best.map(|(_, mut q)| {
->>>>>>> nguyenhien
         for i in &angles {
             if let Some(v) = q.get_mut(*i) {
                 *v = (*v + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI;
             }
         }
         q
-<<<<<<< HEAD
-    })
-=======
     })?;
     // A mate asked to centre its faces makes them coincident: the two faces meet, so the lateral
     // offsets start at zero and the faces' centres come together, as the Planar joint puts them.
@@ -111,7 +100,6 @@ fn centers_its_faces(j: &Joint) -> bool {
         && j.center_faces
         && matches!(j.a.snap, Snap::FaceCenter { .. })
         && matches!(j.b.snap, Snap::FaceCenter { .. })
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -143,10 +131,7 @@ mod tests {
             base_exprs: Vec::new(),
             starts_at: None,
             constraint: None,
-<<<<<<< HEAD
-=======
             center_faces: false,
->>>>>>> nguyenhien
             dynamics: Vec::new(),
         }
     }

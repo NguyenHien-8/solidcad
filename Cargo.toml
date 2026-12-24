@@ -6,11 +6,7 @@ members = ["crates/*", "crates/kernel/services", "apps/*", "xtask"]
 exclude = ["solidcore", "vendor"]
 
 [workspace.package]
-<<<<<<< HEAD
-version = "0.69.0"
-=======
 version = "0.70.0"
->>>>>>> nguyenhien
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.98"
@@ -79,15 +75,11 @@ solidcraft-design-preview = { path = "crates/design-preview" }
 # A PNG or JPEG file's header and EXIF orientation, read the same way by doc and render (#19106)
 solidcraft-image-orientation = { path = "crates/image-orientation" }
 solidcraft-icon-svg = { path = "crates/icon-svg" }
-<<<<<<< HEAD
-solidcraft-engine = { path = "crates/engine", default-features = false, features = ["plugins"] }
-=======
 # Without its defaults, `plugins` included: a crate that only runs commands (engine-cam,
 # engine-app, a headless program built on them) compiles no WebAssembly runtime (wasmtime,
 # cranelift, #34335). The crates that load plugins (ui-egui, mcp, the solidcraft and
 # solidcraft-cli apps) ask for `plugins` on their own line.
 solidcraft-engine = { path = "crates/engine", default-features = false }
->>>>>>> nguyenhien
 solidcraft-engine-app = { path = "crates/engine-app", default-features = false }
 solidcraft-engine-cam = { path = "crates/engine-cam", default-features = false }
 # Without its default features, so an app built with `--no-default-features` leaves out what
@@ -103,10 +95,7 @@ solidcraft-color = { path = "crates/color" }
 solidcraft-display-units = { path = "crates/display-units" }
 solidcraft-ui-text = { path = "crates/ui-text" }
 solidcraft-ui-text-macros = { path = "crates/ui-text-macros" }
-<<<<<<< HEAD
-=======
 solidcraft-ui-kit-macros = { path = "crates/ui-kit-macros" }
->>>>>>> nguyenhien
 solidcraft-theme = { path = "crates/theme" }
 solidcraft-viewport = { path = "crates/viewport" }
 solidcraft-views = { path = "crates/views" }
@@ -145,12 +134,8 @@ solidcore-nurbs = { path = "solidcore/crates/solidcore-nurbs" }
 solidcore-record = { path = "solidcore/crates/solidcore-record" }
 # The modelling layer (solidcore's layers §1, "Ops"): the record-level calls SolidCraft makes into the
 # kernel, converting through solidcore-convert.
-<<<<<<< HEAD
-solidcore-ops = { path = "solidcore/crates/solidcore-ops" }
-=======
 # `all-fixes`: every kernel call runs with solidcore's fixes, the first of a process included.
 solidcore-ops = { path = "solidcore/crates/solidcore-ops", features = ["all-fixes"] }
->>>>>>> nguyenhien
 # Records to kernel bodies and back (solidcore's layers §1, "Convert"): stage A, the feature crates' converters name it.
 solidcore-convert = { path = "solidcore/crates/solidcore-convert" }
 # STEP import and export (vendored with solidcore): the Part 21 parser is solidcore-record's.
@@ -218,12 +203,8 @@ chardetng = "0.1"
 encoding_rs = "0.8"
 # glTF 2.0 import (MIT OR Apache-2.0): the document model and GLB container only; buffers are
 # read by crates/io itself, so no image decoding or file access comes with it.
-<<<<<<< HEAD
-gltf = { version = "1.4", default-features = false, features = ["names"] }
-=======
 # "extras" lets the validator recognize application-specific vertex attributes such as _TEMPERATURE.
 gltf = { version = "1.4", default-features = false, features = ["extras", "names"] }
->>>>>>> nguyenhien
 # The computer's name in a design's "open elsewhere" lock file (MIT OR Apache-2.0; already in the
 # tree through x11rb).
 gethostname = "1"
@@ -258,11 +239,7 @@ toml = "1"
 # Apache-2.0, pure Rust, builds for wasm). No clock (it panics on wasm) and no custom syntax.
 # Modules stay on for command namespaces (the engine installs no module resolver and disables
 # `import`), closures for `list.filter(|x| ...)`. Never `unchecked`: the limits need it off.
-<<<<<<< HEAD
-rhai = { version = "1.27", default-features = false, features = ["std", "sync", "no_time", "no_custom_syntax", "compact_str"] }
-=======
 rhai = { version = "1.27", default-features = false, features = ["std", "sync", "no_time", "no_custom_syntax"] }
->>>>>>> nguyenhien
 # TypeScript code mode (RFC #32260), used only by crates/script: QuickJS-NG through rquickjs (MIT;
 # the C engine is compiled with the crate's own wasm libc for the web build, which needs clang), and
 # oxc's TypeScript parser (MIT), which the stripper uses to blank types in place. Only `std` (eval
@@ -277,27 +254,17 @@ oxc_syntax = "=0.161.0"
 
 # ui
 # default_fonts: the built-in Hack is the UI's symbol fallback (#2955); 0.37 no longer turns it on.
-<<<<<<< HEAD
-egui = { version = "0.37", features = ["default_fonts"] }
-eframe = { version = "0.37", default-features = false, features = ["persistence"] }
-# Instant/SystemTime that also work in the browser (std panics on wasm32-unknown-unknown).
-web-time = "1"
-egui-wgpu = "0.37"
-=======
 egui = { version = "0.38", features = ["default_fonts"] }
 eframe = { version = "0.38", default-features = false, features = ["persistence"] }
 # Instant/SystemTime that also work in the browser (std panics on wasm32-unknown-unknown).
 web-time = "1"
 egui-wgpu = "0.38"
->>>>>>> nguyenhien
 # the wgpu egui-wgpu uses, for compute (crates/gpu); backends come from the apps' features
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }
 naga = { version = "30", default-features = false }
 pollster = "0.4"
 rfd = "0.17"
 
-<<<<<<< HEAD
-=======
 # Third-party crates that used to be declared crate by crate (docs/dependencies.md). Each entry
 # holds the version only; the crates that use it keep their own features. getrandom 0.3 stays
 # in crates/control: the table has one entry per name, and the doc and ui-egui crates use 0.2.
@@ -366,7 +333,6 @@ wit-component = { version = "0.254", default-features = false }
 x11rb = { version = "0.13", default-features = false }
 zbus = { version = "5", default-features = false }
 
->>>>>>> nguyenhien
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
@@ -574,11 +540,6 @@ opt-level = 3
 
 # Vendored crates with SolidCraft fixes (see vendor/README.md and ATTRIBUTION.md).
 [patch.crates-io]
-<<<<<<< HEAD
-# Rhai uses its existing compact_str backend; the vendored manifest drops smartstring.
-rhai = { path = "vendor/rhai" }
-# egui 0.37.0, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
-=======
 # wgpu 30.0.2 opens an empty Vulkan descriptor pool, which crashes older Intel drivers
 # (#10670). Use wgpu's v30 backport (gfx-rs/wgpu#10985) until the next 30.x release.
 # Keep direct users of naga on the same source as wgpu.
@@ -586,7 +547,6 @@ wgpu = { git = "https://github.com/gfx-rs/wgpu", rev = "b658cd09d1bbf66c65bd7cdc
 naga = { git = "https://github.com/gfx-rs/wgpu", rev = "b658cd09d1bbf66c65bd7cdcbd74647982ed9930" }
 
 # egui 0.38.1, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
->>>>>>> nguyenhien
 # egui-wgpu keeps OpenGL pipelines, resolve textures and CAD callbacks at the same safe sample count.
 ecolor = { path = "vendor/egui/crates/ecolor" }
 eframe = { path = "vendor/egui/crates/eframe" }

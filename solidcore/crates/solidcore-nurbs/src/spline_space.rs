@@ -335,12 +335,9 @@ pub struct Interpolant {
     space: Space,
     conds: Vec<Cond>,
     lu: Lu,
-<<<<<<< HEAD
-=======
     /// Rows past the conditions whose data is 0: a periodic interpolant's seam rows
     /// ([`Interpolant::periodic`]); none otherwise.
     seam: usize,
->>>>>>> nguyenhien
 }
 
 impl Interpolant {
@@ -360,9 +357,6 @@ impl Interpolant {
             }
         }
         let lu = Lu::new(n, a)?;
-<<<<<<< HEAD
-        Ok(Interpolant { space, conds, lu })
-=======
         Ok(Interpolant {
             space,
             conds,
@@ -437,7 +431,6 @@ impl Interpolant {
             lu,
             seam: p,
         })
->>>>>>> nguyenhien
     }
 
     /// Interpolation by a single polynomial piece of the lowest degree that meets `conds` (degree
@@ -508,9 +501,6 @@ impl Interpolant {
         if data.len() != self.conds.len() {
             return refuse(Refusal::CurveDefinition);
         }
-<<<<<<< HEAD
-        let out = self.lu.solve(data)?;
-=======
         let out = if self.seam == 0 {
             self.lu.solve(data)?
         } else {
@@ -520,7 +510,6 @@ impl Interpolant {
             }
             self.lu.solve(&all)?
         };
->>>>>>> nguyenhien
         if out.iter().any(|x| !x.finite()) {
             return refuse(Refusal::Numerical);
         }
@@ -682,8 +671,6 @@ pub fn embed<T: Linear>(from: &Space, ctrl: &[T], to: &Space) -> Result<Vec<T>> 
     Ok(h.into_iter().map(T::from_h).collect())
 }
 
-<<<<<<< HEAD
-=======
 /// The matrix of [`embed`] from `from` to `to`: for each control value in `to`, the control
 /// values of `from` it combines and their coefficients, zeros left out. Column `j` is [`embed`] of
 /// the `j`-th unit vector, so the matrix carries any spline of `from` into `to` exactly as
@@ -710,7 +697,6 @@ pub fn embedding(from: &Space, to: &Space) -> Result<Vec<Vec<(usize, f64)>>> {
     Ok(rows)
 }
 
->>>>>>> nguyenhien
 /// The tensor-product interpolant of the data `f(k, l)`, condition `k` of `along` and condition
 /// `l` of `across`: `along` applied to each column of data (fixed `l`), then `across` to each
 /// row of the control values found (fixed control index along). The net is `net[a][b]`, `a`
@@ -1024,8 +1010,6 @@ mod tests {
         [x, 2.0 * x, -x, 1.0]
     }
 
-<<<<<<< HEAD
-=======
     /// The embedding's coefficients give the same curve: a cubic with uneven knots, refined by
     /// breaks between and on its own, read at points across it; a space that does not hold the
     /// other's knots is refused.
@@ -1062,7 +1046,6 @@ mod tests {
         assert!(embedding(&from, &other).is_err());
     }
 
->>>>>>> nguyenhien
     #[test]
     fn confluent_cubic_fit_matches_independently_derived_hermite_controls() {
         // f(t)=2+3t-4t²+5t³; f(0)=2,f'(0)=3,f(1)=6,f'(1)=10.
@@ -1122,8 +1105,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Periodic cubic interpolation at `n` uniform knots of `cos 2πt`. On uniform knots the
     /// periodic spline is `Σ c_k B(t n − k)` with `c_k = λ cos(2πk/n)` (a Fourier mode stays a
     /// mode): at a knot the cubic B-splines weigh `(1, 4, 1) / 6`, so the value there is
@@ -1312,7 +1293,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn ordered_lu_preserves_first_maximum_pivot_and_known_solution() {
         // A*[1,2,3]=[5,6,8]; the first-column maximum ties in rows1 and2.

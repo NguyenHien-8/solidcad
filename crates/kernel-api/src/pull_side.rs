@@ -113,8 +113,6 @@ pub struct FaceFacts {
     /// full-round end, not a corner round.
     pub full_round: bool,
 }
-<<<<<<< HEAD
-=======
 
 /// Whether a face's outward normal turns more than an angle from a pull's direction anywhere
 /// on it, as a kernel proves it ([`crate::Measures::normals_past`]): for telling a face that
@@ -134,4 +132,3 @@ pub enum NormalsPast {
     /// bound.
     Unknown,
 }
->>>>>>> nguyenhien

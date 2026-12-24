@@ -402,8 +402,6 @@ fn nothing_without_3d_wires() {
     sk.view.three_d = true;
     assert!(find_planar_3d_profiles(&sk, Plane::XY).is_empty());
 }
-<<<<<<< HEAD
-=======
 
 /// #36574: a saved Patch keeps its loops by number, so exact arcs must not move their loop ahead
 /// of the loops drawn before it.
@@ -439,4 +437,3 @@ fn loops_of_exact_arcs_are_listed_in_drawing_order() {
         assert!(got.iter().zip(want).all(|(g, w)| (g - w).abs() < 1e-6), "{got:?}, expected {want:?}");
     }
 }
->>>>>>> nguyenhien

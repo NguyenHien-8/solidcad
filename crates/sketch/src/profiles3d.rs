@@ -21,11 +21,7 @@ use solidcraft_geom::prelude::*;
 
 use crate::model::{Curve, CurveKind, Sketch};
 use crate::profiles::find_profiles;
-<<<<<<< HEAD
-use crate::wire::WireSpace;
-=======
 use crate::wire::{WireArc, WireSpace};
->>>>>>> nguyenhien
 
 /// A closed loop of sketch curves lying in a plane of its own, with the ids of the curves
 /// bounding it. The region is in the plane's own coordinates (`plane.origin + u·plane.x +
@@ -49,12 +45,9 @@ const MERGE_TOL: f64 = 1e-5;
 const MAX_EDGES: usize = crate::profiles::MAX_PROFILE_EDGES;
 /// Distinct planes considered.
 const MAX_PLANES: usize = 256;
-<<<<<<< HEAD
-=======
 /// An exact arc lies in a plane when its normal is within this (degrees) of the plane's, either
 /// way: 1e-9 rad.
 const ARC_PLANE_DEG: f64 = 5.729_577_951_308_232e-8;
->>>>>>> nguyenhien
 /// A face smaller than this (mm²) is round-off, not a profile.
 const MIN_AREA: f64 = 1e-9;
 
@@ -143,19 +136,14 @@ pub fn find_planar_3d_profiles(sk: &Sketch, plane: Plane) -> Vec<Profile3D> {
         }
     }
     let mut wire_ids: HashSet<String> = HashSet::new();
-<<<<<<< HEAD
-=======
     // The wires drawn as exact arcs, each with the nodes its samples start and end at: a loop
     // traced in the arc's own plane takes the arc itself, not its samples (#32991).
     let mut arcs: Vec<(&str, WireArc, usize, usize)> = Vec::new();
->>>>>>> nguyenhien
     for w in &sk.wires {
         if w.space != WireSpace::Component {
             continue;
         }
         wire_ids.insert(w.id.clone());
-<<<<<<< HEAD
-=======
         if let (Some(arc), Some(&first), Some(&last)) = (w.arc, w.pts.first(), w.pts.last())
             && w.pts.len() >= 2
             && w.pts.iter().all(|p| p.is_finite())
@@ -164,7 +152,6 @@ pub fn find_planar_3d_profiles(sk: &Sketch, plane: Plane) -> Vec<Profile3D> {
         {
             arcs.push((w.id.as_str(), arc, nodes.add(first), nodes.add(last)));
         }
->>>>>>> nguyenhien
         for pair in w.pts.windows(2) {
             if pair[0].dist(pair[1]) > MERGE_TOL && edges.len() < MAX_EDGES {
                 let (a, b) = (nodes.add(pair[0]), nodes.add(pair[1]));
@@ -200,9 +187,6 @@ pub fn find_planar_3d_profiles(sk: &Sketch, plane: Plane) -> Vec<Profile3D> {
         let mut temp = Sketch::new();
         let mut at: HashMap<usize, usize> = HashMap::new();
         let mut bad = false;
-<<<<<<< HEAD
-        for e in &edges_on {
-=======
         // The exact arcs that lie in this plane (their own plane is it: the centre on it, the
         // normal along its normal), each as the arc it is; its samples are left out below.
         // With each, whether its normal points against the plane's.
@@ -265,18 +249,11 @@ pub fn find_planar_3d_profiles(sk: &Sketch, plane: Plane) -> Vec<Profile3D> {
                 }
                 continue;
             }
->>>>>>> nguyenhien
             for end in [e.a, e.b] {
                 if at.contains_key(&end) {
                     continue;
                 }
-<<<<<<< HEAD
-                let p = nodes.pts[end];
-                let q = Vec2 { x: (p - basis.origin).dot(basis.x), y: (p - basis.origin).dot(basis.y) };
-                match temp.add_point(q, None) {
-=======
                 match temp.add_point(project(nodes.pts[end]), None) {
->>>>>>> nguyenhien
                     Ok(i) => {
                         at.insert(end, i);
                     }

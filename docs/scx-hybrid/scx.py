@@ -477,11 +477,7 @@ _CMDS = None
 def _command_list():
     global _CMDS
     if _CMDS is None:
-<<<<<<< HEAD
-        t = bridge().text("list_commands", {})
-=======
         t = bridge().text("list_commands", {"compact": False})
->>>>>>> nguyenhien
         t = t[t.find("["):] if "[" in t else "[]"
         try:
             _CMDS = [c for c in json.loads(t) if isinstance(c, dict) and c.get("id")]

@@ -29,8 +29,6 @@ fn maximum_seed_runs_once_without_wrapping() {
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     assert!(String::from_utf8_lossy(&output.stdout).starts_with("1 seeds,"));
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn a_count_or_other_number_that_is_not_a_whole_number_is_refused_instead_of_replaced_by_its_default() {
@@ -53,4 +51,3 @@ fn a_count_or_other_number_that_is_not_a_whole_number_is_refused_instead_of_repl
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("fuzz-one: --steps must be a whole number, 0 or more, not `many`"), "{stderr}");
 }
->>>>>>> nguyenhien

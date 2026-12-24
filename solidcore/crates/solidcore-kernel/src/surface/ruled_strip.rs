@@ -120,8 +120,6 @@ pub fn strays(tol: f64, mut at: impl FnMut(f64) -> Option<(Vec3, Vec3)>) -> Opti
     Some(false)
 }
 
-<<<<<<< HEAD
-=======
 /// The next, longer length tried for an extension up to a target that it missed, short of any
 /// that was too long: twice `length` (a caller holds it under its longest).
 #[must_use]
@@ -129,7 +127,6 @@ pub fn doubled_length(length: f64) -> f64 {
     2.0 * length
 }
 
->>>>>>> nguyenhien
 /// The next, shorter length tried for a strip up to a target while it folds: half of `length`.
 #[must_use]
 pub fn halved_length(length: f64) -> f64 {

@@ -16,11 +16,7 @@ use crate::SolveApp;
 use crate::dialogs::tool_body::{ToolBody, render};
 use crate::dialogs::{Dialog, Kind};
 use crate::selection::SelInput;
-<<<<<<< HEAD
-use crate::tool_form::{Control, Field};
-=======
 use crate::tool_form::{Accessory, Control, Field};
->>>>>>> nguyenhien
 
 /// Field rows after the text: position, height (lengths), angle, letter spacing (a length) and
 /// line spacing (a factor).
@@ -51,12 +47,9 @@ pub struct Tx {
     /// The font as typed: an installed font's family name or a font file's path; empty is the built-in font.
     pub(crate) font: String,
     initial_font: String,
-<<<<<<< HEAD
-=======
     /// The text's custom RGB colour; None uses the theme colour.
     pub(crate) color: Option<[u8; 3]>,
     initial_color: Option<[u8; 3]>,
->>>>>>> nguyenhien
     values: [String; FIELDS],
     /// The fields as first shown; an untouched field keeps its exact saved value.
     initial: [String; FIELDS],
@@ -88,11 +81,7 @@ pub struct Tx {
 
 /// A text source as the dialog sees it: text (`=` and its expression when the words follow one),
 /// font (empty: built-in), its values, its style and the expressions behind its values.
-<<<<<<< HEAD
-type Source = (String, String, [f64; FIELDS], TextStyle, [Option<String>; FIELDS]);
-=======
 type Source = (String, String, Option<[u8; 3]>, [f64; FIELDS], TextStyle, [Option<String>; FIELDS]);
->>>>>>> nguyenhien
 
 /// What the Text tool puts down, ready to be typed over.
 const PLACEHOLDER: &str = "Text";
@@ -278,20 +267,12 @@ fn source(app: &SolveApp, sketch: u64, link: &str) -> Option<Source> {
     }
     let sk = app.session.doc.sketch(sketch).ok()?;
     let source = sk.link(link).filter(|source| source.kind == LinkKind::Text)?;
-<<<<<<< HEAD
-    let LinkSource::Text { text, at, height, angle, font, style, exprs } = &source.source else { return None };
-=======
     let LinkSource::Text { text, at, height, angle, font, color, style, exprs } = &source.source else { return None };
->>>>>>> nguyenhien
     let values = [at.x, at.y, *height, *angle, style.letter_spacing, style.line_spacing];
     let text = exprs.text.as_ref().map_or_else(|| text.clone(), |e| format!("{FORMULA}{e}"));
     let exprs =
         [exprs.x.clone(), exprs.y.clone(), exprs.height.clone(), exprs.angle.clone(), exprs.letter_spacing.clone(), exprs.line_spacing.clone()];
-<<<<<<< HEAD
-    Some((text, font.clone().unwrap_or_default(), values, style.clone(), exprs))
-=======
     Some((text, font.clone().unwrap_or_default(), *color, values, style.clone(), exprs))
->>>>>>> nguyenhien
 }
 
 /// Whether the saved words of `link` follow an expression.
@@ -351,11 +332,7 @@ fn kind_for(app: &SolveApp, entity: &str) -> Option<Kind> {
     let sketch = app.session.active_sketch?;
     let sk = app.session.doc.sketch(sketch).ok()?;
     let link = sk.curves.iter().find(|curve| curve.id == entity).and_then(|curve| curve.link.clone())?;
-<<<<<<< HEAD
-    let (text, font, original, style, exprs) = source(app, sketch, &link)?;
-=======
     let (text, font, color, original, style, exprs) = source(app, sketch, &link)?;
->>>>>>> nguyenhien
     let (scale, unit) = crate::prefs::unit_scale(&app.session.doc.units);
     let values = fields(&original, &exprs, unit, scale);
     let mut tx = Tx {
@@ -366,11 +343,8 @@ fn kind_for(app: &SolveApp, entity: &str) -> Option<Kind> {
         text,
         initial_font: font.clone(),
         font,
-<<<<<<< HEAD
-=======
         initial_color: color,
         color,
->>>>>>> nguyenhien
         initial: values.clone(),
         values,
         original,
@@ -527,26 +501,19 @@ pub(crate) fn refresh(app: &SolveApp, k: &mut Tx) -> bool {
     if k.shown.as_ref() == Some(&current) {
         return true;
     }
-<<<<<<< HEAD
-    let (text, font, original, style, exprs) = current;
-=======
     let (text, font, color, original, style, exprs) = current;
->>>>>>> nguyenhien
     if style != k.initial_style {
         if k.style == k.initial_style {
             k.style = style.clone();
         }
         k.initial_style = style;
     }
-<<<<<<< HEAD
-=======
     if color != k.initial_color {
         if k.color == k.initial_color {
             k.color = color;
         }
         k.initial_color = color;
     }
->>>>>>> nguyenhien
     if original != k.original || exprs != k.exprs {
         let (scale, unit) = crate::prefs::unit_scale(&app.session.doc.units);
         let fresh = fields(&original, &exprs, unit, scale);
@@ -608,8 +575,6 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
     if !bold_enabled {
         k.style.bold = false;
     }
-<<<<<<< HEAD
-=======
     let mut automatic = k.color.is_none();
     let mut rgb = k.color.unwrap_or_else(|| {
         let ink = crate::brush_3d::ink_color(None);
@@ -617,7 +582,6 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
     });
     let mut color_activated = false;
 
->>>>>>> nguyenhien
     let font_arg = (!k.font.trim().is_empty()).then_some(k.font.trim());
     let font_note = (!k.text.trim_start().starts_with(FORMULA))
         .then(|| solidcraft_engine::sketch::sketch_text_font_note(font_arg, &k.text, k.style.bold, k.style.italic))
@@ -633,10 +597,7 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
             None
         }
     });
-<<<<<<< HEAD
-=======
 
->>>>>>> nguyenhien
     let mut fields = vec![
         Field::control(
             "content",
@@ -698,8 +659,6 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
             },
         ),
     ]);
-<<<<<<< HEAD
-=======
     fields.push(Field::accessory(
         "color",
         Accessory::ColorWheelToggle {
@@ -711,7 +670,6 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
         },
     ));
 
->>>>>>> nguyenhien
     let on_path = k.style.path.is_some();
     let (xy, rest) = k.values.split_at_mut(2);
     if let [x, y] = xy {
@@ -742,10 +700,7 @@ pub(crate) fn rows(host: &mut impl ToolBody, k: &mut Tx, inputs: &mut [SelInput]
         fields.push(Field::section("path_options", "Options", true, vec![Field::toggle("reverse", "Reverse", &mut k.style.reverse)]));
     }
     let enter = render(host, fields);
-<<<<<<< HEAD
-=======
     k.color = if automatic { None } else { Some(rgb) };
->>>>>>> nguyenhien
     if let Some(font) = chosen_font {
         k.font = font;
         k.font_filter.clear();
@@ -870,8 +825,6 @@ fn edit_params(app: &SolveApp, k: &Tx) -> Result<Value, String> {
     if k.font.trim() != k.initial_font.trim() {
         params["font"] = json!(k.font.trim());
     }
-<<<<<<< HEAD
-=======
 
     // Compare with the current design colour, which may have changed during live preview.
     let current_color = source(app, k.sketch, &k.link).map(|current| current.2).ok_or_else(|| "text source no longer exists".to_string())?;
@@ -883,7 +836,6 @@ fn edit_params(app: &SolveApp, k: &Tx) -> Result<Value, String> {
         };
     }
 
->>>>>>> nguyenhien
     Ok(params)
 }
 
@@ -905,8 +857,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     fn set_text_color(app: &mut SolveApp, color: Option<[u8; 3]>) {
         match app.dialog.as_mut().map(|d| &mut d.kind) {
             Some(Kind::Text(k)) => k.color = color,
@@ -968,7 +918,6 @@ mod tests {
         assert_eq!(params["color"], json!([255, 0, 0]));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn letter_interior_context_menu_opens_and_highlights_the_whole_text() {
         let (mut h, link, _) = setup();
@@ -1121,10 +1070,7 @@ mod tests {
             height: 20.0,
             angle: std::f64::consts::FRAC_PI_2,
             font: None,
-<<<<<<< HEAD
-=======
             color: None,
->>>>>>> nguyenhien
             style: TextStyle::default(),
             exprs: Default::default(),
         };
@@ -1154,11 +1100,7 @@ mod tests {
         let LinkSource::Text { at, height, angle, .. } = original else { panic!("text source") };
         assert_eq!(
             h.app.session.doc.sketch(sid).unwrap().link(&link).unwrap().source,
-<<<<<<< HEAD
-            LinkSource::Text { text: "O".into(), at, height, angle, font: None, style: TextStyle::default(), exprs: Default::default() }
-=======
             LinkSource::Text { text: "O".into(), at, height, angle, font: None, color: None, style: TextStyle::default(), exprs: Default::default() }
->>>>>>> nguyenhien
         );
         h.app.session.selection = vec![Sel::SketchCurve { id: h.app.session.doc.sketch(sid).unwrap().curves[0].id.clone(), sketch: None }];
         h.app.start("sketch.edit_text");

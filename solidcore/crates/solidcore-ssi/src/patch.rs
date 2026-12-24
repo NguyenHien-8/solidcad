@@ -914,8 +914,5 @@ mod tests {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 pub(crate) mod equator_strip;
->>>>>>> nguyenhien

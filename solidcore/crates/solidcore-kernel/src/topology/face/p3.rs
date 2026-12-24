@@ -576,14 +576,6 @@ pub fn notify_loops(
             // the walk over the face's edge uses is skipped. It ran once per edge added
             // to a face, over every edge use of that face: building the cap of an
             // outline of N lines cost O(N²).
-<<<<<<< HEAD
-            let listened = env.context.as_deref().is_some_and(|c| {
-                c.user_notify_callback().is_some() || c.sys_notify_callback().is_some()
-            });
-            let eus = if operation == N::PostEdit && !listened {
-                Vec::new()
-            } else {
-=======
             let listened = env
                 .context
                 .as_deref()
@@ -694,7 +686,6 @@ pub fn notify_loops(
                 return Ok(());
             }
             let eus = {
->>>>>>> nguyenhien
                 #[cfg(test)]
                 tests::EDGE_USE_WALKS.with(|n| n.set(n.get() + 1));
                 upward_edgeuses(b, f, loops)?
@@ -3961,8 +3952,6 @@ mod tests {
         // the hole's four corners, once, as it goes back on
         assert_eq!([2, 16].map(notices), [4, 4]);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn make_vertex_loop_and_unheard_notify_loops_are_local_reset_gaps_and_notify_listeners() {
@@ -4196,5 +4185,4 @@ mod tests {
         pending_ctx.close_candidate(scope, true);
         assert!(deferred.load(Ordering::Relaxed) > 12);
     }
->>>>>>> nguyenhien
 }

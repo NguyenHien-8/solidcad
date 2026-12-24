@@ -50,16 +50,12 @@
 //!   `GlobalPropertyAnalysis` (a failed solve contributes no solutions: upstream would
 //!   use those it found before failing), the in-place `Trim` of an overlapping
 //!   offset end and the fallback corner constructions: the port ignores their errors
-<<<<<<< HEAD
-//!   too, except [`SolidError::Unported`], which is always propagated. The segment
-=======
 //!   too, except [`SolidError::Unported`], which is always propagated, and a trim's
 //!   `GlobalCurveIntersect` that ran past
 //!   [`MAX_SOLVE_BRANCHES`](crate::geom::global_solver::MAX_SOLVE_BRANCHES): its refusal
 //!   ends [`CompositeCurve::intersect_and_trim_offsets`], since it gave no answer, which is
 //!   not the same as finding none, and every later solve of such pieces runs as long
 //!   (#13766). The segment
->>>>>>> nguyenhien
 //!   statuses of `SmCompositeCurve::ReadFromDB` are ignored upstream, leaving a
 //!   segment with a `NULL` curve that every later use dereferences; the port returns
 //!   [`SolidError::InvalidInput`] for a segment without a curve (no curve stored, or a
@@ -96,11 +92,7 @@ use crate::geom::attribute::{self, ObjectKey};
 use crate::geom::extent1d::{Extent1d, ExtentPointType};
 use crate::geom::geom_utility::p1::line_line_closest_point;
 use crate::geom::geom_utility::p2::ContinuityType;
-<<<<<<< HEAD
-use crate::geom::global_solver::{SolutionRequested, SolverOperation};
-=======
 use crate::geom::global_solver::{ran_past_branch_limit, SolutionRequested, SolverOperation};
->>>>>>> nguyenhien
 use crate::geom::object::ObjectRef;
 use crate::geom::solution_array::{ObjectKind, SolutionArray, SolutionObject, SolutionType};
 use crate::geom::vector3d::{Point3, Vec3};
@@ -1301,13 +1293,9 @@ impl CompositeCurve {
     /// # Errors
     ///
     /// Those of the copies, trims, length estimates and classification;
-<<<<<<< HEAD
-    /// [`SolidError::InvalidInput`] for an originator index outside `orig_curves`;
-=======
     /// [`SolidError::InvalidInput`] for an originator index outside `orig_curves`, and the
     /// refusal of a pair's solve that ran past
     /// [`MAX_SOLVE_BRANCHES`](crate::geom::global_solver::MAX_SOLVE_BRANCHES) (#13766);
->>>>>>> nguyenhien
     /// [`SolidError::Unported`] from unported callees.
     pub fn intersect_and_trim_offsets(
         k: &Kernel,
@@ -1395,8 +1383,6 @@ impl CompositeCurve {
                 if jj != ii {
                     put_cache(&mut caches, jj, opts.handles[1], slot2);
                 }
-<<<<<<< HEAD
-=======
                 // A solve that ran past its branch bound gave no answer, which is not the same
                 // as finding none: skipped, the trim went on without the pair, and each later
                 // solve of such pieces ran as long, a minute or more (#13766). The trim ends
@@ -1406,7 +1392,6 @@ impl CompositeCurve {
                     Err(e) if ran_past_branch_limit(&e) => return Err(e),
                     r => r,
                 };
->>>>>>> nguyenhien
                 let sols = ignored(result)?.unwrap_or_else(SolutionArray::new);
 
                 // Record each intersection parameter value in the breaks in an ascending order

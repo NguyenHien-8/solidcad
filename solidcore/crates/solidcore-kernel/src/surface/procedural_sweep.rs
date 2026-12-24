@@ -78,8 +78,6 @@ use crate::nurbs::math::gamma;
 use crate::nurbs::srf_adv::p6::SweepTrace;
 use crate::surface::procedural_blend::{BlendRef, NetScope};
 
-<<<<<<< HEAD
-=======
 /// Whether a section plane is square to a screw axis, with exact parallelism.
 /// No angular tolerance is introduced: oblique planes keep their original seam
 /// and their circular-section Boolean exemption.
@@ -88,7 +86,6 @@ pub fn section_plane_is_square_to_axis(normal: Vec3, axis: Vec3) -> bool {
     length > 0.0 && length.is_finite() && !((normal * (1.0 / length)).cross(axis).length() > 0.0)
 }
 
->>>>>>> nguyenhien
 pub(crate) mod cylinder_section;
 pub mod meridian_separator;
 pub mod path;

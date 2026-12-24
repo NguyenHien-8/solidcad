@@ -152,19 +152,12 @@ impl Notices {
                 if *error {
                     n.severity = Severity::Error;
                 }
-<<<<<<< HEAD
-                if app.status_undo {
-                    n.action("undo", message("Undo"), ActionRef::Command { id: "edit.undo".into(), params: Some(serde_json::json!({})) }, None, None);
-                } else {
-                    if app.status_save_sc {
-=======
                 if app.offers_undo() {
                     n.action("undo", message("Undo"), ActionRef::Command { id: "edit.undo".into(), params: Some(serde_json::json!({})) }, None, None);
                 } else {
                     if app.offers_rebuilt() {
                         n.respond("use_rebuilt", message("cmd.timeline.use_rebuilt"), primary, Some(message("kept_body.use_rebuilt_tip")));
                     } else if app.status_save_sc {
->>>>>>> nguyenhien
                         n.respond("save", message("document.save_as_sc"), primary, None);
                     } else if *error && crate::issue_report::toast_offers_report(app) {
                         n.respond("report", message("report.report_action"), None, None);
@@ -174,11 +167,7 @@ impl Notices {
                 n.dismiss();
             });
         }
-<<<<<<< HEAD
-        if let Some(since) = app.computing_since().filter(|_| !(app.preferences.operations_panel && app.operations.rect.is_some())) {
-=======
         if let Some(since) = app.computing_shown_since().filter(|_| !(app.preferences.operations_panel && app.operations.rect.is_some())) {
->>>>>>> nguyenhien
             let seconds = ((frame.now_ms - since) / 1000.0).floor().max(0.0);
             let text = Text::Msg { id: MessageId("dialog.computing".into()), args: [("seconds".into(), Arg::Text(format!("{seconds:.0}")))].into() };
             add(&format!("computing:{}:{}", app.session.uid, since.to_bits()), text, Persistent, &|n| {
@@ -327,8 +316,6 @@ fn respond(app: &mut SolveApp, id: &NodeId, button: &str) -> Outcome {
             let name = app.session.save_as_name();
             crate::toolbar::save_as_named(app, &name, solidcraft_engine::io::DESIGN_EXT);
         }
-<<<<<<< HEAD
-=======
         ("status", "use_rebuilt") => {
             let offered = app.offers_rebuilt();
             app.status = None;
@@ -339,7 +326,6 @@ fn respond(app: &mut SolveApp, id: &NodeId, button: &str) -> Outcome {
                 undo = UndoClass::Document;
             }
         }
->>>>>>> nguyenhien
         ("status", "report") => {
             crate::notice_host::report_status(app);
         }
@@ -347,10 +333,7 @@ fn respond(app: &mut SolveApp, id: &NodeId, button: &str) -> Outcome {
             app.status = None;
             app.status_undo = false;
             app.status_save_sc = false;
-<<<<<<< HEAD
-=======
             app.status_use_rebuilt = false;
->>>>>>> nguyenhien
             app.status_sticky_at = None;
         }
         ("placement", "dismiss") => app.notice_frame.dismissed_placement = Some(id.clone()),

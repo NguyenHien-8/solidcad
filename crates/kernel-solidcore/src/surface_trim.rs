@@ -121,17 +121,6 @@ pub fn split_sheet_where_it_cuts(body: &Body, sheet: &Body) -> Result<Option<Vec
 /// A surface body trimmed by a tool, keeping what `keep` says. Each kept face is the face it is
 /// a piece of (its history is over `[body]`).
 ///
-<<<<<<< HEAD
-/// The body is split where the tool meets it ([`crate::splitface::split_any`]), each piece's side
-/// read at a point inside it ([`face_sides`]), and the pieces not kept are taken away ([`crate::surfaces::faces_taken_away`]); both carry their history, so the kept
-/// faces are the body's own, cut.
-pub fn trim_keep(body: &Body, tool: &SplitTool, keep: TrimKeep) -> Result<Body> {
-    body.require_brep("trim")?;
-    check_keep(&keep)?;
-    let all: Vec<usize> = (0..body.face_count()).collect();
-    let (split, _) = crate::splitface::split_any(body, &all, tool)?;
-    keep_pieces(body, &split, tool, keep, nearest_faces)
-=======
 /// The body is split where the tool meets it ([`crate::splitface::split_if_crossed`]), each piece's side
 /// read at a point inside it ([`face_sides`]), and the pieces not kept are taken away ([`crate::surfaces::faces_taken_away`]); both carry their history, so the kept
 /// faces are the body's own, cut.
@@ -148,7 +137,6 @@ pub(crate) fn trim_keep_if_crossed(body: &Body, tool: &SplitTool, keep: TrimKeep
     let all: Vec<usize> = (0..body.face_count()).collect();
     let Some((split, _)) = crate::splitface::split_if_crossed(body, &all, tool)? else { return Ok(None) };
     keep_pieces(body, &split, tool, keep, nearest_faces).map(Some)
->>>>>>> nguyenhien
 }
 
 /// Which face of a body each point picks, given the region of each face: [`nearest_faces`] or
@@ -601,13 +589,7 @@ pub fn mutual_trim(a: &Body, b: &Body, keep_a: TrimKeep, keep_b: TrimKeep, exten
         return Err(KernelError::Invalid("a surface cannot trim itself".into()));
     }
     if a.face_count() == 1 && b.face_count() == 1 {
-<<<<<<< HEAD
-        let ta = cut_by(a, &SplitTool::Face { body: b, face: 0 }, keep_a, extend, "first")?;
-        let tb = cut_by(b, &SplitTool::Face { body: a, face: 0 }, keep_b, extend, "second")?;
-        return Ok((ta, tb));
-=======
         return mutual_trim_faces(a, b, keep_a, keep_b, extend);
->>>>>>> nguyenhien
     }
     let (one_a, one_b) = (on_one_surface(a), on_one_surface(b));
     let (ma, mb) = (meet(a, b, one_b, keep_a, "first")?, meet(b, a, one_a, keep_b, "second")?);
@@ -640,8 +622,6 @@ pub fn mutual_trim(a: &Body, b: &Body, keep_a: TrimKeep, keep_b: TrimKeep, exten
     Ok((ta, tb))
 }
 
-<<<<<<< HEAD
-=======
 /// [`mutual_trim`] of two one-face surfaces, by the rule the multi-face path keeps: a surface
 /// short of the other is grown up to it first, and the other is then cut by it as grown (a
 /// B-spline grown is no longer the surface it was, so the other is cut where the grown one
@@ -665,7 +645,6 @@ fn mutual_trim_faces(a: &Body, b: &Body, keep_a: TrimKeep, keep_b: TrimKeep, ext
     Ok((acted(a, &on_a, ra, keep_a, extend, "first")?, acted(b, &on_b, rb, keep_b, extend, "second")?))
 }
 
->>>>>>> nguyenhien
 /// Whether every face of surface `x` lies on the surface of its first face (one face, or
 /// coplanar stitched patches), by the exact surfaces: the same analytic surface within a
 /// millionth of its size inside its box, or the same exact surface definition.
@@ -674,15 +653,11 @@ fn on_one_surface(x: &Body) -> bool {
     let region = x.outline_bounds();
     let first = (crate::face_surface_kind(x, 0), x.face_exact(0));
     (1..x.face_count()).all(|k| match (&first, crate::face_surface_kind(x, k)) {
-<<<<<<< HEAD
-        ((crate::FaceSurfaceKind::Analytic(s0), _), crate::FaceSurfaceKind::Analytic(sk)) => crate::same_surface(s0, &sk, tol, &region),
-=======
         // A lemon (a turned barrel's side, #34092) is compared by its exact surface, as it was
         // before it was read as a torus.
         ((crate::FaceSurfaceKind::Analytic(s0), _), crate::FaceSurfaceKind::Analytic(sk)) if !s0.is_lemon() && !sk.is_lemon() => {
             crate::same_surface(s0, &sk, tol, &region)
         }
->>>>>>> nguyenhien
         ((_, Some(e0)), _) => x.face_exact(k).is_some_and(|ek| crate::same_exact_surface(e0, &ek, tol)),
         _ => false,
     })
@@ -790,11 +765,7 @@ fn touches_inside(x: &Body, rim: &Boundary, sheet: &Body, face: usize, on_x: Vec
         }
     }
     let all: Vec<usize> = (0..x.face_count()).collect();
-<<<<<<< HEAD
-    let split = match crate::splitface::split_if_crossed(x, &all, &SplitTool::Face { body: sheet, face }) {
-=======
     let split = match crate::splitface::split_if_crossed_as_it_is(x, &all, &SplitTool::Face { body: sheet, face }) {
->>>>>>> nguyenhien
         Ok(Some((split, _))) => split,
         Ok(None) | Err(KernelError::Invalid(_)) => x.clone(),
         Err(e) => return Err(e),
@@ -827,14 +798,10 @@ enum FaceMeet {
 /// where only how they meet is asked (`probe`), it parts nothing.
 fn face_meet(x: &Body, tool: &SplitTool, probe: bool) -> Result<FaceMeet> {
     let all: Vec<usize> = (0..x.face_count()).collect();
-<<<<<<< HEAD
-    let split = match crate::splitface::split_if_crossed(x, &all, tool) {
-=======
     // A probe asks of the face as it stands: the path it serves cuts by the sheet as it is, or
     // as Surface Extend grows it, never by one face continued.
     let split = if probe { crate::splitface::split_if_crossed_as_it_is(x, &all, tool) } else { crate::splitface::split_if_crossed(x, &all, tool) };
     let split = match split {
->>>>>>> nguyenhien
         Err(KernelError::Invalid(_)) if probe => None,
         split => split?,
     };
@@ -843,11 +810,7 @@ fn face_meet(x: &Body, tool: &SplitTool, probe: bool) -> Result<FaceMeet> {
     {
         return Ok(FaceMeet::Split(Box::new(split)));
     }
-<<<<<<< HEAD
-    let side = ToolSide::of(tool, x)?;
-=======
     let side = if probe { ToolSide::of_as_it_is(tool, x)? } else { ToolSide::of(tool, x)? };
->>>>>>> nguyenhien
     let touch = touch_of(x);
     let rim = boundary(x)?;
     let sides = face_sides(x, &side)?;
@@ -889,8 +852,6 @@ fn reach(x: &Body, m: &Meet, other: &Body, one: bool, sheet: &Body, name: &str) 
     crate::extend_surface(x, &edges, &natural(ExtendLimit::UpToBody(sheet))).map(Some).map_err(named)
 }
 
-<<<<<<< HEAD
-=======
 /// Surface `x` extended up to the one-face sheet `face`, as [`mutual_trim`] extends it, where it
 /// stops short of that face's surface; `None` where it meets it as it is.
 pub(crate) fn extended_to_face(x: &Body, face: &Body) -> Result<Option<Body>> {
@@ -901,7 +862,6 @@ pub(crate) fn extended_to_face(x: &Body, face: &Body) -> Result<Option<Body>> {
     reach(x, &m, face, true, face, "first")
 }
 
->>>>>>> nguyenhien
 /// A natural extension of the edges picked, with their neighbours, up to `limit`.
 fn natural(limit: ExtendLimit<'_>) -> ExtendOptions<'_> {
     ExtendOptions { mode: ExtendMode::Natural, limit, neighbours: true, angle: 0.0 }
@@ -949,12 +909,6 @@ fn unmeasured() -> KernelError {
     KernelError::Failed("mutual trim: the closest points of the two surfaces can't be measured".into())
 }
 
-<<<<<<< HEAD
-/// `x` trimmed by `tool` where the tool crosses it; whole where it ends on the tool; extended to
-/// the tool first (when `extend`) where it stops short of it.
-fn cut_by(x: &Body, tool: &SplitTool, keep: TrimKeep, extend: bool, name: &str) -> Result<Body> {
-    match face_meet(x, tool, false)? {
-=======
 /// How a surface meets the other's surface ([`relation`]).
 #[derive(Debug)]
 enum Relation {
@@ -999,7 +953,6 @@ fn grown(x: &Body, tool: &SplitTool, extend: bool, name: &str) -> Result<Body> {
 /// refused saying why it wasn't continued ([`crate::splitface::split_if_crossed`]).
 fn relation(x: &Body, tool: &SplitTool) -> Result<Relation> {
     Ok(match face_meet(x, tool, false)? {
->>>>>>> nguyenhien
         FaceMeet::Split(split) => {
             // A tangent tool can split a face along its contact line without
             // crossing it. Only pieces on both sides require a side selection;
@@ -1007,28 +960,11 @@ fn relation(x: &Body, tool: &SplitTool) -> Result<Relation> {
             let side = ToolSide::of(tool, x)?;
             let sides = face_sides(&split, &side)?;
             let touch = touch_of(x);
-<<<<<<< HEAD
-            if sides.iter().any(|s| *s > touch) && sides.iter().any(|s| *s < -touch) {
-                return keep_pieces(x, &split, tool, keep, nearest_faces);
-            }
-            return Ok(whole(x));
-        }
-        FaceMeet::Ends => return Ok(whole(x)),
-        FaceMeet::Short => {}
-    }
-    let side = ToolSide::of(tool, x)?;
-    if !extend {
-        return Err(short_of(name));
-    }
-    let (_, edge) = nearest_boundary_edge(x, |p| Ok(side.at(p).abs()))?;
-    crate::extend_surface(x, &[edge], &natural(ExtendLimit::UpTo(tool)))
-=======
             if sides.iter().any(|s| *s > touch) && sides.iter().any(|s| *s < -touch) { Relation::Crosses(split) } else { Relation::Ends }
         }
         FaceMeet::Ends => Relation::Ends,
         FaceMeet::Short => Relation::Short,
     })
->>>>>>> nguyenhien
 }
 
 /// The boundary of a surface body: each edge one face uses once, by its middle (half-way along
@@ -1294,15 +1230,6 @@ mod tests {
         assert!(lo[2].abs() <= tolerance && (hi[2] - 5.0).abs() <= tolerance, "{lo:?}..{hi:?}");
     }
 
-<<<<<<< HEAD
-    /// A spline tool face (an extruded cubic: its surface ends where the face does, so there is
-    /// nothing more of it to extend along) that runs 10 into the 40 square and stops is refused
-    /// for not reaching across, not as a miss (#19927). Extruded on across the square, the same
-    /// cubic trims it along x = 22.25, where the cubic crosses z = 0 (its middle, by symmetry:
-    /// (20 + 3 * 23 + 3 * 23 + 20) / 8), keeping 22.25 * 40 = 890 of the square.
-    #[test]
-    fn a_tool_face_that_stops_inside_the_surface_is_refused_for_not_reaching_across() {
-=======
     /// A spline tool face (an extruded cubic) that runs 10 into the 40 square and stops there is
     /// continued straight past the edge it stops at (#32917), no longer refused as not reaching
     /// across (#19927). Test change: the extrusion's Ruled continuation is the extrusion itself
@@ -1311,18 +1238,12 @@ mod tests {
     /// middle, by symmetry: (20 + 3 * 23 + 3 * 23 + 20) / 8), keeping 22.25 * 40 = 890.
     #[test]
     fn a_tool_face_that_stops_inside_the_surface_is_continued_across_it() {
->>>>>>> nguyenhien
         let square = rect(&Plane::XY, 0.0, 0.0, 40.0, 40.0);
         let cubic = vec![Seg2::Cubic { p0: Vec2::new(20.0, -10.0), p1: Vec2::new(23.0, -3.0), p2: Vec2::new(23.0, 3.0), p3: Vec2::new(20.0, 10.0) }];
         let keep = Vec3::new(5.0, 20.0, 0.0);
         let short = extrude_sheet(&Plane::XZ, std::slice::from_ref(&cubic), -10.0, 10.0).unwrap();
-<<<<<<< HEAD
-        let e = trim(&square, &SplitTool::Face { body: &short, face: 0 }, keep).unwrap_err().to_string();
-        assert!(e.contains("the tool face doesn't reach across the surface, even extended"), "{e}");
-=======
         let cut = trim(&square, &SplitTool::Face { body: &short, face: 0 }, keep).unwrap();
         assert!(rel(area(&cut), 890.0) < 1e-6, "{}", area(&cut));
->>>>>>> nguyenhien
         let long = extrude_sheet(&Plane::XZ, &[cubic], -10.0, 50.0).unwrap();
         let cut = trim(&square, &SplitTool::Face { body: &long, face: 0 }, keep).unwrap();
         assert!(rel(area(&cut), 890.0) < 1e-6, "{}", area(&cut));
@@ -2171,8 +2092,6 @@ mod tests {
         assert!(normals(&half).iter().all(|k| k.dot(n) > 1.0 - 1e-9), "{:?} vs {n:?}", normals(&half));
         assert!(measure(&half).unwrap().bbox.max.x < 5.0 + 1e-9);
     }
-<<<<<<< HEAD
-=======
 
     // #32917: a B-spline tool face that ends inside what it cuts is continued straight (Ruled)
     // past those edges. Fixtures in closed form:
@@ -2410,5 +2329,4 @@ mod tests {
         let e = trim(&wall, &SplitTool::Face { body: &triangle, face: 0 }, Vec3::new(5.0, 5.0, 30.0)).unwrap_err().to_string();
         assert!(e.contains("can't be continued past that edge: the edge closes to a point there"), "{e}");
     }
->>>>>>> nguyenhien
 }

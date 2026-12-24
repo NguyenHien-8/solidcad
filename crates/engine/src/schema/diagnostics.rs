@@ -362,8 +362,6 @@ pub struct ValidationReply {
     /// With `prove`: what proving the faces built with Certify Geometry off gave.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proved: Option<FacesProved>,
-<<<<<<< HEAD
-=======
     /// With `prove`: each body two of whose faces cross (an edge runs through the inside of a
     /// face), the first such edge found in each.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -381,7 +379,6 @@ pub struct BodyCrossing {
     pub face: Option<usize>,
     /// A point where the edge passes through the face, in mm.
     pub at: [f64; 3],
->>>>>>> nguyenhien
 }
 
 /// What proving the faces built with Certify Geometry off gave, over every body of the design.

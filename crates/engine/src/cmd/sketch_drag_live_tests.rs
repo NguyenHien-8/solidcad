@@ -510,13 +510,9 @@ fn a_live_gesture_projects_a_face_sketchs_links_once() {
 }
 
 /// A dragged fit point of a spline whose tangent handles nobody turned keeps it the natural
-<<<<<<< HEAD
-/// curve: its handles follow (#6502). A turned handle stays where it was put.
-=======
 /// curve: its handles follow (#6502). Once a handle is turned, a dragged fit point carries both
 /// ends of its own tangent guide (an interior point's two arms, an end point's one) at the same
 /// offsets, so the curve keeps its shape there; the other fit points keep their handles.
->>>>>>> nguyenhien
 #[test]
 fn untouched_spline_handles_follow_a_dragged_fit_point() {
     let mut s = Session::default();
@@ -544,18 +540,6 @@ fn untouched_spline_handles_follow_a_dragged_fit_point() {
     for (h, n) in handles.iter().zip(&natural) {
         assert!(sk.points[*h].pos.dist(*n) < 1e-6, "an untouched handle follows the curve");
     }
-<<<<<<< HEAD
-    // Turn the last handle; dragging a fit point now leaves every handle where it is.
-    let turned = sk.points[handles[3]].id.clone();
-    let from = sk.points[handles[3]].pos;
-    run(&mut s, "sketch.drag", json!({"entity": turned, "from": [from.x, from.y], "to": [from.x + 2.0, from.y + 3.0]}));
-    let before: Vec<_> = handles.iter().map(|h| sketch_of(&s).points[*h].pos).collect();
-    run(&mut s, "sketch.drag", json!({"entity": name, "from": [11, 10], "to": [12, 11], "live": true}));
-    let sk = sketch_of(&s);
-    for (h, b) in handles.iter().zip(&before) {
-        assert!(sk.points[*h].pos.dist(*b) < 1e-6, "a turned spline keeps its handles");
-    }
-=======
     // Turn the last handle: the spline is no longer the natural curve.
     let turned = sk.points[handles[3]].id.clone();
     let from = sk.points[handles[3]].pos;
@@ -591,7 +575,6 @@ fn untouched_spline_handles_follow_a_dragged_fit_point() {
     let after = guides(&s);
     assert!(after[0].0.dist(cad_values::Vec2::new(5.0, 0.0)) < 1e-6, "the fit point slides along the line: {:?}", after[0].0);
     assert!(after[0].1.dist(before[0].1) < 1e-6, "its handle keeps its arm: {:?} -> {:?}", before[0], after[0]);
->>>>>>> nguyenhien
 }
 
 /// #4069: dragging one member of a group, a point or a curve, live or not, moves the whole group

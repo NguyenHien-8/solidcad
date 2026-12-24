@@ -16,11 +16,7 @@
 //! an `up` sent with the import would skip that offer: asking it before the file is read, without
 //! seeing it, would ask the same question twice in two ways.
 //!
-<<<<<<< HEAD
-//! A KiCad board is asked here too: the components, the copper, the silkscreen, the board's colour
-=======
 //! A KiCad board is asked here too: the components, copper, solder mask, silkscreen, board colour
->>>>>>> nguyenhien
 //! and thickness (starting at the board's own, read from its file) and whether the board is a solid
 //! or a mesh. A board always asks, whatever the preference says: it had its own window before the
 //! preference existed, and turning the preference off must not take its choices away. A board
@@ -252,8 +248,6 @@ pub struct Ask {
     /// The tab shown when the question was asked: an insert lands in that design, not in one
     /// shown by the time the answer comes. `None` for an open.
     pub tab: Option<u64>,
-<<<<<<< HEAD
-=======
     /// The file's place in a pick of several files, which opens them in order.
     pub picked: Option<Picked>,
 }
@@ -369,7 +363,6 @@ fn open_ready(app: &mut SolveApp, id: u64) {
             }
         }
     }
->>>>>>> nguyenhien
 }
 
 /// Both kinds of import dialog share the same queue so a mixed drop asks in file order.
@@ -415,17 +408,6 @@ pub fn ask_board_insert(app: &mut SolveApp, path: &str) -> bool {
 /// Ask for `path`'s import options: an insert, or an open; `board_inserts`: a KiCad board is
 /// inserted into the design being worked in rather than opened as a design of its own.
 fn ask_about(app: &mut SolveApp, path: &str, insert: bool, board_inserts: bool) -> bool {
-<<<<<<< HEAD
-    let Some(target) = formats::import_for_path(path).and_then(|f| f.import.as_ref()).map(|i| i.target) else { return false };
-    let board = target == ImportTarget::Kicad;
-    if !app.preferences.ask_import_options && !board {
-        return false;
-    }
-    let preferred = file_load::preferred_options(app, path);
-    let Some(values) = Values::for_path(path, &[], &preferred) else { return false };
-    if values.fields.is_empty() {
-        return false;
-=======
     let Some(ask) = question(app, path, insert, board_inserts) else { return false };
     enqueue(app, Prompt::Options(ask));
     true
@@ -442,18 +424,12 @@ fn question(app: &mut SolveApp, path: &str, insert: bool, board_inserts: bool) -
     let values = Values::for_path(path, &[], &preferred)?;
     if values.fields.is_empty() {
         return None;
->>>>>>> nguyenhien
     }
     // A board opened, or dropped into a design, opens as a design of its own (see the module
     // docs): only Insert PCB puts it into the design being worked in.
     let insert = insert && (board_inserts || !board);
     let tab = insert.then(|| app.docs.active_tab());
-<<<<<<< HEAD
-    enqueue(app, Prompt::Options(Ask { path: path.into(), insert, values, tab }));
-    true
-=======
     Some(Ask { path: path.into(), insert, values, tab, picked: None })
->>>>>>> nguyenhien
 }
 
 /// The import the dialog's answer starts: the file with the options changed in it, and each shown
@@ -508,13 +484,9 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
             let r = request(app, &ask);
             // A refused insert says why: the browser refuses a board whose design is gone, and the
             // request has no reply channel to carry it (#26309).
-<<<<<<< HEAD
-            if let Err(error) = file_load::begin_request(app, r) {
-=======
             if let Some(picked) = &ask.picked {
                 answered(app, picked, vec![r]);
             } else if let Err(error) = file_load::begin_request(app, r) {
->>>>>>> nguyenhien
                 app.set_localized_status(error, true);
             }
         }
@@ -525,12 +497,9 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         // Esc gives this question up only: Home, drawn after this, must not close on it too.
         _ => {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
-<<<<<<< HEAD
-=======
             if let Some(picked) = &ask.picked {
                 answered(app, picked, Vec::new());
             }
->>>>>>> nguyenhien
         }
     }
     if !app.import_options_waiting.is_empty() {
@@ -572,17 +541,12 @@ mod tests {
             assert!(v.fields.iter().all(|f| f.param != "split_to_files"), "{path}: split is STEP only");
             assert!(v.fields.iter().all(|f| f.param != "structure"), "{path}: structure is STEP split only");
         }
-<<<<<<< HEAD
-        let board = Values::for_path("b.kicad_pcb", &["components", "copper", "silkscreen", "holes", "color"], &none).unwrap();
-        assert_eq!(board.fields.iter().map(|f| f.param).collect::<Vec<_>>(), ["thickness", "representation"], "`skip` leaves options out");
-=======
         let board = Values::for_path("b.kicad_pcb", &["components", "copper", "silkscreen", "holes", "color", "solder_mask"], &none).unwrap();
         assert_eq!(
             board.fields.iter().map(|f| f.param).collect::<Vec<_>>(),
             ["thickness", "component_bodies", "representation"],
             "`skip` leaves options out"
         );
->>>>>>> nguyenhien
     }
 
     /// Every label and choice the dialog shows is in the catalogs, so it is translated.
@@ -757,8 +721,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-<<<<<<< HEAD
-=======
     /// Pick `paths` together in File > Open.
     fn pick(h: &mut crate::scenario::Harness, paths: &[String]) {
         let picked = paths.to_vec();
@@ -844,7 +806,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// On Home, Esc gives the question up and leaves Home open, as the unit question does (#15598).
     #[test]
     fn escape_gives_the_question_up_and_keeps_home_open() {
@@ -1085,13 +1046,9 @@ mod tests {
                 ("holes", Choice::Choice(1)),
                 ("color", Choice::Color([13, 84, 46])),
                 ("thickness", Choice::Number(2.2)),
-<<<<<<< HEAD
-                ("representation", Choice::Choice(0)),
-=======
                 ("component_bodies", Choice::Choice(0)),
                 ("representation", Choice::Choice(0)),
                 ("solder_mask", Choice::Choice(0)),
->>>>>>> nguyenhien
             ],
             "every option the old window had, the holes, and the board as a solid or a mesh"
         );
@@ -1112,11 +1069,8 @@ mod tests {
             Choice::Choice(3),
             Choice::Color([1, 2, 3]),
             Choice::Number(2.4),
-<<<<<<< HEAD
-=======
             Choice::Choice(0),
             Choice::Choice(1),
->>>>>>> nguyenhien
             Choice::Choice(1),
         ];
         for (field, value) in v.fields.iter_mut().zip(changes) {
@@ -1124,11 +1078,7 @@ mod tests {
         }
         assert_eq!(
             Value::Object(v.params()),
-<<<<<<< HEAD
-            json!({"components": false, "copper": "mesh", "silkscreen": false, "holes": "all", "color": "#010203", "thickness": 2.4, "representation": "mesh"})
-=======
             json!({"components": false, "copper": "mesh", "silkscreen": false, "holes": "all", "color": "#010203", "thickness": 2.4, "representation": "mesh", "solder_mask": "mesh"})
->>>>>>> nguyenhien
         );
         // The copper back at the overlay it started at is not sent again.
         v.fields[1].value = Choice::Choice(1);
@@ -1215,11 +1165,7 @@ mod tests {
             })
             .expect("the copper row drew its label");
         assert!(drawn.contains("pads)") && !drawn.contains('…'), "the copper label is cut short: {drawn:?}");
-<<<<<<< HEAD
-        for handle in ["components", "copper", "silkscreen", "holes", "color", "thickness", "representation"] {
-=======
         for handle in ["components", "copper", "silkscreen", "holes", "color", "thickness", "representation", "solder_mask"] {
->>>>>>> nguyenhien
             assert!(crate::scenario::handle_at(&format!("import_options:{handle}")).is_some(), "no `{handle}` row");
         }
         assert_eq!(h.app.import_options.as_ref().unwrap().values.fields[5].value, Choice::Number(2.2), "the board's thickness");

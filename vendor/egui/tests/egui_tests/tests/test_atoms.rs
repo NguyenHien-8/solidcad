@@ -76,8 +76,6 @@ fn test_atoms() {
     }));
 }
 
-<<<<<<< HEAD
-=======
 /// Text in an atom larger than the text should honor [`AtomExt::atom_align`].
 ///
 /// The atom alignment places the galley as a block.
@@ -116,7 +114,6 @@ fn test_atom_text_alignment() {
     harness.snapshot("atom_text_alignment");
 }
 
->>>>>>> nguyenhien
 fn single_test(name: &str, mut f: impl FnMut(&mut Ui)) -> SnapshotResult {
     let mut harness = HarnessBuilder::default()
         .with_size(Vec2::new(400.0, 200.0))

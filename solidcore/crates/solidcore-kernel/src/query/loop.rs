@@ -900,15 +900,12 @@ impl WindingHull {
         (lo.x <= hi.x && lo.y <= hi.y).then_some(Self { lo, hi, face: f })
     }
 
-<<<<<<< HEAD
-=======
     /// The UV hull's lower and upper corners `(lo, hi)`.
     #[must_use]
     pub(crate) const fn bounds(&self) -> (Point2, Point2) {
         (self.lo, self.hi)
     }
 
->>>>>>> nguyenhien
     /// Whether `uv` lies outside the hull in `u` or `v` by more than an evaluation's
     /// rounding (`1e-6` of the hull's size and of the coordinates), so that the walk of
     /// [`contains_uv_point`] from it cannot answer [`PointContainment::Inside`], given
@@ -919,8 +916,6 @@ impl WindingHull {
         !on_domain_side && self.excludes_by(uv, 0.0)
     }
 
-<<<<<<< HEAD
-=======
     /// The hull as a rectangle of `domain`, or `None` where it reaches out of it by more than
     /// an evaluation's rounding, or has no size in `u` or `v`.
     pub(crate) fn within(
@@ -940,7 +935,6 @@ impl WindingHull {
         ))
     }
 
->>>>>>> nguyenhien
     /// Whether `uv` lies outside the hull in `u` or `v` by more than `margin` and an
     /// evaluation's rounding (`1e-6` of the hull's size and of the coordinates).
     fn excludes_by(&self, uv: Point2, margin: f64) -> bool {

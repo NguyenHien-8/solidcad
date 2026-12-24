@@ -123,8 +123,6 @@ fn issue_1473_failed_closure_traversal_is_unsure() {
     assert_eq!(failed_closure(&mut k), SM_UNSURE);
 }
 
-<<<<<<< HEAD
-=======
 /// SolidCraft#36481: faces with both sides in the face uses add two for each hit, so they
 /// never decide a ray. The cube's six walls decide alone, and the cavity's six faces, both
 /// sides listed, are asked only on the ray that decides. Listed alone they are undecided
@@ -166,7 +164,6 @@ fn faces_with_both_sides_in_the_shell_do_not_decide_its_side() {
     assert_eq!(k.work_counters.inner_shell_ray_solves(), 0);
 }
 
->>>>>>> nguyenhien
 // ---- the answer does not depend on what the kernel sampled before -------------------------
 
 /// The distance from the cavity's axis at which the notches' corner edges stand.

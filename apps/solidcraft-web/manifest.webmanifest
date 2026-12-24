@@ -1,11 +1,6 @@
 {
-<<<<<<< HEAD
-  "name": "CIRNET CAD",
-  "short_name": "CIRNET CAD",
-=======
   "name": "SolidCraft",
   "short_name": "SolidCraft",
->>>>>>> nguyenhien
   "description": "Open-source parametric CAD built in Rust.",
   "start_url": "./",
   "scope": "./",
@@ -14,14 +9,8 @@
   "theme_color": "#343840",
   "categories": ["productivity", "utilities"],
   "icons": [
-<<<<<<< HEAD
-    { "src": "icons/32x32/io.github.cirnetlab.solidcad.png", "sizes": "32x32", "type": "image/png" },
-    { "src": "icons/256x256/io.github.cirnetlab.solidcad.png", "sizes": "256x256", "type": "image/png" },
-    { "src": "icons/512x512/io.github.cirnetlab.solidcad.png", "sizes": "512x512", "type": "image/png" }
-=======
     { "src": "icons/32x32/io.tangencylabs.solidcraft.png", "sizes": "32x32", "type": "image/png" },
     { "src": "icons/256x256/io.tangencylabs.solidcraft.png", "sizes": "256x256", "type": "image/png" },
     { "src": "icons/512x512/io.tangencylabs.solidcraft.png", "sizes": "512x512", "type": "image/png" }
->>>>>>> nguyenhien
   ]
 }

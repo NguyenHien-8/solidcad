@@ -119,13 +119,9 @@ use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::geom::dist_cpt_cpt;
 use crate::nurbs::knots::{Side, MAX_DEGREE};
 use crate::nurbs::math::{CPoint, NOW, NOZ};
-<<<<<<< HEAD
-use crate::nurbs::nurbs_crv::{allocate_nurb_curve, is_ncrv_degenerate, to_euclid};
-=======
 use crate::nurbs::nurbs_crv::{
     allocate_nurb_curve, create_bez_segments, is_ncrv_degenerate, to_euclid,
 };
->>>>>>> nguyenhien
 use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType, InputStream};
 
 /// `SmCrvOnSurf_TYPE` (`CURV_BASE_TYPE + 48`).
@@ -224,8 +220,6 @@ fn curve_is_line(
     crate::curve::curve::p5::is_line_base(curve, num_samples, tol)
 }
 
-<<<<<<< HEAD
-=======
 /// The most halvings [`stays_on_line`] makes of one span before it stops telling.
 const MAX_LINE_HALVINGS: u32 = 24;
 
@@ -328,7 +322,6 @@ pub(crate) fn stays_on_line(
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// `SmCurve::IsDegenerate` of `curve` over `interval`.
 fn curve_is_degenerate(
     k: &Kernel,
@@ -2469,8 +2462,6 @@ mod tests {
         assert!(cubic().is_line(3, 1e-9).unwrap().is_none());
     }
 
-<<<<<<< HEAD
-=======
     /// #36318: a cubic along x from 0 to 8 whose control points are evenly spaced but for one
     /// raised `h` where no sampled point sees it. A cubic B-spline's basis function at an inner
     /// even knot reaches 2/3, so the curve rises to `2 h / 3`: a line within any tolerance over
@@ -2562,7 +2553,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn unique_knots_and_c0() {
         let c = cubic();

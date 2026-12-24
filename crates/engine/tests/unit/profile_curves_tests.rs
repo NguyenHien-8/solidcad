@@ -532,8 +532,6 @@ fn a_profiles_list_can_mix_curve_and_point_picks() {
     assert!((volumes(&t).iter().sum::<f64>() - 1000.0).abs() < 1e-3, "{:?}", volumes(&t));
 }
 
-<<<<<<< HEAD
-=======
 /// `profiles` as timeline.inspect shows it, copied without its `type` (`{"loops": [...], "sides":
 /// [...]}`), goes back through timeline.edit as the stored form does; so do new loops of curve
 /// ids, or of curves with their sides, in that form. Anything else is still refused, naming the
@@ -590,7 +588,6 @@ fn timeline_edit_takes_the_stored_curve_pick_without_its_type() {
     assert_eq!(extrude_kind(&s), picked);
 }
 
->>>>>>> nguyenhien
 /// An index may sit beside a point pick too; the points of the list can come first.
 #[test]
 fn a_profiles_list_can_mix_an_index_with_curves_and_points() {

@@ -502,37 +502,22 @@ fn browser_nested_tree_renders_indent_guides_in_both_themes() {
 #[test]
 fn forms_tool_actions_stay_visible_while_settings_scroll() {
     fn open_tool(h: &mut Harness, handle: &str) {
-<<<<<<< HEAD
-        // Topology is under the card's More, after the primitive and refinement controls.
-        h.call("ui.resize", json!({"width":1280,"height":2200}));
-        for _ in 0..3 {
-            h.frames(10);
-=======
         // Topology is under the card's More, after the primitive and refinement controls. Each
         // click waits for the Form's workers (`settle`): an answer landing between the frame that
         // drew a row and the click moves the rows, and on a loaded machine the click then misses.
         h.call("ui.resize", json!({"width":1280,"height":2200}));
         for _ in 0..4 {
             h.settle();
->>>>>>> nguyenhien
             if scenario::handle_at(handle).is_some() {
                 break;
             }
             if scenario::handle_at("forms.prototype.topology_section").is_none() {
                 h.step(&json!({"click":{"handle":"forms_card:more"}})).unwrap();
-<<<<<<< HEAD
-                h.frames(10);
-            }
-            h.step(&json!({"click":{"handle":"forms.prototype.topology_section"}})).unwrap();
-        }
-        h.frames(5);
-=======
                 h.settle();
             }
             h.step(&json!({"click":{"handle":"forms.prototype.topology_section"}})).unwrap();
         }
         h.settle();
->>>>>>> nguyenhien
         h.step(&json!({"click":{"handle":handle}})).unwrap();
         assert!(h.app.session.forms_prototype.as_ref().unwrap().has_tool_preview(), "{handle}");
     }
@@ -589,17 +574,11 @@ fn forms_tool_actions_stay_visible_while_settings_scroll() {
         h.step(&json!({"click":{"handle":"forms_tool_cancel"}})).unwrap();
         assert!(!h.app.session.forms_prototype.as_ref().unwrap().has_tool_preview());
         assert_eq!(h.app.session.forms_prototype.as_ref().unwrap().definition(), original);
-<<<<<<< HEAD
-        open_tool(&mut h, "forms_topology_thicken");
-        h.call("ui.resize", json!({"width":640,"height":480}));
-        let undo = h.app.session.forms_prototype.as_ref().unwrap().inspect()["undo"].as_u64().unwrap();
-=======
         // Preview work can add its undo entry while open_tool advances frames.
         // Measure the original history before starting the tool, regardless of worker timing.
         let undo = h.app.session.forms_prototype.as_ref().unwrap().inspect()["undo"].as_u64().unwrap();
         open_tool(&mut h, "forms_topology_thicken");
         h.call("ui.resize", json!({"width":640,"height":480}));
->>>>>>> nguyenhien
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         while h.app.session.forms_prototype.as_ref().unwrap().has_tool_preview() {
             assert!(std::time::Instant::now() < deadline, "Thicken must produce an applicable preview");

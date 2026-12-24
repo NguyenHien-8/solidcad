@@ -354,11 +354,7 @@ pub fn breaks_coincide(x: f64, y: f64) -> bool {
 fn union(a: &[f64], b: &[f64]) -> Vec<f64> {
     let mut u = a.to_vec();
     u.extend_from_slice(b);
-<<<<<<< HEAD
-    u.sort_by(|x, y| x.partial_cmp(y).unwrap_or(core::cmp::Ordering::Equal));
-=======
     u.sort_by(f64::total_cmp);
->>>>>>> nguyenhien
     let mut r: Vec<f64> = Vec::new();
     for t in u {
         match r.last() {
@@ -1764,8 +1760,6 @@ mod tests {
             }
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn union_does_not_panic_on_nan_breaks() {
@@ -1777,5 +1771,4 @@ mod tests {
         assert_eq!(finite.len(), 24);
         assert!(finite.windows(2).all(|w| w[0] <= w[1]));
     }
->>>>>>> nguyenhien
 }

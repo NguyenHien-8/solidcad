@@ -38,11 +38,7 @@ rayon = { workspace = true, optional = true }
 sysinfo = { workspace = true }
 
 [dev-dependencies]
-<<<<<<< HEAD
-flate2 = "1"
-=======
 flate2 = { workspace = true }
->>>>>>> nguyenhien
 
 [[example]]
 name = "cpu_resource_smoke"

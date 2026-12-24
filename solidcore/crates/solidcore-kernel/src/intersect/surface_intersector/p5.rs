@@ -122,13 +122,9 @@ use crate::surface::surface::p1::SurfaceSolveContext;
 use crate::surface::surface::p2::{surface_cache, SurfaceIntersection, TsectCurveType};
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::surface::surface_cache::face_context::FaceQueries;
-<<<<<<< HEAD
-use crate::surface::surface_cache::p1::{PatchBoundaryBoundingPlanes, SolveModes, SurfaceCache};
-=======
 use crate::surface::surface_cache::p1::{
     CacheReader, PatchBoundaryBoundingPlanes, SolveModes, SurfaceCache,
 };
->>>>>>> nguyenhien
 
 use super::p1::{IntersectionPointType, SrfIndex, SurfaceIntersector, TsectPnt};
 use super::p2::{BoundaryPlaneTestResult, TsectCurves};
@@ -980,15 +976,6 @@ impl<'t, O: SolutionObject + Copy + PartialEq + 't> AdvSurfaceIntersector<'_, 't
         }
 
         // get StartPoints = Surf1->NaturalBoundaryCurve/Surf2 Intersections and
-<<<<<<< HEAD
-        // Surf1/Surf2->NaturalBoundaryCurve Intersections (on copies of the caches:
-        // exact ones, since upstream searches its own caches)
-        if !self.base.doing_self_intersection {
-            let mut boundary_caches = core::iter::once(first)
-                .chain(rest)
-                .map(SurfaceCache::clone_for_evaluation)
-                .collect::<Result<Vec<_>>>()?;
-=======
         // Surf1/Surf2->NaturalBoundaryCurve Intersections (what exact copies of the
         // caches give, since upstream searches its own caches)
         if !self.base.doing_self_intersection {
@@ -1006,7 +993,6 @@ impl<'t, O: SolutionObject + Copy + PartialEq + 't> AdvSurfaceIntersector<'_, 't
                         .collect::<Result<Vec<_>>>()?;
                     copies.iter().map(CacheReader::of).collect()
                 };
->>>>>>> nguyenhien
             // Point testing off so GlobalPointSolve() keeps all point solutions;
             // boundary curve processing on so LocalSolve looks for drop points on
             // boundary curves (upstream sets both on its caches before the first
@@ -1223,8 +1209,6 @@ impl<'t, O: SolutionObject + Copy + PartialEq + 't> AdvSurfaceIntersector<'_, 't
             )?;
         }
 
-<<<<<<< HEAD
-=======
         // not upstream (solidcore#3774): a crossing curve ending where crossing curves meet
         // ends on one span from its last station clear of that node, not the marcher's crawl
         if !self.base.doing_self_intersection {
@@ -1241,7 +1225,6 @@ impl<'t, O: SolutionObject + Copy + PartialEq + 't> AdvSurfaceIntersector<'_, 't
             )?;
         }
 
->>>>>>> nguyenhien
         // not upstream (#18117): a self intersection drops the curves that are the
         // surface's own closure, its seam's two sides meeting, and keeps every other
         if self.base.doing_self_intersection {

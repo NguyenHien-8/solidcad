@@ -147,13 +147,10 @@ pipe
   remap_refs: path_sketch, target_features[0]
   remap_bodies: targets[0]
 cable_body
-<<<<<<< HEAD
-=======
 solid_sweep
   sketches: [1]
   remap_refs: path_sketch, target_features[0]
   remap_bodies: targets[0], tool
->>>>>>> nguyenhien
 frame_member
   sketches: [1]
   remap_refs: pairs[0].a.feature, path_sketch
@@ -309,10 +306,7 @@ surface_fair
   remap_bodies: body
 surface_rebuild
   remap_bodies: body
-<<<<<<< HEAD
-=======
 surface_from_net
->>>>>>> nguyenhien
 edit_face
   remap_bodies: body
 surface_morph

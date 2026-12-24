@@ -230,8 +230,6 @@ fn a_design_saved_with_a_hole_to_a_point_near_a_face_keeps_its_saved_hole_and_sa
     assert!((volumes(&window)[0].1 - kept).abs() < 1e-6, "kept as saved");
     crate::wait_for_kept_designs();
 }
-<<<<<<< HEAD
-=======
 
 /// #33713: `thread-on-countersink-before-33713.sc`, written by the 0.69.0 release CLI: a 20 x 20 x
 /// 12 Block "B", a Hole 5 mm across with a 10 mm 90 degree countersink at (10, 10), an M5 Thread on
@@ -972,4 +970,3 @@ fn a_look_is_lost_only_with_its_face() {
     assert_eq!(said(&boxed(0., 1)), None, "the same faces, found by their place");
     assert_eq!(said(&boxed(500., 1)).as_deref(), Some("the appearance of 2 faces could not be kept"));
 }
->>>>>>> nguyenhien

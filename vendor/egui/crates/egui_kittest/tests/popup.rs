@@ -309,8 +309,6 @@ fn popup_item_click_registers_and_closes() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// Secondary-clicking the same widget again while its context menu is open
 /// should move the menu, not close it.
 #[test]
@@ -344,7 +342,6 @@ fn context_menu_moves_on_second_secondary_click() {
     );
 }
 
->>>>>>> nguyenhien
 /// Starting a drag outside a popup (e.g. on a slider) should not close it,
 /// since that is not a click.
 #[test]

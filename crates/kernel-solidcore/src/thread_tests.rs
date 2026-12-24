@@ -1,20 +1,13 @@
 //! Booleans with helical tools: faceted (modelled threads), and B-rep cuts by screw sweeps.
 
 use cad_geom::det::DetMath;
-<<<<<<< HEAD
-=======
 use cad_geom::helix_mesh::sweep_helix_mesh;
->>>>>>> nguyenhien
 use std::f64::consts::PI;
 
 use solidcore_record::{Plane, Vec2, Vec3};
 use solidcraft_geom::MeshGeom;
 
-<<<<<<< HEAD
-use crate::{BoolOp, cylinder, faceted_boolean, sweep_helix_mesh};
-=======
 use crate::{BoolOp, cylinder, faceted_boolean};
->>>>>>> nguyenhien
 
 /// A trapezoid groove screwed into a shaft: the result is closed, and the volume removed is
 /// the section's 2π∫r dA per turn over the turns inside the shaft.
@@ -131,8 +124,6 @@ fn material_past_the_ends_of_a_shaft_face() {
     assert!(crate::material_in_ring(&part, &c, 4.19, 4.99, (lo + 5.0, lo + 6.0)).unwrap());
 }
 
-<<<<<<< HEAD
-=======
 /// Picking and measuring a thread face must not request any display tessellation.
 #[test]
 fn thread_face_query_does_not_tessellate() {
@@ -145,7 +136,6 @@ fn thread_face_query_does_not_tessellate() {
     assert_eq!(face.end, 12.0);
 }
 
->>>>>>> nguyenhien
 mod screwed_box_tunnel {
     //! A rod with a sealed helical tunnel: the cylinder of radius 500 about the z axis from z = 0 to
     //! z = 2000, less everything the box 250 <= x <= 350, -50 <= y <= 50, 200 <= z <= 300 passes

@@ -24,8 +24,6 @@ fn sources(s: &Session) -> Vec<String> {
     s.doc.welds.iter().flat_map(|w| w.settings.sources().map(ToString::to_string)).collect()
 }
 
-<<<<<<< HEAD
-=======
 /// Imported welds take the design's standard when it names one (#29347): a design on AWS A2.4
 /// imports its spot points as AWS welds, never mixed onto ISO 2553 system A.
 #[test]
@@ -43,7 +41,6 @@ fn imported_points_take_the_design_s_weld_standard() {
     assert!(plain.doc.welds.iter().all(|w| w.settings.symbol_standard == "iso2553_2019_a"));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_file_becomes_one_built_spot_weld_a_row_in_one_undo_step() {
     let mut s = sheets();

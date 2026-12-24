@@ -248,16 +248,12 @@ fn report(
         let mut best: Option<(usize, f64)> = None;
         for (i, s) in out.iter().enumerate() {
             let x = s.by_order().get(o).copied().unwrap_or(f64::NAN);
-<<<<<<< HEAD
-            if best.is_none_or(|(_, b)| x > b) {
-=======
             let worse = match best {
                 None => true,
                 Some((_, b)) if b.is_nan() => false,
                 Some((_, b)) => x.is_nan() || x > b,
             };
             if worse {
->>>>>>> nguyenhien
                 best = Some((i, x));
             }
         }
@@ -726,8 +722,6 @@ pub fn principal_curvatures(
         Ok(Ok(out))
     })?
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -776,4 +770,3 @@ mod tests {
         assert_eq!(r_finite.worst[1], 1);
     }
 }
->>>>>>> nguyenhien

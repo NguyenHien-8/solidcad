@@ -4,11 +4,6 @@
 //! application that measures a mesh without a kernel run one implementation. The arithmetic is
 //! the kernel's, operation for operation; solidcore's mesh tests still cover it.
 
-<<<<<<< HEAD
-use crate::vector::{add, cross, dot, scaled, sub};
-use std::collections::{HashMap, HashSet};
-
-=======
 use crate::vec_geom::Vec3Geom as _;
 use crate::vector::{add, cross, dot, scaled, sub};
 use cad_values::Vec3;
@@ -57,7 +52,6 @@ pub fn faceted_area_properties(
     ))
 }
 
->>>>>>> nguyenhien
 /// Volume and centroidal inertia of a uniformly filled triangle mesh at unit density.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeshMassProperties {

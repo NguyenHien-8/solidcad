@@ -177,11 +177,7 @@ fn transfer(s: &mut Session, p: &Value, moving: bool) -> Result<Value> {
         return Err(bad("", format!("Keep a supported design extension ({extensions})")));
     }
     solidcraft_io::vfs::check(destination).map_err(|e| EngineError::Other(format!("File operation failed: {e}")))?;
-<<<<<<< HEAD
-    let original = solidcraft_io::vfs::read(path, solidcraft_io::MAX_DESIGN_BYTES).map_err(|e| EngineError::Other(e.to_string()))?;
-=======
     let original = solidcraft_io::limits::read(path, solidcraft_io::limits::Kind::Design).map_err(|e| EngineError::Other(e.to_string()))?;
->>>>>>> nguyenhien
     // Validate before a filesystem mutation, and keep external component links pointing
     // to the same originals when moving a saved assembly to another folder.
     // Its drawings' sources follow the same rule as its component links.
@@ -572,8 +568,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn library_copy_and_move_honor_configured_design_size_limit() {
         use solidcraft_io::limits::{self, FileLimits, GB, MB};
         struct Defaults;
@@ -629,7 +623,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn library_io_detects_changed_source_without_removing_either_version() {
         let f = Fixture::new();
         let source = f.design("Changed.solidcraft");

@@ -205,9 +205,6 @@ where
 }
 
 /// Round a value to the given number of decimal places.
-<<<<<<< HEAD
-pub fn round_to_decimals(value: f64, decimal_places: usize) -> f64 {
-=======
 ///
 /// Requesting 1074 or more decimal places returns `value` unchanged, since that is
 /// enough decimal places to represent every finite `f64` exactly.
@@ -218,13 +215,10 @@ pub fn round_to_decimals(value: f64, decimal_places: usize) -> f64 {
         return value;
     }
 
->>>>>>> nguyenhien
     // This is a stupid way of doing this, but stupid works.
     format!("{value:.decimal_places$}").parse().unwrap_or(value)
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn test_round_to_decimals_with_large_precision() {
     let values = [
@@ -249,7 +243,6 @@ fn test_round_to_decimals_with_large_precision() {
     }
 }
 
->>>>>>> nguyenhien
 pub fn format_with_minimum_decimals(value: f64, decimals: usize) -> String {
     format_with_decimals_in_range(value, decimals..=6)
 }

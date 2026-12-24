@@ -1015,10 +1015,7 @@ pub struct SetbackRoundRecord {
 /// their end sections, the rule's order and tolerance, the corner's convexity and its
 /// certified containment), the patch's index in the fill, and its net.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-<<<<<<< HEAD
-=======
 #[non_exhaustive]
->>>>>>> nguyenhien
 pub struct SetbackCornerRecord {
     /// The faces' planes.
     pub faces: Vec<PlaneRecord>,
@@ -1036,12 +1033,9 @@ pub struct SetbackCornerRecord {
     /// records saved before the field: their fills were not certified.
     #[serde(default)]
     pub certified: bool,
-<<<<<<< HEAD
-=======
     /// The axial changes to the cylinder springs, one per face. Older records have none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) spring_lifts: Vec<f64>,
->>>>>>> nguyenhien
     /// The patch's index: setback patches first, then the interior parts.
     pub patch: u32,
     /// The net, the patch.
@@ -1259,8 +1253,6 @@ impl CornerRecord {
                         "a setback's fill has a round per face, three or more",
                     ));
                 }
-<<<<<<< HEAD
-=======
                 if !r.spring_lifts.is_empty()
                     && (r.spring_lifts.len() != n
                         || r.spring_lifts.iter().zip(&r.faces).any(|(&lift, face)| {
@@ -1276,7 +1268,6 @@ impl CornerRecord {
                         "a setback needs one finite spring lift per face, zero off cylinders",
                     ));
                 }
->>>>>>> nguyenhien
                 for round in &r.rounds {
                     match &round.surface {
                         SupportRecord::Nurbs {

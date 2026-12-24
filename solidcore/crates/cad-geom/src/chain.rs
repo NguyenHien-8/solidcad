@@ -44,8 +44,6 @@ pub fn tangent_chain_order(
     cos: f64,
     tolerance: impl Fn([f64; 3]) -> f64,
 ) -> Result<Option<Vec<(usize, bool)>>, Branches> {
-<<<<<<< HEAD
-=======
     tangent_chain_order_with(curves, i, cos, tolerance, AtBranch::Refuse)
 }
 
@@ -66,7 +64,6 @@ pub fn tangent_chain_order_with(
     tolerance: impl Fn([f64; 3]) -> f64,
     branch: AtBranch,
 ) -> Result<Option<Vec<(usize, bool)>>, Branches> {
->>>>>>> nguyenhien
     let Some(picked) = curves.get(i) else {
         return Ok(None);
     };
@@ -87,10 +84,7 @@ pub fn tangent_chain_order_with(
                 let d = sub(p, at);
                 dot(d, d).sqrt() <= tolerance(at)
             };
-<<<<<<< HEAD
-=======
             let incoming = out.last().map_or(i, |&(k, _)| k);
->>>>>>> nguyenhien
             let next: Vec<(usize, bool, PointDir)> = curves
                 .iter()
                 .enumerate()
@@ -103,31 +97,21 @@ pub fn tangent_chain_order_with(
                         None
                     }
                 })
-<<<<<<< HEAD
-                .filter(|&(k, ..)| k != i && !out.iter().any(|&(o, _)| o == k))
-=======
                 .filter(|&(k, ..)| match branch {
                     // A measured path can only continue along a curve new to this walk.
                     AtBranch::Refuse => k != i && !out.iter().any(|&(o, _)| o == k),
                     // Selection counts a return to the seed as a way on, so a tail is a fork.
                     AtBranch::Stop => k != incoming,
                 })
->>>>>>> nguyenhien
                 .collect();
             match next.as_slice() {
                 [(k, reversed, on)] if take(*k) => {
                     out.push((*k, *reversed));
                     (at, dir) = *on;
                 }
-<<<<<<< HEAD
-                // Nothing on, or back to a curve the other walk took (a closed chain's end).
-                [] | [_] => return Ok(out),
-                // Two ways on.
-=======
                 // Nothing on, or back to a curve already taken (a closed chain's end).
                 [] | [_] => return Ok(out),
                 _ if branch == AtBranch::Stop => return Ok(out),
->>>>>>> nguyenhien
                 _ => return Err(Branches),
             }
         }
@@ -283,8 +267,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn stopping_at_a_fork_keeps_the_run_on_both_sides_of_the_pick() {
         let curves = [
             line([-1.0, 0.0, 0.0], [0.0, 0.0, 0.0]),
@@ -331,7 +313,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_closed_chain_starts_where_the_picked_curve_starts() {
         // a square's sides, each turning 90°: with a cos of -1 any turn continues
         let sq = [

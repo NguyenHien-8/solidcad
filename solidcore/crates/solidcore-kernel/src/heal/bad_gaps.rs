@@ -1254,10 +1254,7 @@ pub(super) fn tighten_wide_edges(
     b: &mut Brep,
     candidates: impl IntoIterator<Item = EdgeId>,
 ) -> Result<(usize, usize)> {
-<<<<<<< HEAD
-=======
     use super::tolerance_defects::{try_width, WidthTarget};
->>>>>>> nguyenhien
     let limit = LARGE_SMALL_SIZE_RATIO * b.tolerance();
     let mut ends = BTreeMap::new();
     let mut tightened_edges = 0;
@@ -1305,13 +1302,7 @@ pub(super) fn tighten_wide_edges(
         let needed = needed.max(gap);
         if needed < limit {
             let faces = edge::faces(b, e, None)?;
-<<<<<<< HEAD
-            if super::tolerance_defects::try_non_regressing_local(k, b, &faces, &[e], |b| {
-                edge::set_tolerance(b, e, needed, false, false)
-            })? {
-=======
             if try_width(k, b, &faces, &[e], WidthTarget::Edge(e), needed)? {
->>>>>>> nguyenhien
                 ends.extend(proved);
                 tightened_edges += 1;
             }
@@ -1331,14 +1322,7 @@ pub(super) fn tighten_wide_edges(
         if needed < limit && trim_ends_within(k, b, v, needed)? {
             let edges = vertex::edges(b, v, None)?;
             let faces = super::tolerance_defects::affected_faces(b, &edges, &[v])?;
-<<<<<<< HEAD
-            if super::tolerance_defects::try_non_regressing_local(k, b, &faces, &edges, |b| {
-                vertex::set_tolerance(b, v, needed, false, false)?;
-                super::tolerance_defects::reset_vertex_gap_caches(b, v)
-            })? {
-=======
             if try_width(k, b, &faces, &edges, WidthTarget::Vertex(v), needed)? {
->>>>>>> nguyenhien
                 tightened_vertices += 1;
             }
         }
@@ -1346,8 +1330,6 @@ pub(super) fn tighten_wide_edges(
     Ok((tightened_edges, tightened_vertices))
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the trims checked by [`crate::query::api_queries::edge_trim_gap_bound`]
 /// cover every incident face. Count only the uses that store a trim. A mate
 /// can supply a trim to a loop without that loop storing one itself.
@@ -1369,7 +1351,6 @@ fn trims_cover_faces(b: &Brep, e: EdgeId) -> Result<bool> {
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// The proved width edge `e`'s geometry needs, below `limit`: its trims' gap, twice its
 /// vertices' gaps and its curve's gap to its faces, each enclosed ([`other_needs`] without the
 /// body's and faces' tolerances, and the edge/face gap of [`tighten_wide_tolerances`]). `None`
@@ -1390,15 +1371,12 @@ pub(super) fn certified_edge_width(
     let Some((needed, _)) = geometric_needs(k, b, e, limit)? else {
         return Ok(None);
     };
-<<<<<<< HEAD
-=======
     // geometric_needs enclosed |C(t) - S(trim(t))| over the whole edge.
     // Each lifted trim point witnesses dist(C(t), S) <= that distance.
     // Only a face without such a witness needs a separate projection.
     if trims_cover_faces(b, e)? {
         return Ok(Some(needed));
     }
->>>>>>> nguyenhien
     let Some(gap) =
         super::heal_data::p2::certified_edge_face_gap_capped(k, b, e, limit / 100.0, Some(needed))?
     else {
@@ -2592,8 +2570,6 @@ mod tests {
     use crate::topology::brep::validation::{check_brep, CheckLevel};
 
     #[test]
-<<<<<<< HEAD
-=======
     fn global_width_pass_tightens_a_body_wider_than_its_thin_faces() {
         let height = 0.001;
         let mut k = Kernel::default();
@@ -2660,7 +2636,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn heals_lifted_edge_and_displaced_vertex_on_box() {
         let mut k = Kernel::default();
         let mut b =

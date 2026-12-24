@@ -129,8 +129,6 @@ const OP_LINEAR_REPS: &str = "sweep::api_brep::create_linear_sweep_with_repetiti
 const OP_ROTATIONAL_REPS: &str = "sweep::api_brep::create_rotational_sweep_with_repetitions";
 const OP_NON_MANIFOLD: &str = "sweep::api_brep::non_manifold_sweep";
 
-<<<<<<< HEAD
-=======
 // The solver carries the curve domains internally when no external handles are supplied.
 #[derive(Clone, Copy, PartialEq)]
 struct ProfileCurve;
@@ -141,7 +139,6 @@ impl crate::geom::solution_array::SolutionObject for ProfileCurve {
     }
 }
 
->>>>>>> nguyenhien
 /// How the gaps between offset profile curves are filled by a draft sweep or taper
 /// extrusion (`SmOffsetCornerType`).
 pub use crate::curve::composite_curve::OffsetCornerType;
@@ -211,11 +208,8 @@ fn copy_curves_for_consuming_sweep(
 /// The solid swept by `curves_to_sweep` along `sweep_dir` over `sweep_dist`
 /// (`SmApiCreateLinearSweep`): one repetition, capped at both ends with `cap_ends`.
 /// The caller's curves are copied, never changed.
-<<<<<<< HEAD
-=======
 /// Internal construction does not check profile crossings; user-facing callers use
 /// [`CheckedLinearSweepProfile::check`] once before sweeping.
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -229,8 +223,6 @@ pub fn create_linear_sweep(
     cap_ends: bool,
 ) -> Result<Brep> {
     crate::profile::profile_scope!(k, "sweep::linear");
-<<<<<<< HEAD
-=======
     create_linear_sweep_prevalidated(k, curves_to_sweep, sweep_dir, sweep_dist, cap_ends)
 }
 
@@ -325,7 +317,6 @@ pub fn create_linear_sweep_prevalidated(
     sweep_dist: f64,
     cap_ends: bool,
 ) -> Result<Brep> {
->>>>>>> nguyenhien
     // Sweep copies of the inputs: CreateLinearSweep consumes the curves.
     let curve_copies = copy_curves_for_consuming_sweep(k, curves_to_sweep)?;
 
@@ -342,8 +333,6 @@ pub fn create_linear_sweep_prevalidated(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// A linear sweep with its far cap placed independently of the start cap.
 /// Both profiles describe the same loops, translated by `sweep_dir * sweep_dist`.
 /// This retains the ordinary sweep's topology order without subtracting and adding
@@ -365,7 +354,6 @@ pub(crate) fn create_linear_sweep_to_cap(
     })
 }
 
->>>>>>> nguyenhien
 /// The solid swept by revolving `curves_to_sweep` about the axis through `base_pt`
 /// along `axis` by `angle_deg` degrees (`SmApiCreateRotationalSweep`): one
 /// repetition, capped at both ends with `cap_ends`. The caller's curves are copied,
@@ -427,12 +415,8 @@ fn rotational_sweep(
 
     // The primitive's full-turn dispatch precedes its partial-turn axis checks.
     // A crossing axial section otherwise becomes an annulus, silently losing its centre.
-<<<<<<< HEAD
-    if angle_deg >= 359.99999 {
-=======
     if angle_deg.is_finite() && angle_deg.abs() >= 359.99999 {
         let axis = if angle_deg < 0.0 { -axis } else { axis };
->>>>>>> nguyenhien
         super::screw::refuse_overlapping_revolution(&curve_copies, base_pt, axis)?;
     }
 
@@ -1166,12 +1150,8 @@ pub fn create_rotational_sweep_with_repetitions(
     // Sweep copies of the inputs: CreateRotationalSweep consumes the curves.
     let curve_copies = copy_curves_for_consuming_sweep(k, curves_to_sweep)?;
 
-<<<<<<< HEAD
-    if angle_deg >= 359.99999 {
-=======
     if angle_deg.is_finite() && angle_deg.abs() >= 359.99999 {
         let axis = if angle_deg < 0.0 { -axis } else { axis };
->>>>>>> nguyenhien
         super::screw::refuse_overlapping_revolution(&curve_copies, base_pt, axis)?;
     }
 
@@ -1550,8 +1530,6 @@ pub fn non_manifold_rotational_sweep(
             },
         ));
     }
-<<<<<<< HEAD
-=======
     // The geometry builder requires a positive angle. Reversing the axis preserves
     // the requested motion while keeping its arc and surface orientation consistent.
     // A zero axis falls back to +Z first, so the fallback turn is the requested one.
@@ -1561,7 +1539,6 @@ pub fn non_manifold_rotational_sweep(
     } else {
         (axis, angle_deg)
     };
->>>>>>> nguyenhien
     let rotation = RotationalSweepGeometry::new(base_pt, axis, angle_deg, ZONE_TOL_3D);
     let geometry = SweepGeometry::Rotation(rotation);
     non_manifold_sweep_with(k, brep, &geometry, do_stitching, do_merge, selection)
@@ -1663,8 +1640,6 @@ mod tests {
     use crate::nurbs::b_spline_curve::p1::BSplineCurveForm;
     use crate::primitive::api_curves;
 
-<<<<<<< HEAD
-=======
     #[test]
     fn issue_33727_crossing_profile_is_refused() {
         let mut k = Kernel::default();
@@ -1829,7 +1804,6 @@ mod tests {
         assert!(at(&b, Point3::new(0.0, -10.0, 0.0)).is_some());
     }
 
->>>>>>> nguyenhien
     fn circle() -> Curve {
         Curve::from(api_curves::create_circle(Point3::new(0.0, 0.0, 0.0), 2.0).expect("circle"))
     }
@@ -2964,8 +2938,6 @@ mod tests {
         .unwrap();
         assert!(check.is_valid(), "{:?}", check.lines());
     }
-<<<<<<< HEAD
-=======
     #[test]
     fn crossing_bspline_profile_is_refused_before_prevalidated_sweep() {
         let mut k = Kernel::default();
@@ -3009,5 +2981,4 @@ mod tests {
             assert_eq!(body.face_list().len(), 1);
         }
     }
->>>>>>> nguyenhien
 }

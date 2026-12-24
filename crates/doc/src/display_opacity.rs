@@ -123,8 +123,6 @@ impl DisplayOpacity {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Clear here each body percentage `base` had and `changed` no longer has, whether or not the
     /// body is still there: a copy that forgot a deleted body's percentage, so that a body which
     /// later takes its name starts opaque, says so this way. [`take_changes`](Self::take_changes)
@@ -135,7 +133,6 @@ impl DisplayOpacity {
         }
     }
 
->>>>>>> nguyenhien
     /// Keep only the placements `kept` says are still there.
     pub fn retain_placements(&mut self, kept: impl Fn(&Vec<u64>) -> bool) {
         self.placements.retain(|path, _| kept(path));
@@ -257,8 +254,6 @@ mod tests {
         assert_eq!(live, of(&[("Kept", 10), ("Gone", 60), ("Meanwhile", 90), ("New", 30)], &[(&[1], 20), (&[2], 40)]));
     }
 
-<<<<<<< HEAD
-=======
     /// A percentage a copy forgot is cleared here even when its body is gone there, and a
     /// percentage the copy kept or changed is not touched.
     #[test]
@@ -277,7 +272,6 @@ mod tests {
         assert_eq!(live, of(&[("Kept", 10), ("Changed", 20), ("Meanwhile", 90)]));
     }
 
->>>>>>> nguyenhien
     /// An entry left by a deleted body does not land on a body renamed to its name.
     #[test]
     fn a_rename_takes_the_entry_along_and_drops_a_stale_one() {

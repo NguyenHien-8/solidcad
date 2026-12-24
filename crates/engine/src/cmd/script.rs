@@ -9,10 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Map, Value, json};
 use solidcraft_doc::config::Column;
 use solidcraft_doc::expr::Kind;
-<<<<<<< HEAD
-=======
 use solidcraft_doc::text_params::{self, TextParam};
->>>>>>> nguyenhien
 use solidcraft_doc::{Document, Feature, FeatureKind, Param, expr};
 
 use super::CommandSpec;
@@ -32,14 +29,10 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(
         "feature: a feature as the design file and timeline.inspect hold it ({type, name?, id?, …}; the name is kept even when another \
          feature has it, the id is kept and refused when another feature has it, so later steps can refer to them); params?: [{name, expression, unit?, comment?}] (the model parameters its sketch \
-<<<<<<< HEAD
-         dimensions use); the feature goes at the marker → feature, name, error, warning",
-=======
          dimensions use); format?: the design format the feature is written in (solidcraft/N, default this build's; the format steps \
          from it run on the feature as they run on a design of that format as it opens; a replayed script gives each step its \
          about.format; a newer format is read as this build's); format_pending?: [names] (the pending changes that format has, \
          as a design file's format_pending; only with format); the feature goes at the marker → feature, name, error, warning",
->>>>>>> nguyenhien
     ),
     CommandSpec::new("timeline.export_script", "Export Command Script", crate::checked!("timeline.export_script", export_script))
         .icon("export")
@@ -49,15 +42,9 @@ pub static COMMANDS: &[CommandSpec] = &[
         .output(output_schema_for::<ExportScriptResult>)
         .params(
         "path?: write the script to this file → script: {commands: [...]} that rebuilds the design (solidcraft-cli eval/run), \
-<<<<<<< HEAD
-         steps, path (as given), absolute_path (with path: the file written as an absolute path, left out when it can't be worked out), bytes (with path: the size of the file written), omitted: what the script leaves out (appearances, folders, views, configurations a replay cannot rebuild, print-face assignments). \
-         Components, their placements and joints are exported. Refused as not supported yet: nested components or a nested \
-         occurrence path; bodies moved between components; a model parameter outside a sketch dimension; a timeline reordered \
-=======
          steps, path (as given), absolute_path (with path: the file written as an absolute path, left out when it can't be worked out), bytes (with path: the size of the file written), omitted: what the script leaves out (appearances, folders, views, configurations a replay cannot rebuild, print-face assignments, cable routes). \
          Components, their placements and joints are exported. Refused as not supported yet: nested components or a nested \
          occurrence path; bodies moved between components; a Cable body; a model parameter outside a sketch dimension; a timeline reordered \
->>>>>>> nguyenhien
          relative to creation order in a design with components or placements; an occurrence the replay would name differently; \
          a component whose first placement is missing or another's; a joint made as an assembly constraint; a joint whose snap \
          the export cannot express; a motion link on a joint the design does not keep; a gear, rack-and-pinion, screw or cam \
@@ -82,17 +69,6 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
     // cage in a field of its own named `definition`, beside its other fields, as the design file and
     // the exported script have it (#24962). Unwrapping that field loses the cage, so a feature that
     // is refused unwrapped is read again as written, and kept when its kind holds the `definition`.
-<<<<<<< HEAD
-    let (mut feature, step_raw) = {
-        let unwrapped = step_feature(raw, true, &s.doc);
-        match recorded_feature(cmd, &unwrapped) {
-            Ok(f) => (f, unwrapped),
-            Err(e) => {
-                let verbatim = step_feature(raw, false, &s.doc);
-                match recorded_feature(cmd, &verbatim) {
-                    Ok(f) if raw.contains_key("definition") && serde_json::to_value(&f).is_ok_and(|v| v.get("definition").is_some()) => (f, verbatim),
-                    _ => return Err(e),
-=======
     let format = recorded_format(cmd, p)?;
     let params = step_params(cmd, p.get("params"))?;
     let read = |format: &RecordedFormat| -> Result<Option<((Feature, Vec<Param>), Map<String, Value>)>> {
@@ -106,14 +82,10 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
                         Ok(Some((f, verbatim)))
                     }
                     _ => Err(e),
->>>>>>> nguyenhien
                 }
             }
         }
     };
-<<<<<<< HEAD
-    let params = step_params(cmd, p.get("params"))?;
-=======
     // A step whose format's steps leave a name they could not resolve is read as this build's
     // format, as every step was before #34235 (`recorded_feature`).
     let read = match read(&format)? {
@@ -121,7 +93,6 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
         None => read(&RecordedFormat::current())?.ok_or_else(|| bad(cmd, "invalid feature"))?,
     };
     let ((mut feature, params), step_raw) = read;
->>>>>>> nguyenhien
     capture_pick_names(s, &step_raw, &mut feature);
     let id = s.doc_mut().insert_feature(feature, params)?;
     s.refresh();
@@ -140,11 +111,7 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
 /// A `timeline.add` step's feature, with what `timeline.inspect` reports beside it dropped, its type
 /// as the design file names it, and legacy name references resolved. With `unwrap`, the fields of
 /// a `definition` object join the feature's own; a field the feature already has keeps its value.
-<<<<<<< HEAD
-fn step_feature(raw: &Map<String, Value>, unwrap: bool, doc: &Document) -> Map<String, Value> {
-=======
 fn step_feature(raw: &Map<String, Value>, unwrap: bool, doc: &Document, format: &RecordedFormat) -> Map<String, Value> {
->>>>>>> nguyenhien
     let mut raw = raw.clone();
     if unwrap && let Some(Value::Object(def)) = raw.remove("definition") {
         for (k, v) in def {
@@ -160,16 +127,12 @@ fn step_feature(raw: &Map<String, Value>, unwrap: bool, doc: &Document, format: 
         raw.insert("type".into(), json!(canonical));
     }
     resolve_legacy_names(&mut raw, doc);
-<<<<<<< HEAD
-    drop_legacy_reference_point_names(&mut raw);
-=======
     // A step whose format gets `v85/extrude-reference-points-name-no-face.rs` as it is read
     // (`recorded_feature`) has the names taken out there, once; this stands in for it where that
     // step doesn't run, by the step's format and `format_pending` both.
     if !format.runs(REFERENCE_POINTS_NAME_NO_FACE) {
         drop_legacy_reference_point_names(&mut raw);
     }
->>>>>>> nguyenhien
     raw
 }
 
@@ -255,11 +218,6 @@ fn resolve_plane_refs(v: &mut Value, doc: &Document) {
     }
 }
 
-<<<<<<< HEAD
-/// The feature, through the checks a design file gets when it opens (numbers, sketch sizes, 3D
-/// curves, face attachments…), so a script step can hold nothing a design could not.
-fn recorded_feature(cmd: &str, raw: &Map<String, Value>) -> Result<Feature> {
-=======
 /// The format change that takes the names of extrude reference points out
 /// (`format/v85/extrude-reference-points-name-no-face.rs`), which
 /// [`drop_legacy_reference_point_names`] does for a step that doesn't run it.
@@ -336,7 +294,6 @@ fn recorded_format(cmd: &str, p: &Value) -> Result<RecordedFormat> {
 /// steps left them, so a parameter a step renames is renamed where the feature uses it too.
 /// `None` when the steps leave a name they could not resolve: see below.
 fn recorded_feature(cmd: &str, raw: &Map<String, Value>, format: &RecordedFormat, params: &[Param]) -> Result<Option<(Feature, Vec<Param>)>> {
->>>>>>> nguyenhien
     let mut raw = raw.clone();
     // A hand-written step may leave out the id and the name: they are then given new ones.
     raw.entry("id").or_insert(json!(0));
@@ -350,18 +307,6 @@ fn recorded_feature(cmd: &str, raw: &Map<String, Value>, format: &RecordedFormat
         }
         Some(_) => return Err(bad(cmd, "`param_names` must be a list of names")),
     };
-<<<<<<< HEAD
-    let design = json!({
-        "format": solidcraft_doc::format::format_string(solidcraft_doc::format::FORMAT),
-        "name": "",
-        "params": [],
-        "features": [Value::Object(raw)],
-    });
-    let mut d = Document::from_json(&design.to_string()).map_err(|e| bad(cmd, format!("invalid feature: {e}")))?;
-    let mut f = d.features.pop().ok_or_else(|| bad(cmd, "invalid feature"))?;
-    f.param_names = inputs;
-    Ok(f)
-=======
     // Only an upgrade reads them: a step at this build's format keeps its parameters as it gave them.
     let brought = if format.upgrades { serde_json::to_value(params).map_err(|e| bad(cmd, e.to_string()))? } else { json!([]) };
     let mut design = format.header.clone();
@@ -388,7 +333,6 @@ fn recorded_feature(cmd: &str, raw: &Map<String, Value>, format: &RecordedFormat
         .collect();
     let params = if format.upgrades { std::mem::take(&mut d.params) } else { params.to_vec() };
     Ok(Some((f, params)))
->>>>>>> nguyenhien
 }
 
 fn has_edge_picks(kind: &FeatureKind) -> bool {
@@ -511,8 +455,6 @@ fn capture_pick_names(s: &mut Session, step_raw: &Map<String, Value>, f: &mut Fe
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Give a replayed script's `timeline.add` step (command `id`, parameters `params`) the design
 /// format its feature is written in: the script's `about.format` and `about.format_pending`, unless
 /// the step names its own `format` or `format_pending` (#34235). An `about.format` that names no design format is
@@ -559,7 +501,6 @@ pub(crate) fn recorded_step_params(script: &Value, id: &str, params: &mut Value)
     p.insert("format_pending".into(), json!(names));
 }
 
->>>>>>> nguyenhien
 /// The model parameters of a `timeline.add` step. The reader the command's contract uses too.
 pub(crate) fn step_params(cmd: &str, v: Option<&Value>) -> Result<Vec<Param>> {
     let Some(v) = v.filter(|v| !v.is_null()) else { return Ok(Vec::new()) };
@@ -591,10 +532,7 @@ fn export_script(s: &mut Session, p: &Value) -> Result<Value> {
         about: ScriptAbout {
             design: s.doc.name.clone(),
             format: solidcraft_doc::format::format_string(solidcraft_doc::format::FORMAT),
-<<<<<<< HEAD
-=======
             format_pending: solidcraft_doc::format::pending_names(),
->>>>>>> nguyenhien
             replay: "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)".into(),
             version: env!("CARGO_PKG_VERSION").into(),
         },
@@ -659,14 +597,9 @@ pub(crate) fn script_steps(doc: &Document, has_body: &dyn Fn(&str) -> bool, own:
         return Err(not_supported("bodies moved between components"));
     }
     let mut required_ns: BTreeSet<u64> = BTreeSet::new();
-<<<<<<< HEAD
-    for p in doc.params.iter().filter(|p| !p.model) {
-        let Some(mut gid) = doc.user_parameter_groups.membership(&p.name) else { continue };
-=======
     let numbers = doc.params.iter().filter(|p| !p.model).map(|p| &p.name);
     for name in numbers.chain(doc.text_params.iter().map(|p| &p.name)) {
         let Some(mut gid) = doc.user_parameter_groups.membership(name) else { continue };
->>>>>>> nguyenhien
         while let Ok(g) = doc.user_parameter_groups.group(gid) {
             if !g.namespace || !required_ns.insert(g.id) {
                 break;
@@ -685,13 +618,10 @@ fn timeline_steps(
     required_ns: &BTreeSet<u64>,
     allow_aliases: bool,
 ) -> Result<(Vec<Value>, Vec<String>)> {
-<<<<<<< HEAD
-=======
     // No step makes a saved route, so a Cable body would replay with no route to follow.
     if doc.features.iter().any(|f| matches!(f.kind, FeatureKind::CableBody { .. })) {
         return Err(not_supported("a Cable body (route.body)"));
     }
->>>>>>> nguyenhien
     let mut omitted = Vec::new();
     for (empty, what) in [
         (doc.appearances.is_empty(), "appearances (colours of bodies and faces)"),
@@ -701,10 +631,7 @@ fn timeline_steps(
         (doc.named_views.is_empty(), "named views"),
         (doc.home_view.is_none(), "the Home view"),
         (doc.saved_sections.is_empty(), "saved section analyses"),
-<<<<<<< HEAD
-=======
         (doc.cable_routes.is_empty(), "cable routes (route.create)"),
->>>>>>> nguyenhien
         (doc.browser_groups.is_empty() && doc.browser_order.is_empty(), "Browser folders and order"),
         (doc.timeline_groups.is_empty(), "timeline folders"),
         (!doc.user_parameter_groups.groups().iter().any(|g| !required_ns.contains(&g.id)), "user parameter groups"),
@@ -777,15 +704,6 @@ fn timeline_steps(
     for m in &doc.user_materials {
         let mut p = json!({"name": m.name, "density_g_cm3": m.density});
         if let (Some(look), Some(o)) = (&m.appearance, p.as_object_mut()) {
-<<<<<<< HEAD
-            // A colour of its own carries the material's name; otherwise it is a library look.
-            if look.name == m.name {
-                o.insert("color".into(), json!(look.color));
-            } else {
-                o.insert("appearance".into(), json!(look.name));
-            }
-            o.insert("opacity".into(), json!(look.opacity));
-=======
             // A colour of its own carries the material's name; a look of the library goes by its
             // name, with the response it holds when that is not the library's. A look with a name
             // no library has (one a library file gave the material) goes as its colour and
@@ -805,7 +723,6 @@ fn timeline_steps(
         }
         if let (Some(card), Some(o)) = (&m.physical_card, p.as_object_mut()) {
             o.insert("physical_card".into(), serde_json::to_value(card).map_err(|e| EngineError::Other(e.to_string()))?);
->>>>>>> nguyenhien
         }
         out.push(step("material.create", p));
     }
@@ -913,12 +830,9 @@ fn timeline_steps(
     for (user, dep) in doc.param_graph() {
         dep_edges.entry(user).or_default().push(dep);
     }
-<<<<<<< HEAD
-=======
     for p in doc.text_params.iter().filter(|p| p.built) {
         dep_edges.entry(p.name.clone()).or_default().extend(text_params::references(&p.text));
     }
->>>>>>> nguyenhien
     let mut earliest_needed: BTreeMap<u64, usize> = BTreeMap::new();
     for (idx, (_, event)) in events.iter().enumerate() {
         let Event::Feature(f) = event else { continue };
@@ -970,19 +884,12 @@ fn timeline_steps(
         if !late.is_empty() {
             let mut staged = doc.clone();
             let mut restore = Vec::new();
-<<<<<<< HEAD
-            for p in doc.params.iter().filter(|p| !p.model && doc.user_parameter_groups.membership(&p.name).is_some_and(|id| late.contains(&id))) {
-                let alias = staged.free_param_name(&format!("_p{}", restore.len()));
-                staged.rename_param(&p.name, &alias)?;
-                restore.push(step("parameters.rename", json!({"name":alias,"new_name":p.name})));
-=======
             let numbers = doc.params.iter().filter(|p| !p.model).map(|p| &p.name);
             let names = numbers.chain(doc.text_params.iter().map(|p| &p.name));
             for name in names.filter(|n| doc.user_parameter_groups.membership(n).is_some_and(|id| late.contains(&id))) {
                 let alias = staged.free_param_name(&format!("_p{}", restore.len()));
                 staged.rename_param(name, &alias)?;
                 restore.push(step("parameters.rename", json!({"name":alias,"new_name":name})));
->>>>>>> nguyenhien
             }
             let (mut steps, omissions) = timeline_steps(&staged, has_body, own, required_ns, false)?;
             steps.extend(restore);
@@ -995,28 +902,6 @@ fn timeline_steps(
     // has to let each one evaluate).
     let mut known: BTreeSet<String> = BTreeSet::new();
     let mut pending: Vec<&Param> = doc.params.iter().filter(|p| !p.model).collect();
-<<<<<<< HEAD
-    let flush = |pending: &mut Vec<&Param>, known: &mut BTreeSet<String>, namespace_ids: &BTreeMap<u64, u64>, out: &mut Vec<Value>| {
-        while let Some(i) = pending.iter().position(|p| {
-            let ns_ready = doc
-                .user_parameter_groups
-                .membership(&p.name)
-                .filter(|gid| required_ns.contains(gid))
-                .is_none_or(|gid| namespace_ids.contains_key(&gid));
-            ns_ready && expr::references(&p.expr).iter().all(|r| known.contains(r))
-        }) {
-            let p = pending.remove(i);
-            let mut params = json!({"name": p.name, "expression": p.expr, "unit": p.unit});
-            if let Some(o) = params.as_object_mut() {
-                if !p.comment.is_empty() {
-                    o.insert("comment".into(), json!(p.comment));
-                }
-                if doc.favorites.contains(&p.name) {
-                    o.insert("favorite".into(), json!(true));
-                }
-            }
-            out.push(step("parameters.add", params));
-=======
     let mut texts: Vec<&TextParam> = doc.text_params.iter().collect();
     let ns_ready = |name: &str, namespace_ids: &BTreeMap<u64, u64>| {
         doc.user_parameter_groups.membership(name).filter(|gid| required_ns.contains(gid)).is_none_or(|gid| namespace_ids.contains_key(&gid))
@@ -1052,7 +937,6 @@ fn timeline_steps(
         {
             let p = texts.remove(i);
             out.push(add(&p.name, &text_params::exported(&p.text, p.built), text_params::TEXT_UNIT, &p.comment));
->>>>>>> nguyenhien
             known.insert(p.name.clone());
         }
     };
@@ -1123,11 +1007,7 @@ fn timeline_steps(
         match event {
             Event::Feature(f) => {
                 sim_next = sim_next.max(f.id.saturating_add(1));
-<<<<<<< HEAD
-                flush(&mut pending, &mut known, &namespace_ids, &mut out);
-=======
                 flush(&mut pending, &mut texts, &mut known, &namespace_ids, &mut out);
->>>>>>> nguyenhien
                 // The feature keeps its id; its references follow the items to
                 // the ids the replay gives them.
                 let mut feature = serde_json::to_value(f).map_err(|e| EngineError::Other(e.to_string()))?;
@@ -1299,11 +1179,7 @@ fn timeline_steps(
     for g in &req_tree {
         emit_namespace(g, &mut sim_next, &mut namespace_ids, &mut used_ns_ids, &mut out);
     }
-<<<<<<< HEAD
-    flush(&mut pending, &mut known, &namespace_ids, &mut out);
-=======
     flush(&mut pending, &mut texts, &mut known, &namespace_ids, &mut out);
->>>>>>> nguyenhien
     if let Some(p) = pending.first() {
         return Err(EngineError::Other(format!(
             "parameter `{}` refers to a parameter this design does not define (or to itself): fix it before exporting a script",
@@ -1311,14 +1187,11 @@ fn timeline_steps(
         )));
     }
 
-<<<<<<< HEAD
-=======
     if !texts.is_empty() {
         let names: Vec<&str> = texts.iter().map(|p| p.name.as_str()).collect();
         omitted.push(format!("text parameters built from a parameter the script does not create ({})", names.join(", ")));
     }
 
->>>>>>> nguyenhien
     // ---- assembly: named origins, joints, motion links ----
     // Joints come after placements (a move after a joint can be re-solved) and
     // after parameters (joint expressions evaluate at creation). Values are
@@ -1497,12 +1370,8 @@ fn timeline_steps(
     for (name, comment) in &doc.param_comments {
         out.push(step("parameters.comment", json!({"name": name, "comment": comment})));
     }
-<<<<<<< HEAD
-    let users: BTreeSet<&str> = doc.params.iter().filter(|p| !p.model).map(|p| p.name.as_str()).collect();
-=======
     let users: BTreeSet<&str> =
         doc.params.iter().filter(|p| !p.model).map(|p| p.name.as_str()).chain(doc.text_params.iter().map(|p| p.name.as_str())).collect();
->>>>>>> nguyenhien
     for name in doc.favorites.iter().filter(|n| !users.contains(n.as_str())) {
         out.push(step("parameters.favorite", json!({"name": name, "favorite": true})));
     }
@@ -1530,14 +1399,10 @@ fn timeline_steps(
 
     // The configuration table, once the features, parameters and bodies its columns name exist.
     if !doc.configs.is_empty() {
-<<<<<<< HEAD
-        match config_steps(doc, has_body, &mut omitted) {
-=======
         // A text parameter the script left out (it reads a parameter the script does not create)
         // is no column for a replay to configure.
         let left_out: Vec<&str> = texts.iter().map(|p| p.name.as_str()).collect();
         match config_steps(doc, has_body, &left_out, &mut omitted) {
->>>>>>> nguyenhien
             Ok(steps) => out.extend(steps),
             Err(why) => omitted.push(format!("configurations ({why})")),
         }
@@ -1553,13 +1418,6 @@ fn timeline_steps(
 /// active row. Row ids are not kept (a row is found by its name). `Err` says why the table
 /// can't be written, and then none of it is: a replay that stops at one of its steps is worse
 /// than a table listed as left out.
-<<<<<<< HEAD
-fn config_steps(doc: &Document, has_body: &dyn Fn(&str) -> bool, omitted: &mut Vec<String>) -> std::result::Result<Vec<Value>, String> {
-    let table = &doc.configs;
-    let mut out = Vec::new();
-    // The parameters the script creates: the design's own and the inputs the features name. Text
-    // parameters are not among them.
-=======
 fn config_steps(
     doc: &Document,
     has_body: &dyn Fn(&str) -> bool,
@@ -1570,17 +1428,12 @@ fn config_steps(
     let mut out = Vec::new();
     // The parameters the script creates: the design's own, the inputs the features name, and the
     // text parameters.
->>>>>>> nguyenhien
     let known = doc.all_param_exprs();
     for column in &table.columns {
         let params = match column {
             Column::Param(name) => {
-<<<<<<< HEAD
-                if !known.iter().any(|(known, _, _)| known == name) {
-=======
                 let text = doc.text_param(name).is_some() && !left_out_texts.contains(&name.as_str());
                 if !known.iter().any(|(known, _, _)| known == name) && !text {
->>>>>>> nguyenhien
                     return Err(format!("a column for parameter `{name}`, which the script does not create"));
                 }
                 json!({"param": name})
@@ -1609,13 +1462,9 @@ fn config_steps(
             Column::Material(body) => json!({"material": body}),
             Column::Appearance(body) => json!({"appearance": body}),
             Column::ComponentAppearance(_) | Column::FaceAppearance(_) => return Err("component or face appearance columns".into()),
-<<<<<<< HEAD
-            Column::SuppressFolder(_) => return Err("timeline folder suppression columns".into()),
-=======
             Column::SuppressOccurrence(_) => return Err("occurrence suppression columns".into()),
             Column::SuppressFolder(_) => return Err("timeline folder suppression columns".into()),
             Column::SuppressWeld(_) => return Err("weld suppression columns".into()),
->>>>>>> nguyenhien
         };
         out.push(step("config.column", params));
     }

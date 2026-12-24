@@ -16,19 +16,6 @@ mod solidcraft_fixes;
 
 use solidcore::boolean::api_brep::boolean_intersection;
 use solidcore::curve::curve::Curve;
-<<<<<<< HEAD
-use solidcore::math::{Point2, Point3, Vec3};
-use solidcore::primitive::api_curves as curves;
-use solidcore::primitive::api_primitives::create_box;
-use solidcore::surface::cone::p1::Cone;
-use solidcore::surface::extend::Continuity;
-use solidcore::surface::implicit::AnalyticSupport;
-use solidcore::surface::side::BoxSide;
-use solidcore::surface::surface::Surface;
-use solidcore::sweep::api_brep::create_linear_sweep;
-use solidcore::topology::brep::p1 as bp1;
-use solidcore::{Brep, Kernel};
-=======
 use solidcore::geom::axis2_placement::Axis2Placement;
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::math::{Point2, Point3, Vec3};
@@ -47,7 +34,6 @@ use solidcore::surface::surface::Surface;
 use solidcore::sweep::api_brep::create_linear_sweep;
 use solidcore::topology::brep::p1 as bp1;
 use solidcore::{Brep, Kernel, SolidError};
->>>>>>> nguyenhien
 
 const CENTRE: (f64, f64) = (-90.0, -280.0);
 const RADIUS: f64 = 80.0;
@@ -171,8 +157,6 @@ fn a_small_arc_extends_far_beyond_its_size_on_its_cylinder() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Surfaces `sweep` degrees round z from the x axis, 3 from it in the middle: a cylinder, a
 /// cone, a band of a sphere, and an arc revolved (a torus without its label).
@@ -395,4 +379,3 @@ fn a_surface_turns_on_past_a_quarter_of_its_open_turn_only_to_hold_a_run() {
         }
     }
 }
->>>>>>> nguyenhien

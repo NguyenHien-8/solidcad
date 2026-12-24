@@ -22,14 +22,11 @@ pub use guide::{DisplayGuide, DisplayGuidePoint, GuidedMesh};
 pub use plan::{DisplayPlan, FacePlan, PlanCurve, PlanSurface, PoleNode, PoleRule, TessPlan};
 pub use tolerance::{DISPLAY_ANGLE, MeshTolerance};
 
-<<<<<<< HEAD
-=======
 /// The bytes a list of `T` holds on the heap, by its capacity.
 pub(crate) fn list<T>(v: &Vec<T>) -> usize {
     v.capacity().saturating_mul(size_of::<T>())
 }
 
->>>>>>> nguyenhien
 /// Counts accepted by a consumer of display buffers and their face labels.
 #[derive(Clone, Copy, Debug)]
 pub struct MeshBufferLimits {
@@ -240,8 +237,6 @@ impl Mesh {
         out
     }
 
-<<<<<<< HEAD
-=======
     /// The bytes this mesh holds on the heap: every list by its capacity, each edge's polyline
     /// and face list too. The mesh itself (`size_of::<Mesh>()`) is not included: it sits where
     /// its owner keeps it. For a cache with a byte budget, as `Brep::heap_bytes` is for a record.
@@ -266,7 +261,6 @@ impl Mesh {
             .saturating_add(edge_faces)
     }
 
->>>>>>> nguyenhien
     /// How many B-rep faces have triangles: fewer than the body's faces when one could not
     /// be meshed.
     #[must_use]
@@ -306,8 +300,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The heap a mesh holds is every list's capacity times its item's size, and each edge's
     /// polyline and face list on top: the fixture's 3 positions and 3 normals (24 bytes each),
     /// one triangle (12) and its face (4), two edge polylines (3 points) and their two face lists
@@ -329,7 +321,6 @@ mod tests {
         assert_eq!(Mesh::default().heap_bytes(), 0);
     }
 
->>>>>>> nguyenhien
     /// A side two triangles share is listed once, though each triangle has corners of its own
     /// (as a mesh body's display mesh does), and a side of no length is left out.
     #[test]

@@ -12,18 +12,13 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
             std::fs::create_dir_all(parent)?;
         }
         std::fs::copy(&source, &destination)?;
-<<<<<<< HEAD
-=======
         if packed(input) {
             std::fs::write(output.join(format!("{input}.z")), pack(&std::fs::read(&source)?)?)?;
         }
->>>>>>> nguyenhien
     }
     println!("cargo:rerun-if-changed=package-inputs.txt");
     Ok(())
 }
-<<<<<<< HEAD
-=======
 
 /// The render library's JSON is unpacked on first use (see `src/packed_text.rs`).
 fn packed(input: &str) -> bool {
@@ -37,4 +32,3 @@ fn pack(text: &[u8]) -> std::io::Result<Vec<u8>> {
     std::io::Write::write_all(&mut packer, text)?;
     packer.finish()
 }
->>>>>>> nguyenhien

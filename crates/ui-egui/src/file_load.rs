@@ -910,14 +910,6 @@ pub fn begin(app: &mut SolveApp, path: &str, insert: bool) {
     if crate::import_options::ask(app, path, insert) {
         return;
     }
-<<<<<<< HEAD
-    let mut request = Request::new(path, if insert { Kind::Insert } else { Kind::Open });
-    if !insert && app.preferences.verify_opened_designs && solidcraft_engine::io::is_design_path(path) {
-        request.options.insert("verify".into(), json!(true));
-        request.auto_verify = true;
-    }
-    let _ = begin_request(app, request);
-=======
     let request = if insert { Request::new(path, Kind::Insert) } else { open_request(app, path) };
     let _ = begin_request(app, request);
 }
@@ -930,7 +922,6 @@ pub(crate) fn open_request(app: &SolveApp, path: &str) -> Request {
         request.auto_verify = true;
     }
     request
->>>>>>> nguyenhien
 }
 
 /// Insert PCB: insert the board the picked `path` is, or belongs to, beside the window. A KiCad
@@ -1094,15 +1085,11 @@ pub fn begin_request(app: &mut SolveApp, mut request: Request) -> Result<(), Str
                 r
             }
             Kind::Open => {
-<<<<<<< HEAD
-                let r = app.open_path_with(&request.path, &request.options);
-=======
                 let r = if let Some(name) = request.linked_name.take() {
                     app.open_linked_path_with(&request.path, &request.options, name)
                 } else {
                     app.open_path_with(&request.path, &request.options)
                 };
->>>>>>> nguyenhien
                 // Opened in place of the blank tab it made, with no switch to it.
                 crate::edit_in_place::attach(app);
                 r.map(|()| Value::Null)
@@ -1201,14 +1188,10 @@ pub(crate) fn export_command(app: &mut SolveApp, path: &str, command: &'static s
 fn say_export(app: &mut SolveApp, request: &Request, r: &Result<Value, String>) {
     let Kind::Export { status_error, .. } = request.kind else { return };
     match r {
-<<<<<<< HEAD
-        Ok(result) => crate::toolbar::exported(app, &request.path, result),
-=======
         Ok(result) => {
             let visible_only = request.options.get("visible_only").and_then(Value::as_bool).unwrap_or(false);
             crate::toolbar::exported(app, &request.path, result, visible_only)
         }
->>>>>>> nguyenhien
         Err(e) if status_error => app.set_status(e.clone(), true),
         Err(_) => {}
     }
@@ -1327,12 +1310,8 @@ fn reuse_open(app: &mut SolveApp, request: &Request) -> Option<Result<(), String
             };
             let s = crate::documents::session_at(app, &design).unwrap_or(&app.session);
             let path = s.path.as_deref().unwrap_or(&request.path);
-<<<<<<< HEAD
-            let mut reply = match crate::documents::reused_open_reply(s, path) {
-=======
             let asked = request.options.get("read_only").and_then(Value::as_bool) == Some(true);
             let mut reply = match crate::documents::reused_open_reply(s, path, asked) {
->>>>>>> nguyenhien
                 Ok(reply) => reply,
                 Err(e) => {
                     request.answer(Err(e.clone()));
@@ -2560,11 +2539,7 @@ pub(crate) fn run_after_rebuild(app: &mut SolveApp) {
 /// A design just opened from a link is a clean copy under the link's name: its saved state is
 /// the loaded state, so the tab shows no unsaved mark and the autosave (kept only while the
 /// design is dirty) records nothing until the first edit (#17519).
-<<<<<<< HEAD
-fn adopt_linked_design(session: &mut solidcraft_engine::Session, name: String) {
-=======
 pub(crate) fn adopt_linked_design(session: &mut solidcraft_engine::Session, name: String) {
->>>>>>> nguyenhien
     session.path = None;
     session.doc_mut().name = name;
     session.mark_saved();
@@ -2828,19 +2803,11 @@ fn again(app: &mut SolveApp, mut running: Running) {
     app.file_load.queued.push_front(request);
 }
 
-<<<<<<< HEAD
-/// The `note` of a `doc.open` the Assistant sent while Follow tabs opened by the Assistant is off:
-/// the design opened behind the one shown, and the turn goes on with it there.
-const OPENED_IN_BACKGROUND: &str = "Opened behind the shown design: Follow tabs opened by the Assistant is off, so the window \
-     keeps showing the design the person is on. Your next commands act on this design in its background tab, where commands \
-     that need it on screen (component.insert_design, inserting a file, picking in the viewport, ui.screenshot) are \
-=======
 /// The `note` of a `doc.open` or `file.import` the Assistant sent while Follow tabs opened by the
 /// Assistant is off: the design opened behind the one shown, and the turn goes on with it there.
 const OPENED_IN_BACKGROUND: &str = "Opened behind the shown design: Follow tabs opened by the Assistant is off, so the window \
      keeps showing the design the person is on. Your next commands act on this design in its background tab, where commands \
      that need it on screen (inserting a file, picking in the viewport, ui.screenshot) are \
->>>>>>> nguyenhien
      refused. Ask the person to show this tab, or to turn that setting on, before such a command.";
 
 /// Add `background: true` and its `note` to a `doc.open` reply whose design the Assistant's turn
@@ -3183,25 +3150,18 @@ fn land_now(app: &mut SolveApp, mut running: Running) {
                         let left_out = crate::print_face_ui::left_out_names(app, &made.result)
                             .map(|bodies| tr!(app, "file_load.print_faces_left_out", bodies = &bodies));
                         if made.result.get("read_only").and_then(Value::as_bool) == Some(true) {
-<<<<<<< HEAD
-                            app.set_status(tr!("document.opened_read_only").to_string(), false);
-=======
                             let said = if made.result.get("read_only_on_disk").and_then(Value::as_bool) == Some(true) {
                                 tr!("document.opened_read_only_on_disk")
                             } else {
                                 tr!("document.opened_read_only")
                             };
                             app.set_status(said.to_string(), false);
->>>>>>> nguyenhien
                             if let Some(text) = left_out {
                                 crate::print_face_ui::say_left_out(app, text, false);
                             }
                         } else if let Some(summary) = crate::timeline::import_warning_status(app, &made.result) {
                             app.set_status(summary, false);
-<<<<<<< HEAD
-=======
                             crate::timeline::offer_rebuilt(app, &made.result);
->>>>>>> nguyenhien
                             if let Some(text) = left_out {
                                 crate::print_face_ui::say_left_out(app, text, false);
                             }
@@ -4300,8 +4260,6 @@ M30
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-<<<<<<< HEAD
-=======
     /// A design whose file is read-only on disk (a PDM's checked-in file) opens read-only from a
     /// plain Open and says why; Save then asks for a new file and the read-only file stays byte
     /// for byte (#35308).
@@ -4349,7 +4307,6 @@ M30
         let _ = std::fs::remove_dir_all(&dir);
     }
 
->>>>>>> nguyenhien
     /// A design under a name no format claims (the `.bak` a save keeps) is still read as a design,
     /// so `--read-only` must not open it for writing.
     #[test]
@@ -4577,8 +4534,6 @@ M30
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-<<<<<<< HEAD
-=======
     /// A clean tab whose file became read-only on disk after it opened turns read-only when the
     /// design is opened again, and the reply says the disk is why; asked for read-only, it doesn't
     /// (#35308).
@@ -4619,7 +4574,6 @@ M30
         let _ = std::fs::remove_dir_all(&dir);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn drawing_insert_and_drop_reuse_the_active_sketch_or_create_xy() {
         let mut h = crate::scenario::Harness::new();
@@ -5585,13 +5539,8 @@ M30
             ..Default::default()
         };
         let picture = saved_picture(preview).unwrap().picture;
-<<<<<<< HEAD
-        assert_eq!(picture.size, solidcraft_engine::thumbnail::SIZE);
-        assert!(picture.pixels.iter().any(|p| u16::from(p.r()) > u16::from(p.g()) * 2));
-=======
         assert_eq!(picture.resolution(), solidcraft_engine::thumbnail::SIZE);
         assert!(picture.pixels().iter().any(|p| u16::from(p.r()) > u16::from(p.g()) * 2));
->>>>>>> nguyenhien
     }
 
     #[cfg(not(target_arch = "wasm32"))]

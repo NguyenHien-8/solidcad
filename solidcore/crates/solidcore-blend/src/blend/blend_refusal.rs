@@ -12,11 +12,8 @@
 //! `EndAtSmoothVertex`), and an edge has a blend where it has a blend edge use
 //! ([`edge::blend_edgeuse_or_why`]). No recursion.
 
-<<<<<<< HEAD
-=======
 use std::collections::{HashMap, HashSet};
 
->>>>>>> nguyenhien
 use crate::blend::blend_corner::end::continuing_edges;
 use crate::blend::fillet_executive::p1::{is_radius_supported, SUPPORTED_TOLERANCES};
 use crate::blend::fillet_standard_solver::p1::{FilletLaw, FilletLawKind};
@@ -34,13 +31,9 @@ use crate::topology::edgeuse::p3::{evaluate_binormal, BinormalOptions};
 use crate::topology::{edge, face, vertex, Brep, EdgeId, EdgeuseId, FaceId, VertexId};
 use crate::{EntityRef, Kernel, Result, SolidError};
 
-<<<<<<< HEAD
-pub use crate::error::blend::{BlendRefusal, SetbackTooLongWhy, SetbackTooShortWhy};
-=======
 pub use crate::error::blend::{
     BlendRefusal, SetbackTooLongWhy, SetbackTooShortWhy, SetbackUncertifiedWhy,
 };
->>>>>>> nguyenhien
 pub use crate::topology::edge::NotBlendable;
 
 const OP: &str = "blend::blend_refusal";
@@ -99,8 +92,6 @@ fn runs_on_into(
     Ok(out)
 }
 
-<<<<<<< HEAD
-=======
 struct ChainDsu {
     parent: Vec<usize>,
     size: Vec<usize>,
@@ -164,7 +155,6 @@ impl ChainDsu {
     }
 }
 
->>>>>>> nguyenhien
 /// Which tangent chain among `edges` each of them is on: one number per edge, the same for
 /// two edges exactly when a run of edges of `edges` joins them, each running on into the next
 /// at a vertex as in [`tangent_chain`] (an edge not in `edges` joins nothing). A closed
@@ -178,36 +168,6 @@ pub fn chains_among(
     edges: &[EdgeId],
     tangency: f64,
 ) -> Result<Vec<usize>> {
-<<<<<<< HEAD
-    let mut chains: Vec<usize> = (0..edges.len()).collect();
-    let mut ends = Vec::new();
-    for &e in edges {
-        ends.push([edge::start_vertex(b, e)?, edge::end_vertex(b, e)?]);
-    }
-    for (i, &e) in edges.iter().enumerate() {
-        // only an edge sharing a vertex with another of them can run on into it
-        let meets = |(j, other): (usize, &[Option<VertexId>; 2])| {
-            let mine = ends.get(i).into_iter().flatten().flatten();
-            j != i && mine.into_iter().any(|v| other.contains(&Some(*v)))
-        };
-        if !ends.iter().enumerate().any(meets) {
-            continue;
-        }
-        for (_, f) in runs_on_into(k, b, e, tangency, false)? {
-            let Some(j) = edges.iter().position(|&x| x == f) else {
-                continue;
-            };
-            if let (Some(&keep), Some(&gone)) = (chains.get(i), chains.get(j)) {
-                for c in &mut chains {
-                    if *c == gone {
-                        *c = keep;
-                    }
-                }
-            }
-        }
-    }
-    Ok(chains)
-=======
     let mut dsu = ChainDsu::new(edges.len());
     let mut ends: Vec<[Option<VertexId>; 2]> = Vec::new();
     let mut vertex_counts: HashMap<VertexId, usize> = HashMap::new();
@@ -244,7 +204,6 @@ pub fn chains_among(
         }
     }
     Ok(dsu.finish())
->>>>>>> nguyenhien
 }
 
 /// The tangent chain of `edges`: `edges` (each once, in order), then every edge with a
@@ -273,16 +232,10 @@ pub fn tangent_chain(
         ));
     }
     let mut chain: Vec<EdgeId> = Vec::new();
-<<<<<<< HEAD
-    for &e in edges {
-        b.edge(e)?;
-        if !chain.contains(&e) {
-=======
     let mut seen: HashSet<EdgeId> = HashSet::with_capacity(edges.len());
     for &e in edges {
         b.edge(e)?;
         if seen.insert(e) {
->>>>>>> nguyenhien
             chain.push(e);
         }
     }
@@ -290,12 +243,8 @@ pub fn tangent_chain(
     while let Some(&e) = chain.get(next) {
         next += 1;
         for (_, f) in runs_on_into(k, b, e, tangency, false)? {
-<<<<<<< HEAD
-            if !chain.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
-=======
             if !seen.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
                 seen.insert(f);
->>>>>>> nguyenhien
                 chain.push(f);
             }
         }
@@ -314,16 +263,10 @@ pub fn continuation(
     edges: &[EdgeId],
     tangency: f64,
 ) -> Result<Option<(EdgeId, VertexId, EdgeId)>> {
-<<<<<<< HEAD
-    for &e in edges {
-        for (v, f) in runs_on_into(k, b, e, tangency, true)? {
-            if !edges.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
-=======
     let in_edges: HashSet<EdgeId> = edges.iter().copied().collect();
     for &e in edges {
         for (v, f) in runs_on_into(k, b, e, tangency, true)? {
             if !in_edges.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
->>>>>>> nguyenhien
                 return Ok(Some((e, v, f)));
             }
         }
@@ -373,16 +316,10 @@ pub fn chain_continuation(
             "a tangency angle between 0 and a right angle",
         ));
     }
-<<<<<<< HEAD
-    for &e in edges {
-        for (v, f) in runs_on_into(k, b, e, tangency, false)? {
-            if !edges.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
-=======
     let in_edges: HashSet<EdgeId> = edges.iter().copied().collect();
     for &e in edges {
         for (v, f) in runs_on_into(k, b, e, tangency, false)? {
             if !in_edges.contains(&f) && edge::blend_edgeuse(k, b, f)?.is_some() {
->>>>>>> nguyenhien
                 return Ok(Some((e, v, f)));
             }
         }
@@ -894,8 +831,6 @@ mod tests {
         // Same polygon at r = 2.0 (< 3.3): rejected.
         assert!(!hull_within_wall_band(&k, &contained, &plane, 2.0, 1e-5).unwrap());
     }
-<<<<<<< HEAD
-=======
 
     fn quick_find_reference(len: usize, merges: &[(usize, usize)]) -> Vec<usize> {
         let mut chains: Vec<usize> = (0..len).collect();
@@ -969,5 +904,4 @@ mod tests {
             None
         );
     }
->>>>>>> nguyenhien
 }

@@ -2,14 +2,10 @@
 //! loops (holes), or all of them, are taken away; optionally the outer boundary goes back to
 //! the surface's natural parameter bounds: a free-form surface's own parameter box, and for an
 //! analytic surface (a plane, cylinder, cone, sphere or torus, which has no natural bounds of
-<<<<<<< HEAD
-//! its own, or bounds that go all the way round) the box of the face's own span. The restored
-=======
 //! its own, or bounds that go all the way round) the box of the face's own span. Asked for the
 //! full boundary ([`UntrimOuter::Full`], #34053), a surface of revolution (a cylinder, cone,
 //! sphere or torus) goes past that span to its full turn, and to its poles, wherever it closes
 //! (solidcore's `closed_whole`); a direction that doesn't close keeps the span. The restored
->>>>>>> nguyenhien
 //! boundary runs along the surface's parameter lines.
 //!
 //! SMLib does it (`smlib_untrim_face`): holes are deleted from the face, the outer boundary is
@@ -18,11 +14,7 @@
 //! SMLib's tags: the untrimmed face is the face it was, trimmed differently.
 
 use solidcore_record::Vec3;
-<<<<<<< HEAD
-use solidcraft_smlib::trim::Holes;
-=======
 use solidcraft_smlib::trim::{Holes, Outer};
->>>>>>> nguyenhien
 
 use crate::body::Body;
 use crate::history::{Change, FaceOrigin};
@@ -35,16 +27,6 @@ const MAX_PICKS: usize = 10_000;
 /// The inner loops Untrim takes away (kernel-api's, so a held kernel is asked with them).
 pub use solidcraft_kernel_api::UntrimHoles;
 
-<<<<<<< HEAD
-/// Face `face` of `body` (in its face order) untrimmed: the inner loops `holes` names taken
-/// away and, with `outer`, the outer boundary restored to the surface's natural bounds (an
-/// analytic surface's: the face's own span). The result is a surface body: the untrimmed face on
-/// its own, or, with `in_place` and a surface `body`, the body with that face untrimmed (a
-/// solid's face is always copied out). Its history is over `[body]`: the untrimmed face is the
-/// face it came from, trimmed differently, so it keeps that face's name.
-pub fn untrim(body: &Body, face: usize, holes: UntrimHoles, outer: bool, in_place: bool) -> Result<Body> {
-    body.require_brep("untrim")?;
-=======
 /// What Untrim does with the face's outer boundary (kernel-api's; `true` and `false` convert).
 pub use solidcraft_kernel_api::op_values::UntrimOuter;
 
@@ -59,7 +41,6 @@ pub fn untrim(body: &Body, face: usize, holes: UntrimHoles, outer: impl Into<Unt
     body.require_brep("untrim")?;
     let outer = outer.into();
     let restores = outer != UntrimOuter::Kept;
->>>>>>> nguyenhien
     if let UntrimHoles::At(points) = holes {
         if points.len() > MAX_PICKS {
             return Err(KernelError::Invalid("too many holes picked".into()));
@@ -75,11 +56,7 @@ pub fn untrim(body: &Body, face: usize, holes: UntrimHoles, outer: impl Into<Unt
         UntrimHoles::All => inner > 0,
         UntrimHoles::At(points) => !points.is_empty(),
     };
-<<<<<<< HEAD
-    if !outer && !removes {
-=======
     if !restores && !removes {
->>>>>>> nguyenhien
         return Err(KernelError::Invalid(if inner == 0 {
             "the face has no holes to remove (restore its outer boundary instead)".into()
         } else {
@@ -105,14 +82,11 @@ pub fn untrim(body: &Body, face: usize, holes: UntrimHoles, outer: impl Into<Unt
     // A hole is picked within a twentieth of the body's size of its edges, the face by a point
     // inside it.
     let reach = size * 0.05 + 1e-6;
-<<<<<<< HEAD
-=======
     let outer = match outer {
         UntrimOuter::Kept => Outer::Kept,
         UntrimOuter::Span => Outer::Span,
         UntrimOuter::Full => Outer::Full,
     };
->>>>>>> nguyenhien
     let r = tagged.untrim_face([at.x, at.y, at.z], reach, which, outer, in_place).map_err(|e| match e {
         solidcraft_smlib::Error::NoMatch { .. } => KernelError::Invalid("no hole of the face at a picked point".into()),
         solidcraft_smlib::Error::Unsupported => {
@@ -359,8 +333,6 @@ mod tests {
         assert!(rel(measure(&whole).unwrap().area, want) < 1e-3, "{} vs {want}", measure(&whole).unwrap().area); // (measured on meshes)
     }
 
-<<<<<<< HEAD
-=======
     /// The issue's quarter cylinder (radius 10, angles 0…π/2, height 20: area 100π) with its
     /// outer boundary full: the cylinder closes round its axis, so the face goes all the way
     /// round, its height kept: 2π · 10 · 20 = 400π, on the same cylinder, closed on its seam.
@@ -547,7 +519,6 @@ mod tests {
         ));
     }
 
->>>>>>> nguyenhien
     /// Points that are not finite and too many picks are refused, never panic.
     #[test]
     fn hostile_inputs_are_refused() {

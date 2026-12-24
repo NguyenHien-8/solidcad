@@ -3584,8 +3584,6 @@ fn a_bore_recut_coaxially_at_its_own_radius_keeps_the_block() {
         "volume {got} vs {want}"
     );
 }
-<<<<<<< HEAD
-=======
 
 // ---- two parallel cylinders overlapping by 2e-5 across scales (#35263) ----------------
 
@@ -3749,4 +3747,3 @@ fn a_wedge_whose_side_leaves_a_shared_corner_at_a_shallow_angle_joins_its_plate(
         );
     }
 }
->>>>>>> nguyenhien

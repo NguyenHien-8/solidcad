@@ -798,13 +798,6 @@ impl Surface {
         // These stored variants own no nested geometry when no definition is retained.
         // Preserve the depth-limit error
         // through the general walker, but avoid its stack allocation for leaves.
-<<<<<<< HEAD
-        if initial_depth <= MAX_GEOMETRY_NESTING
-            && self.definition.is_none()
-            && matches!(&self.kind, SurfaceKind::BSpline(_) | SurfaceKind::Plane(_))
-        {
-            return Ok(());
-=======
         if initial_depth <= MAX_GEOMETRY_NESTING && self.definition.is_none() {
             use crate::curve::curve::CurveKind;
             let is_leaf_curve = |c: &Curve| {
@@ -835,7 +828,6 @@ impl Surface {
             if is_shallow_leaf {
                 return Ok(());
             }
->>>>>>> nguyenhien
         }
         check_geometry_nesting(
             NestedGeometry::Surface(self),
@@ -1138,10 +1130,7 @@ impl Surface {
                 base: s.base().clone_for_evaluation(depth + 1)?,
                 radius: s.radius,
                 inside_out: s.inside_out,
-<<<<<<< HEAD
-=======
                 latitude_from_axis: s.latitude_from_axis,
->>>>>>> nguyenhien
             })),
             SurfaceKind::Torus(s) => SurfaceKind::Torus(Box::new(Torus {
                 base: s.base().clone_for_evaluation(depth + 1)?,
@@ -2829,8 +2818,6 @@ impl Surface {
         })
     }
 
-<<<<<<< HEAD
-=======
     /// Zero-allocation upper-triangular evaluation (`D[i][j]` for `i + j <= order`,
     /// `order <= 3`, `flags.only_upper_half == true`), returning `Ok(true)` when filled
     /// directly on the stack and `Ok(false)` when the caller should fall back to
@@ -3042,7 +3029,6 @@ impl Surface {
         }
     }
 
->>>>>>> nguyenhien
     /// The point at `uv` (`EvaluatePoint`).
     ///
     /// # Errors
@@ -5604,26 +5590,12 @@ fn join_touching_loops(
         return Err(bad());
     }
 
-<<<<<<< HEAD
-    // where a curve starts as its loop runs it
-    let start = |(index, orient): (usize, OrientType)| -> Result<Point3> {
-        let c = curves.get(index).ok_or_else(bad)?;
-        let ivl = c.natural_interval();
-        let t = if orient == OrientType::Same {
-            ivl.min()
-        } else {
-            ivl.max()
-        };
-        c.evaluate_point(k, t)
-    };
-=======
     // where a curve starts as its loop runs it: evaluated once, on its first use by the
     // search below (not upstream, which evaluates it again for every pair of loops)
     let mut starts = JoinStarts::new(curves.len());
     // (not upstream) loops whose starts lie farther apart than the tolerance cannot touch:
     // their pairs are passed over without comparing their starts (see `JoinStarts`)
     let skip_tol = join_skip_tolerance(tol_3d);
->>>>>>> nguyenhien
 
     let mut joined = false;
     // every join removes a loop, so a set joins at most its loop count less one times
@@ -5632,14 +5604,6 @@ fn join_touching_loops(
         while found {
             found = false;
             let mut join = None;
-<<<<<<< HEAD
-            'search: for (aa, loop_a) in set.iter().enumerate() {
-                for (bb, loop_b) in set.iter().enumerate().skip(aa + 1) {
-                    for (ia, &curve_a) in loop_a.iter().enumerate() {
-                        let a = start(curve_a)?;
-                        for (ib, &curve_b) in loop_b.iter().enumerate() {
-                            if a.distance(start(curve_b)?) >= tol_3d {
-=======
             // each loop's box of starts, once all of them are known (reset after a join)
             let mut boxes: Vec<Option<LoopStartBox>> = vec![None; set.len()];
             'search: for (aa, loop_a) in set.iter().enumerate() {
@@ -5657,7 +5621,6 @@ fn join_touching_loops(
                         let a = starts.start(k, curves, curve_a, bad)?;
                         for (ib, &curve_b) in loop_b.iter().enumerate() {
                             if a.distance(starts.start(k, curves, curve_b, bad)?) >= tol_3d {
->>>>>>> nguyenhien
                                 continue;
                             }
                             join = Some((aa, bb, ia, ib));
@@ -5701,8 +5664,6 @@ fn join_touching_loops(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream: the starts [`join_touching_loops`] compares, each curve's start (as its
 /// loop runs it) evaluated once, on its first use. The search walks its pairs in upstream's
 /// order and evaluates a start where upstream first does, so it evaluates the same curves in
@@ -5829,7 +5790,6 @@ impl JoinStarts {
     }
 }
 
->>>>>>> nguyenhien
 // ---- generic evaluation interface --------------------------------------------------------
 
 /// The `SmSurface` virtuals that code generic over a surface type calls (implemented
@@ -5894,23 +5854,12 @@ pub trait SurfaceEvaluate {
     ) -> Result<Vec<Vec<Vec3>>>;
 
     /// Not upstream: the point, `S_u` and `S_v` of [`SurfaceEvaluate::evaluate`] to `(1, 1)`
-<<<<<<< HEAD
-    /// when the surface gives them without its arrays ([`Surface::plane_first_partials`]);
-    /// `None` makes the caller evaluate.
-=======
     /// (`only_upper_half = true`, `non_zero_tangents = true`) when the surface gives them
     /// without its arrays; `None` makes the caller evaluate.
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
     /// Those of the evaluation.
-<<<<<<< HEAD
-    fn first_partials(&self, _k: &Kernel, _uv: Point2) -> Result<Option<[Vec3; 3]>> {
-        Ok(None)
-    }
-
-=======
     fn first_partials(
         &self,
         _k: &Kernel,
@@ -5954,7 +5903,6 @@ pub trait SurfaceEvaluate {
         Ok(false)
     }
 
->>>>>>> nguyenhien
     /// `EvaluatePoint`.
     ///
     /// # Errors
@@ -6095,10 +6043,6 @@ impl SurfaceEvaluate for Surface {
         Self::evaluate(self, k, uv, highest_u_deriv, highest_v_deriv, flags)
     }
 
-<<<<<<< HEAD
-    fn first_partials(&self, k: &Kernel, uv: Point2) -> Result<Option<[Vec3; 3]>> {
-        self.plane_first_partials(k, uv)
-=======
     fn first_partials(
         &self,
         k: &Kernel,
@@ -6130,7 +6074,6 @@ impl SurfaceEvaluate for Surface {
         out: &mut [[Vec3; 4]; 4],
     ) -> Result<bool> {
         Self::evaluate_upper_into(self, k, uv, order, flags, out)
->>>>>>> nguyenhien
     }
 
     fn evaluate_point(&self, k: &Kernel, uv: Point2) -> Result<Point3> {
@@ -6261,8 +6204,6 @@ impl SurfaceEvaluate for BSplineSurface {
         Self::evaluate(self, uv, highest_u_deriv, highest_v_deriv, flags)
     }
 
-<<<<<<< HEAD
-=======
     fn evaluate_upper_into(
         &self,
         _k: &Kernel,
@@ -6303,7 +6244,6 @@ impl SurfaceEvaluate for BSplineSurface {
         Ok(true)
     }
 
->>>>>>> nguyenhien
     fn evaluate_point(&self, _k: &Kernel, uv: Point2) -> Result<Point3> {
         Self::evaluate_point(self, uv)
     }
@@ -6961,8 +6901,6 @@ impl<'s> SurfaceEval<'s> {
             only_upper_half: true,
             non_zero_tangents: self.non_zero_tangents,
         };
-<<<<<<< HEAD
-=======
         let mut fast = [[Vec3::ZERO; 3]; 3];
         if matches!(
             surface.second_partials_fast_into(
@@ -6985,7 +6923,6 @@ impl<'s> SurfaceEval<'s> {
             self.uv_set = true;
             return Ok(());
         }
->>>>>>> nguyenhien
         let (status, derivs) = eval_second_derivatives_with_output(k, surface, self.uv, flags);
         // Upstream Evaluate writes this array even when zero-tangent correction
         // ultimately fails. Its accessors still read the partially written values.
@@ -7702,10 +7639,7 @@ impl DerivSurfDefinition<'_> {
                 deriv_surfs: Some([None, None]),
                 degree,
                 section_params: None,
-<<<<<<< HEAD
-=======
                 homogeneous_spacing: false,
->>>>>>> nguyenhien
             },
         )
     }
@@ -11825,8 +11759,6 @@ mod order_dependence_tests {
         }
         assert!(failures.is_empty(), "{failures:#?}");
     }
-<<<<<<< HEAD
-=======
 
     /// `join_touching_loops` before its starts were memoized and its loops boxed: every pair
     /// of loops compares every pair of starts, each evaluated again.
@@ -12206,5 +12138,4 @@ mod order_dependence_tests {
             v2 / s2
         );
     }
->>>>>>> nguyenhien
 }

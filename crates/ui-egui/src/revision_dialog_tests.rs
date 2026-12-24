@@ -62,11 +62,7 @@ fn add_revision_adds_the_row_and_remembers_drawn() {
 }
 
 /// Revision Table on Drawing Parts puts the drawing's revision table on the sheet shown, at its
-<<<<<<< HEAD
-/// bottom left, in one click; Esc closes Add Drawing Revision with nothing added.
-=======
 /// bottom left, with its first row, in one click; Esc closes Add Drawing Revision with nothing added.
->>>>>>> nguyenhien
 #[test]
 fn revision_table_goes_on_the_sheet_and_esc_closes_the_window() {
     let mut h = drawing();
@@ -81,9 +77,6 @@ fn revision_table_goes_on_the_sheet_and_esc_closes_the_window() {
     h.step(&json!({"key": "Escape"})).unwrap();
     h.frames(2);
     assert!(h.app.revision_dialog.is_none(), "Esc closes the window");
-<<<<<<< HEAD
-    assert_eq!(rows(&mut h).as_array().map(Vec::len), Some(0));
-=======
     assert_eq!(rows(&mut h).as_array().map(Vec::len), Some(1), "the table's first row, and none from the window");
 }
 
@@ -146,7 +139,6 @@ fn the_windows_date_is_picked_from_a_calendar() {
     let want = date_for(solidcraft_ui_text::system_locale().as_deref(), Date { year: 2026, month: 12, day: 24 });
     assert_eq!(h.app.revision_dialog.as_ref().map(|w| w.date.clone()), Some(want));
     assert!(crate::scenario::handle_at("calendar:revision_date:day:24").is_none(), "the pick closes the calendar");
->>>>>>> nguyenhien
 }
 
 /// The window belongs to the drawing it was opened on: while another design or drawing is shown it

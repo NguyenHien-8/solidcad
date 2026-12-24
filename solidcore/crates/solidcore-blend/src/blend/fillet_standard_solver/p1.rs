@@ -1579,13 +1579,9 @@ impl ConstantDistanceFs {
     /// appended, and `surface2_index` becomes the old guess count. Then always:
     /// the radius is nonnegative, bounded above by `10 L` for a chord and free to
     /// take any finite value for equal setbacks. A `false` periodicity is appended
-<<<<<<< HEAD
-    /// and the initial radius `L sqrt(2) / 2` sets both offsets (with orientations).
-=======
     /// and the initial radius (`L sqrt(2) / 2`, or the local station offset from the
     /// base normals at `(uv0, uv1)` when station-wise setbacks are active) sets both
     /// offsets (with orientations).
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -1654,9 +1650,6 @@ impl ConstantDistanceFs {
         *interval_mut(intervals, add(surface2_index, 2, OP)?, OP)? =
             Extent1d::from_min_max(0.0, upper);
         periodicities.push(false);
-<<<<<<< HEAD
-        let approx_radius = self.distance * 2.0_f64.sqrt() / 2.0;
-=======
         let mut approx_radius = self.distance * 2.0_f64.sqrt() / 2.0;
         if let Some(setbacks) = self.solver.station_setbacks() {
             let uv0_idx = if rail_index == 0 {
@@ -1697,7 +1690,6 @@ impl ConstantDistanceFs {
                 }
             }
         }
->>>>>>> nguyenhien
         self.solver.set_offsets(approx_radius)?;
 
         guess_t.push(approx_radius);
@@ -3106,13 +3098,9 @@ impl ArcCounts {
 /// its weights were 1 where theirs are `cos(a/4)`, and the skin's weights swung between
 /// them (a variable round that ends in a point was 3.4e-4 off its balls, 8.1e-5 with
 /// the circle's).
-<<<<<<< HEAD
-fn collapse_point_sections(sections: &mut [BSplineCurve], params: &[f64]) -> Result<()> {
-=======
 /// Returns whether a point was replaced.
 fn collapse_point_sections(sections: &mut [BSplineCurve], params: &[f64]) -> Result<bool> {
     let mut collapsed = false;
->>>>>>> nguyenhien
     let is_circle = |c: &BSplineCurve| ArcCounts::arcs_of(c).map(|n| n.is_some());
     for i in 0..sections.len() {
         let Some(section) = sections.get(i) else {
@@ -3142,8 +3130,6 @@ fn collapse_point_sections(sections: &mut [BSplineCurve], params: &[f64]) -> Res
         }
         if let Some(slot) = sections.get_mut(i) {
             *slot = circle;
-<<<<<<< HEAD
-=======
             collapsed = true;
         }
     }
@@ -3181,7 +3167,6 @@ fn smooth_two_arc_sections(k: &Kernel, sections: &mut [BSplineCurve]) -> Result<
         for i in 1..4 {
             let (point, _) = section.control_point(form, i)?;
             section.set_control_point(form, i, point, w * w)?;
->>>>>>> nguyenhien
         }
     }
     Ok(())
@@ -3691,10 +3676,6 @@ impl CircularCrossSectionFsg {
         }
 
         // a point section takes the nearest circle's arcs and weights (WR-711)
-<<<<<<< HEAD
-        if arcs.on {
-            collapse_point_sections(&mut sections, &params)?;
-=======
         if arcs.on
             && collapse_point_sections(&mut sections, &params)?
             && arcs.most == 2
@@ -3703,7 +3684,6 @@ impl CircularCrossSectionFsg {
             && !self.complement
         {
             smooth_two_arc_sections(k, &mut sections)?;
->>>>>>> nguyenhien
         }
 
         // when surface can be constructed as a ruled surface (linear center and rail curves)
@@ -3799,10 +3779,7 @@ impl CircularCrossSectionFsg {
             deriv_surfs: Some([d0.as_ref(), d1.as_ref()]),
             degree: 3,
             section_params: None,
-<<<<<<< HEAD
-=======
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         };
         let fillet_surface = BSplineSurface::create_skinned_surface(k, &sections, opts)?;
 
@@ -3886,10 +3863,6 @@ impl CircularCrossSectionFsg {
                 v2 = p2 - cent;
             }
 
-<<<<<<< HEAD
-            // when railCurve samplePoints are close together - make a degenerate cross section curve
-            if p1.distance(p2) < approx_tol_3d {
-=======
             // when railCurve samplePoints are close together - make a degenerate cross section curve.
             // Not upstream (T-7758): exact arcs are skinned with the rails, which must meet each
             // section's ends to `MODEL_TOL`; a point section at the first rail's point misses the
@@ -3901,7 +3874,6 @@ impl CircularCrossSectionFsg {
             if gap < approx_tol_3d
                 && (gap <= crate::nurbs::math::MODEL_TOL || self.approximate_arcs)
             {
->>>>>>> nguyenhien
                 if kkk == 0 {
                     // Create Degenerate Point curve for each dT value on Rail1
                     let arc = BSplineCurve::create_point_curve(p1)?; /* parameterized from 0 to 1 */
@@ -4192,8 +4164,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn a_cancelled_runout_stops_before_reading_any_sections() {
         use crate::kernel::CancelToken;
@@ -4244,7 +4214,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A closed skin over a ring whose rails close C1 (the section's end legs are equal), its
     /// interior column at `v = 1/2` with its first interior point moved off by `off`: six rows,
     /// cubic in `u` on equal end spans, three columns.
@@ -5066,8 +5035,6 @@ mod tests {
             "whole-span Bernstein bound must accept a cubic proved within tol everywhere"
         );
     }
-<<<<<<< HEAD
-=======
 
     /// For a station-wise chamfer (`station_setbacks`), [`ConstantDistanceFs::load_initial_values`]
     /// seeds the radius unknown from the local base normals at `(uv0, uv1)` instead of the
@@ -5151,5 +5118,4 @@ mod tests {
             expected_r
         );
     }
->>>>>>> nguyenhien
 }

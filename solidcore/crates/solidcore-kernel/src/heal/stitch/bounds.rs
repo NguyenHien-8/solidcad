@@ -1597,8 +1597,6 @@ const CENTRED_CELLS: u32 = 32;
 const CENTRED_BUDGET: usize = 4096;
 const CENTRED_DEPTH: u32 = 24;
 
-<<<<<<< HEAD
-=======
 /// Whether [`centred`] stops halving a cell whose derivative term is within the rounding
 /// of the difference at its middle. The bound always does ([`curves`]); the tests also
 /// halve such cells on, as the bound did before, to compare the two.
@@ -1609,7 +1607,6 @@ enum Halving {
     PastRounding,
 }
 
->>>>>>> nguyenhien
 /// One curve of [`centred`]'s pair, ready to be enclosed on each of its cells. A spline
 /// (a curve [`curve_box`] and [`curve_rate`] enclose through [`spline_box`] and
 /// [`spline_rate`]) is checked by [`validate`] and has its data taken once, not again in
@@ -1671,14 +1668,6 @@ impl<'a> Celled<'a> {
 /// and the plain difference of the cell's boxes, so it is never worse than the cell
 /// enclosure. Cells are refined level by level, in a fixed order (the result is
 /// deterministic and the loop bounded): a cell whose derivative term is not small
-<<<<<<< HEAD
-/// against its bound and whose bound exceeds every accepted one is halved, while the
-/// cells enclosed stay within [`CENTRED_BUDGET`] and the halvings within
-/// [`CENTRED_DEPTH`]; every cell's bound is valid whether or not it is halved, so the
-/// largest bound of the cells kept is the result. A cell where either rate is not
-/// enclosed (a curve without one, or one discontinuous there) takes the plain bound and
-/// is halved like any other.
-=======
 /// against its bound, nor within the rounding of the difference at its middle (halving
 /// shrinks the derivative term but leaves that rounding, so where the curves agree to
 /// rounding no halving lowers the bound by more than the derivative term), and whose
@@ -1691,7 +1680,6 @@ impl<'a> Celled<'a> {
 /// is halved like any other. A cell whose bound is at most `enough` is not halved: a result
 /// of at most `enough` is a bound that halving might lower, one past `enough` is the same as
 /// without it, as long as the budget lasts.
->>>>>>> nguyenhien
 fn centred(
     first: &Curve,
     a: [f64; 2],
@@ -1699,12 +1687,8 @@ fn centred(
     second: &Curve,
     b: [f64; 2],
     br: Ivl,
-<<<<<<< HEAD
-) -> Result<f64> {
-=======
     (halving, enough): (Halving, f64),
 ) -> Result<(f64, usize)> {
->>>>>>> nguyenhien
     let mapped = |range: [f64; 2], s: Ivl, clip: Ivl| {
         let x = Ivl::from(range[0]) * (Ivl::from(1.0) - s) + Ivl::from(range[1]) * s;
         // Clip only the rounding spill of the affine parameter map.
@@ -1732,12 +1716,6 @@ fn centred(
         let w = ((Ivl::from(sp) + Ivl::from(sq)) * Ivl::from(2.0)).hi;
         let centred: Box3 =
             core::array::from_fn(|i| axis(gm, i) + axis(slope, i) + Ivl::new(-w, w));
-<<<<<<< HEAD
-        Ok(match (norm(slope), norm(centred)) {
-            (Ok(spread), Ok(centred)) => {
-                let bound = plain.min(centred);
-                (bound, spread <= 1.0e-3 * bound)
-=======
         // The rounding of the difference at the middle: a point's enclosure, as wide on
         // every half as on the cell, so halving cannot take it out of the bound.
         let rounding = (0..3)
@@ -1750,7 +1728,6 @@ fn centred(
                     && rounding.is_finite()
                     && spread <= rounding;
                 (bound, spread <= 1.0e-3 * bound || settled)
->>>>>>> nguyenhien
             }
             _ => (plain, false),
         })
@@ -1772,11 +1749,7 @@ fn centred(
             used += 1;
             let (bound, small) = cell(s0, s1)?;
             let m = 0.5 * (s0 + s1);
-<<<<<<< HEAD
-            if small || level == CENTRED_DEPTH || !(s0 < m && m < s1) {
-=======
             if small || bound <= enough || level == CENTRED_DEPTH || !(s0 < m && m < s1) {
->>>>>>> nguyenhien
                 upper = upper.max(bound);
             } else {
                 split.push((s0, m, s1, bound));
@@ -1798,17 +1771,11 @@ fn centred(
             break;
         }
     }
-<<<<<<< HEAD
-    Ok(upper)
-=======
     Ok((upper, used))
->>>>>>> nguyenhien
 }
 
 /// Bounds both directed curve gaps under the stated endpoint correspondence.
 pub(crate) fn curves(first: &Curve, a: [f64; 2], second: &Curve, b: [f64; 2]) -> Result<f64> {
-<<<<<<< HEAD
-=======
     curves_within(first, a, second, b, f64::NEG_INFINITY)
 }
 
@@ -1821,7 +1788,6 @@ pub(crate) fn curves_within(
     b: [f64; 2],
     enough: f64,
 ) -> Result<f64> {
->>>>>>> nguyenhien
     let ar = checked_range(a)?;
     let br = checked_range(b)?;
     // With a common positive rational basis the difference is a convex combination
@@ -1895,12 +1861,8 @@ pub(crate) fn curves_within(
             )
         })
     {
-<<<<<<< HEAD
-        return centred(first, a, ar, second, b, br);
-=======
         let stop = (Halving::StopsAtRounding, enough);
         return centred(first, a, ar, second, b, br, stop).map(|(u, _)| u);
->>>>>>> nguyenhien
     }
     // Affine curves attain the maximum norm of their difference at an endpoint.
     // Otherwise enclose every parameter cell, never only its sample stations.
@@ -2075,8 +2037,6 @@ mod tests {
         assert!(reads <= 6, "{reads} whole-spline reads");
     }
 
-<<<<<<< HEAD
-=======
     /// [`centred`]'s bound of `first` over `a` against `second` over `b` and the cells it
     /// enclosed, halving as `halving` says. With the rounding stop the bound is also
     /// [`curves`]'s for the pair, which dispatches it to [`centred`].
@@ -2204,7 +2164,6 @@ mod tests {
         assert_eq!(past_cells, all);
     }
 
->>>>>>> nguyenhien
     fn cp(x: f64, y: f64, w: f64) -> CPoint {
         CPoint { x, y, z: 0.0, w }
     }

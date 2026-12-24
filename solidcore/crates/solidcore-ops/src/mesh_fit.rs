@@ -108,12 +108,8 @@ pub fn repair_mesh(
     let stopped = || crate::cancel::is_cancelled() || stop();
     let repaired = repair::repair(&points, triangles, &stopped).map_err(|error| match error {
         RepairError::Cancelled => Error::Cancelled,
-<<<<<<< HEAD
-        other => Error::Mesh(other.to_string().into()),
-=======
         RepairError::Limit => Error::Mesh(limit_refusal(triangles.len()).into()),
         invalid @ RepairError::Invalid => Error::Mesh(invalid.to_string().into()),
->>>>>>> nguyenhien
     })?;
     let (points, triangles) = repaired.mesh.into_parts();
     Ok(MeshRepair {
@@ -126,8 +122,6 @@ pub fn repair_mesh(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// What the repair's [`RepairError::Limit`] means for a mesh of `triangles` (#36058): more
 /// triangles than [`repair::MOST_TRIANGLES`], with the size conversion takes after it (counted on
 /// the repaired mesh, which gains triangles where holes are filled, so the source must stay under
@@ -154,7 +148,6 @@ fn limit_refusal(triangles: usize) -> String {
     }
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -320,8 +313,6 @@ mod tests {
             ));
         }
     }
-<<<<<<< HEAD
-=======
 
     /// #36058: a mesh past the repair's size is refused with its count, the repair's limit and
     /// the size to reduce it under (conversion's, the smaller), not "the mesh is too large to
@@ -388,5 +379,4 @@ mod tests {
         }
         assert!(!refused.contains("holes too large"), "{refused}");
     }
->>>>>>> nguyenhien
 }

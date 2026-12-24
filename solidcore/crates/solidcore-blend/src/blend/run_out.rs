@@ -17,14 +17,9 @@
 //! their sections' reaches of each other get no plan: their prisms would cut into each other's
 //! band, which the blend executives settle and the prisms do not. Two edges on one line between
 //! faces in the same two planes, at one size, carry one prism and are planned
-<<<<<<< HEAD
-//! (tangency-labs/solidcraft#12316); where their pieces of it meet, the application finds the
-//! second's band already cut and refuses.
-=======
 //! (tangency-labs/solidcraft#12316). One connected piece can cover several picked spans.
 //! A bore or a rib can also connect the piece to unpicked spans. Keep the extension
 //! on a side only if all of them remain sharp ([`RunLimits::preserves_stops`]).
->>>>>>> nguyenhien
 //!
 //! [`plan_past_swallowed_edges`] plans a convex chain whose mitred bands swallow a short edge of
 //! it, the prisms cut together from the part as it was ([`RunOut::cut_together`]): the mitre of
@@ -44,23 +39,15 @@
 //! tangency-labs/solidcraft#22821).
 
 use crate::blend::carried_face::{face_normal_at, plane_normal};
-<<<<<<< HEAD
-use crate::blend::straight_wedge::{straight_wedge, StraightWedge};
-=======
 use crate::blend::fillet_solver::p5::is_concave_edge;
 use crate::blend::straight_wedge::{straight_along, straight_wedge, StraightWedge};
->>>>>>> nguyenhien
 use crate::error::SolidError;
 use crate::eval::Frame;
 use crate::geom::tol::{brep_approx_tol_3d, brep_zone_tol_3d, SmallTopoType};
 use crate::math::det;
 use crate::math::Vec2;
 use crate::math::EFF_ZERO;
-<<<<<<< HEAD
-use crate::prism::profile::{halves, point_of, Region2, H2};
-=======
 use crate::prism::profile::{halves, height, point_of, Region2, H2};
->>>>>>> nguyenhien
 use crate::prism::sheet::planar_face_regions;
 use crate::query::api_queries::face_bounding_box;
 use crate::query::brep::{calculate_bounding_box, BoundingBoxOptions};
@@ -108,13 +95,10 @@ pub enum RunOutSection {
         /// face at `t0`.
         behind: [[f64; 2]; 3],
     },
-<<<<<<< HEAD
-=======
     /// A chamfer's section rolled past a narrow face beside its edge and trimmed at the floor
     /// across its far edge ([`crate::blend::rim_run_out`]): the edge, the contact on the kept
     /// face, where the chamfer's line meets the floor's line, and the far edge, counterclockwise.
     Quad([[f64; 2]; 4]),
->>>>>>> nguyenhien
     /// A round's section past a narrow face beside its edge ([`plan_past_narrow_side`]): the arc
     /// of `radius` about `centre` from `start` through `sweep` (radians), then the lines through
     /// the first `lines` points of `then`, back to the arc's start. The loop holds the corner
@@ -141,15 +125,11 @@ pub enum RunOutSection {
     },
 }
 
-<<<<<<< HEAD
-/// One edge's run-out.
-=======
 /// One edge's run-out. Obtain it from [`plan`], [`plan_past_narrow_ends`],
 /// [`plan_past_swallowed_edges`] or [`plan_past_narrow_side`]:
 /// the end limits depend on both the body's edges and the full selection.
 /// The private limits prevent construction by struct literal or struct update.
 /// Call the planner again when the selection or the body changes.
->>>>>>> nguyenhien
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RunOut {
     /// The section's plane's origin: the edge's start.
@@ -161,14 +141,6 @@ pub struct RunOut {
     pub y: Vec3,
     /// The section.
     pub section: RunOutSection,
-<<<<<<< HEAD
-    /// Where the prism starts along x × y from the origin: before the edge's start by more
-    /// than the part's size.
-    pub from: f64,
-    /// Where the prism ends along x × y from the origin: past the edge's end by more than the
-    /// part's size.
-    pub to: f64,
-=======
     /// Start of the full prism along x × y from the origin, before the part.
     pub from: f64,
     /// End of the full prism along x × y from the origin, past the part.
@@ -185,7 +157,6 @@ pub struct RunOut {
     picks: [f64; 2],
     /// Whether a preceding pick can carry the same section through to this edge.
     pub shared: bool,
->>>>>>> nguyenhien
     /// A point within the section at the edge's middle, halfway from the edge to the blend's
     /// face: the pieces holding it are the blend's.
     pub inside: Point3,
@@ -200,12 +171,9 @@ pub struct RunOut {
     /// How far the section reaches from the edge along each face: how far a concave edge's
     /// faces are moved out to back its fill.
     pub reach: f64,
-<<<<<<< HEAD
-=======
     /// How far in from the edge the blend's band runs on each of the edge's faces; `None` for a
     /// face narrower than the band ([`plan_past_narrow_side`]).
     pub bands: [Option<f64>; 2],
->>>>>>> nguyenhien
     /// The tolerance the points are found within: a billionth of the part's size.
     pub tolerance: f64,
     /// Whether the edge is one of a convex chain whose mitred bands swallow an edge of it
@@ -213,8 +181,6 @@ pub struct RunOut {
     /// as it was before any of them is cut, and all are cut, so a piece a neighbour's cut took
     /// part of is still the blend's.
     pub cut_together: bool,
-<<<<<<< HEAD
-=======
     /// Where set, the edge is a whole circle about this axis ([`crate::blend::rim_run_out`]):
     /// the section is turned a whole turn about it, not carried along the edge's line, and
     /// [`RunOut::from`] and [`RunOut::to`] are not read.
@@ -414,7 +380,6 @@ pub fn regions_in_plane(
         }
     }
     Ok(planar_face_regions(k, b, frame, tolerance, |f, _| Ok(there.contains(&f)))?.regions)
->>>>>>> nguyenhien
 }
 
 /// A slab of the part behind one of a concave edge's faces, square to that face's outward
@@ -460,11 +425,7 @@ impl RunOut {
             RunOutSection::Triangle(corners) => corners[2],
             RunOutSection::Round { t1, .. } => t1,
             // only convex edges are planned past a narrow side
-<<<<<<< HEAD
-            RunOutSection::PastSide { .. } => return Vec::new(),
-=======
             RunOutSection::PastSide { .. } | RunOutSection::Quad(_) => return Vec::new(),
->>>>>>> nguyenhien
         };
         let Some((_, t2)) = (self.x * second[0] + self.y * second[1]).length_and_unit() else {
             return Vec::new();
@@ -596,17 +557,6 @@ pub fn plan_past_narrow_ends(
 /// neighbours' bands meet each other across it, which the corners of a chain do not build. As
 /// with any mitre, the blend is still what the prisms take off together: the part less the pieces
 /// of every edge's prism, found in the part as it was. That is decided here from the lines alone,
-<<<<<<< HEAD
-/// before anything is built, in the frame of the shared face's plane.
-///
-/// A plan is made only where that construction is the Mitre's: every edge is straight between
-/// flat faces and convex, with only convex edges at its ends ([`straight_wedge`]); its band lies on
-/// its own two faces ([`band_on_its_faces`]); no vertex has all its edges picked (a corner the
-/// blend closes with a ball or a setback, not a mitre), and no face either (a polygon the bands
-/// can take whole, which the executives size); and two edges whose lines come within
-/// their sections' reaches of each other are joined through picked edges meeting at vertices
-/// (one chain), unless they carry one prism ([`one_prism`]).
-=======
 /// before anything is built, in the frame of the shared face's plane. Likewise two parallel
 /// edges of a flat strip whose bands into it together reach past its width
 /// ([`swallowed_strips`]): the strip is swallowed and the two blends meet each other in a crease
@@ -621,7 +571,6 @@ pub fn plan_past_narrow_ends(
 /// can take whole, which the executives size); and two edges whose lines come within
 /// their sections' reaches of each other are joined through picked edges meeting at vertices
 /// (one chain) or share a swallowed strip, unless they carry one prism ([`one_prism`]).
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// The kernel's errors from the wedges, the topology walks and the bounding box.
@@ -632,11 +581,7 @@ pub fn plan_past_swallowed_edges(
     kind: RunOutKind,
     each: &[f64],
 ) -> Result<Option<Vec<RunOut>>> {
-<<<<<<< HEAD
-    if edges.len() < 3 || edges.len() != each.len() {
-=======
     if edges.len() < 2 || edges.len() != each.len() {
->>>>>>> nguyenhien
         return Ok(None);
     }
     let size = calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?
@@ -660,13 +605,6 @@ pub fn plan_past_swallowed_edges(
         };
         plans.push(p);
     }
-<<<<<<< HEAD
-    if !swallows(&wedges, &plans, tolerance) {
-        return Ok(None);
-    }
-    for (w, p) in wedges.iter().zip(&plans) {
-        if !band_on_its_faces(k, b, w, p.reach, tolerance)? {
-=======
     let strips = swallowed_strips(&wedges, &plans, tolerance);
     if !swallows(&wedges, &plans, tolerance) && strips.is_empty() {
         return Ok(None);
@@ -680,7 +618,6 @@ pub fn plan_past_swallowed_edges(
             .map(|&(_, _, f)| f)
             .collect();
         if !band_on_its_faces(k, b, w, p.reach, tolerance, &skip)? {
->>>>>>> nguyenhien
             return Ok(None);
         }
         for v in w.vertices {
@@ -709,23 +646,12 @@ pub fn plan_past_swallowed_edges(
             if apart <= pa.reach + pc.reach + tolerance
                 && !one_prism([a, c], [da, dc], apart, tolerance)
                 && chain.get(i) != chain.get(j)
-<<<<<<< HEAD
-=======
                 && !strips.iter().any(|&(x, y, _)| (x, y) == (i, j))
->>>>>>> nguyenhien
             {
                 return Ok(None);
             }
         }
     }
-<<<<<<< HEAD
-    for p in &mut plans {
-        p.cut_together = true;
-    }
-    Ok(Some(plans))
-}
-
-=======
     for ((p, w), &section) in plans.iter_mut().zip(&wedges).zip(each) {
         // The chain exemption above allows different sections even on
         // one line. Each must leave the other's span for its own cut.
@@ -909,7 +835,6 @@ fn onto_faces_beyond(
     Ok(Some(p))
 }
 
->>>>>>> nguyenhien
 /// Whether the band of one of `wedges` (planned as `plans`) is swallowed by its neighbours'
 /// ([`plan_past_swallowed_edges`]): on a face it shares with a picked edge at each of its ends,
 /// its band's line crosses the start neighbour's later along it, by more than `tolerance`, than
@@ -942,8 +867,6 @@ fn swallows(wedges: &[StraightWedge], plans: &[RunOut], tolerance: f64) -> bool 
     false
 }
 
-<<<<<<< HEAD
-=======
 /// The flat faces two of `wedges` (planned as `plans`) share whose bands on it overlap
 /// ([`plan_past_swallowed_edges`]): the two edges parallel, the face a strip between them as wide
 /// as their lines lie apart, and the bands' reaches into it together more than that by more than
@@ -978,7 +901,6 @@ fn swallowed_strips(
     strips
 }
 
->>>>>>> nguyenhien
 /// Where along the line through `p` along unit `u` it crosses the line through `q` along `v`,
 /// both in the plane of unit normal `n`: the distance from `p`, or `None` for lines too near
 /// parallel to cross.
@@ -1049,30 +971,22 @@ fn chains(wedges: &[StraightWedge]) -> Vec<usize> {
 /// edge leaves the narrow face only there (`keep_edges`), or the arc meets the floor's plane
 /// before the narrow face's line; and no two edges' sections come near each other.
 ///
-<<<<<<< HEAD
-=======
 /// With `rims`, a lone whole circular edge (a rim) is planned by
 /// [`crate::blend::rim_run_out::plan_past_narrow_side`] instead; without it a rim gets no
 /// plan. A caller that tries this plan before the executives passes `false`: the executives'
 /// own result for a rim (a chamfer carried on as #27668's shelf, say) stands, and the rim's
 /// plan is made only once they have refused it.
 ///
->>>>>>> nguyenhien
 /// # Errors
 /// The kernel's errors from the wedges, the topology walks and the bounding box.
 pub fn plan_past_narrow_side(
     k: &Kernel,
     b: &mut Brep,
     edges: &[EdgeId],
-<<<<<<< HEAD
-    each: &[f64],
-    keep_edges: bool,
-=======
     kind: RunOutKind,
     each: &[f64],
     keep_edges: bool,
     rims: bool,
->>>>>>> nguyenhien
 ) -> Result<Option<Vec<RunOut>>> {
     if edges.is_empty() || edges.len() != each.len() {
         return Ok(None);
@@ -1088,17 +1002,6 @@ pub fn plan_past_narrow_side(
     let mut plans: Vec<RunOut> = Vec::new();
     for (&e, &r) in edges.iter().zip(each) {
         let Some(w) = straight_wedge(k, b, e, tolerance)? else {
-<<<<<<< HEAD
-            return Ok(None);
-        };
-        if w.concave {
-            return Ok(None);
-        }
-        let Some(round) = one(&w, RunOutKind::Round, r, size, tolerance) else {
-            return Ok(None);
-        };
-        let Some(p) = past_narrow_side(k, b, &w, &round, r, keep_edges, tolerance)? else {
-=======
             // a whole circular rim: its run-out turned about its axis
             return Ok(match edges {
                 [rim] if rims => crate::blend::rim_run_out::plan_past_narrow_side(
@@ -1126,7 +1029,6 @@ pub fn plan_past_narrow_side(
             RunOutKind::Chamfer => chamfer_keeping_far_edge(k, b, &w, &plain, r, tolerance)?,
         };
         let Some(p) = planned else {
->>>>>>> nguyenhien
             return Ok(None);
         };
         wedges.push(w);
@@ -1140,12 +1042,9 @@ pub fn plan_past_narrow_side(
             }
         }
     }
-<<<<<<< HEAD
-=======
     for (p, w) in plans.iter_mut().zip(&wedges) {
         bound_run(k, b, &wedges, w, p)?;
     }
->>>>>>> nguyenhien
     Ok(Some(plans))
 }
 
@@ -1207,8 +1106,6 @@ fn far_side(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// A face beside a straight or circular edge narrower than its blend's band, with a concave
 /// far side ([`straight_narrow_side`], [`crate::blend::rim_run_out`]): which of the wedge's
 /// faces it is, how wide, the outward normal of the floor across its far side, and the edge's
@@ -1296,7 +1193,6 @@ fn kept_holds(
     )
 }
 
->>>>>>> nguyenhien
 /// [`plan_past_narrow_side`] for one edge `w` rounded `r` (`round` its plain run-out, for the
 /// frame, the reach and the prism's extent).
 fn past_narrow_side(
@@ -1308,8 +1204,6 @@ fn past_narrow_side(
     keep_edges: bool,
     tolerance: f64,
 ) -> Result<Option<RunOut>> {
-<<<<<<< HEAD
-=======
     let Some(ns) = straight_narrow_side(k, b, w, round.reach, tolerance)? else {
         return Ok(None);
     };
@@ -1334,7 +1228,6 @@ pub(crate) fn round_past_side(
     ns: &NarrowSide,
     tolerance: f64,
 ) -> Option<(RunOut, f64)> {
->>>>>>> nguyenhien
     let RunOutSection::Round {
         centre,
         start: round_start,
@@ -1342,44 +1235,6 @@ pub(crate) fn round_past_side(
         ..
     } = round.section
     else {
-<<<<<<< HEAD
-        return Ok(None);
-    };
-    let t = round.reach;
-    // the narrow face: the one whose far side is nearer than the reach
-    let mut narrow = None;
-    for (i, (&face, &into)) in w.faces.iter().zip(&w.into).enumerate() {
-        let Some((ow, width)) = far_side(k, b, w, face, into, tolerance)? else {
-            continue;
-        };
-        if width < t - tolerance {
-            if narrow.is_some() {
-                return Ok(None);
-            }
-            narrow = Some((i, ow, width));
-        }
-    }
-    let Some((n, far, width)) = narrow else {
-        return Ok(None);
-    };
-    // the narrow face's and the kept face's of a pair, by `n`
-    let split = |pair: [Vec3; 2]| if n == 0 { pair } else { [pair[1], pair[0]] };
-    let [narrow_face, kept_face] = if n == 0 {
-        w.faces
-    } else {
-        [w.faces[1], w.faces[0]]
-    };
-    let [[f_in3, a_in3], [f_out3, a_out3]] = [split(w.into), split(w.normals)];
-    if !far.concave {
-        return Ok(None);
-    }
-    // the far edge's faces: the narrow face and the floor
-    let g_out3 = match far.faces {
-        [f, _] if f == narrow_face => far.normals[1],
-        [_, f] if f == narrow_face => far.normals[0],
-        _ => return Ok(None),
-    };
-=======
         return None;
     };
     let t = round.reach;
@@ -1387,7 +1242,6 @@ pub(crate) fn round_past_side(
     let split = |pair: [Vec3; 2]| if ns.n == 0 { pair } else { [pair[1], pair[0]] };
     let [[f_in3, a_in3], [f_out3, a_out3]] = [split(w.into), split(w.normals)];
     let g_out3 = ns.floor_out;
->>>>>>> nguyenhien
     // the frame's coordinates of a direction
     let dir = |v: Vec3| [v.dot(round.x), v.dot(round.y)];
     let a_in = dir(a_in3);
@@ -1408,11 +1262,7 @@ pub(crate) fn round_past_side(
         let depth = -dot(foot, a_out);
         let under = r * r - (r - depth) * (r - depth);
         if !(depth > tolerance && under > 0.0) {
-<<<<<<< HEAD
-            return Ok(None);
-=======
             return None;
->>>>>>> nguyenhien
         }
         let s = fa + under.sqrt();
         let t0 = [a_in[0] * s, a_in[1] * s];
@@ -1422,11 +1272,7 @@ pub(crate) fn round_past_side(
         // the foot where the other is not between the edge and the foot
         let other = (dot(c, c) - r * r) / width;
         if other > tolerance && other < width - tolerance {
-<<<<<<< HEAD
-            return Ok(None);
-=======
             return None;
->>>>>>> nguyenhien
         }
         (c, t0, foot, s)
     } else {
@@ -1435,11 +1281,7 @@ pub(crate) fn round_past_side(
         let t0 = [a_in[0] * t, a_in[1] * t];
         let side = |p: [f64; 2]| dot(sub(p, foot), g_out);
         if side(t0) <= tolerance || side(t0).is_nan() {
-<<<<<<< HEAD
-            return Ok(None);
-=======
             return None;
->>>>>>> nguyenhien
         }
         // the line foot + u g_t, g_t along the floor's line; points with |p - c| = r
         let g_t = [-g_out[1], g_out[0]];
@@ -1447,11 +1289,7 @@ pub(crate) fn round_past_side(
         let (bq, cq) = (dot(rel, g_t), dot(rel, rel) - r * r);
         let disc = bq * bq - cq;
         if disc <= 0.0 || disc.is_nan() {
-<<<<<<< HEAD
-            return Ok(None);
-=======
             return None;
->>>>>>> nguyenhien
         }
         // the plain arc runs from the first face's contact point through `round_sweep`: from
         // t0 it turns the same way towards the narrow face's (the other way when the kept face
@@ -1477,32 +1315,9 @@ pub(crate) fn round_past_side(
                 best = Some((q, turn));
             }
         }
-<<<<<<< HEAD
-        let Some((q, _)) = best else {
-            return Ok(None);
-        };
-        (centre, t0, q, t)
-    };
-    // the kept face holds the contact line
-    let length = (w.end - w.start).length();
-    let inset = contact.min(length * 0.5);
-    if !holds_contact_line(
-        k,
-        b,
-        w,
-        kept_face,
-        a_in3,
-        [inset, length - inset],
-        contact,
-        tolerance,
-    )? {
-        return Ok(None);
-    }
-=======
         let (q, _) = best?;
         (centre, t0, q, t)
     };
->>>>>>> nguyenhien
     let start = angle(t0, centre);
     let mut sweep = angle(end, centre) - start;
     if sweep > std::f64::consts::PI {
@@ -1518,11 +1333,7 @@ pub(crate) fn round_past_side(
     ];
     let chord_mid = [(t0[0] + end[0]) * 0.5, (t0[1] + end[1]) * 0.5];
     if len(mid) >= len(chord_mid) || len(mid).is_nan() {
-<<<<<<< HEAD
-        return Ok(None);
-=======
         return None;
->>>>>>> nguyenhien
     }
     // the loop after the arc: on along the floor's plane to the foot (rolled past), out into
     // the air past the foot, behind both faces at the edge, behind the kept face at t0
@@ -1576,17 +1387,6 @@ pub(crate) fn round_past_side(
     // a point within the section: halfway from the arc's middle to the edge's corner
     let inside2 = [mid[0] * 0.5, mid[1] * 0.5];
     let to3 = |p: [f64; 2]| round.origin + round.x * p[0] + round.y * p[1];
-<<<<<<< HEAD
-    let half = length * 0.5;
-    let along = round.x.cross(round.y);
-    Ok(Some(RunOut {
-        section,
-        inside: to3(inside2) + along * half,
-        face_point: to3(mid) + along * half,
-        reach: t.max(width),
-        ..*round
-    }))
-=======
     let half = (w.end - w.start).length() * 0.5;
     let along = round.x.cross(round.y);
     Some((
@@ -1673,7 +1473,6 @@ pub(crate) fn chamfer_keeping_side(
         },
         ..*plain
     })
->>>>>>> nguyenhien
 }
 
 /// `section` run the other way round ([`RunOutSection::PastSide`] only; others unchanged).
@@ -1722,8 +1521,6 @@ fn reversed(section: RunOutSection) -> RunOutSection {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The run-outs of equal chamfers of convex `edges` (distances `each`) the executives refused,
 /// where the part is convex wherever the cut reaches: `None` where that is not the case.
 ///
@@ -1914,7 +1711,6 @@ fn convex_within(k: &Kernel, b: &mut Brep, p: &RunOut, tolerance: f64) -> Result
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// [`plan`], or with `narrow_only` [`plan_past_narrow_ends`].
 fn plan_ending(
     k: &Kernel,
@@ -1968,11 +1764,6 @@ fn plan_ending(
             }
         }
     }
-<<<<<<< HEAD
-    Ok(Some(plans))
-}
-
-=======
     for (p, w) in plans.iter_mut().zip(&wedges) {
         bound_run(k, b, &wedges, w, p)?;
     }
@@ -2484,7 +2275,6 @@ impl ProtectedLine {
     }
 }
 
->>>>>>> nguyenhien
 /// Whether two wedges blended `d` carry one prism: their edges lie on one line (`apart` the
 /// lines' distance), between faces in the same two planes, at one size.
 fn one_prism([a, c]: [&StraightWedge; 2], d: [f64; 2], apart: f64, tolerance: f64) -> bool {
@@ -2501,9 +2291,6 @@ fn one_prism([a, c]: [&StraightWedge; 2], d: [f64; 2], apart: f64, tolerance: f6
 const ONE_PRISM_ANGLE: f64 = 1e-9;
 
 /// [`plan`] for one wedge `w`, `d` the distance or radius, `size` the part's.
-<<<<<<< HEAD
-fn one(w: &StraightWedge, kind: RunOutKind, d: f64, size: f64, tolerance: f64) -> Option<RunOut> {
-=======
 pub(crate) fn one(
     w: &StraightWedge,
     kind: RunOutKind,
@@ -2511,7 +2298,6 @@ pub(crate) fn one(
     size: f64,
     tolerance: f64,
 ) -> Option<RunOut> {
->>>>>>> nguyenhien
     if !(d > 0.0 && d.is_finite()) {
         return None;
     }
@@ -2596,28 +2382,20 @@ pub(crate) fn one(
         section,
         from: -past,
         to: length + past,
-<<<<<<< HEAD
-=======
         stops: [None, None],
         strip_stops: None,
         loose_stops: None,
         picks: [0., length],
         shared: false,
->>>>>>> nguyenhien
         inside: mid + bisector * (face_at / 2.0),
         face_point: mid + bisector * face_at,
         concave: w.concave,
         backs: [mid + i0 * (reach * 0.01), mid + i1 * (reach * 0.01)],
         reach,
-<<<<<<< HEAD
-        tolerance,
-        cut_together: false,
-=======
         bands: [Some(reach); 2],
         tolerance,
         cut_together: false,
         about: None,
->>>>>>> nguyenhien
     })
 }
 
@@ -2641,11 +2419,7 @@ fn fits(
     narrow_counts: bool,
 ) -> Result<bool> {
     Ok(ends_curved(k, b, w, reach, tolerance, narrow_counts)?
-<<<<<<< HEAD
-        && band_on_its_faces(k, b, w, reach, tolerance)?)
-=======
         && band_on_its_faces(k, b, w, reach, tolerance, &[])?)
->>>>>>> nguyenhien
 }
 
 /// [`fits`]' first test: a face at one of `w`'s ends that is not one of its two faces is curved,
@@ -2688,10 +2462,7 @@ fn band_on_its_faces(
     w: &StraightWedge,
     reach: f64,
     tolerance: f64,
-<<<<<<< HEAD
-=======
     skip: &[FaceId],
->>>>>>> nguyenhien
 ) -> Result<bool> {
     // an edge another edge goes on from tangentially (the section of an earlier round running
     // out along a face of it) is not one a narrow round or cove cuts across: the prism would
@@ -2711,12 +2482,9 @@ fn band_on_its_faces(
     let length = (w.end - w.start).length();
     let inset = reach.min(length * 0.5);
     for (&face, &into) in w.faces.iter().zip(&w.into) {
-<<<<<<< HEAD
-=======
         if skip.contains(&face) {
             continue;
         }
->>>>>>> nguyenhien
         if !holds_contact_line(
             k,
             b,
@@ -3025,8 +2793,6 @@ mod tests {
         Ok((w, w.faces[i], w.into[i]))
     }
 
-<<<<<<< HEAD
-=======
     /// A short excursion between the samples of `is_linear` does not cover the line.
     #[test]
     fn straight_span_requires_the_whole_curve() -> Result<()> {
@@ -3111,7 +2877,6 @@ mod tests {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// The contact line 1 mm in from an 18 mm box's top front edge, from x = 1 to x = 17, is
     /// held by the top face whole; with a 0.2 mm pocket across it at x 8.4 to 8.6, between the
     /// whole millimetres the line was once tried at, it is not. A band as wide as the face (its

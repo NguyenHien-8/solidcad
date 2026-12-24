@@ -101,8 +101,6 @@ fn footer_clicks_and_keyboard_respect_validation_and_editor_focus() {
     assert_eq!(action, Action::None);
 }
 
-<<<<<<< HEAD
-=======
 /// #33830: a click on a row icon does the action and leaves the keyboard free, so the
 /// next shortcut is not swallowed as typing.
 #[test]
@@ -148,7 +146,6 @@ fn enter_on_a_focused_icon_keeps_the_keyboard() {
     assert!(ctx.memory(|memory| memory.has_focus(icon)), "Enter leaves the keyboard on the icon");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn enabled_buttons_show_the_pointing_hand_and_disabled_ones_do_not() {
     for (enabled, expected) in [(true, egui::CursorIcon::PointingHand), (false, egui::CursorIcon::Default)] {
@@ -325,8 +322,6 @@ fn positioned_shared_buttons_center_text_and_respect_disabled_clicks_in_both_the
     }
     solidcraft_theme::set_dark(previous);
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn icon_toggle_paints_and_reports_its_on_state() {
@@ -360,4 +355,3 @@ fn icon_toggle_paints_and_reports_its_on_state() {
         assert!(clicked.get(), "on {on}: a click reaches the caller");
     }
 }
->>>>>>> nguyenhien

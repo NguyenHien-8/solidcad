@@ -161,14 +161,11 @@ pub trait Tools {
     fn definition(&mut self, name: &str) -> Option<Value> {
         self.list().into_iter().find(|t| t["name"].as_str() == Some(name))
     }
-<<<<<<< HEAD
-=======
     /// Tool definitions used for unknown-tool suggestions without triggering side-effecting
     /// dynamic lookups (such as remote plugin queries). Defaults to [`Tools::list`].
     fn builtin_definitions(&mut self) -> Vec<Value> {
         self.list()
     }
->>>>>>> nguyenhien
     /// Run tool `name`. The server calls it right after the [`Tools::definition`] its arguments were
     /// checked against ([`crate::check_arguments`]), so it runs the tool as that listing defined
     /// it. Failures are tool results with `isError: true` ([`crate::text_result`]); it never
@@ -211,8 +208,6 @@ pub trait Tools {
     fn resource_list_changed(&self) -> bool {
         false
     }
-<<<<<<< HEAD
-=======
     /// Whether this app may send `notifications/tools/list_changed`
     /// (`capabilities.tools.listChanged`).
     fn tool_list_changed(&self) -> bool {
@@ -223,7 +218,6 @@ pub trait Tools {
     fn prompt_list_changed(&self) -> bool {
         false
     }
->>>>>>> nguyenhien
     /// Subscribe this session to updates for resource `uri` (`resources/subscribe`). Called only
     /// when [`Tools::resource_subscribe`] is `true` and `uri` is a non-empty string.
     fn subscribe_resource(&mut self, uri: &str) -> Result<(), ResourceError> {
@@ -527,9 +521,6 @@ impl<T: Tools> Server<T> {
                 };
                 let definition = self.tools.definition(name);
                 read_quoted_booleans(definition.as_slice(), name, &mut args);
-<<<<<<< HEAD
-                check_arguments(definition.as_slice(), name, &args).map_err(|e| (INVALID_PARAMS, e))?;
-=======
                 let listed;
                 let defs = match definition.as_slice() {
                     [] => {
@@ -539,7 +530,6 @@ impl<T: Tools> Server<T> {
                     found => found,
                 };
                 check_arguments(defs, name, &args).map_err(|e| (INVALID_PARAMS, e))?;
->>>>>>> nguyenhien
                 let progress =
                     progress_token(params).and_then(|token| self.notifier.as_ref().and_then(|emit| ProgressReporter::new(token, Arc::clone(emit))));
                 Ok(self.tools.call_with_progress(name, &args, progress.as_ref()))
@@ -610,11 +600,7 @@ impl<T: Tools> Server<T> {
     /// What the server tells a client at `initialize` that it serves: the tools always, and the
     /// rest only when the app has some.
     fn capabilities(&self) -> Value {
-<<<<<<< HEAD
-        let mut capabilities = json!({"tools": {"listChanged": false}});
-=======
         let mut capabilities = json!({"tools": {"listChanged": self.tools.tool_list_changed()}});
->>>>>>> nguyenhien
         if !self.tools.resources().is_empty() || !self.tools.resource_templates().is_empty() {
             let mut resources = json!({"listChanged": self.tools.resource_list_changed()});
             if self.tools.resource_subscribe() {
@@ -623,11 +609,7 @@ impl<T: Tools> Server<T> {
             capabilities["resources"] = resources;
         }
         if !self.tools.prompts().is_empty() {
-<<<<<<< HEAD
-            capabilities["prompts"] = json!({"listChanged": false});
-=======
             capabilities["prompts"] = json!({"listChanged": self.tools.prompt_list_changed()});
->>>>>>> nguyenhien
         }
         if self.completes() {
             capabilities["completions"] = json!({});

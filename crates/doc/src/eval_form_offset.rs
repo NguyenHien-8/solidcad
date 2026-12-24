@@ -126,10 +126,7 @@ mod tests {
             profile: None,
             matching: None,
             frozen: Default::default(),
-<<<<<<< HEAD
-=======
             result: None,
->>>>>>> nguyenhien
         };
         let form =
             FeatureKind::Form { definition: Box::new(definition), tolerance: "0.02 mm".into(), operation: Operation::NewBody, targets: Vec::new() };

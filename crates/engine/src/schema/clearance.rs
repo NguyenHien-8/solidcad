@@ -324,8 +324,6 @@ pub struct ThreadEngagement {
     pub engagement_length_mm: f64,
 }
 
-<<<<<<< HEAD
-=======
 /// A threaded part in a plain hole no thread is declared on, read as tapped because the hole is
 /// the tap-drill diameter of the screw's thread: a guess (`thread_from_drill`), not a thread
 /// the design records. Shared with `inspect.interference`.
@@ -360,7 +358,6 @@ pub(super) fn thread_from_drill_key<'de, D: Deserializer<'de>>(d: D) -> Result<O
     }
 }
 
->>>>>>> nguyenhien
 /// A threaded part on the axis of a tapped hole of its size and pitch but of the other hand,
 /// such as a right-hand screw in a hole of a mirrored body (a body mirror makes a right-hand
 /// thread left-hand). Still a collision: it stays in the findings, `ignore_thread_engagement`

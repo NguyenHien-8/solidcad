@@ -32,8 +32,6 @@ const MAX_BYTES: u64 = images::MAX_BYTES as u64;
 /// The most images one package may name.
 const MAX_IMAGES: usize = images::MAX_IMAGES;
 
-<<<<<<< HEAD
-=======
 /// The most pictures of plugin panels kept at once, for all panels.
 const MAX_PANEL_PICTURES: usize = 64;
 
@@ -120,7 +118,6 @@ pub(crate) fn panel_picture(ctx: &egui::Context, dir: &Path, approval: &str, rel
     None
 }
 
->>>>>>> nguyenhien
 /// Every image the entries' schemas name, read from the package at `dir`: each relative path
 /// with the icon name it is drawn by. Paths that are not usable are left out.
 #[cfg(test)]
@@ -191,11 +188,7 @@ impl Swatch {
                 texture
             }
         };
-<<<<<<< HEAD
-        egui::load::SizedTexture::new(texture.id(), texture.size_vec2())
-=======
         egui::load::SizedTexture::new(texture.id(), texture.resolution_vec2())
->>>>>>> nguyenhien
     }
 }
 

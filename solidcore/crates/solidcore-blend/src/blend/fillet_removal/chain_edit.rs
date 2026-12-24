@@ -87,10 +87,6 @@ fn retained_sides(
     b: &Brep,
     sections: &[Section],
     junctions: &[Junction],
-<<<<<<< HEAD
-) -> Result<(Vec<Join>, SideTargets)> {
-    let faces: BTreeSet<_> = sections.iter().map(|s| s.face).collect();
-=======
     corners: &[FaceId],
 ) -> Result<(Vec<Join>, SideTargets)> {
     let faces: BTreeSet<_> = sections
@@ -98,7 +94,6 @@ fn retained_sides(
         .map(|s| s.face)
         .chain(corners.iter().copied())
         .collect();
->>>>>>> nguyenhien
     let strip: BTreeSet<_> = sections
         .iter()
         .flat_map(|s| s.rails)
@@ -553,16 +548,10 @@ pub(super) fn remove_chain(
     b: &mut Brep,
     sections: &[Section],
     junctions: &[Junction],
-<<<<<<< HEAD
-    tol: f64,
-) -> Result<()> {
-    let (joins, targets) = retained_sides(b, sections, junctions)?;
-=======
     corners: &[FaceId],
     tol: f64,
 ) -> Result<()> {
     let (joins, targets) = retained_sides(b, sections, junctions, corners)?;
->>>>>>> nguyenhien
     let mut sides = Vec::new();
     for (e, ends) in targets {
         RingFilletRemoval::extend_circular_support(k, b, e, ends, tol)?;
@@ -575,26 +564,18 @@ pub(super) fn remove_chain(
     for section in sections {
         open_supports(k, b, section, &mut domains)?;
     }
-<<<<<<< HEAD
-    for section in sections {
-=======
     for face in sections
         .iter()
         .map(|s| s.face)
         .chain(corners.iter().copied())
     {
->>>>>>> nguyenhien
         with_kernel_callbacks(k, b, |k, b, env| {
             delete_face(
                 k,
                 b,
                 env,
                 &mut Marks::default(),
-<<<<<<< HEAD
-                section.face,
-=======
                 face,
->>>>>>> nguyenhien
                 DeleteFaceOptions {
                     // Once the last incident face has gone, an internal cross edge is a wire.
                     delete_edges_vertices: true,
@@ -620,8 +601,6 @@ pub(super) fn remove_chain(
             )?;
         }
     }
-<<<<<<< HEAD
-=======
     // A vertex glued away is its keeper from then on: the three vertices of a corner are
     // glued pair by pair into one.
     let mut glued: BTreeMap<VertexId, VertexId> = BTreeMap::new();
@@ -631,20 +610,12 @@ pub(super) fn remove_chain(
         }
         v
     };
->>>>>>> nguyenhien
     for join in joins {
         if let Some(e) = join.cap_edge {
             with_kernel_callbacks(k, b, |k, b, env| {
                 delete_edge(k, b, &mut DeleteEnv::from_notify(env), e, None)
             })?;
         }
-<<<<<<< HEAD
-        // GlueVertices encloses the distance between its inputs in the surviving
-        // tolerance. Both old vertices now represent the same computed sharp corner.
-        set_vertex_point(k, b, join.keep, join.point)?;
-        set_vertex_point(k, b, join.remove, join.point)?;
-        glue_vertices(k, b, Some(join.keep), Some(join.remove), None)?;
-=======
         let (keep, remove) = (resolve(&glued, join.keep), resolve(&glued, join.remove));
         if keep == remove {
             continue;
@@ -655,7 +626,6 @@ pub(super) fn remove_chain(
         set_vertex_point(k, b, remove, join.point)?;
         glue_vertices(k, b, Some(keep), Some(remove), None)?;
         glued.insert(remove, keep);
->>>>>>> nguyenhien
     }
     for section in sections {
         let [keep, remove] = section.rails;

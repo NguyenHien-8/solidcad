@@ -1,23 +1,13 @@
-<<<<<<< HEAD
-//! Pipe source selection and bounded expression fields for the shared modal preview.
-use super::*;
-use solidcraft_engine::doc::forms::PipeSource;
-use solidcraft_feature_forms::pipe_network::PipeSettings;
-=======
 //! Pipe and profile source selection and bounded expression fields for the shared modal preview.
 use super::*;
 use solidcraft_engine::doc::ModelState;
 use solidcraft_engine::doc::forms::{Generator, PipeSource};
 use solidcraft_feature_forms::pipe_network::PipeSettings;
 use solidcraft_feature_forms::profile_extrusion::ExtrudeSettings;
->>>>>>> nguyenhien
 
 // An out-of-range selection leaves the kit dropdown blank until the user chooses a source.
 const UNRESOLVED: usize = usize::MAX;
 
-<<<<<<< HEAD
-pub(super) struct Inputs {
-=======
 /// Form Extrude's fields. The source rows above them are the pipe's.
 struct Extrude {
     distance: String,
@@ -35,7 +25,6 @@ struct Extrude {
 }
 pub(super) struct Inputs {
     extrude: Option<Extrude>,
->>>>>>> nguyenhien
     source_kind: usize,
     sketches: Vec<(u64, String)>,
     sketch: usize,
@@ -52,15 +41,9 @@ pub(super) struct Inputs {
     source_changed: bool,
 }
 impl Inputs {
-<<<<<<< HEAD
-    pub(super) fn new(app: &SolveApp) -> Self {
-        let form = app.session.forms_prototype.as_ref();
-        let before = form.and_then(|f| f.editing_feature).map_or_else(|| app.session.model.state(), |id| app.session.model.state_before(id));
-=======
     pub(super) fn new(app: &SolveApp, extrude: bool) -> Self {
         let form = app.session.forms_prototype.as_ref();
         let before = source_state(app);
->>>>>>> nguyenhien
         let sketches: Vec<_> = before
             .sketches
             .iter()
@@ -89,9 +72,6 @@ impl Inputs {
                 PipeSource::Edges { .. } => source_kind = 1,
             }
         }
-<<<<<<< HEAD
-        Self {
-=======
         let extrude = extrude.then(|| {
             let settings = pipe.and_then(|p| p.generator.as_ref()).map(|Generator::Extrude(settings)| settings.clone()).unwrap_or_default();
             Extrude {
@@ -108,7 +88,6 @@ impl Inputs {
         });
         let mut inputs = Self {
             extrude,
->>>>>>> nguyenhien
             source_kind,
             sketches,
             sketch,
@@ -127,10 +106,6 @@ impl Inputs {
             was_sculpted: pipe.is_some_and(|p| !p.follow_path),
             regenerate: false,
             source_changed: false,
-<<<<<<< HEAD
-        }
-    }
-=======
         };
         inputs.list_loops(&before);
         inputs
@@ -177,7 +152,6 @@ fn closed_loops(state: &ModelState, id: u64) -> Vec<Vec<String>> {
 /// loop of the sketch any more (a curve of it was deleted), so that it can be chosen again.
 fn asks_for_loop(e: &Extrude) -> bool {
     !e.loops.is_empty() && (e.loops.len() > 1 || e.chosen_loop == UNRESOLVED)
->>>>>>> nguyenhien
 }
 pub(super) fn select_source(app: &SolveApp, state: &mut State, world: Option<&solidcraft_engine::doc::ModelState>) {
     if let Some(PipeSource::Edges { body, edges }) = app.session.forms_prototype.as_ref().and_then(|f| f.pipe.as_ref()).map(|p| &p.source) {
@@ -217,8 +191,6 @@ pub(super) fn highlight(state: &State, edge: usize) -> bool {
 pub(super) fn set_regenerate_for_test(state: &mut State) {
     state.pipe.as_mut().unwrap().regenerate = true;
 }
-<<<<<<< HEAD
-=======
 #[cfg(test)]
 pub(super) fn set_extrude_distance_for_test(state: &mut State, distance: &str) {
     state.pipe.as_mut().unwrap().extrude.as_mut().unwrap().distance = distance.into();
@@ -243,7 +215,6 @@ pub(super) fn choose_extrude_loop_for_test(state: &mut State, index: usize) {
 pub(super) fn set_extrude_corner_angle_for_test(state: &mut State, corner_angle: &str) {
     state.pipe.as_mut().unwrap().extrude.as_mut().unwrap().corner_angle = corner_angle.into();
 }
->>>>>>> nguyenhien
 fn number(app: &SolveApp, text: &str, kind: solidcraft_engine::doc::expr::Kind) -> Result<f64, String> {
     controls::number(app, text, kind).ok_or_else(|| tr!(app, "forms.prototype.invalid_number").to_owned())
 }
@@ -257,8 +228,6 @@ fn integer(app: &SolveApp, text: &str, min: usize, max: usize) -> Result<usize, 
 pub(super) fn params(app: &SolveApp, state: &State) -> Result<serde_json::Value, String> {
     use solidcraft_engine::doc::expr::Kind;
     let p = state.pipe.as_ref().ok_or_else(|| tr!(app, "forms.prototype.pipe_source_required").to_owned())?;
-<<<<<<< HEAD
-=======
     if let Some(e) = &p.extrude {
         let settings = ExtrudeSettings {
             distance: number(app, &e.distance, Kind::Length)?,
@@ -280,7 +249,6 @@ pub(super) fn params(app: &SolveApp, state: &State) -> Result<serde_json::Value,
         source(app, state, p, &mut given)?;
         return Ok(json!({"extrude":given}));
     }
->>>>>>> nguyenhien
     let diameter = number(app, &p.diameter, Kind::Length)?;
     if !(0.1..=10_000.0).contains(&diameter) {
         return Err(tr!(app, "forms.prototype.invalid_number").to_owned());
@@ -299,25 +267,19 @@ pub(super) fn params(app: &SolveApp, state: &State) -> Result<serde_json::Value,
         }
     }
     let mut given = json!({"diameter":diameter,"section_density":density,"path_samples":samples,"overrides":overrides,"regenerate":p.regenerate});
-<<<<<<< HEAD
-=======
     source(app, state, p, &mut given)?;
     Ok(json!({"pipe":given}))
 }
 /// Names the chosen sketch curves or body edges in `given`, unless a sculpted cage keeps its source.
 fn source(app: &SolveApp, state: &State, p: &Inputs, given: &mut serde_json::Value) -> Result<(), String> {
->>>>>>> nguyenhien
     if !(p.was_sculpted && !p.regenerate && !p.source_changed) {
         if p.source_kind == 0 {
             let (id, _) = p.sketches.get(p.sketch).ok_or_else(|| tr!(app, "forms.prototype.pipe_source_required").to_owned())?;
             given["sketch"] = json!(id);
             if !p.curves.is_empty() {
                 given["curves"] = json!(p.curves);
-<<<<<<< HEAD
-=======
             } else if p.extrude.as_ref().is_some_and(|e| e.loops.len() > 1) {
                 return Err(tr!(app, "forms.extrude.loop_required").to_owned());
->>>>>>> nguyenhien
             }
         } else {
             let (body, _) = state.supports.get(state.support).ok_or_else(|| tr!(app, "forms.prototype.pipe_source_required").to_owned())?;
@@ -330,22 +292,13 @@ fn source(app: &SolveApp, state: &State, p: &Inputs, given: &mut serde_json::Val
             }
         }
     }
-<<<<<<< HEAD
-    Ok(json!({"pipe":given}))
-=======
     Ok(())
->>>>>>> nguyenhien
 }
 pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
     let Some(mut p) = state.pipe.take() else {
         return;
     };
     if p.was_sculpted {
-<<<<<<< HEAD
-        let r = crate::ui_kit::checkbox(ui, tr!(app, "forms.prototype.pipe_regenerate"), &mut p.regenerate);
-        crate::scenario::publish_handle("forms_pipe_regenerate", r.rect.center());
-        ui.add(egui::Label::new(tr!(app, "forms.prototype.pipe_sculpted_help")).wrap());
-=======
         let (label, help) = if p.extrude.is_some() {
             (tr!(app, "forms.extrude.regenerate"), tr!(app, "forms.extrude.sculpted_help"))
         } else {
@@ -354,7 +307,6 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
         let r = crate::ui_kit::checkbox(ui, label, &mut p.regenerate);
         crate::scenario::publish_handle("forms_pipe_regenerate", r.rect.center());
         ui.add(egui::Label::new(help).wrap());
->>>>>>> nguyenhien
     }
     ui.add_enabled_ui(!p.was_sculpted || p.regenerate, |ui| {
         let old = p.source_kind;
@@ -386,8 +338,6 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
                     p.overrides.clear();
                     p.source_changed = true;
                     p.branch = 0;
-<<<<<<< HEAD
-=======
                     p.list_loops(&source_state(app));
                 }
                 if let Some(e) = &p.extrude
@@ -406,7 +356,6 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
                     if chosen != e.chosen_loop {
                         p.choose_loop(chosen);
                     }
->>>>>>> nguyenhien
                 }
             }
         } else {
@@ -454,16 +403,6 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
                 }
             }
         }
-<<<<<<< HEAD
-        for (key, value) in [
-            ("forms.prototype.pipe_diameter", &mut p.diameter),
-            ("forms.prototype.pipe_section_density", &mut p.density),
-            ("forms.prototype.pipe_path_samples", &mut p.samples),
-        ] {
-            crate::ui_kit::expr_row(ui, app.tr_by_id(key), value);
-        }
-        if let Some(form) = &app.session.forms_prototype
-=======
         if let Some(e) = &mut p.extrude {
             crate::ui_kit::expr_row(ui, tr!(app, "ui.distance"), &mut e.distance);
             let r = crate::ui_kit::checkbox(ui, tr!(app, "ui.symmetric"), &mut e.symmetric);
@@ -485,7 +424,6 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
         }
         if p.extrude.is_none()
             && let Some(form) = &app.session.forms_prototype
->>>>>>> nguyenhien
             && !form.pipe_segments.is_empty()
         {
             ui.separator();
@@ -508,27 +446,20 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui, state: &mut State) {
             ui.add(egui::Label::new(tr!(app, "forms.prototype.pipe_inherit")).wrap());
         }
     });
-<<<<<<< HEAD
-    ui.add(egui::Label::new(tr!(app, "forms.prototype.pipe_help")).wrap());
-=======
     let help = if p.extrude.is_some() { tr!(app, "forms.extrude.help") } else { tr!(app, "forms.prototype.pipe_help") };
     ui.add(egui::Label::new(help).wrap());
->>>>>>> nguyenhien
     state.pipe = Some(p);
 }
 pub(super) fn overlay(app: &SolveApp, ui: &egui::Ui, proj: &Proj, state: &State) {
     let Some(p) = &state.pipe else {
         return;
     };
-<<<<<<< HEAD
-=======
     if let Some(e) = &p.extrude {
         if p.source_kind == 0 && e.loops.len() > 1 {
             chosen_loop(app, ui, proj, p);
         }
         return;
     }
->>>>>>> nguyenhien
     let Some(form) = &app.session.forms_prototype else {
         return;
     };
@@ -541,8 +472,6 @@ pub(super) fn overlay(app: &SolveApp, ui: &egui::Ui, proj: &Proj, state: &State)
         }
     }
 }
-<<<<<<< HEAD
-=======
 /// Outlines the loop chosen of a sketch's several, as the viewport outlines a profile: the
 /// outline of the profile of the sketch whose whole curves are the chosen ones. A loop of a 3D
 /// sketch is not outlined.
@@ -561,4 +490,3 @@ fn chosen_loop(app: &SolveApp, ui: &egui::Ui, proj: &Proj, p: &Inputs) {
         }
     }
 }
->>>>>>> nguyenhien

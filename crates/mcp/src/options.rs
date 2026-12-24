@@ -34,8 +34,6 @@ pub const STEP_MODE_FLAG: &str = "--step-mode";
 /// The environment variable that does what [`STEP_MODE_FLAG`] does: `1`, `true`, `yes` or `on`.
 pub const STEP_MODE_ENV: &str = "SOLIDCRAFT_MCP_STEP_MODE";
 
-<<<<<<< HEAD
-=======
 /// The command-line flag that turns on Conjure mode: a closed visual + numeric agent loop where
 /// every mutating call carries a `delta`, an automatic isometric viewport screenshot, automatic
 /// checkpoint rollback with corrective hints on broken solids, and first-class visual/validation
@@ -47,7 +45,6 @@ pub const CONJURE_FLAG: &str = "--conjure";
 /// automatic per-mutation screenshot attachments (for text-only models or ablations).
 pub const CONJURE_TEXT_ONLY_FLAG: &str = "--conjure-text-only";
 
->>>>>>> nguyenhien
 /// Output options of the MCP server.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Options {
@@ -70,11 +67,6 @@ pub struct Options {
     /// Step mode: `delta` defaults to true on `execute`, `call_command` and `batch`
     /// (`crate::step_delta`). Off: a call gets a delta only when it asks for one.
     pub step_mode: bool,
-<<<<<<< HEAD
-}
-
-impl Options {
-=======
     /// Conjure mode ([`CONJURE_FLAG`]): enables step deltas, automatic isometric screenshots on
     /// mutations, automatic invalid-solid rollback with corrective hints, and Conjure's visual &
     /// validation toolset.
@@ -96,7 +88,6 @@ impl Options {
         self.conjure && !self.conjure_text_only
     }
 
->>>>>>> nguyenhien
     /// The options from the command line's `--compact` and the value of [`COMPACT_ENV`]: either
     /// turns compact output on. An unrecognised value is an error, so a typo is not silently off.
     pub fn resolve(flag: bool, env: Option<&str>) -> Result<Self, String> {
@@ -109,43 +100,29 @@ impl Options {
         let structured = args.iter().any(|a| a == STRUCTURED_FLAG);
         let all_tools = args.iter().any(|a| a == ALL_TOOLS_FLAG) || switch(ALL_TOOLS_ENV, std::env::var(ALL_TOOLS_ENV).ok().as_deref())?;
         let step_mode = args.iter().any(|a| a == STEP_MODE_FLAG) || switch(STEP_MODE_ENV, std::env::var(STEP_MODE_ENV).ok().as_deref())?;
-<<<<<<< HEAD
-=======
         let conjure = args.iter().any(|a| a == CONJURE_FLAG);
         let conjure_text_only = args.iter().any(|a| a == CONJURE_TEXT_ONLY_FLAG);
->>>>>>> nguyenhien
         Self::resolve(args.iter().any(|a| a == COMPACT_FLAG), std::env::var(COMPACT_ENV).ok().as_deref()).map(|o| Self {
             structured,
             core_tools: !all_tools,
             step_mode,
-<<<<<<< HEAD
-=======
             conjure,
             conjure_text_only,
->>>>>>> nguyenhien
             ..o
         })
     }
 
     /// The options the app reports in its `mcp.options` reply (`{"compact": bool,
-<<<<<<< HEAD
-    /// "in_app_assistant"?: bool, "step_mode"?: bool}`); a field missing or of another type is off. Structured results
-    /// are the calling program's choice, never the app's.
-=======
     /// "in_app_assistant"?: bool, "step_mode"?: bool, "conjure"?: bool, "conjure_text_only"?: bool}`);
     /// a field missing or of another type is off. Structured results are the calling program's choice,
     /// never the app's.
->>>>>>> nguyenhien
     pub fn from_app(reply: &serde_json::Value) -> Self {
         Self {
             compact: reply.get("compact").and_then(serde_json::Value::as_bool).unwrap_or(false),
             in_app_assistant: reply.get("in_app_assistant").and_then(serde_json::Value::as_bool).unwrap_or(false),
             step_mode: reply.get("step_mode").and_then(serde_json::Value::as_bool).unwrap_or(false),
-<<<<<<< HEAD
-=======
             conjure: reply.get("conjure").and_then(serde_json::Value::as_bool).unwrap_or(false),
             conjure_text_only: reply.get("conjure_text_only").and_then(serde_json::Value::as_bool).unwrap_or(false),
->>>>>>> nguyenhien
             ..Self::default()
         }
     }
@@ -158,11 +135,8 @@ impl Options {
             core_tools: self.core_tools || other.core_tools,
             in_app_assistant: self.in_app_assistant || other.in_app_assistant,
             step_mode: self.step_mode || other.step_mode,
-<<<<<<< HEAD
-=======
             conjure: self.conjure || other.conjure,
             conjure_text_only: self.conjure_text_only || other.conjure_text_only,
->>>>>>> nguyenhien
         }
     }
 
@@ -255,8 +229,6 @@ mod tests {
         assert_eq!(switch(STEP_MODE_ENV, Some("on")), Ok(true));
         assert!(switch(STEP_MODE_ENV, Some("maybe")).is_err_and(|e| e.contains(STEP_MODE_ENV)));
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn conjure_mode_from_flag_and_app() {
@@ -274,5 +246,4 @@ mod tests {
         assert!(from_app.conjure && from_app.effective_step_mode() && from_app.auto_screenshot());
         assert!(off.or(from_app).conjure && from_app.or(off).conjure);
     }
->>>>>>> nguyenhien
 }

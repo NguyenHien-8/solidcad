@@ -137,8 +137,6 @@ fn centre_mark_follows_a_rim_split_into_pieces_on_the_same_circle() {
     assert!((resolved["radius_mm"].as_f64().unwrap() - 6.0).abs() < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// The slot removes the middle of the left semicircle. Each remaining arc still belongs to
 /// the cylinder at (30, 0, 20), even when its projection is only part of an ellipse.
 fn split_arc_plate() -> (Session, [usize; 2], usize, usize) {
@@ -260,7 +258,6 @@ fn centre_marks_and_lines_use_split_arc_centres_but_radial_dimensions_stay_face_
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn refuses_straight_edge_and_invalid_overshoot_without_mutation() {
     let (mut s, view, edge) = fixture();

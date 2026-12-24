@@ -390,8 +390,6 @@ impl WebPainter for WebPainterWgpu {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     fn set_transparent(&mut self, transparent: bool) {
         // A WebGPU canvas is opaque unless its alpha mode is premultiplied. The default mode,
         // `Auto`, makes it opaque. wgpu's WebGPU backend takes `PreMultiplied` although its
@@ -417,7 +415,6 @@ impl WebPainter for WebPainterWgpu {
         }
     }
 
->>>>>>> nguyenhien
     fn destroy(&mut self) {
         self.render_state = None;
     }

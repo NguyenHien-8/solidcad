@@ -23,17 +23,12 @@ pub(super) struct Node {
     pub kept: bool,
     pub first: bool,
     pub children: Vec<Vec<u64>>,
-<<<<<<< HEAD
-=======
     pub component_rows: Vec<ComponentRow>,
     pub component_top_order: Vec<solidcraft_engine::doc::BrowserEntry>,
->>>>>>> nguyenhien
     pub hover_bodies: Option<Vec<String>>,
     pub folders: [Option<Folder>; 3],
 }
 
-<<<<<<< HEAD
-=======
 /// A row in a component's placed children: a placement path, or a `"components"` browser group.
 pub(super) enum ComponentRow {
     Placement(Vec<u64>),
@@ -150,7 +145,6 @@ fn arrange_components(
     (rows, top_order)
 }
 
->>>>>>> nguyenhien
 /// A row of a folder or group: an item, or a group with its own rows.
 pub(super) enum Row {
     Item(Box<Entry>),
@@ -291,12 +285,6 @@ impl Cache {
         for (i, occurrence) in app.session.doc.occurrences.iter().enumerate() {
             self.ids.insert(occurrence.id, i);
         }
-<<<<<<< HEAD
-        self.root = Node {
-            name: component_name(app, 0),
-            key: "c0".into(),
-            children: self.children(app, 0, &[], solidcraft_engine::doc::MAX_PLACEMENTS),
-=======
         let root_children = self.children(app, 0, &[], solidcraft_engine::doc::MAX_PLACEMENTS);
         let (component_rows, component_top_order) = arrange_components(&app.session.doc, 0, "c0", &root_children);
         self.root = Node {
@@ -305,7 +293,6 @@ impl Cache {
             children: root_children,
             component_rows,
             component_top_order,
->>>>>>> nguyenhien
             ..Default::default()
         };
         self.scheduled = self.root.children.len();
@@ -406,11 +393,8 @@ impl Cache {
         }
         let children = self.children(app, component, path, solidcraft_engine::doc::MAX_PLACEMENTS.saturating_sub(self.scheduled));
         self.scheduled += children.len();
-<<<<<<< HEAD
-=======
         let key = occurrence_key(path);
         let (component_rows, component_top_order) = arrange_components(&doc, component, &key, &children);
->>>>>>> nguyenhien
         Some((
             path.to_vec(),
             Node {
@@ -418,21 +402,14 @@ impl Cache {
                 occurrence: occurrence.id,
                 name: occurrence.name.clone(),
                 label: crate::dialogs_part_size::browser_label(app, component, &occurrence.name),
-<<<<<<< HEAD
-                key: occurrence_key(path),
-=======
                 key,
->>>>>>> nguyenhien
                 tooltip,
                 grounded: occurrence.grounded,
                 kept: keeper.is_some(),
                 first,
                 children,
-<<<<<<< HEAD
-=======
                 component_rows,
                 component_top_order,
->>>>>>> nguyenhien
                 hover_bodies: None,
                 folders: Default::default(),
             },

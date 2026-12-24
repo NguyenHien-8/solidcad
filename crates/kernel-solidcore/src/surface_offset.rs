@@ -17,11 +17,6 @@ use crate::{KernelError, OffsetCorners, OffsetKeptApart, Result};
 /// sharp edge they come apart ([`OffsetCorners::Apart`]). `tolerance`: how far apart two
 /// offsets' edges may be and still be one edge. A distance of zero copies the faces. The
 /// history is over `[body]`: each face is the offset of the one it came from.
-<<<<<<< HEAD
-pub fn offset_surface(body: &Body, faces: &[usize], distance: f64, tolerance: f64) -> Result<Body> {
-    let picked = picked(body, faces, distance, tolerance)?;
-    crate::surfaces::offset_faces(body, &picked, distance, tolerance)
-=======
 ///
 /// Where the stitch of the moved faces fails, that is the answer
 /// (`surfaces::offset_faces_as_stitched`): the callers (Frame Trim's cope) have their own
@@ -30,22 +25,15 @@ pub fn offset_surface(body: &Body, faces: &[usize], distance: f64, tolerance: f6
 pub fn offset_surface(body: &Body, faces: &[usize], distance: f64, tolerance: f64) -> Result<Body> {
     let picked = picked(body, faces, distance, tolerance)?;
     crate::surfaces::offset_faces_as_stitched(body, &picked, distance, tolerance)
->>>>>>> nguyenhien
 }
 
 /// [`offset_surface`] with the picked faces' sharp edges as `corners` says: kept, each face
 /// extended or trimmed to meet its neighbour ([`OffsetCorners::Extended`]), or opened, each face
-<<<<<<< HEAD
-/// on its own ([`OffsetCorners::Apart`], [`offset_surface`] itself). With the body, the faces
-/// extended corners could not join and moved apart instead, each said by an
-/// [`OffsetKeptApart`] (none for [`OffsetCorners::Apart`]).
-=======
 /// on its own ([`OffsetCorners::Apart`], as [`offset_surface`] moves them). In both, faces whose
 /// sources share no edge and whose offsets the stitch refuses together (a block's top and bottom
 /// moved onto one plane, #34218) come out side by side unsewn ([`crate::surfaces::offset_faces`]).
 /// With the body, the faces extended corners could not join and moved apart instead, each said
 /// by an [`OffsetKeptApart`] (none for [`OffsetCorners::Apart`]).
->>>>>>> nguyenhien
 pub fn offset_surface_with(
     body: &Body,
     faces: &[usize],
@@ -571,8 +559,6 @@ mod tests {
         assert_eq!((note.faces.as_slice(), note.defect.as_str(), note.edge), (all.as_slice(), OffsetKeptApart::EDGE_OF_THREE, Some(spine)), "{note}");
     }
 
-<<<<<<< HEAD
-=======
     // ---- apart never welds (tangency-labs/solidcraft#33587) --------------------------------
 
     /// Whether every edge of `b` has at most two uses and every shell's faces are joined through
@@ -753,7 +739,6 @@ mod tests {
         assert!((near(got[0], a) && near(got[1], b)) || (near(got[0], b) && near(got[1], a)), "{got:?} vs {a}, {b}");
     }
 
->>>>>>> nguyenhien
     /// One open STEP face on a loft through five elliptical sections, as an imported fuselage
     /// skin is often held: degree 12 round the section, in two spans joined `C1` (an interior
     /// knot of multiplicity 11), and 4 along the length, on 24 × 5 points (the half ellipse from
@@ -902,8 +887,6 @@ mod tests {
         assert!((lo - 1.0).abs() <= 1e-6 && (hi - 1.0).abs() <= 1e-6, "thickened: {lo} to {hi}");
         eprintln!("offset again and thickened in {:?}", started.elapsed());
     }
-<<<<<<< HEAD
-=======
 
     /// #34218: a 100 × 60 × 20 block's top (z = 20, normal +z) and bottom (z = 0, normal −z)
     /// moved in by 10 both land on z = 10 with the same 100 × 60 outline, exactly on each other.
@@ -955,5 +938,4 @@ mod tests {
         assert!(rel(m.area, 2400.0) < 1e-9 && (m.bbox.min.x - 50.0).abs() < 1e-9 && (m.bbox.max.x - 50.0).abs() < 1e-9, "{m:?}");
         assert!(offset_surface(&b, &[top, bottom], -10.0, 0.01).is_err(), "the cope's offset keeps its refusal");
     }
->>>>>>> nguyenhien
 }

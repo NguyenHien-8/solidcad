@@ -624,8 +624,6 @@ fn a_circle_to_circle_distance_along_x_is_skipped() {
     let why = reply["skipped"].as_array().unwrap().iter().find(|k| k["reason"] == "not_supported").unwrap()["why"].as_str().unwrap().to_string();
     assert!(why.contains("along x or y"), "{why}");
 }
-<<<<<<< HEAD
-=======
 
 /// #33303: a sketch's circle that a feature built off the sketch's plane has no edge where the
 /// sketch drew it, and its diameter was skipped ("no edge at ..."), as was a distance between two
@@ -680,4 +678,3 @@ fn a_circle_built_off_its_sketchs_plane_and_a_centre_distance_come_in() {
     let again = brought(&mut s, &top, json!({"sketch": "Flange"}));
     assert!(added(&mut s, &again).is_empty() && skipped_for(&again, "already_shown").len() == want.len(), "{again}");
 }
->>>>>>> nguyenhien

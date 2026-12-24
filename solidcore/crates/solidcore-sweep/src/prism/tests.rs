@@ -2165,8 +2165,6 @@ fn a_region_reaches_along_a_direction_as_far_as_its_outer_loop() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_region_reaches_behind_a_point_from_its_least_extent() {
     // The rectangle from (-2, 1) to (4, 7): along +y its least coordinate is 1, so from a point
     // on its top edge (y = 7) it reaches 6 behind; from a point below it, less than nothing.
@@ -2189,7 +2187,6 @@ fn a_region_reaches_behind_a_point_from_its_least_extent() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn directed_planar_sweep_keeps_quadrants_and_tiny_seam_angles() {
     let sweep = super::profile::counterclockwise_sweep;
     let center = Point2::new(0.0, 0.0);

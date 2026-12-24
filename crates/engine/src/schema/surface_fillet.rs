@@ -18,13 +18,8 @@ use super::types::{AngleExpr, FeatureCommon, LengthExpr, Point3, feature_common}
 #[schemars(deny_unknown_fields)]
 pub struct FilletFace {
     /// The body, by name: a surface body (one face or several, such as a stitched or
-<<<<<<< HEAD
-    /// multi-segment sheet), or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face and
-    /// is sewn to the surface, not joined to the solid.
-=======
     /// multi-segment sheet), or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face (and
     /// on the faces joined to it that the seam runs on across) and is sewn to the surface, not joined to the solid.
->>>>>>> nguyenhien
     #[serde(deserialize_with = "body")]
     pub body: String,
     /// A point [x, y, z] in mm on the face; on a solid it picks which of its faces the blend rolls
@@ -50,14 +45,9 @@ fn body<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
 /// its faces meet) are not rounded. Where the seam turns at a sharp edge of one surface, the two
 /// rounds run on and meet in a mitre that carries that edge on through them; at a smooth
 /// (tangent) edge they run on into each other smoothly. With a solid (`a` or `b`, not both) the solid is left
-<<<<<<< HEAD
-/// as it was: the round is built where the ball touches the surface and the solid's picked face,
-/// and only the surface is cut back and sewn to it (or, with `trim` none, the round alone is a
-=======
 /// as it was: the round is built where the ball touches the surface and the solid's picked face
 /// (where the seam runs on past that face's edges, every face of the solid it cuts through that
 /// joins the picked one, the rounds meeting in a mitre at a sharp edge), and only the surface is cut back and sewn to it (or, with `trim` none, the round alone is a
->>>>>>> nguyenhien
 /// new surface body); the result is not joined to the solid. Where the kept pieces meet along
 /// more than one seam (a flat sheet across an arched one meets it along two lines), every seam is
 /// rounded, each with its own round, under the same `trim`; if any seam's round does not fit,
@@ -93,8 +83,6 @@ pub struct SurfaceFilletParams {
     /// with false such surfaces are refused.
     #[serde(default)]
     pub extend: Option<bool>,
-<<<<<<< HEAD
-=======
     /// The round's cross-section, as Fillet's `type` names it. `constant` (the default): a
     /// circular arc of `radius`. `chord`: a circular arc whose chord, the width across the round
     /// between where it meets the two surfaces, is `radius`. `curvature` (also `g2`): a
@@ -102,13 +90,10 @@ pub struct SurfaceFilletParams {
     /// would and matching their curvature there.
     #[serde(default, rename = "type")]
     pub kind: Option<SurfaceFilletTypeParam>,
->>>>>>> nguyenhien
     #[serde(flatten, deserialize_with = "feature_common")]
     pub common: FeatureCommon,
 }
 
-<<<<<<< HEAD
-=======
 /// Surface Fillet's cross-section, as the handler spells it (any case; `g2` is `curvature`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -132,7 +117,6 @@ impl<'de> Deserialize<'de> for SurfaceFilletTypeParam {
     }
 }
 
->>>>>>> nguyenhien
 /// What Surface Fillet leaves of the two surfaces, as the handler spells it (any case).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, JsonSchema)]
 #[serde(rename_all = "lowercase")]

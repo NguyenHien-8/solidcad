@@ -35,13 +35,9 @@ pub mod offset_wall;
 pub mod plane;
 pub mod procedural_blend;
 pub mod procedural_sweep;
-<<<<<<< HEAD
-pub mod recognise;
-=======
 pub mod reach;
 pub mod recognise;
 pub mod relief_field;
->>>>>>> nguyenhien
 pub mod ruled_strip;
 pub mod side;
 pub mod sphere;

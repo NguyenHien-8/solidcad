@@ -184,10 +184,7 @@ impl GalleyCache {
             for section in &job.sections[current_section..job.sections.len()] {
                 let LayoutSection {
                     leading_space,
-<<<<<<< HEAD
-=======
                     wrap_indent,
->>>>>>> nguyenhien
                     byte_range: section_range,
                     format,
                 } = section;
@@ -218,10 +215,7 @@ impl GalleyCache {
                         } else {
                             0.0
                         },
-<<<<<<< HEAD
-=======
                         wrap_indent: *wrap_indent,
->>>>>>> nguyenhien
                         byte_range: new_range,
                         format: format.clone(),
                     });
@@ -277,11 +271,6 @@ fn should_cache_each_paragraph_individually(job: &LayoutJob) -> bool {
 #[cfg(feature = "default_fonts")]
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-    use core::f32;
-
-=======
->>>>>>> nguyenhien
     use super::*;
     use crate::text::{FontDefinitions, FontFamily, FontId, TextOptions, TextWrapping};
     use crate::{Stroke, text::TextFormat};

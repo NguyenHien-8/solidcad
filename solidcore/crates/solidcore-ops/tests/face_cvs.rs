@@ -2459,8 +2459,6 @@ fn an_edit_face_flattens_a_round_into_its_chamfer_and_the_ends_follow() {
         assert_eq!(a.surface, b.surface);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The wavy wall's top row pushed 0.5 along +y, corners still, as a field on the wall's net with
 /// a knot put in at the middle of each way: another net than the wall's, its corner rows and
@@ -2523,4 +2521,3 @@ fn an_edit_face_on_a_changed_net_that_moves_a_shared_edge_is_refused() {
         "{refused:?}"
     );
 }
->>>>>>> nguyenhien

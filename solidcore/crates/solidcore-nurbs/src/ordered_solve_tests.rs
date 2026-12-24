@@ -68,8 +68,6 @@ fn a_band_big_enough_to_share_solves_as_the_one_factored_alone() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// The substitution by rows is the one by columns, bit for bit, and it solves the equations.
 #[test]
 fn a_substitution_takes_every_subtraction_in_column_order() {
@@ -103,7 +101,6 @@ fn a_substitution_takes_every_subtraction_in_column_order() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn a_band_that_is_not_definite_is_refused_over_threads_as_alone() {
     for bad in [0, 5, 100, 202] {

@@ -1340,8 +1340,6 @@ pub fn size_reaching(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `a` and `b` are one surface, within `tolerance`: their directions within it, and
 /// their points and sizes.
 fn same_surface(
@@ -1533,7 +1531,6 @@ pub(super) fn whole_side_edges(
     Ok(sides)
 }
 
->>>>>>> nguyenhien
 /// Whether edge `e` of face `face` lies between `face` and the face `other` or another face on
 /// `other`'s surface (the same sphere, plane, cylinder or cone, within `tolerance`): a place
 /// where `face` meets that surface again.
@@ -1547,13 +1544,8 @@ fn meets_surface_of(
     other: FaceId,
     tolerance: f64,
 ) -> Result<bool> {
-<<<<<<< HEAD
-    use crate::surface::implicit::{AnalyticSupport, Implicit};
-    let implicit = |f: FaceId| -> Result<Option<Implicit>> {
-=======
     use crate::surface::implicit::AnalyticSupport;
     let implicit = |f: FaceId| -> Result<Option<_>> {
->>>>>>> nguyenhien
         Ok(crate::topology::face::p2::surface(target, f)?
             .and_then(AnalyticSupport::of)
             .map(|a| a.implicit()))
@@ -1567,24 +1559,7 @@ fn meets_surface_of(
             return Ok(true);
         }
         let same = match (implicit(g)?, theirs) {
-<<<<<<< HEAD
-            (
-                Some(Implicit::Sphere { centre, radius }),
-                Some(Implicit::Sphere {
-                    centre: c,
-                    radius: r,
-                }),
-            ) => (centre - c).length() <= tolerance && (radius - r).abs() <= tolerance,
-            (
-                Some(Implicit::Plane { origin, normal }),
-                Some(Implicit::Plane {
-                    origin: o,
-                    normal: n,
-                }),
-            ) => normal.cross(n).length() <= tolerance && (origin - o).dot(n).abs() <= tolerance,
-=======
             (Some(a), Some(b)) => same_surface(a, b, tolerance),
->>>>>>> nguyenhien
             _ => false,
         };
         if same {
@@ -1651,8 +1626,6 @@ pub fn largest_size_on_its_faces(
     // touching both surfaces at that point at once, which bounds nothing the rails reach
     let pair = [eu::face(target, eu0)?, eu::face(target, eu1)?];
     let tolerance = target.tolerance();
-<<<<<<< HEAD
-=======
     // (T-7073, #36895) a chamfer held at every station is refused by this size, so it must be the
     // shape's, wherever its surfaces are split: a split bounds no rail, and a side edge at an end
     // of the filleted edge is one edge past each split of it. Its far piece can come back onto the
@@ -1666,7 +1639,6 @@ pub fn largest_size_on_its_faces(
             beside.extend(pieces);
         }
     }
->>>>>>> nguyenhien
     for (rail, edgeuse) in [eu0, eu1].into_iter().enumerate() {
         // A rail rolled onto a sharp edge stays on that edge rather than sweeping a face.
         if rolled_edges.get(rail).copied().flatten().is_some() {
@@ -1697,14 +1669,10 @@ pub fn largest_size_on_its_faces(
             }
         }
         for e in crate::topology::face::p4::edges(target, face, None, false, None)? {
-<<<<<<< HEAD
-            if e == blended || over.contains(&e) {
-=======
             if e == blended || over.contains(&e) || beside.contains(&e) {
                 continue;
             }
             if station.is_some() && splits_one_surface(k, target, e)? {
->>>>>>> nguyenhien
                 continue;
             }
             let other = pair.get(1 - rail).copied().flatten();

@@ -8,10 +8,7 @@ use solidcraft_engine::forms_prototype::validation::BrowserCheck;
 use solidcraft_ui_egui::forms_prototype::{
     BrowserCheckHost, BrowserCheckOutcome, BrowserPreview, BrowserPreviewHost, BrowserPreviewOutcome, BrowserTransformHost, BrowserTransformOutcome,
 };
-<<<<<<< HEAD
-=======
 use solidcraft_ui_egui::preview::{BrowserGearOutcome, BrowserGearPreview};
->>>>>>> nguyenhien
 use solidcraft_web::{Kind, frame, frame_bytes, read};
 use wasm_bindgen::{JsCast, closure::Closure};
 use web_sys::{Event, MessageEvent, Worker, WorkerOptions, WorkerType};
@@ -115,10 +112,7 @@ enum Finished {
     Check(Sender<BrowserCheckOutcome>),
     Preview(Sender<BrowserPreviewOutcome>),
     Transform(Sender<BrowserTransformOutcome>),
-<<<<<<< HEAD
-=======
     Gear(Sender<BrowserGearOutcome>),
->>>>>>> nguyenhien
 }
 
 impl Finished {
@@ -127,10 +121,7 @@ impl Finished {
             Self::Check(_) => Kind::Checked,
             Self::Preview(_) => Kind::Previewed,
             Self::Transform(_) => Kind::Transformed,
-<<<<<<< HEAD
-=======
             Self::Gear(_) => Kind::GearPreviewed,
->>>>>>> nguyenhien
         }
     }
 
@@ -145,12 +136,9 @@ impl Finished {
             Self::Transform(done) => {
                 let _ = done.send(result.map(<[u8]>::to_vec));
             }
-<<<<<<< HEAD
-=======
             Self::Gear(done) => {
                 let _ = done.send(result.and_then(BrowserGearPreview::decode_reply));
             }
->>>>>>> nguyenhien
         }
     }
 }
@@ -191,8 +179,6 @@ impl BrowserPreviewHost for FormCheckWorker {
     ) -> Result<(), String> {
         self.submit_job(Kind::Preview, request, cancelled, Finished::Preview(done), ctx)
     }
-<<<<<<< HEAD
-=======
 
     fn submit_gear_preview(
         &self,
@@ -203,7 +189,6 @@ impl BrowserPreviewHost for FormCheckWorker {
     ) -> Result<(), String> {
         self.submit_job(Kind::Gear, request, cancelled, Finished::Gear(finished), ctx)
     }
->>>>>>> nguyenhien
 }
 
 impl BrowserTransformHost for FormCheckWorker {
@@ -272,11 +257,7 @@ impl State {
             let message = message?;
             match read(&message)? {
                 (Kind::Ready, _, _) if !self.ready => self.ready = true,
-<<<<<<< HEAD
-                (kind @ (Kind::Checked | Kind::Previewed | Kind::Transformed), id, payload) if self.ready => {
-=======
                 (kind @ (Kind::Checked | Kind::Previewed | Kind::Transformed | Kind::GearPreviewed), id, payload) if self.ready => {
->>>>>>> nguyenhien
                     if !self.job.as_ref().is_some_and(|job| job.id == id && job.request.is_none() && job.done.response() == kind) {
                         return Err("unexpected Form CAD worker job reply".into());
                     }

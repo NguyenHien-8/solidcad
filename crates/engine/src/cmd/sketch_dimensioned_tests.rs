@@ -107,8 +107,6 @@ fn a_three_point_arc_takes_a_typed_radius_and_sweep() {
     assert!(sketch(&asked).constraints.is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// #33770: a 3-Point Arc drawn clockwise with a typed Radius and Sweep stays where it was drawn, as
 /// one drawn counter-clockwise does: its ends on the clicked points and its centre at (50, 50),
 /// with the sweep it was typed with, not the arc on the other side of its chord.
@@ -166,7 +164,6 @@ fn a_clockwise_three_point_arc_keeps_its_points_with_a_typed_sweep() {
     assert!(refused.is_err(), "{refused:?}");
 }
 
->>>>>>> nguyenhien
 /// #20719: the quarter circle round the corner of an L, drawn through its outer point, is R 50 over
 /// 90 deg with its centre on the corner, and a Coincident constraint keeps the centre there.
 #[test]

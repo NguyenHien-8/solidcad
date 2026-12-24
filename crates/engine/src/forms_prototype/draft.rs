@@ -159,11 +159,7 @@ impl Draft {
                 form.levels = levels;
                 let mut snapshot = form.snapshot();
                 if let Some(operation) = finish_operation {
-<<<<<<< HEAD
-                    let checked = checked_finish_options(crate::schema::forms_prototype::FinishOptions { operation, tolerance: None })?;
-=======
                     let checked = checked_finish_options(crate::schema::forms_prototype::FinishOptions { operation, tolerance: None, result: None })?;
->>>>>>> nguyenhien
                     Arc::make_mut(&mut snapshot).finish_operation = Some(checked.operation);
                 }
                 Ok(snapshot)
@@ -187,10 +183,7 @@ impl State {
                 symmetry: s.symmetry.clone(),
                 hierarchy: s.hierarchy.clone(),
                 frozen: s.frozen.clone(),
-<<<<<<< HEAD
-=======
                 result: None,
->>>>>>> nguyenhien
             },
             levels: s.levels,
             parts: s.parts.clone(),

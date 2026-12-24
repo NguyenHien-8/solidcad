@@ -137,10 +137,7 @@ impl Walk for crate::document::PatternDistance {}
 // A sheet pick names a sheet metal joint, not a body, sketch or feature, and holds no expression.
 impl Walk for crate::document::SheetPick {}
 impl Walk for crate::document::CellGridMode {}
-<<<<<<< HEAD
-=======
 impl Walk for crate::document::SolidSweepMotion {}
->>>>>>> nguyenhien
 impl Walk for solidcraft_feature_cell_grid::data::CellShape {}
 impl Walk for solidcraft_feature_cell_grid::data::DotGrid {}
 impl Walk for solidcraft_feature_cell_grid::data::Clip {}
@@ -149,11 +146,8 @@ impl Walk for crate::document::FilletFit {}
 impl Walk for crate::document::FilletCorner {}
 impl Walk for crate::document::FilletTurn {}
 impl Walk for crate::document::FilletOverflow {}
-<<<<<<< HEAD
-=======
 impl Walk for crate::SavedRadii {}
 impl Walk for crate::document::ChamferCorner {}
->>>>>>> nguyenhien
 impl Walk for crate::document::ChamferMeasure {}
 impl Walk for crate::dogbone::DogboneStyle {}
 impl Walk for crate::dogbone::DogboneSide {}
@@ -175,12 +169,9 @@ impl Walk for crate::document::PickedPlacement {}
 impl Walk for crate::document::ExtendMode {}
 impl Walk for crate::document::NetCounts {}
 impl Walk for crate::document::NetContinuity {}
-<<<<<<< HEAD
-=======
 // A given net is data, not expressions, references or picks; a frame change maps its points
 // (`FeatureKind::transform_geometry`).
 impl Walk for crate::document::SharedNet {}
->>>>>>> nguyenhien
 // Its displacement vectors are [f64; 3], not walked: `FeatureKind::transform_geometry` turns them.
 impl Walk for crate::document::EditField {}
 impl Walk for crate::document::EditFaceBase {}
@@ -188,10 +179,7 @@ impl Walk for crate::document::SplitSheet {}
 impl Walk for crate::document::RuledMode {}
 impl Walk for crate::document::RuledCorners {}
 impl Walk for crate::document::FilletTrim {}
-<<<<<<< HEAD
-=======
 impl Walk for crate::document::SurfaceFilletType {}
->>>>>>> nguyenhien
 impl Walk for crate::document::ExtrudeConvention {}
 impl Walk for crate::document::FoldSide {}
 impl Walk for crate::document::OffsetEdges {}
@@ -619,15 +607,9 @@ impl PlaneRef {
                 b.walk_feature_refs(f, depth + 1);
                 c.walk_feature_refs(f, depth + 1);
             }
-<<<<<<< HEAD
-            Self::Tangent { face, reference, .. } => {
-                face.walk_feature_refs(f, depth + 1);
-                if let Some(r) = reference {
-=======
             Self::Tangent { face, reference, point, .. } => {
                 face.walk_feature_refs(f, depth + 1);
                 for r in [reference, point].into_iter().flatten() {
->>>>>>> nguyenhien
                     r.walk_feature_refs(f, depth + 1);
                 }
             }
@@ -670,15 +652,9 @@ impl PlaneRef {
                 b.walk_feature_refs_mut(f, depth + 1);
                 c.walk_feature_refs_mut(f, depth + 1);
             }
-<<<<<<< HEAD
-            Self::Tangent { face, reference, .. } => {
-                face.walk_feature_refs_mut(f, depth + 1);
-                if let Some(r) = reference {
-=======
             Self::Tangent { face, reference, point, .. } => {
                 face.walk_feature_refs_mut(f, depth + 1);
                 for r in [reference, point].into_iter().flatten() {
->>>>>>> nguyenhien
                     r.walk_feature_refs_mut(f, depth + 1);
                 }
             }
@@ -736,8 +712,6 @@ impl GeoRef {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a pick stands on a point or curve of sketch `sketch`, which it holds by that point's or
 /// curve's id, or on a face, edge or vertex whose persistent name contains `face`. The feature's
 /// references ([`Ref`]) list neither. A pick nested too deep to read counts as one, so a caller
@@ -797,7 +771,6 @@ impl GeoRef {
     }
 }
 
->>>>>>> nguyenhien
 /// Construction axes and points: the expressions of the planes they are built from (and a point
 /// along a path's distance), and their feature and geometry references. Copies still remap
 /// sketch ids and persistent topology names through their geometry (`Feature::remap_clone`).

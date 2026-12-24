@@ -57,11 +57,7 @@ use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::nurbs::math::MAX_DERIVATIVE;
 use crate::nurbs::srf_basic::Surface as Nurb;
-<<<<<<< HEAD
-use crate::offset::construction::sheets::{offset_net_bound, AxisMap};
-=======
 use crate::offset::construction::sheets::{offset_net_bound, offset_net_bound_unrounded, AxisMap};
->>>>>>> nguyenhien
 use crate::surface::procedural_blend::convert::{surface_of, surface_record};
 use crate::surface::procedural_blend::record::{OffsetDefinitionRecord, ParameterMapRecord};
 use crate::surface::procedural_blend::{Proof, UNCERTIFIED_CEILING};
@@ -296,13 +292,9 @@ impl OffsetDefinition {
             self.uncertified = false;
             return Ok(Proof::Proved(proved));
         }
-<<<<<<< HEAD
-        if proved <= UNCERTIFIED_CEILING * self.bound {
-=======
         if proved <= UNCERTIFIED_CEILING * self.bound
             || self.take_proof_of_old_bound(k, net, proved)?
         {
->>>>>>> nguyenhien
             self.bound = proved;
             self.uncertified = false;
             return Ok(Proof::Rebounded(proved));
@@ -545,8 +537,6 @@ impl OffsetDefinition {
         proved_net_bound(k, &self.base, net, &self.map, self.distance)
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the stated bound, which the net's proof `proved` ([`OffsetDefinition::recertify`])
     /// passes, is one a record made before #28777 states for these very numbers
     /// ([`offset_net_bound_unrounded`]: the same certificate, its rounding left out). The net is
@@ -584,7 +574,6 @@ impl OffsetDefinition {
         }
     }
 
->>>>>>> nguyenhien
     /// A solver support for a closed chamfer on an offset of an extrusion. Interpolation
     /// controls the offset net's position, but the two normals at its seam can differ:
     /// rolling another offset along them then gives two positions for one rail vertex.
@@ -796,8 +785,6 @@ fn proved_net_bound(
     map: &OffsetMap,
     d: f64,
 ) -> Result<f64> {
-<<<<<<< HEAD
-=======
     net_bound_with(k, base, net, map, d, offset_net_bound)
 }
 
@@ -813,17 +800,12 @@ fn net_bound_with(
     d: f64,
     bound: NetBound,
 ) -> Result<f64> {
->>>>>>> nguyenhien
     let no_form = || SolidError::invalid_input(OP, "a net without a NURBS form");
     let base = as_b_spline(k, base)?
         .ok_or_else(|| SolidError::invalid_input(OP, "an offset's base has a NURBS form"))?;
     let s = base.gw_nurb().ok_or_else(no_form)?;
     let (g, oriented) = map.oriented(net.gw_nurb().ok_or_else(no_form)?)?;
-<<<<<<< HEAD
-    offset_net_bound(k, s, &g, oriented, d)
-=======
     bound(k, s, &g, oriented, d)
->>>>>>> nguyenhien
 }
 
 /// The bound a fresh certified sheet is stored with: the distance its net `net` proves from the
@@ -881,15 +863,11 @@ fn binomial(n: usize, k: usize) -> f64 {
 ///
 /// `InvalidInput` for missing partials; `Degenerate` where `N` vanishes (or is not a
 /// number).
-<<<<<<< HEAD
-fn offset_partials(s: &[Vec<Vec3>], d: f64, (pu, pv): (usize, usize)) -> Result<Vec<Vec3>> {
-=======
 pub(crate) fn offset_partials(
     s: &[Vec<Vec3>],
     d: f64,
     (pu, pv): (usize, usize),
 ) -> Result<Vec<Vec3>> {
->>>>>>> nguyenhien
     let short = || SolidError::invalid_input(OP, "the base gave too few partials");
     let sd = |i: usize, j: usize| s.get(i).and_then(|r| r.get(j)).copied().ok_or_else(short);
     let at = |v: &[Vec3], p: usize, q: usize| v.get(p * (pv + 1) + q).copied().ok_or_else(short);
@@ -1006,11 +984,7 @@ mod tests {
     use crate::surface::procedural_blend::convert::{
         definition_surface, face_definition, offset_record_bound, surface_of, surface_record,
     };
-<<<<<<< HEAD
-    use crate::surface::procedural_blend::record::FaceDefinition;
-=======
     use crate::surface::procedural_blend::record::{FaceDefinition, NurbsSurfaceRecord};
->>>>>>> nguyenhien
 
     /// The quadratic Bezier `(-10, 0), (0, 10), (10, 0)` in xy extruded 20 along z.
     fn parabola() -> Nurb {
@@ -1241,8 +1215,6 @@ mod tests {
         assert_eq!(s.certified_bound(), 0.0);
     }
 
-<<<<<<< HEAD
-=======
     /// #28777: before the certificate counted its rounding, a record stated the bound without it,
     /// below what is proved now. Such a record reads back with its definition, on the bound proved
     /// now, also with "Certify geometry" off and proved after; one ulp less is no bound that was
@@ -1339,7 +1311,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn an_offset_by_zero_is_refused_when_read() {
         let k = Kernel::new(&KernelOptions::default());
@@ -1377,20 +1348,6 @@ mod tests {
         )
     }
 
-<<<<<<< HEAD
-    /// A net with a weight other than one is refused by the certificate for its own reason, passed
-    /// on typed, not reported as a bound it misses.
-    #[test]
-    fn a_net_with_a_weight_other_than_one_is_refused_for_its_reason() {
-        let k = Kernel::new(&KernelOptions::default());
-        let (s, _) = sheet(&k);
-        let (rec, net) = weighted(&k, &s, 2.0);
-        let error = definition_surface(&k, &rec, &net).unwrap_err().to_string();
-        assert!(
-            error.contains("a net is a polynomial spline, not rational"),
-            "{error}"
-        );
-=======
     /// #28775: a rational net is certified as one (the offset of a surface of revolution is
     /// built as its base's circles turned). A net stored with every weight 2 and its homogeneous
     /// points doubled is the same surface: its patches' points are the polynomial net's again
@@ -1407,7 +1364,6 @@ mod tests {
         assert_eq!(read.certified_bound(), bound);
         let definition = read.offset_definition().expect("the definition is kept");
         assert_eq!(definition.distance, 2.0);
->>>>>>> nguyenhien
     }
 
     /// A net stored with every weight exactly one is the polynomial net: it is certified, and

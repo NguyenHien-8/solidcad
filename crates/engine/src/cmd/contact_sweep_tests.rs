@@ -9,12 +9,8 @@ use solidcraft_geom::{Aabb3, Bvh, Mesh, MeshGeom};
 use solidcraft_kernel::api::record::Vec3;
 
 use super::{
-<<<<<<< HEAD
-    CachedBody, ContactDepth, ContactGeometry, ContactHits, Gap, MEASURED, Member, MemberKey, Outlines, PLACED, Placed, member_pair, reach_box,
-=======
     CachedBody, ContactDepth, ContactGeometry, ContactHits, DECIDED, Gap, MEASURED, Member, MemberKey, Outlines, PLACED, Placed, member_pair,
     reach_box,
->>>>>>> nguyenhien
 };
 use crate::{Result, Session};
 
@@ -424,13 +420,6 @@ fn motion_play_and_sparse_export_share_swept_contact_checks() {
     assert!(rail_value(&s).abs() < 2e-3);
 }
 
-<<<<<<< HEAD
-#[test]
-fn over_budget_sweep_errors_and_restores_document() {
-    let mut s = slider();
-    let doc = s.doc.clone();
-    let error = s.execute("joint.drive", &json!({"joint": "Rail", "value": -100000})).unwrap_err();
-=======
 /// A drive that needs more positions checked than the budget allows is refused, and the design is as it
 /// was: the block sent 100 m away from the other, its gap doubling about every position, takes some 14,
 /// and the test lets it check 4.
@@ -442,7 +431,6 @@ fn over_budget_sweep_errors_and_restores_document() {
     counts::checks(Some(4));
     let error = s.execute("joint.drive", &json!({"joint": "Rail", "value": 100000})).unwrap_err();
     counts::checks(None);
->>>>>>> nguyenhien
     assert!(error.to_string().contains("sampling budget"), "{error}");
     assert_eq!(*s.doc, *doc);
     assert!((rail_value(&s) - 10.0).abs() < 1e-6);
@@ -671,12 +659,8 @@ fn a_stepped_plug_stops_on_its_flange() {
 }
 
 /// Parts that are not flat along one direction are decided on their solids: a chamfered block, its near
-<<<<<<< HEAD
-/// side at x = 15, and a box turned about (1, 1, 1), slid at a wall at x = 10.
-=======
 /// side at x = 15, and a box turned about (1, 1, 1), slid at a wall at x = 10. The chamfered block's gap is
 /// measured on its mesh, so it comes to rest up to its chord tolerance (a thousandth of its size) short.
->>>>>>> nguyenhien
 #[test]
 fn parts_not_flat_along_one_direction_stop_on_their_solids() {
     let turn = 30_f64.to_radians();
@@ -687,11 +671,7 @@ fn parts_not_flat_along_one_direction_stop_on_their_solids() {
         "chamfered" => ("solid.chamfer", json!({"edges": [[15, -5, 0], [15, 0, 5]], "distance": 2})),
         _ => ("solid.move", json!({"bodies": ["Body"], "axis": [1, 1, 1], "origin": [20, 0, 0], "angle": "30 deg"})),
     };
-<<<<<<< HEAD
-    for (name, want) in [("chamfered", -5.0), ("turned", -(20.0 - reach - 10.0))] {
-=======
     for (name, want, short) in [("chamfered", -5.0, 1e-3 * 300_f64.sqrt()), ("turned", -(20.0 - reach - 10.0), 1e-6)] {
->>>>>>> nguyenhien
         let mut s = Session::default();
         part(&mut s, "Wall", &[("solid.box", json!({"length": 10, "width": 50, "height": 50, "corner": [0, -25, -25]}))]);
         let block = json!({"length": 10, "width": 10, "height": 10, "corner": [15, -5, -5], "body_name": "Body"});
@@ -699,11 +679,7 @@ fn parts_not_flat_along_one_direction_stop_on_their_solids() {
         jointed(&mut s, "slider", [1.0, 0.0, 0.0], "Wall", "Block");
         assert_eq!(flat_pairs(&s), 0, "{name}");
         let (value, stopped) = drive(&mut s, json!(-30));
-<<<<<<< HEAD
-        assert!(stopped && value > want - 1e-6 && value < want + 1e-6, "{name}: {value} {want}");
-=======
         assert!(stopped && value > want - 1e-6 && value < want + short + 1e-6, "{name}: {value} {want}");
->>>>>>> nguyenhien
     }
 }
 
@@ -741,12 +717,8 @@ fn a_flat_and_a_round_part_stop_one_drive_whichever_is_first() {
 /// the wall after 1.7, and before that the lug, as thick as the rib, meets the rib after `gap` and would
 /// be past it after `gap` and twice that thickness: between two samples, 2.5 apart (a quarter of the
 /// parts' width of 10), where the first finds the bar alone in the wall. It stops at the rib. (An upright hole in each part
-<<<<<<< HEAD
-/// leaves them one way to be read, with the lug and the bar in layers of their own.)
-=======
 /// leaves them one way to be read whole, with the lug and the bar in layers of their own; across the hole,
 /// along x and y, they are read too, but after.)
->>>>>>> nguyenhien
 #[test]
 fn a_lug_stops_at_a_rib_passed_between_two_samples() {
     for (gap, thick) in [(0.4, 0.5), (0.2, 0.2), (1.0, 0.05), (0.02, 0.03)] {
@@ -771,11 +743,7 @@ fn a_lug_stops_at_a_rib_passed_between_two_samples() {
         jointed(&mut s, "slider", [1.0, 0.0, 0.0], "Frame", "Bar");
         let g = super::ContactGeometry::new(&s).unwrap();
         assert_eq!((flat_pairs(&s), g.step), (1, 2.5));
-<<<<<<< HEAD
-        assert!(g.bodies.iter().all(|b| b.outlines().len() == 1), "read along z alone");
-=======
         assert!(g.bodies.iter().all(|b| b.outlines().len() == 3), "read along z, and across the hole along x and y");
->>>>>>> nguyenhien
         let (value, stopped) = drive(&mut s, json!(10));
         // The frame's box is 40 x 10 x 30, and a touch a millionth of its diagonal.
         let bands = (gap - value) / (2600_f64.sqrt() * 1e-6);
@@ -783,8 +751,6 @@ fn a_lug_stops_at_a_rib_passed_between_two_samples() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Two plates 40 x 30 x 10, each with a countersunk hole through its face, slide together along x from 5.3
 /// apart, which no sample of the drive lands on. Along z the countersink is no wall, so the two are read along x (or y), where the holes are
 /// across: they come to rest on their outlines, 1.5 to 2 touches short, a touch a millionth of a plate's
@@ -880,7 +846,6 @@ fn a_pin_driven_up_a_hole_across_stops_short_of_its_ceiling() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// A rod slides down a bore along its own axis, a collar on it above a lip in the bore. The rod's end
 /// meets the floor after 1.7, and before that the collar, 0.5 thick as the lip is, meets the lip after 0.4
 /// and would be through it after 1.4. The samples are over 3 apart, and the first finds the rod alone in
@@ -1532,8 +1497,6 @@ fn bench_still_pairs() {
         println!("| {name}: time (indicative) | {old_time:?} | {new_time:?} | {:.1}x |", old_time.as_secs_f64() / new_time.as_secs_f64().max(1e-9));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// How many positions `joint.drive` of `joint` to `value` (mm or degrees) checks for contact, and its reply; and the even
 /// count of [`super::ContactGeometry::samples_within`] for the same move (driven there with contact sets
@@ -2033,4 +1996,3 @@ fn a_part_pressed_into_what_it_rests_on_measures_its_rest_once() {
         assert_eq!(super::counts::take_rests(), 1);
     }
 }
->>>>>>> nguyenhien

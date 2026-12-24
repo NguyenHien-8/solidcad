@@ -423,8 +423,6 @@ fn a_step_assembly_comes_in_as_nested_components_with_its_instances() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-<<<<<<< HEAD
-=======
 /// #30858: the design contains Asm, Asm uses Mid twice and Mid holds Leaf. Import adds a
 /// component for the file. Exporting that component should skip exactly the new design root.
 #[test]
@@ -556,7 +554,6 @@ fn step_component_export_with_visible_only_refuses_a_hidden_body() {
     assert_eq!(read(&at("part.step")), whole, "without the option, the hidden body too");
 }
 
->>>>>>> nguyenhien
 /// A board: a `resistor` component placed three times, its placements renamed `R1`, `R2` and
 /// `C7` as a board's reference designators, exported as `board.step` in `dir`.
 fn board_file(dir: &std::path::Path) -> String {

@@ -48,11 +48,7 @@
 //! The design is untrusted: every placement is checked, the placements walked are capped as the
 //! design's own walk caps them, and the meshes' size is capped ([`MAX_BYTES`]).
 
-<<<<<<< HEAD
-use std::collections::{BTreeMap, HashMap};
-=======
 use std::collections::{BTreeMap, HashMap, HashSet};
->>>>>>> nguyenhien
 
 use cadmpeg_core::text::NonBlankString;
 use cadmpeg_ir::appearance::{Appearance, AppearanceBinding, AppearanceTarget};
@@ -99,13 +95,8 @@ pub(crate) struct Writes {
     /// Pcurves on planes kept; `false` leaves them out, for a writer that makes them from the
     /// edges itself and takes no other.
     pub planar_pcurves: bool,
-<<<<<<< HEAD
-    /// A component's only body named other than the prim the writer names after its one
-    /// placement is put in a definition of its own, so its name reaches the file.
-=======
     /// The writer keeps the whole name of a placement but only the prim name of a body: a body
     /// whose name needs more is put in a definition of its own, so its name reaches the file.
->>>>>>> nguyenhien
     pub named_bodies: bool,
     /// Each pcurve states its own parameter range (its coedge's), and each use whether it is
     /// declared isoparametric (never, as that is only a hint), for a writer that must have both.
@@ -327,14 +318,6 @@ impl<'a> Builder<'a> {
         if let Some(t) = self.tolerance.and_then(PositiveLength::new) {
             self.ir.tolerances.linear = t;
         }
-<<<<<<< HEAD
-        if !self.writes.planar_pcurves {
-            without_planar_pcurves(&mut self.ir);
-        }
-        if self.writes.named_bodies {
-            self.keep_body_names()?;
-        }
-=======
         // First, while every body still is one: a later step can make a mesh of its component of it.
         if self.writes.named_bodies {
             self.keep_body_names()?;
@@ -342,7 +325,6 @@ impl<'a> Builder<'a> {
         if !self.writes.planar_pcurves {
             without_planar_pcurves(&mut self.ir);
         }
->>>>>>> nguyenhien
         if self.writes.stated_pcurves {
             with_stated_pcurves(&mut self.ir);
         }
@@ -363,11 +345,6 @@ impl<'a> Builder<'a> {
         Ok(Built { ir: self.ir, warnings: self.warnings })
     }
 
-<<<<<<< HEAD
-    /// Each definition placed once, holding one body and placing nothing, whose body is named
-    /// other than the placement: the body moves to a definition of its own named as this one,
-    /// placed in that placement with no offset and named after the body.
-=======
     /// The bodies whose names would not reach the file each get a definition of their own, placed
     /// where they are and named after the body: the writer keeps the whole name of a placement
     /// (`My Part` as the display name of the prim `My_Part`), of a body only its prim's. Such a
@@ -376,43 +353,10 @@ impl<'a> Builder<'a> {
     /// That is every body of a definition that holds one whose name is no prim name, or that two of
     /// them share as one (all of them, so they keep their order), and the only body of a definition
     /// placed once and placing nothing, when it is named other than the placement.
->>>>>>> nguyenhien
     fn keep_body_names(&mut self) -> Result<(), String> {
         let model = &self.ir.model;
         // Indexed once, so the pass stays linear in the definitions and placements.
         let names: HashMap<&BodyId, &str> = self.ir.geometry.bodies.iter().filter_map(|b| b.name.as_deref().map(|n| (&b.id, n))).collect();
-<<<<<<< HEAD
-        let mut placing: HashMap<&ProductDefinitionId, Vec<Option<String>>> = HashMap::new();
-        for o in &model.occurrences {
-            placing.entry(&o.prototype).or_default().push(o.name.clone());
-        }
-        let mut moves = Vec::new();
-        for (index, d) in model.product_definitions.iter().enumerate() {
-            // A definition placing nothing of its own (the root is placed nowhere).
-            let [body] = d.bodies.as_slice() else { continue };
-            let Some(&name) = names.get(body) else { continue };
-            let Some(placements) = placing.get(&d.id) else { continue };
-            let [placed_as] = placements.as_slice() else { continue };
-            if d.occurrences.is_empty() && placed_as.as_deref() != Some(name) {
-                moves.push((index, name.to_string()));
-            }
-        }
-        for (index, name) in moves {
-            let key = self.ir.model.product_definitions.len();
-            let id: ProductDefinitionId = id("product", key)?;
-            let Some(outer) = self.ir.model.product_definitions.get_mut(index) else { continue };
-            let bodies = std::mem::take(&mut outer.bodies);
-            let (owner, source_name) = (outer.id.clone(), outer.source_name.clone());
-            let mut inner = ProductDefinition::new(id.clone(), Storage::Embedded);
-            inner.kind = Some(ProductDefinitionKind::Object);
-            inner.source_name = source_name;
-            inner.bodies = bodies;
-            self.owners.insert(id.clone(), self.ir.model.product_definitions.len());
-            self.ir.model.product_definitions.push(inner);
-            // Placed in the one placement of the definition it came from: in that definition.
-            let key = self.ir.model.occurrences.len();
-            self.occurrence(key, &id, &owner, Transform::identity(), Some(name))?;
-=======
         let mut placing: HashMap<&ProductDefinitionId, Vec<Option<&str>>> = HashMap::new();
         for o in &model.occurrences {
             placing.entry(&o.prototype).or_default().push(o.name.as_deref());
@@ -453,7 +397,6 @@ impl<'a> Builder<'a> {
             if let Some(outer) = self.ir.model.product_definitions.get_mut(index) {
                 outer.occurrences.extend(placed);
             }
->>>>>>> nguyenhien
         }
         Ok(())
     }

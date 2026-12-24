@@ -51,8 +51,6 @@
 //!   the start point is dropped, where upstream traces and fits a cubic to it; the
 //!   outputs and the record are those of a successful drop of that one curve. A curve
 //!   it does not apply to is traced as upstream.
-<<<<<<< HEAD
-=======
 //! - **A start near a pole.** Not upstream (#32208): a start point the singularity test
 //!   reads as singular is on the pole only when its surface point lies within the larger
 //!   of the drop's tolerance and the zone tolerance of the pole ([`start_at_a_pole`]),
@@ -61,7 +59,6 @@
 //!   tolerance, and upstream then replaced the start's parameter by the pole direction
 //!   of the curve's tangent: a circle 2.5e-5 from a cone's apex did not drop at 1e-5,
 //!   and dropped at 1e-4 to a generator a quarter turn off.
->>>>>>> nguyenhien
 //! - **A start where an open surface's ends meet.** Not upstream (#26782): a start point
 //!   on an end of a direction the surface is not closed in, where the opposite end is the
 //!   same 3D point but the point halfway between them is not (a round whose radius law has
@@ -196,10 +193,7 @@ use crate::surface::surface::p2::{
     CreateUvTrimCurvePathType, DropCurveFailArgs, DropOutcome, SurfaceKind, UNSURE,
 };
 use crate::surface::surface::p4::FaceTest;
-<<<<<<< HEAD
-=======
 use crate::surface::surface::p5::within_a_pole;
->>>>>>> nguyenhien
 use crate::surface::surface::Surface;
 use crate::surface::surface_point_solve::p2::with_out_of_bounds_enabled;
 use crate::topology::ObjectHandle;
@@ -1423,8 +1417,6 @@ fn add_copy<O: SolutionObject>(sols: &mut SolutionArray<O>, i: usize) -> Result<
     Ok(sols.len() - 1)
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (#32208): whether the surface point at `uv` lies within `tol_3d` of the
 /// pole of one of the singular sides `singularities`, whose points are `poles`
 /// ([`within_a_pole`]). A drop point the singularity test reads as singular by its
@@ -1458,7 +1450,6 @@ fn start_at_a_pole(
     ))
 }
 
->>>>>>> nguyenhien
 /// Not upstream (#26782): where `start`'s drop point is on an end of a direction
 /// `surface` is not closed in (`closed` as the drop found it for u and v) and the opposite
 /// end of `nat`, the natural domain, is the same 3D point within `tol_3d` and in the drop
@@ -2438,14 +2429,10 @@ impl Surface {
         // load 1st solution into sStart
         start.uv_pd[0] = start_uv(&solutions, 0)?;
 
-<<<<<<< HEAD
-        // Characterize DropPoint loc: bOnPole
-=======
         // Characterize DropPoint loc: bOnPole (not upstream, #32208: only a start within
         // the larger of the drop's and the zone tolerance of a pole, `start_at_a_pole`; a
         // drop tighter than the zone tolerance still takes a start the zone tolerance
         // from an apex vertex for the apex)
->>>>>>> nguyenhien
         let on_pole = singularities != SS_NONE && {
             let s = this.is_singularity_with_poles(
                 k,
@@ -2457,8 +2444,6 @@ impl Surface {
             )?;
             singular_direction = s.direction;
             s.singular
-<<<<<<< HEAD
-=======
                 && (s.direction == SurfParamType::Neither
                     || start_at_a_pole(
                         k,
@@ -2468,7 +2453,6 @@ impl Surface {
                         &pole_points,
                         max2(approx_tol_3d, ZONE_TOL_3D),
                     )?)
->>>>>>> nguyenhien
         };
 
         // For DropToPolePts, finish setting sSolutions[ii].m_vStart UV values
@@ -6356,8 +6340,6 @@ mod tests {
             "the crossing was not split at: {knots:?}"
         );
     }
-<<<<<<< HEAD
-=======
 
     /// Review of #34763 (#32208): a drop tighter than the zone tolerance still takes a
     /// start within the zone tolerance of a cone's apex for the apex. The apex of a
@@ -6451,5 +6433,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

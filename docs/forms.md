@@ -11,12 +11,8 @@ with other workbenches or of general downstream kernel robustness.
 ## Try it
 
 In the **Surface** tab, choose **Forms** to create a primitive, **Form Pipe**
-<<<<<<< HEAD
-for a sketch/edge path, or **Form Surface** for an existing CAD face. The
-=======
 for a sketch/edge path, **Form Extrude** for a closed sketch or edge profile,
 or **Form Surface** for an existing CAD face. The
->>>>>>> nguyenhien
 primitive selector offers Box, Cylinder, Quadball, Sphere, Pipe, Plane, Torus
 and Tube.
 
@@ -531,8 +527,6 @@ curves or CAD edges, with per-chain overrides, closed loops and supported
 junctions. Sculpting a pipe freezes its cage until explicit regeneration
 replaces it.
 
-<<<<<<< HEAD
-=======
 Form Extrude starts a Form from one closed, flat profile of sketch curves or
 CAD edges and moves it along the normal of its plane: a sketch's own normal,
 or for CAD edges the normal the loop runs anticlockwise about. A negative
@@ -583,7 +577,6 @@ sides whose corners cannot all be corners of the grid, such as a triangle, one
 lies on a side; Finish is then slower and can ask for a larger CAD fit
 tolerance.
 
->>>>>>> nguyenhien
 Preferences on the Design page control greedy selection, mesh feedback while
 dragging, the interactive fit tolerance, adjacent-face matching and the
 editable Surface face grid. Saved features retain their own source data.
@@ -616,11 +609,7 @@ file pickers; their host UI supplies file paths. Useful entry points are:
 | `form.prototype.make_circular` | Repeat a cage around an axis and keep circular symmetry |
 | `form.prototype.pull` | Move Form points onto a CAD body, optionally an offset off it |
 | `form.prototype.freeze` | Freeze or unfreeze points so that edits leave them where they are |
-<<<<<<< HEAD
-| `form.surface`, `form.pipe` | Start source-driven Forms |
-=======
 | `form.surface`, `form.pipe`, `form.extrude` | Start source-driven Forms |
->>>>>>> nguyenhien
 | `form.prototype.commit`, `form.prototype.close` | Finish or discard editing |
 | `form.prototype.finish_options` | Stage the CAD tolerance and output operation |
 | `form.edit` | Reopen a saved Form feature |

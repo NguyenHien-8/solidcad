@@ -37,21 +37,14 @@
 //! intersection's is by `1 / (a d)`.
 //!
 //! **Which mitres take it** is read off the two rounds' definitions before anything is
-<<<<<<< HEAD
-//! solved ([`section_pair`]): circular sections of one constant radius, one plane among
-//! their faces, and each one's other face a plane, a cylinder or an extrusion square to it.
-=======
 //! solved ([`section_pair`]): circular or G2 sections of one constant radius, one plane among
 //! their faces, and each one's other face a plane, a cylinder or an extrusion square to it (a
 //! G2 pair's also a plane or a cone leaning on it, both by one angle).
->>>>>>> nguyenhien
 //! A round of an exact class on such faces is one too (#30357): along a line a cylinder,
 //! along an arc a torus, its net one quarter circle across, as a traced round's is. Where a
 //! line meets an arc 0.08 degrees off tangent the two touch at X as any such pair does. Two
 //! cylinders keep their plane conic ([`super::exact_mitre_curve`]), every other pair its
 //! trace.
-<<<<<<< HEAD
-=======
 //! G2 rounds take it too: on a plane and a wall square to it, a G2 section is one profile
 //! whichever way the rail runs, the wall's curvature across a section square to the plane
 //! being 0 (a straight top edge's round meets an arc's at the half disc's end). Two drafted
@@ -59,7 +52,6 @@
 //! plane's normal, is cut by a section square to the rail in a straight line, so the wedge
 //! and with it the profile is the same on both (#36224: a drafted block's top edges, G2,
 //! were left open by their trace). A G2 pair whose mitre is not proved keeps its trace.
->>>>>>> nguyenhien
 //!
 //! **Its ends.** The curves take the mitre's own derivatives at X and S, from the same
 //! equations. A distance proved over the whole edge says nothing of the tangent at its ends,
@@ -254,20 +246,6 @@ pub struct SectionPair {
     geoms: [FilletGeomId; 2],
     /// Their surfaces.
     surfaces: [Surface; 2],
-<<<<<<< HEAD
-}
-
-/// The plane a round of constant radius rolls on with a circular section, where its
-/// other face stands upright on that plane: the plane's point and unit normal, and the
-/// radius, for the plane of support `flat`. The round is `surface`, read by its definition:
-/// one kept as that, or one of an exact class (a cylinder, a torus) whose net runs along
-/// its leader in `u`. `None` for any other surface.
-fn upright_round(
-    k: &Kernel,
-    surface: &Surface,
-    flat: usize,
-) -> Result<Option<(Point3, Vec3, f64)>> {
-=======
     /// Their sections' order: 1 circular, 2 curvature-continuous.
     order: u32,
 }
@@ -303,7 +281,6 @@ struct RoundOnPlane {
 /// one kept as that, or one of an exact class (a cylinder, a torus) whose net runs along
 /// its leader in `u`. `None` for any other surface.
 fn round_on_plane(k: &Kernel, surface: &Surface, flat: usize) -> Result<Option<RoundOnPlane>> {
->>>>>>> nguyenhien
     let Some(blend) = surface.procedural_blend() else {
         return Ok(None);
     };
@@ -324,16 +301,12 @@ fn round_on_plane(k: &Kernel, surface: &Surface, flat: usize) -> Result<Option<R
         }
         _ => None,
     };
-<<<<<<< HEAD
-    let Some(radius) = radius.filter(|r| blend.order() == 1 && *r > 0.0) else {
-=======
     // a G2 round's section on two faces square to each other is one profile whichever way
     // its rail runs on the plane: the wall's curvature across a section square to the
     // plane is 0, so two such rounds meet at one parameter across at each height, as
     // circular ones do (procedural only: the exact classes are circular)
     let order = blend.order();
     let Some(radius) = radius.filter(|r| (order == 1 || order == 2) && *r > 0.0) else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     let (Some(floor), Some(wall)) = (blend.support(flat), blend.support(1 - flat)) else {
@@ -349,35 +322,6 @@ fn round_on_plane(k: &Kernel, surface: &Surface, flat: usize) -> Result<Option<R
     }
     let normal = normal * (1.0 / length);
     // square to the plane: a plane whose normal lies in it, or a cylinder or an extrusion
-<<<<<<< HEAD
-    // along its normal
-    let upright = match wall.kind() {
-        SurfaceKind::Plane(other) => {
-            let (_, n, _) = other.is_planar();
-            n.dot(normal).abs() <= AGREE * n.length()
-        }
-        SurfaceKind::Cone(cone) => {
-            cone.is_cylinder_class()
-                && cone.semi_angle_deg() == 0.0
-                && cone.rev.position().z_axis().cross(normal).length() <= AGREE
-        }
-        SurfaceKind::SurfOfExtrusion(extrusion) => {
-            let along = extrusion.extrusion_vector();
-            along.cross(normal).length() <= AGREE * along.length()
-        }
-        SurfaceKind::BSpline(net) => {
-            match SurfOfExtrusion::is_nurb_surface_surf_of_extrusion(k, net, 1.0)? {
-                Some(extrusion) => {
-                    let along = extrusion.extrusion_vector();
-                    along.cross(normal).length() <= AGREE * along.length()
-                }
-                None => false,
-            }
-        }
-        _ => false,
-    };
-    Ok(upright.then_some((origin, normal, radius)))
-=======
     // along its normal; leaning by one angle, for a G2 section: any other plane, or a cone
     // about the normal
     let leaning = |lean: f64| {
@@ -430,18 +374,13 @@ fn round_on_plane(k: &Kernel, surface: &Surface, flat: usize) -> Result<Option<R
         order,
         lean,
     }))
->>>>>>> nguyenhien
 }
 
 /// Whether the mitre `mitre` is one this module builds, read off the two rounds before
 /// anything is solved (module docs): a Mitre turn's edge between the rails' crossing X and
 /// the side vertex S, on two rounds read by their definitions, of one constant radius with
-<<<<<<< HEAD
-/// circular sections, rolling on one plane, each one's other face square to that plane.
-=======
 /// circular or G2 sections (both alike), rolling on one plane, each one's other face square to
 /// that plane, or for G2 sections both leaning on it by one angle.
->>>>>>> nguyenhien
 /// `None` for every other edge, which keeps its own construction.
 ///
 /// # Errors
@@ -488,28 +427,6 @@ pub fn section_pair(k: &Kernel, pseudo: &FilletBrep, mitre: EdgeId) -> Result<Op
     ) else {
         return Ok(None);
     };
-<<<<<<< HEAD
-    // one plane among the faces of both, each one's other face square to it
-    let mut shared = false;
-    for (flat0, flat1) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
-        let (Some((o0, n0, r0)), Some((o1, n1, r1))) = (
-            upright_round(k, surface0, flat0)?,
-            upright_round(k, surface1, flat1)?,
-        ) else {
-            continue;
-        };
-        let size = 1.0 + o0.max_dimension() + o1.max_dimension();
-        shared = (r0 - r1).abs() <= EFF_ZERO * r0
-            && n0.cross(n1).length() <= AGREE
-            && (o1 - o0).dot(n0).abs() <= AGREE * size;
-        if shared {
-            break;
-        }
-    }
-    if !shared {
-        return Ok(None);
-    }
-=======
     // one plane among the faces of both, their other faces at one angle to it
     let mut shared = None;
     for (flat0, flat1) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
@@ -533,7 +450,6 @@ pub fn section_pair(k: &Kernel, pseudo: &FilletBrep, mitre: EdgeId) -> Result<Op
     let Some(order) = shared else {
         return Ok(None);
     };
->>>>>>> nguyenhien
     Ok(Some(SectionPair {
         s,
         x,
@@ -541,10 +457,7 @@ pub fn section_pair(k: &Kernel, pseudo: &FilletBrep, mitre: EdgeId) -> Result<Op
         eus: [prim, mate],
         geoms: [g0, g1],
         surfaces: [surface0.clone(), surface1.clone()],
-<<<<<<< HEAD
-=======
         order,
->>>>>>> nguyenhien
     }))
 }
 
@@ -574,10 +487,7 @@ pub fn section_mitre_curve(
         eus,
         geoms,
         surfaces: [surface0, surface1],
-<<<<<<< HEAD
-=======
         order: _,
->>>>>>> nguyenhien
     } = pair;
     // rounds kept as their definitions: each evaluates as itself here, not as its net
     let _scope = NetScope::exact(k);

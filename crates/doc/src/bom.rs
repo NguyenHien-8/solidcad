@@ -448,11 +448,8 @@ pub struct Tree<'a> {
     copies: HashMap<u64, usize>,
     /// The components with a suppressed feature of their own in the timeline (before the marker).
     suppressing: HashSet<u64>,
-<<<<<<< HEAD
-=======
     /// The subassemblies that suppressed links switch off ([`switched_off_assemblies`]).
     assemblies_off: HashSet<u64>,
->>>>>>> nguyenhien
     /// What one of each definition weighs, by what it stands for.
     weighed: BTreeMap<(u64, Holds), Weighed>,
     /// The materials of what one of each definition stands for, each once, in body order.
@@ -648,13 +645,6 @@ fn copied_parts<'a>(
     copies
 }
 
-<<<<<<< HEAD
-/// The component of each suppressed feature before the marker, including those in linked designs.
-/// A link brings in its parts without their timelines, so it records these ids when it reads the
-/// design. As with local parts, only a leaf without bodies is switched off in the bill of materials.
-pub fn suppressing_components(doc: &Document) -> impl Iterator<Item = u64> + '_ {
-    let own = doc.features.iter().take(doc.marker.unwrap_or(usize::MAX)).filter(|f| f.suppressed).map(|f| f.component);
-=======
 /// The features suppressed before the marker.
 fn suppressed_features(doc: &Document) -> impl Iterator<Item = &crate::Feature> + '_ {
     doc.features.iter().take(doc.marker.unwrap_or(usize::MAX)).filter(|f| f.suppressed)
@@ -675,15 +665,11 @@ fn suppressed_links(doc: &Document) -> impl Iterator<Item = (u64, &crate::Design
 /// a suppressed link ([`switched_off_assemblies`]).
 pub fn suppressing_components(doc: &Document) -> impl Iterator<Item = u64> + '_ {
     let own = suppressed_features(doc).map(|f| f.component);
->>>>>>> nguyenhien
     let linked = doc
         .links
         .values()
         .filter_map(|link| link.tree.as_ref())
         .flat_map(|tree| tree.suppressing.iter().flatten().filter_map(move |id| tree.components.get(id).copied()));
-<<<<<<< HEAD
-    own.chain(linked)
-=======
     let whole = suppressed_links(doc).filter_map(|(_, link)| link.tree.as_ref()).flat_map(|tree| tree.components.values().copied());
     own.chain(linked).chain(whole)
 }
@@ -717,7 +703,6 @@ fn switched_off_assemblies(
         counted.extend(parents.get(&id).into_iter().flatten().copied().filter(|parent| off.remove(parent)));
     }
     off
->>>>>>> nguyenhien
 }
 
 impl<'a> Tree<'a> {
@@ -741,10 +726,7 @@ impl<'a> Tree<'a> {
         }
         let copies = copied_parts(doc, &children, &mut bodies, &state.surface_sheets);
         let suppressing = suppressing_components(doc).collect();
-<<<<<<< HEAD
-=======
         let assemblies_off = switched_off_assemblies(doc, &children, &bodies, &suppressing);
->>>>>>> nguyenhien
         let values = std::cell::OnceCell::new();
         let amounts = components.values().filter_map(|c| Some((c.id, quantity::amount_in(doc, &values, c.metadata.bom_quantity()?).ok()))).collect();
         Tree {
@@ -754,10 +736,7 @@ impl<'a> Tree<'a> {
             bodies,
             copies,
             suppressing,
-<<<<<<< HEAD
-=======
             assemblies_off,
->>>>>>> nguyenhien
             weighed: BTreeMap::new(),
             made_of: BTreeMap::new(),
             amounts,
@@ -765,19 +744,11 @@ impl<'a> Tree<'a> {
         }
     }
 
-<<<<<<< HEAD
-    /// Component `id` is a part a configuration switches off: it places nothing and has no bodies,
-    /// and a feature of its own is suppressed. Lists leave it out unless they ask for it
-    /// ([`Request::suppressed_parts`]).
-    fn switched_off(&self, id: u64) -> bool {
-        !self.children.contains_key(&id) && !self.bodies.contains_key(&id) && self.suppressing.contains(&id)
-=======
     /// Component `id` is a part a configuration switches off (it places nothing and has no bodies,
     /// and a feature of its own is suppressed), or a subassembly a suppressed link does. Lists leave
     /// it out unless they ask for it ([`Request::suppressed_parts`]).
     fn switched_off(&self, id: u64) -> bool {
         self.assemblies_off.contains(&id) || !self.children.contains_key(&id) && !self.bodies.contains_key(&id) && self.suppressing.contains(&id)
->>>>>>> nguyenhien
     }
 
     /// How many parts one placement of component `id` stands for: one, and one more for each whole

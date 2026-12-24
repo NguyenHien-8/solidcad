@@ -13,11 +13,7 @@ use crate::{
 
 /// The default [`StyleProvider`], implementing the default egui look based on
 /// [`crate::style::WidgetVisuals`].
-<<<<<<< HEAD
-#[derive(Debug, Clone)]
-=======
 #[derive(Debug, Clone, Copy)]
->>>>>>> nguyenhien
 pub struct DefaultStyle;
 
 impl DefaultStyle {

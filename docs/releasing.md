@@ -241,8 +241,6 @@ change release infrastructure does not itself request publication of the applica
    When the run has pushed and Cloudflare Pages has deployed, `curl -s https://solidcraft.io/download/`
    (no JavaScript) shows the new version in its links. A failed run leaves the site on the older
    release, so check it rather than assume.
-<<<<<<< HEAD
-=======
 7. Check that the web app's container image followed: `docker.yml` moves `solidcraft-web:latest` to a
    release when it becomes Latest, and leaves it alone for a pre-release. A release event runs the
    workflow as it is at the release's tag, so for a tag older than a change to that workflow, move it by hand:
@@ -250,7 +248,6 @@ change release infrastructure does not itself request publication of the applica
    ```sh
    gh workflow run docker.yml -R tangency-labs/solidcraft -f tag=v0.70.0 -f latest=true
    ```
->>>>>>> nguyenhien
 
 ## Dry runs and retries
 
@@ -438,12 +435,8 @@ other asset. Wheel versions follow PEP 440: `0.52.0`, `0.52.0rc1`, and
 `0.52.0.dev<date><run><attempt>` for a nightly.
 
 `pypi.yml` uploads the release's wheel with PyPI trusted publishing, so no token is stored.
-<<<<<<< HEAD
-Publishing a pre-release sends its wheels to TestPyPI only. The release reaches PyPI when it becomes
-=======
 Publishing a pre-release sends its wheels to TestPyPI only, once the repository variable
 `TESTPYPI_PUBLISH` is `true` (step 4 below). The release reaches PyPI when it becomes
->>>>>>> nguyenhien
 a full release: flipping the pre-release to a release (or publishing one as a release) uploads its
 wheels to PyPI with no manual run, and the flip doesn't upload to TestPyPI again. A pre-release
 never goes to PyPI. Like `winget.yml`, an event made with `GITHUB_TOKEN` (every nightly) doesn't
@@ -468,10 +461,7 @@ The workflow does nothing until the owner turns it on, once:
    from its tag, so releases are unaffected. Requiring a reviewer on `pypi` adds a manual approval
    before each upload.
 3. Set the repository variable: `gh variable set PYTHON_PUBLISH -R tangency-labs/solidcraft --body true`.
-<<<<<<< HEAD
-=======
 4. For TestPyPI, once its trusted publisher exists: `gh variable set TESTPYPI_PUBLISH -R tangency-labs/solidcraft --body true`.
->>>>>>> nguyenhien
 
 A platform wheel holds the whole `solidcraft-cli`. PyPI's default limit is 100 MB per file, and the
 macOS binary may come close to it: the `python` job's log lists every wheel's size. If one
@@ -632,15 +622,3 @@ calculate versions, or require a semantic-release bot to bypass `main` protectio
 
 This workflow replaces the every-push-to-main semantic-release proposal in PR #38; do not
 merge that automation alongside this release model without redesigning its triggers.
-<<<<<<< HEAD
-
-## CIRNET CAD development packaging
-
-The desktop identity is CIRNET CAD (`io.github.cirnetlab.solidcad`); command and file-format
-names remain compatible with existing designs. Automatic publication from the release workflow
-requires `CIRNET_RELEASE_PUBLISH=true` in repository variables. Keep it off while the development
-artwork remains and until CIRNET release signing, distributor accounts and endpoints are ready.
-The MSI uses an independent upgrade identity. The package includes the original notices and
-SolidCore's Apache licence and attribution.
-=======
->>>>>>> nguyenhien

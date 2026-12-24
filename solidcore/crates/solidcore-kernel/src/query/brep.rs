@@ -835,11 +835,6 @@ impl<'a> ProvenBrepIdentity<'a> {
     /// not recorded in `b.geometry_owner_keys()` is still excluded.
     #[must_use]
     pub fn new(base: BrepIdentity<'a>, b: &Brep) -> Self {
-<<<<<<< HEAD
-        let base_keys = base.keys;
-        let mut overrides = std::collections::BTreeMap::new();
-        for (&entity, &proven) in b.geometry_owner_keys() {
-=======
         use core::ops::Bound;
         let base_keys = base.keys;
         let mut overrides = std::collections::BTreeMap::new();
@@ -856,7 +851,6 @@ impl<'a> ProvenBrepIdentity<'a> {
             Bound::Excluded(EntityRef::Vertex(crate::topology::VertexId::from_index(0))),
         ));
         for (&entity, &proven) in faces.chain(edges) {
->>>>>>> nguyenhien
             let matches_base = match entity {
                 EntityRef::Edge(e) => b
                     .edges()
@@ -4381,8 +4375,6 @@ mod tests {
         assert_eq!(outside.point_class(), PointClassType::Region);
         assert_eq!(outside.object(), Some(EntityRef::Region(inf)));
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn proven_brep_identity_range_scan_matches_full_scan_including_boundary_ids() {
@@ -4518,5 +4510,4 @@ mod tests {
             );
         }
     }
->>>>>>> nguyenhien
 }

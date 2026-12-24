@@ -505,8 +505,6 @@ fn the_fuzz_round_near_a_focal_distance_builds_within_its_budget() {
     let v = body.volume(1e-8).unwrap();
     assert!((v - 5_550.953_986_400).abs() <= 1e-6 * v, "{v}");
 }
-<<<<<<< HEAD
-=======
 
 /// tangency-labs/solidcraft#37198: a bar 30 long (x from -15 to 15) whose side leans out, turns up
 /// through an arc of radius 4.35 and goes on as an upright wall at y = 20.35; with `stepped`, its
@@ -752,4 +750,3 @@ fn both_pieces_of_an_edge_a_leaning_slot_cuts_are_rounded_together() {
         );
     }
 }
->>>>>>> nguyenhien

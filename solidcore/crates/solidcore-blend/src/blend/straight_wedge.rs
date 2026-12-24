@@ -6,11 +6,7 @@
 //!
 //! Not upstream (solidcore's). [`straight_wedge`] decides where that construction applies and
 //! measures the wedge: the edge is a straight line between two vertices
-<<<<<<< HEAD
-//! ([`crate::curve::curve::Curve::is_linear`]), both its faces are planar and hold the edge's
-=======
 //! (the control polygon check below), both its faces are planar and hold the edge's
->>>>>>> nguyenhien
 //! line, they are not tangent to each other, and no other edge at either end of it is concave:
 //! past each end the part falls away (a narrow round, a cove's edge), it does not rise into a
 //! wall the carried-on blend would run under or into another inside corner. Whether the edge
@@ -20,17 +16,12 @@
 use crate::blend::carried_face::{plane_normal, SQUARE};
 use crate::blend::chamfer_side::outward;
 use crate::blend::fillet_solver::p5::is_concave_edge;
-<<<<<<< HEAD
-=======
 use crate::curve::curve::p2::CurveKind;
 use crate::curve::curve::Curve;
->>>>>>> nguyenhien
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::{edge, vertex, EdgeId, FaceId, VertexId};
 use crate::{Brep, Kernel, Point3, Result, Vec3};
 
-<<<<<<< HEAD
-=======
 /// With both edge ends on the line, an analytic line is straight. For a spline,
 /// require its whole control polygon in the tube about the unit direction
 /// `along`. Positive weights keep the curve inside that convex hull.
@@ -47,7 +38,6 @@ pub(super) fn straight_along(curve: &Curve, origin: Point3, along: Vec3, tol: f6
         }))
 }
 
->>>>>>> nguyenhien
 /// The least sine between the two faces' normals for the edge to be a corner a chamfer cuts:
 /// faces closer to tangent than this give a wedge too thin to cut.
 pub const CORNER: f64 = 1e-6;
@@ -116,11 +106,7 @@ pub fn straight_wedge(
     }
     let concave = is_concave_edge(k, b, e)?;
     let straight = match edge::curve(b, e)? {
-<<<<<<< HEAD
-        Some(c) => c.is_linear(k, tol, false)?.linear,
-=======
         Some(c) => straight_along(c, start, along, tol)?,
->>>>>>> nguyenhien
         None => false,
     };
     if !straight {

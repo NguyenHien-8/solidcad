@@ -131,8 +131,6 @@ fn dragging_a_free_part_moves_it_in_one_undo_step() {
     assert!(origin(&h, &[free]).dist(Vec3::ZERO) < 1e-9, "{:?}", origin(&h, &[free]));
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn freecad_gesture_dragging_a_free_part_moves_it_without_orbiting() {
     let (mut h, _, free) = two_parts();
@@ -145,7 +143,6 @@ fn freecad_gesture_dragging_a_free_part_moves_it_without_orbiting() {
     assert_eq!(h.app.cam, cam, "the part drag leaves the camera in place");
 }
 
->>>>>>> nguyenhien
 /// Only the primary button drags a part (owner, 12-04): outside Assemble mode (where the right
 /// button spins a free part instead) a right drag and a middle drag on the free part leave it where
 /// it was, start no part drag and add no undo step; the middle one pans the view instead. A left
@@ -861,8 +858,6 @@ fn align_on_the_mode_tab_puts_a_face_flush_on_another_parts_face() {
         "both faces on the part that moves: refused"
     );
 }
-<<<<<<< HEAD
-=======
 
 /// Draw as on a GPU, with the display refinement held: refinement follows the wall clock and can
 /// change the key with nothing built, so it is held, as joint_drag's test holds it, and a test
@@ -929,4 +924,3 @@ fn surface_types_switched_on_mid_drag_ends_the_layer_drawn_in_the_old_colours() 
     assert_ne!(h.app.viewport.drag_layer_for_test(), layer, "the layer built before Surface Types was switched on is not drawn on");
     release(&mut h, c);
 }
->>>>>>> nguyenhien

@@ -25,14 +25,10 @@
 //!    piece of the net (a box whose enclosure is refused, weights not proved positive over
 //!    it, is halved).
 //! 1. **Excluded by distance** when its enclosure proves every point of the surface over it
-<<<<<<< HEAD
-//!    farther than the tolerance from the line. The tolerance is the leaf solve's own: a
-=======
 //!    farther than the tolerance from the line, or the slope form of that enclosure does
 //!    ([`ScratchLine::farther_by_slopes`]: it proves a surface that runs along the line a
 //!    little more than the tolerance away without cutting the boxes down to that distance).
 //!    The tolerance is the leaf solve's own: a
->>>>>>> nguyenhien
 //!    line passing within it is a hit there (`SmSurface::LocalCurveIntersect`), so a box is
 //!    never dropped for merely missing the line. **Excluded by t** when its line parameters
 //!    (the feet of its points, widened by the tolerance) lie wholly outside the line's own
@@ -1568,8 +1564,6 @@ impl ScratchLine {
         length_squared(&cross(self.d, r)).lo > self.tol_cross2
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the points `S − P` over the box `[u, v]` are all farther than the tolerance
     /// from the line, by the slope form of `c = D × (S − P)` about the box's middle: `s_mid`
     /// encloses `S − P` at `(u.mid(), v.mid())`, and `s_u`, `s_v` the partials over the box.
@@ -1617,7 +1611,6 @@ impl ScratchLine {
         (Ivl::from(least) * Ivl::from(least)).lo > (Ivl::from(self.tol_cross2) * mm).hi
     }
 
->>>>>>> nguyenhien
     /// The line parameters of the feet of the points `r + P` widened by the tolerance:
     /// as Krawczyk's steps start from them, and rounded outward (the enclosure the
     /// verdicts read).
@@ -2143,10 +2136,7 @@ fn enclose_strip_within(
         // halved as step 4 halves, down to the floor of step 3 (across its wider side where
         // its partials cannot be enclosed)
         let halved = match enclosed(net, &line, b.u, b.v) {
-<<<<<<< HEAD
-=======
             Some(e) if line.farther_by_slopes(b.u, b.v, &e.s_mid, &e.s_u, &e.s_v) => continue,
->>>>>>> nguyenhien
             Some(e) => cuts(&line, b, &e.s_u, &e.s_v)
                 .filter(|c| c.cut_u || c.cut_v)
                 .map(|c| {
@@ -2234,11 +2224,7 @@ impl Exclude<'_> {
         let Some(e) = enclosed(net, line, b.u, b.v) else {
             return Cut::Kept(r);
         };
-<<<<<<< HEAD
-        if line.farther(&e.r) {
-=======
         if line.farther(&e.r) || line.farther_by_slopes(b.u, b.v, &e.s_mid, &e.s_u, &e.s_v) {
->>>>>>> nguyenhien
             return Cut::Excluded;
         }
         let (_, feet) = line.feet(&e.r);
@@ -6399,11 +6385,7 @@ fn visit(net: &LineNet, line: &ScratchLine, b: Scratch) -> Visit {
     };
 
     // 1. farther than the tolerance from the line everywhere, or off the line's own interval
-<<<<<<< HEAD
-    if line.farther(&r) {
-=======
     if line.farther(&r) || line.farther_by_slopes(b.u, b.v, &s_mid, &s_u, &s_v) {
->>>>>>> nguyenhien
         return Visit::ExcludedByDistance;
     }
     // (Krawczyk's steps start from `t`; the verdicts read its enclosure `feet`)
@@ -7366,8 +7348,6 @@ mod tests {
         assert_eq!(found.left, 0);
     }
 
-<<<<<<< HEAD
-=======
     /// A surface that runs along the line a little more than the tolerance away is excluded
     /// whole ([`ScratchLine::farther_by_slopes`], #13766): lines along generators of the unit
     /// cylinder, 1.05, 1.2 and 2 tolerances outside it, on a knot line of its net and midway
@@ -7404,7 +7384,6 @@ mod tests {
         assert!(found.left > 0, "{} boxes", found.boxes);
     }
 
->>>>>>> nguyenhien
     /// A line along a generator of the cylinder is left to the floor without being cut
     /// down to the tolerance: far fewer boxes than the 1 / 1e-5 a cut to the tolerance
     /// along it would take.

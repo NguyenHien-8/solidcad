@@ -8,12 +8,8 @@
 
 pub use solidcore::nurbs::network::sources::SourceRefusal;
 pub use solidcore::nurbs::network::{
-<<<<<<< HEAD
-    Continuity, CurveId, Family, Fitted, NetworkSurfaceRefusal, MAX_STRENGTH, MIN_STRENGTH,
-=======
     Continuity, CurveId, Family, Fitted, NetworkSides, NetworkSurfaceRefusal, MAX_STRENGTH,
     MIN_STRENGTH,
->>>>>>> nguyenhien
 };
 
 use solidcore::geom::tol::{context_zone_tol_3d, SmallTopoType};
@@ -261,8 +257,6 @@ pub fn boundary_surface(
     cross: f64,
     fit: f64,
 ) -> Result<Surface> {
-<<<<<<< HEAD
-=======
     boundary_surface_with_sides(u, v, cross, fit).map(|(s, _)| s)
 }
 
@@ -278,7 +272,6 @@ pub fn boundary_surface_with_sides(
     cross: f64,
     fit: f64,
 ) -> Result<(Surface, NetworkSides)> {
->>>>>>> nguyenhien
     run("network::boundary_surface", |k| {
         let k: &Kernel = k;
         let mut nets = [Vec::new(), Vec::new()];
@@ -288,17 +281,10 @@ pub fn boundary_surface_with_sides(
             }
         }
         let [nu, nv] = nets;
-<<<<<<< HEAD
-        match net::network_surface(k, nu, nv, net::Tolerances { cross, fit })? {
-            Ok(s) => {
-                Ok(record_surface(spline_record(&s)?).map_err(|e| Error::Record(e.0.to_owned())))
-            }
-=======
         match net::network_surface_with_sides(k, nu, nv, net::Tolerances { cross, fit })? {
             Ok((s, sides)) => Ok(record_surface(spline_record(&s)?)
                 .map(|record| (record, sides))
                 .map_err(|e| Error::Record(e.0.to_owned()))),
->>>>>>> nguyenhien
             Err(r) => Ok(Err(Error::Boundary(r))),
         }
     })?
@@ -480,8 +466,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The kernel's sides pass through: a loft of two lines is open, its sides the two lines and
     /// no curve across; a loft of rings of points round the z-axis at z = 0, 10 and 20 (each 64
     /// points of the circle of radius 10, its last point its first again) closes round, the
@@ -533,7 +517,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A network whose last cross curve passes 2 mm above the last curve is refused as the
     /// kernel names it; a G1 chain of edges with no face beside it is an argument error.
     #[test]

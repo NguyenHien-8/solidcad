@@ -104,12 +104,8 @@ fn run(mesh: &TriMesh) -> Run {
         .collect();
     let k = Kernel::default();
     WINDING_COUNTS.with(|c| c.set((0, 0)));
-<<<<<<< HEAD
-    let new = assign_cavities(&k, mesh, &outer, &volumes, &triangles).map_err(|e| format!("{e:?}"));
-=======
     let new = assign_cavities(&k, mesh, &outer, &volumes, &triangles, &BTreeMap::new())
         .map_err(|e| format!("{e:?}"));
->>>>>>> nguyenhien
     let new_counts = WINDING_COUNTS.with(std::cell::Cell::get);
     WINDING_COUNTS.with(|c| c.set((0, 0)));
     let old =
@@ -259,13 +255,8 @@ fn unusable_coordinates_fall_back_to_the_full_scan() {
         vec![(0..12).collect(), (12..24).collect(), (24..36).collect()];
     mesh.positions[16] = Vec3::new(nan[0], nan[1], nan[2]);
     let k = Kernel::default();
-<<<<<<< HEAD
-    let new =
-        assign_cavities(&k, &mesh, &[0, 1], &volumes, &triangles).map_err(|e| format!("{e:?}"));
-=======
     let new = assign_cavities(&k, &mesh, &[0, 1], &volumes, &triangles, &BTreeMap::new())
         .map_err(|e| format!("{e:?}"));
->>>>>>> nguyenhien
     let old =
         reference_assign(&k, &mesh, &[0, 1], &volumes, &triangles).map_err(|e| format!("{e:?}"));
     assert_eq!(new, old);
@@ -331,8 +322,6 @@ fn bench_cavity_assignment_counts() {
         r.new_counts.0, r.new_counts.1
     );
 }
-<<<<<<< HEAD
-=======
 
 /// A 10 x 10 x 10 prism with a 6 x 6 notch: 640 mm3.
 fn notched_prism() -> TriMesh {
@@ -541,4 +530,3 @@ fn a_cavity_that_touched_its_solid_before_the_file_was_rounded_is_not_a_crossing
         }
     }
 }
->>>>>>> nguyenhien

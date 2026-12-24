@@ -761,12 +761,9 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         }
 
         let mut squeezed = SqueezeVertices::default();
-<<<<<<< HEAD
-=======
         let mut squeezed_index = SqueezedIndex::default();
         let referenced1 = crv_class1.referenced_objects();
         let referenced2 = crv_class2.referenced_objects();
->>>>>>> nguyenhien
         let status = (|| -> Result<()> {
             // Now update Relationships on all new edges.
             for ii in 0..new_edges.len() + new_edges_other.len() {
@@ -774,26 +771,16 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 let (new_e, other_new_e) =
                     self.new_edge_pair(ii, &new_edges, &new_edges_other, false)?;
 
-<<<<<<< HEAD
-                if new_e.is_some_and(|e| squeezed.deleted_edges.contains(&e))
-                    || other_new_e.is_some_and(|e| squeezed.deleted_edges.contains(&e))
-=======
                 squeezed_index.sync_edges(&squeezed);
                 if new_e.is_some_and(|e| squeezed_index.is_deleted_edge(e))
                     || other_new_e.is_some_and(|e| squeezed_index.is_deleted_edge(e))
->>>>>>> nguyenhien
                 {
                     continue;
                 }
 
                 // skip NewE/OtherNewE referenced in the classifications - they're handled later
-<<<<<<< HEAD
-                let ref1 = crv_class1.is_referenced(new_e);
-                let ref2 = crv_class2.is_referenced(other_new_e);
-=======
                 let ref1 = new_e.is_some_and(|e| referenced1.contains(&e));
                 let ref2 = other_new_e.is_some_and(|e| referenced2.contains(&e));
->>>>>>> nguyenhien
                 if ref1 || ref2 {
                     continue;
                 }
@@ -806,17 +793,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 // make new mapping between ThisNewEdge and OtherNewEdge nearest in 3D space
                 // to ThisNewEdge
                 if let Some(ne) = new_e {
-<<<<<<< HEAD
-                    let candidates: Vec<_> = new_edges_other
-                        .iter()
-                        .copied()
-                        .filter(|e| !squeezed.deleted_edges.contains(e))
-                        .collect();
-                    let best =
-                        self.nearest_new_edge(k, brep, ne, &candidates, crv_class2, false)?;
-                    if let Some(best_o_edge) = best {
-                        self.relate_edges_with_vertices(k, brep, ne, best_o_edge, &mut squeezed)?;
-=======
                     let best = self.nearest_new_edge(
                         k,
                         brep,
@@ -835,24 +811,12 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                             &mut squeezed,
                             &mut squeezed_index,
                         )?;
->>>>>>> nguyenhien
                     }
                 }
 
                 // make new mapping between OtherEdge and ThisEdge nearest in 3D space to
                 // OtherEdge
                 if let Some(one) = other_new_e {
-<<<<<<< HEAD
-                    let candidates: Vec<_> = new_edges
-                        .iter()
-                        .copied()
-                        .filter(|e| !squeezed.deleted_edges.contains(e))
-                        .collect();
-                    let best =
-                        self.nearest_new_edge(k, brep, one, &candidates, crv_class1, true)?;
-                    if let Some(best_edge) = best {
-                        self.relate_edges_with_vertices(k, brep, best_edge, one, &mut squeezed)?;
-=======
                     squeezed_index.sync_edges(&squeezed);
                     let best = self.nearest_new_edge(
                         k,
@@ -872,7 +836,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                             &mut squeezed,
                             &mut squeezed_index,
                         )?;
->>>>>>> nguyenhien
                     }
                 }
             }
@@ -891,10 +854,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 if start_both_vertices {
                     // the start is a record of its own: resolve it even when the previous
                     // interval's end already squeezed and related this vertex pair
-<<<<<<< HEAD
-                    let v1 = Self::surviving_vertex(&squeezed, &mut crv_class1.at_mut(ii)?.start)?;
-                    let v2 = Self::surviving_vertex(&squeezed, &mut crv_class2.at_mut(ii)?.start)?;
-=======
                     let v1 = Self::surviving_vertex(
                         &mut squeezed_index,
                         &squeezed,
@@ -905,7 +864,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                         &squeezed,
                         &mut crv_class2.at_mut(ii)?.start,
                     )?;
->>>>>>> nguyenhien
 
                     if !did_last_end {
                         // when both this and other Brep are present (the usual case): if
@@ -940,14 +898,8 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                     let e2 = object_of(&crv_class2.at(ii)?.mid, ClassObjectKind::Edge)?;
 
                     // when neither edge has been deleted
-<<<<<<< HEAD
-                    if !contains(&squeezed.deleted_edges, &e1)
-                        && !contains(&squeezed.deleted_edges, &e2)
-                    {
-=======
                     squeezed_index.sync_edges(&squeezed);
                     if !squeezed_index.is_deleted_edge(e1) && !squeezed_index.is_deleted_edge(e2) {
->>>>>>> nguyenhien
                         // create the Edge/Edge mate relationship
                         if let Err(relate_error) =
                             split_soft(self.relate(k, brep, Some(e1), Some(e2)))?
@@ -969,10 +921,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                     == PointClassType::Vertex
                     && crv_class2.at(ii)?.end.point_class() == PointClassType::Vertex;
                 if end_both_vertices {
-<<<<<<< HEAD
-                    let v1 = Self::surviving_vertex(&squeezed, &mut crv_class1.at_mut(ii)?.end)?;
-                    let v2 = Self::surviving_vertex(&squeezed, &mut crv_class2.at_mut(ii)?.end)?;
-=======
                     let v1 = Self::surviving_vertex(
                         &mut squeezed_index,
                         &squeezed,
@@ -983,7 +931,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                         &squeezed,
                         &mut crv_class2.at_mut(ii)?.end,
                     )?;
->>>>>>> nguyenhien
 
                     // when both Brep and OtherBrep are present (the usual case)
                     if self.brep.is_some() && self.other.is_some() {
@@ -1068,29 +1015,19 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
     }
 
     /// The edge of `candidates` (the new edges of the B-rep that `edge` is not in) whose
-<<<<<<< HEAD
-    /// middle drops closest onto `edge`, skipping those referenced in `candidates_class`
-    /// and those whose drop from `edge`'s middle is farther than the best so far; `None`
-    /// when the best is farther than the sum of the two edge tolerances (`[B279]`).
-=======
     /// middle drops closest onto `edge`, skipping deleted edges, those in
     /// `candidates_referenced`, and those whose drop from `edge`'s middle is farther than
     /// the best so far; `None` when the best is farther than the sum of the two edge
     /// tolerances (`[B279]`).
     #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
     fn nearest_new_edge(
         &self,
         k: &Kernel,
         brep: &impl IntersectorBrepP3<O>,
         edge: O,
         candidates: &[O],
-<<<<<<< HEAD
-        candidates_class: &CurveClassification<O>,
-=======
         squeezed_index: &SqueezedIndex<O>,
         candidates_referenced: &std::collections::BTreeSet<O>,
->>>>>>> nguyenhien
         other_first: bool,
     ) -> Result<Option<O>> {
         // evaluate edge->MidPoint
@@ -1101,13 +1038,8 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
 
         // for all candidate edges - find the closest to the midPoint
         for &cand in candidates {
-<<<<<<< HEAD
-            // skip edges referenced in the classification
-            if candidates_class.is_referenced(Some(cand)) {
-=======
             // skip deleted edges and edges referenced in the classification
             if squeezed_index.is_deleted_edge(cand) || candidates_referenced.contains(&cand) {
->>>>>>> nguyenhien
                 continue;
             }
 
@@ -1226,10 +1158,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         primary: O,
         other: O,
         squeezed: &mut SqueezeVertices<O>,
-<<<<<<< HEAD
-=======
         squeezed_index: &mut SqueezedIndex<O>,
->>>>>>> nguyenhien
     ) -> Result<()> {
         let pairs = self
             .edge_vertices(k, brep, primary, other)?
@@ -1279,12 +1208,8 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
                 self.relate(k, brep, Some(v), Some(w))?;
             }
         }
-<<<<<<< HEAD
-        if squeezed.deleted_edges.contains(&primary) || squeezed.deleted_edges.contains(&other) {
-=======
         squeezed_index.sync_edges(squeezed);
         if squeezed_index.is_deleted_edge(primary) || squeezed_index.is_deleted_edge(other) {
->>>>>>> nguyenhien
             return Err(SolidError::boolean(
                 OP_CLASSES,
                 BooleanFailure::CoincidentEdgeCollapsed,
@@ -1297,23 +1222,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
     /// (`sDeletedV.FindElement`, `SetClassObject(SM_PC_VERTEX, ..)`) and returns the
     /// end's vertex.
     fn surviving_vertex(
-<<<<<<< HEAD
-        squeezed: &SqueezeVertices<O>,
-        pc: &mut PointClassification<O>,
-    ) -> Result<O> {
-        let mut v = object_of(pc, ClassObjectKind::Vertex)?;
-        for _ in 0..=squeezed.deleted_vertices.len() {
-            let Some(found) = squeezed.deleted_vertices.iter().position(|&d| d == v) else {
-                pc.set_class_object(PointClassType::Vertex, Some(v));
-                return Ok(v);
-            };
-            v = *squeezed
-                .surviving_vertices
-                .get(found)
-                .ok_or(dangling("deleted vertex without survivor"))?;
-        }
-        Err(dangling("cyclic deleted vertex survivors"))
-=======
         squeezed_index: &mut SqueezedIndex<O>,
         squeezed: &SqueezeVertices<O>,
         pc: &mut PointClassification<O>,
@@ -1322,7 +1230,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         let v = squeezed_index.resolve_vertex(squeezed, start)?;
         pc.set_class_object(PointClassType::Vertex, Some(v));
         Ok(v)
->>>>>>> nguyenhien
     }
 
     /// The repair of a failed `Relate(pE1, pE2)` in `MergeCurveClasses`: when exactly
@@ -2315,8 +2222,6 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
         Ok(topology_changed)
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Deterministic incremental index over [`SqueezeVertices`]'s append-only deleted-edge and
 /// deleted-vertex lists, avoiding linear scans and repeated multi-hop survivor chases while
@@ -2480,4 +2385,3 @@ mod tests {
         assert_eq!(set.len(), 4);
     }
 }
->>>>>>> nguyenhien

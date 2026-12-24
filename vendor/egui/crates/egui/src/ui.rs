@@ -4,13 +4,6 @@
 use alloc::sync::Arc;
 use core::{any::Any, ops::Deref};
 
-<<<<<<< HEAD
-use crate::containers::menu;
-use crate::{IdSource, containers::*, ecolor::*, layout::*, placer::Placer, widgets::*, *};
-use crate::{class, class::HasClasses as _};
-use emath::GuiRounding as _;
-
-=======
 use crate::class::HasClasses as _;
 use crate::{containers::*, ecolor::*, layout::*, placer::Placer, widgets::*, *};
 use emath::GuiRounding as _;
@@ -28,7 +21,6 @@ struct DelayedHighlightState {
     frame_nr: u64,
 }
 
->>>>>>> nguyenhien
 // ----------------------------------------------------------------------------
 
 /// This is what you use to place widgets.
@@ -140,10 +132,7 @@ impl Ui {
         let clip_rect = max_rect;
         let layout = layout.unwrap_or_default();
         let disabled = disabled || invisible;
-<<<<<<< HEAD
-=======
         let sizing_pass = sizing_pass.unwrap_or(false);
->>>>>>> nguyenhien
         let style = style.unwrap_or_else(|| ctx.global_style());
         let sense = sense.unwrap_or_else(Sense::hover);
         let classes = classes.with_class(class::ROOT);
@@ -260,11 +249,7 @@ impl Ui {
         if invisible {
             painter.set_invisible();
         }
-<<<<<<< HEAD
-        let sizing_pass = self.sizing_pass || sizing_pass;
-=======
         let sizing_pass = sizing_pass.unwrap_or(self.sizing_pass);
->>>>>>> nguyenhien
         let style = style.unwrap_or_else(|| Arc::clone(&self.style));
         let sense = sense.unwrap_or_else(Sense::hover);
 
@@ -966,8 +951,6 @@ impl Ui {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// # Animation
 impl Ui {
     /// How strongly to show a hover highlight, in the range [0, 1].
@@ -1079,7 +1062,6 @@ impl Ui {
     }
 }
 
->>>>>>> nguyenhien
 /// # Interaction
 impl Ui {
     /// Check for clicks, drags and/or hover on a specific region of this [`Ui`].
@@ -2472,8 +2454,6 @@ impl Ui {
         ui_builder: UiBuilder,
         add_contents: Box<dyn FnOnce(&mut Ui) -> R + 'c>,
     ) -> InnerResponse<R> {
-<<<<<<< HEAD
-=======
         self.scope_dyn_shrunk(ui_builder, Margin::ZERO, add_contents)
     }
 
@@ -2486,19 +2466,13 @@ impl Ui {
         shrink: Margin,
         add_contents: Box<dyn FnOnce(&mut Ui) -> R + 'c>,
     ) -> InnerResponse<R> {
->>>>>>> nguyenhien
         let next_auto_id_salt = self.next_auto_id_salt;
         let mut child_ui = self.new_child(ui_builder);
         self.next_auto_id_salt = next_auto_id_salt; // HACK: we want `scope` to only increment this once, so that `ui.scope` is equivalent to `ui.allocate_space`.
         let ret = add_contents(&mut child_ui);
-<<<<<<< HEAD
-        let response = child_ui.remember_min_rect();
-        self.advance_cursor_after_rect(child_ui.min_rect());
-=======
         let mut response = child_ui.remember_min_rect();
         response.rect -= shrink;
         self.advance_cursor_after_rect(response.rect);
->>>>>>> nguyenhien
         InnerResponse::new(ret, response)
     }
 
@@ -2506,15 +2480,9 @@ impl Ui {
     ///
     /// The name must be unique within the current parent,
     /// or you need to use [`CollapsingHeader::id_salt`].
-<<<<<<< HEAD
-    pub fn collapsing<R>(
-        &mut self,
-        heading: impl Into<WidgetText>,
-=======
     pub fn collapsing<'a, R>(
         &mut self,
         heading: impl IntoAtoms<'a>,
->>>>>>> nguyenhien
         add_contents: impl FnOnce(&mut Ui) -> R,
     ) -> CollapsingResponse<R> {
         CollapsingHeader::new(heading).show(self, add_contents)
@@ -3204,11 +3172,7 @@ impl Drop for Ui {
 /// Show this rectangle to the user if certain debug options are set.
 #[cfg(debug_assertions)]
 fn register_rect(ui: &Ui, rect: Rect) {
-<<<<<<< HEAD
-    use emath::{Align2, GuiRounding as _};
-=======
     use emath::GuiRounding as _;
->>>>>>> nguyenhien
 
     let debug = ui.style().debug;
 

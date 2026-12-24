@@ -105,13 +105,10 @@ thread_local! {
     /// box selection picks as constraints.
     static FIXED_GLYPHS: RefCell<Vec<(String, Pos2)>> = const { RefCell::new(Vec::new()) };
     static GLYPH_PX: Cell<f32> = const { Cell::new(GLYPH) };
-<<<<<<< HEAD
-=======
     /// The glyph centres (constraint and fixed) each view drew last, by window and canvas: a
     /// second Model window draws its own, at its own camera, and Automatic placement in one view
     /// must not avoid the other's (#29997 review). A few views at most; the oldest is dropped.
     static GLYPHS_BY_VIEW: RefCell<Vec<(GlyphView, Vec<Pos2>)>> = const { RefCell::new(Vec::new()) };
->>>>>>> nguyenhien
     static PICKED: RefCell<Option<String>> = const { RefCell::new(None) };
     /// Simulated break-off Coincident glyph shown when hovering a shared endpoint of a selected curve.
     static DETACH_PREVIEW: RefCell<Option<DetachPreview>> = const { RefCell::new(None) };
@@ -1458,8 +1455,6 @@ pub fn active_glyph_deletion(app: &SolveApp, id: &str) -> Vec<solidcraft_engine:
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The screen boxes of the constraint and fixed glyphs drawn last frame, `glyph` pixels a side
 /// with a 2-pixel rim: what a badge or a dimension value placed beside them keeps clear of.
 pub(crate) fn glyph_rects(glyph: f32) -> Vec<egui::Rect> {
@@ -1498,7 +1493,6 @@ fn keep_view_glyphs(view: GlyphView, centres: Vec<Pos2>) {
     });
 }
 
->>>>>>> nguyenhien
 /// The side of the glyphs drawn this frame, in screen pixels.
 pub(crate) fn glyph_px_now() -> f32 {
     GLYPH_PX.with(Cell::get)
@@ -1774,11 +1768,7 @@ pub fn hint(id: &str) -> Option<String> {
             "sketch.constrainer" => "Constrain: click one or two entities; right-click to apply",
             "sketch.constraint.polygon" => "Polygon: click the lines of a closed chain; right-click to apply",
             "sketch.centerline" => "Centerline: click lines",
-<<<<<<< HEAD
-            "sketch.project_to_surface" => "Project to surface: click curves of other sketches, right-click, then click the face",
-=======
             "sketch.project_to_surface" => tr!("sketch.hint.project_to_surface"),
->>>>>>> nguyenhien
             "sketch.intersection_curve" => "Intersection curve: click two faces or curves of other sketches",
             "sketch.spun_profile" => "Spun profile: click the body, then the axis line",
             _ => return None,
@@ -1868,11 +1858,7 @@ pub(crate) fn projection_policy(app: &SolveApp, command: &str, params: &mut Valu
 
 /// Put the placement actually displayed by the viewport into projection requests that take
 /// the strict occurrence policy. Model bodies carry a world instance name; sketches are displayed at their first placement
-<<<<<<< HEAD
-/// (`world_state`), so a repeated sketch pick must name that path rather than become ambiguous.
-=======
 /// that is placed now (`world_state`), so a repeated sketch pick must name that path rather than become ambiguous.
->>>>>>> nguyenhien
 pub(crate) fn projection_paths(app: &SolveApp, params: &mut Value) {
     let doc = &app.session.doc;
     let state = app.session.model.state();
@@ -1886,11 +1872,7 @@ pub(crate) fn projection_paths(app: &SolveApp, params: &mut Value) {
             bodies.iter().find(|(world, ..)| world == body).map(|(_, _, _, path, _)| path.clone())
         } else if let Some(sketch) = reference.get("sketch") {
             let key = sketch.as_str().map(str::to_string).or_else(|| sketch.as_u64().map(|id| id.to_string()));
-<<<<<<< HEAD
-            key.and_then(|key| doc.find_feature(&key)).map(|feature| doc.first_path(feature.component))
-=======
             key.and_then(|key| doc.find_feature(&key)).map(|feature| doc.first_placed_path(feature.component))
->>>>>>> nguyenhien
         } else {
             None
         };
@@ -2381,33 +2363,11 @@ pub fn on_click(app: &mut SolveApp, tool: &mut Tool, proj: &Proj, pos: Pos2) {
                     tool.picks.clear();
                 }
             }
-<<<<<<< HEAD
-            _ => {
-                // sketch.project_to_surface: curves of other sketches, then (after a right-click) a face.
-                let staged = tool.picks.last().is_some_and(|x| x == "|");
-                if staged {
-                    if let Some(r) = hits.iter().find_map(|h| model_ref(app, h)).filter(|r| r.get("face").is_some()) {
-                        let curves: Vec<Value> = tool.picks.iter().filter(|x| *x != "|").filter_map(|x| serde_json::from_str(x).ok()).collect();
-                        let mut params = json!({"curves": curves, "face": r["face"], "body": r["body"]});
-                        if surface_along_curves() {
-                            params["direction"] = json!("curve");
-                        }
-                        let _ = app.run(cmd, params);
-                        tool.picks.clear();
-                    }
-                } else if let Some(r) = hits.iter().find_map(|h| model_ref(app, h)).filter(|r| r.get("curve").is_some()) {
-                    tool.picks.push(r.to_string());
-                }
-            }
-=======
             _ => project_to_surface_click(app, tool, &hits),
->>>>>>> nguyenhien
         },
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A click with Project to Surface. A curve of another sketch is picked (clicked again, it is
 /// dropped); once curves are picked, a click on a face projects them onto it straight away. A
 /// curve under the cursor comes before the face, unless the right-click that once had to come
@@ -2478,7 +2438,6 @@ fn project_to_surface_hint(app: &SolveApp, tool: &Tool) -> String {
     }
 }
 
->>>>>>> nguyenhien
 /// Put down the next point of a point tool, or confirm an extra tool's value box with Enter.
 /// Typed values are checked first, so a rejected one stays in its box to be corrected rather
 /// than reaching the command.
@@ -3046,10 +3005,6 @@ pub fn preview(app: &SolveApp, t: &Tool, painter: &egui::Painter, proj: &Proj) {
         } else if let Some(w) = ss.sketch.wire_index(id).and_then(|wi| ss.sketch.wires.get(wi)) {
             let sel = Stroke::new(3.5, solidcraft_theme::Tokens::view().sel_edge);
             crate::tools::paint_sketch_path(&w.pts, 0, 0.0, painter, proj, sel);
-<<<<<<< HEAD
-        } else if let Some(sp) = ss.sketch.resolve_point(id).and_then(|pi| ss.sketch.point(pi)).and_then(to) {
-            crate::tools::highlight_point(painter, sp);
-=======
         } else if let Some(sp) = ss.sketch.wire_point(id).and_then(|p| ss.sketch.wire_point_at(&p)).and_then(|p| proj.to_screen(p)) {
             crate::tools::highlight_point(painter, sp);
         } else if let Some(sp) = ss.sketch.resolve_point(id).and_then(|pi| ss.sketch.point(pi)).and_then(to) {
@@ -3059,7 +3014,6 @@ pub fn preview(app: &SolveApp, t: &Tool, painter: &egui::Painter, proj: &Proj) {
         {
             // A body's edge selected before Curvature started, lit where the other constraints light it.
             crate::tools::highlight_point(painter, sp);
->>>>>>> nguyenhien
         } else if let Ok(pick) = serde_json::from_str::<Value>(id)
             && let Some(ext) = pick.get("sketch").and_then(Value::as_u64).and_then(|s| st.sketch(s))
             && let Some(curve) = pick.get("curve").and_then(Value::as_str)
@@ -3171,24 +3125,15 @@ pub fn constraint_glyphs_visible_at_scale(px_per_mm: f32, hide_when_zoomed_out: 
     !hide_when_zoomed_out || px_per_mm >= MIN_GLYPH_PX_PER_MM || span_px() >= MIN_GLYPH_SPAN_PX
 }
 
-<<<<<<< HEAD
-/// The larger side, in screen pixels, of the bounds of the active sketch's points and curves. It
-=======
 /// The larger side, in screen pixels, of the bounds of planar geometry and 3D wire fit points. It
->>>>>>> nguyenhien
 /// stops measuring once that reaches `MIN_GLYPH_SPAN_PX`, so a large sketch costs no more.
 fn sketch_span_px(ss: &solidcraft_engine::doc::SolvedSketch, proj: &Proj) -> f32 {
     let sk = &ss.sketch;
     let at = sk.points.iter().map(|p| p.pos).chain((0..sk.curves.len()).flat_map(|c| sk.polyline(c)));
     let mut r = egui::Rect::NOTHING;
-<<<<<<< HEAD
-    for q in at {
-        if let Some(p) = proj.to_screen(ss.plane.to_world(q)) {
-=======
     let world = at.map(|q| ss.plane.to_world(q)).chain(sk.wires.iter().flat_map(|w| w.fit.iter().copied()));
     for q in world {
         if let Some(p) = proj.to_screen(q) {
->>>>>>> nguyenhien
             r.extend_with(p);
             if r.width().max(r.height()) >= MIN_GLYPH_SPAN_PX {
                 return r.width().max(r.height());
@@ -3317,14 +3262,9 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
     let glyph = glyph_px(app.preferences.constraint_glyph_scale);
     let scale = glyph / GLYPH;
     GLYPH_PX.with(|g| g.set(glyph));
-<<<<<<< HEAD
-    if ss.sketch.view.hide_constraints {
-        clear_glyphs();
-=======
     let view = (painter.ctx().viewport_id(), proj.rect);
     if ss.sketch.view.hide_constraints {
         clear_glyphs(view);
->>>>>>> nguyenhien
         crate::sketch_group_canvas::clear();
         DETACH_PREVIEW.with(|c| *c.borrow_mut() = None);
         return;
@@ -3335,11 +3275,7 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
     if let Some(scale) = px_per_mm
         && !constraint_glyphs_visible_at_scale(scale, app.preferences.hide_constraint_glyphs_zoomed_out, || sketch_span_px(ss, proj))
     {
-<<<<<<< HEAD
-        clear_glyphs();
-=======
         clear_glyphs(view);
->>>>>>> nguyenhien
         crate::sketch_group_canvas::clear();
         DETACH_PREVIEW.with(|c| *c.borrow_mut() = None);
         return;
@@ -3349,14 +3285,10 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
     // Where each glyph goes: beside its entity (to its left, away from the line), every entity
     // of a two-entity constraint getting one; glyphs that would overlap step along. A glyph
     // that would sit on a dimension's value goes to the other side of its line.
-<<<<<<< HEAD
-    let dim_texts: Vec<egui::Rect> = crate::dim_view::text_rects().into_iter().map(|(_, r)| r.expand(2.0)).collect();
-=======
     // The value being placed too: drawn this frame before the glyphs, where automatic placement
     // put it against last frame's glyphs, so no glyph steps onto it (#29994 review).
     let dim_texts: Vec<egui::Rect> =
         crate::dim_view::text_rects().into_iter().map(|(_, r)| r).chain(crate::dim_view::draft_obstacle()).map(|r| r.expand(2.0)).collect();
->>>>>>> nguyenhien
     let on_dim = |p: Pos2| {
         let r = egui::Rect::from_center_size(p, egui::vec2(glyph, glyph));
         dim_texts.iter().any(|d| d.intersects(r))
@@ -3368,41 +3300,24 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
         solidcraft_engine::sketch::ConstraintKind::Midpoint { .. } => crate::sketch_group_canvas::held(&hidden, &glyph_group(&ss.sketch, &c.id)),
         _ => hidden.contains(c.id.as_str()),
     };
-<<<<<<< HEAD
-    let mut anchors: Vec<(String, Option<Fixed>, Vec2, Option<Vec2>)> = Vec::new();
-=======
     let mut anchors: Vec<(String, Option<Fixed>, Vec3, Option<Vec3>)> = Vec::new();
->>>>>>> nguyenhien
     for c in glyph_constraints(&ss.sketch).filter(|c| !hides(c)) {
         if app.ui.constraint_glyphs_selected_only
             && !glyph_group_visible_when_selected(&ss.sketch, &c.id, &app.session.selection, picked.as_deref(), |id| ss.report.failing.contains(id))
         {
             continue;
         }
-<<<<<<< HEAD
-        anchors.extend(glyph_anchors(&ss.sketch, &c.kind).into_iter().map(|(at, dir)| (c.id.clone(), None, at, dir)));
-=======
         anchors.extend(
             glyph_anchors(&ss.sketch, &c.kind)
                 .into_iter()
                 .map(|(at, dir)| (c.id.clone(), None, ss.plane.to_world(at), dir.map(|d| ss.plane.dir_to_world(d)))),
         );
->>>>>>> nguyenhien
     }
     // Geometry fixed by its own flag rather than a Fix constraint shows the Fix glyph too.
     for (id, fixed, at, dir) in fixed_anchors(&ss.sketch) {
         if app.ui.constraint_glyphs_selected_only && !fixed_matches_selection(&ss.sketch, fixed, &app.session.selection) {
             continue;
         }
-<<<<<<< HEAD
-        anchors.push((id, Some(fixed), at, dir));
-    }
-    let mut placed: Vec<(String, Pos2, Pos2, Option<Fixed>)> = Vec::new();
-    for (id, fixed, at, dir) in anchors {
-        let Some(base) = proj.to_screen(ss.plane.to_world(at)) else { continue };
-        // The entity's direction on screen, and its side.
-        let side = match dir.and_then(|d| proj.to_screen(ss.plane.to_world(at + d))) {
-=======
         anchors.push((id, Some(fixed), ss.plane.to_world(at), dir.map(|d| ss.plane.dir_to_world(d))));
     }
     for c in &ss.sketch.wire_constraints {
@@ -3428,7 +3343,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
         let Some(base) = proj.to_screen(at) else { continue };
         // The entity's direction on screen, and its side.
         let side = match dir.and_then(|d| proj.to_screen(at + d)) {
->>>>>>> nguyenhien
             Some(q) => {
                 let t = (q - base).normalized();
                 if t.length() > 0.5 { egui::vec2(-t.y, t.x) } else { egui::vec2(0.7, -0.7) }
@@ -3475,8 +3389,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
     }
     // The hovered (or selected) constraint's entities lit up.
     if let Some(id) = hovered.as_ref().or(if hovered_fixed.is_some() { None } else { picked.as_ref() }) {
-<<<<<<< HEAD
-=======
         if let Some(c) = ss.sketch.wire_constraints.iter().find(|c| &c.id == id) {
             for wire in c.kind.wires() {
                 if let Some(w) = ss.sketch.wire_index(wire).and_then(|i| ss.sketch.wires.get(i)) {
@@ -3484,7 +3396,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
                 }
             }
         }
->>>>>>> nguyenhien
         let group = glyph_group(&ss.sketch, id);
         let (cs, ps) = ss.sketch.constraints.iter().filter(|c| group.contains(&c.id)).map(|c| constraint_entities(&c.kind)).fold(
             (Vec::new(), Vec::new()),
@@ -3520,11 +3431,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
             drawn_fixed.push((id.clone(), *sp));
             continue;
         }
-<<<<<<< HEAD
-        let Some(c) = ss.sketch.constraints.iter().find(|c| &c.id == id) else { continue };
-        let group = glyph_group(&ss.sketch, id);
-        let failing = group.iter().any(|g| ss.report.failing.contains(g));
-=======
         let kind = ss
             .sketch
             .constraints
@@ -3535,7 +3441,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
         let Some(kind) = kind else { continue };
         let group = glyph_group(&ss.sketch, id);
         let failing = group.iter().any(|g| constraint_is_failing(&ss.report, g));
->>>>>>> nguyenhien
         // Redundant (already implied by the others, but holding): dimmed, not an error.
         let redundant = !failing && group.iter().all(|g| ss.report.redundant.contains(g));
         let selected = picked.as_deref() == Some(id.as_str())
@@ -3571,11 +3476,7 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
                 "sketch_rect_pattern"
             }
         });
-<<<<<<< HEAD
-        if let Some(icon) = pattern_icon.or_else(|| glyph_icon(c.kind.name())) {
-=======
         if let Some(icon) = pattern_icon.or_else(|| glyph_icon(kind.name())) {
->>>>>>> nguyenhien
             crate::icons::paint_icon(painter, r.shrink(2.0 * scale), icon, f32::from(col.a()) / 255.0);
         }
         drawn.push((id.clone(), *sp));
@@ -3630,11 +3531,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
                 tr!(app, "ui.sketch_constraint_label", name = &name, ids = &id)
             }
             None => {
-<<<<<<< HEAD
-                let c = ss.sketch.constraints.iter().find(|c| c.id == id)?;
-                let ids = glyph_group(&ss.sketch, &id).join(", ");
-                let name = constraint_name(app, &c.kind);
-=======
                 let kind = ss
                     .sketch
                     .constraints
@@ -3644,7 +3540,6 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
                     .or_else(|| ss.sketch.wire_constraints.iter().find(|c| c.id == id).and_then(|c| wire_glyph_kind(&c.kind)))?;
                 let ids = glyph_group(&ss.sketch, &id).join(", ");
                 let name = constraint_name(app, &kind);
->>>>>>> nguyenhien
                 if ss.report.redundant.contains(&id) {
                     tr!(app, "ui.sketch_constraint_label_redundant", name = &name, ids = &ids)
                 } else {
@@ -3667,10 +3562,7 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
         // A label cut to fit beside the cursor shows only what fits in its chip.
         painter.with_clip_rect(chip.intersect(painter.clip_rect())).galley(chip.min + egui::vec2(3.0, 3.0), g, tk.text);
     }
-<<<<<<< HEAD
-=======
     keep_view_glyphs(view, drawn.iter().chain(drawn_fixed.iter()).map(|(_, c)| *c).collect());
->>>>>>> nguyenhien
     GLYPHS.with(|g| *g.borrow_mut() = drawn);
     FIXED_GLYPHS.with(|g| *g.borrow_mut() = drawn_fixed);
 }
@@ -3778,16 +3670,11 @@ fn fixed_matches_selection(sk: &solidcraft_engine::sketch::Sketch, fixed: Fixed,
     })
 }
 
-<<<<<<< HEAD
-/// Forget the glyphs drawn, when none draw this frame.
-fn clear_glyphs() {
-=======
 /// Forget the glyphs drawn, when none draw this frame: `view` then shows none, and Automatic
 /// placement no longer keeps clear of the ones it drew before (#29997 review). Other views keep
 /// theirs.
 fn clear_glyphs(view: GlyphView) {
     keep_view_glyphs(view, Vec::new());
->>>>>>> nguyenhien
     GLYPHS.with(|g| g.borrow_mut().clear());
     FIXED_GLYPHS.with(|g| g.borrow_mut().clear());
 }
@@ -3798,8 +3685,6 @@ pub fn fixed_glyph_positions() -> Vec<(String, Pos2)> {
     FIXED_GLYPHS.with(|g| g.borrow().clone())
 }
 
-<<<<<<< HEAD
-=======
 /// The planar constraint whose marker icon and name a 3D constraint shares, if it has a marker.
 /// The indices in it are placeholders.
 fn wire_glyph_kind(k: &solidcraft_engine::sketch::WireConstraintKind) -> Option<solidcraft_engine::sketch::ConstraintKind> {
@@ -3853,7 +3738,6 @@ fn wire_glyph_anchors(sk: &solidcraft_engine::sketch::Sketch, k: &solidcraft_eng
     }
 }
 
->>>>>>> nguyenhien
 /// Where a constraint's glyphs go: one per entity (the middle of a curve, with its direction
 /// there; a point, without).
 fn glyph_anchors(sk: &solidcraft_engine::sketch::Sketch, k: &solidcraft_engine::sketch::ConstraintKind) -> Vec<(Vec2, Option<Vec2>)> {
@@ -3903,17 +3787,7 @@ pub(crate) fn current_snap_labels() -> Vec<&'static str> {
 /// or the tool-cursor badge.
 fn clear_snap_badge_rect(app: &SolveApp, painter: &egui::Painter, view_rect: egui::Rect, sp: egui::Pos2, size: egui::Vec2, glyph: f32) -> egui::Rect {
     let default_rect = crate::tool_cursor::clear_of_badge(app, painter, view_rect, egui::Rect::from_min_size(sp + egui::vec2(12.0, -24.0), size));
-<<<<<<< HEAD
-    let glyph_rects: Vec<egui::Rect> = GLYPHS.with(|g| {
-        g.borrow()
-            .iter()
-            .chain(FIXED_GLYPHS.with(|f| f.borrow().clone()).iter())
-            .map(|(_, c)| egui::Rect::from_center_size(*c, egui::vec2(glyph, glyph)).expand(2.0))
-            .collect()
-    });
-=======
     let glyph_rects = glyph_rects(glyph);
->>>>>>> nguyenhien
     let clear_of_glyphs = |cand: egui::Rect| !glyph_rects.iter().any(|g| g.intersects(cand));
     if clear_of_glyphs(default_rect) {
         return default_rect;
@@ -4141,8 +4015,6 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui, painter: &egui::Painter, proj: &P
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
-=======
 mod glyph_view_tests {
     /// #29997 review: the glyphs each view drew are kept for that view only. With two Model
     /// windows, Automatic placement in one avoided the glyphs the other drew last, at that
@@ -4163,15 +4035,12 @@ mod glyph_view_tests {
 }
 
 #[cfg(test)]
->>>>>>> nguyenhien
 mod glyph_zoom_tests {
     use super::{
         CURSOR_REACH, GLYPH, MIN_GLYPH_PX_PER_MM, MIN_GLYPH_SPAN_PX, constraint_glyphs_visible_at_scale, glyph_label_rect, glyph_label_wrap_width,
         glyph_px, nearest_glyph,
     };
 
-<<<<<<< HEAD
-=======
     #[test]
     fn wire_glyph_span_and_scoped_endpoint_selection() {
         let mut h = crate::scenario::Harness::new();
@@ -4202,7 +4071,6 @@ mod glyph_zoom_tests {
         assert!(super::constraint_is_failing(&report, "planar-failure"));
     }
 
->>>>>>> nguyenhien
     /// A sketch that is small on screen.
     fn small() -> f32 {
         40.0
@@ -4643,8 +4511,6 @@ mod glyph_zoom_tests {
         assert!(sk.constraints.iter().any(|c| matches!(c.kind, ConstraintKind::PointOnCurve { .. })), "PointOnCurve missing");
     }
 
-<<<<<<< HEAD
-=======
     /// #29997 review: a view that drew glyphs and then hides them records none, so Automatic
     /// placement no longer keeps clear of glyphs it does not show; another view keeps its own.
     /// On the old code the hidden view's last glyphs stayed in its entry.
@@ -4669,7 +4535,6 @@ mod glyph_zoom_tests {
         assert_eq!(super::glyph_rects_in(other, 15.0).len(), 1, "the other window keeps its own");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn snap_badge_avoids_placed_constraint_glyphs() {
         use cad_values::Vec2;
@@ -4884,8 +4749,6 @@ mod project_surface_tests {
         h.frames(2);
         assert!(crate::scenario::handle_at("sketch_palette:project_surface:along_sketch").is_none(), "the choice goes with the tool");
     }
-<<<<<<< HEAD
-=======
 
     /// Project to Surface without the right-click: with curves of another sketch picked, a click
     /// on the face projects them at once. A rectangle wider than the cylinder lands its two level
@@ -4930,5 +4793,4 @@ mod project_surface_tests {
         assert!(said.contains("l1") && said.contains("l3") && !said.contains("l0"), "{said}");
         assert!(h.app.tool.as_ref().unwrap().picks.is_empty(), "the picks start over");
     }
->>>>>>> nguyenhien
 }

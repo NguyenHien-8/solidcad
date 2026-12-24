@@ -7042,8 +7042,6 @@ fn a_full_section_through_a_stepped_bore_hatches_both_walls() {
     assert_eq!(sides, BTreeSet::from([false, true]), "both walls carry strokes: {bore:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// A tube 60 outside, 30 inside and 40 long, with a 5 x 45 degree chamfer on its bore, cut through
 /// its axis from a top view at 1:1 (#33116). One hatch line runs along the chamfer of one wall,
 /// within the rounding of its corners. Both walls are hatched whichever way the arrows point.
@@ -7082,7 +7080,6 @@ fn a_full_section_through_a_chamfered_bore_is_hatched_whichever_way_its_arrows_p
     }
 }
 
->>>>>>> nguyenhien
 /// A 100 x 60 x 10 plate cut through a centred 10 mm bore and a 30 x 20 x 5 pocket.
 /// The bore removes -30 < x < -20 throughout the centred section; the pocket removes
 /// 5 < x < 35 above y = 0. Every complete stroke must stay out of both open rectangles.
@@ -7224,11 +7221,7 @@ fn a_cut_along_a_mating_face_hatches_no_uncut_face() {
 /// `s`'s bodies written to STEP and read back as the one feature of a new design, as an imported
 /// part arrives: no modelling history of its own.
 fn imported(s: &Session) -> Session {
-<<<<<<< HEAD
-    let step = solidcraft_io::export(&s.model.state(), &[], solidcraft_io::Format::Step, "Parts").unwrap();
-=======
     let step = solidcraft_io::export(&s.model.state(), &[], solidcraft_io::Format::STEP, "Parts").unwrap();
->>>>>>> nguyenhien
     let imported = solidcraft_io::step_import_feature(&step, "parts.step").unwrap();
     let mut doc = solidcraft_doc::Document::new("Imported parts");
     let import = doc.add_feature(imported.kind, None).unwrap();
@@ -7902,8 +7895,6 @@ fn a_projected_view_placed_on_the_wrong_side_of_its_parent_warns() {
     let (made, _) = create(&mut s, "drawing.view.projected", json!({"parent": parent, "side": "above"}));
     assert!(made.get("warnings").is_none() && made["boundary_mm"]["min"][1].as_f64().unwrap() > 148.5, "{made}");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn drawing_view_labels_resolve_and_ids_keep_priority() {
@@ -8033,4 +8024,3 @@ fn drawing_view_duplicate_printed_labels_and_cross_form_names_are_ambiguous() {
     assert!(why.contains("ambiguous") && why.contains(&ids::encode(front)) && why.contains(&ids::encode(right)), "{why}");
     assert_eq!(inspect_view(&mut s, front)["view"], json!(ids::encode(front)));
 }
->>>>>>> nguyenhien

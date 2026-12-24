@@ -307,8 +307,6 @@ fn neg_zero_positions<T: serde::Serialize>(value: &T) -> Option<Vec<usize>> {
     Some(visitor.neg_zeros)
 }
 
-<<<<<<< HEAD
-=======
 /// A JSON object of these values, moved in. `json!` copies the values it is given: a large
 /// model's records were held twice while they were put together (#37011).
 fn moved<const N: usize>(fields: [(&str, Json); N]) -> Json {
@@ -331,7 +329,6 @@ impl std::io::Write for UpTo {
     }
 }
 
->>>>>>> nguyenhien
 fn hex(v: u64) -> String {
     format!("{v:016x}")
 }
@@ -424,10 +421,7 @@ struct BodyKey {
     source_transform: [u64; 16],
     support_frame: Option<[[u64; 4]; 4]>,
     split_from: Option<String>,
-<<<<<<< HEAD
-=======
     separated_from: Option<(String, u64)>,
->>>>>>> nguyenhien
 }
 
 impl BodyKey {
@@ -456,10 +450,7 @@ impl BodyKey {
             source_transform,
             support_frame: b.support_frame.as_deref().map(|m| m.map(|col| col.map(f64::to_bits))),
             split_from: b.split_from.clone(),
-<<<<<<< HEAD
-=======
             separated_from: b.separated_from.clone(),
->>>>>>> nguyenhien
         }
     }
 }
@@ -641,12 +632,9 @@ impl Writer {
         }
         // A piece a feature split off a body names that body: a hole callout finds the lump a join
         // left of the hole's own body by it.
-<<<<<<< HEAD
-=======
         if let Some(from) = &b.separated_from {
             r["separated_from"] = json!(from);
         }
->>>>>>> nguyenhien
         if let Some(from) = &b.split_from {
             r["split_from"] = json!(from);
         }
@@ -735,13 +723,6 @@ impl Writer {
         if let Some(i) = self.sketch_index.get(&id) {
             return Some(*i);
         }
-<<<<<<< HEAD
-        let r = json!({
-            "feature": s.feature, "name": s.name, "plane": serde_json::to_value(s.plane).ok()?,
-            "sketch": serde_json::to_value(&s.sketch).ok()?, "report": serde_json::to_value(&s.report).ok()?,
-        });
-        self.sketches.push(r);
-=======
         self.sketches.push(moved([
             ("feature", json!(s.feature)),
             ("name", json!(s.name)),
@@ -749,7 +730,6 @@ impl Writer {
             ("sketch", serde_json::to_value(&s.sketch).ok()?),
             ("report", serde_json::to_value(&s.report).ok()?),
         ]));
->>>>>>> nguyenhien
         self.sketch_index.insert(id, self.sketches.len() - 1);
         Some(self.sketches.len() - 1)
     }
@@ -914,16 +894,10 @@ impl FeatureResult {
     /// Whether a saved model keeps this failing feature's outcome (its error, code, warning and
     /// the state it left, and a sketch's lost projections), so opening the design takes the
     /// failure as it was instead of running the feature again. A kernel panic is no outcome to
-<<<<<<< HEAD
-    /// keep (the kernel was replaced after it), and a repair's report is not recorded.
-    pub fn failure_saved(&self) -> bool {
-        self.error.is_some() && !self.internal && self.repair.is_none()
-=======
     /// keep (the kernel was replaced after it), and neither a repair's report nor a refusal's list
     /// of faces is recorded: opening runs those features again, so the list is back.
     pub fn failure_saved(&self) -> bool {
         self.error.is_some() && !self.internal && self.repair.is_none() && self.refused_faces.is_none()
->>>>>>> nguyenhien
     }
 }
 
@@ -931,15 +905,9 @@ impl Model {
     /// The model as a design file keeps it: `None` unless it is `doc`'s evaluation with at least
     /// one valid non-skipped feature (when any feature has an error) and `doc` keeps no names
     /// saved before format 14. A failing feature keeps its error and the state it left, so
-<<<<<<< HEAD
-    /// opening with this build shows the same failure without running it again; a kernel panic
-    /// and a repair ([`FeatureResult::failure_saved`]) are left out, and opening evaluates only
-    /// them again (#18815). Works out the face names
-=======
     /// opening with this build shows the same failure without running it again; a kernel panic,
     /// a repair and a refusal that lists its faces ([`FeatureResult::failure_saved`]) are left
     /// out, and opening evaluates only them again (#18815). Works out the face names
->>>>>>> nguyenhien
     /// not asked for yet (a saved model keeps them as worked out).
     ///
     /// An import whose SMLib check of its parts is still running is saved with what the check
@@ -996,8 +964,6 @@ impl Model {
         None
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the solved sketches of the state a saved model always keeps (its final one,
     /// [`SavedModel::thinned`]) take at most `limit` bytes as text. When they take more, the
     /// model's records do too, however few states are kept: a model kept with records of at most
@@ -1013,7 +979,6 @@ impl Model {
         last.state.sketches.iter().all(|s| !counted.insert(Arc::as_ptr(s)) || serde_json::to_writer(&mut text, &s.sketch).is_ok())
     }
 
->>>>>>> nguyenhien
     /// [`Self::saved`] without waiting for the imports' checks: the records hold what each import
     /// found before its check, and [`PendingChecks::settle`] adds what the check finds.
     pub fn saved_now(&self, doc: &Document) -> Option<(SavedModel, PendingChecks)> {
@@ -1077,15 +1042,9 @@ impl Model {
                     // warning and the state it left (the one before it), so opening the design
                     // with this build shows the same failure without running the feature again
                     // (fast, then certified). Its fingerprint is its inputs: a design changed
-<<<<<<< HEAD
-                    // since, or another build, evaluates it as before. A kernel panic and a
-                    // repair's report are not kept: those still leave the state out, and opening
-                    // evaluates them again (#18815).
-=======
                     // since, or another build, evaluates it as before. A kernel panic, a repair's
                     // report and a refusal's list of faces are not kept: those still leave the
                     // state out, and opening evaluates them again (#18815).
->>>>>>> nguyenhien
                     if r.failure_saved() {
                         let state = w.state(&r.state).ok_or_else(|| kernel::KernelError::Invalid("not kept".into()))?;
                         f["state"] = json!(state);
@@ -1132,15 +1091,6 @@ impl Model {
                 features.push(f);
             }
             // The check mode the results were evaluated under: they are another mode's results.
-<<<<<<< HEAD
-            let mut records = json!({
-                "features": features, "states": w.states, "model_bodies": w.model_bodies, "names": w.names, "sketches": w.sketches,
-                "surface_sheets": w.surface_sheets, "threads": w.threads, "validation": self.validation().id(),
-                "rounds": w.rounds,
-                "sketch_key_sets": w.sketch_key_sets,
-                "named_faces": w.named_faces,
-            });
-=======
             let mut records = moved([
                 ("features", Json::Array(features)),
                 ("states", Json::Array(w.states)),
@@ -1154,7 +1104,6 @@ impl Model {
                 ("sketch_key_sets", Json::Array(w.sketch_key_sets)),
                 ("named_faces", Json::Array(w.named_faces)),
             ]);
->>>>>>> nguyenhien
             // Evaluated with the tolerance heal off: recorded only then, so the models saved
             // with it on (the default) are as before.
             if !self.heals()
@@ -1174,15 +1123,12 @@ impl Model {
             if doc.features.iter().any(|f| matches!(f.kind, FeatureKind::FrameMember { .. } | FeatureKind::FrameCope { .. })) {
                 records["round_member_records"] = json!(1);
             }
-<<<<<<< HEAD
-=======
             if doc.features.iter().any(|f| matches!(f.kind, FeatureKind::Rib { new_body: true, .. })) {
                 records["rib_new_body_records"] = json!(1);
             }
             if doc.features.iter().any(|f| matches!(f.kind, FeatureKind::Rib { draft: Some(_), .. })) {
                 records["rib_draft_records"] = json!(1);
             }
->>>>>>> nguyenhien
             if has_modelled_tap(doc) {
                 records["tapped_thread_records"] = json!(1);
             }
@@ -1267,19 +1213,12 @@ impl SavedModel {
     #[must_use]
     pub fn up_to_first_changed(&self, doc: &Document) -> Option<SavedModel> {
         let features = self.records.get("features")?.as_array()?;
-<<<<<<< HEAD
-        let first = features
-            .iter()
-            .enumerate()
-            .position(|(i, r)| saved_results(r, doc.features.get(i).and_then(|f| required_family(&f.kind))).is_none())
-=======
         // The values the features are read with, as [`Model::adopt`] reads them.
         let (vals, _) = evaluation_values(doc);
         let first = features
             .iter()
             .enumerate()
             .position(|(i, r)| saved_results(r, doc.features.get(i).and_then(|f| required_family(&f.kind, &vals))).is_none())
->>>>>>> nguyenhien
             .unwrap_or(features.len());
         if first == 0 {
             return None;
@@ -1369,10 +1308,7 @@ impl SavedModel {
             // Older saved models keep none: their pieces read as bodies of their own until the
             // design is evaluated again.
             b.split_from = r.get("split_from").map(|v| text(Some(v))).transpose()?;
-<<<<<<< HEAD
-=======
             b.separated_from = r.get("separated_from").map(decode).transpose().map_err(|_| bad("saved model: separated parent"))?;
->>>>>>> nguyenhien
             if let Some(record) = r.get("round_member") {
                 let data: crate::frame_cope::RoundMember = decode(record).map_err(|_| bad("saved model: round member"))?;
                 data.validate()?;
@@ -1507,16 +1443,12 @@ impl SavedModel {
         // Each reference to a body clones its names, so long ones count by the 64 bytes.
         let mut body_weight = vec![0usize];
         for b in &model_bodies {
-<<<<<<< HEAD
-            let text = [Some(b.name.len()), b.source_name.as_ref().map(|s| s.len()), b.split_from.as_ref().map(|s| s.len())];
-=======
             let text = [
                 Some(b.name.len()),
                 b.source_name.as_ref().map(|s| s.len()),
                 b.split_from.as_ref().map(|s| s.len()),
                 b.separated_from.as_ref().map(|(s, _)| s.len()),
             ];
->>>>>>> nguyenhien
             let w = text.into_iter().flatten().fold(0usize, usize::saturating_add) / 64;
             body_weight.push(body_weight.last().copied().unwrap_or(0).saturating_add(w));
         }
@@ -1616,10 +1548,7 @@ impl SavedModel {
                     }
                     None => BTreeMap::new(),
                 },
-<<<<<<< HEAD
-=======
                 net_sheets: Default::default(),
->>>>>>> nguyenhien
                 origin_frames: origin_frames.clone(),
                 origin_failures: Default::default(),
                 bodies: ids("bodies", model_bodies.len())?.into_iter().filter_map(|i| model_bodies.get(i).cloned()).collect(),
@@ -1809,8 +1738,6 @@ impl SavedModel {
         Ok(bodies)
     }
 
-<<<<<<< HEAD
-=======
     /// An older editor can keep the extra Rib field but cache its own fallback.
     /// Neither adoption nor Keep Saved Model should freeze that fallback into the timeline.
     pub fn supports_rib_new_body(&self, doc: &Document) -> bool {
@@ -1823,7 +1750,6 @@ impl SavedModel {
             || !doc.features.iter().any(|f| matches!(f.kind, FeatureKind::Rib { draft: Some(_), .. }))
     }
 
->>>>>>> nguyenhien
     /// Whether this model was saved while the checks of its features or imports still ran
     /// ([`Model::saved_unchecked`]): a file writes it as another build's model, and an open never
     /// compares a rebuild with it.
@@ -2087,15 +2013,12 @@ impl SavedModel {
         if let Some(version) = self.records.get("tapped_thread_records") {
             records["tapped_thread_records"] = version.clone();
         }
-<<<<<<< HEAD
-=======
         if let Some(version) = self.records.get("rib_new_body_records") {
             records["rib_new_body_records"] = version.clone();
         }
         if let Some(version) = self.records.get("rib_draft_records") {
             records["rib_draft_records"] = version.clone();
         }
->>>>>>> nguyenhien
         if let Some(version) = self.records.get("move_records") {
             records["move_records"] = version.clone();
         }
@@ -2131,10 +2054,7 @@ impl Model {
                 import_report: None,
                 repair: None,
                 lost_projections: None,
-<<<<<<< HEAD
-=======
                 refused_faces: None,
->>>>>>> nguyenhien
                 ms: 0.0,
                 skipped: false,
                 stale: false,
@@ -2209,15 +2129,12 @@ impl Model {
         {
             return Err(bad("saved model: member records need reevaluation"));
         }
-<<<<<<< HEAD
-=======
         if !saved.supports_rib_new_body(doc) {
             return Err(bad("saved model: separate walls need reevaluation"));
         }
         if !saved.supports_rib_draft(doc) {
             return Err(bad("saved model: drafted walls need reevaluation"));
         }
->>>>>>> nguyenhien
         // A model saved before a modelled tapped hole kept its thread record lists none.
         if has_modelled_tap(doc) && saved.records.get("tapped_thread_records").and_then(Json::as_u64) != Some(1) {
             return Err(bad("saved model: tapped thread records need reevaluation"));
@@ -2390,11 +2307,7 @@ impl Model {
             // A state saved before its feature's kind named its family (`required_family`) is not
             // known to be this build's result: never taken as this build's own. Another build's
             // model, taken only to show at once, keeps it.
-<<<<<<< HEAD
-            if fingerprints_match && state.is_some() && lacks_required_family(r, required_family(&f.kind)) {
-=======
             if fingerprints_match && state.is_some() && lacks_required_family(r, required_family(&f.kind, &vals)) {
->>>>>>> nguyenhien
                 return Err(bad("saved model: results saved before their family was numbered need reevaluation"));
             }
             let mut state = state.map(|at| states.get(at).cloned().ok_or_else(|| bad("saved model: state"))).transpose()?;
@@ -2430,19 +2343,12 @@ impl Model {
                     Some(v) => Some(Arc::new(lost_from(v)?)),
                     None => None,
                 },
-<<<<<<< HEAD
-=======
                 refused_faces: None,
->>>>>>> nguyenhien
                 ms,
                 skipped,
                 stale: false,
                 fingerprint: prev,
-<<<<<<< HEAD
-                results: saved_results(r, required_family(&f.kind)),
-=======
                 results: saved_results(r, required_family(&f.kind, &vals)),
->>>>>>> nguyenhien
                 unkept: state.is_none(),
                 unkept_error: errored && !failed,
                 state: state.unwrap_or_else(|| before.clone()),
@@ -2778,14 +2684,10 @@ fn lost_records(lost: &[crate::LostProjection]) -> Json {
 /// so a sheet saved before is not made again. Every other kind that reached a solidcore operation
 /// outside [`kernel::which`] does so through a facade now (`kernel::unrouted`, the surface
 /// operations and sheets) and has its line above.
-<<<<<<< HEAD
-pub(super) fn required_family(kind: &FeatureKind) -> Option<kernel::result_versions::Family> {
-=======
 ///
 /// `vals` are the parameter values the feature is evaluated with: a Frame Trim needs offset only
 /// when [`crate::frame::trim_offsets`] says it offsets, which reads its gap's value.
 pub(super) fn required_family(kind: &FeatureKind, vals: &BTreeMap<String, Value>) -> Option<kernel::result_versions::Family> {
->>>>>>> nguyenhien
     use kernel::result_versions::Family;
     match kind {
         FeatureKind::Sketch { .. } => Some(Family::Sketch),
@@ -2808,10 +2710,7 @@ pub(super) fn required_family(kind: &FeatureKind, vals: &BTreeMap<String, Value>
         | FeatureKind::SurfaceBlend { .. }
         | FeatureKind::SurfaceBoundary { .. }
         | FeatureKind::SurfaceNetwork { .. }
-<<<<<<< HEAD
-=======
         | FeatureKind::SurfaceFromNet { .. }
->>>>>>> nguyenhien
         // Its flat sheets are planar patches (`kernel::patch_region`), sewn.
         | FeatureKind::SurfaceMidsurface { .. } => Some(Family::Make),
         FeatureKind::Unstitch { .. } | FeatureKind::SurfaceUntrim { .. } | FeatureKind::SurfaceTrim { .. } | FeatureKind::Split { .. } => {
@@ -2827,8 +2726,6 @@ pub(super) fn required_family(kind: &FeatureKind, vals: &BTreeMap<String, Value>
         | FeatureKind::EditFace { .. }
         | FeatureKind::SurfaceMorph { .. }
         | FeatureKind::SurfaceExtend { .. } => Some(Family::Offset),
-<<<<<<< HEAD
-=======
         // A Frame Trim that copes with a gap above 0 to a body or a face's surface moves it by
         // the gap (`kernel::offset_surface`, marked only since #33587): a save from before names
         // no offset, so it is made again once rather than keep a cope an offset change moved.
@@ -2840,7 +2737,6 @@ pub(super) fn required_family(kind: &FeatureKind, vals: &BTreeMap<String, Value>
         FeatureKind::FrameTrim { to, gap: Some(gap), .. } => {
             val(vals, gap, Kind::Length).is_ok_and(|gap| crate::frame::trim_offsets(to, gap)).then_some(Family::Offset)
         }
->>>>>>> nguyenhien
         // Meshes read and remade, and parts repaired: bodies built from records.
         FeatureKind::MeshConvert { .. } | FeatureKind::MeshReduce { .. } | FeatureKind::Repair { .. } => Some(Family::Exchange),
         _ => None,
@@ -2940,10 +2836,7 @@ fn cache_adopted_result(
         import_report: r.import_report.clone(),
         repair: r.repair.clone(),
         lost_projections: None,
-<<<<<<< HEAD
-=======
         refused_faces: None,
->>>>>>> nguyenhien
         ms: r.ms,
         state: r.state.clone(),
         unchecked: None,
@@ -2964,19 +2857,11 @@ fn cache_adopted_result(
         // key without them; one saved before that key, with the other.
         let relative = key.relative.filter(|_| change.relative().is_some());
         if let Some(k) = relative.into_iter().chain([*k]).find(|k| change.made_bodies_stamped(*k)) {
-<<<<<<< HEAD
-            let bytes = change.retained_bytes();
-            cache.changes.put(k, whole.with(change), bytes, r.ms);
-        }
-    }
-    cache.states.put(key.whole, whole, r.state.retained_bytes(), r.ms);
-=======
             let (bytes, display) = (change.retained_bytes(), change.display_units());
             cache.changes.put_with_display(k, whole.with(change), bytes, r.ms, &display);
         }
     }
     cache.states.put_with_display(key.whole, whole, r.state.retained_bytes(), r.ms, &r.state.display_units());
->>>>>>> nguyenhien
     key.reached
 }
 
@@ -3007,10 +2892,7 @@ mod tests {
             height: 8.0,
             angle: 0.0,
             font: None,
-<<<<<<< HEAD
-=======
             color: None,
->>>>>>> nguyenhien
             style: Default::default(),
             exprs: Default::default(),
         };
@@ -3137,10 +3019,7 @@ mod tests {
                 tangent_chain: false,
                 edge_radii: Vec::new(),
                 overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -3208,10 +3087,7 @@ mod tests {
                 tangent_chain: false,
                 edge_radii: Vec::new(),
                 overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -3268,10 +3144,7 @@ mod tests {
                 tangent_chain: false,
                 edge_radii: Vec::new(),
                 overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -3335,10 +3208,7 @@ mod tests {
                 tangent_chain: false,
                 edge_radii: Vec::new(),
                 overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             None,
         )
@@ -3886,10 +3756,7 @@ mod tests {
                     tangent_chain: false,
                     edge_radii: Vec::new(),
                     overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                     saved_radii: Vec::new(),
->>>>>>> nguyenhien
                 },
                 None,
             )
@@ -3949,10 +3816,7 @@ mod tests {
                     tangent_chain: false,
                     edge_radii: Vec::new(),
                     overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                     saved_radii: Vec::new(),
->>>>>>> nguyenhien
                 },
                 None,
             )

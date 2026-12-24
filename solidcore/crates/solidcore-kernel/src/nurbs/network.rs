@@ -197,9 +197,6 @@
 //!   twists force stays in one small cell there, and a corner whose faces have no common
 //!   tangent plane is refused ([`NetworkSurfaceRefusal::CreasedCorner`]). With conditions on
 //!   one direction only there is nothing to weight: the construction is the one above. G2 on
-<<<<<<< HEAD
-//!   curves of both directions is not supported yet, and closed curves are not supported yet.
-=======
 //!   curves of both directions is not supported yet.
 //! - Closed curves (#34061): curves of one direction that close on themselves (their ends within
 //!   the crossing tolerance) are rings round a tube, and the surface is periodic along them. They
@@ -220,7 +217,6 @@
 //!   a ring (a cone's apex). Not built yet, and refused naming the curves: closed curves both
 //!   ways (a torus's network), a continuity condition on a ring; a condition on a curve across a
 //!   tube is inside the network. A direction of closed and open curves is refused.
->>>>>>> nguyenhien
 //!
 //! Deviations: none (no upstream counterpart). Refusals are [`NetworkSurfaceRefusal`]s naming each
 //! curve by its family and its index in the caller's list ([`CurveId`]), where the SolidCraft
@@ -234,11 +230,7 @@ use crate::geom::spline_space::{
     contract, embed, tensor_fit, Cond, Interpolant, Linear, Monotone, Space, MAX_END_FACTOR,
 };
 use crate::kernel::Kernel;
-<<<<<<< HEAD
-use crate::math::{clamp_to, det, Vec3};
-=======
 use crate::math::{clamp_to, det, Vec3, EFF_ZERO_PARAM};
->>>>>>> nguyenhien
 use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::math::{gamma, CPoint};
 use crate::nurbs::srf_basic::Surface;
@@ -618,10 +610,6 @@ pub enum NetworkSurfaceRefusal {
     },
     /// More than [`MAX_NETWORK_CURVES`] curves in one direction.
     TooManyCurves,
-<<<<<<< HEAD
-    /// A closed curve.
-    Closed {
-=======
     /// Closed curves in both directions (a network round a torus): the surface would be closed
     /// both ways, which is not built yet.
     ClosedBothWays {
@@ -640,7 +628,6 @@ pub enum NetworkSurfaceRefusal {
     },
     /// A continuity condition on a closed curve, which is not built yet.
     ClosedConditioned {
->>>>>>> nguyenhien
         /// The curve.
         curve: CurveId,
     },
@@ -964,13 +951,10 @@ struct Track<'a> {
     /// The curve's sharpest joint ([`NetCurve::sharpest_joint`]).
     joint: Option<(Vec3, f64)>,
     condition: Option<Condition<'a>>,
-<<<<<<< HEAD
-=======
     /// A closed curve (its ends meet within the crossing tolerance): its parameter wraps, and it
     /// runs from `offset` (normalised arc length along the curve as given), its seam.
     closed: bool,
     offset: f64,
->>>>>>> nguyenhien
 }
 
 /// One piece of a curve, between two of its joints or ends: a cubic spline from normalised arc
@@ -1108,11 +1092,8 @@ impl<'a> Track<'a> {
                 step,
                 joint: None,
                 condition: None,
-<<<<<<< HEAD
-=======
                 closed: false,
                 offset: 0.0,
->>>>>>> nguyenhien
             });
         }
         if !(acc > 1e-9 && acc.is_finite()) {
@@ -1176,11 +1157,6 @@ impl<'a> Track<'a> {
             step,
             joint,
             condition,
-<<<<<<< HEAD
-        })
-    }
-
-=======
             closed: false,
             offset: 0.0,
         })
@@ -1201,7 +1177,6 @@ impl<'a> Track<'a> {
         }
     }
 
->>>>>>> nguyenhien
     fn continuity(&self) -> Continuity {
         self.condition
             .as_ref()
@@ -1213,11 +1188,6 @@ impl<'a> Track<'a> {
         self.condition.as_ref().map_or(1.0, |c| c.strength)
     }
 
-<<<<<<< HEAD
-    /// The point at normalised arc length `s` (clamped to `[0, 1]`).
-    fn point(&mut self, s: f64) -> Step<Vec3> {
-        let s = if self.flipped { 1.0 - s } else { s }.clamp(0.0, 1.0);
-=======
     /// The point at normalised arc length `s` (clamped to `[0, 1]`; on a closed curve, from its
     /// seam, wrapping round).
     fn point(&mut self, s: f64) -> Step<Vec3> {
@@ -1227,7 +1197,6 @@ impl<'a> Track<'a> {
         } else {
             s.clamp(0.0, 1.0)
         };
->>>>>>> nguyenhien
         let k = self
             .pieces
             .partition_point(|p| p.s[1] < s)
@@ -1248,12 +1217,6 @@ impl<'a> Track<'a> {
 
     /// Normalised arc length at the curve's joints, in its current direction.
     fn joint_params(&self) -> Vec<f64> {
-<<<<<<< HEAD
-        self.joints
-            .iter()
-            .map(|s| if self.flipped { 1.0 - s } else { *s })
-            .collect()
-=======
         let mut out: Vec<f64> = self.joints.iter().map(|s| self.s_of_raw(*s)).collect();
         // A closed curve runs on from its end into its start, where it may turn (pieces that
         // join there, a drawn loop's corner), and its seam need not be there: its start is a
@@ -1266,7 +1229,6 @@ impl<'a> Track<'a> {
             }
         }
         out
->>>>>>> nguyenhien
     }
 
     /// Normalised arc length at table sample `i` of [`Track::polyline`].
@@ -1410,13 +1372,6 @@ fn closest(a: &mut Track, b: &mut Track, tol: f64) -> Step<Crossing> {
         let seg = d.get(m).map_or(0, |x| x.1);
         let (sa, rb) = (a.sample_s(m), (b.sample_s(seg) + b.sample_s(seg + 1)) / 2.0);
         let c = refine(a, b, sa, rb)?;
-<<<<<<< HEAD
-        let gap = a.point(c.s)?.distance(b.point(c.r)?);
-        if gap <= tol {
-            if !found
-                .iter()
-                .any(|f| (f.s - c.s).abs() < 1e-6 && (f.r - c.r).abs() < 1e-6)
-=======
         let c = round_the_end(a, b, c)?;
         let gap = a.point(c.s)?.distance(b.point(c.r)?);
         if gap <= tol {
@@ -1432,7 +1387,6 @@ fn closest(a: &mut Track, b: &mut Track, tol: f64) -> Step<Crossing> {
             if !found
                 .iter()
                 .any(|f| apart(f.s, c.s, a.closed) < 1e-6 && apart(f.r, c.r, b.closed) < 1e-6)
->>>>>>> nguyenhien
             {
                 found.push(c);
             }
@@ -1456,8 +1410,6 @@ fn closest(a: &mut Track, b: &mut Track, tol: f64) -> Step<Crossing> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The crossing `c`, found with a closed curve's parameter held at an end ([`refine`]), looked
 /// for from that curve's other end too: the two ends are one point, and the curves may cross
 /// just round it. A ring whose start is a hair from the line crossing it has samples near the
@@ -1489,7 +1441,6 @@ fn round_the_end(a: &mut Track, b: &mut Track, mut c: Crossing) -> Step<Crossing
     Ok(c)
 }
 
->>>>>>> nguyenhien
 /// The closest points of `a` and `b` near `(s, r)`: Gauss–Newton on `|a(s) − b(r)|²`, the
 /// parameters kept in `[0, 1]`.
 fn refine(a: &mut Track, b: &mut Track, mut s: f64, mut r: f64) -> Step<Crossing> {
@@ -1572,8 +1523,6 @@ impl Across {
         Ok(Across { interp, data })
     }
 
-<<<<<<< HEAD
-=======
     /// Periodic interpolation across a direction whose curves are closed the other way round
     /// (rings): values at `params` (the first at 0), a cubic spline with simple knots at them
     /// and at 1 that closes on itself at 1 with its slope and curvature
@@ -1588,7 +1537,6 @@ impl Across {
         })
     }
 
->>>>>>> nguyenhien
     /// Interpolation of values given by `datum` (one per condition).
     fn fit<T: Linear>(&self, mut datum: impl FnMut(Datum) -> Step<T>) -> Step<Vec<T>> {
         let values: Vec<T> = self
@@ -1667,10 +1615,6 @@ struct EndFit {
 }
 
 impl EndFit {
-<<<<<<< HEAD
-    fn new(space: &Space, breaks: &[f64], ders: [usize; 2], given: [usize; 2]) -> Step<EndFit> {
-        let spans = breaks.len().saturating_sub(1);
-=======
     fn new(
         space: &Space,
         breaks: &[f64],
@@ -1689,7 +1633,6 @@ impl EndFit {
                 interp: Interpolant::periodic(space.clone(), nodes)?,
             });
         }
->>>>>>> nguyenhien
         let br = |k: usize| breaks.get(k).copied().unwrap_or(0.0);
         let mid = |k: usize| (br(k) + br(k + 1)) / 2.0;
         let mut conds: Vec<Cond> = breaks.iter().map(|&t| Cond { t, der: 0 }).collect();
@@ -2102,10 +2045,7 @@ fn fit_direction(
     base: &[f64],
     ders: [usize; 2],
     targets: &mut [Target],
-<<<<<<< HEAD
-=======
     periodic: bool,
->>>>>>> nguyenhien
 ) -> Step<(Space, Vec<Vec<Vec3>>)> {
     let intervals = base.len().saturating_sub(1).max(1);
     // `intervals` is at least 1: a ceiling division, by a divisor that is never 0
@@ -2193,11 +2133,7 @@ fn fit_direction(
             let fi = if let Some(fi) = fits.iter().position(|f| f.given == given) {
                 fi
             } else {
-<<<<<<< HEAD
-                fits.push(EndFit::new(&space, &breaks, ders, given)?);
-=======
                 fits.push(EndFit::new(&space, &breaks, ders, given, periodic)?);
->>>>>>> nguyenhien
                 fits.len() - 1
             };
             let fit = fits.get(fi).ok_or_else(|| internal("an end fit index"))?;
@@ -2513,13 +2449,6 @@ fn placement(
     nodes: &[(f64, f64)],
     crossings: &[(f64, f64, Vec3)],
     ends: [f64; 2],
-<<<<<<< HEAD
-) -> Step<Placement> {
-    let (xs, ys) = (
-        nodes.iter().map(|n| n.0).collect(),
-        nodes.iter().map(|n| n.1).collect(),
-    );
-=======
     periodic: bool,
 ) -> Step<Placement> {
     let (mut xs, mut ys): (Vec<f64>, Vec<f64>) = (
@@ -2543,7 +2472,6 @@ fn placement(
             ys = [y0 - 1.0].into_iter().chain(ys).chain([1.0 + y1]).collect();
         }
     }
->>>>>>> nguyenhien
     let curve = track.id;
     let out_of_order =
         move |_: SolidError| Stop::Refused(NetworkSurfaceRefusal::CrossedOutOfOrder { curve });
@@ -2630,12 +2558,6 @@ pub fn network_surface(
     v: Vec<NetworkCurve>,
     tol: Tolerances,
 ) -> Result<std::result::Result<BSplineSurface, NetworkSurfaceRefusal>> {
-<<<<<<< HEAD
-    surface_within(k, u, v, tol, FOLD_EXTRA_CELLS)
-}
-
-/// [`network_surface`] with `extra` cells of the fold check's work ([`check_folds`]).
-=======
     Ok(network_surface_with_sides(k, u, v, tol)?.map(|(s, _)| s))
 }
 
@@ -2682,18 +2604,13 @@ pub struct NetworkSides {
 }
 
 /// [`network_surface_with_sides`] with `extra` cells of the fold check's work ([`check_folds`]).
->>>>>>> nguyenhien
 fn surface_within(
     k: &Kernel,
     u: Vec<NetworkCurve>,
     v: Vec<NetworkCurve>,
     tol: Tolerances,
     extra: usize,
-<<<<<<< HEAD
-) -> Result<std::result::Result<BSplineSurface, NetworkSurfaceRefusal>> {
-=======
 ) -> Result<std::result::Result<(BSplineSurface, NetworkSides), NetworkSurfaceRefusal>> {
->>>>>>> nguyenhien
     match build(k, u, v, tol, extra).map_err(|e| fit_failed(e, None)) {
         Ok(s) => Ok(Ok(s)),
         Err(Stop::Refused(r)) => Ok(Err(r)),
@@ -2707,11 +2624,7 @@ fn build(
     v: Vec<NetworkCurve>,
     tol: Tolerances,
     extra: usize,
-<<<<<<< HEAD
-) -> Step<BSplineSurface> {
-=======
 ) -> Step<(BSplineSurface, NetworkSides)> {
->>>>>>> nguyenhien
     if !(tol.cross > 0.0 && tol.cross.is_finite() && tol.fit > 0.0 && tol.fit.is_finite()) {
         return Err(Stop::Failed(bad("the tolerances must be positive")));
     }
@@ -2729,15 +2642,6 @@ fn build(
         .enumerate()
         .map(|(i, c)| Track::new(id(Family::V, i), c))
         .collect::<Step<_>>()?;
-<<<<<<< HEAD
-    for t in us.iter().chain(&vs).filter(|t| !t.point) {
-        if t.pts
-            .first()
-            .zip(t.pts.last())
-            .is_some_and(|(a, b)| a.distance(*b) <= tol.cross)
-        {
-            return refuse(NetworkSurfaceRefusal::Closed { curve: t.id });
-=======
     // Closed curves (their ends within the crossing tolerance) are the rings of a tube: the
     // surface is periodic along them. They go in the u-direction, whose curves are then all
     // closed (a point may stand for a ring of no size, the apex of a cone), and carry no
@@ -2767,7 +2671,6 @@ fn build(
         }
         if let Some(t) = vs.iter().find(|t| t.condition.is_some()) {
             return refuse(NetworkSurfaceRefusal::ConditionInside { curve: t.id });
->>>>>>> nguyenhien
         }
     }
     let conditioned = |ts: &[Track]| ts.iter().any(|t| t.condition.is_some());
@@ -2788,13 +2691,9 @@ fn build(
     }
     // Conditions go on the u-curves (on both directions when both carry some), and there are
     // two u-curves where possible.
-<<<<<<< HEAD
-    if (conditioned(&vs) && !both) || (us.len() < 2 && vs.len() >= 2 && !conditioned(&us)) {
-=======
     if !closed
         && ((conditioned(&vs) && !both) || (us.len() < 2 && vs.len() >= 2 && !conditioned(&us)))
     {
->>>>>>> nguyenhien
         std::mem::swap(&mut us, &mut vs);
     }
     let size = us
@@ -2840,12 +2739,9 @@ fn build(
     }
     // The first curve of a direction that is not a point (orders are read along it).
     let first_curve = |ts: &[Track]| ts.iter().position(|t| !t.point).unwrap_or(0);
-<<<<<<< HEAD
-=======
     if closed {
         seams(&mut us, &mut x, nv)?;
     }
->>>>>>> nguyenhien
 
     // Order and orient: the u-curves in their order along the first v-curve, each v-curve running
     // from the first u-curve to the last; likewise the v-curves along the first u-curve.
@@ -2901,8 +2797,6 @@ fn build(
             if ui.point {
                 continue;
             }
-<<<<<<< HEAD
-=======
             if closed {
                 // a ring's crossings run from its seam (the first curve across, at 0) round
                 // it: three or more give its direction; fewer, [`ring_directions`]
@@ -2916,7 +2810,6 @@ fn build(
                 }
                 continue;
             }
->>>>>>> nguyenhien
             let ss: Vec<f64> = row.iter().map(|c| c.s).collect();
             match direction(&ss) {
                 Some(true) => {}
@@ -2929,14 +2822,10 @@ fn build(
                 None => return refuse(NetworkSurfaceRefusal::OutOfOrder { curve: ui.id }),
             }
         }
-<<<<<<< HEAD
-    } else {
-=======
     }
     if closed && nv < 3 {
         ring_directions(&mut us, &mut x)?;
     } else if nv < 2 {
->>>>>>> nguyenhien
         // No order along the u-curves: each runs the way the one before it does.
         for i in 1..nu {
             let (prev_point, this_point) = (track(&mut us, i - 1)?.point, track(&mut us, i)?.point);
@@ -2959,12 +2848,8 @@ fn build(
     }
     // Where every curve of a loft ends at one point, that point ([`Network::meet`]).
     let mut meet: [Option<Vec3>; 2] = [None, None];
-<<<<<<< HEAD
-    if nv == 0 {
-=======
     // (a ring has no ends)
     if nv == 0 && !closed {
->>>>>>> nguyenhien
         // A loft passes through the curves in turn, so along each end it runs through their ends
         // in turn. Two neighbours that meet at an end (cross there, within the crossing
         // tolerance) hold it still for one step; unless every curve ends at that point it then
@@ -3038,9 +2923,6 @@ fn build(
         .map(|(row, _)| row.iter().map(|c| c.s).collect())
         .collect();
     let v_ids: Vec<CurveId> = vs.iter().map(|t| t.id).collect();
-<<<<<<< HEAD
-    let ubar = network_params(&rows, nv, &v_ids)?;
-=======
     let ubar = if closed && nv >= 1 {
         // round a ring and back to its seam: the first curve across again, at 1
         let rows: Vec<Vec<f64>> = rows
@@ -3053,7 +2935,6 @@ fn build(
     } else {
         network_params(&rows, nv, &v_ids)?
     };
->>>>>>> nguyenhien
     let vbar: Vec<f64> = if nv == 0 {
         chord_params(&mut us)?
     } else if nu >= 2 {
@@ -3082,11 +2963,7 @@ fn build(
     // (solidcraft#17053). The side there is that point, as in a loft. Only one v-curve leaves
     // an end uncrossed: two or more cross at both ends, and one crossing at an end is placed
     // at it exactly ([`network_params`]).
-<<<<<<< HEAD
-    if nu >= 2 && nv >= 1 && points(&us) == 0 && points(&vs) == 0 {
-=======
     if !closed && nu >= 2 && nv >= 1 && points(&us) == 0 && points(&vs) == 0 {
->>>>>>> nguyenhien
         for (slot, e) in meet.iter_mut().zip([0.0, 1.0]) {
             if !ubar.contains(&e) {
                 let ends: Vec<Vec3> = us.iter_mut().map(|t| t.point(e)).collect::<Step<_>>()?;
@@ -3107,8 +2984,6 @@ fn build(
         }
     }
 
-<<<<<<< HEAD
-=======
     let ends = |ts: &[Track]| Some([ts.first()?.id, ts.last()?.id]);
     let Some(u_ends) = ends(&us) else {
         return refuse(NetworkSurfaceRefusal::TooFewCurves);
@@ -3125,7 +3000,6 @@ fn build(
         u_ends,
         v_ends,
     };
->>>>>>> nguyenhien
     let network = Network {
         x,
         ubar,
@@ -3137,16 +3011,6 @@ fn build(
         end_order_v,
         both,
         meet,
-<<<<<<< HEAD
-    };
-    let made = construct(k, &mut us, &mut vs, &network, tol)?;
-    if made.checks.is_empty() {
-        return surface(&made.su, &made.sv, &made.net);
-    }
-    let mut at_one = || at_strength_one(k, &mut us, &mut vs, &network, tol);
-    check_folds(k, &made, &mut at_one, extra)?;
-    surface(&made.su, &made.sv, &made.net)
-=======
         closed,
     };
     let mut made = construct(k, &mut us, &mut vs, &network, tol)?;
@@ -3166,7 +3030,6 @@ fn build(
     let mut at_one = || at_strength_one(k, &mut us, &mut vs, &network, tol);
     check_folds(k, &made, &mut at_one, extra)?;
     Ok((surface(&made.su, &made.sv, &made.net)?, sides))
->>>>>>> nguyenhien
 }
 
 /// What [`build`] finds before the strengths enter: the crossings, the network parameters, the
@@ -3188,13 +3051,10 @@ struct Network {
     /// With curves in both directions, the same where every u-curve ends at one point and no
     /// v-curve crosses them there. `None` where the curves' ends are apart.
     meet: [Option<Vec3>; 2],
-<<<<<<< HEAD
-=======
     /// The u-curves are closed (rings): the surface is periodic in u, its seam on the first
     /// v-curve (at `ū = 0`, and round again at 1) or, with no v-curves, at the start of the
     /// first ring and the nearest points of the others ([`seams`]).
     closed: bool,
->>>>>>> nguyenhien
 }
 
 /// The surface [`construct`] makes, before the fold check: its spaces and net, and the
@@ -3253,10 +3113,7 @@ fn construct<'a>(
         end_order_v,
         both,
         meet,
-<<<<<<< HEAD
-=======
         closed: _,
->>>>>>> nguyenhien
     } = network;
     let (nu, nv, size, end_order, end_order_v, both) =
         (*nu, *nv, *size, *end_order, *end_order_v, *both);
@@ -3278,23 +3135,14 @@ fn construct<'a>(
     };
     let (ends_u, ends_v) = (ends_on(vs), ends_on(us));
     let mut up = Vec::new();
-<<<<<<< HEAD
-    for (i, t) in us.iter_mut().enumerate() {
-        let cross: Vec<(f64, f64, Vec3)> = (0..nv)
-=======
     let periodic = network.closed;
     for (i, t) in us.iter_mut().enumerate() {
         let mut cross: Vec<(f64, f64, Vec3)> = (0..nv)
->>>>>>> nguyenhien
             .map(|j| {
                 let c = cross_at(x, i, j)?;
                 Ok((param(ubar, j)?, c.s, c.at))
             })
             .collect::<Step<_>>()?;
-<<<<<<< HEAD
-        let nodes = place_nodes(&cross, nv);
-        up.push(placement(t, &nodes, &cross, ends_u)?);
-=======
         // round a ring and back to its seam
         let count = match cross.first() {
             Some(&(_, _, at)) if periodic => {
@@ -3305,7 +3153,6 @@ fn construct<'a>(
         };
         let nodes = place_nodes(&cross, count);
         up.push(placement(t, &nodes, &cross, ends_u, periodic)?);
->>>>>>> nguyenhien
     }
     let mut vp = Vec::new();
     for (j, t) in vs.iter_mut().enumerate() {
@@ -3316,28 +3163,13 @@ fn construct<'a>(
             })
             .collect::<Step<_>>()?;
         let nodes = place_nodes(&cross, nu);
-<<<<<<< HEAD
-        vp.push(placement(t, &nodes, &cross, ends_v)?);
-=======
         vp.push(placement(t, &nodes, &cross, ends_v, false)?);
->>>>>>> nguyenhien
     }
 
     // The operators across: Π_v over the u-curves and Π_u over the v-curves, each with the end
     // conditions of the curves it interpolates; and the plain ones (values at the crossings only)
     // the corrections are interpolated with. With conditions on the u-curves only, Π_u is plain.
     let across_v = Across::new(vbar, end_order)?;
-<<<<<<< HEAD
-    let across_u = if nv >= 1 {
-        Some(Across::new(ubar, end_order_v)?)
-    } else {
-        None
-    };
-    let plain_u = if nv >= 1 {
-        Some(Across::new(ubar, [0, 0])?)
-    } else {
-        None
-=======
     // Round rings, both periodic: the v-curves carry no conditions there.
     let across_u = match nv {
         0 => None,
@@ -3348,7 +3180,6 @@ fn construct<'a>(
         0 => None,
         _ if periodic => Some(Across::periodic(ubar)?),
         _ => Some(Across::new(ubar, [0, 0])?),
->>>>>>> nguyenhien
     };
     let plain_v = if end_order_v == [0, 0] {
         None
@@ -3450,11 +3281,7 @@ fn construct<'a>(
     if let Some(au) = &plain_u {
         base_u.extend(au.knots());
     }
-<<<<<<< HEAD
-    let u_joints = joint_breaks(us, &up);
-=======
     let u_joints = joint_breaks(us, &up, tol.cross);
->>>>>>> nguyenhien
     base_u.extend(u_joints.iter().flatten());
     let base_u = sorted_breaks(base_u);
     let (u_space, u_ctrl) = {
@@ -3522,11 +3349,7 @@ fn construct<'a>(
                 });
             }
         }
-<<<<<<< HEAD
-        fit_direction(kernel, &base_u, end_order_v, &mut targets)?
-=======
         fit_direction(kernel, &base_u, end_order_v, &mut targets, periodic)?
->>>>>>> nguyenhien
     };
     // Which fitted function is which: the u-curves, then per conditioned end its derivatives.
     let mut der_index: [[Option<usize>; 2]; 2] = [[None; 2]; 2];
@@ -3595,11 +3418,7 @@ fn construct<'a>(
     if let Some(av) = &plain_v {
         base_v.extend(av.knots());
     }
-<<<<<<< HEAD
-    let v_joints = joint_breaks(vs, &vp);
-=======
     let v_joints = joint_breaks(vs, &vp, tol.cross);
->>>>>>> nguyenhien
     base_v.extend(v_joints.iter().flatten());
     let base_v = sorted_breaks(base_v);
     let (v_space, v_ctrl) = {
@@ -3660,11 +3479,7 @@ fn construct<'a>(
                 lean: [None, None],
             });
         }
-<<<<<<< HEAD
-        fit_direction(kernel, &base_v, end_order, &mut targets)?
-=======
         fit_direction(kernel, &base_v, end_order, &mut targets, false)?
->>>>>>> nguyenhien
     };
     // Which fitted function is which: the v-curves, then per conditioned end its field.
     let mut der_index_v: [Option<usize>; 2] = [None; 2];
@@ -5396,8 +5211,6 @@ fn direction(xs: &[f64]) -> Option<bool> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Each ring's seam ([`Network::closed`]), before the rings are ordered: with curves across,
 /// where the first of them (as the caller gave them) crosses it, its crossings then measured
 /// round it from there (that one at 0); with none, the first ring's own start, and on each ring
@@ -5503,7 +5316,6 @@ fn ring_directions(us: &mut [Track], x: &mut [Vec<Crossing>]) -> Step<()> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 fn reorder<T>(items: Vec<T>, order: &[usize]) -> Vec<T> {
     let mut slots: Vec<Option<T>> = items.into_iter().map(Some).collect();
     order
@@ -5527,9 +5339,6 @@ fn transpose(m: &[Vec<Vec3>]) -> Vec<Vec<Vec3>> {
 /// natural cubic's third derivative does at each of its fit points), and a cubic spline follows
 /// such a jump only where it has a knot: without one there it converges slowly, and a curve that
 /// bends tightly at a joint can't be fitted within the tolerance at all.
-<<<<<<< HEAD
-fn joint_breaks(tracks: &[Track], places: &[Placement]) -> Vec<Vec<f64>> {
-=======
 ///
 /// On a ring, a joint within `cross` (along the ring) of its seam or of a crossing is taken at
 /// it, as two points that close are one crossing. A ring's seam and its crossings are located
@@ -5550,17 +5359,10 @@ fn joint_breaks(tracks: &[Track], places: &[Placement]) -> Vec<Vec<f64>> {
 fn joint_breaks(tracks: &[Track], places: &[Placement], cross: f64) -> Vec<Vec<f64>> {
     // the network parameters of the joints of the rings before
     let mut placed: Vec<f64> = Vec::new();
->>>>>>> nguyenhien
     tracks
         .iter()
         .zip(places)
         .map(|(t, p)| {
-<<<<<<< HEAD
-            t.joint_params()
-                .into_iter()
-                .map(|s| p.param_of(s))
-                .collect()
-=======
             let located: Vec<(f64, f64)> = if t.closed && t.length > 0.0 {
                 [0.0, 1.0]
                     .into_iter()
@@ -5588,7 +5390,6 @@ fn joint_breaks(tracks: &[Track], places: &[Placement], cross: f64) -> Vec<Vec<f
                 placed.extend(&breaks);
             }
             breaks
->>>>>>> nguyenhien
         })
         .collect()
 }
@@ -5917,8 +5718,6 @@ mod tests {
         a
     }
 
-<<<<<<< HEAD
-=======
     /// A ring of radius `r` at height `z` about the z-axis, from angle `a0`, turning `turn`
     /// (+1 counter-clockwise, -1 clockwise) once round.
     fn ring<'a>(r: f64, z: f64, a0: f64, turn: f64) -> NetworkCurve<'a> {
@@ -6368,7 +6167,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     fn apex<'a>(p: Vec3) -> NetworkCurve<'a> {
         NetworkCurve {
             curve: Box::new(PointCurve(p)),
@@ -8569,14 +8367,10 @@ mod tests {
         });
         assert_eq!(
             refused(vec![circle, l([0.0, 0.0, 1.0], [1.0, 0.0, 1.0])], vec![]),
-<<<<<<< HEAD
-            NetworkSurfaceRefusal::Closed { curve: u_id(0) }
-=======
             NetworkSurfaceRefusal::ClosedAndOpen {
                 closed: u_id(0),
                 open: u_id(1)
             }
->>>>>>> nguyenhien
         );
         assert_eq!(
             refused(
@@ -10151,11 +9945,7 @@ mod tests {
                 [Vec::new(), Vec::new()],
             ),
         ];
-<<<<<<< HEAD
-        let r = fit_direction(&Kernel::default(), &[0.0, 1.0], [2, 0], &mut targets);
-=======
         let r = fit_direction(&Kernel::default(), &[0.0, 1.0], [2, 0], &mut targets, false);
->>>>>>> nguyenhien
         assert!(
             matches!(
                 r,
@@ -10183,11 +9973,7 @@ mod tests {
             ),
         ];
         let base = [0.0, 3e-4, 3.5e-4, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0];
-<<<<<<< HEAD
-        let r = fit_direction(&Kernel::default(), &base, [2, 0], &mut targets);
-=======
         let r = fit_direction(&Kernel::default(), &base, [2, 0], &mut targets, false);
->>>>>>> nguyenhien
         let first = r.as_ref().map(|(space, _)| {
             let mut k = space.knots().to_vec();
             k.dedup();
@@ -10232,12 +10018,8 @@ mod tests {
                 joints: Vec::new(),
                 lean: [Some(lean), None],
             }];
-<<<<<<< HEAD
-            fit_direction(&Kernel::default(), &[0.0, 1.0], [1, 0], &mut targets).map(|_| "fitted")
-=======
             fit_direction(&Kernel::default(), &[0.0, 1.0], [1, 0], &mut targets, false)
                 .map(|_| "fitted")
->>>>>>> nguyenhien
         };
         let r = fitted(0.0, 1e-3);
         assert!(r.is_ok(), "{r:?}");
@@ -10289,8 +10071,6 @@ mod tests {
         assert!(matches!(r, Stop::Failed(_)), "{r:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// A periodic fit (a tube's, round its rings) fails as the spline space's own fits do, so it
     /// is refused with its reason the same way: a cubic on one span has four unknowns, and two
     /// nodes and three seam rows are five conditions, which the space refuses.
@@ -10315,7 +10095,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A failed fit of strength 1's surface, which the fold check compares with, is refused
     /// with its reason (#34253 review): it was taken for a strength not proved, whose advice is
     /// a lower strength. A refusal of strength 1's geometry still leaves the strength not

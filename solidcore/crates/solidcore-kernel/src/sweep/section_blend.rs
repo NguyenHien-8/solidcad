@@ -842,11 +842,7 @@ pub fn section_frames(
         .ok_or_else(|| frames_invalid("the support face has no surface"))?;
     let mut out = Vec::new();
     for s in walk.stations(k, opts.stations)? {
-<<<<<<< HEAD
-        out.push(frame_at(k, surf, s.p, leave)?);
-=======
         out.push(frame_at(k, surf, s.p, leave, SpanSide::Outgoing)?);
->>>>>>> nguyenhien
     }
     Ok(out)
 }
@@ -909,9 +905,6 @@ pub fn section_frames_outward(
         .ok_or_else(|| frames_invalid("the support face has no surface"))?;
     at.iter()
         .zip(leaves)
-<<<<<<< HEAD
-        .map(|(s, w)| frame_at(k, surf, s.p, w))
-=======
         .map(|(s, w)| {
             frame_at(
                 k,
@@ -923,7 +916,6 @@ pub fn section_frames_outward(
                 },
             )
         })
->>>>>>> nguyenhien
         .collect()
 }
 
@@ -1070,10 +1062,7 @@ struct Station {
     edge: crate::topology::EdgeId,
     t: f64,
     p: Point3,
-<<<<<<< HEAD
-=======
     along_in_edge: Option<Vec3>,
->>>>>>> nguyenhien
 }
 
 /// One edge of a walked chain: the edge, its curve and interval, and whether it runs backwards
@@ -1259,8 +1248,6 @@ impl Walk {
             } else {
                 t
             };
-<<<<<<< HEAD
-=======
             let span = (ivl.max() - ivl.min()).abs();
             let end_tol = 1e-12 * span.max(1.0);
             let along_in_edge = if t <= ivl.min() + end_tol {
@@ -1278,15 +1265,11 @@ impl Walk {
             } else {
                 None
             };
->>>>>>> nguyenhien
             out.push(Station {
                 edge: run.edge,
                 t,
                 p: curve.evaluate_point(k, t)?,
-<<<<<<< HEAD
-=======
                 along_in_edge,
->>>>>>> nguyenhien
             });
         }
         Ok(out)
@@ -1306,8 +1289,6 @@ impl Walk {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[derive(Clone, Copy, PartialEq)]
 enum SpanSide {
     /// Evaluate derivatives on the span `leave` enters (`section_frames`).
@@ -1319,7 +1300,6 @@ enum SpanSide {
     Material { along_in_edge: Option<Vec3> },
 }
 
->>>>>>> nguyenhien
 /// The frame at `p` on `surf` leaving along `leave`'s part in the tangent plane
 /// ([`section_frames`]).
 fn frame_at(
@@ -1327,10 +1307,7 @@ fn frame_at(
     surf: &Surface,
     p: Point3,
     leave: Vec3,
-<<<<<<< HEAD
-=======
     span_side: SpanSide,
->>>>>>> nguyenhien
 ) -> Result<SectionFrame> {
     use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
     use crate::nurbs::knots::Side;
@@ -1387,11 +1364,6 @@ fn frame_at(
                 current
             }
         };
-<<<<<<< HEAD
-        let outgoing = (side(du, sides.0), side(dv, sides.1));
-        if outgoing != sides {
-            sides = outgoing;
-=======
         let target = match span_side {
             SpanSide::Outgoing => (side(du, sides.0), side(dv, sides.1)),
             SpanSide::Material { along_in_edge } => {
@@ -1417,7 +1389,6 @@ fn frame_at(
         };
         if target != sides {
             sides = target;
->>>>>>> nguyenhien
             continue;
         }
         let c1 = at(1, 0)? * du + at(0, 1)? * dv;
@@ -1437,17 +1408,11 @@ fn frame_at(
             bend_change,
         });
     }
-<<<<<<< HEAD
-    Err(frames_invalid(
-        "no consistent outgoing span for the support frame",
-    ))
-=======
     let msg = match span_side {
         SpanSide::Outgoing => "no consistent outgoing span for the support frame",
         SpanSide::Material { .. } => "no consistent material span for the support frame",
     };
     Err(frames_invalid(msg))
->>>>>>> nguyenhien
 }
 
 /// The curvature vector of a curve with derivatives `c1`, `c2`, `c3`, and its arc-length

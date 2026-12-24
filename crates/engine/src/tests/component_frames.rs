@@ -409,8 +409,6 @@ fn pipe_from_a_root_path_moves_with_its_component() {
     assert!(near(b.min.x, 48.0) && near(b.max.x, 52.0), "the reopened pipe stays with its component: {b:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// A 20 mm cube `Cube` and the plane `Cut` at x = 10, both of the root, and a component `Half`,
 /// active, at the root's origin. Gives the component's placement.
 fn cube_and_plane_with_a_component_beside_them(s: &mut Session) -> u64 {
@@ -681,7 +679,6 @@ fn a_copied_component_keeps_its_boundary_fill_of_root_tools() {
     assert_half_cube(&s, &body, 110.0, "the copy, after its move");
 }
 
->>>>>>> nguyenhien
 /// An extrude in a child component from a shared root sketch captures the relative sketch frame
 /// at creation time, so joining or moving that component later moves the extruded body rigidly
 /// with the component instead of pulling it back to the root sketch's world placement.

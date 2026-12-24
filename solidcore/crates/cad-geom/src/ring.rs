@@ -142,8 +142,6 @@ impl<P: Planar> Ring<P> {
             .sum::<f64>()
     }
 
-<<<<<<< HEAD
-=======
     /// Nonzero containment: directed crossings of a ray from `p` along +x.
     /// Unlike even-odd containment, an area covered twice in the same direction stays inside.
     pub fn contains_nonzero(&self, p: P) -> bool {
@@ -158,7 +156,6 @@ impl<P: Planar> Ring<P> {
         winding != 0
     }
 
->>>>>>> nguyenhien
     /// Even-odd containment: whether a ray from `p` along +x crosses the ring an odd number of
     /// times.
     pub fn contains(&self, p: P) -> bool {
@@ -241,8 +238,6 @@ mod tests {
     use super::*;
 
     #[test]
-<<<<<<< HEAD
-=======
     fn nonzero_contains_keeps_twice_covered_regions() {
         let square = [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]];
         let twice: Ring<_> = square.into_iter().chain(square).collect();
@@ -256,7 +251,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_ring_closes_and_a_path_does_not() {
         assert_eq!(
             Ring::from([1, 2, 3]).edges().collect::<Vec<_>>(),

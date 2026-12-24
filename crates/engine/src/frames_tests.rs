@@ -105,8 +105,6 @@ fn world_picks_map_into_the_component() {
     assert!(near(lo, Vec3::new(100.0, 0.0, 0.0)), "{lo:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// (b) A box given both `corner` and `center`, in the world, in a component that is moved or
 /// turned a quarter: the two are compared in one frame, so the box is made where asked when
 /// they agree, and refused when they do not.
@@ -133,7 +131,6 @@ fn a_box_given_by_corner_and_centre_maps_both_into_the_component() {
     assert!(e.contains("corner") && e.contains("center"), "{e}");
 }
 
->>>>>>> nguyenhien
 /// (b) A loft's face sections picked on a moved component, in the world (#21216): the block's
 /// top (z = 10) to the bottom of a block above it (z = 30), both 30 x 20, a prism 20 high.
 #[test]
@@ -1227,8 +1224,6 @@ fn refused(s: &mut Session, id: &str, p: Value) -> String {
     err
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn between_faces_requires_the_same_placement_before_mapping_to_the_definition() {
     let mut s = Session::default();
@@ -1242,7 +1237,6 @@ fn between_faces_requires_the_same_placement_before_mapping_to_the_definition() 
     assert_eq!(blend_edges(&s), vec![Vec3::new(20., 0., 10.)]);
 }
 
->>>>>>> nguyenhien
 /// A 1 mm chamfer of a 40 mm edge between square faces.
 const CUT: f64 = 20.0;
 /// A box 40 x 30 x 10.
@@ -3802,8 +3796,6 @@ fn every_body_key_of_the_frames_table_is_looked_up_without_its_spaces() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #34092: a turned barrel's side, an arc of radius 50 whose centre lies 30 past the axis, is read
 /// as a torus with a negative ring radius (a lemon) where before it had no analytic surface. A
@@ -3823,4 +3815,3 @@ fn a_barrels_side_gives_no_construction_axis_or_centre_as_before_it_was_a_torus(
     assert!(centre.is_err(), "{centre:?}");
     eprintln!("barrel side: axis {:?}; centre {:?}", axis.err().map(|e| e.to_string()), centre.err().map(|e| e.to_string()));
 }
->>>>>>> nguyenhien

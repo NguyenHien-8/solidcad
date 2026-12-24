@@ -431,8 +431,6 @@ fn rhino_model(bytes: &[u8]) -> cadmpeg_ir::document::CadIr {
     decoded.into_parts().0
 }
 
-<<<<<<< HEAD
-=======
 /// The bodies of an OpenUSD file as each reader names them: as B-rep records and as meshes.
 fn names_read(bytes: &[u8]) -> [Vec<String>; 2] {
     let read = crate::import(bytes, Format::Usd, &crate::ImportOptions { meshes: true, ..crate::ImportOptions::new("design.usda") }).unwrap();
@@ -497,7 +495,6 @@ fn a_prim_name_is_letters_digits_and_underscores() {
     assert_eq!(["My Part", "2 (b)", "", "a_1"].map(crate::usd_names::prim_name), ["My_Part", "_2__b_", "_", "a_1"]);
 }
 
->>>>>>> nguyenhien
 /// A body exports to Rhino as an exact solid named after the body.
 #[test]
 fn a_box_exports_to_rhino_named_after_the_body() {

@@ -4,10 +4,7 @@
 //! edge came from.
 
 use serde_json::json;
-<<<<<<< HEAD
-=======
 use solidcore_ops::net_sheet::{NetSheet, NetSheetRefusal};
->>>>>>> nguyenhien
 
 use crate::trace;
 use crate::{Brep, Result, core};
@@ -37,8 +34,6 @@ impl Brep {
         r
     }
 
-<<<<<<< HEAD
-=======
     /// A sheet of one face on the B-spline surface a control net gives, over its whole natural
     /// box (`solidcore_ops::net_sheet::sheet_from_net`: `points[i][j]` the point of u index `i`
     /// and v index `j`, `degree` `[u, v]`, full knot vectors or none for clamped uniform, weights
@@ -68,7 +63,6 @@ impl Brep {
         r
     }
 
->>>>>>> nguyenhien
     /// This sheet with every face moved onto its surface's offset by `distance` along its normal
     /// (negative: against it). A closed solid is [`crate::Error::Argument`].
     pub fn offset_sheet(&self, distance: f64) -> Result<Brep> {

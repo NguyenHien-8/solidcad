@@ -236,8 +236,6 @@ under that name. A 3D mouse read through HID, spacenavd or smed waits until the 
 disconnects or the bridge is switched off. No calibration is offered for the device app's device,
 since the app sends calibrated motion; **Calibrate** still works on it.
 
-<<<<<<< HEAD
-=======
 ### What SolidCraft tells a device app
 
 A device app with a display can show a different screen for each place in SolidCraft (a sketch,
@@ -283,7 +281,6 @@ times a second, and the last state always goes. Every line is shorter than 4096 
 included. When a line waits two seconds for a device app that does not read, SolidCraft closes the
 connection, and connects again a second later.
 
->>>>>>> nguyenhien
 ## Rotatrix
 
 SolidCraft supports OpenAxis input from Rotatrix. Rotatrix's desktop app reads the ball and serves

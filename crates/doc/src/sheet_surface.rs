@@ -275,15 +275,6 @@ pub(crate) fn compose_regions(
 const CLEAR: f64 = 1e-6;
 
 /// How far (mm) a piece's edge may lie off a zone's tangent line and still run along it.
-<<<<<<< HEAD
-const ON_LINE: f64 = 1e-7;
-
-/// A development's pieces before they are joined: each placed panel less its trims, and the
-/// zones, all less what the development cuts from the flat (the corners' reliefs and the sheet's
-/// cuts), with each piece of a zone sorted by what still holds it (see [`sort_zones`]), and their
-/// longest arcs halved (see [`halved`]). The flat pattern and the folded solid are both made of
-/// them, edge for edge.
-=======
 /// Matches the kernel's planar boolean vertex-merge reach (`2e-5` mm): a cut corner within kernel
 /// vertex tolerance of a tangent line can pull the shared endpoint off the exact line by more than
 /// `1e-7` mm while the piece still runs along the bend (#35449).
@@ -299,7 +290,6 @@ const MIN_ALONG_EDGE: f64 = 1e-7;
 /// flat (the corners' reliefs and the sheet's cuts), with each piece of a zone sorted by what still
 /// holds it (see [`sort_zones`]), and their longest arcs halved (see [`halved`]). The flat pattern
 /// and the folded solid are both made of them, edge for edge.
->>>>>>> nguyenhien
 pub(crate) fn pieces(dev: &Development, seeds: &[RegionOrigins], rips: &[Option<ConvertedEdge>], work: &mut FlatWork) -> Result<Pieces> {
     #[cfg(test)]
     crate::eval::cost_tests::count_flat();
@@ -324,13 +314,6 @@ pub(crate) fn pieces(dev: &Development, seeds: &[RegionOrigins], rips: &[Option<
             origins.extend(left.origins);
         }
     }
-<<<<<<< HEAD
-    pieces.extend(dev.zones.iter().enumerate().map(|(z, zone)| (Piece::Zone(z), on_grid(&zone.region))));
-    origins.extend(dev.zones.iter().map(|zone| RegionOrigins::unknown(&zone.region)));
-    let pieces = Regions { geometry: pieces, origins };
-    if dev.cuts.is_empty() {
-        return Ok(halved(pieces, work));
-=======
     // Each zone less what its panels leave out under the bend (see `Zone::cuts`): a cut clear
     // inside the zone is a hole of it as it is, the rest are cut from it, and from no other piece.
     // What a zone and its cuts come from is not known, as for a zone left whole.
@@ -376,7 +359,6 @@ pub(crate) fn pieces(dev: &Development, seeds: &[RegionOrigins], rips: &[Option<
     let pieces = Regions { geometry: pieces, origins };
     if dev.cuts.is_empty() {
         return Ok(halved(if cut_zones { sort_zones(dev, pieces, work)? } else { pieces }, work));
->>>>>>> nguyenhien
     }
     // A cut clear inside one piece is a hole of it as it is, its curves kept; the rest are cut
     // from every piece they reach. A cut that came clear of the pieces but meets what the others
@@ -652,11 +634,7 @@ pub(crate) fn along(region: &Region2, [a, b]: [Vec2; 2]) -> bool {
     let l = a.dist(b);
     let Some(u) = (b - a).normalized() else { return false };
     let on = |p: Vec2| (p - a).cross(u).abs() <= ON_LINE && (-ON_LINE..=l + ON_LINE).contains(&(p - a).dot(u));
-<<<<<<< HEAD
-    region.outer.segs.iter().any(|s| matches!(s, Seg2::Line { .. }) && s.length() > ON_LINE && on(s.start()) && on(s.end()))
-=======
     region.outer.segs.iter().any(|s| matches!(s, Seg2::Line { .. }) && s.length() > MIN_ALONG_EDGE && on(s.start()) && on(s.end()))
->>>>>>> nguyenhien
 }
 
 /// A development's pieces (see [`pieces`]) joined into its flat.

@@ -528,8 +528,6 @@ makes is a *group*.
 - **Elsewhere:** folder, node.
 - **For translators:** not a group and not a folder on disk.
 
-<<<<<<< HEAD
-=======
 ### Form Extrude
 
 A command that starts a Form from one closed, flat profile by moving the profile along the normal
@@ -545,7 +543,6 @@ Extrude, which makes an exact solid from a profile; a Form Extrude makes a cage 
 - **Elsewhere:** extrude in a freeform or subdivision workspace.
 - **For translators:** not Extrude, and not the drag that extrudes faces or edges of a Form's cage.
 
->>>>>>> nguyenhien
 ### frozen point
 
 A Form control point that edits of the Form's shape leave where it is.
@@ -563,8 +560,6 @@ along, and so does a support that Match or a Form Surface follows.
 - **For translators:** not a frozen (suppressed) feature or a frozen view; the point stays editable
   by Unfreeze.
 
-<<<<<<< HEAD
-=======
 ### full round
 
 A fillet that replaces a whole end face with a round tangent to the original end and both sides.
@@ -573,7 +568,6 @@ On a bar with parallel sides, the radius is half the distance between the sides.
 In SolidCraft, choose **Full round** in Fillet or use `solid.fillet` with `type: full_round`.
 The three face picks are a side, the end to round and the opposite side, in that order.
 
->>>>>>> nguyenhien
 ### gather radius
 
 Radius of the surface neighbourhood used to estimate illumination from nearby photon hits.
@@ -692,8 +686,6 @@ its provenance, not its place.
 - **Elsewhere:** library location, library path.
 - **For translators:** a place on a disk or a drive; not a place in a design.
 
-<<<<<<< HEAD
-=======
 ### library receipt
 
 What a design's copy of a *library entry* keeps about where it came from: the library, the entry,
@@ -709,7 +701,6 @@ revision or the copy was changed in the design, and update the copy. A copy from
 - **Elsewhere:** library link, catalog origin.
 - **For translators:** a note of where a copy came from; not a shop receipt or a payment.
 
->>>>>>> nguyenhien
 ### line group
 
 The set of line widths a drawing's lines are drawn in, named by the width of its wide line.
@@ -818,8 +809,6 @@ A material sets mass, centre of gravity and strength values. How the body looks 
 - **Elsewhere:** material, physical material.
 - **For translators:** not an appearance.
 
-<<<<<<< HEAD
-=======
 ### material card
 
 A record of a *material*'s engineering values, each with its source and the conditions it was
@@ -837,7 +826,6 @@ range a value holds for.
 - **Elsewhere:** material card, material record, engineering data.
 - **For translators:** a record of values; not a playing card or a card in the user interface.
 
->>>>>>> nguyenhien
 ### material library
 
 A named collection of *materials* and *appearances* kept outside any design, which designs copy
@@ -1494,8 +1482,6 @@ The default. It mixes freely with a *Linked design*: a `.sc` may link part and a
 - **Elsewhere:** multi-body part file.
 - **For translators:** one file holds all of the design.
 
-<<<<<<< HEAD
-=======
 ### value basis
 
 What kind of number a value on a *material card* is: a least, greatest, typical, stated or
@@ -1510,7 +1496,6 @@ statistical lower bounds that 99% and 90% of a population meet with 95% confiden
 - **Elsewhere:** basis, design allowable basis, value type.
 - **For translators:** the basis of a number; not a base plane or a base feature.
 
->>>>>>> nguyenhien
 ### view angles
 
 The yaw, pitch and roll, in degrees, that give the direction a view looks along and how its

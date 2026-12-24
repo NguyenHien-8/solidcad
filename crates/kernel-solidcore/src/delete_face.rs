@@ -161,8 +161,6 @@ fn surface_kind(rec: &solidcore_record::brep::Brep, f: usize) -> &'static str {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A length or coordinate for a message: to a thousandth, without trailing zeros or `-0`.
 fn number_in_words(v: f64) -> String {
     let r = (v * 1000.0).round() / 1000.0;
@@ -224,7 +222,6 @@ fn loses_its_boundary(body: &Body, rec: &Brep, del: &BTreeSet<usize>, fi: usize)
     ))
 }
 
->>>>>>> nguyenhien
 /// The lowest curved neighbour `f` of a chosen face `by` that `takes` does not take, as `(f, by)`.
 fn curved_neighbour(rec: &Brep, del: &BTreeSet<usize>, takes: impl Fn(usize) -> bool) -> Option<(usize, usize)> {
     let mut found: BTreeSet<(usize, usize)> = BTreeSet::new();
@@ -245,12 +242,6 @@ fn curved_neighbour(rec: &Brep, del: &BTreeSet<usize>, takes: impl Fn(usize) -> 
     found.into_iter().next()
 }
 
-<<<<<<< HEAD
-/// The refusal for a gap that a curved neighbour `f` of face `by` cannot close.
-fn curved_refusal(rec: &Brep, by: usize, f: usize) -> KernelError {
-    let reason = if matches!(surf_of(rec, by), Some(Surf::Plane { .. })) {
-        "healing this selection requires planar neighbours to close the gap. If a feature created the selected face, edit that feature in the timeline".to_owned()
-=======
 /// The radius a face rounds with: a cylinder's, a ball's, or a torus's tube.
 fn round_radius(rec: &Brep, f: usize) -> Option<f64> {
     match surf_of(rec, f)? {
@@ -292,7 +283,6 @@ fn curved_refusal(body: &Body, rec: &Brep, del: &BTreeSet<usize>, by: usize, f: 
         // Face `f` is not named: it is only the face the walk stopped at (a tube's bore wall or
         // outer wall), which is not a round the user could add (#31702).
         "no round or chamfer could be taken off with this selection; take off the feature that made the selected faces in the timeline".to_owned()
->>>>>>> nguyenhien
     } else {
         format!(
             "to remove a tangent chain of rounds, select all the round faces. Include face {f} if it should go too, or take off the feature that made it in the timeline"
@@ -764,11 +754,6 @@ fn heal_ring_groove(body: &Body, selected: &BTreeSet<usize>, neighbours: &BTreeS
 /// stay apart through a further Delete Face (a pattern's next copy), as a shell's do.
 pub fn delete_faces(body: &Body, faces: &[usize]) -> Result<Body> {
     let _span = solidcraft_profile::span("kernel", "delete_faces");
-<<<<<<< HEAD
-    heal_selection(body, faces).map(|healed| healed.inherit_split_lines(&[body])).map_err(|e| match &e {
-        KernelError::Invalid(m) if m.ends_with(OPEN_GAP) => open_gap_with_faces_to_add(body, faces).unwrap_or(e),
-        _ => e,
-=======
     let refused = match heal_selection(body, faces) {
         Ok(healed) => return Ok(cone_past_floor(body, faces, healed)?.inherit_split_lines(&[body])),
         Err(e @ KernelError::Internal(_)) => return Err(e),
@@ -783,7 +768,6 @@ pub fn delete_faces(body: &Body, faces: &[usize]) -> Result<Body> {
     Err(match &refused {
         KernelError::Invalid(m) if m.ends_with(OPEN_GAP) => open_gap_with_faces_to_add(body, faces).unwrap_or(refused),
         _ => refused,
->>>>>>> nguyenhien
     })
 }
 
@@ -1027,11 +1011,7 @@ fn heal_selection_joining(body: &Body, faces: &[usize], join: Join<'_>) -> Resul
         return Err(fail(format!("there is no face {bad} (the body has {n})")));
     }
     if del.len() >= n {
-<<<<<<< HEAD
-        return Err(fail("that would delete every face"));
-=======
         return Err(fail("that would delete every face of the body: to remove the body, select the body itself (not its faces) and delete it"));
->>>>>>> nguyenhien
     }
     let size = body.size().max(1e-9);
     if let Some(joined) = guard("delete face", || rejoin_split_pieces(body, &rec, &del, size, join))? {
@@ -1050,11 +1030,7 @@ fn heal_selection_joining(body: &Body, faces: &[usize], join: Join<'_>) -> Resul
     }
     let takes = |f: usize| gap.as_ref().is_ok_and(|g| g.takes(f));
     if let Some((f, by)) = curved_neighbour(&rec, &del, takes) {
-<<<<<<< HEAD
-        let refused = curved_refusal(&rec, by, f);
-=======
         let refused = curved_refusal(body, &rec, &del, by, f);
->>>>>>> nguyenhien
         if del.iter().any(|&g| matches!(surf_of(&rec, g), Some(Surf::Plane { .. }))) {
             return guard("delete face", || heal_extending_curved(body, &rec, &del))?.ok_or(refused);
         }
@@ -1362,11 +1338,6 @@ fn heal_by_wedge(
         Err(e) if stopped() => return Err(e),
         Ok(Some(_)) | Err(_) => return Ok(None),
     }
-<<<<<<< HEAD
-    let Some(history) = result.history().cloned() else { return Ok(None) };
-    // The wedge's faces lie on the neighbours' planes: their pieces are those neighbours.
-    let neighbour = |g: usize| side_of.get(g).and_then(|&s| w.faces.get(s).copied().flatten());
-=======
     // The wedge's faces lie on the neighbours' planes: their pieces are those neighbours.
     on_neighbours(body, result, |g| side_of.get(g).and_then(|&s| w.faces.get(s).copied().flatten()))
 }
@@ -1376,7 +1347,6 @@ fn heal_by_wedge(
 /// or new where that is `None`. `None` where the result has no history.
 pub(crate) fn on_neighbours(body: &Body, result: Body, neighbour: impl Fn(usize) -> Option<usize>) -> Result<Option<Body>> {
     let Some(history) = result.history().cloned() else { return Ok(None) };
->>>>>>> nguyenhien
     let map = |o: FaceOrigin| match o {
         FaceOrigin::Face { operand: 1, face } => neighbour(face).map(|face| FaceOrigin::Face { operand: 0, face }),
         o if operand_of(&o).is_some_and(|op| op != 0) => None,
@@ -1420,8 +1390,6 @@ pub(crate) fn on_neighbours(body: &Body, result: Body, neighbour: impl Fn(usize)
     Ok(Some(result.with_history(History { operands: 1, faces, edges }, &[body])?))
 }
 
-<<<<<<< HEAD
-=======
 /// `healed`, the plain heal of `faces`, unless it ran a blind hole's chamfer past the hole's
 /// deleted floor through other faces of the part (#36310). The plain heal closes the cone at its
 /// apex and looks at no face that is not beside the deleted ones, so in a thin plate the cone's
@@ -1659,7 +1627,6 @@ fn heal_by_cone(body: &Body, faces: &[usize]) -> Result<Option<Body>> {
     }
 }
 
->>>>>>> nguyenhien
 /// A selection of curved faces the planar healer refuses (`refused`) because a neighbour is
 /// curved goes to solidcore's fillet removal, one face or a chain. `refused` stands when solidcore
 /// finds no removable fillet; solidcore's other refusals and errors are returned as its own.
@@ -2055,20 +2022,12 @@ fn heal(gap: Gap, rec: &Brep, del: &BTreeSet<usize>, size: f64, body: &Body) -> 
                 }
             }
             if edges.is_empty() {
-<<<<<<< HEAD
-                return Err(fail(format!("face {fi} would lose its boundary")));
-=======
                 return Err(loses_its_boundary(body, rec, del, fi));
->>>>>>> nguyenhien
             }
             loops.push(edges);
         }
         if loops.is_empty() {
-<<<<<<< HEAD
-            return Err(fail(format!("face {fi} would lose its boundary")));
-=======
             return Err(loses_its_boundary(body, rec, del, fi));
->>>>>>> nguyenhien
         }
         // A moving cylinder's straight edges (the closing ones included) stay rulings: Gap::new
         // took it only if they do.
@@ -2900,11 +2859,7 @@ fn delete_fillet_chain(body: &Body, selected: &BTreeSet<usize>) -> Result<Option
 mod tests {
     use cad_geom::det::DetMath;
     use solidcore_record::Vec3;
-<<<<<<< HEAD
-    use solidcraft_geom::MeshGeom;
-=======
     use solidcraft_geom::{MeshGeom, Vec3Geom as _};
->>>>>>> nguyenhien
 
     use super::delete_faces;
     use crate::{BoolOp, HalfSpace, boolean, box_solid, chamfer, convex_polyhedron, cylinder, fillet};
@@ -3024,11 +2979,7 @@ mod tests {
         let supports: BTreeSet<_> = (0..input.face_count()).filter(|i| !rounds.contains(i)).collect();
         let healed = delete_faces(&input, &[rounds[1], rounds[0], rounds[1]]).unwrap();
         let history = healed.history().unwrap();
-<<<<<<< HEAD
-        let kept: BTreeSet<_> = history
-=======
         let kept: std::collections::BTreeSet<_> = history
->>>>>>> nguyenhien
             .faces
             .iter()
             .map(|f| {
@@ -3348,8 +3299,6 @@ mod tests {
         assert_ne!(bottom[0], 0);
         let refused = delete_faces(&plate, &bottom).unwrap_err().to_string();
         assert!(refused.contains(&format!("the gap left by face {} cannot close", bottom[0])), "{refused}");
-<<<<<<< HEAD
-=======
 
         // A selection that leaves an unpicked face with no edges names that face in words (its
         // kind, the way it faces and a point on it) and says what to pick instead, not only
@@ -3387,7 +3336,6 @@ mod tests {
         let bottom = point_after(&why, "the flat face facing -Z (down) at (");
         assert!(top.len() == 3 && top[2] == 10.0, "{why}");
         assert!(bottom.len() == 3 && bottom[2] == 0.0, "{why}");
->>>>>>> nguyenhien
     }
 
     #[test]
@@ -4038,31 +3986,20 @@ mod tests {
         (0..record.faces.len()).filter(|i| matches!(crate::offset::surf_of(&record, *i), Some(crate::offset::Surf::Cylinder { .. }))).collect()
     }
 
-<<<<<<< HEAD
-    /// The wall under a hole's chamfer is no chamfer: it keeps the curved-neighbour refusal.
-    #[test]
-    fn deleting_the_wall_under_a_hole_chamfer_is_still_refused() {
-=======
     /// The wall under a hole's chamfer is no chamfer, so the fillet removal still refuses it; the
     /// chamfer's cone then runs on to its apex: the hole becomes a cone to a point, 4 deep.
     #[test]
     fn deleting_the_wall_under_a_hole_chamfer_runs_the_chamfer_to_a_point() {
->>>>>>> nguyenhien
         let plate = box_solid(Vec3::ZERO, Vec3::new(40.0, 30.0, 5.0)).unwrap();
         let pin = cylinder(Vec3::new(20.0, 15.0, -1.0), Vec3::Z, 3.0, 7.0).unwrap();
         let holed = boolean(&plate, &pin, BoolOp::Cut).unwrap().unwrap();
         let chamfered = chamfer(&holed, &[Vec3::new(23.0, 15.0, 5.0)], 1.0).unwrap();
         let wall = cylinder_faces(&chamfered);
         assert_eq!(wall.len(), 1, "{wall:?}");
-<<<<<<< HEAD
-        let e = delete_faces(&chamfered, &wall).unwrap_err().to_string();
-        assert!(e.contains("to remove a tangent chain of rounds, select all the round faces"), "{e}");
-=======
         let e = super::heal_selection(&chamfered, &wall).unwrap_err().to_string();
         assert!(e.contains(NO_ROUND), "{e}");
         let pointed = delete_faces(&chamfered, &wall).unwrap();
         cone_hole(&pointed, 6000.0 - 64.0 * std::f64::consts::PI / 3.0, &chamfered);
->>>>>>> nguyenhien
     }
 
     /// The wall of a boss under its top chamfer is no chamfer either: the boss does not become a cone.
@@ -4078,27 +4015,16 @@ mod tests {
         assert!(e.contains("to remove a tangent chain of rounds, select all the round faces"), "{e}");
     }
 
-<<<<<<< HEAD
-    /// The wall of a wide hole under its chamfer is no chamfer either, though the chamfer's cone
-    /// would reach the bottom (at r 6): it keeps the curved-neighbour refusal.
-    #[test]
-    fn deleting_the_wall_under_a_wide_hole_chamfer_is_still_refused() {
-=======
     /// The wall of a wide hole under its chamfer: the chamfer's cone runs on past the bottom (its
     /// apex 6 under it), so the hole goes through as a cone, r 11 at the top and r 6 at the bottom.
     #[test]
     fn deleting_the_wall_under_a_wide_hole_chamfer_gives_a_conical_through_hole() {
->>>>>>> nguyenhien
         let plate = box_solid(Vec3::ZERO, Vec3::new(40.0, 30.0, 5.0)).unwrap();
         let pin = cylinder(Vec3::new(20.0, 15.0, -1.0), Vec3::Z, 10.0, 7.0).unwrap();
         let holed = boolean(&plate, &pin, BoolOp::Cut).unwrap().unwrap();
         let chamfered = chamfer(&holed, &[Vec3::new(30.0, 15.0, 5.0)], 1.0).unwrap();
         let wall = cylinder_faces(&chamfered);
         assert_eq!(wall.len(), 1, "{wall:?}");
-<<<<<<< HEAD
-        let e = delete_faces(&chamfered, &wall).unwrap_err().to_string();
-        assert!(e.contains("to remove a tangent chain of rounds, select all the round faces"), "{e}");
-=======
         let through = delete_faces(&chamfered, &wall).unwrap();
         cone_hole(&through, 6000.0 - 1115.0 * std::f64::consts::PI / 3.0, &chamfered);
     }
@@ -4474,7 +4400,6 @@ mod tests {
             let e = result.unwrap_err().to_string();
             assert!(e.contains(&format!("face {left_out} may be a round or chamfer of this chain too")), "{picked:?}: {e}");
         }
->>>>>>> nguyenhien
     }
 
     /// The body of the profile `(r, z)` turned about the z axis.
@@ -4629,26 +4554,16 @@ mod tests {
     }
 
     /// A thin sheet's countersink: the wall left (2 mm, a cylinder) is narrower than the chamfer
-<<<<<<< HEAD
-    /// (4.2), but a cylinder beside a cone is the wall: it keeps the curved-neighbour refusal.
-    #[test]
-    fn deleting_the_wall_left_under_a_wider_hole_chamfer_is_refused() {
-=======
     /// (4.2), but a cylinder beside a cone is the wall, so the fillet removal refuses it; the
     /// countersink then runs on through the sheet, r 1 at the bottom.
     #[test]
     fn deleting_the_wall_left_under_a_wider_hole_chamfer_runs_the_countersink_through() {
->>>>>>> nguyenhien
         let plate = box_solid(Vec3::ZERO, Vec3::new(40.0, 30.0, 5.0)).unwrap();
         let pin = cylinder(Vec3::new(20.0, 15.0, -1.0), Vec3::Z, 3.0, 7.0).unwrap();
         let holed = boolean(&plate, &pin, BoolOp::Cut).unwrap().unwrap();
         let chamfered = chamfer(&holed, &[Vec3::new(23.0, 15.0, 5.0)], 3.0).unwrap();
         let wall = cylinder_faces(&chamfered);
         assert_eq!(wall.len(), 1, "{wall:?}");
-<<<<<<< HEAD
-        let e = delete_faces(&chamfered, &wall).unwrap_err().to_string();
-        assert!(e.contains(NO_ROUND), "{e}");
-=======
         let e = super::heal_selection(&chamfered, &wall).unwrap_err().to_string();
         assert!(e.contains(NO_ROUND), "{e}");
         let through = delete_faces(&chamfered, &wall).unwrap();
@@ -4692,7 +4607,6 @@ mod tests {
                 assert!((v - expected).abs() < 1e-8 * expected, "{at:?} {d}: {v} vs {expected}");
             }
         }
->>>>>>> nguyenhien
     }
 
     /// A drafted post's chamfer over its drafted wall: two cones, so neither is told from the

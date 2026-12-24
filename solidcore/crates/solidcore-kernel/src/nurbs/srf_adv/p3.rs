@@ -1273,8 +1273,6 @@ pub fn create_trans_sweep_srf(cur_t: &Curve, cur_s: &Curve) -> Result<Surface> {
 
 // ---- N_CreateSkinSrf ----------------------------------------------------------------
 
-<<<<<<< HEAD
-=======
 fn transpose_grid<T: Copy>(w: &[Vec<T>]) -> Vec<Vec<T>> {
     let cols = w.first().map_or(0, Vec::len);
     (0..cols)
@@ -1282,7 +1280,6 @@ fn transpose_grid<T: Copy>(w: &[Vec<T>]) -> Vec<Vec<T>> {
         .collect()
 }
 
->>>>>>> nguyenhien
 /// Skinned surface through the cross-sectional curves `cur[0..=k]` (upstream
 /// `N_CreateSkinSrf`), interpolating corresponding control points with degree `deg`
 /// at chord-length parameters.
@@ -1378,25 +1375,6 @@ pub fn create_skin_srf(
     };
 
     // Get parameters. Upstream computes them on Rw as stored: [k][m] for the u
-<<<<<<< HEAD
-    // direction, [n][k] for the v direction (transposed).
-    let transpose = |w: &Net| -> Net {
-        let cols = w.first().map_or(0, Vec::len);
-        (0..cols)
-            .map(|j| w.iter().filter_map(|row| row.get(j).copied()).collect())
-            .collect()
-    };
-    let sk = if udir {
-        param_values(&rw, ParamMethod::ChordLength)?.0
-    } else {
-        param_values(&transpose(&rw), ParamMethod::ChordLength)?.1
-    };
-    let skc = if closed {
-        if udir {
-            Some(param_values(&sw, ParamMethod::ChordLength)?.0)
-        } else {
-            Some(param_values(&transpose(&sw), ParamMethod::ChordLength)?.1)
-=======
     // direction, [n][k] for the v direction (transposed). For rational sections,
     // sample points on the curves so parametrisation is invariant under rigid motions
     // and uniform weight scaling while distinguishing differing relative weights.
@@ -1436,7 +1414,6 @@ pub fn create_skin_srf(
             Some(param_values(&sw, ParamMethod::ChordLength)?.0)
         } else {
             Some(param_values(&transpose_grid(&sw), ParamMethod::ChordLength)?.1)
->>>>>>> nguyenhien
         }
     } else {
         None
@@ -1491,11 +1468,7 @@ pub fn create_skin_srf(
     }
 
     let sur = if udir {
-<<<<<<< HEAD
-        Surface::new(transpose(&qs), deg, deg_c, kn_s, knots_c)?
-=======
         Surface::new(transpose_grid(&qs), deg, deg_c, kn_s, knots_c)?
->>>>>>> nguyenhien
     } else {
         Surface::new(qs, deg_c, deg, knots_c, kn_s)?
     };

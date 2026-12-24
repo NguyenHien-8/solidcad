@@ -441,8 +441,6 @@ fn shell_of_a_stitched_railed_loft_with_split_rims() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #24206: a 40 × 20 × 10 block with one spline wall whose knots end in five triple breaks
 /// 1.2e-8 apart, shelled 1.5 mm with the top open. The breaks are a rounding under the knot
 /// clean-up's distance, and the shell extends the wall's offset on them.
@@ -514,7 +512,6 @@ fn a_wall_with_close_breaks_saved_by_0_69_0_opens_and_shells() {
     assert!((got - 2_785.272_986).abs() < 1e-4, "shell volume {got}");
 }
 
->>>>>>> nguyenhien
 /// A cylinder cut through the wall of a closed shell into its void (#20766).
 /// SMLib boolean difference creates cellular decomposition in void space outside
 /// the solid; the export must omit void-void partition faces rather than failing.
@@ -771,8 +768,6 @@ fn shell_keeps_a_closed_cavity_of_the_body_empty() {
     assert!((got - want).abs() < 1e-6 * want, "ball cavity: shell volume {got}, want {want}");
 }
 
-<<<<<<< HEAD
-=======
 /// #14741: a 100 × 100 × 30 box shelled 3 mm with its top open, a 25.5 × 25.5 pillar on its floor
 /// (z 3 to 28), and the pillar shelled 2 mm with its top open: its hollow is 21.5 × 21.5 from z 2,
 /// and what is left of its top is the ring round the mouth. A second shell, Both and 2 mm, was
@@ -838,7 +833,6 @@ fn a_second_shell_both_ways_builds_or_names_the_wall_that_fits() {
     }
 }
 
->>>>>>> nguyenhien
 /// `shell-cavity-0.64.0.sc` was saved by the SolidCraft 0.64.0 release CLI: the 40 × 40 × 20
 /// block with the 30 × 30 × 10 cavity, shelled 1 mm with no face open, when the shell filled the
 /// cavity (#32524): 18296 mm³. Opened now, the rebuild says the part came out differently and
@@ -862,8 +856,6 @@ fn a_shell_over_a_cavity_saved_by_0_64_0_says_it_came_out_differently() {
     let rebuilt = volume(&opened);
     assert!(near(rebuilt, 9296.0), "{rebuilt}");
 }
-<<<<<<< HEAD
-=======
 
 /// #32234: a 60 m × 40 m × 25 m block with every edge rounded at 5 m, hollowed to 3 m walls with
 /// no face open. With its corner at the origin or 10 mm from it, the shell was refused ("Control
@@ -904,4 +896,3 @@ fn shell_rounded_block_at_the_origin_with_a_noisy_corner_pole() {
         assert!((got - want).abs() < 1e-9 * want, "corner at {o}: shell volume {got}, want {want}");
     }
 }
->>>>>>> nguyenhien

@@ -335,13 +335,6 @@ impl DxfFile<DxfShape> {
     /// Project the actual imported source records for the sketch consumer.
     /// Block expansion and metadata interpretation happen here, once per call.
     pub fn sketch_geometry(&self) -> Result<Vec<Geom2>> {
-<<<<<<< HEAD
-        project(self)
-    }
-}
-
-pub(super) fn project(file: &DxfFile<DxfShape>) -> Result<Vec<Geom2>> {
-=======
         project(self, true)
     }
 
@@ -354,17 +347,12 @@ pub(super) fn project(file: &DxfFile<DxfShape>) -> Result<Vec<Geom2>> {
 }
 
 pub(super) fn project(file: &DxfFile<DxfShape>, split_long: bool) -> Result<Vec<Geom2>> {
->>>>>>> nguyenhien
     if !file.is_sketch_import() {
         return Err(IoError::Invalid("sketch source projection requires SketchImport admission".into()));
     }
     let mut out = Vec::new();
     let mut work = file.source_work();
-<<<<<<< HEAD
-    project_records(file, file.entities(), 0, &mut out, &mut work)?;
-=======
     project_records(file, file.entities(), 0, &mut out, &mut work, split_long)?;
->>>>>>> nguyenhien
     Ok(out)
 }
 
@@ -374,10 +362,7 @@ fn project_records(
     depth: usize,
     out: &mut Vec<Geom2>,
     work: &mut usize,
-<<<<<<< HEAD
-=======
     split_long: bool,
->>>>>>> nguyenhien
 ) -> Result<()> {
     for entity in records {
         visit(work, 1)?;
@@ -389,11 +374,7 @@ fn project_records(
                     continue;
                 }
                 let mut inner = Vec::new();
-<<<<<<< HEAD
-                project_records(file, block.entities(), depth + 1, &mut inner, work)?;
-=======
                 project_records(file, block.entities(), depth + 1, &mut inner, work, split_long)?;
->>>>>>> nguyenhien
                 if inner.is_empty() {
                     continue;
                 }
@@ -474,11 +455,7 @@ fn project_records(
                 // The file's own knots and weights give its exact curve (#9355): kept whenever they
                 // are valid and differ from the evenly spaced, unweighted spline a sketch draws
                 // over the points anyway. Anything else imports as before.
-<<<<<<< HEAD
-                if let Some(pieces) = knotted_pieces(*degree, ctrl, knots, weights, work) {
-=======
                 if let Some(pieces) = knotted_pieces(*degree, ctrl, knots, weights, fit.len() < 2, split_long, work) {
->>>>>>> nguyenhien
                     for piece in pieces {
                         push(out, piece)?;
                     }
@@ -509,11 +486,6 @@ fn project_records(
 /// clamped to its domain exactly, by knot insertion) and split where an interior knot repeats
 /// more than the degree (a gap or a break the sketch's splines can't hold). `None` when the
 /// curve is the evenly spaced, unweighted spline the old import draws over the points anyway,
-<<<<<<< HEAD
-/// or when the knots or weights are not a valid spline: the caller imports it as before. (A
-/// piece too big for a sketch spline is left to the sketch import, which draws it as before.)
-fn knotted_pieces(degree: f64, ctrl: &[Vec2], knots: &[f64], weights: &[f64], work: &mut usize) -> Option<Vec<Geom2>> {
-=======
 /// or when the knots or weights are not a valid spline: the caller imports it as before.
 ///
 /// A spline with more control points than a sketch spline holds is split further, at its knots,
@@ -529,7 +501,6 @@ fn knotted_pieces(
     split_long: bool,
     work: &mut usize,
 ) -> Option<Vec<Geom2>> {
->>>>>>> nguyenhien
     use cad_values::Vec3;
     use solidcraft_geom::bspline::{self, HPoint};
     let (n, max) = (ctrl.len(), cad_values::MAX_BEZIER_DEGREE);
@@ -537,21 +508,6 @@ fn knotted_pieces(
         return None;
     }
     let p = degree as usize;
-<<<<<<< HEAD
-    if n <= p || knots.len() != n + p + 1 || !(weights.is_empty() || weights.len() == n) {
-        return None;
-    }
-    if knots.iter().any(|k| !k.is_finite()) || knots.windows(2).any(|w| w[1] < w[0]) || weights.iter().any(|w| !(w.is_finite() && *w > 0.0)) {
-        return None;
-    }
-    let (min_w, max_w) = weights.iter().fold((f64::INFINITY, 0.0f64), |(a, b), w| (a.min(*w), b.max(*w)));
-    let rational = !weights.is_empty() && max_w - min_w > 1e-12 * max_w;
-    let (lo, hi) = (knots[p], knots[n]);
-    if !(hi > lo) || (hi - lo).is_infinite() {
-        return None;
-    }
-    // Already what the old import draws: clamped, evenly spaced, unweighted.
-=======
     let cap = solidcraft_sketch::MAX_SPLINE_POINTS;
     if n <= p {
         return None;
@@ -595,26 +551,10 @@ fn knotted_pieces(
     }
     // Already what the old import draws: clamped, evenly spaced, unweighted. Past the cap it is
     // split all the same, unless the file gives fit points: the caller draws those, as before.
->>>>>>> nguyenhien
     let spans = n - p;
     let uniform = knots[..=p].iter().all(|k| *k == lo)
         && knots[n..].iter().all(|k| *k == hi)
         && (0..=spans).all(|i| (knots[p + i] - (lo + (hi - lo) * i as f64 / spans as f64)).abs() <= 1e-9 * (hi - lo));
-<<<<<<< HEAD
-    if uniform && !rational {
-        return None;
-    }
-    visit(work, knots.len() + n).ok()?;
-    let ctrl_h: Vec<HPoint> =
-        ctrl.iter().enumerate().map(|(i, q)| HPoint::weighted(Vec3::new(q.x, q.y, 0.0), if rational { weights[i] } else { 1.0 })).collect();
-    // Break points: the domain's ends, and every interior knot repeated more than the degree.
-    let mut cuts = vec![lo];
-    let mut i = p + 1;
-    while i < n {
-        let run = knots[i..].iter().take_while(|k| **k == knots[i]).count();
-        if knots[i] > lo && knots[i] < hi && run > p {
-            cuts.push(knots[i]);
-=======
     if uniform && !rational && (n <= cap || !split_long || !no_fit) {
         return None;
     }
@@ -639,7 +579,6 @@ fn knotted_pieces(
             } else {
                 inside += run;
             }
->>>>>>> nguyenhien
         }
         i += run;
     }
@@ -647,10 +586,7 @@ fn knotted_pieces(
     let mut pieces = Vec::new();
     for w in cuts.windows(2) {
         let (k, c) = bspline::segment(p, knots, &ctrl_h, w[0], w[1]).ok()?;
-<<<<<<< HEAD
-=======
         visit(work, c.len()).ok()?;
->>>>>>> nguyenhien
         let mut pts = Vec::with_capacity(c.len());
         let mut ws = Vec::with_capacity(c.len());
         for h in &c {

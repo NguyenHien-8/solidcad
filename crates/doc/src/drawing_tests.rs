@@ -50,10 +50,7 @@ pub(crate) fn plate() -> Drawing {
         excluded: Excluded { count: false, print: true },
         line_group: None,
         terminator: None,
-<<<<<<< HEAD
-=======
         saved_zones: false,
->>>>>>> nguyenhien
         scale: None,
     }));
     Arc::make_mut(&mut d.sheets[0]).documents = Some(SheetComponent { source: plate_id, component: 7 });
@@ -95,11 +92,8 @@ pub(crate) fn plate() -> Drawing {
             edges: edges.map(String::from).to_vec(),
             centre: false,
             end_of_first: None,
-<<<<<<< HEAD
-=======
             extreme: None,
             extreme_along: None,
->>>>>>> nguyenhien
             path: Vec::new(),
         })
     };
@@ -133,10 +127,7 @@ pub(crate) fn plate() -> Drawing {
             length_format: None,
             first_end: None,
             second_end: None,
-<<<<<<< HEAD
-=======
             extension_from_point: false,
->>>>>>> nguyenhien
         })]);
     }
     let id = d.allocate_id(&mut id_source).unwrap();
@@ -179,8 +170,6 @@ fn refused(d: &Drawing, edit: impl FnOnce(&mut Value)) -> String {
     refusal(&v)
 }
 
-<<<<<<< HEAD
-=======
 /// An ANSI sheet's border stays where the default zones put it until the drawing is set to ASME, whose
 /// wider strip then moves only the drawing border in. A drafting profile saved with the drawing goes
 /// before that setting. (A drawing 0.69.0 saved as ASME keeps its border:
@@ -220,7 +209,6 @@ fn saved_ansi_borders_only_move_for_explicit_asme_zones() {
     assert_eq!(saved.sheet_border_layout(&saved.sheets[0]).unwrap().as_ref(), Some(&original));
 }
 
->>>>>>> nguyenhien
 /// A drawing reads back as it was saved, and save, open and save again writes the same bytes, as
 /// does another run from the same seed. The file holds each field under the record's name for it,
 /// ids as their 13 characters, and no counter.
@@ -1166,8 +1154,6 @@ fn a_custom_drafting_profile_keeps_trailing_zeros_outside_mm() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_sheet_border_uses_saved_zone_dimensions_not_the_profile_name() {
     use crate::drafting_profile::{BorderZones, DraftingProfile};
     use solidcraft_geom::drawing_sheet::LabelAlign;
@@ -1217,7 +1203,6 @@ fn a_title_block_keeps_its_space_with_the_tighter_zone_strip() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn newer_drawing_list_elements_are_reported_and_restored() {
     use table::{Kind, Place, SheetTable};
 

@@ -7,15 +7,10 @@ use solidcore_kernel::math::det;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 
-<<<<<<< HEAD
-use solidcore_kernel::curve::curve::Curve;
-use solidcore_kernel::curve::line::Line;
-=======
 use solidcore_faceted::mesh_reduce::nesting::met_shells;
 use solidcore_kernel::curve::curve::Curve;
 use solidcore_kernel::curve::line::Line;
 use solidcore_kernel::geom::assert_array::labels;
->>>>>>> nguyenhien
 use solidcore_kernel::kernel::Kernel;
 use solidcore_kernel::mass::integrator::properties::no_unsure_region;
 use solidcore_kernel::math::Vec3;
@@ -30,12 +25,9 @@ use super::topology::{self, Face, Region, Side};
 use super::{ReconstructionError, TriMesh, invalid, native};
 
 const COPLANAR: f64 = 1e-7;
-<<<<<<< HEAD
-=======
 const INVALID_GEOMETRY: &str = "faceted solid failed geometry validation";
 /// The body check's test that an inner shell lies inside its outer shell, in [`labels::BREP`].
 const INNER_SHELL_INSIDE: usize = 12;
->>>>>>> nguyenhien
 type Owners = BTreeMap<(u32, u32), usize>;
 type SourceShells = (Vec<Vec<usize>>, Vec<f64>, Vec<Vec<usize>>);
 
@@ -178,12 +170,8 @@ pub(super) fn build(
         .enumerate()
         .filter_map(|(i, &v)| (v > 0.).then_some(i))
         .collect();
-<<<<<<< HEAD
-    let cavities = assign_cavities(k, mesh, &outer, &volumes, &triangles)?;
-=======
     let holders = check_crossings(k, mesh, &outer, &volumes, &triangles)?;
     let cavities = assign_cavities(k, mesh, &outer, &volumes, &triangles, &holders)?;
->>>>>>> nguyenhien
     let mut regions = vec![Region {
         void: true,
         shells: outer.clone(),
@@ -221,8 +209,6 @@ pub(super) fn build(
     Ok(body)
 }
 
-<<<<<<< HEAD
-=======
 /// How far a text file with three decimals (in millimetres) moves a coordinate: half a unit in
 /// its last place.
 const TEXT_DECIMALS_ROUNDING: f64 = 5e-4;
@@ -319,7 +305,6 @@ fn first_corner(mesh: &TriMesh, triangles: &[Vec<usize>], shell: usize) -> Resul
     point(mesh, i)
 }
 
->>>>>>> nguyenhien
 fn validate(k: &mut Kernel, body: &mut Brep) -> std::result::Result<(), ReconstructionError> {
     let check = check_brep(k, body, CheckLevel::Level0)?;
     if !is_manifold_solid(body)? {
@@ -334,11 +319,7 @@ fn validate(k: &mut Kernel, body: &mut Brep) -> std::result::Result<(), Reconstr
             &check.pointer_reports,
         )
     } else if check.assert_valid == Some(false) {
-<<<<<<< HEAD
-        ("faceted solid failed geometry validation", &check.reports)
-=======
         (INVALID_GEOMETRY, &check.reports)
->>>>>>> nguyenhien
     } else {
         return Ok(());
     };
@@ -522,10 +503,7 @@ fn assign_cavities(
     outer: &[usize],
     volumes: &[f64],
     triangles: &[Vec<usize>],
-<<<<<<< HEAD
-=======
     holders: &BTreeMap<usize, BTreeSet<usize>>,
->>>>>>> nguyenhien
 ) -> Result<Vec<Vec<usize>>> {
     let mut cavities = vec![Vec::new(); volumes.len()];
     let size = |o: usize| volumes.get(o).copied().unwrap_or(f64::INFINITY);
@@ -546,25 +524,6 @@ fn assign_cavities(
         if v >= 0. {
             continue;
         }
-<<<<<<< HEAD
-        let q = triangles
-            .get(i)
-            .and_then(|ts| ts.first())
-            .and_then(|t| mesh.triangles.get(*t))
-            .and_then(|t| t.first())
-            .copied()
-            .ok_or_else(|| invalid("empty cavity"))?;
-        let q = point(mesh, q)?;
-        let mut found = None;
-        for (visited, (&o, shell_box)) in order.iter().zip(&boxes).enumerate() {
-            k.check_cancelled("reconstruct mesh")?;
-            if shell_box.as_ref().is_some_and(|b| b.excludes(q)) {
-                continue;
-            }
-            if outer.len() == 1
-                || winding(mesh, triangles.get(o).map_or(&[], Vec::as_slice), q)?.abs() > 0.5
-            {
-=======
         let q = first_corner(mesh, triangles, i)?;
         let mut found = None;
         for (visited, (&o, shell_box)) in order.iter().zip(&boxes).enumerate() {
@@ -578,7 +537,6 @@ fn assign_cavities(
                     || winding(mesh, triangles.get(o).map_or(&[], Vec::as_slice), q)?.abs() > 0.5
             };
             if holds {
->>>>>>> nguyenhien
                 found = Some((o, visited));
                 break;
             }

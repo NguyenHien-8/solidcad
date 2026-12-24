@@ -6,34 +6,21 @@ use core::{iter, ops::Range};
 use emath::{Align, GuiRounding as _, NumExt as _, Pos2, Rect, Vec2, pos2, vec2};
 
 use crate::{
-<<<<<<< HEAD
-    Color32, Mesh, Stroke, Vertex,
-    stroke::PathStroke,
-=======
     Color32, CornerRadius, MarginF32, Mesh, RoundedRect, Stroke, Vertex,
     stroke::PathStroke,
     tessellator::Path,
->>>>>>> nguyenhien
     text::{
         ByteIndex, ByteRange, FontPriority,
         face_store::FontFaceKey,
         fonts::FontsImpl,
         styled_metrics::StyledMetrics,
-<<<<<<< HEAD
-        unicode::{is_cjk, is_cjk_break_allowed, is_combining_mark},
-=======
         unicode::{is_breaking_space, is_cjk, is_cjk_break_allowed, is_combining_mark},
->>>>>>> nguyenhien
     },
 };
 
 use super::{
     ByteRangeExt as _, Galley, Glyph, LayoutJob, LayoutSection, PlacedRow, Row, RowVisuals,
-<<<<<<< HEAD
-    VariationCoords,
-=======
     TextFormat, VariationCoords,
->>>>>>> nguyenhien
     family::FamilyKey,
     font_face::{FontFace, GlyphInfo, ShapedGlyph},
     glyph_atlas::{GlyphAllocation, OutlineGlyph, RasterGlyphAllocation},
@@ -84,14 +71,11 @@ struct Paragraph {
 
     /// In case of an empty paragraph ("\n"), use this as height.
     pub empty_paragraph_height: f32,
-<<<<<<< HEAD
-=======
 
     /// Where the rows that the paragraph wraps onto start, in points.
     ///
     /// See [`LayoutSection::wrap_indent`].
     pub wrap_indent: f32,
->>>>>>> nguyenhien
 }
 
 impl Paragraph {
@@ -101,10 +85,7 @@ impl Paragraph {
             section_index_at_start,
             glyphs: vec![],
             empty_paragraph_height: 0.0,
-<<<<<<< HEAD
-=======
             wrap_indent: 0.0,
->>>>>>> nguyenhien
         }
     }
 }
@@ -139,15 +120,9 @@ pub(crate) fn layout(fonts: &mut FontsImpl, pixels_per_point: f32, job: Arc<Layo
     {
         let mut shape_buffer = fonts.take_shape_buffer();
         for (section_index, section) in job.sections.iter().enumerate() {
-<<<<<<< HEAD
-            shape_buffer = layout_section(
-                fonts,
-                shape_buffer,
-=======
             layout_section(
                 fonts,
                 &mut shape_buffer,
->>>>>>> nguyenhien
                 pixels_per_point,
                 &job,
                 section_index as u32,
@@ -252,11 +227,7 @@ struct TextRun {
     raster: Option<RasterGlyphAllocation>,
 }
 
-<<<<<<< HEAD
-/// Emit shaped glyphs from a [`harfrust::GlyphBuffer`] into a [`Paragraph`].
-=======
 /// Emit shaped glyphs from a [`harfrust::Buffer`] into a [`Paragraph`].
->>>>>>> nguyenhien
 ///
 /// When a cluster maps multiple characters to fewer glyphs (e.g. flag emojis,
 /// ligatures), zero-width "continuation" glyphs are emitted for the extra
@@ -266,11 +237,7 @@ fn layout_shaped_run(
     fonts: &mut FontsImpl,
     run: &TextRun,
     run_text: &str,
-<<<<<<< HEAD
-    glyph_buffer: &harfrust::GlyphBuffer,
-=======
     glyph_buffer: &harfrust::Buffer,
->>>>>>> nguyenhien
     face_metrics: &StyledMetrics,
     ctx: &mut ShapingContext,
     paragraph: &mut Paragraph,
@@ -552,31 +519,18 @@ fn emit_continuation_glyphs(
 }
 
 // Ignores the Y coordinate.
-<<<<<<< HEAD
-#[must_use]
-fn layout_section(
-    fonts: &mut FontsImpl,
-    mut shape_buffer: harfrust::UnicodeBuffer,
-=======
 fn layout_section(
     fonts: &mut FontsImpl,
     shape_buffer: &mut harfrust::Buffer,
->>>>>>> nguyenhien
     pixels_per_point: f32,
     job: &LayoutJob,
     section_index: u32,
     section: &LayoutSection,
     out_paragraphs: &mut Vec<Paragraph>,
-<<<<<<< HEAD
-) -> harfrust::UnicodeBuffer {
-    let LayoutSection {
-        leading_space,
-=======
 ) {
     let LayoutSection {
         leading_space,
         wrap_indent,
->>>>>>> nguyenhien
         byte_range,
         format,
     } = section;
@@ -593,15 +547,10 @@ fn layout_section(
     let mut paragraph = out_paragraphs.last_mut().unwrap();
     if paragraph.glyphs.is_empty() {
         paragraph.empty_paragraph_height = line_height;
-<<<<<<< HEAD
-    }
-    paragraph.cursor_x_px += leading_space * pixels_per_point;
-=======
         paragraph.wrap_indent = *wrap_indent;
     }
     paragraph.cursor_x_px +=
         (leading_space + format.background_margin.left as f32) * pixels_per_point;
->>>>>>> nguyenhien
 
     let section_text = &job.text[byte_range.as_usize()];
     let mut ctx = ShapingContext {
@@ -622,10 +571,7 @@ fn layout_section(
         if 0 < seg_idx {
             paragraph = out_paragraphs.push_mut(Paragraph::from_section_index(section_index));
             paragraph.empty_paragraph_height = line_height;
-<<<<<<< HEAD
-=======
             paragraph.wrap_indent = *wrap_indent;
->>>>>>> nguyenhien
             ctx.is_first_glyph_in_section = true;
         }
 
@@ -662,39 +608,23 @@ fn layout_section(
                 flags |= harfrust::BufferFlags::END_OF_TEXT;
             }
 
-<<<<<<< HEAD
-            let glyph_buffer = shape_text(font_face, run_text, &format.coords, shape_buffer, flags);
-=======
             shape_text(font_face, run_text, &format.coords, shape_buffer, flags);
->>>>>>> nguyenhien
 
             layout_shaped_run(
                 fonts,
                 run,
                 run_text,
-<<<<<<< HEAD
-                &glyph_buffer,
-=======
                 shape_buffer,
->>>>>>> nguyenhien
                 &face_metrics,
                 &mut ctx,
                 paragraph,
             );
 
-<<<<<<< HEAD
-            shape_buffer = glyph_buffer.clear();
-        }
-    }
-
-    shape_buffer
-=======
             shape_buffer.clear();
         }
     }
 
     paragraph.cursor_x_px += format.background_margin.right as f32 * pixels_per_point;
->>>>>>> nguyenhien
 }
 
 /// Iterator that either splits on `'\n'` or yields the whole string once.
@@ -831,8 +761,6 @@ fn line_break(
     let mut row_start_x = 0.0;
     let mut row_start_idx = 0;
 
-<<<<<<< HEAD
-=======
     // The first row of the paragraph is not indented, the rows it wraps onto are.
     let first_out_row = out_rows.len();
     let row_indent = |out_rows: &Vec<PlacedRow>| {
@@ -843,18 +771,13 @@ fn line_break(
         }
     };
 
->>>>>>> nguyenhien
     for i in 0..paragraph.glyphs.len() {
         if job.wrap.max_rows <= out_rows.len() {
             *elided = true;
             break;
         }
 
-<<<<<<< HEAD
-        let potential_row_width = paragraph.glyphs[i].max_x() - row_start_x;
-=======
         let potential_row_width = row_indent(out_rows) + paragraph.glyphs[i].max_x() - row_start_x;
->>>>>>> nguyenhien
 
         if wrap_width < potential_row_width {
             // Row break:
@@ -891,11 +814,7 @@ fn line_break(
                 let paragraph_max_x = glyphs.last().unwrap().max_x();
 
                 out_rows.push(PlacedRow {
-<<<<<<< HEAD
-                    pos: pos2(0.0, f32::NAN),
-=======
                     pos: pos2(row_indent(out_rows), f32::NAN),
->>>>>>> nguyenhien
                     row: Arc::new(Row {
                         section_index_at_start,
                         glyphs,
@@ -909,11 +828,8 @@ fn line_break(
                 row_start_idx = last_kept_index + 1;
                 row_start_x = paragraph.glyphs[row_start_idx].pos.x;
                 row_break_candidates.forget_before_idx(row_start_idx);
-<<<<<<< HEAD
-=======
                 // `row_start_x` now includes the indentation, so later rows must not add it again:
                 first_row_indentation = 0.0;
->>>>>>> nguyenhien
             } else {
                 // Found no place to break, so we have to overrun wrap_width.
             }
@@ -943,11 +859,7 @@ fn line_break(
             let section_index_at_start = glyphs[0].section_index;
 
             out_rows.push(PlacedRow {
-<<<<<<< HEAD
-                pos: pos2(paragraph_min_x, 0.0),
-=======
                 pos: pos2(row_indent(out_rows) + paragraph_min_x, 0.0),
->>>>>>> nguyenhien
                 row: Arc::new(Row {
                     section_index_at_start,
                     glyphs,
@@ -1207,20 +1119,6 @@ fn galley_from_rows(
         for glyph in &mut row.glyphs {
             let format = &job.sections[glyph.section_index as usize].format;
 
-<<<<<<< HEAD
-            // SolidCraft: backport of emilk/egui#8804. Align fallback faces to the family's
-            // baseline (`font_ascent`) instead of centering each face's own `font_face_height`
-            // inside `font_height`. A fallback face with a large `line_gap` (such as Windows'
-            // Yu Gothic or Meiryo) or different `ascent`/`descent` otherwise shifts glyphs
-            // vertically relative to both Latin and other CJK fallbacks in the same word, and
-            // breaks `Glyph::logical_rect`'s shared y range.
-            glyph.pos.y = glyph.font_ascent
-
-                // Apply valign to the difference in height of the entire row,
-                // and the line height of this glyph (which is the font height, unless explicitly set):
-                + format.valign.to_factor() * (max_row_height - glyph.line_height)
-
-=======
             // `font_ascent` is the ascent of the *primary* face, i.e. this row's
             // baseline. Every glyph goes on it, whichever fallback face it came from,
             // so that mixed scripts (latin and CJK, say) share one baseline.
@@ -1228,7 +1126,6 @@ fn galley_from_rows(
                 // Apply valign to the difference in height of the entire row,
                 // and the line height of this glyph (which is the font height, unless explicitly set):
                 + format.valign.to_factor() * (max_row_height - glyph.line_height)
->>>>>>> nguyenhien
                 // If the line height was set explicitly (e.g. taller than the font),
                 // we always center the text within that line height, like CSS does.
                 // When `line_height` is not set, this is zero.
@@ -1251,20 +1148,13 @@ fn galley_from_rows(
     let mut num_vertices = 0;
     let mut num_indices = 0;
 
-<<<<<<< HEAD
-=======
     let mut scratch = BackgroundScratch::default();
 
->>>>>>> nguyenhien
     for placed_row in &mut rows {
         rect |= placed_row.rect();
 
         let row = Arc::make_mut(&mut placed_row.row);
-<<<<<<< HEAD
-        row.visuals = tessellate_row(point_scale, &job, &format_summary, row);
-=======
         row.visuals = tessellate_row(point_scale, &job, &format_summary, &mut scratch, row);
->>>>>>> nguyenhien
 
         mesh_bounds |= row.visuals.mesh_bounds.translate(placed_row.pos.to_vec2());
         num_vertices += row.visuals.mesh.vertices.len();
@@ -1305,19 +1195,13 @@ struct FormatSummary {
 fn format_summary(job: &LayoutJob) -> FormatSummary {
     let mut format_summary = FormatSummary::default();
     for section in &job.sections {
-<<<<<<< HEAD
-        format_summary.any_background |= section.format.background != Color32::TRANSPARENT;
-=======
         format_summary.any_background |= has_background(&section.format);
->>>>>>> nguyenhien
         format_summary.any_underline |= section.format.underline != Stroke::NONE;
         format_summary.any_strikethrough |= section.format.strikethrough != Stroke::NONE;
     }
     format_summary
 }
 
-<<<<<<< HEAD
-=======
 /// Reused between rows, to avoid allocations when painting rounded backgrounds.
 #[derive(Default)]
 struct BackgroundScratch {
@@ -1325,15 +1209,11 @@ struct BackgroundScratch {
     path: Path,
 }
 
->>>>>>> nguyenhien
 fn tessellate_row(
     point_scale: PointScale,
     job: &LayoutJob,
     format_summary: &FormatSummary,
-<<<<<<< HEAD
-=======
     scratch: &mut BackgroundScratch,
->>>>>>> nguyenhien
     row: &mut Row,
 ) -> RowVisuals {
     if row.glyphs.is_empty() {
@@ -1346,11 +1226,7 @@ fn tessellate_row(
     mesh.reserve_vertices(row.glyphs.len() * 4);
 
     if format_summary.any_background {
-<<<<<<< HEAD
-        add_row_backgrounds(point_scale, job, row, &mut mesh);
-=======
         add_row_backgrounds(point_scale, job, scratch, row, &mut mesh);
->>>>>>> nguyenhien
     }
 
     let glyph_index_start = mesh.indices.len();
@@ -1362,11 +1238,7 @@ fn tessellate_row(
         add_row_hline(point_scale, row, &mut mesh, |glyph| {
             let format = &job.sections[glyph.section_index as usize].format;
             let stroke = format.underline;
-<<<<<<< HEAD
-            let y = glyph.logical_rect().bottom();
-=======
             let y = glyph.font_rect().bottom();
->>>>>>> nguyenhien
             (stroke, y)
         });
     }
@@ -1375,11 +1247,7 @@ fn tessellate_row(
         add_row_hline(point_scale, row, &mut mesh, |glyph| {
             let format = &job.sections[glyph.section_index as usize].format;
             let stroke = format.strikethrough;
-<<<<<<< HEAD
-            let y = glyph.logical_rect().center().y;
-=======
             let y = glyph.font_rect().center().y;
->>>>>>> nguyenhien
             (stroke, y)
         });
     }
@@ -1394,11 +1262,6 @@ fn tessellate_row(
     }
 }
 
-<<<<<<< HEAD
-/// Create background for glyphs that have them.
-/// Creates as few rectangular regions as possible.
-fn add_row_backgrounds(point_scale: PointScale, job: &LayoutJob, row: &Row, mesh: &mut Mesh) {
-=======
 /// Does this format paint anything behind its glyphs?
 fn has_background(format: &TextFormat) -> bool {
     format.background != Color32::TRANSPARENT || !format.background_stroke.is_empty()
@@ -1413,23 +1276,10 @@ fn add_row_backgrounds(
     row: &Row,
     mesh: &mut Mesh,
 ) {
->>>>>>> nguyenhien
     if row.glyphs.is_empty() {
         return;
     }
 
-<<<<<<< HEAD
-    let mut end_run = |start: Option<(Color32, Rect, f32)>, stop_x: f32| {
-        if let Some((color, start_rect, expand)) = start {
-            let rect = Rect::from_min_max(start_rect.left_top(), pos2(stop_x, start_rect.bottom()));
-            let rect = rect.expand(expand);
-            let rect = rect.round_to_pixels(point_scale.pixels_per_point());
-            mesh.add_colored_rect(rect, color);
-        }
-    };
-
-    let mut run_start = None;
-=======
     let mut end_run = |start: Option<(&TextFormat, Rect)>, stop_x: f32| {
         if let Some((format, start_rect)) = start {
             let rect = Rect::from_min_max(start_rect.left_top(), pos2(stop_x, start_rect.bottom()));
@@ -1469,23 +1319,10 @@ fn add_row_backgrounds(
     };
 
     let mut run_start: Option<(&TextFormat, Rect)> = None;
->>>>>>> nguyenhien
     let mut last_rect = Rect::NAN;
 
     for glyph in &row.glyphs {
         let format = &job.sections[glyph.section_index as usize].format;
-<<<<<<< HEAD
-        let color = format.background;
-        let rect = glyph.logical_rect();
-
-        if color == Color32::TRANSPARENT {
-            end_run(run_start.take(), last_rect.right());
-        } else if let Some((existing_color, start, expand)) = run_start {
-            if existing_color == color
-                && start.top() == rect.top()
-                && start.bottom() == rect.bottom()
-                && format.expand_bg == expand
-=======
         let rect = glyph.font_rect();
 
         if !has_background(format) {
@@ -1498,22 +1335,14 @@ fn add_row_backgrounds(
                 && start_format.expand_bg == format.expand_bg
                 && start_format.background_margin == format.background_margin
                 && start_format.background_corner_radius == format.background_corner_radius
->>>>>>> nguyenhien
             {
                 // continue the same background rectangle
             } else {
                 end_run(run_start.take(), last_rect.right());
-<<<<<<< HEAD
-                run_start = Some((color, rect, format.expand_bg));
-            }
-        } else {
-            run_start = Some((color, rect, format.expand_bg));
-=======
                 run_start = Some((format, rect));
             }
         } else {
             run_start = Some((format, rect));
->>>>>>> nguyenhien
         }
 
         last_rect = rect;
@@ -1654,12 +1483,7 @@ struct RowBreakCandidates {
 impl RowBreakCandidates {
     fn add(&mut self, index: usize, glyphs: &[Glyph]) {
         let chr = glyphs[0].chr;
-<<<<<<< HEAD
-        const NON_BREAKING_SPACE: char = '\u{A0}';
-        if chr.is_whitespace() && chr != NON_BREAKING_SPACE {
-=======
         if is_breaking_space(chr) {
->>>>>>> nguyenhien
             self.space = Some(index);
         } else if is_cjk(chr) && (glyphs.len() == 1 || is_cjk_break_allowed(glyphs[1].chr)) {
             self.cjk = Some(index);
@@ -1810,49 +1634,15 @@ fn segment_into_runs(
     }
 }
 
-<<<<<<< HEAD
-/// Shape a text run and return the raw [`harfrust::GlyphBuffer`].
-///
-/// The caller should iterate `glyph_infos()` / `glyph_positions()` (both
-/// `Copy` slices) and convert font units to pixels using `metrics.px_scale_factor`.
-/// After iteration, recycle the buffer via `glyph_buffer.clear()`.
-=======
 /// Shape a text run into `buffer`, replacing its (empty) contents with positioned glyphs.
 ///
 /// The caller should iterate `glyph_infos()` / `glyph_positions()` (both
 /// `Copy` slices) and convert font units to pixels using `metrics.px_scale_factor`.
 /// After iteration, recycle the buffer via `buffer.clear()`.
->>>>>>> nguyenhien
 fn shape_text(
     font_face: &FontFace,
     text: &str,
     coords: &VariationCoords,
-<<<<<<< HEAD
-    mut buffer: harfrust::UnicodeBuffer,
-    flags: harfrust::BufferFlags,
-) -> harfrust::GlyphBuffer {
-    let font_ref = font_face.skrifa_font_ref();
-    let tweak = font_face.tweak();
-
-    // Build shaper with variable font instance if variation coordinates are set.
-    let variations: Vec<harfrust::Variation> = iter::chain(tweak.coords.as_ref(), coords.as_ref())
-        .map(|&(tag, value)| harfrust::Variation { tag, value })
-        .collect();
-
-    let instance = if variations.is_empty() {
-        None
-    } else {
-        Some(harfrust::ShaperInstance::from_variations(
-            font_ref, variations,
-        ))
-    };
-
-    let shaper = font_face
-        .shaper_data()
-        .shaper(font_ref)
-        .instance(instance.as_ref())
-        .build();
-=======
     buffer: &mut harfrust::Buffer,
     flags: harfrust::BufferFlags,
 ) {
@@ -1867,32 +1657,22 @@ fn shape_text(
         .is_some()
         .then(|| base_font.instance_builder().variations(variations).build());
     let font = instance.as_ref().unwrap_or(base_font);
->>>>>>> nguyenhien
 
     buffer.set_flags(flags);
     buffer.push_str(text);
     buffer.guess_segment_properties();
 
-<<<<<<< HEAD
-    shaper.shape(buffer, harfrust::ShapeOptions::new())
-=======
     let shaper_font = harfrust::ShaperFont::new(font);
     if let Err(err) = harfrust::shape(&shaper_font, buffer, harfrust::ShapeOptions::new()) {
         debug_assert!(false, "harfrust failed to shape {text:?}: {err}");
         buffer.clear();
     }
->>>>>>> nguyenhien
 }
 
 // ----------------------------------------------------------------------------
 
 #[cfg(test)]
 mod tests {
-<<<<<<< HEAD
-    use alloc::sync::Arc;
-    use core::iter;
-=======
->>>>>>> nguyenhien
 
     use super::{super::*, *};
     use crate::{ColorImage, text::cursor::CCursor};
@@ -1911,8 +1691,6 @@ mod tests {
         )
     }
 
-<<<<<<< HEAD
-=======
     /// The number of vertices painted behind the glyphs of a one-row `format` galley.
     fn background_vertex_count(format: TextFormat) -> usize {
         let mut fonts = Fonts::new(TextOptions::default(), FontDefinitions::default());
@@ -2079,7 +1857,6 @@ mod tests {
         assert_eq!(galley.rows[0].pos.x, 0.0);
     }
 
->>>>>>> nguyenhien
     /// Chinese closes a clause with full-width marks (，：；？！）), and those must never start a row:
     /// <https://en.wikipedia.org/wiki/Line_breaking_rules_in_East_Asian_languages>
     #[test]
@@ -2107,8 +1884,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Glyphs from a fallback face must sit on the baseline of the primary face.
     ///
     /// The y position used to come from the ascent of whichever face the glyph was found
@@ -2143,7 +1918,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// With no font at all we still need one glyph per character and rows with height,
     /// or text cursors get clamped to 0 and text edits lose their contents.
     #[test]
@@ -2367,10 +2141,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-    #[cfg(feature = "default_fonts")]
-=======
->>>>>>> nguyenhien
     /// Each test rasterizer needs its own [`GlyphRasterizer::key`], or they would replace each other.
     fn unique_test_key() -> String {
         static COUNTER: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
@@ -2680,10 +2450,7 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
->>>>>>> nguyenhien
     // No bundled font has CJK glyphs, so the line breaks depend on
     // the width of the `.notdef` glyph of the primary font.
     fn test_cjk() {
@@ -2702,10 +2469,7 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
->>>>>>> nguyenhien
     // No bundled font has CJK glyphs, so the line breaks depend on
     // the width of the `.notdef` glyph of the primary font.
     fn test_pre_cjk() {
@@ -2724,8 +2488,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
     fn test_no_break_spaces() {
         let row_texts = |text: &str| {
@@ -2750,7 +2512,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn test_truncate_width() {
         let pixels_per_point = 1.0;
         let mut fonts = test_fonts();
@@ -2846,10 +2607,7 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
->>>>>>> nguyenhien
     fn test_end_with_newline() {
         let pixels_per_point = 1.0;
         let mut fonts = test_fonts();
@@ -3085,10 +2843,7 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
->>>>>>> nguyenhien
     fn test_gpos_kerning() {
         // GPOS kerning: pairs like "AV", "VA", "AT" should be tighter than
         // the sum of individual character widths. Without text shaping, egui
@@ -3232,10 +2987,7 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     #[cfg(feature = "default_fonts")]
->>>>>>> nguyenhien
     fn measure_text(
         fonts: &mut FontsImpl,
         text: &str,
@@ -3253,63 +3005,4 @@ mod tests {
         let details: Vec<_> = glyphs.iter().map(|g| (g.chr, g.advance_width)).collect();
         (galley.size().x, glyphs.len(), details)
     }
-<<<<<<< HEAD
-
-    // SolidCraft: backport of emilk/egui#8804 — a fallback face with a large `hhea.lineGap`
-    // (like Windows' Yu Gothic) must keep its glyphs on the same baseline and `logical_rect`
-    // y-range as the primary face.
-    #[cfg(feature = "default_fonts")]
-    #[test]
-    fn fallback_glyphs_share_the_family_baseline() {
-        let mut defs = FontDefinitions::default();
-        let mut tall_fallback = defs.font_data["Hack"].bytes().to_vec();
-        // Patch `hhea.lineGap` to +0.5 em (1024/2048) to mirror Yu Gothic's vertical metrics.
-        let num_tables = u16::from_be_bytes([tall_fallback[4], tall_fallback[5]]) as usize;
-        let mut patched = false;
-        for i in 0..num_tables {
-            let record = 12 + i * 16;
-            if &tall_fallback[record..record + 4] == b"hhea" {
-                let offset = u32::from_be_bytes(
-                    tall_fallback[record + 8..record + 12].try_into().unwrap(),
-                ) as usize;
-                tall_fallback[offset + 8..offset + 10].copy_from_slice(&1024_i16.to_be_bytes());
-                patched = true;
-                break;
-            }
-        }
-        assert!(patched, "Hack has an hhea table");
-
-        defs.font_data.insert(
-            "tall-fallback".to_owned(),
-            Arc::new(crate::text::FontData::from_owned(tall_fallback)),
-        );
-        defs.families
-            .get_mut(&FontFamily::Proportional)
-            .unwrap()
-            .push("tall-fallback".to_owned());
-
-        let mut fonts = FontsImpl::new(TextOptions::default(), defs);
-        let job = LayoutJob::simple(
-            "A▲".to_owned(), // 'A' from Ubuntu-Light, '▲' from tall-fallback (Hack)
-            FontId::proportional(14.0),
-            Color32::WHITE,
-            f32::INFINITY,
-        );
-        let galley = layout(&mut fonts, 1.0, job.into());
-        let glyphs = &galley.rows[0].row.glyphs;
-        assert_eq!(glyphs.len(), 2);
-        assert!(
-            (glyphs[1].font_face_height - glyphs[0].font_face_height).abs() > 4.0,
-            "guard: fallback face height ({}) must differ substantially from primary ({})",
-            glyphs[1].font_face_height,
-            glyphs[0].font_face_height,
-        );
-        assert_eq!(glyphs[0].pos.y, glyphs[1].pos.y);
-        assert_eq!(
-            glyphs[0].logical_rect().y_range(),
-            glyphs[1].logical_rect().y_range(),
-        );
-    }
-=======
->>>>>>> nguyenhien
 }

@@ -37,10 +37,7 @@ fn schemas_and_the_key_check_agree() {
         "align",
         "angle",
         "at",
-<<<<<<< HEAD
-=======
         "at_z",
->>>>>>> nguyenhien
         "by_layer",
         "dpi",
         "fixed",
@@ -60,11 +57,7 @@ fn schemas_and_the_key_check_agree() {
         "tolerance",
         "width",
     ];
-<<<<<<< HEAD
-    let dxf_only = ["by_layer", "flatten", "layers", "three_d"];
-=======
     let dxf_only = ["at_z", "by_layer", "flatten", "layers", "three_d"];
->>>>>>> nguyenhien
     let svg: Vec<&str> = insert.iter().copied().filter(|k| !dxf_only.contains(k)).collect();
     assert_keys(input_schema_for::<InsertDxfParams>(), &insert);
     assert_keys(input_schema_for::<InsertSvgParams>(), &svg);
@@ -564,8 +557,6 @@ fn replies_match_the_output_schema() {
     let error = s.execute("sketch.insert_dxf", &p).err().map(|e| e.to_string()).unwrap_or_default();
     assert!(error.contains("`wdth`") && error.contains("did you mean `width`"), "{error}");
 }
-<<<<<<< HEAD
-=======
 
 /// `at_z` is a published key of the DXF insert: Strict takes it with a 3D import, zero included
 /// (the window sends it for every Keep Z import), and the SVG insert refuses it.
@@ -580,4 +571,3 @@ fn at_z_is_part_of_the_dxf_contract() {
     let error = s.execute("sketch.insert_svg", &json!({"text": SVG, "at_z": 5})).err().map(|e| e.to_string()).unwrap_or_default();
     assert!(error.contains("`at_z`"), "{error}");
 }
->>>>>>> nguyenhien

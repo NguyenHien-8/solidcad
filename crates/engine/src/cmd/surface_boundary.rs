@@ -30,16 +30,10 @@ pub static COMMANDS: &[CommandSpec] = &[CommandSpec::new("surface.boundary", "Bo
     .icon("surface_boundary")
     .contract(&CONTRACT)
     .output(output_schema_for::<FeatureResult>)
-<<<<<<< HEAD
-    .params(
-        "Either a loop of one sketch's curves — sketch?: id|name (default: the sketch being edited); curves: [2 to 4 sketch curve ids in loop order] (each one ends where the next begins and the last where the first does; two: the patch spans between them and leaves each boundary along the tangent across it; three or four: the flat patch of the loop, three collapsing the side opposite the first curve to the corner there); continuity?: g0|g1|g2|g3 | [one per curve] (default g1: how much of the surface across each boundary the patch repeats — a sketch curve's own plane, so g1 and up hold exactly and g0 lets the middle bow); crown?: number -0.9…3 (default 0: how full the middle is, without touching a boundary; two curves only); samples?: 8…512 stations per boundary (default 25) — or a curve network — u: [curve] (two or more one way: the surface lofts through them), v?: [curve] (crossing every u-curve once: two each way give a Coons patch, more a Gordon surface through every curve; a curve that misses another by more than 0.01 mm is refused, naming the pair), each curve \"id\" (a curve of `sketch`) | {sketch?: id|name, curves: [ids meeting end to end]} (planar or 3D sketch curves) | {body: name, edges: [[x,y,z]] (points on a chain of its edges), continuity?: g0|g1|g2 (default g0; g1 the surface leaves tangent to the face beside a surface's open edges, g2 with its curvature too; on curves of one direction only), strength?: expr 0.1…3 (with g1 or g2 only; default 1: a factor on the length of the surface's tangent across the curve, 1 being the step to the next curve; less turns sooner after the edge and rises less past its neighbour, more follows the face further)} | {point: [x,y,z]} (a side collapsed to a point: a three-sided patch); operation?: new|join (default new; join sews the surface into the body of its first edge curve, a solid when it closes the gap). name?, body_name? (a surface body)",
-    )];
-=======
     .params(concat!(
         "Either a loop of one sketch's curves — sketch?: id|name (default: the sketch being edited); curves: [2 to 4 sketch curve ids in loop order] (each one ends where the next begins and the last where the first does; two: the patch spans between them and leaves each boundary along the tangent across it; three or four: the patch of the loop, flat unless crowned, three collapsing the side opposite the first curve to the corner there); continuity?: g0|g1|g2|g3 | [one per curve] (default g1: how much of the surface across each boundary the patch repeats — a sketch curve's own plane, so g1 and up hold exactly and g0 lets the middle bow); crown?: number -0.9…3 (default 0: how full the middle is, without touching a boundary; three or four curves: Patch's crown, the middle raised along the loop plane's normal (its largest component positive) by crown × the loop's size, flat along the curves so every continuity still holds); samples?: 8…512 stations per boundary (default 25) — or a curve network — u: [curve] (two or more one way: the surface lofts through them), v?: [curve] (crossing every u-curve once: two each way give a Coons patch, more a Gordon surface through every curve; a curve that misses another by more than 0.01 mm is refused, naming the pair), each curve \"id\" (a curve of `sketch`) | {sketch?: id|name, curves: [ids meeting end to end]} (planar or 3D sketch curves) | {body: name, edges: [[x,y,z]] (points on a chain of its edges), continuity?: g0|g1|g2 (default g0; g1 the surface leaves tangent to the face beside a surface's open edges, g2 with its curvature too; on curves of one direction only), strength?: expr 0.1…3 (with g1 or g2 only; default 1: a factor on the length of the surface's tangent across the curve, 1 being the step to the next curve; less turns sooner after the edge and rises less past its neighbour, more follows the face further)} | {point: [x,y,z]} (a side collapsed to a point: a three-sided patch); operation?: new|join (default new; join sews the surface into the body of its first edge curve, a solid when it closes the gap). A surface body",
         feature_common_doc!(),
     ))];
->>>>>>> nguyenhien
 
 /// `surface.boundary`: a loop of sketch curves, or a network when `u` is given.
 fn boundary(s: &mut Session, p: &Value) -> Result<Value> {
@@ -160,12 +154,6 @@ fn loop_patch(s: &mut Session, p: &Value) -> Result<Value> {
                 .ok_or_else(|| bad(cmd, format!("`samples` must be a whole number of stations between {MIN_SAMPLES} and {MAX_SAMPLES}")))?
         }
     };
-<<<<<<< HEAD
-    if crown != 0.0 && curves.len() >= 3 {
-        return Err(bad(cmd, "not supported yet: `crown` on a patch through three or four curves (it is the flat patch of its sides)"));
-    }
-=======
->>>>>>> nguyenhien
     add_feature(s, p, FeatureKind::SurfaceBoundary { sketch: SketchId(sketch), curves, orders, crown, samples })
 }
 
@@ -360,8 +348,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// The four lines of the issue's 20 × 20 square (#34060), in loop order.
     fn square(s: &mut Session) -> Vec<String> {
         let corners = [[0, 0], [20, 0], [20, 20], [0, 20], [0, 0]];
@@ -448,21 +434,11 @@ mod tests {
         assert!(same_edges(&edges, &flat_edges), "the triangle's edges moved: {edges:?} against {flat_edges:?}");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_boundary_patch_refuses_values_it_cannot_hold() {
         let mut s = new_sketch();
         let curves = two_walls(&mut s);
         let extra = ids(&run(&mut s, "sketch.line", json!({"points": [[30, 30], [40, 40]]}))["created"]["curves"])[0].clone();
-<<<<<<< HEAD
-        // A loop of three: the crown is the bridge's, not the flat loop patch's.
-        let a = ids(&run(&mut s, "sketch.line", json!({"points": [[0, 0], [20, 0]]}))["created"]["curves"])[0].clone();
-        let b = ids(&run(&mut s, "sketch.line", json!({"points": [[20, 0], [10, 15]]}))["created"]["curves"])[0].clone();
-        let c = ids(&run(&mut s, "sketch.line", json!({"points": [[10, 15], [0, 0]]}))["created"]["curves"])[0].clone();
-        let e = s.execute("surface.boundary", &json!({"curves": [a, b, c], "crown": 1})).unwrap_err().to_string();
-        assert!(e.contains("not supported yet") && e.contains("crown"), "three boundaries with a crown: {e}");
-=======
->>>>>>> nguyenhien
         // Curves out of loop order.
         let e = s.execute("surface.boundary", &json!({"curves": [curves[0], curves[1], extra]})).unwrap_err().to_string();
         assert!(e.contains("loop order"), "{e}");

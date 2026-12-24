@@ -416,8 +416,6 @@ fn public_drawing_open_effect_keeps_the_legacy_sheet_view_preference() {
     assert!(h.app.session.open_drawing.is_some());
 }
 
-<<<<<<< HEAD
-=======
 /// #31548: `drawing.close` takes the drawing's Sheet views with it, so its focused tab cannot
 /// bind the closed drawing open again and leave Drawing's undo refusing the model's steps.
 /// New drawing… still keeps them: its setup page shows in place of the focused Sheet.
@@ -490,7 +488,6 @@ fn a_drawing_opened_by_command_after_new_drawing_closes_fully() {
     assert_eq!(h.app.run("drawing.close", json!({})).unwrap()["closed"], Value::Null, "a second close has nothing to close");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn narrow_sheet_detail_keeps_view_outlines_but_omits_hatch_groups() {
     let stroke = Item::Stroke { path: vec![Seg2::Line { a: Vec2::ZERO, b: Vec2::new(20.0, 10.0) }], closed: false, width_mm: 0.25, pattern: None };
@@ -511,12 +508,6 @@ fn narrow_sheet_detail_keeps_view_outlines_but_omits_hatch_groups() {
 /// the view right of it, the front's top edge dimensioned, in the Drawing workspace, with every view
 /// drawn. Returns the harness and the front view's id.
 fn plate_sheet() -> (Harness, String) {
-<<<<<<< HEAD
-    let mut h = Harness::new();
-    h.app.home.open = false;
-    h.call("ui.resize", json!({"width": 1400, "height": 900}));
-    h.app.run("solid.box", json!({"length": 100, "width": 80, "height": 20, "body_name": "Plate"})).unwrap();
-=======
     block_sheet(20.0)
 }
 
@@ -527,16 +518,11 @@ fn block_sheet(height: f64) -> (Harness, String) {
     h.app.home.open = false;
     h.call("ui.resize", json!({"width": 1400, "height": 900}));
     h.app.run("solid.box", json!({"length": 100, "width": 80, "height": height, "body_name": "Plate"})).unwrap();
->>>>>>> nguyenhien
     h.app.run("drawing.create", json!({})).unwrap();
     let front = h.app.run("drawing.view.base", json!({"sheet": "Sheet 1", "scale": "1:2", "position_mm": [140, 180]})).unwrap();
     let front = front["view"].as_str().unwrap().to_owned();
     h.app.run("drawing.view.projected", json!({"parent": front, "side": "right"})).unwrap();
-<<<<<<< HEAD
-    h.app.run("drawing.dimension.add", json!({"view": front, "kind": {"length": {"edge": [50, 0, 20]}}})).unwrap();
-=======
     h.app.run("drawing.dimension.add", json!({"view": front, "kind": {"length": {"edge": [50, 0, height]}}})).unwrap();
->>>>>>> nguyenhien
     crate::drawing_workspace::enter(&mut h.app, true).unwrap();
     settle(&mut h);
     (h, front)
@@ -558,8 +544,6 @@ fn note_tool_places_text_on_the_active_sheet() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn drawing_canvas_places_and_moves_views_and_notes_outside_the_sheet() {
     let (mut h, _) = plate_sheet();
     // Leave room on both sides of A3 with the tool panel open.
@@ -602,7 +586,6 @@ fn drawing_canvas_places_and_moves_views_and_notes_outside_the_sheet() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn an_open_note_editor_preserves_external_wrap_width_changes_and_saves_an_explicit_clear() {
     use solidcraft_engine::geom::cell::HAlign;
     let (mut h, _) = plate_sheet();
@@ -1103,8 +1086,6 @@ fn a_revision_tables_page_adds_edits_and_removes_rows_one_undo_step_each() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A row added in the revision table's window is dated today. A row's Date opens a calendar: a day
 /// picked there, or a date typed above it and entered, is the row's date, one undo step each.
 #[test]
@@ -1137,7 +1118,6 @@ fn a_revision_rows_date_is_picked_from_its_calendar_or_typed() {
     assert_eq!(h.app.session.undo.len(), undo + 2);
 }
 
->>>>>>> nguyenhien
 /// A double-click on a parts list on the sheet opens its tool card, as on main: the table window is
 /// the revision table's only, and a parts list has one editor (#19023).
 #[test]
@@ -1173,8 +1153,6 @@ fn a_parts_lists_browser_row_and_the_sheet_menu_open_its_tool_card() {
     assert!(parts_list_card_open(), "the menu's Edit opens its tool card");
 }
 
-<<<<<<< HEAD
-=======
 /// A row's Date is still text in the grid with its calendar: a date pasted into it, or typed after
 /// F2, is the row's date, as before.
 #[test]
@@ -1198,7 +1176,6 @@ fn a_revision_rows_date_still_takes_a_paste_or_typing() {
     assert_eq!(dates(&h)[1], "04/04/2027", "F2 then typing writes the date");
 }
 
->>>>>>> nguyenhien
 /// A block pasted over two rows' Description and Designer is one undo step, and one Undo takes
 /// both rows back. A two-line revision is refused by the record's rule: nothing changes, and the
 /// status line says why.
@@ -1845,8 +1822,6 @@ fn a_view_waiting_for_its_first_lines_says_projecting() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn dimension_tool_places_text_below_the_paper() {
     let (mut h, front) = plate_sheet();
     set_navigation_zoom(&mut h.app, 0.2);
@@ -1868,7 +1843,6 @@ fn dimension_tool_places_text_below_the_paper() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn dimension_tool_places_a_view_edge_length() {
     let (mut h, front) = plate_sheet();
     let existing = h.app.session.drawing("drawing.inspect").unwrap().dimensions[0].id;
@@ -1881,12 +1855,8 @@ fn dimension_tool_places_a_view_edge_length() {
     h.step(&json!({"click": screen(140.0, 175.0)})).unwrap();
     assert_eq!(h.app.session.drawing("drawing.inspect").unwrap().dimensions.len(), 1);
     h.frames(4);
-<<<<<<< HEAD
-    h.step(&json!({"click": screen(140.0, 163.0)})).unwrap();
-=======
     // With Alt held it goes where the pointer is, not on the part offset 2 mm away.
     h.step(&json!({"click": screen(140.0, 163.0), "alt": true})).unwrap();
->>>>>>> nguyenhien
     let drawing = h.app.session.drawing("drawing.inspect").unwrap();
     assert_eq!(drawing.dimensions.len(), 2);
     let placed = drawing.dimensions.iter().find(|dimension| dimension.id != existing).unwrap();
@@ -1894,8 +1864,6 @@ fn dimension_tool_places_a_view_edge_length() {
     assert!((placed.offset_mm.abs() - 12.0).abs() < 0.75, "offset was {} mm", placed.offset_mm);
 }
 
-<<<<<<< HEAD
-=======
 /// A dimension being placed snaps as a placed one's drag does: clicked 0.8 mm off the part offset,
 /// it lands on it exactly.
 #[test]
@@ -1908,7 +1876,6 @@ fn dimension_tool_places_a_dimension_on_its_part_offset() {
     assert!((number(&read["record"]["offset_mm"]).abs() - 10.0).abs() < 1e-9, "on the part offset: {read}");
 }
 
->>>>>>> nguyenhien
 /// The plate's sheet with a hole 12 across through the plate's middle, seen face on in the front
 /// view: on paper (1:2, centred at 140, 180) the plate's bottom edge is y = 175, its top y = 185, its
 /// left side x = 115 and the hole a circle of radius 3 about (140, 180). The Dimension tool is on.
@@ -3810,8 +3777,6 @@ fn a_drawing_dimensions_text_drags_like_a_sketch_dimensions() {
     assert!((back - from).len() < 1e-6, "undo puts it back: {from:?} {back:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// A dimension's text dragged near its part offset lands on it exactly, while it slides freely
 /// along; with Alt held it goes where the pointer goes. Each drag is one undo step.
 #[test]
@@ -3969,7 +3934,6 @@ fn a_centred_release_keeps_a_command_run_during_the_drag_as_its_own_undo_step() 
     assert_eq!(h.app.session.drawing("drawing.inspect").unwrap().notes.len(), notes, "the next undo takes the note");
 }
 
->>>>>>> nguyenhien
 /// A note drags by the same drag: it follows the pointer, a sheet's note and a view's alike, and
 /// the whole drag is one undo step.
 #[test]
@@ -4224,8 +4188,6 @@ fn a_placed_drag_moves_nothing_until_release_then_moves_once() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The plate sheet with its dimension selected: the harness, the dimension, and where on screen its
 /// text's middle is.
 fn plate_dimension_selected() -> (Harness, u64, egui::Pos2) {
@@ -4827,7 +4789,6 @@ fn dragged_mesh(h: &Harness) -> Option<usize> {
     ink.as_ref()?.meshes.iter().find_map(|shape| if let egui::Shape::Mesh(mesh) = shape { Some(std::sync::Arc::as_ptr(mesh) as usize) } else { None })
 }
 
->>>>>>> nguyenhien
 /// Every kind of table drags the one way (#30731): shown where it goes, its marks tessellated once
 /// and moved, and one move on release. Nothing in the drag asks a table's kind, so a new kind gets
 /// the same drag with no code of its own; `added_as` names each kind, and a kind it doesn't name
@@ -4857,11 +4818,6 @@ fn every_table_kind_drags_as_a_placed_preview_with_its_marks_tessellated_once() 
         drag_in_frames(&mut h, from, by, 30);
         assert!(crate::dim_view::preview().is_some(), "{name}: the drag shows where it goes");
         assert_eq!(h.app.session.doc.to_json(), original, "{name}: nothing has moved before the pointer lets go");
-<<<<<<< HEAD
-        let marks = h.app.drawing_workspace.page.marks.as_ref().unwrap();
-        let tessellated = marks.dragged.lock().unwrap().as_ref().is_some_and(|ink| !ink.meshes.is_empty());
-        assert!(tessellated, "{name}: its marks were tessellated once and are moved each frame");
-=======
         let kept = dragged_mesh(&h);
         assert!(kept.is_some(), "{name}: its marks were tessellated");
         // The pointer keeps moving, so nothing rests: each frame shows the same meshes moved.
@@ -4870,7 +4826,6 @@ fn every_table_kind_drags_as_a_placed_preview_with_its_marks_tessellated_once() 
             assert_eq!(dragged_mesh(&h), kept, "{name}: frame {k} reuses the meshes made once");
         }
         let by = by + egui::vec2(10.0, 0.0);
->>>>>>> nguyenhien
         release(&mut h, from + by);
         assert_eq!(h.app.session.undo.len(), undo + 1, "{name}: one command, one undo step");
         assert_ne!(h.app.session.doc.to_json(), original, "{name}: it moved on release");
@@ -5001,8 +4956,6 @@ fn a_rested_drag_then_moved_on_and_let_go_is_one_undo_step_and_one_way() {
     assert!(same_places(&moved, &h.app.session.doc.to_json()), "the drag ends where one move by its way puts the table");
 }
 
-<<<<<<< HEAD
-=======
 /// A drag that holds a dimension runs nothing while the pointer rests, nor as it moves on after: the
 /// sheet already shows the dimension laid out where it goes, and a move at each rest laid the whole
 /// sheet out again. On release one move by the whole way, one undo step, the same as one
@@ -5161,7 +5114,6 @@ fn a_zoom_after_a_scene_change_makes_every_run_again() {
     assert!(kept_ink_is_fresh(&h), "the ink is what a fresh build of the new marks gives");
 }
 
->>>>>>> nguyenhien
 /// Whether two JSON texts hold the same numbers to a micrometre: a way moved in two parts adds the
 /// same floating point numbers in another order.
 fn same_places(a: &str, b: &str) -> bool {
@@ -5897,8 +5849,6 @@ fn pan_moves_the_sheet_and_leaves_the_design_camera() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn drawing_middle_drag_uses_the_preset_and_custom_mouse_bindings() {
     use crate::prefs::{NavButton, nav_mode};
     use crate::viewport::NavMode;
@@ -5980,7 +5930,6 @@ fn fit_sheet_stops_the_last_wheel_gesture_and_accepts_the_next_one() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn navigation_tools_do_not_drag_drawing_views() {
     let (mut h, front) = plate_sheet();
     let (cam, doc, undo) = (h.app.cam, h.app.session.doc.to_json(), h.app.session.undo.len());
@@ -6158,9 +6107,6 @@ fn navigation_stops_a_live_drawing_drag() {
             h.frame_with(vec![egui::Event::PointerMoved(moved)]);
             h.frames(2);
             assert!(h.ctx.input(|input| input.pointer.primary_down()) && crate::dim_view::dragged().is_some());
-<<<<<<< HEAD
-            assert_ne!(h.app.session.doc.to_json(), original, "{kind}: a live drag has applied a move");
-=======
             // A dimension moves once, on release, as a view does; a note and a group move as they go.
             let live = kind != "dimension";
             if live {
@@ -6168,7 +6114,6 @@ fn navigation_stops_a_live_drawing_drag() {
             } else {
                 assert_eq!(h.app.session.doc.to_json(), original, "{kind}: nothing moves until release");
             }
->>>>>>> nguyenhien
             let (doc, undo, revision) = (h.app.session.doc.to_json(), h.app.session.undo.len(), h.app.session.revision);
             h.app.run("view.tool", json!({"tool": tool})).unwrap();
             let release = moved + vec2(16.0, 8.0);
@@ -6183,17 +6128,11 @@ fn navigation_stops_a_live_drawing_drag() {
                 (doc, undo, revision),
                 "{tool}, {kind}: navigation adds no move or undo step"
             );
-<<<<<<< HEAD
-            h.app.run("edit.undo", json!({})).unwrap();
-            h.frames(2);
-            assert_eq!(h.app.session.doc.to_json(), original, "{tool}, {kind}: one Undo restores the earlier live move");
-=======
             if live {
                 h.app.run("edit.undo", json!({})).unwrap();
                 h.frames(2);
                 assert_eq!(h.app.session.doc.to_json(), original, "{tool}, {kind}: one Undo restores the earlier live move");
             }
->>>>>>> nguyenhien
         }
     }
 }
@@ -6202,11 +6141,7 @@ fn navigation_stops_a_live_drawing_drag() {
 /// still take ordinary drags, in one undo step, without moving either camera.
 #[test]
 fn navigation_allows_drawing_drags_with_orbit_latched_in_design() {
-<<<<<<< HEAD
-    for kind in ["view", "dimension", "note", "group"] {
-=======
     for (kind, binding) in [("view", None), ("dimension", None), ("note", None), ("group", None), ("view", Some("pan")), ("note", Some("zoom"))] {
->>>>>>> nguyenhien
         let (mut h, from) = if kind == "view" {
             let (mut h, front) = plate_sheet();
             let from = view_edge(&mut h, &front);
@@ -6228,12 +6163,9 @@ fn navigation_allows_drawing_drags_with_orbit_latched_in_design() {
         assert!(crate::drawing_workspace::active(&h.app));
         assert_eq!(h.app.viewport.nav, Some(crate::viewport::NavMode::Orbit), "Orbit stayed latched after entering Drawing");
         assert_eq!(h.app.session.selection, selected, "the drawing's selection, including its group, was restored");
-<<<<<<< HEAD
-=======
         if let Some(binding) = binding {
             h.app.preferences.nav_button_map.insert("left".into(), binding.into());
         }
->>>>>>> nguyenhien
         let from = OnScreen::of(&h.app.drawing_workspace.page.cam, h.app.viewport.rect.unwrap()).screen(point);
         let (doc, undo, cam, sheet_cam) = (h.app.session.doc.to_json(), h.app.session.undo.len(), h.app.cam, h.app.drawing_workspace.page.cam);
         assert_eq!(h.call("ui.drag", json!({"x0": from.x, "y0": from.y, "x1": from.x + 32.0, "y1": from.y + 24.0, "steps": 8}))["ok"], true);
@@ -6812,8 +6744,6 @@ fn a_sheet_moved_part_of_a_pixel_is_painted_where_it_now_is() {
     assert!(near(&stroked(&further), &vertices(&moved), 0.0), "where stroking it there paints");
 }
 
-<<<<<<< HEAD
-=======
 /// The still sheet drawn once into a texture by the window's GPU and shown as one mesh (#32723).
 #[cfg(not(target_arch = "wasm32"))]
 mod still_sheet_on_the_gpu {
@@ -7279,7 +7209,6 @@ mod still_sheet_on_the_gpu {
     }
 }
 
->>>>>>> nguyenhien
 /// What a sheet drag moves is tessellated once, on the drag's first frame: the frames after it
 /// paint the same meshes moved as far as the drag has gone, as one picture of them (#30733), which
 /// shows what stroking its marks there paints, and nothing of what stays put (#30731).
@@ -7354,11 +7283,7 @@ fn a_dragged_objects_lines_are_tessellated_once_and_moved() {
     let (origin, size) = marks.dragged.lock().unwrap().as_ref().and_then(|ink| ink.picture.as_ref().map(|p| (p.origin, p.size))).unwrap();
     let uploaded = out.textures_delta.set.values().flatten().find_map(|delta| {
         let egui::ImageData::Color(image) = &delta.image;
-<<<<<<< HEAD
-        (image.size == size).then(|| image.pixels.clone())
-=======
         (image.resolution() == size).then(|| image.pixels().to_vec())
->>>>>>> nguyenhien
     });
     // Read, then let go, as `frame_on` does: an upload left in the output trips egui's debug check when it drops.
     out.textures_delta.clear();
@@ -8384,11 +8309,7 @@ fn a_pictures_own_clip_reaches_its_mark() {
         let marks = Marks::of(&scene, 1, 0.01);
         let all: Vec<&Mark> = marks.iter().collect();
         let [Mark::Picture { clip, within, .. }] = all.as_slice() else { panic!("one picture: {all:?}") };
-<<<<<<< HEAD
-        assert_eq!((*clip, *within), (Some(own), own.bounds()), "{object:?}");
-=======
         assert_eq!((*clip, *within), (Some(own), Some(own.bounds())), "{object:?}");
->>>>>>> nguyenhien
     }
 }
 
@@ -8544,8 +8465,6 @@ fn a_moved_views_picture_follows_it_without_a_new_upload() {
     assert!((meshes[0].1.min.x - 500.0).abs() < 1e-3 && (meshes[0].1.max.x - 600.0).abs() < 1e-3, "{:?}", meshes[0].1);
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn model_shading_crosses_the_paper_edge_but_respects_detail_windows() {
     let ctx = egui::Context::default();
@@ -8573,7 +8492,6 @@ fn model_shading_crosses_the_paper_edge_but_respects_detail_windows() {
     assert_eq!(pictures.uploads, 1);
 }
 
->>>>>>> nguyenhien
 /// The page paints in the scene's order: a fill before a picture lies under it, one after it on it.
 #[test]
 fn fills_and_pictures_paint_in_the_scenes_order() {
@@ -10561,8 +10479,6 @@ fn a_view_wholly_in_a_dash_gap_keeps_its_empty_view_selection_fallback() {
     assert!(marks.error.is_none());
     assert!(!marks.draws(1, ObjectKind::View), "no visible dash: selection still uses the view box");
 }
-<<<<<<< HEAD
-=======
 
 /// A flanged bush in a component, Part (#33758): a shaft Ø30 x 40 on a flange Ø60 x 8, a Ø12 bore
 /// through both, and four Ø9 bolt holes on a Ø45 circle at 45°. On an A3 sheet at 1:1: section A-A
@@ -10729,4 +10645,3 @@ fn balloon_tool_points_at_the_edge_drawn_on_a_section() {
     assert_eq!(balloons.len(), 1, "{:?}", status(&h));
     assert_eq!(balloons[0].edge, bush_round_edge(&h, part, [0.0, 0.0, 8.0], 30.0), "it points at the flange's rim");
 }
->>>>>>> nguyenhien

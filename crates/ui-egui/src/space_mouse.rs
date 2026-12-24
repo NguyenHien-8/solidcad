@@ -514,17 +514,11 @@ pub(crate) fn run_button_job(app: &mut SolveApp, job: &ButtonJob, modifiers: egu
 /// The display greys what this is false for, so it shows what the keys do.
 pub fn job_runs_now(app: &SolveApp, job: &ButtonJob) -> bool {
     match job {
-<<<<<<< HEAD
-        ButtonJob::Command(id) => solidcraft_engine::find_command(id).is_some_and(|c| c.info(&app.session).enabled),
-=======
         ButtonJob::Command(id) => solidcraft_engine::find_command(id).is_some_and(|c| command_runs_now(app, c)),
->>>>>>> nguyenhien
         ButtonJob::Settings | ButtonJob::View(_) | ButtonJob::Key(_) => true,
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `command` would start now: the engine allows it in the current state, the check that
 /// decides whether the toolbar shows it enabled ([`solidcraft_engine::CommandSpec::allowed`]).
 fn command_runs_now(app: &SolveApp, command: &solidcraft_engine::CommandSpec) -> bool {
@@ -543,7 +537,6 @@ pub fn commands_not_running_now<'a>(app: &SolveApp, watched: &'a [String]) -> Ve
         .collect()
 }
 
->>>>>>> nguyenhien
 /// Whether `job` acts as a held keyboard modifier rather than a standalone action.
 fn is_modifier_job(job: &ButtonJob) -> bool {
     matches!(job, ButtonJob::Key(ButtonKey::Shift | ButtonKey::Ctrl | ButtonKey::Alt))
@@ -1502,8 +1495,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Of the commands a device app names, the ones that would not start now: the sketch tools
     /// without a sketch, an id SolidCraft does not know and a planned command; not one that can
     /// start, also when no ribbon shows it.
@@ -1526,7 +1517,6 @@ mod tests {
         assert!(commands_not_running_now(&app, &[]).is_empty());
     }
 
->>>>>>> nguyenhien
     /// An Enterprise through smed: T, R and F held give the opposite views, its keys past 32 and the
     /// four keyboard keys do their jobs, and a long press does the button's long job instead of its
     /// short one; a button without a long job does its short job when held.

@@ -5,8 +5,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 * Fix stale create_window documentation [#9035](https://github.com/emilk/egui/pull/9035) by [@MSedgeMC](https://github.com/MSedgeMC)
 
@@ -17,7 +15,6 @@ Changes since the last release can be found at <https://github.com/emilk/egui/co
 * Don't repaint when the window is moved [#8947](https://github.com/emilk/egui/pull/8947) by [@thainduy](https://github.com/thainduy)
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - 2026-10-15
 ### ⭐ Added
 * Add `MouseWheelSource` and `InputState::scroll_source()` [#8665](https://github.com/emilk/egui/pull/8665) by [@emilk](https://github.com/emilk)

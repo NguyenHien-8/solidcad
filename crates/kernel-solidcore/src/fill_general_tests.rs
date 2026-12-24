@@ -7,11 +7,7 @@ use cad_geom::det::DetMath;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::brep::{self as b};
-<<<<<<< HEAD
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
-=======
 use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
->>>>>>> nguyenhien
 use solidcraft_geom::prelude::*;
 
 use super::{PATCH_ANGLE_TOL_DEG, PatchReport, PatchSpec, face_tolerance, patch_edges_report};
@@ -325,23 +321,6 @@ fn a_hexagonal_rim_fills_through_a_point_and_g1_to_walls_meeting_at_angles_holds
     eprintln!("hexagon through a point: the point is {off:e} off the surface; sealed {:.2} against {:.2} plain", sealed(&lifted), sealed(&plain));
     assert!(off <= face_tolerance(&open) && sealed(&lifted) > sealed(&plain));
     // G1 to the walls: at a corner no surface is tangent to both walls (its tangent plane there
-<<<<<<< HEAD
-    // holds both rim edges), so G1 is asked only away from the corners. On walls standing square
-    // to the patch the corner is pinched too sharply for the finest grid to hold the rim within
-    // the fill's tolerance, and the fill says so.
-    match patch_edges_report(&open, &rim, &spec(Continuity::G1)) {
-        Ok((fill, r)) => {
-            report("hexagon g1", &r);
-            check_face("hexagon g1", &open, &fill);
-            assert!(r.normal_deviation_deg <= PATCH_ANGLE_TOL_DEG);
-            assert!(sealed(&fill) > sealed(&plain));
-        }
-        Err(e) => {
-            eprintln!("hexagon g1: {e}");
-            assert!(e.to_string().contains("not supported yet"), "{e}");
-        }
-    }
-=======
     // holds both rim edges), so G1 is asked only away from the corners, and at its full weight
     // wherever it is held. Faded with the orders above it just past each corner, the fill missed
     // the walls there and was refused (#27981).
@@ -350,7 +329,6 @@ fn a_hexagonal_rim_fills_through_a_point_and_g1_to_walls_meeting_at_angles_holds
     check_face("hexagon g1", &open, &fill);
     assert!(r.normal_deviation_deg <= PATCH_ANGLE_TOL_DEG);
     assert!(sealed(&fill) > sealed(&plain));
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -609,8 +587,6 @@ mod linkage {
         assert!(surface_jet(&crate::record_geometry::SurfaceRef(&s), [f64::NAN, 0.0], n, w, 2).is_none());
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A prism on `outer`, `height` high, its top cut by a cylinder of radius `r` along x whose axis
 /// is at height `axis`: the faces at `keep` (the walls and the bottom, the saddle-shaped top
@@ -660,4 +636,3 @@ fn a_saddle_hole_of_fewer_than_three_corners_is_patched_on_any_count_of_edges() 
         assert!(held, "{name}: {volume} against {cut}");
     }
 }
->>>>>>> nguyenhien

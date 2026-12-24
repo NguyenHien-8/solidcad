@@ -216,11 +216,7 @@ fn stations_along_a_quarter_circle_stay_square_to_it() {
             curves: last.iter().collect(),
         },
     ];
-<<<<<<< HEAD
-    let mut made = loft_centerline(&mut k, &sections, &quarter(), true).unwrap();
-=======
     let mut made = loft_centerline(&mut k, &sections, &quarter(), true, false).unwrap();
->>>>>>> nguyenhien
     assert_eq!(made.crossings, vec![0.0, 1.0]);
     assert!(made.wires >= 18, "{}", made.wires);
     let h = PI / 180.0;
@@ -271,11 +267,7 @@ fn a_straight_centerline_gives_the_plain_loft() {
             b: Point3::new(7.0, 3.0, 20.0),
         }],
     };
-<<<<<<< HEAD
-    let mut made = loft_centerline(&mut k, &sections, &path, true).unwrap();
-=======
     let mut made = loft_centerline(&mut k, &sections, &path, true, false).unwrap();
->>>>>>> nguyenhien
     assert!((made.crossings[0] - 0.2).abs() <= 1e-12 && (made.crossings[1] - 0.6).abs() <= 1e-12);
     let volume =
         solidcore::mass::integrator::properties::brep_volume_default(&k, &mut made.skin.brep, 1e-9)
@@ -443,8 +435,6 @@ fn a_rail_through_the_circles_middles_is_told_from_guide_rails() {
     assert!(!rail_through_middles(&[a, b], &outside));
     assert!(!rail_through_middles(&[a], &quarter));
 }
-<<<<<<< HEAD
-=======
 
 /// A quadratic parabola C(t)=(20t,4t(1-t),0) has speed sqrt(400+(4-8t)^2).
 /// It meets x=10 at exactly half its length by reflection symmetry. Transport preserves
@@ -539,4 +529,3 @@ fn a_degenerate_spline_centerline_names_its_stationary_span() {
         "{err}"
     );
 }
->>>>>>> nguyenhien

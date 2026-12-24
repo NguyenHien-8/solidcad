@@ -1692,15 +1692,6 @@ fn read_surfaces(
             _ => 0.0,
         }
     };
-<<<<<<< HEAD
-    // Recognizing, where the walk starts, and so which side of a shell or a plate is the sheet's
-    // surface: the face given, else the largest face with another behind it; of two as large (a
-    // plate's sides), the one facing most up, then most along y and x, then the one higher up;
-    // and from there the larger of the body's two sides (below). Chosen from the picks and the
-    // geometry, never from the order of the body's faces. Converting, the body is surfaces, which
-    // take the rule's thickness: every face is the sheet's (the faces picked, with every face a
-    // bend joins to them), and nothing depends on where the walk starts.
-=======
     // Gross outline area of face `f` (excluding inner hole/cutout loops), so cutting holes into
     // a face does not shrink it below an equal-sized un-drilled side face (#35292).
     let face_outer_area = |f: usize| -> f64 {
@@ -1723,7 +1714,6 @@ fn read_surfaces(
     // picks and the geometry, never from the order of the body's faces. Converting, the body is
     // surfaces, which take the rule's thickness: every face is the sheet's (the faces picked, with
     // every face a bend joins to them), and nothing depends on where the walk starts.
->>>>>>> nguyenhien
     let first_thin = match faces {
         SheetFaces::Sheet { face: Some(p), .. } => {
             let f = face_at(p, "surface face")?;
@@ -1742,23 +1732,15 @@ fn read_surfaces(
             let faces: Vec<(usize, f64)> = (0..count).filter_map(|f| thin(f).map(|d| (f, d))).collect();
             let keys = faces.iter().map(|&(f, _)| {
                 let [nz, ny, nx, pz, py, px] = facing(f);
-<<<<<<< HEAD
-                [face_area(f), nz, ny, nx, pz, py, px]
-=======
                 [face_outer_area(f), face_holes(f), nz, ny, nx, pz, py, px]
->>>>>>> nguyenhien
             });
             // Each in turn, a number as far from another as rounding allows: a plate stood on its
             // edge by a turn of 90 degrees has an up of about 6e-17 on one side and -6e-17 on the
             // other, which is not a side facing more up.
             highest(keys.collect(), |i, top| match i {
                 0 => 1e-9 * top.abs(),
-<<<<<<< HEAD
-                1..=3 => 1e-9,
-=======
                 1 => 0.5,
                 2..=4 => 1e-9,
->>>>>>> nguyenhien
                 _ => tol,
             })
             .and_then(|i| faces.get(i).copied())
@@ -2676,10 +2658,7 @@ fn read_surfaces(
                 tails: (Tail::Keep, Tail::Keep),
                 relief: (Relief::None, Relief::None),
                 k_factor: None,
-<<<<<<< HEAD
-=======
                 keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
             };
             // A wall standing on part of the other panel's edge, its outside in one plane with
             // that edge where it runs on past the wall, bends only where it stands. Past the
@@ -2788,10 +2767,7 @@ fn read_surfaces(
             tails: (Tail::Keep, Tail::Keep),
             relief: (Relief::None, Relief::None),
             k_factor: None,
-<<<<<<< HEAD
-=======
             keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
         };
         rip_origins.push(None);
         modelled_radii.push((joints.len(), m.inside));
@@ -3621,57 +3597,6 @@ pub(crate) fn settle(
     Ok(notes)
 }
 
-<<<<<<< HEAD
-/// Where the flat `dev` of `sheet` is cut along the `junctions` of split edges (see
-/// [`SurfaceSheet::slits`]): at each junction whose two bends turn to opposite sides, along the
-/// line the two zones' ends share there, from the deeper of the bends' tangent lines on the panel
-/// they stand on out to the nearer of their flanges' far edges (each flange's farthest corner on
-/// that line). Past that only the longer flange's material lies on the line: nothing of the other
-/// is left to part.
-fn junction_slits(sheet: &Sheet, dev: &Development, junctions: &[[usize; 2]]) -> Vec<[Vec2; 2]> {
-    let mut out = Vec::new();
-    for &[ends, starts] in junctions {
-        let bend = |j: usize| match sheet.joints.get(j) {
-            Some(Joint { b, kind: JointKind::Bend(bend), .. }) => Some((*b, bend.toward_material, bend.length)),
-            _ => None,
-        };
-        let zone = |j: usize| dev.zones.iter().find(|z| z.joint == j);
-        let (Some((bx, toward_x, length)), Some((by, toward_y, _)), Some(zx), Some(zy)) = (bend(ends), bend(starts), zone(ends), zone(starts)) else {
-            continue;
-        };
-        if toward_x == toward_y {
-            continue;
-        }
-        // The one bend ends at the junction and the other starts there: the line across from the
-        // panel they stand on toward their flanges.
-        let (near_x, near_y) = (zx.near[1], zy.near[0]);
-        let Some(n) = (zx.far[1] - near_x).normalized() else { continue };
-        // How far out along that line a flange reaches: its panel's farthest corner on it.
-        let reach = |an: &Anchor, at: f64| -> Option<f64> {
-            let place = dev.placements.get(an.panel).copied().flatten()?;
-            let corner = an.origin + an.dir * at;
-            let region = &sheet.panels.get(an.panel)?.region;
-            region
-                .outer
-                .segs
-                .iter()
-                .map(Seg2::start)
-                .filter(|v| (*v - corner).dot(an.dir).abs() <= 1e-9)
-                .map(|v| place.point(v).dot(n))
-                .reduce(f64::max)
-        };
-        let (Some(far_x), Some(far_y)) = (reach(&bx, length), reach(&by, 0.0)) else { continue };
-        let (start, end) = (near_x.dot(n).min(near_y.dot(n)), far_x.min(far_y));
-        if end > start + 1e-9 {
-            let along = near_x.dot(n);
-            out.push([near_x + n * (start - along), near_x + n * (end - along)]);
-        }
-    }
-    out
-}
-
-=======
->>>>>>> nguyenhien
 /// Where the flat `dev` of `sheet` is cut at each bend end a tear bend relief parts (`torn`, see
 /// [`SurfaceSheet::torn`]): along the zone's end, from `depth` inside the tangent line of the
 /// panel that runs on past it (as deep as the rule's slot would reach) out to the far edge of the
@@ -3698,11 +3623,7 @@ fn tear_slits(sheet: &Sheet, dev: &Development, torn: &[(usize, usize, bool)], d
 /// where it crosses their loops, each piece kept where its middle lies inside an outline and in
 /// none of its holes. A notch through a junction's far edge leaves the cut from the bend line out
 /// to the notch's edge; where it takes the whole line, no cut is left.
-<<<<<<< HEAD
-fn in_material(regions: &[Region2], [a, b]: [Vec2; 2]) -> Vec<[Vec2; 2]> {
-=======
 pub(crate) fn in_material(regions: &[Region2], [a, b]: [Vec2; 2]) -> Vec<[Vec2; 2]> {
->>>>>>> nguyenhien
     let line = [Seg2::Line { a, b }];
     let mut at = vec![0.0, 1.0];
     for l in regions.iter().flat_map(|r| std::iter::once(&r.outer).chain(&r.holes)) {
@@ -4356,8 +4277,6 @@ pub struct SurfaceSheet {
     /// the one that runs on past the end. The flat is cut along each (see [`tear_slits`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub torn: Vec<(usize, usize, bool)>,
-<<<<<<< HEAD
-=======
     /// The junctions of split edges whose segment asked for a `tear` (`sheet.flange`'s
     /// `segments[].relief`), each as [`SurfaceSheet::junctions`] has the pair, with how far
     /// before the deeper bend line the slit starts. A tear is the junction's own slit, made
@@ -4366,7 +4285,6 @@ pub struct SurfaceSheet {
     /// ([`SurfaceSheet::relieve_junction`]) and needs no record.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub junction_tears: Vec<([usize; 2], f64)>,
->>>>>>> nguyenhien
     /// Why a relief asked for was not cut, as the sheet was last built.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
@@ -4909,10 +4827,7 @@ impl SurfaceSheet {
             junctions: Vec::new(),
             kept_ends: Vec::new(),
             slits: Vec::new(),
-<<<<<<< HEAD
-=======
             junction_tears: Vec::new(),
->>>>>>> nguyenhien
             notes: c.notes.clone(),
             // The engravings Convert keeps; Recognize reads a body's own once it is built.
             recesses: c.recesses.clone(),
@@ -5099,10 +5014,7 @@ impl SurfaceSheet {
                     tails: (Tail::Keep, Tail::Keep),
                     relief: (Relief::None, Relief::None),
                     k_factor: None,
-<<<<<<< HEAD
-=======
                     keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
                 })
             };
             joints.push(Joint { a: on_a, b: on_b, kind });
@@ -5155,10 +5067,7 @@ impl SurfaceSheet {
             junctions: Vec::new(),
             kept_ends: Vec::new(),
             slits: Vec::new(),
-<<<<<<< HEAD
-=======
             junction_tears: Vec::new(),
->>>>>>> nguyenhien
             notes: Vec::new(),
             recesses: Vec::new(),
             countersinks: Vec::new(),
@@ -5978,11 +5887,7 @@ impl SurfaceSheet {
 
     /// Settles where the sheet's bends end (see [`settle`]), from where its development `dev`
     /// folds its panels.
-<<<<<<< HEAD
-    fn settle(&mut self, dev: &Development) -> Result<()> {
-=======
     pub(crate) fn settle(&mut self, dev: &Development) -> Result<()> {
->>>>>>> nguyenhien
         let folded = fold_onto(&self.sheet, dev, &self.places)?;
         let places: Vec<Rigid3> =
             folded.places.iter().copied().collect::<Option<_>>().ok_or_else(|| DocError::Invalid("a panel of the sheet has no place".into()))?;
@@ -6050,11 +5955,7 @@ impl SurfaceSheet {
 
     /// Keeps the flat `regions` of the development `dev` (joined from its `pieces`), with its
     /// bends and their tabs, and rolls and their lines.
-<<<<<<< HEAD
-    fn laid_out(&mut self, dev: &Development, pieces: &[(Piece, Region2)], regions: Vec<Region2>) -> Result<()> {
-=======
     pub(crate) fn laid_out(&mut self, dev: &Development, pieces: &[(Piece, Region2)], regions: Vec<Region2>) -> Result<()> {
->>>>>>> nguyenhien
         self.bends = dev
             .zones
             .iter()
@@ -6078,11 +5979,7 @@ impl SurfaceSheet {
             })
             .collect();
         self.regions = regions;
-<<<<<<< HEAD
-        self.slits = junction_slits(&self.sheet, dev, &self.junctions)
-=======
         self.slits = crate::sheet_surface_junction::junction_slits(&self.sheet, dev, &self.junctions, &self.junction_tears)
->>>>>>> nguyenhien
             .into_iter()
             .chain(tear_slits(&self.sheet, dev, &self.torn, self.reliefs.depth))
             .flat_map(|s| in_material(&self.regions, s))
@@ -6186,10 +6083,7 @@ mod tests {
             tails: (Tail::Keep, Tail::Keep),
             relief: (Relief::None, Relief::None),
             k_factor: None,
-<<<<<<< HEAD
-=======
             keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
         };
         let edge = BendEdge {
             joint: 0,
@@ -6612,10 +6506,7 @@ mod tests {
             tails: (Tail::Keep, Tail::Keep),
             relief: (Relief::None, Relief::None),
             k_factor: None,
-<<<<<<< HEAD
-=======
             keeps_overhang: [[false; 2]; 2],
->>>>>>> nguyenhien
         };
         let joint = |a: usize, b: usize, at: Vec2, toward: bool| Joint {
             a: Anchor { panel: a, origin: at, dir: Vec2::X },

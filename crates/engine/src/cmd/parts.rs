@@ -2821,11 +2821,8 @@ fn insert(s: &mut Session, p: &Value) -> Result<Value> {
     };
     let c = run(s, "component.create", create)?;
     let (comp, occ) = (c["component"].as_u64().unwrap_or(0), c["occurrence"].as_u64().unwrap_or(0));
-<<<<<<< HEAD
-=======
     // A component takes its name trimmed, and a blank one is numbered: the reply and the seats say what it is called.
     let name = s.doc.components.iter().find(|x| x.id == comp).map_or(name, |x| x.name.clone());
->>>>>>> nguyenhien
     build(s, &family, &sh, mode, None)?;
     let material_name = str_(p, "material").unwrap_or("Steel");
     let canonical = s.doc.material_name(material_name).ok_or_else(|| bad(cmd, format!("unknown material `{material_name}` (see material.list)")))?;
@@ -2888,14 +2885,7 @@ fn insert(s: &mut Session, p: &Value) -> Result<Value> {
                 // drill is narrower and the cone goes higher. With no bore known, there is no move.
                 // A wood screw's cone is seated the same way, so in a countersink only as wide as its
                 // head its rim stands proud of the face by the rim's height.
-<<<<<<< HEAD
-                let at_rim = match sh {
-                    Shape::Screw { d, head: Head::Countersunk { k, .. }, .. } => [0.0, 0.0, -k - wall.shank_offset(Some(d))],
-                    _ => [0.0, 0.0, 0.0],
-                };
-=======
                 let at_rim = [0.0, 0.0, countersunk_seat(&sh, wall.radius).unwrap_or(0.0)];
->>>>>>> nguyenhien
                 // On a flat face: seated at the picked point, its z the face's outward normal.
                 let host = match seat_origin {
                     SeatOrigin::Named(origin) => origin,
@@ -3230,8 +3220,6 @@ fn hole_picks(p: &Value, cmd: &str) -> Result<Vec<Vec3>> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The shank's radius less the bore's (`radius`, 0 where no bore is known, which moves nothing):
 /// how far a countersunk head's seat moves along the axis past the foot of its cone.
 fn bore_offset(radius: f64, diameter: Option<f64>) -> f64 {
@@ -3248,7 +3236,6 @@ fn countersunk_seat(sh: &Shape, radius: f64) -> Option<f64> {
     }
 }
 
->>>>>>> nguyenhien
 /// Where a pick on a hole's rim seats a part.
 #[derive(Clone, Copy, Debug)]
 struct HoleWall {
@@ -3282,11 +3269,7 @@ impl HoleWall {
     }
 
     fn shank_offset(&self, diameter: Option<f64>) -> f64 {
-<<<<<<< HEAD
-        diameter.filter(|_| self.radius > 0.0).map_or(0.0, |d| d / 2.0 - self.radius)
-=======
         bore_offset(self.radius, diameter)
->>>>>>> nguyenhien
     }
 
     /// The two picks seat on one hole: at one point, or on one axis line with walls that meet.
@@ -3938,8 +3921,6 @@ pub(super) fn follow_rebuilt_faces(s: &mut Session, old: &[(u64, &'static str)],
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A countersunk screw's seats follow a change of its size (#35494). Its seat joint holds it at
 /// the point on its axis that [`countersunk_seat`] gives for its size and the hole's bore, as
 /// `parts.fastener` seated it, and the size changes both the head and the shank. So each joint
@@ -4007,7 +3988,6 @@ fn resized_name(d: &solidcraft_doc::Document, comp: u64, default: &str, copy_num
     if copy_number.is_empty() || !taken(&name) { name } else { solidcraft_doc::copy_name(default, taken) }
 }
 
->>>>>>> nguyenhien
 fn resize(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "parts.resize";
     let key = match p.get("component") {
@@ -4038,28 +4018,21 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
         None => part_name(&part.family, size, sh),
     };
     let old_default = shape(&part.family, &part.size, part.length).ok().map(|old| named(&part.size, &old));
-<<<<<<< HEAD
-    let follows = old_name.is_some() && old_name == old_default;
-=======
     let copy_number = match (&old_name, &old_default) {
         (Some(name), Some(default)) => name.strip_prefix(default.as_str()).filter(|rest| is_copy_number(default, rest)),
         _ => None,
     };
     let follows = copy_number.is_some();
->>>>>>> nguyenhien
     // The placed bodies as they are named now, to keep links to them (sketches, combine tools) through the rename.
     let before = follows.then(|| {
         let st = s.model.state();
         let placed = s.doc.body_frames_with_source(&st);
         (st, placed)
     });
-<<<<<<< HEAD
-=======
     // The holes a countersunk screw is seated in, as the design has them (#35494): rolled back to
     // rebuild the part below, it would show a hole a later feature widened as it was before.
     let old_shape = shape(&part.family, &part.size, part.length).ok();
     let seated_in = old_shape.as_ref().and_then(|old| countersunk_seat(old, 0.0)).map(|_| s.model.state());
->>>>>>> nguyenhien
     let features: Vec<_> = s.doc.features.iter().enumerate().filter(|(_, f)| f.component == comp).collect();
     let position = features.first().map(|(index, _)| *index);
     let body_name = features.iter().flat_map(|(_, f)| &f.body_names).find(|name| !name.trim().is_empty()).cloned();
@@ -4083,12 +4056,9 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
     let new_kinds = feature_kinds(s, &made);
     s.doc_mut().restore_feature_configuration(held, &same_kinds_map(&old_kinds, &new_kinds));
     follow_rebuilt_faces(s, &old_kinds, &new_kinds, &drawn);
-<<<<<<< HEAD
-=======
     if let (Some(old), Some(st)) = (&old_shape, &seated_in) {
         reseat_countersunk(s, st, comp, old, &sh);
     }
->>>>>>> nguyenhien
     let bodies: Vec<String> = s.model.state().bodies.iter().filter(|b| s.doc.model_body_component(b) == comp).map(|b| b.name.clone()).collect();
     for name in bodies {
         s.doc_mut().materials.entry(name).or_insert_with(|| "Steel".to_string());
@@ -4108,11 +4078,7 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
         .insert(comp, solidcraft_doc::StandardPart { family: part.family.clone(), size: size.clone(), length: shape_len(&sh), thread: mode.saved() });
     let mut name = old_name.clone().unwrap_or_else(|| default_name.clone());
     if let (true, Some(old)) = (follows, old_name.as_deref()) {
-<<<<<<< HEAD
-        name = default_name.clone();
-=======
         name = resized_name(&s.doc, comp, &default_name, copy_number.unwrap_or_default());
->>>>>>> nguyenhien
         let d = s.doc_mut();
         if let Some(c) = d.components.iter_mut().find(|c| c.id == comp) {
             c.name = name.clone();
@@ -4873,8 +4839,6 @@ mod tests {
         assert!((hi.x - lo.x - 17.92).abs() < 1e-3, "{lo:?} {hi:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// #35494: a countersunk screw resized to another size sits as one inserted at that size does,
     /// its seat moved for the new head and shank. In the clearance countersink of an M6, an M5
     /// resized to M6 sits flush (it kept the M5's seat, 1.12 mm lower), and resized back it sits as
@@ -4961,7 +4925,6 @@ mod tests {
         assert_eq!(seat(&s), was);
     }
 
->>>>>>> nguyenhien
     /// #2091: the second and larger ISO sizes, M2, M2.5, M14, M24 and M30, are in the screw, bolt,
     /// nut and washer tables (they stopped at M3 and M20).
     #[test]
@@ -5175,8 +5138,6 @@ mod tests {
         assert!(hi.dist(cad_values::Vec3::new(49.6, 56.5, 66.5)) < 1e-6, "{hi:?}");
     }
 
-<<<<<<< HEAD
-=======
     /// The reply names the component the insert made, as the design holds it: a name is trimmed, and a
     /// blank one is numbered like any new component.
     #[test]
@@ -5193,7 +5154,6 @@ mod tests {
         assert_eq!(resized["component"], blank["component"], "{resized}");
     }
 
->>>>>>> nguyenhien
     /// #11729: placed at a point, the part's seating plane is at `point` and `direction` points
     /// from the shank's tip toward the head, as the help now says: `[0, 0, 1]` puts a screw head
     /// up with its shank down into a plate's top face, `[0, 0, -1]` upside down.
@@ -6447,8 +6407,6 @@ mod tests {
         assert_eq!(names_of(&s, comp), (old.clone(), vec![format!("{old}:1"), format!("{old}:2")]));
     }
 
-<<<<<<< HEAD
-=======
     /// A Paste New copy's name is the library's with a number: it follows the size and keeps the
     /// number, or takes the next free one. A name somebody typed stays (#36033).
     #[test]
@@ -6531,7 +6489,6 @@ mod tests {
         assert_eq!(r["name"], first_name.replace("M6", "M8") + " (2)(2)");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn resize_leaves_a_hand_named_placement_alone() {
         let mut s = Session::default();

@@ -811,17 +811,9 @@ fn poles_clear_of_rims(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<Placement>
     if surface.procedural_definition().is_some() {
         return leave(Leave::NotAClosedCone);
     }
-<<<<<<< HEAD
-    let position = *sphere.base.position();
-    let (centre, radius) = (position.origin(), sphere.radius());
-    // its normal points out exactly when the flags agree (`Sphere::evaluate_normal`), and the
-    // canonical sphere does not swap
-    let inside_out = sphere.base.swap_uv() != sphere.inside_out();
-=======
     let sphere = sphere.clone();
     let position = *sphere.base.position();
     let (centre, radius) = (position.origin(), sphere.radius());
->>>>>>> nguyenhien
     let Some(fu) = face2::upward_faceuse(b, f)? else {
         return leave(Leave::NotABand);
     };
@@ -868,11 +860,6 @@ fn poles_clear_of_rims(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<Placement>
             }
         }
     }
-<<<<<<< HEAD
-    let signed = if inside_out { -radius } else { radius };
-    let placed = Sphere::create_canonical(k, &Axis2Placement::new(centre, x, y), signed)?;
-    Ok(Placement::Turn(Box::new(Surface::from(placed))))
-=======
     Ok(Placement::Turn(Box::new(sphere_placed(k, &sphere, x, y)?)))
 }
 
@@ -917,7 +904,6 @@ pub(super) fn sphere_about(
         return Ok(None);
     }
     sphere_placed(k, sphere, x, y).map(Some)
->>>>>>> nguyenhien
 }
 
 /// Whether restoring this chart by surface equality could also turn another toroidal

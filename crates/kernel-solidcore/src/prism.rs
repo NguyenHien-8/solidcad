@@ -19,8 +19,6 @@ const MAX_PLANAR_SEGMENTS: usize = 8192;
 /// arcs only: kernel-api's value. The booleans here keep free-form curves exact.
 pub use solidcraft_kernel_api::op_values::PLANAR_FIT_TOL;
 
-<<<<<<< HEAD
-=======
 /// Exact round offset of planar line-and-arc regions; positive grows material, negative shrinks
 /// it. Holes offset with the material. An inward offset may remove a region completely.
 pub fn offset_planar_regions(regions: &[Region2], distance: f64) -> Result<Vec<Region2>> {
@@ -53,7 +51,6 @@ pub fn subtract_planar_openings(base: &[Region2], openings: &[Region2]) -> Resul
     crate::guard("grouped planar openings", || solidcore_ops::prism::subtract_planar_openings(base, openings).map_err(planar_error))
 }
 
->>>>>>> nguyenhien
 /// Boolean of planar regions bounded by straight lines, circular arcs and free-form segments,
 /// exact: every boundary of the result is a piece of a boundary of `a` or `b`, cut where it
 /// crosses the other. Disjoint results and retained islands are returned as separate regions, in
@@ -557,8 +554,6 @@ mod planar_tests {
     use cad_geom::det::DetMath;
     use solidcore_record::Loop2;
     #[test]
-<<<<<<< HEAD
-=======
     fn solder_mask_ring_island_receives_its_own_opening() {
         let base = Region2 {
             outer: Loop2::polygon(&[Vec2::new(-5.0, -5.0), Vec2::new(5.0, -5.0), Vec2::new(5.0, 5.0), Vec2::new(-5.0, 5.0)]),
@@ -637,7 +632,6 @@ mod planar_tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn single_prism_intersection_uses_common_height_in_both_orders() {
         for k in [1.0, 0.05] {
             for (lo, height, expected) in [

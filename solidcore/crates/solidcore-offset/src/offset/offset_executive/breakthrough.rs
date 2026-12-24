@@ -617,8 +617,6 @@ pub(super) fn clear_void_side_orientations(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// For every face of the offset, whether it comes from the outer skin of a piece the operation
 /// moves a face of, for [`moved_skin_lost`]. The piece is the region of material the moved face
 /// bounds, and its outer skin the source faces of that region whose other side is the region
@@ -729,7 +727,6 @@ pub(super) fn moved_skin_lost(result: &Brep, skin: &BTreeMap<FaceId, bool>) -> R
     Ok(!skin.is_empty() && !faces.is_empty() && faces.iter().all(|f| skin.get(f) == Some(&false)))
 }
 
->>>>>>> nguyenhien
 /// Computes the exact integer winding number `W(R)` of every region of `result` from
 /// `infinite_region` (`W = 0`) using each face's carried [`ids::OFFSET_VOID_ORIENT`] tag, and
 /// returns the regions with `W(R) > 0` (material).

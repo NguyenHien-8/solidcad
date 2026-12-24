@@ -431,8 +431,6 @@ fn damaged_box() -> Session {
     Session::new(doc)
 }
 
-<<<<<<< HEAD
-=======
 /// T-3005: a lone flat sheet (a 10 x 10 mm square of two facets) is refused as open, but Repair
 /// mesh cannot close it either, so the refusal does not send the user to that option: it is
 /// refused unchanged, and the repair on is refused too.
@@ -459,7 +457,6 @@ fn an_open_sheet_the_repair_cannot_close_gets_no_repair_hint() {
     assert!(s.execute("mesh.convert", &json!({"body": "Sheet", "repair": true})).is_err(), "the repair leaves the sheet open");
 }
 
->>>>>>> nguyenhien
 /// The `repair` field the Convert Mesh feature is saved with, if any.
 fn saved_repair(s: &Session) -> Option<serde_json::Value> {
     let feature = s.doc.features.iter().find(|f| matches!(&f.kind, FeatureKind::MeshConvert { .. })).unwrap();
@@ -511,8 +508,6 @@ fn repair_mesh_first_converts_a_damaged_mesh_that_is_refused_without_it() {
     assert!(s.model.state().body("Mesh").unwrap().body.is_mesh());
 }
 
-<<<<<<< HEAD
-=======
 /// T-3005: an open mesh refused with Repair mesh first off names that option, by either method,
 /// since it is what closes the mesh and drops repeated facets; the refusal itself is kept. With the option on
 /// the same mesh converts, so the hint points at a step that works.
@@ -544,7 +539,6 @@ fn an_open_mesh_refused_for_its_tolerance_does_not_name_repair_mesh_first() {
     }
 }
 
->>>>>>> nguyenhien
 /// Repair mesh first and the Reconstruct method together: the damaged box is repaired, then
 /// rebuilt on its six planes, and both options are saved and replay after a cold reopen.
 #[test]
@@ -676,8 +670,6 @@ fn convert_without_body_or_selection_is_refused() {
     assert!(s.model.state().body("Mesh").unwrap().body.is_mesh());
 }
 
-<<<<<<< HEAD
-=======
 /// #34127: Convert Mesh on a body that is not a mesh names it and what it is, and changes
 /// nothing: a body it has already converted (which keeps the mesh body's name), a solid, a
 /// surface, and a full turn of a closed profile, which closes and is still a surface. Reduce Mesh
@@ -713,7 +705,6 @@ fn convert_of_a_body_that_is_not_a_mesh_names_it_and_what_it_is() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn an_explicit_body_wins_over_the_selection() {
     let mut s = imported_box();
@@ -796,11 +787,7 @@ fn stl_export_is_closed_where_faces_meet() {
     for name in ["BoxFillet", "CylHole"] {
         let body = &state.bodies.iter().find(|b| b.name == name).unwrap().body;
         let expected = solidcraft_kernel::measure(body).unwrap().volume;
-<<<<<<< HEAD
-        for format in [solidcraft_io::Format::StlBinary, solidcraft_io::Format::StlAscii] {
-=======
         for format in [solidcraft_io::Format::STL_BINARY, solidcraft_io::Format::STL_ASCII] {
->>>>>>> nguyenhien
             let bytes = solidcraft_io::export(&state, &[name.to_string()], format, name).unwrap();
             let tris = solidcraft_io::read_stl(&bytes).unwrap();
             let key = |p: [f32; 3]| p.map(f32::to_bits);
@@ -816,11 +803,7 @@ fn stl_export_is_closed_where_faces_meet() {
             let p = |v: [f32; 3]| Vec3::new(v[0] as f64, v[1] as f64, v[2] as f64);
             let v: f64 = tris.iter().map(|t| p(t[0]).dot(p(t[1]).cross(p(t[2]))) / 6.0).sum();
             assert!((v - expected).abs() <= expected * 1e-3, "{name} {format:?}: STL volume {v}, body {expected}");
-<<<<<<< HEAD
-            let mf = solidcraft_io::export(&state, &[name.to_string()], solidcraft_io::Format::ThreeMf, name).unwrap();
-=======
             let mf = solidcraft_io::export(&state, &[name.to_string()], solidcraft_io::Format::THREE_MF, name).unwrap();
->>>>>>> nguyenhien
             let (objs, _) = solidcraft_io::read_3mf(&mf).unwrap();
             assert_eq!(tris.len(), objs.iter().map(|o| o.triangles.len()).sum::<usize>(), "{name} {format:?}: STL and 3MF triangles");
         }
@@ -1755,8 +1738,6 @@ fn open_names_the_design_a_lock_file_belongs_to() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-<<<<<<< HEAD
-=======
 /// #34300: opening the material library an OBJ export writes beside the mesh says what it is and
 /// that the `.obj` is the file to open, naming the one beside it, not to export STEP elsewhere.
 #[test]
@@ -1802,7 +1783,6 @@ fn open_points_a_material_library_at_its_obj() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
->>>>>>> nguyenhien
 /// #18465: a file of another CAD program (a zip as a `.f3d`, text as a `.x_t`) is not a design;
 /// Open says it does not open that kind of file, not what the design reader made of it. A design
 /// under its own extension keeps the reader's words, and a design under an odd name still opens.
@@ -1947,8 +1927,6 @@ fn automatic_cut_names_convert_mesh_when_the_only_solid_is_hidden() {
     assert!(error.contains("Mesh is a mesh body") && error.contains("Convert Mesh"), "{error}");
 }
 
-<<<<<<< HEAD
-=======
 /// #33717: a cut that names no body cuts sheet metal and leaves the mesh body beside it alone,
 /// shown or hidden. The sheet is 20 x 20 x 2.5 mm (1000 mm³) from x = 20; a cut over x 5..30,
 /// y 5..15 meets the mesh and takes 10 x 10 x 2.5 = 250 mm³ of the sheet, and a 4 mm hole takes
@@ -2065,7 +2043,6 @@ fn automatic_cut_that_meets_only_the_mesh_says_it_needs_a_solid() {
     assert!(warning.contains(&format!("comes near a mesh, which it leaves alone: {mesh} is a mesh body")), "{reply}");
 }
 
->>>>>>> nguyenhien
 /// A cut that names a mesh body is refused with the way out: Convert Mesh (#615).
 #[test]
 fn cut_naming_a_mesh_is_refused_naming_convert_mesh() {
@@ -2172,8 +2149,6 @@ fn a_hole_on_a_mesh_body_is_refused_naming_convert_mesh() {
     let error = s.execute("solid.hole", &json!({"diameter": "4 mm", "depth": "5 mm", "position": [5, 10, 30]})).unwrap_err().to_string();
     assert!(error.contains("`Mesh` is a mesh body") && error.contains("Convert Mesh"), "{error}");
 }
-<<<<<<< HEAD
-=======
 
 /// #33734: Transform Face on a mesh body names it and Convert Mesh, with the body given or not,
 /// rather than blame the picked point. A pick that misses a solid's faces still says so.
@@ -2193,4 +2168,3 @@ fn transform_face_on_a_mesh_body_is_refused_naming_convert_mesh() {
     assert!(error.contains("the picked point is not on a body face"), "{error}");
     assert_eq!(s.doc.to_json(), before);
 }
->>>>>>> nguyenhien

@@ -28,8 +28,6 @@ pub(crate) trait WebPainter {
         capture: Vec<ScreenshotCallback>,
     ) -> Result<(), JsValue>;
 
-<<<<<<< HEAD
-=======
     /// Makes the canvas transparent where egui paints nothing or clears it, so that what is
     /// behind the canvas shows, or makes it opaque again.
     ///
@@ -37,7 +35,6 @@ pub(crate) trait WebPainter {
     /// canvas is always transparent, so the default does nothing.
     fn set_transparent(&mut self, _transparent: bool) {}
 
->>>>>>> nguyenhien
     /// Destroy all resources.
     fn destroy(&mut self);
 }

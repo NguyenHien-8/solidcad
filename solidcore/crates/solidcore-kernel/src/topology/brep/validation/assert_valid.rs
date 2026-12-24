@@ -501,11 +501,7 @@ pub fn check_brep_local(
         }
     }
     let mut reports = AssertArray::new();
-<<<<<<< HEAD
-    let index = base::Index::new(b);
-=======
     let index = base::Index::for_local(b, &face_list, &edge_list, &vertex_list);
->>>>>>> nguyenhien
     let mut cx = Cx {
         rep: Rep {
             array: Some(&mut reports),
@@ -517,10 +513,7 @@ pub fn check_brep_local(
         index,
         edge_sets: edge::EdgeSets::default(),
         net_gaps: NetGapCache::default(),
-<<<<<<< HEAD
-=======
         face_surfaces: FaceSurfaceCache::default(),
->>>>>>> nguyenhien
     };
     // the tolerance pass on the edges' uses, where the whole check runs it: before the walk
     let mut ok = brep::edge_tolerances(k, b, &mut cx, &edge_list)?;
@@ -586,10 +579,7 @@ pub(crate) fn edges_read_in_radial_order(
         index,
         edge_sets: edge::EdgeSets::default(),
         net_gaps: NetGapCache::default(),
-<<<<<<< HEAD
-=======
         face_surfaces: FaceSurfaceCache::default(),
->>>>>>> nguyenhien
     };
     let mut ok = true;
     for &e in edges {
@@ -964,10 +954,7 @@ fn assert_valid_with(
         index,
         edge_sets: edge::EdgeSets::default(),
         net_gaps: NetGapCache::default(),
-<<<<<<< HEAD
-=======
         face_surfaces: FaceSurfaceCache::default(),
->>>>>>> nguyenhien
     };
     brep::brep(k, b, &mut cx, walk, pointers)
 }
@@ -1087,22 +1074,15 @@ pub fn curve_assert_valid(
 /// exact procedural definitions `S` need not be solved when the net triangle inequality
 /// already bounds the check.
 ///
-<<<<<<< HEAD
-/// `certified_vertex_face` holds exact single-point proofs (`|V - N(uv)| + bound`).
-=======
 /// `certified_vertex_face` holds exact single-point proofs (`|V - N(uv)| + bound`) keyed per
 /// vertex use so one use's certificate never masks another use's cached or uncached gap on
 /// the same `(vertex, face)`.
->>>>>>> nguyenhien
 /// `sampled_edge_face` holds sampled measurements over the same 20 sample parameters as
 /// `GapFunction::crv_srf_gap`, bounded per sample via `N` + `bound` — it is NOT a full-span
 /// curve-to-surface certificate (`docs/validity-and-tolerances.md` §10).
 #[derive(Default)]
 pub(super) struct NetGapCache {
     pub(super) sampled_edge_face: BTreeMap<crate::topology::EdgeuseId, f64>,
-<<<<<<< HEAD
-    pub(super) certified_vertex_face: BTreeMap<(crate::topology::VertexId, FaceId), f64>,
-=======
     pub(super) certified_vertex_face: BTreeMap<crate::topology::VertexuseId, f64>,
     pub(super) certified_vertex_edge:
         BTreeMap<(crate::topology::VertexId, crate::topology::EdgeId), f64>,
@@ -1159,7 +1139,6 @@ impl FaceSurfaceCache {
         self.entries.insert(f, val);
         Ok(Some(val))
     }
->>>>>>> nguyenhien
 }
 
 /// The state of one `AssertValid` run: the reports, the requested level, the geometry
@@ -1173,10 +1152,7 @@ struct Cx<'a> {
     index: base::Index,
     edge_sets: edge::EdgeSets,
     net_gaps: NetGapCache,
-<<<<<<< HEAD
-=======
     face_surfaces: FaceSurfaceCache,
->>>>>>> nguyenhien
 }
 
 impl Cx<'_> {
@@ -1206,17 +1182,6 @@ fn uv_trim_reporter(edge_use: crate::topology::EdgeuseId) -> ObjectKey {
 }
 
 impl BrepCheck {
-<<<<<<< HEAD
-    /// Locate a sole tight-but-nonzero UV spline radius refusal in the same B-rep
-    /// this check inspected. Return the edge of that trim, not an arena index
-    /// from the diagnostic text. Other findings are left unnamed.
-    #[must_use]
-    pub fn tight_uv_trim_edge(&self, brep: &Brep) -> Option<crate::topology::EdgeId> {
-        if !self.pointers.is_passed() || self.assert_valid.is_none() || self.failure_count() != 1 {
-            return None;
-        }
-        let failure = self.failures().next()?;
-=======
     /// Locate a tight-but-nonzero UV spline radius refusal in the same B-rep this
     /// check inspected. Return the edge of that trim, not an arena index from the
     /// diagnostic text. An edge's trims on its two faces draw one curve, so both may
@@ -1242,7 +1207,6 @@ impl BrepCheck {
         failure: &AssertReport,
         brep: &Brep,
     ) -> Option<crate::topology::EdgeId> {
->>>>>>> nguyenhien
         if failure.test_index != 13
             || obj_type_string(failure.reporting_type) != "SmBSplineCurve"
             || failure.name != "Bad CurveCusp"
@@ -2283,8 +2247,6 @@ mod tests {
             assert_eq!(edge_of_report_key(&b, key), None, "{key:?}");
         }
     }
-<<<<<<< HEAD
-=======
 
     /// Step 6 validation fast paths (planar Test 12, planar vertexuse Test 5, lazy `edge_ends`,
     /// borrowed UV-trim length, `FaceSurfaceCache`, skip `is_tangent_sector`, certified polyline
@@ -2600,5 +2562,4 @@ mod tests {
         assert_eq!(fast.lines(), full.lines());
         assert_eq!(fast.reports.len(), full.reports.len());
     }
->>>>>>> nguyenhien
 }

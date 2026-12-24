@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-//! Control-net edits: Rebuild Surface (`surface.rebuild`), the B-spline faces of one body refitted
-//! to a degree and a number of spans along u and v (`kernel::nets::edit_nets`). The body keeps its
-//! name, its faces, edges and their names; the edit is one feature and one undo step.
-=======
 //! Control-net features: Rebuild Surface (`surface.rebuild`), the B-spline faces of one body
 //! refitted to a degree and a number of spans along u and v (`kernel::nets::edit_nets`), the body
 //! keeping its name, its faces, edges and their names; and Surface from Net (`surface.from_net`),
@@ -13,7 +8,6 @@
 //! out can be given back. The handler reads and cross-checks the net and keeps it as given: the
 //! kernel makes the record spline (clamping by knot insertion, weighted products), and the reply reads back
 //! what was built.
->>>>>>> nguyenhien
 //!
 //! The feature's own evaluation is the one edit: a refusal is the feature's error, which leaves the
 //! design as it was and says why (the kernel's message and its stable code), and the reply carries
@@ -25,20 +19,6 @@
 //! component is active. Which body a point picks is decided where the bodies are shown, among the
 //! shown ones, as Control Net Analysis decides it.
 
-<<<<<<< HEAD
-use serde_json::Value;
-use solidcraft_doc::{BodyName, FacePick, FeatureKind, NetContinuity, NetCounts};
-use solidcraft_kernel::api::record::Vec3;
-
-use super::CommandSpec;
-use super::features::{add_feature, built_length, in_design_units};
-use crate::kernel::nets::NetShape;
-use crate::params::{bad, expr, expr_problem};
-use crate::schema::control_net::{Uv, body_name};
-use crate::schema::net_edits::{
-    BODY, CONTINUITY, DEGREE, FACES, MAX_DEGREE, MAX_POINTS, RebuildContinuity, RebuildFace, RebuildParams, RebuildResult, RebuiltEdge, RebuiltFace,
-    RebuiltNet, SPANS, TOLERANCE, counts_fit, net_continuity, net_counts, rebuild_faces, tolerance_in_range,
-=======
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -54,34 +34,11 @@ use crate::schema::net_edits::{
     BODY, CONTINUITY, DEGREE, FACES, FromNetParams, FromNetResult, MAX_DEGREE, MAX_POINTS, NetCreaseReply, RebuildContinuity, RebuildFace,
     RebuildParams, RebuildResult, RebuiltEdge, RebuiltFace, RebuiltNet, SPANS, TOLERANCE, counts_fit, given_net, net_continuity, net_counts,
     rebuild_faces, tolerance_in_range,
->>>>>>> nguyenhien
 };
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{EngineError, Result, Session};
 
 const REBUILD_CONTRACT: TypedContract<RebuildParams> = TypedContract::new();
-<<<<<<< HEAD
-
-pub static COMMANDS: &[CommandSpec] = &[CommandSpec::new("surface.rebuild", "Rebuild Surface", crate::checked!("surface.rebuild", rebuild))
-    .begins_edit()
-    .icon("surface_fair")
-    .contract(&REBUILD_CONTRACT)
-    .output(output_schema_for::<RebuildResult>)
-    .params(
-        "faces: [[x,y,z] a point on a face | {\"name\": face name from model.faces}] (1…4096, all on one body); \
-         body?: name (narrows the picks to its faces); degree: {u, v} (1…16 each); spans: {u, v} (at least 1 each, \
-         spans plus degree at most 4096 each way); tolerance: a length, a bare number in the design's unit (0 < t <= 100 mm; \
-         inspect.control_net_check's presets: print 0.2 mm, machine 0.05 mm); continuity?: keep (default: an edge that was \
-         tangent or curvature continuous stays so) | g0 (position only); name?. Refits each picked untrimmed B-spline \
-         face to the degree and spans asked for, keeping the body's faces and edges, and refuses where the kernel \
-         cannot certify the refit within the tolerance (code past_tolerance), a neighbour that is not rebuilt \
-         cannot keep the edge (held_edge), the face is trimmed, rational or no spline (trimmed, rational, \
-         not_spline). → the feature's result, plus body, tolerance_mm, faces [{face, face_name, before {degree {u,v}, \
-         count {u,v}}, after {…}, bound_mm, area_mm2_before, area_mm2_after}] and edges [{edge, kind: \
-         free|seam|inner|followed|held, moved_at_most_mm, angle_after_deg (largest normal angle after across its two \
-         uses, a closed face's seam included; null for a free edge)}]",
-    )];
-=======
 const FROM_NET_CONTRACT: TypedContract<FromNetParams> = TypedContract::new();
 
 pub static COMMANDS: &[CommandSpec] = &[
@@ -129,7 +86,6 @@ pub static COMMANDS: &[CommandSpec] = &[
          uses, a closed face's seam included; null for a free edge)}]",
         )),
 ];
->>>>>>> nguyenhien
 
 /// A net's degree and count for the reply.
 fn net(shape: NetShape) -> RebuiltNet {
@@ -293,8 +249,6 @@ fn rebuild(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(out)
 }
 
-<<<<<<< HEAD
-=======
 /// `surface.from_net`: a new sheet of one face on the net given. The net is kept as given (in the
 /// active component's frame: a `world` net is taken into it as any new feature's geometry is, a
 /// `component` net is already there); the feature's own evaluation is the one sheet made, and
@@ -363,7 +317,6 @@ fn from_net(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(out)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[path = "net_edits_tests.rs"]
 mod tests;

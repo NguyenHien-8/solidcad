@@ -220,10 +220,7 @@ pub(super) fn publish(ui: &Ui, response: &Response, kind: egui::Role) {
 }
 
 /// Aligned label/control row, 28 pt. Tokens: `control_height, form_label_width, font_label, dialog_label, space_8`.
-<<<<<<< HEAD
-=======
 #[crate::plugin]
->>>>>>> nguyenhien
 pub fn row<R>(ui: &mut Ui, text: &str, control: impl FnOnce(&mut Ui) -> R) -> R {
     sized_row(ui, text, row_height(), control)
 }
@@ -367,8 +364,6 @@ pub fn text_row(ui: &mut Ui, label: &str, value: &mut String, hint: &str) -> (bo
     row(ui, label, |ui| super::text_field(ui, value, hint))
 }
 
-<<<<<<< HEAD
-=======
 /// Labelled [`super::date_field`]: a date typed, or picked from the calendar under it. Returns the
 /// day picked this frame. Tokens: `row, field`; the calendar's.
 pub fn date_row(
@@ -382,7 +377,6 @@ pub fn date_row(
     row(ui, label, |ui| super::date_field(ui, value, key, selected, today))
 }
 
->>>>>>> nguyenhien
 /// Indexed choice row with the caller's unchanged dropdown ID. Tokens: `row, dropdown`.
 pub fn choice_row(ui: &mut Ui, label: &str, id: &str, selected: &mut usize, options: &[&str]) -> Response {
     row(ui, label, |ui| super::dropdown(ui, id, selected, options))
@@ -648,11 +642,8 @@ fn paint_section_heading(ui: &Ui, title: &str, rect: egui::Rect) {
     solidcraft_ui_registry::publish_rect(&format!("dialog:heading:{title}"), rect);
 }
 
-<<<<<<< HEAD
-=======
 /// A titled group that folds open and shut, as in the built-in dialogs.
 #[crate::plugin]
->>>>>>> nguyenhien
 pub fn section<R>(ui: &mut Ui, id: impl egui::AsIdSalt, title: &str, default_open: bool, add: impl FnOnce(&mut Ui) -> R) -> Option<R> {
     section_count(ui, id, title, default_open, None::<usize>, add)
 }
@@ -1198,11 +1189,8 @@ pub fn text_lines(ui: &mut Ui, id: &str, text: &str) {
 }
 
 /// Read-only text variants retain their original wrapping, allocation and scenario identities.
-<<<<<<< HEAD
-=======
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
->>>>>>> nguyenhien
 pub enum Text<'a> {
     Hint(&'a str),
     Note(&'a str),
@@ -1248,11 +1236,8 @@ enum CellTooltip<'a> {
     Exact(&'a str),
 }
 
-<<<<<<< HEAD
-=======
 /// Read-only text in one of the kit's styles: a note wraps to the width it has, a heading heads a group.
 #[crate::plugin]
->>>>>>> nguyenhien
 pub fn text(ui: &mut Ui, text: &str, style: Text<'_>) -> Response {
     text_impl(ui, text, style, CellTooltip::Own)
 }
@@ -1402,8 +1387,6 @@ fn text_impl(ui: &mut Ui, text: &str, style: Text<'_>, hover_tooltip: CellToolti
     }
     response
 }
-<<<<<<< HEAD
-=======
 
 /// Its children, one under the other.
 #[crate::plugin]
@@ -1434,4 +1417,3 @@ pub fn image(ui: &mut Ui, source: &str, alt: &str) -> Response {
         None => text(ui, alt, Text::Hint(source)),
     }
 }
->>>>>>> nguyenhien

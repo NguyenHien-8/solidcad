@@ -152,8 +152,6 @@ pub enum WeldNotice {
         joint: usize,
         part: String,
     },
-<<<<<<< HEAD
-=======
     /// The weld's beads run into the part named `part`, one the weld does not join (#24180 W60):
     /// they share `volume` mm³ of material, in the box from `from` to `to`, the stretch of the
     /// weld that clashes, around `at` ([`clashes`]).
@@ -164,7 +162,6 @@ pub enum WeldNotice {
         to: [f64; 3],
         at: [f64; 3],
     },
->>>>>>> nguyenhien
     /// The weld asks for its passes, which are shown on straight grooves, straight fillets and
     /// fillet rings only for now.
     PassesNotShown,
@@ -195,8 +192,6 @@ pub enum WeldNotice {
     /// spot, plug, stud or surfacing weld has no length to lay them along, and a tack weld is laid
     /// out by its own length and pitch or count.
     SpansNotShown,
-<<<<<<< HEAD
-=======
     /// A spot weld's spots do not all go through the same sheets (#24180 W49): spot `spot`
     /// (1-based, in the order picked) goes through `sheets`, spot `first_spot`, the first that joins
     /// a stack, through `first`, each by its part's name, top sheet first. A stack of two is 2T, of three 3T. Every spot builds
@@ -214,7 +209,6 @@ pub enum WeldNotice {
         value: f64,
         passes: f64,
     },
->>>>>>> nguyenhien
     /// The weld saves a From/To ([`crate::weld::WeldSettings::extent`]), which fillet, butt, edge
     /// and seam welds along one straight run or one edge build for now: it is built whole.
     ExtentNotShown,
@@ -672,11 +666,6 @@ impl std::fmt::Display for WeldNotice {
                 }
             },
             Self::PlugGap { gap } => write!(f, "the part below the plug weld lies {gap:.2} mm under the hole: the gap is not filled"),
-<<<<<<< HEAD
-            Self::HoleUnderToe { joint, part } => {
-                write!(f, "a hole lies under a toe of joint {joint}'s bead in {part}, without crossing the joint: the bead is built over it")
-            }
-=======
             Self::StackDiffers { spot, sheets, first_spot, first } => write!(
                 f,
                 "spot {spot} goes through {} sheets ({}), spot {first_spot} through {} ({})",
@@ -691,7 +680,6 @@ impl std::fmt::Display for WeldNotice {
             Self::Clash { part, volume, at: [x, y, z], .. } => {
                 write!(f, "the bead runs into {part}, a part this weld does not join: {volume:.2} mm³ of it, around [{x:.2}, {y:.2}, {z:.2}]")
             }
->>>>>>> nguyenhien
             Self::PassesNotShown => write!(f, "the weld's passes are drawn on straight grooves only for now"),
             Self::FitUp { part, projection, notice } => {
                 let (sheet, what) = match notice {
@@ -715,8 +703,6 @@ impl std::fmt::Display for WeldNotice {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Which distance of a row of spots ([`WeldNotice::SpotRow`]) is under ISO 14373's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpotRowRule {
@@ -728,7 +714,6 @@ pub enum SpotRowRule {
     Spacing,
 }
 
->>>>>>> nguyenhien
 /// A notice as the user is told it ([`WeldNotice::told`]): a stable code the panel words, and the
 /// numbers its words take, by name.
 #[derive(Debug, Clone, PartialEq)]
@@ -768,8 +753,6 @@ impl WeldNotice {
             WeldNotice::HoleUnderToe { joint, part } => {
                 Some(Told { code: "hole_under_toe", values: vec![("joint", *joint as f64)], words: vec![("part", part.clone())] })
             }
-<<<<<<< HEAD
-=======
             WeldNotice::Clash { part, volume, at: [x, y, z], .. } => {
                 Some(Told { code: "clash", values: vec![("volume", *volume), ("x", *x), ("y", *y), ("z", *z)], words: vec![("part", part.clone())] })
             }
@@ -792,7 +775,6 @@ impl WeldNotice {
                 values: vec![("value", *value), ("passes", *passes)],
                 words: vec![("source", ISO_14373.to_owned())],
             }),
->>>>>>> nguyenhien
             WeldNotice::JointsLost { count, why } => {
                 Some(Told { code: "joints_lost", values: vec![("count", *count as f64)], words: vec![("why", why.clone())] })
             }
@@ -977,10 +959,7 @@ fn build(settings: &WeldSettings, parts: &[(&str, &Body)]) -> Result<(BuiltWeld,
 /// [`build`], for an open weld editor's `task`: the joints [`curved::chosen`] gives the curved bead
 /// builder are built by it, and with `curved` every joint it can take at all (tests). A fillet's beads are kept out of the parts
 /// ([`out_of_parts`]) and, with `merge_crossing`, those that cross are one ([`crossings_joined`]).
-<<<<<<< HEAD
-=======
 /// A part the finished beads still run into is told ([`clashes`]).
->>>>>>> nguyenhien
 fn build_with(settings: &WeldSettings, parts: &[(&str, &Body)], task: Option<&WeldTask>, curved: bool) -> Result<(BuiltWeld, Option<WeldPick>)> {
     let (mut built, start) = build_any(settings, parts, task, curved)?;
     if settings.weld_type == "fillet" {
@@ -992,11 +971,6 @@ fn build_with(settings: &WeldSettings, parts: &[(&str, &Body)], task: Option<&We
             built.bodies = crossings_joined(built.bodies);
         }
     }
-<<<<<<< HEAD
-    Ok((built, start))
-}
-
-=======
     // (a weld put together from builds of its own is checked as one, each part told once)
     built.notices.retain(|n| !matches!(n, WeldNotice::Clash { .. }));
     let clashing = clashes(settings, &built.bodies, parts);
@@ -1037,7 +1011,6 @@ fn clashes(settings: &WeldSettings, beads: &[Body], parts: &[(&str, &Body)]) -> 
     found
 }
 
->>>>>>> nguyenhien
 /// How much of a bead (a share of its volume) may lie inside a part before that part is cut out
 /// of it ([`out_of_parts`]): a bead only touches the parts it lies on, and a curved one's fitted
 /// faces may dip a hair into them.
@@ -3897,11 +3870,7 @@ fn spot_stand_in(s: &WeldSettings, parts: &[(&str, &Body)]) -> Option<Vec<Body>>
     if !matches!(heat(s), Ok(Heat::Resistance)) {
         return None;
     }
-<<<<<<< HEAD
-    let (_, top, places) = spot_places(s, parts).ok()?;
-=======
     let (_, top, places, _) = spot_places(s, parts).ok()?;
->>>>>>> nguyenhien
     let d = size(s, "d").ok()?;
     // the spots left out are not shown (pg2-4)
     let skipped = left_out(s);
@@ -4786,8 +4755,6 @@ fn fillet_size(s: &WeldSettings) -> Result<FilletSize> {
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Size a fillet given by its throat by the equal leg that keeps that throat, so its bead stays
 /// the same: AWS A2.4 calls a fillet out by its leg (#24180 W42). The leg is worked out at the
 /// joint's own angle, on every side and joint the weld is laid, and with its own face. The other
@@ -4860,7 +4827,6 @@ fn fillet_angles(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<Vec<[f64; 
     Ok(angles)
 }
 
->>>>>>> nguyenhien
 /// A fillet's face, its height `h` (else [`FACE_HEIGHT`]); the first half's where it has two
 /// ([`fillet_faces`]).
 fn fillet_face(s: &WeldSettings) -> FilletFace {
@@ -8299,8 +8265,6 @@ fn resistance_spot_site(sheets: &[&Body], face: usize, at: [f64; 3], d: f64) -> 
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The notices of the spots whose stack, the parts named in `orders` (each spot's number and its
 /// parts, top sheet first), is not that of the first spot there (#24180 W49). A spot that joins
 /// nothing, or is left out, is not in `orders`, so the first there need not be spot 1.
@@ -8317,7 +8281,6 @@ fn stack_differs(orders: &[(usize, Vec<usize>)], parts: &[(&str, &Body)]) -> Vec
         .collect()
 }
 
->>>>>>> nguyenhien
 /// `notice` (sheets by their place in `order`) as the weld's notice, naming the part.
 fn fit_up(notice: SpotNotice, projection: Option<usize>, order: &[usize], parts: &[(&str, &Body)]) -> WeldNotice {
     let sheet = match notice {
@@ -8327,11 +8290,6 @@ fn fit_up(notice: SpotNotice, projection: Option<usize>, order: &[usize], parts:
     WeldNotice::FitUp { part, projection, notice }
 }
 
-<<<<<<< HEAD
-/// A spot weld's picks in `point`, the top sheet (its index in `parts`), and its spots' places on
-/// it: each face and point (points picked, vertices or sketch points, replace the clicks).
-fn spot_places(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<(Vec<Picked>, usize, Vec<(usize, [f64; 3])>)> {
-=======
 /// How far a row's spots lie, for the checks against ISO 14373 ([`row_notices`]): from the
 /// edge's ends (none on a closed edge), from each other centre to centre (none for one spot),
 /// and in from the edge.
@@ -8468,7 +8426,6 @@ type SpotPlaces = (Vec<Picked>, usize, Vec<(usize, [f64; 3])>, Option<RowLayout>
 /// A spot weld's [`SpotPlaces`]: a row along an edge (W48), else points picked (vertices or
 /// sketch points) in place of the clicks, else the clicks.
 fn spot_places(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<SpotPlaces> {
->>>>>>> nguyenhien
     let points = picked(s, "point", parts)?;
     if points.iter().any(|p| p.edge) {
         return Err(WeldBuildRefusal::Picks("a spot is picked on a face or at a point, not on an edge"));
@@ -8483,10 +8440,6 @@ fn spot_places(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<SpotPlaces> 
         (None, None) => return Err(WeldBuildRefusal::Picks("a spot weld needs a place on the top sheet in `point`")),
     };
     let body = parts[top].1;
-<<<<<<< HEAD
-    // the places: points picked (vertices, sketch points) replace the clicks on the top sheet
-    let places: Vec<(usize, [f64; 3])> = if fixed.is_empty() {
-=======
     // the places: a row along an edge (W48), else points picked (vertices, sketch points) in place
     // of the clicks on the top sheet, else the clicks
     // a row is a spot weld with its inset o; one saved before rows with a `line` pick and no o
@@ -8497,7 +8450,6 @@ fn spot_places(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<SpotPlaces> 
         layout = Some(row);
         places
     } else if fixed.is_empty() {
->>>>>>> nguyenhien
         points.iter().filter(|p| p.part == top).map(|p| Ok((p.index, at(p)?))).collect::<Result<_>>()?
     } else {
         fixed
@@ -8516,29 +8468,18 @@ fn spot_places(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<SpotPlaces> 
             })
             .collect::<Result<_>>()?
     };
-<<<<<<< HEAD
-    Ok((points, top, places))
-=======
     Ok((points, top, places, layout))
->>>>>>> nguyenhien
 }
 
 fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
     let _span = solidcraft_profile::span("weld", "spot");
-<<<<<<< HEAD
-    let (points, top, places) = spot_places(s, parts)?;
-=======
     let (points, top, places, layout) = spot_places(s, parts)?;
->>>>>>> nguyenhien
     let area = picked(s, "area", parts)?;
     let body = parts[top].1;
     // the spots numbered in the order placed; the ones left out are not built (pg2-4)
     let skipped = left_out(s);
     let told = instances_told(&places.iter().map(|&(_, at)| [at, at]).collect::<Vec<_>>(), &skipped);
-<<<<<<< HEAD
-=======
     let numbers: Vec<usize> = (1..=places.len()).filter(|n| !skipped.iter().any(|&k| k as usize == *n)).collect();
->>>>>>> nguyenhien
     let places: Vec<(usize, [f64; 3])> = places.into_iter().zip(1u32..).filter(|(_, n)| !skipped.contains(n)).map(|(p, _)| p).collect();
     if places.is_empty() && told.is_some() {
         return Err(WeldBuildRefusal::Picks("every spot is left out: untick one in Instances to skip"));
@@ -8554,11 +8495,8 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
         return Err(SpotRefusal::RoundBar { radius }.into());
     }
     let mut built = BuiltWeld { bodies: Vec::new(), notices: Vec::new() };
-<<<<<<< HEAD
-=======
     // each spot's number and sheets, top sheet first, to tell a stack unlike the first spot's (W49)
     let mut orders: Vec<(usize, Vec<usize>)> = Vec::new();
->>>>>>> nguyenhien
     // where no weld through a stack can be built (one sheet alone, a curved sheet the stack does
     // not take), the spot is its mark on the sheet: a disc of its diameter
     let no_sheet_under = |face: usize, at: [f64; 3]| spot_stack(top, face, &named_sheets, at, parts).map_or(true, |sheets| sheets.len() < 2);
@@ -8567,13 +8505,9 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
     let mut alone = 0;
     match heat(s)? {
         Heat::Resistance => {
-<<<<<<< HEAD
-            for &(face, at) in &places {
-=======
             // the thinnest sheet of the first spot's stack, for a row's spacing
             let mut thinnest: Option<f64> = None;
             for (&(face, at), &number) in places.iter().zip(&numbers) {
->>>>>>> nguyenhien
                 // as found (W24) on flat sheets, else on curved ones; on sheets found (not picked),
                 // one apart past the second is not of the stack
                 let found = on_stack(top, face, &named_sheets, picked_below, at, parts, |sheets| {
@@ -8595,8 +8529,6 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
                     Err(e) => return Err(e),
                 };
                 let sheets: Vec<&Body> = order.iter().map(|&i| parts[i].1).collect();
-<<<<<<< HEAD
-=======
                 orders.push((number, order.clone()));
                 let stack = match &on {
                     SpotOn::Exact { site, .. } => &site.sheets,
@@ -8605,7 +8537,6 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
                 if thinnest.is_none() {
                     thinnest = stack.iter().map(|x| x.thickness).reduce(f64::min);
                 }
->>>>>>> nguyenhien
                 match on {
                     SpotOn::Exact { site, notices } => {
                         let style = spot_look(s).style().within(d, site.room);
@@ -8625,18 +8556,12 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
                     }
                 }
             }
-<<<<<<< HEAD
-        }
-        Heat::Fusion(shape) => {
-            for &(face, at) in &places {
-=======
             if let Some(row) = layout {
                 built.notices.extend(row_notices(row, d, thinnest));
             }
         }
         Heat::Fusion(shape) => {
             for (&(face, at), &number) in places.iter().zip(&numbers) {
->>>>>>> nguyenhien
                 let (site, order) = match on_stack(top, face, &named_sheets, picked_below, at, parts, |sheets| Ok(spot_site(sheets, 0, face, at, d)?))
                 {
                     Ok(found) => found,
@@ -8648,10 +8573,7 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
                     Err(e) => return Err(e),
                 };
                 let sheets: Vec<&Body> = order.iter().map(|&i| parts[i].1).collect();
-<<<<<<< HEAD
-=======
                 orders.push((number, order));
->>>>>>> nguyenhien
                 let thicknesses = site.sheets.iter().map(|x| x.thickness).collect();
                 let weld = FusionWeld { start: site.at, path: Vec::new(), normal: site.normal, thicknesses, width: d, shape, depth: FUSION_DEPTH };
                 let f = fusion_weld(&weld)?;
@@ -8689,10 +8611,7 @@ fn spot(s: &WeldSettings, parts: &[(&str, &Body)]) -> Result<BuiltWeld> {
     if built.bodies.is_empty() {
         return Err(WeldBuildRefusal::Picks("a spot weld needs a place on the top sheet in `point`"));
     }
-<<<<<<< HEAD
-=======
     built.notices.extend(stack_differs(&orders, parts));
->>>>>>> nguyenhien
     if alone > 0 {
         built.notices.push(WeldNotice::SpotJoinsNothing { count: alone });
     }

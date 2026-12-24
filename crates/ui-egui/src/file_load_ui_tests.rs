@@ -740,8 +740,6 @@ fn a_control_open_with_new_tab_lands_in_a_tab_of_its_own() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-<<<<<<< HEAD
-=======
 /// Picks two designs in one File > Open dialog, from the start tab `w` has, and waits until
 /// `open` designs with a file are open: the picked paths, and the open ones in tab order.
 fn pick_two_designs(w: &mut Win, dir: &std::path::Path, open: usize) -> (Vec<String>, Vec<String>) {
@@ -853,7 +851,6 @@ fn a_dropped_file_never_shows_the_dialog_for_several_files() {
     }
 }
 
->>>>>>> nguyenhien
 /// A control-channel (MCP) open is answered when the file is in, with the synchronous
 /// command's reply, and the window draws frames while it waits. Commands sent meanwhile wait.
 #[test]
@@ -2982,8 +2979,6 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
     let (faces_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "model.faces", "params": {"body": "Body1"}}));
     let (sketch_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "sketch.inspect", "params": {}}));
     let (joint_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "joint.inspect", "params": {}}));
-<<<<<<< HEAD
-=======
     let (timeline_inspect, _) =
         crate::control::ControlRequest::new("engine.execute", json!({"command": "timeline.inspect", "params": {"feature": 1}}));
     let (params_list, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "parameters.list", "params": {}}));
@@ -2992,7 +2987,6 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
     let (browser_find, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "browser.find", "params": {"text": "plate"}}));
     let (body_features, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "model.body_features", "params": {}}));
     let (model_threads, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "model.threads", "params": {}}));
->>>>>>> nguyenhien
     let (mutate_box, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "solid.box", "params": {}}));
     let (open_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "doc.open", "params": {"path": "a.sc"}}));
     let (plugin_cmd, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "acme.gear", "params": {}}));
@@ -3009,8 +3003,6 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
     assert!(crate::control_job::is_read_only_request(&faces_req));
     assert!(crate::control_job::is_read_only_request(&sketch_inspect));
     assert!(crate::control_job::is_read_only_request(&joint_inspect));
-<<<<<<< HEAD
-=======
     for req in [&timeline_inspect, &params_list, &material_inspect, &browser_find, &body_features, &model_threads] {
         assert!(crate::control_job::is_read_only_request(req));
         assert!(crate::control_job::reads_design_contents(req));
@@ -3021,7 +3013,6 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
         let (req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": cmd, "params": {}}));
         assert!(!crate::control_job::is_read_only_request(&req), "{cmd}");
     }
->>>>>>> nguyenhien
     assert!(!crate::control_job::is_read_only_request(&mutate_box));
     assert!(!crate::control_job::is_read_only_request(&open_req));
     // A plugin command may change the design: it waits for the load like any change.

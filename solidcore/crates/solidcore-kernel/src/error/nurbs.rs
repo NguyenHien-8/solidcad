@@ -19,11 +19,7 @@
 //! | [`NurbsFailure::DerivativeOrder`], [`NurbsFailure::NoDerivativeRows`] | `NL_MXD_ERR` (20) |
 //! | [`NurbsFailure::Geometry`]            | `NL_GEO_ERR` (17)               |
 //! | [`NurbsFailure::Index`], [`NurbsFailure::IndexOutOfRange`] | `NL_IND_ERR` (7) |
-<<<<<<< HEAD
-//! | [`NurbsFailure::Input`]               | `NL_INP_ERR` (14)               |
-=======
 //! | [`NurbsFailure::Input`], [`NurbsFailure::BentLinearTrajectory`] | `NL_INP_ERR` (14)               |
->>>>>>> nguyenhien
 //! | [`NurbsFailure::Knots`], [`NurbsFailure::KnotsDecrease`]  | `NL_KNT_ERR` (4) |
 //! | [`NurbsFailure::Memory`]              | `NL_MEM_ERR` (15)               |
 //! | [`NurbsFailure::NotConverged`]        | `NL_CON_ERR` (12)               |
@@ -104,11 +100,8 @@ pub enum NurbsFailure {
     },
     /// The input data is not valid.
     Input,
-<<<<<<< HEAD
-=======
     /// A degree-one sweep path that does not lie along a straight segment.
     BentLinearTrajectory,
->>>>>>> nguyenhien
     /// The knot vector is not valid here.
     Knots,
     /// The knot vector decreases at knot `index` (it is smaller than the knot before it).
@@ -543,10 +536,7 @@ impl BSplineFailure {
             | Self::ControlPointsShort { .. }
             | Self::CurvesNotCoplanar { .. }
             | Self::DegreeBelowCurrent { .. }
-<<<<<<< HEAD
-=======
             | Self::DegreeOutside { .. }
->>>>>>> nguyenhien
             | Self::DegreeTooLarge { .. }
             | Self::DegreeTooLowToReduce { .. }
             | Self::DerivativeCurvesMissing
@@ -584,12 +574,7 @@ impl BSplineFailure {
             | Self::NoFootWithinTolerance { .. }
             | Self::PointOffSurface { .. }
             | Self::SubdivisionCap { .. } => ErrorKind::NotWithinTolerance,
-<<<<<<< HEAD
-            Self::DegreeOutside { .. }
-            | Self::EndsApart { .. }
-=======
             Self::EndsApart { .. }
->>>>>>> nguyenhien
             | Self::EndsCoincide
             | Self::ExpansionChangesCounts
             | Self::Failed(_)
@@ -816,13 +801,10 @@ impl core::fmt::Display for BSplineFailure {
 }
 
 impl NurbsFailure {
-<<<<<<< HEAD
-=======
     /// The path requirement shared with callers that report this refusal.
     pub const BENT_LINEAR_TRAJECTORY_REASON: &str =
         "this sweep needs a straight path when following line segments. Round the corners or use a single line";
 
->>>>>>> nguyenhien
     /// The status the C++ reports for the failure (a comparison detail): the `Sm*`
     /// callers surface an NLib failure as `SER(SM_ERR)`; a B-spline method's failure
     /// has its own.
@@ -844,11 +826,7 @@ impl NurbsFailure {
             Self::DerivativeOrder { .. } | Self::NoDerivativeRows => 20,
             Self::Geometry => 17,
             Self::Index | Self::IndexOutOfRange { .. } => 7,
-<<<<<<< HEAD
-            Self::Input => 14,
-=======
             Self::Input | Self::BentLinearTrajectory => 14,
->>>>>>> nguyenhien
             Self::Knots | Self::KnotsDecrease { .. } => 4,
             Self::Memory => 15,
             Self::NotConverged => 12,
@@ -867,11 +845,6 @@ impl NurbsFailure {
     pub const fn kind(&self) -> ErrorKind {
         match self {
             Self::BSpline(b) => b.kind(),
-<<<<<<< HEAD
-            Self::NotConverged => ErrorKind::NotConverged,
-            Self::Parameter | Self::ParameterOutside { .. } => ErrorKind::OutsideDomain,
-            _ => ErrorKind::Failed,
-=======
             Self::BentLinearTrajectory
             | Self::CurveDefinition
             | Self::Degree
@@ -895,7 +868,6 @@ impl NurbsFailure {
             | Self::Memory
             | Self::Numerical
             | Self::LinearSolve(_) => ErrorKind::Failed,
->>>>>>> nguyenhien
         }
     }
 }
@@ -926,10 +898,7 @@ impl core::fmt::Display for NurbsFailure {
                 write!(f, "index {index} is out of range for {len} items")
             }
             Self::Input => f.write_str("the input data is not valid"),
-<<<<<<< HEAD
-=======
             Self::BentLinearTrajectory => f.write_str(Self::BENT_LINEAR_TRAJECTORY_REASON),
->>>>>>> nguyenhien
             Self::Knots => f.write_str("the knot vector is not valid here"),
             Self::KnotsDecrease { index } => {
                 write!(f, "the knot vector decreases at knot {index}")
@@ -1072,17 +1041,6 @@ mod tests {
     /// they are recorded with (#21871).
     #[test]
     fn b_spline_causes_have_their_class_whatever_their_status() {
-<<<<<<< HEAD
-        let cases = [
-            (
-                BSplineFailure::DegreeOutside {
-                    given: 9,
-                    min: 1,
-                    max: 3,
-                },
-                ErrorKind::Failed,
-            ),
-=======
         crate::error::tests::assert_reviewed_class(&[(
             NurbsFailure::BSpline(BSplineFailure::DegreeOutside {
                 given: 9,
@@ -1092,7 +1050,6 @@ mod tests {
             ErrorKind::InvalidInput,
         )]);
         let cases = [
->>>>>>> nguyenhien
             (BSplineFailure::EndsCoincide, ErrorKind::Failed),
             (BSplineFailure::ExpansionChangesCounts, ErrorKind::Failed),
             (BSplineFailure::Failed("x"), ErrorKind::Failed),

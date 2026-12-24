@@ -8,18 +8,11 @@ use solidcraft_ui_text::tr_by_id;
 
 /// The message ids of the common finishes, in the order the list shows them. Each message is the
 /// finish as it is written into the design (a colour or grade stays in the text).
-<<<<<<< HEAD
-const COMMON: [&str; 8] = [
-    "ui.finish.common.powder_coat_matt",
-    "ui.finish.common.powder_coat_gloss",
-    "ui.finish.common.zinc_plate",
-=======
 const COMMON: [&str; 9] = [
     "ui.finish.common.powder_coat_matt",
     "ui.finish.common.powder_coat_gloss",
     "ui.finish.common.zinc_plate",
     "ui.finish.common.galvanized",
->>>>>>> nguyenhien
     "ui.finish.common.anodized_clear",
     "ui.finish.common.anodized_black",
     "ui.finish.common.passivated",
@@ -90,8 +83,6 @@ mod tests {
         assert!(all.contains(&"Powder coat, RAL 9005, matt"), "a black powder coat is on the list");
     }
 
-<<<<<<< HEAD
-=======
     /// Steel for outdoor work is often hot-dip galvanized: the list offers it beside zinc plating,
     /// in English and in a language that translates it.
     #[test]
@@ -104,7 +95,6 @@ mod tests {
         assert_eq!(german.get(zinc + 1).map(String::as_str), Some("Feuerverzinkt"));
     }
 
->>>>>>> nguyenhien
     /// A pick stores the finish in reading order, as a catalog holds it, not as the window draws it
     /// (right-to-left lines are drawn in display order, as egui has no bidirectional layout): a
     /// design opened in another language, or printed, must read right. Hebrew and Arabic have the

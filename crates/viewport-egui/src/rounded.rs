@@ -16,15 +16,9 @@ pub fn clip_card(painter: &Painter, start: ShapeIdx, rect: Rect, radius: CornerR
         for (offset, entry) in shapes.iter().enumerate() {
             list.reset_shape(ShapeIdx(start.0 + offset));
             if let Shape::Callback(callback) = &entry.shape
-<<<<<<< HEAD
-                && delegate(&callback.callback).is_some()
-            {
-                let rounded = RoundedCallback { original: callback.callback.clone(), bands: bands.clone() };
-=======
                 && let Some(picture) = clipped_picture(&callback.callback)
             {
                 let rounded = RoundedCallback { picture, bands: bands.clone() };
->>>>>>> nguyenhien
                 list.add(entry.clip_rect, egui_wgpu::Callback::new_paint_callback(callback.rect, rounded).into());
                 continue;
             }
@@ -87,21 +81,6 @@ fn bands(rect: Rect, radius: CornerRadius, scale: f32) -> Vec<Rect> {
     result
 }
 
-<<<<<<< HEAD
-type Original = Arc<dyn std::any::Any + Send + Sync>;
-
-fn delegate(original: &Original) -> Option<&dyn CallbackTrait> {
-    let callback = original.downcast_ref::<egui_wgpu::Callback>()?;
-    if let Some(tile) = callback.downcast_ref::<crate::TileCallback>() {
-        Some(tile)
-    } else {
-        callback.downcast_ref::<crate::ProductHighlightCallback>().map(|callback| callback as &dyn CallbackTrait)
-    }
-}
-
-struct RoundedCallback {
-    original: Original,
-=======
 /// The tile or highlight picture `callback` draws: the GPU pictures a card clips as they are
 /// composed. Other callbacks are clipped like any shape.
 fn clipped_picture(callback: &Arc<dyn std::any::Any + Send + Sync>) -> Option<Arc<dyn CallbackTrait>> {
@@ -112,7 +91,6 @@ fn clipped_picture(callback: &Arc<dyn std::any::Any + Send + Sync>) -> Option<Ar
 
 struct RoundedCallback {
     picture: Arc<dyn CallbackTrait>,
->>>>>>> nguyenhien
     bands: Arc<[Rect]>,
 }
 
@@ -125,11 +103,7 @@ impl CallbackTrait for RoundedCallback {
         encoder: &mut wgpu::CommandEncoder,
         resources: &mut egui_wgpu::CallbackResources,
     ) -> Vec<wgpu::CommandBuffer> {
-<<<<<<< HEAD
-        delegate(&self.original).map(|callback| callback.prepare(device, queue, screen, encoder, resources)).unwrap_or_default()
-=======
         self.picture.prepare(device, queue, screen, encoder, resources)
->>>>>>> nguyenhien
     }
 
     fn finish_prepare(
@@ -139,19 +113,11 @@ impl CallbackTrait for RoundedCallback {
         encoder: &mut wgpu::CommandEncoder,
         resources: &mut egui_wgpu::CallbackResources,
     ) -> Vec<wgpu::CommandBuffer> {
-<<<<<<< HEAD
-        delegate(&self.original).map(|callback| callback.finish_prepare(device, queue, encoder, resources)).unwrap_or_default()
-    }
-
-    fn paint(&self, info: egui::PaintCallbackInfo, pass: &mut wgpu::RenderPass<'static>, resources: &egui_wgpu::CallbackResources) {
-        let Some(callback) = delegate(&self.original) else { return };
-=======
         self.picture.finish_prepare(device, queue, encoder, resources)
     }
 
     fn paint(&self, info: egui::PaintCallbackInfo, pass: &mut wgpu::RenderPass<'static>, resources: &egui_wgpu::CallbackResources) {
         let callback = &self.picture;
->>>>>>> nguyenhien
         for band in self.bands.iter() {
             let clip_rect = info.clip_rect.intersect(*band);
             if !clip_rect.is_positive() {

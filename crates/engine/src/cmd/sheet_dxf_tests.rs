@@ -2175,8 +2175,6 @@ fn a_sheet_with_press_in_hardware_exports_only_the_sheet_and_its_holes() {
     assert!(!with_step.is_empty());
     assert_eq!(with_step, plain_step);
 }
-<<<<<<< HEAD
-=======
 
 // FR-13: the relief a segment asks for at the junction after it (`segments[].relief`). The sheet's
 // surfaces are the definition: the relief is a cut of the sheet across the junction (a notch) or
@@ -2799,4 +2797,3 @@ fn a_relieved_split_edge_still_closes_its_outer_corner() {
         assert!(p.0.dist(q.0) < 1e-9 && p.1.dist(q.1) < 1e-9, "the corner moved: {p:?} vs {q:?}");
     }
 }
->>>>>>> nguyenhien

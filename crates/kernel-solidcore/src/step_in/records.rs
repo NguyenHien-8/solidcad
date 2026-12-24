@@ -69,17 +69,9 @@ pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usiz
     };
     let mut warnings = Vec::with_capacity(records.warnings.len());
     for w in &records.warnings {
-<<<<<<< HEAD
-        if records.native
-            && let Some((item, kind, faces, part, detail)) = decode_native_issue(w, &records.bodies)
-        {
-            warnings.push(detail.to_string());
-            report.issues.push(ImportIssue { kind, item: Some(item), part, paths: Vec::new(), faces, times: 1, detail: detail.to_string() });
-=======
         if let Some((item, kind, faces, part, detail)) = decode_issue(w, &records.bodies) {
             warnings.push(detail.to_string());
             report.issues.push(ImportIssue { kind, item, part, paths: Vec::new(), faces, times: 1, detail: detail.to_string() });
->>>>>>> nguyenhien
         } else {
             warnings.push(w.clone());
             report.issues.push(ImportIssue {
@@ -93,12 +85,9 @@ pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usiz
             });
         }
     }
-<<<<<<< HEAD
-=======
     // Why a body came in as surfaces, by the body's item, for the import's own list of them.
     let surfaced: HashMap<u64, String> =
         report.issues.iter().filter(|i| i.kind == IssueKind::ImportedAsSurfaces).filter_map(|i| Some((i.item?, i.detail.clone()))).collect();
->>>>>>> nguyenhien
     // Pass 1: build every distinct original body (`copy_of.is_none()`) in parallel.
     let native = records.native;
     let build_part = |r: &RecordBody| if native { native_part_of(r) } else { part_of(r) };
@@ -264,11 +253,7 @@ pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usiz
             instance: r.instance.clone(),
             closed: part.closed,
             file_faces: part.file_faces,
-<<<<<<< HEAD
-            refused: None,
-=======
             refused: surfaced.get(&item).cloned(),
->>>>>>> nguyenhien
             hidden: r.hidden,
             layer: None,
             material: None,
@@ -277,8 +262,6 @@ pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usiz
     if crate::watch::cancelled() {
         return Err(crate::watch::cancelled_error("import"));
     }
-<<<<<<< HEAD
-=======
     // A note that a body came in as surfaces was made before the body was: it goes when neither the
     // body nor a copy of it came in. Each issue has its warning at the same place.
     let came_in: std::collections::HashSet<u64> = records
@@ -295,7 +278,6 @@ pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usiz
     report.issues.retain(|_| !drop.next().is_some_and(|d| *d));
     let mut drop = untrue.iter();
     warnings.retain(|_| !drop.next().is_some_and(|d| *d));
->>>>>>> nguyenhien
     Ok(StepImport {
         tree: renumbered(&records.tree, &kept, &bodies),
         bodies,
@@ -426,11 +408,7 @@ pub fn records_from_bodies(root_name: &str, bodies: &[NativeRecordBody<'_>]) -> 
         for issue in &entry.issues {
             let detail =
                 if issue.detail.is_empty() { format!("solid '{}': {}", entry.name, issue_kind_tag(issue.kind)) } else { issue.detail.clone() };
-<<<<<<< HEAD
-            record_warnings.push(encode_native_issue(item, issue.kind, issue.faces, &detail));
-=======
             record_warnings.push(record_note(Some(item), "", issue.kind, issue.faces, &detail));
->>>>>>> nguyenhien
             imp_warnings.push(detail.clone());
             issues.push(ImportIssue {
                 kind: issue.kind,
@@ -442,11 +420,8 @@ pub fn records_from_bodies(root_name: &str, bodies: &[NativeRecordBody<'_>]) -> 
                 detail,
             });
         }
-<<<<<<< HEAD
-=======
         // As [`records_import`] reads it back from the note.
         let refused = issues.iter().rfind(|i| i.kind == IssueKind::ImportedAsSurfaces && i.item == Some(item)).map(|i| i.detail.clone());
->>>>>>> nguyenhien
         record_bodies.push(RecordBody {
             name: entry.name.clone(),
             path: path.clone(),
@@ -473,11 +448,7 @@ pub fn records_from_bodies(root_name: &str, bodies: &[NativeRecordBody<'_>]) -> 
             instance: None,
             closed: !sheet,
             file_faces: face_count,
-<<<<<<< HEAD
-            refused: None,
-=======
             refused,
->>>>>>> nguyenhien
             hidden: false,
             layer: None,
             material: None,
@@ -603,11 +574,8 @@ fn issue_kind_tag(kind: IssueKind) -> &'static str {
         IssueKind::FacesNotShown => "faces_not_shown",
         IssueKind::NeedsRepair => "needs_repair",
         IssueKind::Repaired => "repaired",
-<<<<<<< HEAD
-=======
         IssueKind::UnitAssumed => "unit_assumed",
         IssueKind::PositionUnitAssumed => "position_unit_assumed",
->>>>>>> nguyenhien
         IssueKind::File => "file",
     }
 }
@@ -622,27 +590,13 @@ fn parse_issue_kind_tag(tag: &str) -> Option<IssueKind> {
         "faces_not_shown" => Some(IssueKind::FacesNotShown),
         "needs_repair" => Some(IssueKind::NeedsRepair),
         "repaired" => Some(IssueKind::Repaired),
-<<<<<<< HEAD
-=======
         "unit_assumed" => Some(IssueKind::UnitAssumed),
         "position_unit_assumed" => Some(IssueKind::PositionUnitAssumed),
->>>>>>> nguyenhien
         "file" => Some(IssueKind::File),
         _ => None,
     }
 }
 
-<<<<<<< HEAD
-/// Encode a body-level [`ImportIssue`] into [`ImportRecords::warnings`] without changing the
-/// `.sc` JSON schema.
-fn encode_native_issue(item: u64, kind: IssueKind, faces: usize, detail: &str) -> String {
-    let tag = issue_kind_tag(kind);
-    if faces == 0 { format!("[body #{item}: {tag}] {detail}") } else { format!("[body #{item}: {tag}, {faces} faces] {detail}") }
-}
-
-/// Decode a body-level [`ImportIssue`] previously encoded by [`encode_native_issue`].
-fn decode_native_issue<'a>(warning: &'a str, bodies: &[RecordBody]) -> Option<(u64, IssueKind, usize, String, &'a str)> {
-=======
 /// A note for [`ImportRecords::warnings`] that the import's report reads back as an
 /// [`ImportIssue`] of `kind`, not as one more line about the file: about the body `item` (its
 /// place among the records' bodies, from 1), or with `None` about a file: the one called `file`,
@@ -670,7 +624,6 @@ fn decode_issue<'a>(warning: &'a str, bodies: &[RecordBody]) -> Option<(Option<u
         let (tag, detail) = rest.split_once("] ")?;
         return Some((None, parse_issue_kind_tag(tag)?, 0, file.to_string(), detail));
     }
->>>>>>> nguyenhien
     let rest = warning.strip_prefix("[body #")?;
     let (item_str, rest) = rest.split_once(": ")?;
     let item: u64 = item_str.parse().ok()?;
@@ -685,11 +638,7 @@ fn decode_issue<'a>(warning: &'a str, bodies: &[RecordBody]) -> Option<(Option<u
         None => (meta, 0),
     };
     let kind = parse_issue_kind_tag(tag)?;
-<<<<<<< HEAD
-    Some((item, kind, faces, body.name.clone(), detail))
-=======
     Some((Some(item), kind, faces, body.name.clone(), detail))
->>>>>>> nguyenhien
 }
 
 /// Where a record body left out would have been, as [`ImportIssue::paths`] (none outside any
@@ -741,10 +690,6 @@ fn native_part_of(r: &RecordBody) -> std::result::Result<Part, String> {
     // The stored list only. Inferring blend faces from this thread's rigor would be cached under
     // the records' digest and later served to a thread with the other rigor.
     let unchecked: Vec<usize> = r.unchecked_faces.iter().copied().filter(|f| *f < brep.faces.len()).collect();
-<<<<<<< HEAD
-    let body = crate::Body::from_record(brep.clone()).map_err(|e| e.to_string())?.with_unchecked_faces(unchecked);
-    let sheet = r.sheet || brep.regions.len() <= 1 || body.is_surface();
-=======
     let (brep, note) = crate::native::within_tolerance_limit(brep.clone());
     let sheet = r.sheet || brep.regions.len() <= 1;
     let body = crate::Body::from_record(brep).map_err(|e| e.to_string())?.with_unchecked_faces(unchecked);
@@ -753,7 +698,6 @@ fn native_part_of(r: &RecordBody) -> std::result::Result<Part, String> {
         None => body,
     };
     let sheet = sheet || body.is_surface();
->>>>>>> nguyenhien
     Ok(Part { body, closed: !sheet, file_faces: r.face_origin.len(), face_origin: r.face_origin.clone(), refused: None, split_edges: 0 })
 }
 
@@ -766,9 +710,6 @@ fn part_of(r: &RecordBody) -> std::result::Result<Part, String> {
     // A sheet is what its record is, whatever the file says: no bounded region but the
     // infinite one's.
     let sheet = r.sheet || brep.regions.len() <= 1;
-<<<<<<< HEAD
-    record_part(brep, &r.face_origin, sheet).map_err(|f| f.msg)
-=======
     let (brep, note) = crate::native::within_tolerance_limit(brep.clone());
     let mut part = record_part(&brep, &r.face_origin, sheet).map_err(|f| f.msg)?;
     if let Some(note) = note {
@@ -777,7 +718,6 @@ fn part_of(r: &RecordBody) -> std::result::Result<Part, String> {
     // A record with a closed region can have open shells beside it: the body is then a surface.
     let closed = part.closed && !part.body.is_surface();
     Ok(Part { closed, ..part })
->>>>>>> nguyenhien
 }
 
 /// The mesh body of a body kept as triangles, checked first: no more vertices and triangles than

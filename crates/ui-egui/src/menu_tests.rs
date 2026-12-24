@@ -2231,8 +2231,6 @@ fn view_ribbon_save_view_keeps_the_screen_camera() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn start_view_set_home_captures_the_screen_camera() {
     use solidcraft_viewport::UpAxis;
 
@@ -2274,7 +2272,6 @@ fn start_view_set_home_captures_the_screen_camera() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn named_views_save_restore_rename_and_delete() {
     let mut app = sample_app();
     act(&mut app, &Target::NamedViews, "New Named View");
@@ -4871,8 +4868,6 @@ fn show_hide_on_a_plane_row_tells_a_selected_namesake_apart() {
     act(&mut app, &Target::Plane { id: mids[0] }, "Show/Hide");
     assert!(!app.session.visibility.hidden_origin.iter().any(|n| n == "Upper"), "{:?}", app.session.visibility.hidden_origin);
 }
-<<<<<<< HEAD
-=======
 
 /// The menu row `label` of a component's Browser menu (in flyout `flyout`, if given): the key it
 /// shows, read from the open menu as `ui.menu` reports it.
@@ -4940,4 +4935,3 @@ fn a_rows_key_is_the_one_that_runs_it_where_the_view_is() {
     assert_eq!(display_for(&h.app, "solid.extrude"), None, "a key the preference keeps out of the sketch is not shown");
     assert_eq!(display_for(&h.app, "inspect.measure").as_deref(), Some("I"), "Measure's key works in a sketch too");
 }
->>>>>>> nguyenhien

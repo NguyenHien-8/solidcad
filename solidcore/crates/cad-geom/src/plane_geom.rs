@@ -26,12 +26,9 @@ pub trait PlaneGeom {
     fn dir_to_world(&self, d: Vec2) -> Vec3;
     /// The sketch point under `p`, projected along the normal.
     fn to_local(&self, p: Vec3) -> Vec2;
-<<<<<<< HEAD
-=======
     /// The sketch direction of space direction `d`, projected along the normal: its parts along
     /// the plane's two axes ([`dir_to_world`](Self::dir_to_world) the other way).
     fn dir_to_local(&self, d: Vec3) -> Vec2;
->>>>>>> nguyenhien
     /// Signed distance of `p` above the plane (along the normal).
     fn height(&self, p: Vec3) -> f64;
     /// Whether a planar face point and unit normal agree with this oriented plane.
@@ -90,13 +87,9 @@ impl PlaneGeom for Plane {
         crate::sketch::plane_dir_to_world(self, d)
     }
     fn to_local(&self, p: Vec3) -> Vec2 {
-<<<<<<< HEAD
-        let d = p - self.origin;
-=======
         self.dir_to_local(p - self.origin)
     }
     fn dir_to_local(&self, d: Vec3) -> Vec2 {
->>>>>>> nguyenhien
         Vec2::new(d.dot(self.x), d.dot(self.y))
     }
     fn height(&self, p: Vec3) -> f64 {
@@ -136,8 +129,6 @@ impl PlaneGeom for Plane {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// World points comparing a run across a sketch plane at a curve's tip and just in from it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EdgeRunProbes {
@@ -168,7 +159,6 @@ impl EdgeRunProbes {
     }
 }
 
->>>>>>> nguyenhien
 /// A flat face's outline from its exact edges: its outward normal, the points of its outline
 /// (corners, middles of straight edges), and its round edges as circles (the centre and a point
 /// on the rim). A disc or a ring has no points, only circles.
@@ -285,12 +275,8 @@ pub fn flush_gap(
 /// them reaches both sides of the plane or has a corner on it, else the height of the nearest
 /// corner. Pieces on opposite sides that never meet the plane are not a crossing. Returns the
 /// distance, the point on the plane and the point on the shape (the two are one where a triangle
-<<<<<<< HEAD
-/// crosses). `None` for no triangles or a corner that isn't finite.
-=======
 /// crosses). `None` for no triangles, a corner that isn't finite, or a point on the plane that
 /// isn't (corners near the largest double).
->>>>>>> nguyenhien
 pub fn gap_to_plane(
     point: Vec3,
     normal: Vec3,
@@ -311,9 +297,6 @@ pub fn gap_to_plane(
         let sides = [((a, ha), (b, hb)), ((b, hb), (c, hc)), ((c, hc), (a, ha))];
         for ((p, hp), (q, hq)) in sides {
             if crossing.is_none() && ((hp < 0.0 && hq > 0.0) || (hp > 0.0 && hq < 0.0)) {
-<<<<<<< HEAD
-                crossing = Some(p + (q - p) * (hp / (hp - hq)));
-=======
                 // Heights of opposite signs near the largest double can overflow their
                 // difference; halved, it can't.
                 let span = hp - hq;
@@ -323,22 +306,15 @@ pub fn gap_to_plane(
                     (hp * 0.5) / (hp * 0.5 - hq * 0.5)
                 };
                 crossing = Some(p + (q - p) * t);
->>>>>>> nguyenhien
             }
         }
     }
     let (h, v) = nearest?;
     if let Some(x) = crossing {
-<<<<<<< HEAD
-        return Some((0.0, x, x));
-    }
-    Some((h.abs(), v - normal * h, v))
-=======
         return x.is_finite().then_some((0.0, x, x));
     }
     let on_plane = v - normal * h;
     on_plane.is_finite().then_some((h.abs(), on_plane, v))
->>>>>>> nguyenhien
 }
 
 /// Whether two cutting planes, each a point on it and its unit normal, are one cut as stored: the
@@ -354,14 +330,10 @@ pub fn same_cut(a: (Vec3, Vec3), b: (Vec3, Vec3)) -> bool {
 /// The point of a shape given as points (its corners, or samples along it) farthest from a plane
 /// that runs on for ever (through `point`, facing the unit `normal`), on either side. Returns the
 /// distance, the point on the plane and the point on the shape. `None` for no points or one that
-<<<<<<< HEAD
-/// isn't finite.
-=======
 /// isn't finite, a distance past the largest double, or a point on the plane past it (a finite
 /// distance from a point near the largest double can still put its foot there). A point whose
 /// coordinates differ from the plane's point by more than the largest double still gives its
 /// distance where that is a double ([`height_above`]).
->>>>>>> nguyenhien
 pub fn farthest_from_plane(
     point: Vec3,
     normal: Vec3,
@@ -369,11 +341,7 @@ pub fn farthest_from_plane(
 ) -> Option<(f64, Vec3, Vec3)> {
     let mut farthest: Option<(f64, Vec3)> = None;
     for v in points {
-<<<<<<< HEAD
-        let h = (v - point).dot(normal);
-=======
         let h = height_above(point, normal, v);
->>>>>>> nguyenhien
         if !h.is_finite() {
             return None;
         }
@@ -381,9 +349,6 @@ pub fn farthest_from_plane(
             farthest = Some((h, v));
         }
     }
-<<<<<<< HEAD
-    farthest.map(|(h, v)| (h.abs(), v - normal * h, v))
-=======
     let (h, v) = farthest?;
     let on_plane = v - normal * h;
     on_plane.is_finite().then_some((h.abs(), on_plane, v))
@@ -403,7 +368,6 @@ fn height_above(point: Vec3, normal: Vec3, v: Vec3) -> f64 {
         + quarter(v.y, point.y) * normal.y
         + quarter(v.z, point.z) * normal.z;
     h * 4.0
->>>>>>> nguyenhien
 }
 
 /// [`farthest_from_plane`] of a surface inside the box `min`..`max` that reaches from level `low`
@@ -839,8 +803,6 @@ mod gap_to_plane_tests {
         assert!(
             farthest_from_plane(Vec3::ZERO, Vec3::Z, [Vec3::new(0.0, 0.0, f64::NAN)]).is_none()
         );
-<<<<<<< HEAD
-=======
         // coordinates the largest double apart along x, 1 apart along the normal y: 1 off
         let wide = farthest_from_plane(
             Vec3::new(-f64::MAX, 0.0, 0.0),
@@ -873,7 +835,6 @@ mod gap_to_plane_tests {
             )
             .is_none()
         );
->>>>>>> nguyenhien
         // A ball of radius 5 about (0, 0, -20), and one farther off than the search's step.
         for (centre, want) in [
             (Vec3::new(0.0, 0.0, -20.0), 25.0),
@@ -933,8 +894,6 @@ mod gap_to_plane_tests {
         assert_eq!(d, 0.0);
         assert_eq!(a, b);
         assert_eq!(a, Vec3::new(30.0, 40.0, 0.0));
-<<<<<<< HEAD
-=======
         // Heights near the largest double whose difference overflows still cross in the
         // middle, not at a corner.
         let big = Vec3::new(0.45 * f64::MAX, 0.45 * f64::MAX, 0.0);
@@ -942,7 +901,6 @@ mod gap_to_plane_tests {
         assert!(!(big.dot(tilted) - (-big).dot(tilted)).is_finite());
         let (d, a, _) = gap_to_plane(Vec3::ZERO, tilted, [[big, -big, -big]]).expect("gap");
         assert_eq!((d, a), (0.0, Vec3::ZERO));
->>>>>>> nguyenhien
         // A corner on the plane and the rest above it: touching.
         let touching = points([Vec3::new(1.0, 1.0, 0.0), Vec3::new(1.0, 1.0, 4.0)]);
         assert_eq!(
@@ -1018,8 +976,6 @@ mod gap_to_plane_tests {
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
-=======
 mod dir_to_local_tests {
     use super::*;
 
@@ -1065,7 +1021,6 @@ mod dir_to_local_tests {
 }
 
 #[cfg(test)]
->>>>>>> nguyenhien
 mod same_cut_tests {
     use super::*;
 

@@ -310,8 +310,6 @@ fn a_face_crowded_with_holes_gets_a_coarser_angle_and_bounded_work() {
     assert!(rim(&round, centres[0], 2.0, 2.0).0 >= 18);
 }
 
-<<<<<<< HEAD
-=======
 /// A face crowded by its own outline, not by holes, keeps the facet angle along that outline
 /// (#33085). The top of a 3 m plate is 500 half circles of radius 3, one loop of 4500 segments at
 /// the full angle, past [`solidcore_tess::MAX_ANGLE_BOUNDARY`]. Coarser chords along a face's
@@ -339,7 +337,6 @@ fn a_face_crowded_by_its_own_outline_keeps_the_angle_along_it() {
     assert_eq!(open_sides(&round, 1e-6), 0);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn round_faces_of_every_kind_are_divided_by_the_angle() {
     // A sphere, a torus and a cone a few millimetres across, drawn at the 3 mm tolerance of a

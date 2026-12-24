@@ -1637,10 +1637,7 @@ fn translate(bytes: &[u8], decode: &dyn Fn(&[u8]) -> String) -> std::result::Res
         }
     }
     assembly.write(&mut t, &seqs, &solids, &mut styles, ctx)?;
-<<<<<<< HEAD
-=======
     note_free_wireframe(&mut t, &seqs);
->>>>>>> nguyenhien
     for (item, c) in styles {
         let rgb = t.o.add(format!("COLOUR_RGB('',{},{},{})", r(c[0] as f64), r(c[1] as f64), r(c[2] as f64)));
         let fasc = t.o.add(format!("FILL_AREA_STYLE_COLOUR('',#{rgb})"));
@@ -1664,8 +1661,6 @@ fn translate(bytes: &[u8], decode: &dyn Fn(&[u8]) -> String) -> std::result::Res
     Ok((s, t.warnings))
 }
 
-<<<<<<< HEAD
-=======
 /// Says what the file holds that this reader has no use for: curves, points and annotations that
 /// no other entity points at (a curve a face is trimmed by, or a note's leader, is used). The
 /// reader takes solids and surfaces only, so free wireframe geometry was left out without a word.
@@ -1711,7 +1706,6 @@ fn note_free_wireframe(t: &mut Tr, seqs: &[usize]) {
     t.warnings.push(note);
 }
 
->>>>>>> nguyenhien
 /// Sew surfaces within their owning group, keeping different parts separate.
 fn sew_surfaces(
     t: &mut Tr,

@@ -54,8 +54,6 @@ pub enum FilletOverflow {
     RollPast,
 }
 
-<<<<<<< HEAD
-=======
 /// How equal chamfers close a corner where every edge meeting it is chamfered (#14244).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ChamferCorner {
@@ -68,7 +66,6 @@ pub enum ChamferCorner {
     Facet,
 }
 
->>>>>>> nguyenhien
 /// The second side of an unequal chamfer: a distance along the other face, or the angle the
 /// chamfer makes with the first face.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -245,8 +242,6 @@ pub enum OffsetCorners {
     Apart,
 }
 
-<<<<<<< HEAD
-=======
 /// A wall Shell left thicker than asked: a feature of the body whose faces cannot be offset by
 /// the wall stays solid, and is wider than two walls (tangency-labs/solidcraft#36479). Said with
 /// the result, never silently.
@@ -280,7 +275,6 @@ impl std::fmt::Display for ThickWall {
     }
 }
 
->>>>>>> nguyenhien
 /// Picked faces Surface Offset moved apart though [`OffsetCorners::Extended`] asked them
 /// joined (tangency-labs/solidcraft#32027): the joined offset could not be made of them (it
 /// could not be closed, would leave a face out, or the faces cannot be joined as they are: they
@@ -433,11 +427,6 @@ pub struct Taper {
 pub enum SplitTool<'a, F> {
     /// A plane (unbounded).
     Plane(Plane),
-<<<<<<< HEAD
-    /// The surface of another body's face (`face` in that body's face order), extended. Split
-    /// Body by a face of a surface body joined tangentially to others cuts with their smooth
-    /// sheet as it is, or with the whole sheet where that does not cut through.
-=======
     /// The surface of another body's face (`face` in that body's face order), extended: a plane,
     /// a cylinder or a cone runs on by itself; a bounded surface (a spline's) is continued
     /// straight past the edges of its box where its cut would end inside what it cuts. A side
@@ -454,7 +443,6 @@ pub enum SplitTool<'a, F> {
     /// fuel) is passed on as stopped either way. `split_body_not_continued` (the kernel's
     /// unrouted call) says why a face alone wasn't continued, and the Split Body command
     /// refuses with it.
->>>>>>> nguyenhien
     Face {
         /// The body the face is on.
         body: &'a F,
@@ -638,14 +626,11 @@ pub trait Modelling: Backend {
     ) -> Result<Self::Form, Self::Error>;
     /// The body hollowed to `thickness`, open at the faces nearest `open`.
     fn shell(&self, body: &Self::Form, open: &[Vec3], thickness: f64) -> Result<Self::Form, Self::Error>;
-<<<<<<< HEAD
-=======
     /// [`Modelling::shell`], with each place where it left the wall thicker than asked. A kernel
     /// that does not say gives none.
     fn shell_with_walls(&self, body: &Self::Form, open: &[Vec3], thickness: f64) -> Result<(Self::Form, Vec<ThickWall>), Self::Error> {
         self.shell(body, open, thickness).map(|made| (made, Vec::new()))
     }
->>>>>>> nguyenhien
     /// A sheet thickened to `thickness`, to both sides when `symmetric`.
     fn thicken(&self, sheet: &Self::Form, thickness: f64, symmetric: bool) -> Result<Self::Form, Self::Error>;
     /// The faces nearest `at` moved `distance` along their normals.
@@ -688,8 +673,6 @@ pub trait Modelling: Backend {
     /// Everything `body` passes through as `motion` carries it (its swept volume), the body
     /// unchanged. A cut, a join or a new body is the caller's boolean on the result.
     fn swept_volume(&self, body: &Self::Form, motion: &SolidMotion) -> Result<Self::Form, Self::Error>;
-<<<<<<< HEAD
-=======
     /// Bodies that together are [`Modelling::swept_volume`], not joined: for asking what the
     /// motion meets where they do not join into one solid. By default the swept volume itself.
     fn swept_parts(&self, body: &Self::Form, motion: &SolidMotion) -> Result<Vec<Self::Form>, Self::Error> {
@@ -701,7 +684,6 @@ pub trait Modelling: Backend {
     /// revolution upright along a planar path) and refuses the rest by name, and refuses a path
     /// that would carry the body back through its own swept volume rather than build it so.
     fn swept_volume_along(&self, body: &Self::Form, path: &[PathSpan]) -> Result<Self::Form, Self::Error>;
->>>>>>> nguyenhien
     /// A solid through closed planar sections in order, following 0 to 16 guide `rails`
     /// (polylines from the first section to the last), `fit` saying how they reshape the
     /// sections between.

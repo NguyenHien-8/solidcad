@@ -9,10 +9,7 @@ pub use solidcore_kernel::sweep::analytic_revolution;
 pub mod api_brep;
 pub mod api_surfaces;
 pub mod blended_revolve;
-<<<<<<< HEAD
-=======
 pub mod bounds;
->>>>>>> nguyenhien
 pub mod canal;
 pub mod cornered;
 pub mod directed;

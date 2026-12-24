@@ -27,10 +27,7 @@ use solidcore::heal::bad_gaps::{heal_bad_gaps, BadGapHealed, GapRefusal};
 use solidcore::heal::curve_cusps::{
     heal_curve_cusps as kernel_heal_curve_cusps, CurveCuspHealed, CuspRefusal,
 };
-<<<<<<< HEAD
-=======
 use solidcore::heal::face_loops::{heal_face_loops as core_heal_face_loops, LoopRefusal};
->>>>>>> nguyenhien
 use solidcore::heal::periodic_seams::{
     heal_periodic_seams as core_heal_periodic_seams, PeriodicSeamHealed, SeamHealKind, SeamRefusal,
 };
@@ -1278,8 +1275,6 @@ pub fn heal_periodic_seams(
     ))
 }
 
-<<<<<<< HEAD
-=======
 /// What [`heal_face_loops`] found and did.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FaceLoopReport {
@@ -1441,7 +1436,6 @@ pub fn heal_face_loops(body: &Body, order: &Order) -> Result<(Option<HealedBody>
     ))
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)]
 mod tests {

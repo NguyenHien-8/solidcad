@@ -171,15 +171,10 @@ fn edge_origins_from_faces(
 #[cfg(test)]
 mod tests {
     use super::*;
-<<<<<<< HEAD
-    use solidcore_record::Vec3;
-    use solidcore_record::brep::Brep;
-=======
     use cad_geom::det::DetMath;
     use solidcore_record::Vec3;
     use solidcore_record::brep::Brep;
     use solidcraft_geom::prelude::*;
->>>>>>> nguyenhien
     use solidcraft_kernel_api::{HeldEdge, HeldFace, HeldLoop, HeldRegion, HeldShell, HeldTopology};
 
     /// `t` as another kernel might give it: its own ids (not the record's indices) and its lists
@@ -674,8 +669,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// A point on a full circle is on it wherever the circle's edge starts: every half degree
     /// round both rims of a cylinder, and 1 out from each it is 1 away. Points up to 5.6 degrees
     /// (half a sample step) before the edge's start read as up to a chord away from it.
@@ -704,7 +697,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// A query its kernel does not answer reads the record; when the record cannot be made, the
     /// query is refused with why, not answered from the empty record standing in for it.
     #[test]

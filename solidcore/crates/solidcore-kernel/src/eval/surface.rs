@@ -929,8 +929,6 @@ pub fn face_flux_resolved(
     }
     total.is_finite().then_some(total)
 }
-<<<<<<< HEAD
-=======
 
 /// Which parameter-rectangle side of a face a surface match moves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1242,4 +1240,3 @@ impl SurfaceEval {
         Ok(best_nd_side)
     }
 }
->>>>>>> nguyenhien

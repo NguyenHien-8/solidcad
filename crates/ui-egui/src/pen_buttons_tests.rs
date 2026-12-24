@@ -162,17 +162,11 @@ fn pen_page_lists_only_the_buttons_the_pen_has() {
     crate::prefs::open_at(&mut h.app, crate::prefs::PAGE_PEN);
     h.frames(5);
     assert!(crate::scenario::rect_of("dialog:row:Barrel button").is_none());
-<<<<<<< HEAD
-    h.app.pointers.begin_frame(stream(vec![pen(Phase::Move, AT, 2)]), &[]);
-    h.frames(5);
-    assert!(crate::scenario::rect_of("dialog:row:Barrel button").is_some());
-=======
     assert!(crate::scenario::rect_of("dialog:row:Tip held still, then moved").is_none());
     h.app.pointers.begin_frame(stream(vec![pen(Phase::Move, AT, 2)]), &[]);
     h.frames(5);
     assert!(crate::scenario::rect_of("dialog:row:Barrel button").is_some());
     assert!(crate::scenario::rect_of("dialog:row:Tip held still, then moved").is_some(), "every pen has the hold");
->>>>>>> nguyenhien
     assert!(crate::scenario::rect_of("dialog:row:Eraser (end or button)").is_none());
     h.app.preferences.pen_buttons.insert(PenButton::Eraser, PenJob::Nothing);
     h.frames(5);
@@ -420,8 +414,6 @@ fn a_shared_descriptor_does_not_remove_the_observed_buttons_automatic_right_clic
         assert_eq!(presses(&up, PointerButton::Secondary), [false]);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The Hold: nothing until Select Other hands it over, then the job presses where the tip was
 /// held and lets go when the tip lifts. With no job, Select Other keeps it.
@@ -456,4 +448,3 @@ fn hold_right_click_without_a_wheel_is_a_click() {
     assert_eq!(presses(&next, PointerButton::Secondary), [false]);
     assert!(presses(&run(&mut h, vec![pen(Phase::Up, to, 0)], vec![]), PointerButton::Secondary).is_empty(), "no second release on the lift");
 }
->>>>>>> nguyenhien

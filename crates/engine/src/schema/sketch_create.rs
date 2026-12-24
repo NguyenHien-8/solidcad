@@ -368,13 +368,9 @@ pub struct PointXY(pub Vec2);
 
 impl<'de> Deserialize<'de> for PointXY {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-<<<<<<< HEAD
-        params::vec2(&Value::deserialize(d)?).map(PointXY).ok_or_else(|| D::Error::custom("must be a point [x, y]"))
-=======
         params::vec2(&Value::deserialize(d)?)
             .map(PointXY)
             .ok_or_else(|| D::Error::custom("must be a point [x, y] of numbers (each below 1e9 in size)"))
->>>>>>> nguyenhien
     }
 }
 
@@ -665,11 +661,7 @@ impl<'de> Deserialize<'de> for ArcEnd {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         match Value::deserialize(d)? {
             Value::String(id) => Ok(ArcEnd::Point(id)),
-<<<<<<< HEAD
-            v => params::vec2(&v).map(ArcEnd::At).ok_or_else(|| D::Error::custom("must be a point [x, y]")),
-=======
             v => params::vec2(&v).map(ArcEnd::At).ok_or_else(|| D::Error::custom("must be a point [x, y] of numbers (each below 1e9 in size)")),
->>>>>>> nguyenhien
         }
     }
 }
@@ -969,8 +961,6 @@ impl JsonSchema for ArcSlotCenterParams {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Why a minor radius is refused: 0 or less is not positive; a positive one is refused only for
 /// lying outside 1e-9 to 1e8 mm.
 pub(crate) fn minor_radius_problem(r: f64) -> &'static str {
@@ -981,7 +971,6 @@ pub(crate) fn minor_radius_problem(r: f64) -> &'static str {
     }
 }
 
->>>>>>> nguyenhien
 /// The minor radius of an ellipse, as `sketch.ellipse` reads it: a number of mm above 0, or
 /// text that is an expression over the design's parameters. Whether an expression evaluates to
 /// a positive size is the handler's to check. Kept as given.
@@ -999,12 +988,8 @@ impl<'de> Deserialize<'de> for MinorRadius {
         }
         match v.as_f64().and_then(params::finite) {
             Some(r) if r > 1e-9 && r < 1e8 => Ok(MinorRadius(v)),
-<<<<<<< HEAD
-            _ => Err(D::Error::custom(whole("the minor radius must be positive"))),
-=======
             Some(r) => Err(D::Error::custom(whole(minor_radius_problem(r)))),
             None => Err(D::Error::custom(whole("the minor radius must be positive"))),
->>>>>>> nguyenhien
         }
     }
 }
@@ -1071,14 +1056,6 @@ pub struct EllipseKeys {
     #[schemars(with = "CornerPoint")]
     pub major: Option<CornerPoint>,
     /// The minor radius in mm: a number, or an expression over the design's parameters, which
-<<<<<<< HEAD
-    /// makes it a dimension driven by them. Wins over `minor`, which is then not read.
-    #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
-    #[schemars(with = "MinorRadius")]
-    pub minor_radius: Option<MinorRadius>,
-    /// Without `minor_radius`: a point [x, y] in mm the ellipse passes through on its minor side;
-    /// it must lie within the span of the major axis.
-=======
     /// makes it a dimension driven by them. With `minor` too, both must describe the same ellipse
     /// (to 1e-4 of the size), else the command is refused.
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
@@ -1086,7 +1063,6 @@ pub struct EllipseKeys {
     pub minor_radius: Option<MinorRadius>,
     /// A point [x, y] in mm the ellipse passes through on its minor side; it must lie within the
     /// span of the major axis.
->>>>>>> nguyenhien
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "MinorPoint")]
     pub minor: Option<MinorPoint>,
@@ -1109,15 +1085,9 @@ fn ellipse_required(schema: &mut Schema) {
     schema.insert("anyOf".into(), json!([{"required": ["minor"]}, {"required": ["minor_radius"]}]));
 }
 
-<<<<<<< HEAD
-/// `sketch.ellipse`'s parameters: [`EllipseKeys`], with `minor` left unread when there is a
-/// `minor_radius`, and a `minor_radius` that is neither a number nor text left unread, as the
-/// handler does.
-=======
 /// `sketch.ellipse`'s parameters: [`EllipseKeys`]. `minor` isn't checked here when there is a
 /// `minor_radius`: the handler compares the two. A `minor_radius` that is neither a number nor
 /// text is left unread, as the handler does.
->>>>>>> nguyenhien
 #[derive(Debug)]
 pub struct EllipseParams(pub EllipseKeys);
 
@@ -1606,8 +1576,6 @@ fn text_font<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error
     })
 }
 
-<<<<<<< HEAD
-=======
 /// A text's RGB colour; null restores the theme colour.
 fn text_color<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Option<[u8; 3]>>, D::Error> {
     Option::<[u8; 3]>::deserialize(d).map(Some)
@@ -1621,7 +1589,6 @@ fn text_color_schema(generator: &mut SchemaGenerator) -> Schema {
     })
 }
 
->>>>>>> nguyenhien
 macro_rules! text_flag {
     ($name:ident, $key:literal) => {
         fn $name<'de, D: Deserializer<'de>>(d: D) -> Result<Option<bool>, D::Error> {
@@ -1740,14 +1707,11 @@ pub struct TextKeys {
     #[serde(default, deserialize_with = "text_font", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "string_schema")]
     pub font: Option<String>,
-<<<<<<< HEAD
-=======
     /// The text's RGB colour (0–255); `null` restores the theme colour.
     /// When editing, kept when left out.
     #[serde(default, deserialize_with = "text_color", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "text_color_schema")]
     pub color: Option<Option<[u8; 3]>>,
->>>>>>> nguyenhien
     /// An installed family's bold face. Default: false. When editing, kept when left out.
     #[serde(default, deserialize_with = "text_bold", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "bool")]

@@ -35,28 +35,6 @@ use solidcraft_theme::Tokens;
 pub const STORE_BUILD: bool = cfg!(feature = "mas");
 
 /// The repository releases come from.
-<<<<<<< HEAD
-pub const REPO: &str = "NguyenHien-8/solidcad";
-/// Test fixture URL for mocked release feeds. Production checks require an explicit feed.
-#[cfg(test)]
-pub const LATEST_API: &str = "https://api.github.com/repos/NguyenHien-8/solidcad/releases/latest";
-/// Where Download goes when no package fits this installation.
-pub const RELEASES_PAGE: &str = "https://github.com/NguyenHien-8/solidcad/releases/latest";
-/// Local release manifests may name only this fork's GitHub releases.
-fn is_release_url(url: &str) -> bool {
-    url.starts_with("https://github.com/NguyenHien-8/solidcad/releases/")
-}
-
-/// The previous project's release feeds and packages cannot update this fork.
-fn is_upstream_release_url(url: &str) -> bool {
-    let url = url.to_ascii_lowercase();
-    [
-        "https://github.com/tangency-labs/solidcraft/releases",
-        "https://github.com/bherbruck/solidcraft/releases",
-        "https://api.github.com/repos/tangency-labs/solidcraft/",
-        "https://api.github.com/repos/bherbruck/solidcraft/",
-    ].iter().any(|prefix| url.starts_with(prefix))
-=======
 pub const REPO: &str = "tangency-labs/solidcraft";
 /// The one request an update check makes.
 pub const LATEST_API: &str = "https://api.github.com/repos/tangency-labs/solidcraft/releases/latest";
@@ -71,7 +49,6 @@ const RELEASE_PREFIXES: [&str; 2] = ["https://github.com/bherbruck/solidcraft/re
 /// `/releases/` (the trailing slash rules out look-alike names such as `solidcraft-evil`).
 fn is_release_url(url: &str) -> bool {
     RELEASE_PREFIXES.iter().any(|p| url.starts_with(p))
->>>>>>> nguyenhien
 }
 
 /// While the app stays open, automatic checks run once a day (every start checks too).
@@ -98,11 +75,7 @@ const MAX_ASSETS: usize = 400;
 const TAB_ROOM: f32 = 300.0;
 
 /// The Linux app ID (Flatpak, desktop files).
-<<<<<<< HEAD
-pub const APP_ID: &str = "io.github.cirnetlab.solidcad";
-=======
 pub const APP_ID: &str = "io.tangencylabs.solidcraft";
->>>>>>> nguyenhien
 
 pub use solidcraft_engine::plugin::github::{FetchError, HttpGet};
 
@@ -131,11 +104,7 @@ pub fn comparable(v: &semver::Version) -> semver::Version {
 /// candidate and nightly releases are all tagged `v<version>`), else, for a development build or
 /// a string that is not a version, the release history.
 pub fn release_notes_url(version: &str, release_build: bool) -> String {
-<<<<<<< HEAD
-    const HISTORY: &str = "https://github.com/NguyenHien-8/solidcad/releases";
-=======
     const HISTORY: &str = "https://github.com/tangency-labs/solidcraft/releases";
->>>>>>> nguyenhien
     if release_build && parse_version(version).is_some() && version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')) {
         format!("{HISTORY}/tag/v{version}")
     } else {
@@ -248,17 +217,10 @@ pub fn detect(p: &Probe) -> InstallKind {
             }
             if exe.starts_with("/usr") {
                 // nfpm installs both packages under /usr; dpkg keeps a file list per package.
-<<<<<<< HEAD
-                if (p.exists)(Path::new("/var/lib/dpkg/info/solidcad.list")) {
-                    // The source file the install instructions add (one-line or deb822 format).
-                    let repo = (p.exists)(Path::new("/etc/apt/sources.list.d/solidcad.list"))
-                        || (p.exists)(Path::new("/etc/apt/sources.list.d/solidcad.sources"));
-=======
                 if (p.exists)(Path::new("/var/lib/dpkg/info/solidcraft.list")) {
                     // The source file the install instructions add (one-line or deb822 format).
                     let repo = (p.exists)(Path::new("/etc/apt/sources.list.d/solidcraft.list"))
                         || (p.exists)(Path::new("/etc/apt/sources.list.d/solidcraft.sources"));
->>>>>>> nguyenhien
                     return InstallKind::Deb { repo };
                 }
                 if (p.exists)(Path::new("/var/lib/rpm")) || (p.exists)(Path::new("/usr/lib/sysimage/rpm")) {
@@ -294,11 +256,7 @@ pub fn detect(p: &Probe) -> InstallKind {
 /// The SolidCraft Snap is running: `SNAP` is set and `SNAP_NAME`, when set, is ours. SolidCraft
 /// started from a terminal inside another snap (a confined editor) sees that snap's variables.
 pub(crate) fn is_snap(env: &dyn Fn(&str) -> Option<String>) -> bool {
-<<<<<<< HEAD
-    env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n == "solidcad")
-=======
     env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n.starts_with("solidcraft"))
->>>>>>> nguyenhien
 }
 
 /// `path` is inside `dir` (Windows paths: case-insensitive).
@@ -345,11 +303,7 @@ pub fn this_install() -> InstallKind {
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     let hive = if machine { winreg::enums::HKEY_LOCAL_MACHINE } else { winreg::enums::HKEY_CURRENT_USER };
-<<<<<<< HEAD
-    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\CIRNET CAD").ok()?;
-=======
     let key = winreg::RegKey::predef(hive).open_subkey(r"Software\SolidCraft").ok()?;
->>>>>>> nguyenhien
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
@@ -502,11 +456,7 @@ impl InstallKind {
     pub fn update_command(&self, asset: Option<&str>) -> Option<String> {
         match self {
             InstallKind::Flatpak(id) => Some(format!("flatpak update {id}")),
-<<<<<<< HEAD
-            InstallKind::Snap { store: true } => Some("sudo snap refresh solidcad".into()),
-=======
             InstallKind::Snap { store: true } => Some("sudo snap refresh solidcraft".into()),
->>>>>>> nguyenhien
             InstallKind::Snap { store: false } => {
                 Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("solidcraft-linux-x86_64.snap")))
             }
@@ -572,8 +522,6 @@ pub struct Release {
     pub assets: Vec<Asset>,
     /// Answered by the organization's update feed (policy `UpdateFeedUrl`), not by GitHub.
     pub from_feed: bool,
-<<<<<<< HEAD
-=======
     /// The notes in the interface language, from the release's `release-notes.<lang>.md` asset
     /// (#7575). None when the release has no such asset for the language the check ran in.
     pub translated_notes: Option<TranslatedNotes>,
@@ -624,7 +572,6 @@ fn bound_notes(mut notes: String) -> String {
         notes.push_str("\n\n…");
     }
     notes
->>>>>>> nguyenhien
 }
 
 impl Release {
@@ -647,15 +594,7 @@ impl Release {
     }
 
     fn parse_as(json: &[u8], custom: bool) -> Result<Release, FetchError> {
-<<<<<<< HEAD
-        let ours = |url: &str| if custom {
-            url.get(..8).is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://")) && !is_upstream_release_url(url)
-        } else {
-            is_release_url(url)
-        };
-=======
         let ours = |url: &str| if custom { url.get(..8).is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://")) } else { is_release_url(url) };
->>>>>>> nguyenhien
         if json.len() > MAX_RELEASE_BYTES {
             return Err(FetchError::Failed("release response is too large".into()));
         }
@@ -668,19 +607,7 @@ impl Release {
         if parse_version(&tag).is_none() {
             return Err(FetchError::Failed(format!("the latest release's tag `{}` isn't a version", tag.chars().take(40).collect::<String>())));
         }
-<<<<<<< HEAD
-        let mut notes = s("body");
-        if notes.len() > MAX_NOTES {
-            let mut cut = MAX_NOTES;
-            while !notes.is_char_boundary(cut) {
-                cut -= 1;
-            }
-            notes.truncate(cut);
-            notes.push_str("\n\n…");
-        }
-=======
         let notes = bound_notes(s("body"));
->>>>>>> nguyenhien
         let page = Some(s("html_url")).filter(|u| ours(u)).unwrap_or_else(|| RELEASES_PAGE.to_string());
         let assets = v
             .get("assets")
@@ -701,11 +628,6 @@ impl Release {
             page,
             assets,
             from_feed: false,
-<<<<<<< HEAD
-        })
-    }
-
-=======
             translated_notes: None,
             notes_retry_after_s: None,
         })
@@ -748,7 +670,6 @@ impl Release {
         }
     }
 
->>>>>>> nguyenhien
     /// The version without the `v`.
     pub fn version(&self) -> &str {
         self.tag.trim_start_matches('v')
@@ -829,17 +750,6 @@ impl Memo {
 
     /// [`Memo::checked`] with `interval_s` after a success; a failure and a rate limit wait as before.
     pub fn checked_every(&mut self, now: f64, result: &Result<Release, FetchError>, interval_s: f64) {
-<<<<<<< HEAD
-        self.last_check = now;
-        self.next_check = now
-            + match result {
-                Ok(_) => interval_s,
-                Err(FetchError::Failed(_)) => RETRY_AFTER_FAILURE_S,
-                Err(FetchError::RateLimited { retry_after_s }) => (*retry_after_s as f64).clamp(60.0, CHECK_INTERVAL_S),
-            };
-        if let Err(FetchError::RateLimited { .. }) = result {
-            self.rate_limited_until = self.next_check;
-=======
         let wait = |retry_after_s: u64| (retry_after_s as f64).clamp(60.0, CHECK_INTERVAL_S);
         self.last_check = now;
         self.next_check = now
@@ -853,7 +763,6 @@ impl Memo {
             // The release came, but its translated notes met the rate limit: honour it too.
             Ok(Release { notes_retry_after_s: Some(s), .. }) => self.rate_limited_until = now + wait(*s),
             _ => {}
->>>>>>> nguyenhien
         }
     }
 }
@@ -936,11 +845,7 @@ impl Updater {
 /// The Update button shows.
 pub fn offered(app: &SolveApp) -> Option<&Release> {
     let r = app.updater.release.as_ref()?;
-<<<<<<< HEAD
-    app.preferences.update.offers(r, current_version(), unix_now()).then_some(r)
-=======
     (approved(r, app.policy.update_max_version()) && app.preferences.update.offers(r, current_version(), unix_now())).then_some(r)
->>>>>>> nguyenhien
 }
 
 /// Checks may run here: a release build with the host's HTTP client, or a test feed, unless the
@@ -949,11 +854,7 @@ pub fn available(app: &mut SolveApp) -> bool {
     !STORE_BUILD
         && !app.updater.off
         && app.policy.mandatory.check_for_updates() != Some(false)
-<<<<<<< HEAD
-        && (app.updater.rx.is_some() || app.updater.feed.is_some() || (app.policy.update_feed_url().is_some() && app.services.http_get.is_some() && app.updater.kind().checks()))
-=======
         && (app.updater.feed.is_some() || (app.services.http_get.is_some() && app.updater.kind().checks()))
->>>>>>> nguyenhien
 }
 
 /// Per frame: the first frame of each launch starts an automatic check, the open app checks
@@ -977,8 +878,6 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         #[cfg(not(target_arch = "wasm32"))]
         {
             install::clean_up_after_update(std::env::current_exe().ok().as_deref());
-<<<<<<< HEAD
-=======
             // Only the Windows relaunch writes the installer's exit code; elsewhere the shared
             // temporary folder is not read at all (another user could put a FIFO there).
             #[cfg(windows)]
@@ -993,7 +892,6 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
                 };
                 app.set_status(message, true);
             }
->>>>>>> nguyenhien
             if std::env::var("SOLIDCRAFT_UPDATE_CHECK").is_ok_and(|v| v == "0") {
                 app.updater.off = true;
                 return;
@@ -1050,12 +948,6 @@ pub fn check_now(app: &mut SolveApp, ctx: &egui::Context) {
 /// GitHub is never asked. The next check tries the feed again.
 fn fetch_latest(feed: Option<&Path>, http: Option<&HttpGet>, feed_url: Option<&str>) -> Result<Release, FetchError> {
     if let (None, Some(url), Some(get)) = (feed, feed_url, http) {
-<<<<<<< HEAD
-        if is_upstream_release_url(url) {
-            return Err(FetchError::Failed("the SolidCraft release service is not a CIRNET CAD feed".into()));
-        }
-=======
->>>>>>> nguyenhien
         return get(url)
             .and_then(|body| Release::parse_feed(&body))
             .inspect_err(|e| log::warn!("update feed {url} failed ({e}); this check fails and is retried at the next check"));
@@ -1068,18 +960,12 @@ fn fetch_latest(feed: Option<&Path>, http: Option<&HttpGet>, feed_url: Option<&s
             file.take(MAX_RELEASE_BYTES as u64 + 1).read_to_end(&mut body).map_err(|e| FetchError::Failed(e.to_string()))?;
             body
         }
-<<<<<<< HEAD
-        (None, _) => return Err(FetchError::Failed("CIRNET CAD update feed is not configured".into())),
-=======
         (None, Some(get)) => get(LATEST_API)?,
         (None, None) => return Err(FetchError::Failed("no network client".into())),
->>>>>>> nguyenhien
     };
     Release::parse(&body)
 }
 
-<<<<<<< HEAD
-=======
 /// An absent policy preserves the existing offer rules.
 fn approved(release: &Release, cap: Option<&semver::Version>) -> bool {
     cap.is_none_or(|cap| parse_version(&release.tag).is_some_and(|v| v.cmp_precedence(cap).is_le()))
@@ -1116,7 +1002,6 @@ pub(crate) fn pill_text(app: &SolveApp) -> Option<String> {
     approval_notice(app).or_else(|| offered(app).map(|release| tr!("update.button_version", version = release.version())))
 }
 
->>>>>>> nguyenhien
 fn start(app: &mut SolveApp, ctx: &egui::Context, manual: bool) {
     let (tx, rx) = std::sync::mpsc::channel();
     app.updater.status = Status::Checking;
@@ -1124,9 +1009,6 @@ fn start(app: &mut SolveApp, ctx: &egui::Context, manual: bool) {
     let feed = app.updater.feed.clone();
     let http = app.services.http_get.clone();
     let feed_url = app.policy.update_feed_url().map(str::to_string);
-<<<<<<< HEAD
-    let fetch = move || fetch_latest(feed.as_deref(), http.as_ref(), feed_url.as_deref());
-=======
     let cap = app.policy.update_max_version().cloned();
     // The worker has no language scope: carry the interface language to it.
     let language = solidcraft_ui_text::effective_language(&app.preferences.language);
@@ -1137,7 +1019,6 @@ fn start(app: &mut SolveApp, ctx: &egui::Context, manual: bool) {
         }
         Ok(release)
     };
->>>>>>> nguyenhien
     #[cfg(not(target_arch = "wasm32"))]
     {
         let ctx = ctx.clone();
@@ -1184,14 +1065,10 @@ fn poll(app: &mut SolveApp) {
             // Quit and update action still opens that older prepared image (#18844).
             if app.updater.job.is_none()
                 && !matches!(&app.updater.installed, Some(Ok(install::Outcome::DmgReady(_))))
-<<<<<<< HEAD
-                && app.updater.release.as_ref().is_none_or(|known| !is_newer(&known.tag, &release.tag))
-=======
                 && app.updater.release.as_ref().is_none_or(|known| {
                     !is_newer(&known.tag, &release.tag)
                         || (!approved(known, app.policy.update_max_version()) && approved(&release, app.policy.update_max_version()))
                 })
->>>>>>> nguyenhien
             {
                 app.updater.release = Some(release);
             }
@@ -1230,12 +1107,6 @@ pub fn install_method(app: &mut SolveApp) -> Option<install::Method> {
 
 /// Re-check the feed, then download, verify and apply the newest release (Update now).
 pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
-<<<<<<< HEAD
-    if !available(app) {
-        return;
-    }
-=======
->>>>>>> nguyenhien
     let (Some(release), Some(method), Some(get), Some(download)) =
         (app.updater.release.clone(), install_method(app), app.services.http_get.clone(), app.services.http_download.clone())
     else {
@@ -1244,13 +1115,10 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
     if app.updater.job.is_some() {
         return;
     }
-<<<<<<< HEAD
-=======
     if !approved(&release, app.policy.update_max_version()) || !is_newer(&release.tag, current_version()) {
         return;
     }
     let cap = app.policy.update_max_version().cloned();
->>>>>>> nguyenhien
     let kind = app.updater.kind().clone();
     let feed = app.updater.feed.clone();
     let feed_url = app.policy.update_feed_url().map(str::to_string);
@@ -1262,11 +1130,7 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
     {
         let ctx = ctx.clone();
         let staging = std::env::temp_dir().join("solidcraft-update");
-<<<<<<< HEAD
-        let net = install::Net { get, download, feed, feed_url };
-=======
         let net = install::Net { get, download, feed, feed_url, cap };
->>>>>>> nguyenhien
         let spawned = std::thread::Builder::new().name("update-install".into()).spawn(move || {
             let result = install::run(&release, &kind, &method, std::env::consts::ARCH, &net, &staging, &progress);
             let _ = tx.send(result);
@@ -1279,11 +1143,7 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
     }
     #[cfg(target_arch = "wasm32")]
     {
-<<<<<<< HEAD
-        let _ = (ctx, tx, release, method, get, download, kind, feed, feed_url);
-=======
         let _ = (ctx, tx, release, method, get, download, kind, feed, feed_url, cap);
->>>>>>> nguyenhien
         app.updater.job = None;
     }
 }
@@ -1312,11 +1172,7 @@ fn poll_install(app: &mut SolveApp) {
             // Windows the installer is followed by the new version (see install::relaunch_after).
             let launch = match std::env::current_exe() {
                 #[cfg(windows)]
-<<<<<<< HEAD
-                Ok(exe) => install::relaunch_after(program, args, &exe),
-=======
                 Ok(exe) => install::relaunch_after(program, args, &exe, &install::install_result_file(&exe)),
->>>>>>> nguyenhien
                 _ => (program.clone(), args.clone()),
             };
             hand_off(app, launch);
@@ -1489,10 +1345,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let managed = app.updater.managed_by().map(str::to_string);
     let arch = std::env::consts::ARCH;
     let t = Tokens::get();
-<<<<<<< HEAD
-=======
     let language = solidcraft_ui_text::effective_language(&app.preferences.language);
->>>>>>> nguyenhien
     let one_click = install.is_some() && !matches!(app.updater.installed, Some(Err(_)));
     let downloading = app.updater.job.is_some();
     let state = match &app.updater.installed {
@@ -1535,15 +1388,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         ui_kit::Window::new(id, "update", tr!("update.title")).cards(1.7).actions(ok, cancel, apply).wrap_actions().show(ctx, true, |ui| {
             ui_kit::text(ui, &tr!("update.available", version = release.version()), ui_kit::Text::Report("available", false));
             ui_kit::text(ui, &tr!("update.you_have", version = current_version()), ui_kit::Text::Note("have"));
-<<<<<<< HEAD
-            ui_kit::list_frame(ui, "release_notes", |ui| {
-                ui.set_width(ui.available_width());
-                egui::ScrollArea::vertical().max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-                    if release.notes.trim().is_empty() {
-                        ui_kit::text(ui, tr!("update.no_notes"), ui_kit::Text::Note("no_notes"));
-                    } else {
-                        markdown(ui, &release.notes, &t);
-=======
             if let Some(message) = approval_notice(app) {
                 ui_kit::text(ui, &message, ui_kit::Text::Note("approval"));
             }
@@ -1558,7 +1402,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                         ui_kit::text(ui, tr!("update.no_notes"), ui_kit::Text::Note("no_notes"));
                     } else {
                         markdown(ui, notes, &t);
->>>>>>> nguyenhien
                     }
                 });
             });
@@ -1674,13 +1517,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
 }
 
 /// Manual checks also have a visible result when no update can be offered.
-<<<<<<< HEAD
-fn show_check_status(app: &mut SolveApp, ctx: &egui::Context) {
-    let (message, warning) = if app.policy.mandatory.check_for_updates() == Some(false) {
-=======
 fn check_status_message(app: &mut SolveApp) -> (String, bool) {
     if app.policy.mandatory.check_for_updates() == Some(false) {
->>>>>>> nguyenhien
         (tr!("policy.updates_off").to_string(), false)
     } else if !available(app) {
         (tr!("update.check_unavailable").to_string(), false)
@@ -1691,25 +1529,18 @@ fn check_status_message(app: &mut SolveApp) -> (String, bool) {
             Status::Failed(error) => (tr!("update.failed", error = error), true),
             Status::Idle => (tr!("update.check_unavailable").to_string(), false),
         }
-<<<<<<< HEAD
-    };
-=======
     }
 }
 
 fn show_check_status(app: &mut SolveApp, ctx: &egui::Context) {
     let (message, warning) = check_status_message(app);
->>>>>>> nguyenhien
     let id = egui::Id::unique("sc_update");
     let (closed, action) =
         ui_kit::Window::new(id, "update", tr!("update.check_for_updates")).cards(1.7).actions("", tr!("ui.close"), None).show(ctx, true, |ui| {
             ui_kit::text(ui, &message, ui_kit::Text::Report("check_status", warning));
-<<<<<<< HEAD
-=======
             if let Some(notice) = approval_notice(app) {
                 ui_kit::text(ui, &notice, ui_kit::Text::Note("approval"));
             }
->>>>>>> nguyenhien
             ui_kit::text(ui, &tr!("update.you_have", version = current_version()), ui_kit::Text::Note("have"));
         });
     if let Some(area) = ctx.memory(|m| m.area_rect(id)) {
@@ -1819,15 +1650,11 @@ pub fn prefs_rows(app: &mut SolveApp, ui: &mut egui::Ui) {
 
 /// The newer version found, if any (offered or skipped).
 fn offered_or_newer(app: &SolveApp) -> Option<String> {
-<<<<<<< HEAD
-    app.updater.release.as_ref().filter(|r| is_newer(&r.tag, current_version())).map(|r| r.version().to_string())
-=======
     app.updater
         .release
         .as_ref()
         .filter(|r| approved(r, app.policy.update_max_version()) && is_newer(&r.tag, current_version()))
         .map(|r| r.version().to_string())
->>>>>>> nguyenhien
 }
 
 // ---- release notes ----------------------------------------------------------------------------

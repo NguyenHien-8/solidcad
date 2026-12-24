@@ -123,10 +123,6 @@ pub(crate) fn show(app: &mut crate::SolveApp, ctx: &egui::Context, viewport: egu
     for card in &app.shell.cards {
         free.min.y = free.top().max(card.bottom()).min(free.bottom());
     }
-<<<<<<< HEAD
-    if let Some(layout) = &app.viewport.layout {
-        free.max.x = free.right().min(layout.axis_view.left()).max(free.left());
-=======
     if let Some(layout) = &app.viewport.layout
         && layout.axis_view.is_positive()
         && app.preferences.navigator_position.is_top()
@@ -136,7 +132,6 @@ pub(crate) fn show(app: &mut crate::SolveApp, ctx: &egui::Context, viewport: egu
         } else {
             free.max.x = free.right().min(layout.axis_view.left()).max(free.left());
         }
->>>>>>> nguyenhien
     }
     if !free.is_finite() || !free.is_positive() {
         return;

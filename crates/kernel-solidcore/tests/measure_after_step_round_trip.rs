@@ -10,12 +10,8 @@ use cad_geom::det::DetMath;
 extern crate solidcraft_kernel_solidcore as solidcraft_kernel;
 
 use solidcore_record::Vec3;
-<<<<<<< HEAD
-use solidcraft_kernel::{BoolOp, boolean, cylinder, measure_mass, step_export, step_import};
-=======
 use solidcore_record::brep::{Curve, Surface};
 use solidcraft_kernel::{Body, BoolOp, boolean, cylinder, faces_closest, measure_mass, step_export, step_import};
->>>>>>> nguyenhien
 
 #[test]
 fn a_tube_measures_the_same_after_a_step_round_trip() {
@@ -61,8 +57,6 @@ fn tiny_ellipsoid_step_round_trip_far_from_origin() {
         assert!((mass.volume - expected).abs() <= expected * 1e-9);
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn touches_within_finds_a_shared_box_face_and_rejects_a_one_mm_gap() {
@@ -216,4 +210,3 @@ fn touches_within_nonunit_cylinder_frame_is_rejected_at_record_entry() {
     let err = Body::from_record(record).expect_err("a nonunit frame must not enter a distance query");
     assert!(err.to_string().contains("nonorthonormal frame"), "{err}");
 }
->>>>>>> nguyenhien

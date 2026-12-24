@@ -103,8 +103,6 @@ fn a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedg
         Err(e) => assert!(!e.to_string().contains("status 1001"), "{e}"),
     }
 }
-<<<<<<< HEAD
-=======
 
 /// `loft-walls-cross-0.67.1.sc` was saved by the SolidCraft 0.67.1 release CLI: #30969's loft
 /// through three rounded rectangles at x = 70, 120 and 200 (top 97.6, 182.6 and 357.6 mm, corner
@@ -197,4 +195,3 @@ fn a_shifted_loft_saved_by_0_69_0_keeps_its_shape_and_a_new_one_does_not_shrink(
     assert!((shifted - at_origin).abs() < 1e-5 * at_origin, "new at z = 1000 {shifted}, at z = 0 {at_origin}");
     assert!((shifted - saved).abs() > 10.0, "0.69.0's was {saved}, a new one is {shifted}");
 }
->>>>>>> nguyenhien

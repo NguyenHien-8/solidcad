@@ -1008,15 +1008,12 @@ pub struct Joint {
     /// The assembly constraint it was made as; `None` for a joint made as a joint.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub constraint: Option<Constraint>,
-<<<<<<< HEAD
-=======
     /// A mate between two planar faces asked to centre them: the two faces' centres meet, as a
     /// Planar joint puts them, so the part moves sideways as well as across the gap. Off by
     /// default: a mate only closes the gap along the faces' normal and keeps the part's in-plane
     /// position (#14939).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub center_faces: bool,
->>>>>>> nguyenhien
     /// Per value: what a simulator reads (`JointDynamics`). The joint solver does not use them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dynamics: Vec<Option<JointDynamics>>,
@@ -1408,14 +1405,11 @@ pub struct MotionLink {
     pub ratio: f64,
     #[serde(default)]
     pub offset: f64,
-<<<<<<< HEAD
-=======
     /// The expression the offset was typed as (over the design's parameters, in b's units: an
     /// angle or a length), so the offset follows a parameter change; `None` for a number. Only a
     /// plain link (no coupling) has one: a coupling's offset is where its gears met.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offset_expr: Option<String>,
->>>>>>> nguyenhien
     /// Gears, a rack and pinion, a screw or a cam: what the ratio (or a cam's table) comes from.
     /// It is worked out from it again whenever the design changes (`coupling_values`), so it
     /// follows the radii, the pitch and the cam's profile; the last one worked out is kept in
@@ -1655,10 +1649,7 @@ impl Assembly {
             }
         }
         for l in &self.links {
-<<<<<<< HEAD
-=======
             out.extend(l.offset_expr.as_deref().map(|e| (l.b, "link offset".to_string(), e)));
->>>>>>> nguyenhien
             for s in l.coupling.as_ref().map(Coupling::sizes).unwrap_or_default() {
                 if let Size::Expr(e) = s {
                     out.push((l.b, "coupling".to_string(), e.as_str()));
@@ -1700,10 +1691,7 @@ impl Assembly {
             out.extend(j.base_exprs.iter_mut().flatten());
         }
         for l in &mut self.links {
-<<<<<<< HEAD
-=======
             out.extend(l.offset_expr.as_mut());
->>>>>>> nguyenhien
             for s in l.coupling.as_mut().map(Coupling::sizes_mut).unwrap_or_default() {
                 if let Size::Expr(e) = s {
                     out.push(e);
@@ -2588,8 +2576,6 @@ fn mismatch(a: &Mat, b: &Mat) -> (f64, f64) {
     (t, sin2.det_atan2(c(0, 0) + c(1, 1) + c(2, 2) - 1.0))
 }
 
-<<<<<<< HEAD
-=======
 /// What stops a revolute joint that closes a loop from closing, when it is not the open gap
 /// itself (#31965): its two origins apart along the pin axis, which no joint in the loop can take
 /// up, and pin axes pointing opposite ways, which is Flip the other way round from the other
@@ -2614,7 +2600,6 @@ fn unclosable_hint(kind: JointKind, want: &Mat, got: &Mat) -> Option<String> {
     (!hints.is_empty()).then(|| hints.join("; "))
 }
 
->>>>>>> nguyenhien
 /// Passes over the motion links at most: a chain of up to this many links carries its value
 /// through, whatever order its links are stored in.
 const MAX_LINK_PASSES: usize = 64;
@@ -2659,23 +2644,16 @@ fn apply_links(asm: &Assembly, vals: &mut Values) {
 
 /// Effective values of every joint after motion links and limits.
 pub fn joint_values(asm: &Assembly) -> BTreeMap<u64, Vec<f64>> {
-<<<<<<< HEAD
-=======
     joint_values_storing(asm, &Values::new())
 }
 
 /// [`joint_values`] with `stored` in place of the values those joints store ([`Prepared`]).
 fn joint_values_storing(asm: &Assembly, stored: &Values) -> Values {
->>>>>>> nguyenhien
     let mut vals: Values = asm
         .joints
         .iter()
         .map(|j| {
-<<<<<<< HEAD
-            let mut q = j.values.clone();
-=======
             let mut q = stored.get(&j.id).unwrap_or(&j.values).clone();
->>>>>>> nguyenhien
             q.resize(j.kind.dofs().len(), 0.0);
             (j.id, q)
         })
@@ -2737,11 +2715,6 @@ struct Tree<'a> {
     parent: BTreeMap<u64, (u64, u64, bool)>,
     /// Placed occurrences in placement order.
     order: Vec<u64>,
-<<<<<<< HEAD
-}
-
-impl Tree<'_> {
-=======
     /// Values in place of the ones these joints store: a tree laid out once and solved for other
     /// stored values of the joints a drive moves ([`Prepared`]). Empty for a tree laid out on the
     /// design it solves.
@@ -2754,7 +2727,6 @@ impl Tree<'_> {
         self.stored.get(&j.id).unwrap_or(&j.values)
     }
 
->>>>>>> nguyenhien
     fn step(&self, joint: u64, from_a: bool, t: &Mat, vals: &Values) -> Option<Mat> {
         #[cfg(test)]
         tests::PLACEMENT_STEPS.with(|steps| steps.set(steps.get() + 1));
@@ -3067,11 +3039,7 @@ fn close_loops(tree: &Tree, closing: &[u64], asm: &Assembly, held: &Held, vals: 
     for ((id, i), v) in changed {
         let Some(j) = tree.joints.get(&id) else { continue };
         let q = moved.entry(id).or_insert_with(|| {
-<<<<<<< HEAD
-            let mut q = j.values.clone();
-=======
             let mut q = tree.stored(j).to_vec();
->>>>>>> nguyenhien
             q.resize(j.kind.dofs().len(), 0.0);
             q
         });
@@ -4016,11 +3984,7 @@ fn close_group_by(
     let moved = vars
         .iter()
         .zip(&values(&x))
-<<<<<<< HEAD
-        .filter(|((id, i), v)| tree.joints.get(id).is_some_and(|j| j.values.get(*i).is_none_or(|s| (s - *v).abs() > 1e-12)))
-=======
         .filter(|((id, i), v)| tree.joints.get(id).is_some_and(|j| tree.stored(j).get(*i).is_none_or(|s| (s - *v).abs() > 1e-12)))
->>>>>>> nguyenhien
         .map(|(var, v)| (*var, *v))
         .collect();
     *vals = placing;
@@ -4375,15 +4339,6 @@ fn solve_as_given(doc: &Document, asm: &Assembly, st: &ModelState, held: &Held, 
     let collapsed = rigid_pairs::collapse(doc, asm, st, held, &held_contents);
     let asm = collapsed.as_ref().map_or(asm, |c| &c.assembly);
     let mut vals = joint_values(asm);
-<<<<<<< HEAD
-    let Built { mut tree, mut placed, closing, mut dof, afloat, driven_placed, mut jointed_copies } =
-        build(doc, asm, st, &held_contents, &vals, &mut sol, start);
-    let mut stuck = BTreeSet::new();
-    if !closing.is_empty() {
-        (sol.values, stuck, sol.loop_work_ran_out) = close_loops(&tree, &closing, asm, held, &mut vals);
-        if !sol.values.is_empty() {
-            placed = tree.place(&vals);
-=======
     let Built { mut tree, placed, closing, dof, afloat, driven_placed, jointed_copies } = build(doc, asm, st, &held_contents, &vals, &mut sol, start);
     let laid =
         Laid { held_contents: &held_contents, closing: &closing, afloat: &afloat, driven_placed: &driven_placed, jointed_copies: &jointed_copies };
@@ -4429,7 +4384,6 @@ fn solve_built(
         (sol.values, stuck, sol.loop_work_ran_out) = close_loops(tree, closing, asm, held, vals);
         if !sol.values.is_empty() {
             placed = tree.place(vals);
->>>>>>> nguyenhien
             if !driven_placed.is_empty() {
                 let index = OccurrenceIndex::new(doc);
                 let mut ordered: Vec<u64> = driven_placed.iter().map(|&(copy, _)| copy).collect();
@@ -4454,11 +4408,7 @@ fn solve_built(
                         placed.insert(copy, world);
                         tree.fixed.insert(copy, world);
                     }
-<<<<<<< HEAD
-                    placed = tree.place(&vals);
-=======
                     placed = tree.place(vals);
->>>>>>> nguyenhien
                     if !changed {
                         break;
                     }
@@ -4467,14 +4417,6 @@ fn solve_built(
         }
     }
     let found = LazyCell::new(|| ConflictLookups::of(doc));
-<<<<<<< HEAD
-    for id in &closing {
-        let Some(j) = tree.joints.get(id) else { continue };
-        let (Some(ta), Some(tb)) = (placed.get(&j.a.occurrence), placed.get(&j.b.occurrence)) else { continue };
-        let (Some(want), Some(frames)) = (tree.step(*id, true, ta, &vals), tree.frames.get(id)) else { continue };
-        // Measured at the joint, where the loop solver closes it.
-        let (dt, da) = mismatch(&mat_mul(&want, &frames.b), &mat_mul(tb, &frames.b));
-=======
     for id in closing {
         let Some(j) = tree.joints.get(id) else { continue };
         let (Some(ta), Some(tb)) = (placed.get(&j.a.occurrence), placed.get(&j.b.occurrence)) else { continue };
@@ -4482,18 +4424,10 @@ fn solve_built(
         // Measured at the joint, where the loop solver closes it.
         let (want_frame, got_frame) = (mat_mul(&want, &frames.b), mat_mul(tb, &frames.b));
         let (dt, da) = mismatch(&want_frame, &got_frame);
->>>>>>> nguyenhien
         if dt > CONFLICT_MM || da > CONFLICT_RAD {
             // Two grounded parts (or a grounded part and the root) close a loop with nothing on
             // it to move: that, not the other joints, is why it doesn't hold (#12867).
             let held_by = found.both_held(j);
-<<<<<<< HEAD
-            let why =
-                held_by.clone().unwrap_or_else(|| format!("off by {dt:.4} mm and {:.3}° from the placement the other joints give", da.to_degrees()));
-            if analysis != Analysis::Placement {
-                let kind = if held_by.is_some() { ConflictKind::BothPartsHeld } else { ConflictKind::OverConstrainedLoop };
-                sol.conflict_details.push(conflict_detail(doc, &found, &tree, j, kind, &why));
-=======
             let why = held_by.clone().unwrap_or_else(|| {
                 let off = format!("off by {dt:.4} mm and {:.3}° from the placement the other joints give", da.to_degrees());
                 match unclosable_hint(j.kind, &want_frame, &got_frame) {
@@ -4504,7 +4438,6 @@ fn solve_built(
             if analysis != Analysis::Placement {
                 let kind = if held_by.is_some() { ConflictKind::BothPartsHeld } else { ConflictKind::OverConstrainedLoop };
                 sol.conflict_details.push(conflict_detail(doc, &found, tree, j, kind, &why));
->>>>>>> nguyenhien
             }
             sol.conflicts.push((j.id, j.name.clone(), why));
         } else if stuck.contains(id) {
@@ -4512,11 +4445,7 @@ fn solve_built(
             // driven a full turn ends where it started).
             let why = "the loop can't stay closed on the way to these values";
             if analysis != Analysis::Placement {
-<<<<<<< HEAD
-                sol.conflict_details.push(conflict_detail(doc, &found, &tree, j, ConflictKind::LoopCannotStayClosed, why));
-=======
                 sol.conflict_details.push(conflict_detail(doc, &found, tree, j, ConflictKind::LoopCannotStayClosed, why));
->>>>>>> nguyenhien
             }
             sol.conflicts.push((j.id, j.name.clone(), why.into()));
         }
@@ -4524,19 +4453,11 @@ fn solve_built(
     if analysis == Analysis::PairFreedom {
         let moving = asm.joints.iter().filter(|j| j.kind != JointKind::Rigid && !j.suppressed);
         let pairs = moving.map(|j| (j.a.occurrence.min(j.b.occurrence), j.a.occurrence.max(j.b.occurrence))).filter(|(a, b)| a != b).collect();
-<<<<<<< HEAD
-        sol.pair_dof = pair_dof(&tree, &closing, asm, &vals, &pairs);
-    }
-    if analysis != Analysis::Placement {
-        if !closing.is_empty() {
-            let recomputed = loop_dof(&tree, &closing, asm, &vals, &mut dof);
-=======
         sol.pair_dof = pair_dof(tree, closing, asm, vals, &pairs);
     }
     if analysis != Analysis::Placement {
         if !closing.is_empty() {
             let recomputed = loop_dof(tree, closing, asm, vals, &mut dof);
->>>>>>> nguyenhien
             if !driven_placed.is_empty() {
                 // Reconcile pattern copies and associative mirror images and propagate deltas to
                 // unrecomputed descendants to a fixed point so chained copies/mirrors inherit their
@@ -4544,11 +4465,7 @@ fn solve_built(
                 // measured independently.
                 for _ in 0..=driven_placed.len() {
                     let mut delta: BTreeMap<u64, isize> = BTreeMap::new();
-<<<<<<< HEAD
-                    for &(copy, seed) in &driven_placed {
-=======
                     for &(copy, seed) in driven_placed {
->>>>>>> nguyenhien
                         if let (Some(&old_dof), Some(&seed_dof)) = (dof.get(&copy), dof.get(&seed))
                             && old_dof != seed_dof
                         {
@@ -4599,26 +4516,12 @@ fn solve_built(
     for occ in bad {
         placed.remove(&occ);
         jointed_copies.remove(&occ);
-<<<<<<< HEAD
-        for j in asm.joints.iter().chain(&held_contents).filter(|j| !j.suppressed && (j.a.occurrence == occ || j.b.occurrence == occ)) {
-=======
         for j in asm.joints.iter().chain(held_contents).filter(|j| !j.suppressed && (j.a.occurrence == occ || j.b.occurrence == occ)) {
->>>>>>> nguyenhien
             sol.errors.push((j.id, j.name.clone(), format!("{}{occ} outside a rigid placement within 1e9 mm", placed::WOULD_PLACE)));
         }
     }
     sol.world = placed;
     sol.dof = dof;
-<<<<<<< HEAD
-    sol.ungrounded = afloat;
-    sol.jointed_copies = jointed_copies;
-    if let Some(collapsed) = &collapsed {
-        collapsed.fold(&mut sol, analysis);
-    }
-    sol
-}
-
-=======
     sol.ungrounded = afloat.clone();
     sol.jointed_copies = jointed_copies;
     sol
@@ -4709,7 +4612,6 @@ impl<'a> Prepared<'a> {
     }
 }
 
->>>>>>> nguyenhien
 /// The joint graph laid out for a solve: the tree, where it places each occurrence for the
 /// values it was built with, the joints that close loops, each occurrence's degrees of
 /// freedom along the tree, and component-pattern copies and associative mirror images placed from
@@ -4948,9 +4850,6 @@ fn build<'a>(
     sol.fixed = placed.keys().copied().collect();
     let mut tree =
         // Every joint's values are known, suppressed ones too (their motion links still set values).
-<<<<<<< HEAD
-        Tree { joints: asm.joints.iter().chain(held_contents).map(|j| (j.id, j)).collect(), frames, fixed: placed.clone(), parent: BTreeMap::new(), order: Vec::new() };
-=======
         Tree {
             joints: asm.joints.iter().chain(held_contents).map(|j| (j.id, j)).collect(),
             frames,
@@ -4959,7 +4858,6 @@ fn build<'a>(
             order: Vec::new(),
             stored: Values::new(),
         };
->>>>>>> nguyenhien
     let mut used: BTreeSet<u64> = BTreeSet::new();
 
     // An occurrence's degrees of freedom are the distinct values that move it: those of the
@@ -5791,8 +5689,6 @@ mod tests {
     use crate::construct::DatumItem;
     use std::cell::Cell;
 
-<<<<<<< HEAD
-=======
     /// A closing revolute joint that is off along its pin axis, or by a half turn, says so instead
     /// of only the gap the loop solver left (#31965).
     #[test]
@@ -5814,7 +5710,6 @@ mod tests {
         assert!(unclosable_hint(JointKind::Slider, &want, &apart).is_none());
     }
 
->>>>>>> nguyenhien
     #[test]
     fn round_origin_ends_ignore_reference_tessellation() {
         use std::sync::Arc;
@@ -5831,23 +5726,15 @@ mod tests {
             b.mesh_cell().upgrade().unwrap().set(Arc::new(mesh)).unwrap();
             for (z, expected, axis) in [(4.0, Vec3::new(20.0, 20.0, 0.0), -Vec3::Z), (7.0, Vec3::new(20.0, 20.0, 8.0), Vec3::Z)] {
                 let pick = Vec3::new(23.0, 20.0, z);
-<<<<<<< HEAD
-                let nf = face::NamedFace { body: &b, face: wall, point: pick, offset: IDENTITY };
-=======
                 let nf = face::NamedFace { body: &b, face: wall, point: pick, offset: IDENTITY, pieces: Vec::new() };
->>>>>>> nguyenhien
                 let end = nf.round(pick).unwrap();
                 assert_eq!(end.centre, expected, "chord {chord}, pick {z}");
                 assert_eq!(end.z, axis);
                 // Named-face lookup projects onto display triangles. Even if that
                 // projection shifts axially, the saved pick must choose the end.
                 for shift in [-0.01, 0.01] {
-<<<<<<< HEAD
-                    let projected = face::NamedFace { point: pick + Vec3::Z * shift, ..nf };
-=======
                     let projected =
                         face::NamedFace { body: nf.body, face: nf.face, point: pick + Vec3::Z * shift, offset: nf.offset, pieces: Vec::new() };
->>>>>>> nguyenhien
                     let end = projected.round(pick).unwrap();
                     assert_eq!(end.centre, expected, "chord {chord}, pick {z}, shift {shift}");
                     assert_eq!(end.z, axis);
@@ -5928,10 +5815,7 @@ mod tests {
             fixed: BTreeMap::from([(0, IDENTITY)]),
             parent: BTreeMap::from([(1, (0, 1, true)), (2, (1, 2, false)), (3, (2, 3, true)), (4, (1, 4, true)), (99, (0, 5, true))]),
             order: vec![1, 2, 3, 4, 99],
-<<<<<<< HEAD
-=======
             stored: Values::new(),
->>>>>>> nguyenhien
         }
     }
 
@@ -6103,18 +5987,12 @@ mod tests {
                 base_exprs: Vec::new(),
                 starts_at: None,
                 constraint: None,
-<<<<<<< HEAD
-=======
                 center_faces: false,
->>>>>>> nguyenhien
                 dynamics: Vec::new(),
             })
             .collect();
         let links = (1..n)
             .rev()
-<<<<<<< HEAD
-            .map(|a| MotionLink { a, ia: 0, b: a + 1, ib: 0, ratio: 2.0, offset: 0.0, coupling: None, lift: Vec::new(), carried_cam: false })
-=======
             .map(|a| MotionLink {
                 a,
                 ia: 0,
@@ -6127,7 +6005,6 @@ mod tests {
                 carried_cam: false,
                 offset_expr: None,
             })
->>>>>>> nguyenhien
             .collect();
         Assembly { joints, links, ..Assembly::default() }
     }
@@ -6143,10 +6020,6 @@ mod tests {
             assert_eq!(sources.get(&(b, 0)), Some(&BTreeSet::from([(1, 0)])), "J{b}: {sources:?}");
         }
         assert!(!sources.contains_key(&(1, 0)));
-<<<<<<< HEAD
-        let link =
-            |a: u64, ia: usize, b: u64| MotionLink { a, ia, b, ib: 0, ratio: 1.0, offset: 0.0, coupling: None, lift: Vec::new(), carried_cam: false };
-=======
         let link = |a: u64, ia: usize, b: u64| MotionLink {
             a,
             ia,
@@ -6159,7 +6032,6 @@ mod tests {
             carried_cam: false,
             offset_expr: None,
         };
->>>>>>> nguyenhien
         asm.links.push(link(5, 0, 1));
         assert!(link_sources(&asm).values().all(BTreeSet::is_empty), "{:?}", link_sources(&asm));
         let mut asm = chain(2, 0.0);
@@ -6216,9 +6088,6 @@ mod tests {
         }
         let st = ModelState::default();
         let ratio = |a: u64, b: u64, c: Coupling| {
-<<<<<<< HEAD
-            let l = MotionLink { a, ia: 0, b, ib: 0, ratio: 0.0, offset: 0.0, coupling: Some(c), lift: Vec::new(), carried_cam: false };
-=======
             let l = MotionLink {
                 a,
                 ia: 0,
@@ -6231,7 +6100,6 @@ mod tests {
                 carried_cam: false,
                 offset_expr: None,
             };
->>>>>>> nguyenhien
             coupling_values(&doc, &st, &l).map(|r| r.map(|(ratio, _)| ratio).map_err(|e| e.to_string()))
         };
         let len = Size::Length;
@@ -6361,11 +6229,8 @@ mod tests {
         let pattern = doc
             .add_feature(
                 FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                     faces: Vec::new(),
                     faces_body: None,
->>>>>>> nguyenhien
                     body_name_template: None,
                     body_name_start: None,
                     features: Vec::new(),
@@ -6774,10 +6639,7 @@ mod tests {
             fixed: BTreeMap::from([(0, IDENTITY)]),
             parent: parent.clone(),
             order: order.clone(),
-<<<<<<< HEAD
-=======
             stored: Values::new(),
->>>>>>> nguyenhien
         }
     }
 

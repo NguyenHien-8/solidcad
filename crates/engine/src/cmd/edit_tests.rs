@@ -222,8 +222,6 @@ fn roll_to_takes_a_number_or_end_and_refuses_anything_else() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #33913: a marker call that gives both `feature` and `position` is refused at every check
 /// level, instead of reading `feature` and ignoring `position`. A `null` position is not given.
 #[test]
@@ -247,7 +245,6 @@ fn marker_commands_refuse_feature_and_position_together() {
     }
 }
 
->>>>>>> nguyenhien
 /// The History bar's Back and Forward controls are click-only, so they carry no key. The same
 /// steps are commands, which is what the shortcut editor binds: one feature at a time, staying at
 /// either end of the history, and taking no parameters.
@@ -1138,8 +1135,6 @@ fn automatic_folder_names_skip_names_in_use() {
     assert_eq!(name.as_deref(), Some("Folder4"));
 }
 
-<<<<<<< HEAD
-=======
 /// #33072. The window can evaluate a timeline move on a copy before running it
 /// on the session. A large history can evict the rebuilt states between runs.
 #[test]
@@ -1184,7 +1179,6 @@ fn timeline_moves_reuse_the_results_evaluated_ahead() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn timeline_move_many_is_atomic_and_one_undo_step() {
     let mut s = Session::default();
@@ -1400,8 +1394,6 @@ fn timeline_folders_can_nest_and_reject_cycles() {
     assert_eq!(s.doc.timeline_groups.iter().find(|group| group.id == child).unwrap().parent, None, "deleting a folder promotes its children");
 }
 
-<<<<<<< HEAD
-=======
 /// Boxes named `names` along x, each apart from the others.
 fn boxes(names: &[&str]) -> Session {
     let mut s = Session::default();
@@ -1552,7 +1544,6 @@ fn moving_out_of_the_middle_of_a_folder_never_moves_a_feature_across_the_history
     }
 }
 
->>>>>>> nguyenhien
 /// Four separate boxes, `First`…`Fourth`, for the timeline folder tests.
 fn four_boxes() -> Session {
     let mut s = Session::default();
@@ -1677,8 +1668,6 @@ fn timeline_keys_prefer_exact_case_and_refuse_an_ambiguous_fallback() {
     assert_eq!(run(&mut s, "timeline.inspect", json!({"feature": "FIRST"}))["name"], "First");
 }
 
-<<<<<<< HEAD
-=======
 /// `timeline.group` without `parent` makes the folder inside the innermost folder that holds all
 /// it is given; at the top level it would split that folder, and was refused (#35975). `null` is
 /// the top level, and a refusal names the folder that would be split.
@@ -1733,7 +1722,6 @@ fn a_folder_of_features_inside_a_folder_nests_there() {
     assert!(error.contains("`Gap` must contain one contiguous run"), "{error}");
 }
 
->>>>>>> nguyenhien
 /// `timeline.delete {groups}` deletes a folder with its features and nested folders in one undo
 /// step; other folders and features stay, and `timeline.ungroup` still keeps the features (#7219).
 #[test]
@@ -1774,8 +1762,6 @@ fn timeline_delete_takes_a_folder_with_its_features_and_nested_folders() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A plane made on a part's origin, a sketch on that plane and the extrude of the sketch stay in
 /// the design when the part is deleted, and fail. The reply names them, as `timeline.delete` and
 /// `selection.delete` name what they leave failing; a delete that breaks nothing names none.
@@ -1805,7 +1791,6 @@ fn component_delete_names_the_features_it_leaves_failing() {
     assert!(reply["failing"].as_array().unwrap().iter().all(|f| f["error"].as_str().is_some_and(|e| !e.is_empty())), "{reply}");
 }
 
->>>>>>> nguyenhien
 /// #24529: deleting a component takes the timeline folders it leaves empty, a folder holding
 /// only such a folder too, in the same undo step; a folder that keeps a feature, and one the user
 /// made empty, stay.
@@ -2759,8 +2744,6 @@ fn select_sharp_edges_takes_creases_over_the_angle_and_never_a_rounds_tangent_ed
     assert_eq!(history, (s.undo.len(), s.redo.len()));
 }
 
-<<<<<<< HEAD
-=======
 /// `convexity` picks the outward corners (the edges to break) or the inward ones: a 40 x 20 x 10
 /// slab with a 20 x 20 x 10 step on it is an L-shaped prism with 18 edges at 90°, 17 turning
 /// outward and the one where the step meets the slab turning inward. Without it all 18 are taken,
@@ -2951,7 +2934,6 @@ fn select_sharp_edges_lists_unreadable_edges_as_unclassified() {
     }
 }
 
->>>>>>> nguyenhien
 /// #18096: Select Parallel Edges takes the straight edges parallel to one, by their exact lines:
 /// the four edges of a box that run along the picked one (two of them shortened by the round). With no parameters (command search, a
 /// key, the menu) it takes the selected edge. A curved edge is refused.
@@ -3054,8 +3036,6 @@ fn a_fillet_on_a_spline_edge_fits_a_window_threads_stack() {
     assert!(built.is_ok());
 }
 
-<<<<<<< HEAD
-=======
 /// Deleting a timeline folder takes the joints in it, so it takes their motion study keys and
 /// hidden marks too (as Delete Joint does). A hidden mark left on the deleted joint's number is
 /// saved with the design and would hide a joint made later that is given the same number.
@@ -3080,7 +3060,6 @@ fn deleting_a_folder_takes_its_joints_study_keys_and_hidden_marks() {
     assert!(s.visibility.hidden_joints.contains(&joint), "undo keeps the hidden mark");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn timeline_joint_folders_are_mixed_saved_and_undoable() {
     let mut s = Session::default();
@@ -4080,8 +4059,6 @@ fn faces_edges_and_bodies_are_resolved() {
     assert_eq!(s.selection.len(), 5);
 }
 
-<<<<<<< HEAD
-=======
 /// #34092: a barrel turned from an arc of radius 50 through (20, 0), its centre 30 past the axis:
 /// its side is the lemon of a torus of ring radius 30 and tube radius 50. The kernel holds the
 /// ring radius as -30; the selection gives it as 30, as inspect and measure do.
@@ -4103,7 +4080,6 @@ fn a_barrels_side_is_a_torus_with_a_ring_radius_more_than_0() {
     assert!(side["minor_radius"].as_f64().is_some_and(|m| (m - 50.0).abs() < 1e-3), "{r}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn sketch_entities_name_their_sketch() {
     let mut s = Session::default();
@@ -4142,8 +4118,6 @@ fn sketch_entities_name_their_sketch() {
     assert_eq!(it["sketch"], json!(s.active_sketch.unwrap()), "{it}");
 }
 
-<<<<<<< HEAD
-=======
 /// A sketch point selected with its `sketch` is that sketch's point, not one of the same id in
 /// another sketch. In the sketch being edited, a point it has named with it is its own point, as
 /// before; a point it hasn't keeps the sketch named and is never taken from another sketch.
@@ -4231,7 +4205,6 @@ fn a_sketch_point_selected_during_in_place_edit_stays_that_sketchs_point_after_f
     assert!(close3(&measured["items"][0]["position"], [30.0, 40.0, 0.0]), "{measured}");
 }
 
->>>>>>> nguyenhien
 /// #18233: Select All takes every shown body; in an open sketch, every curve of the sketch
 /// (construction ones too) and its points on no curve, not projected geometry or the origin.
 /// It replaces the selection and is no undo step.
@@ -5256,8 +5229,6 @@ fn remove_history_keeps_references_to_the_body_faces() {
 /// so Save answered "this design would not open again, so it was not written: invalid certified
 /// face appearance", and the recovery copy, which is written without being read back, could not
 /// be opened either.
-<<<<<<< HEAD
-=======
 /// An older design names a face that names another face after a colon (`F2:blend:F1:…`, before
 /// format v52) where the body now names it in parentheses (`F2:blend(F1:…)`): the renaming reads
 /// both. A colour on the round of a box, saved in the older spelling, still moves to the base
@@ -5289,7 +5260,6 @@ fn remove_history_moves_a_face_name_in_an_older_spelling() {
     assert!(solidcraft_doc::naming::face_names(state.body("Block").unwrap()).contains(&painted), "{painted} is a face of the base");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn remove_history_leaves_a_painted_face_in_a_design_that_saves() {
     let mut s = Session::default();
@@ -7217,8 +7187,6 @@ fn a_new_parameter_takes_no_comment_or_favorite_from_a_deleted_one() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn removing_a_junction_relief_keeps_the_surviving_dimensions_names() {
     let mut s = Session::default();
     run(&mut s, "sheet.manage_rules", json!({"name":"AL2","thickness":"2 mm","k_factor":0.5,"bend_radius":"1 mm","active":true}));
@@ -7250,7 +7218,6 @@ fn removing_a_junction_relief_keeps_the_surviving_dimensions_names() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn convert_blend_switches_fillet_and_chamfer_in_place_preserving_picks_expressions_and_undo() {
     use solidcraft_doc::{FeatureKind, FilletStyle};
 

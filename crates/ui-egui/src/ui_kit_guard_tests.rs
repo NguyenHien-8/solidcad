@@ -1171,11 +1171,7 @@ mod disclosure_artwork {
         )
         .unwrap();
         let mut expected = ColorImage::from_rgba_premultiplied([px as usize, px as usize], image.data());
-<<<<<<< HEAD
-        for pixel in &mut expected.pixels {
-=======
         for pixel in expected.pixels_mut() {
->>>>>>> nguyenhien
             *pixel = t.form_dim.gamma_multiply(f32::from(pixel.a()) / 255.0);
         }
         let texture = textures
@@ -1272,11 +1268,7 @@ mod disclosure_artwork {
             )
             .unwrap();
             let mut expected = ColorImage::from_rgba_premultiplied([size as usize, size as usize], expected.data());
-<<<<<<< HEAD
-            for pixel in &mut expected.pixels {
-=======
             for pixel in expected.pixels_mut() {
->>>>>>> nguyenhien
                 *pixel = Tokens::get().form_dim.gamma_multiply(f32::from(pixel.a()) / 255.0);
             }
             let mut textures = std::collections::HashMap::new();

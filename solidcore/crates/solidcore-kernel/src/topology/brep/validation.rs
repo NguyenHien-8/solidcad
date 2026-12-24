@@ -20,10 +20,7 @@
 //! requests and run tests whose level is at most the requested level, as upstream.
 
 mod assert_valid;
-<<<<<<< HEAD
-=======
 pub mod crossing;
->>>>>>> nguyenhien
 pub(crate) use assert_valid::standalone_curve_assert_valid;
 mod pointers;
 mod soundness;

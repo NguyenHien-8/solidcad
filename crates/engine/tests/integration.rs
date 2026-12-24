@@ -5,11 +5,8 @@
 
 #[path = "chamfer_no_size_builds.rs"]
 mod chamfer_no_size_builds;
-<<<<<<< HEAD
-=======
 #[path = "draft_regressions.rs"]
 mod draft_regressions;
->>>>>>> nguyenhien
 #[path = "mesh_export_regressions.rs"]
 mod mesh_export_regressions;
 #[path = "pleat_regressions.rs"]

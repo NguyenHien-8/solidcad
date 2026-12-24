@@ -670,11 +670,6 @@ fn check_arguments_gives_strict_suggestions_for_common_mismatches() {
     let e = check_arguments(&defs, "timeline_export_script", &json!({})).unwrap_err();
     assert!(e.contains("\"command\": \"timeline.export_script\""), "{e}");
 
-<<<<<<< HEAD
-    // Misspelled real MCP tools suggest the closest tool instead of turning `_` into a fake command id.
-    let e = check_arguments(&defs, "list_command", &json!({})).unwrap_err();
-    assert!(e.contains("did you mean `list_commands`") && !e.contains("list.command"), "{e}");
-=======
     // Misspelled real MCP tools suggest the closest tool (case-insensitively) instead of turning `_` into a fake command id.
     let e = check_arguments(&defs, "list_command", &json!({})).unwrap_err();
     assert!(e.contains("did you mean `list_commands`") && !e.contains("list.command"), "{e}");
@@ -707,7 +702,6 @@ fn check_arguments_gives_strict_suggestions_for_common_mismatches() {
     let r = reply(&mut s, &json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "echoo", "arguments": {}}})).unwrap();
     let msg = r["error"]["message"].as_str().unwrap();
     assert!(msg.contains("did you mean `echo`"), "{msg}");
->>>>>>> nguyenhien
 
     let e = check_arguments(&defs, "describe_command", &json!({"command": "solid.box"})).unwrap_err();
     assert!(e.contains("missing required argument `id`") && e.contains("not `command`"), "{e}");

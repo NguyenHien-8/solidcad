@@ -1677,12 +1677,8 @@ impl Surface {
         // Since we created the new domain just by dropping points, as opposed to dropping
         // boundary curves, we should expand it a bit. A pole the drops reached bounds the
         // domain in v exactly: it joins after the expansion.
-<<<<<<< HEAD
-        let dropped = with_pole_v(new_domain, &pole_v);
-=======
         let raw_dropped = new_domain;
         let dropped = with_pole_v(raw_dropped, &pole_v);
->>>>>>> nguyenhien
         new_domain.expand_relative(0.02);
 
         // But make sure that we didn't expand it to spill outside of sBigDomain.  This
@@ -1734,12 +1730,6 @@ impl Surface {
             && !update_domain.is_contained_by(&orig_domain, 0.0)
         {
             if let Some(fold) = self.continuation_fold(k, &update_domain)? {
-<<<<<<< HEAD
-                return Ok(CoverCoincident {
-                    fold: Some(fold),
-                    ..failure
-                });
-=======
                 // Only drop the 2% sample-boundary pad on sides where the actual dropped points
                 // stayed inside `orig_domain` (so only the 2% pad pushed that side past
                 // `orig_domain` into a folding continuation, e.g. stacked extrusions sharing a
@@ -1835,7 +1825,6 @@ impl Surface {
                 }
                 update_domain = chosen;
                 new_domain = new_domain.intersect(&update_domain)?;
->>>>>>> nguyenhien
             }
         }
 
@@ -1890,8 +1879,6 @@ impl Surface {
     ///
     /// Those of the evaluation.
     fn continuation_fold(&self, k: &Kernel, domain: &Extent2d) -> Result<Option<ContinuationFold>> {
-<<<<<<< HEAD
-=======
         // An affine plane with out-of-bounds evaluation enabled has identical constant
         // derivatives `du = x_axis * uv_scale.x`, `dv = y_axis * uv_scale.y` at every grid
         // sample, and `certify_no_fold` proves every finite positive-width rectangle.
@@ -1924,7 +1911,6 @@ impl Surface {
                 }
             }
         }
->>>>>>> nguyenhien
         // The natural domain and the length of the normal at its centre, the scale of the
         // continuation's vanishing-normal cut-off.
         let natural = self.step_uv_domain();
@@ -2669,8 +2655,6 @@ fn cover_step_inversion_in<O: SolutionObject>(
     uv_guess: Option<Point2>,
     context: &mut Option<(&mut dyn SurfaceSolveContext<O>, Option<O>)>,
 ) -> Result<(Point2, LocationType)> {
-<<<<<<< HEAD
-=======
     // A plane's STEP inversion is affine and unbounded (no poles, no seams). Solving directly
     // over `anal_domain` matches `Plane::drop_point_fast` without testing the point against
     // the covering face's existing trim loops (points of the adjacent face being covered lie
@@ -2700,7 +2684,6 @@ fn cover_step_inversion_in<O: SolutionObject>(
             }
         }
     }
->>>>>>> nguyenhien
     if !k.caches.cover_across_sweeps.get() || !sweeps_in_closed_form(surface) {
         return step_inversion_in(surface, k, anal_domain, point, tol, uv_guess, context);
     }
@@ -3649,8 +3632,6 @@ mod tests {
         Ok(())
     }
 
-<<<<<<< HEAD
-=======
     /// Two stacked `SurfOfExtrusion` faces sharing the same cubic B-spline generator with a short
     /// end control leg: the 2% sample-boundary pad pushes `u` past `1.0` into a folding
     /// continuation (`continuation_fold` is `Some`), even though the dropped points stay inside
@@ -3787,7 +3768,6 @@ mod tests {
         Ok(())
     }
 
->>>>>>> nguyenhien
     /// A revolution of a line continues past its rim but not through its pole: the cone
     /// swept by `C(v) = v (1, 0, 1)` about the z axis has `M(v) = v (1, 0, -1)` (module
     /// `fold_certificate`, `swept`), zero at the apex v = 0 (the face's own pole, on its
@@ -4276,8 +4256,6 @@ mod tests {
         assert_eq!(sing_rat_exact.singular, SS_VMIN | SS_VMAX);
         assert_eq!(sing_rat_exact.approx_singular, sing_rat_exact.singular);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn plane_cover_step_inversion_and_continuation_fold_match_general_path() {
@@ -4389,5 +4367,4 @@ mod tests {
         assert!(gen_skew.is_ok(), "gen_skew={gen_skew:?}");
         assert!(fast_skew.is_ok(), "fast_skew={fast_skew:?}");
     }
->>>>>>> nguyenhien
 }

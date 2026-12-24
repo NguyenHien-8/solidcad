@@ -1013,8 +1013,6 @@ fn measure(text: &str) -> Vec<FaceMeasure> {
                 settled |= by_sense;
                 rings.push(r);
             }
-<<<<<<< HEAD
-=======
             // A sphere bounded by a vertex loop alone is the whole of it: no loop has a direction,
             // so the ring round its (u, v), out from the centre, takes same_sense's.
             if loops.is_empty() && matches!(surface, IsoSurface::Sphere { .. }) {
@@ -1026,7 +1024,6 @@ fn measure(text: &str) -> Vec<FaceMeasure> {
                 settled = true;
                 rings.push(whole);
             }
->>>>>>> nguyenhien
             settled_by_sense |= settled;
             // uv signed area (anticlockwise positive) and the Green line integral
             // −∮ H du, H(u, v) = ∫ from v_ref to v of p·(S_u × S_v) dt
@@ -1838,8 +1835,6 @@ fn tight_corner_concave_and_convex_step_export_and_reimport_match_faces_and_volu
         assert!((got_vol - want_vol).abs() <= 1e-8 * want_vol, "{name}: re-imported volume {got_vol} vs {want_vol}");
     }
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn cylinder_cross_hole_reads_back() {
@@ -1872,4 +1867,3 @@ fn cylinder_cross_hole_reads_back() {
     assert!(body.check(CheckLevel::All).unwrap().is_valid());
     assert!((body.volume(1e-9).unwrap() - expected).abs() < tolerance);
 }
->>>>>>> nguyenhien

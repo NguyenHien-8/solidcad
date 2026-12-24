@@ -14,11 +14,8 @@
 //! | [`join_across_seam`] | two faces a seam splits apart turned and joined into one    |
 //! | [`seam_split`], [`SeamSplit`] | an edge between two such faces, and the turned surface |
 //! | [`ruling_split`] | such an edge where neither face's own surface closes round the axis |
-<<<<<<< HEAD
-=======
 //! | [`turn_seam_away`] | a cylinder's seam turned opposite a point          |
 //! | [`swept_ruling_split`] | such an edge at an end of both faces' own turns |
->>>>>>> nguyenhien
 //! | [`turned_by`] | a surface turned about its placement's axis                         |
 //! | [`edges_arc`], [`covering_arc`] | the arc of angles edges cover round an axis   |
 //! | [`edge_arcs`] | an edge's arcs, each under half a turn: its own, or its knot spans' |
@@ -592,8 +589,6 @@ pub fn ruling_split(
     }))
 }
 
-<<<<<<< HEAD
-=======
 /// [`ruling_split`] of two faces as a reader of a file leaves a wall it was split in (#32012): at
 /// least one has less than the whole turn for a surface, and the edge lies at an end of both
 /// turns. `None` for any other edge, so for a split of two faces that each have the whole turn:
@@ -635,7 +630,6 @@ pub fn swept_ruling_split(k: &Kernel, b: &mut Brep, e: EdgeId) -> Result<Option<
     ruling_split(k, b, e, &[])
 }
 
->>>>>>> nguyenhien
 /// Closed 360-degree cone or cylinder `surface` turned about its axis so its seam lies in the
 /// middle of the widest angular gap between all vertices of `faces` (and the old seam angle),
 /// placing the new seam maximally far from every existing vertex and corner when the faces or
@@ -926,8 +920,6 @@ pub fn turned_by(
     Ok(placed)
 }
 
-<<<<<<< HEAD
-=======
 /// Face `f` of `b`, on a cylinder, with its seam turned to the ruling opposite `from`
 /// ([`turn_seam`]), so that what is drawn round `from` does not cross it. Whether it was turned:
 /// not where the face lies on no cylinder or `from` is on the axis.
@@ -954,7 +946,6 @@ pub fn turn_seam_away(k: &mut Kernel, b: &mut Brep, f: FaceId, from: Point3) -> 
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// The shortest arc (start, width) round `position`'s axis that holds the angles of the edges
 /// `edges` (their trimmed B-splines' control points, whose convex hulls hold the curves), or
 /// `None` where they are not enclosed: an edge without a trimmed B-spline or with a weight

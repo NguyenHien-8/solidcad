@@ -2890,8 +2890,6 @@ fn a_part_found_apart_under_a_one_click_spot_is_not_of_its_stack() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #24180 W49: two spots from one click each on the upper sheet's top, no sheet below named, over
 /// a third sheet flush under the lower one on the left half only (x from -20 to 0). The left spot
 /// goes through three sheets (3T), the right one through two (2T): both build, and the weld tells
@@ -3061,7 +3059,6 @@ fn a_row_round_a_hole_s_rim_stays_on_the_face_and_comes_round_once() {
     }
 }
 
->>>>>>> nguyenhien
 /// W24 wiring review: a spot under an upper sheet tilted 5° about y through the spot (touching
 /// it there), picked on the lower sheet's underside, is built exactly on the faces (the curved
 /// site's bodies, the pin cut by the tilted face) and tells both of the upper sheet's faces

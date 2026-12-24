@@ -8,11 +8,7 @@ use wasm_bindgen::prelude::*;
 
 use super::{AppRunner, WebRunner};
 
-<<<<<<< HEAD
-pub struct TextAgent {
-=======
 pub(crate) struct TextAgent {
->>>>>>> nguyenhien
     input: web_sys::HtmlInputElement,
     input_state: Rc<RefCell<InputState>>,
 }

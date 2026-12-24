@@ -1715,11 +1715,6 @@ mod tests {
     /// `|P(min) P(mid)| + |P(mid) P(max)|` over its domain (`first_surface_tolerance`);
     /// they are asked for at that tolerance here, since the default is now sized from
     /// both surfaces and far finer.
-<<<<<<< HEAD
-    #[test]
-    fn wr51_restored_touching_points_are_certified_contacts() {
-        use solidcore::intersect::surface_intersector::SurfaceIntersector;
-=======
     ///
     /// `gen0581` has more than a touch since #36577: its start point's trace ends where a side
     /// of each surface cross, 1.2 mm on, which is longer than the tolerance asked for (1.0).
@@ -1730,7 +1725,6 @@ mod tests {
     fn wr51_restored_touching_points_are_certified_contacts() {
         use solidcore::intersect::surface_intersector::SurfaceIntersector;
         use solidcore::surface::surface::p2::TsectCurveType;
->>>>>>> nguyenhien
         let names = [
             "global_extrusion_skew",
             "global_bspline",
@@ -1788,8 +1782,6 @@ mod tests {
             let r = this
                 .global_surface_intersect(&k, &d, &other, &od, [true, true], Some(tol), *ang)
                 .unwrap();
-<<<<<<< HEAD
-=======
             if name == "gen0581" {
                 assert_eq!(r.curve_types, [TsectCurveType::Crossing], "{name}");
                 let c3 = &r.curves_3d[0];
@@ -1814,7 +1806,6 @@ mod tests {
                 assert!(nearest < 1e-2, "{name}: the surfaces stay {nearest:e} apart");
                 continue;
             }
->>>>>>> nguyenhien
             crate::units::intersect_surface_intersector_p5::certify_restored_touching_point(
                 &k,
                 [&this, &other],

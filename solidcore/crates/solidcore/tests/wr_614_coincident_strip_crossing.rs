@@ -716,8 +716,6 @@ fn curved_strip_join_union_is_one_valid_solid() {
 /// the union is one valid manifold solid, every edge between two faces, and its volume is
 /// the operands' sum (they touch along the coincident faces and do not overlap), checked
 /// as in `curved_strip_join_union_is_one_valid_solid`.
-<<<<<<< HEAD
-=======
 ///
 /// tangency-labs/solidcraft#35485: the same join at G2 6 with the boss's cylinder at the
 /// radius it was constructed with, 12.90348790056394002 (the body and the kept part as the
@@ -732,7 +730,6 @@ fn curved_strip_join_union_is_one_valid_solid() {
 /// The union was refused at the constructed radius ("the union deleted face 9 and the solid
 /// it bounded merged into the outside") and built read back; the curve's two intervals are
 /// now certified together as one crossing beside the contact edge and dropped.
->>>>>>> nguyenhien
 #[test]
 fn g2_band_join_union_is_one_valid_solid() {
     use solidcore::geom::attribute::AttributeStore as Store;
@@ -758,19 +755,13 @@ fn g2_band_join_union_is_one_valid_solid() {
         b.refresh_cached_topology();
         b
     };
-<<<<<<< HEAD
-    let joins: [(&str, &[u8], &[u8]); 2] = [
-=======
     let joins: [(&str, &[u8], &[u8]); 4] = [
->>>>>>> nguyenhien
         (
             "G2 6",
             include_bytes!("../../solidcore-kernel/tests/data/g2_band_join_body_6.smb"),
             include_bytes!("../../solidcore-kernel/tests/data/g2_band_join_kept_6.smb"),
         ),
         (
-<<<<<<< HEAD
-=======
             "G2 6, boss at its constructed radius",
             include_bytes!(
                 "../../solidcore-kernel/tests/data/g2_band_join_body_6_built_radius.smb"
@@ -787,7 +778,6 @@ fn g2_band_join_union_is_one_valid_solid() {
             ),
         ),
         (
->>>>>>> nguyenhien
             "G2 7.5",
             include_bytes!("../../solidcore-kernel/tests/data/g2_band_join_body_7_5.smb"),
             include_bytes!("../../solidcore-kernel/tests/data/g2_band_join_kept_7_5.smb"),
@@ -803,11 +793,7 @@ fn g2_band_join_union_is_one_valid_solid() {
         let body_v = enclose_volume(&k, &mut body, WIDTH).unwrap();
         let kept_v = enclose_volume(&k, &mut kept, WIDTH).unwrap();
 
-<<<<<<< HEAD
-        let mut u = boolean_union(&mut k, body, kept).unwrap();
-=======
         let mut u = boolean_union(&mut k, body, kept).unwrap_or_else(|e| panic!("{what}: {e}"));
->>>>>>> nguyenhien
         assert_eq!(shape(&u).3, 1, "{what}: one solid region");
         assert!(shape(&u).4, "{what}: manifold solid");
         // (no sliver left: every edge has two faces)

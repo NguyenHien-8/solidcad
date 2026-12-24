@@ -209,9 +209,6 @@ fn a_profile_names_the_feature_and_step_part_of_each_span() {
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let insert = dir.0.join("insert.json");
     std::fs::write(&insert, json!({"commands": [{"command": "file.insert_step", "params": {"path": part.to_string_lossy()}}]}).to_string()).unwrap();
-<<<<<<< HEAD
-    let output = cli().current_dir(&dir.0).arg("run").arg(&insert).args(["--profile-out", "trace.json"]).output().unwrap();
-=======
     // A kept import of the same STEP bytes would be loaded without reading the file, and no
     // reading spans would be traced: keep this run's imports in the scratch folder.
     let output = cli()
@@ -222,7 +219,6 @@ fn a_profile_names_the_feature_and_step_part_of_each_span() {
         .env("SOLIDCRAFT_IMPORT_CACHE_DIR", dir.0.join("imports"))
         .output()
         .unwrap();
->>>>>>> nguyenhien
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let trace: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.0.join("trace.json")).unwrap()).unwrap();
     let spans: Vec<&serde_json::Value> = trace["traceEvents"].as_array().unwrap().iter().filter(|e| e["ph"] == "X").collect();
@@ -1558,8 +1554,6 @@ fn pulled_form_acceptance_reopens_as_the_same_editable_solid() {
     assert_eq!(edit["points"].as_array().unwrap(), pulled);
     assert_eq!(edit["faces"].as_array().unwrap(), faces);
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn eval_reports_line_contact_notice_for_cylinders_overlapping_by_one_tolerance() {
@@ -1582,4 +1576,3 @@ fn eval_reports_line_contact_notice_for_cylinders_overlapping_by_one_tolerance()
     assert_eq!(row["notice"]["action"]["params"]["set"], json!({"touching": "one_body"}), "{row}");
     assert!(evaluated["timeline"][0].get("notice").is_none(), "{evaluated}");
 }
->>>>>>> nguyenhien

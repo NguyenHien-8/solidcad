@@ -336,11 +336,7 @@ mod weld_tests {
             assert!(butt.validate().is_err());
         }
         let mut fillet = settings.clone();
-<<<<<<< HEAD
-        fillet.picks.insert("backing".into(), vec![face]);
-=======
         fillet.picks.insert("backing".into(), vec![face.clone()]);
->>>>>>> nguyenhien
         fillet.root = "backing_permanent".into();
         assert!(fillet.validate().is_err());
         for typ in crate::weld::TYPES {
@@ -348,8 +344,6 @@ mod weld_tests {
             settings.weld_type = (*typ).into();
             for key in crate::weld::SIZE_KEYS {
                 settings.size = [((*key).into(), 1.)].into_iter().collect();
-<<<<<<< HEAD
-=======
                 settings.picks.remove("line");
                 // a spot's count and inset are for a row along an edge (W48), with its other size
                 if *typ == "spot" && matches!(*key, "n" | "o") {
@@ -357,7 +351,6 @@ mod weld_tests {
                     settings.picks.insert("line".into(), vec![edge]);
                     settings.size.insert(if *key == "n" { "o" } else { "e" }.into(), 2.);
                 }
->>>>>>> nguyenhien
                 if *typ == "butt" {
                     settings.penetration = if *key == "s" { "partial" } else { "full" }.into();
                     // t is a floating groove's thickness: on a butt weld with a path only
@@ -1891,11 +1884,8 @@ fn a_cut_that_takes_a_whole_body_away_says_so() {
     let pattern = doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 body_name_template: None,
                 body_name_start: None,
                 features: vec![FeatureId(mirror)],
@@ -3032,10 +3022,7 @@ fn a_fillet_that_cannot_keep_its_edges_rolls_past_and_says_so() {
                     tangent_chain: true,
                     edge_radii: Vec::new(),
                     overflow,
-<<<<<<< HEAD
-=======
                     saved_radii: Vec::new(),
->>>>>>> nguyenhien
                 },
                 None,
             )
@@ -3058,8 +3045,6 @@ fn a_fillet_that_cannot_keep_its_edges_rolls_past_and_says_so() {
     assert_eq!(fell_back, rolled, "the fallback is the roll_past body");
 }
 
-<<<<<<< HEAD
-=======
 /// The same for a chamfer keeping its edges (#36390), in its own words.
 #[test]
 fn a_chamfer_that_cannot_keep_its_edges_cuts_past_and_says_so() {
@@ -3147,7 +3132,6 @@ fn a_chamfer_over_two_bodies_that_cannot_keep_an_edge_cuts_past_and_says_so() {
     assert_eq!(bodies, past, "both bodies as `roll_past` cuts them");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn box_fillet_cut_timeline() {
     let (mut doc, _) = plate_doc();
@@ -3165,10 +3149,7 @@ fn box_fillet_cut_timeline() {
             tangent_chain: true,
             edge_radii: Vec::new(),
             overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
             saved_radii: Vec::new(),
->>>>>>> nguyenhien
         },
         None,
     )
@@ -3272,10 +3253,7 @@ fn errors_are_reported_not_fatal() {
             tangent_chain: true,
             edge_radii: Vec::new(),
             overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
             saved_radii: Vec::new(),
->>>>>>> nguyenhien
         },
         None,
     )
@@ -3332,11 +3310,7 @@ fn a_body_reads_the_material_its_mass_is_computed_with() {
     let usable = [("Walnut", 0.65), ("Mote", f64::MIN_POSITIVE), ("Limit", MAX_DENSITY)];
     let unusable = [("Broken", -3.0), ("Weightless", 0.0), ("Beyond", MAX_DENSITY.next_up())];
     for (name, density) in usable.into_iter().chain(unusable) {
-<<<<<<< HEAD
-        doc.user_materials.push(UserMaterial { name: name.into(), density, appearance: None, physical_card: None });
-=======
         doc.user_materials.push(UserMaterial { name: name.into(), density, appearance: None, physical_card: None, origin: None });
->>>>>>> nguyenhien
     }
     // (body, its assignment as stored, the material it reads and weighs, that material's density)
     let cases = [
@@ -3455,11 +3429,8 @@ fn copy_lineage_resolves_seed_material_and_respects_overrides() {
     let pat_id = doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 body_name_template: None,
                 body_name_start: None,
                 features: Vec::new(),
@@ -3547,11 +3518,8 @@ fn copy_lineage_resolves_seed_material_and_respects_overrides() {
     let join_id = doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 body_name_template: None,
                 body_name_start: None,
                 features: Vec::new(),
@@ -3640,8 +3608,6 @@ fn copy_lineage_resolves_seed_material_and_respects_overrides() {
     assert_eq!(doc.body_material("AB_mir"), DEFAULT_MATERIAL);
 }
 
-<<<<<<< HEAD
-=======
 /// #12982: a design material and a look copied from a library keep their receipts through a save
 /// and a reopen, and a design without receipts saves no `origin` key at all.
 #[test]
@@ -3709,7 +3675,6 @@ fn a_damaged_library_receipt_reads_as_damaged_and_is_not_saved() {
     assert!(read.user_materials[0].origin.as_ref().is_some_and(|o| !o.is_damaged()), "the well-formed receipt reads");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn propagate_copy_appearances_follows_seed_changes_and_preserves_overrides() {
     use crate::appearance::Look;
@@ -3723,11 +3688,8 @@ fn propagate_copy_appearances_follows_seed_changes_and_preserves_overrides() {
     let pat_id = doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 features: Vec::new(),
                 pattern: PatternKind::Rectangular {
                     dir1: Dir(Vec3::X),
@@ -3996,11 +3958,8 @@ fn copies_of_a_join_that_lands_apart_say_the_body_is_in_pieces() {
         placements: Vec::new(),
     };
     let pattern = |tab: u64, along: Vec3, spacing: f64| FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
         faces: Vec::new(),
         faces_body: None,
->>>>>>> nguyenhien
         body_name_template: None,
         body_name_start: None,
         features: vec![FeatureId(tab)],
@@ -4262,8 +4221,6 @@ fn feature_inserted_at_a_marker_inside_a_timeline_folder_joins_it() {
     assert!(Document::from_json(&doc.to_json()).is_ok(), "the inserted feature must leave a reopenable design");
 }
 
-<<<<<<< HEAD
-=======
 /// Folder 1 holds feature 10 and folders 2 (20) and 3 (30); folder 4 (40) stands alone, 5 and 6 are
 /// each other's parent and 7's parent is missing.
 #[test]
@@ -4296,7 +4253,6 @@ fn the_common_timeline_folder_is_the_innermost_that_holds_everything() {
     }
 }
 
->>>>>>> nguyenhien
 /// #9373: a timeline folder that names a feature or joint the design doesn't have, or a feature
 /// a folder already lists, no longer stops the design opening. Those entries are dropped and
 /// everything else is kept. Editing a feature inside a folder used to save such entries.
@@ -5306,10 +5262,7 @@ fn fillet_setbacks_default_to_none_and_round_trip() {
         tangent_chain: true,
         edge_radii: Vec::new(),
         overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
         saved_radii: Vec::new(),
->>>>>>> nguyenhien
     };
     let back: FeatureKind = serde_json::from_value(serde_json::to_value(&set).unwrap()).unwrap();
     assert_eq!(back, set);
@@ -5408,10 +5361,7 @@ fn fillet_edge_radii_default_to_none_round_trip_and_are_checked() {
         tangent_chain,
         edge_radii: radii.iter().map(|r| (*r).into()).collect(),
         overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
         saved_radii: Vec::new(),
->>>>>>> nguyenhien
     };
     let each = fillet(&["1", "2 mm"], false, Default::default());
     let mut doc = Document::new("edge radii");
@@ -6893,10 +6843,7 @@ fn capture_position_walk_and_parameter_references_cover_moves_and_joints() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
     });
 
     let mut kind = FeatureKind::CapturePosition {
@@ -7279,10 +7226,7 @@ fn capture_position_world_space_nested_path_rotation_and_adjust_base() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
     });
     let rot90 = rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Z, std::f64::consts::FRAC_PI_2);
     rot_doc
@@ -7613,10 +7557,7 @@ fn capture_position_is_current_saved_adopt_and_adopt_solved_sketches() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
     });
 
     let plane_a = doc
@@ -8119,11 +8060,8 @@ fn capture_position_20644_isolation_for_to_object_mirror_pattern_plane_and_joint
     let pattern_pre = doc
         .add_feature(
             FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
                 faces: Vec::new(),
                 faces_body: None,
->>>>>>> nguyenhien
                 body_name_template: None,
                 body_name_start: None,
                 features: Vec::new(),
@@ -8248,10 +8186,7 @@ fn capture_position_20644_isolation_for_to_object_mirror_pattern_plane_and_joint
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
     });
     // Pre-capture feature in timeline (at index before CaptureJ) reading BodyJ's position via ConstructionPlane.
     let plane_j_pre = doc
@@ -8340,10 +8275,7 @@ fn capture_position_hostile_format_decode_bounds_rejected() {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
     });
     doc.add_feature(
         FeatureKind::CapturePosition {
@@ -8719,13 +8651,9 @@ fn painted_with_faces_matches_per_body_appearance_resolution() {
     // Body 0: explicit body look + two overrides on face 0 (later wins) + one on face 1.
     doc.appearances.bodies.insert(name0.clone(), Look::custom([10, 20, 30], 0.8));
     // Component A (owns body 1): named component look.
-<<<<<<< HEAD
-    doc.appearances.components.insert(comp_a, Look { name: "Aluminum - Satin".into(), color: [180, 185, 190], opacity: 1.0, pbr: None });
-=======
     doc.appearances
         .components
         .insert(comp_a, Look { name: "Aluminum - Satin".into(), color: [180, 185, 190], opacity: 1.0, pbr: None, origin: None });
->>>>>>> nguyenhien
     // Body 2 (in comp_b): physical material fallback.
     doc.materials.insert(name2.clone(), "Copper".into());
 
@@ -9707,11 +9635,8 @@ pub(crate) mod copy_lineage {
 
     fn pattern(bodies: Vec<BodyName>, join: bool, components: Vec<u64>) -> FeatureKind {
         FeatureKind::Pattern {
-<<<<<<< HEAD
-=======
             faces: Vec::new(),
             faces_body: None,
->>>>>>> nguyenhien
             body_name_template: None,
             body_name_start: None,
             features: Vec::new(),
@@ -10080,10 +10005,7 @@ fn normal_rib_to_next_face_stops_at_shelled_rounded_cavity() {
                 tangent_chain: false,
                 edge_radii: Vec::new(),
                 overflow: crate::FilletOverflow::RollPast,
-<<<<<<< HEAD
-=======
                 saved_radii: Vec::new(),
->>>>>>> nguyenhien
             },
             Some("Round"),
         )
@@ -10125,19 +10047,13 @@ fn normal_rib_to_next_face_stops_at_shelled_rounded_cavity() {
     let (mut doc, sk_id) = make_tub();
     doc.add_feature(
         FeatureKind::Rib {
-<<<<<<< HEAD
-=======
             new_body: false,
->>>>>>> nguyenhien
             sketch: crate::SketchId(sk_id),
             curves: vec!["l1".into()],
             thickness: "2 mm".into(),
             depth: None,
-<<<<<<< HEAD
-=======
             draft: None,
             pull: None,
->>>>>>> nguyenhien
             flip: false,
             web: false,
             normal: true,
@@ -10189,19 +10105,13 @@ fn normal_rib_to_next_face_stops_at_shelled_rounded_cavity() {
     doc_legacy
         .add_feature(
             FeatureKind::Rib {
-<<<<<<< HEAD
-=======
                 new_body: false,
->>>>>>> nguyenhien
                 sketch: crate::SketchId(sk_legacy),
                 curves: vec!["l1".into()],
                 thickness: "2 mm".into(),
                 depth: None,
-<<<<<<< HEAD
-=======
                 draft: None,
                 pull: None,
->>>>>>> nguyenhien
                 flip: false,
                 web: false,
                 normal: true,
@@ -10230,19 +10140,13 @@ fn normal_rib_to_next_face_stops_at_shelled_rounded_cavity() {
     doc_web
         .add_feature(
             FeatureKind::Rib {
-<<<<<<< HEAD
-=======
                 new_body: false,
->>>>>>> nguyenhien
                 sketch: crate::SketchId(sk_web),
                 curves: vec!["l1".into(), "l2".into()],
                 thickness: "2 mm".into(),
                 depth: None,
-<<<<<<< HEAD
-=======
                 draft: None,
                 pull: None,
->>>>>>> nguyenhien
                 flip: false,
                 web: true,
                 normal: true,
@@ -10268,19 +10172,13 @@ fn normal_rib_to_next_face_stops_at_shelled_rounded_cavity() {
     doc_depth
         .add_feature(
             FeatureKind::Rib {
-<<<<<<< HEAD
-=======
                 new_body: false,
->>>>>>> nguyenhien
                 sketch: crate::SketchId(sk_depth),
                 curves: vec!["l1".into()],
                 thickness: "2 mm".into(),
                 depth: Some("5 mm".into()),
-<<<<<<< HEAD
-=======
                 draft: None,
                 pull: None,
->>>>>>> nguyenhien
                 flip: false,
                 web: false,
                 normal: true,
@@ -10634,11 +10532,8 @@ fn knife_chamfer_doc(d: f64, measure: crate::ChamferMeasure) -> Document {
             body: None,
             tangent_chain: true,
             measure,
-<<<<<<< HEAD
-=======
             corner: crate::ChamferCorner::Mitre,
             overflow: crate::FilletOverflow::NEW_CHAMFER,
->>>>>>> nguyenhien
         },
         None,
     )
@@ -10706,8 +10601,6 @@ fn a_knife_chamfer_saved_before_rebuilds_by_the_ball() {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// When the exact solve behind the copied-edge check fails, the mirrored chamfer is still blended,
 /// with a warning. The 40 x 20 x 10 box lies evenly about the mirror plane, so the copy lands on
@@ -10746,4 +10639,3 @@ fn a_mirrored_chamfer_whose_edge_check_fails_is_blended_and_warns() {
         assert!((measure(&m.state().bodies[0].body).unwrap().volume - 7960.0).abs() < 1e-8, "both 40 mm chamfers are blended");
     }
 }
->>>>>>> nguyenhien

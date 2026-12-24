@@ -32,20 +32,12 @@ use solidcore::geom::attribute::{ids, Attribute, Behavior};
 use solidcore::offset::construction::extract::ConstructionOptions;
 use solidcore::offset::construction::extract_sheet::construct_offset_sheet;
 use solidcore::offset::construction::mitres::sheet_meets_sharply;
-<<<<<<< HEAD
-use solidcore::offset::draft::{draft_surface, refuse_closing_wall, Draft, DraftRefusal};
-=======
 use solidcore::offset::draft::{draft_surfaces, Draft, DraftRefusal};
->>>>>>> nguyenhien
 use solidcore::offset::offset_executive::by_shell::{offset_by_shell, shell_by_shell};
 use solidcore::offset::offset_executive::closed_thicken::{
     orient_closed_sheet_outward, thicken_closed_symmetric,
 };
-<<<<<<< HEAD
-use solidcore::offset::offset_executive::p1::certified_offset_surface;
-=======
 use solidcore::offset::offset_executive::p1::certified_offset_surface_with_joints;
->>>>>>> nguyenhien
 use solidcore::offset::offset_executive::p2::{
     inset_cutting_necks, local_operation_simple, offset_brep_simple, shell_brep_simple,
     OffsetOptions, ShellOptions,
@@ -53,11 +45,7 @@ use solidcore::offset::offset_executive::p2::{
 use solidcore::offset::offset_executive::past_axis::torus_grown_past_its_hole;
 use solidcore::offset::offset_executive::tube_pinch::offset_with_pinched_rims;
 use solidcore::offset::offset_faces::{OffsetFacesExecutive, OffsetFacesRefusal};
-<<<<<<< HEAD
-use solidcore::offset::thin_features::shell_brep;
-=======
 use solidcore::offset::thin_features::shell_brep_with_walls;
->>>>>>> nguyenhien
 use solidcore::offset::wall_room::{
     face_offset_room_of_proved, shell_wall_room, shell_wall_room_of_proved, WallRoom,
 };
@@ -149,8 +137,6 @@ impl Body {
 /// base's parametrisation, with the certified bound of that distance
 /// ([`solidcore::offset::offset_executive::p1::certified_offset_surface`]; the net a shell or a
 /// thicken puts in an offset face's place). `None` for a surface that is not an implicit offset.
-<<<<<<< HEAD
-=======
 /// The flag says whether the net is the base's circles turned (#28775): then its every joint of
 /// full multiplicity, where the net is only `C0` in its parameter, is one of two kinds, and its
 /// normal turns across each exactly as the base's does. It is one of the base's circles, or a
@@ -158,7 +144,6 @@ impl Body {
 /// knot of the net along the profile, not an angular joint, and there the net holds the offset's
 /// one-sided derivatives (tangent continuous where the profile is, a crease only where the base's
 /// is). A general net's normal can turn at such a joint within its bound.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// The kernel's: a base with no B-spline form (an offset of an offset), a net not certified within
@@ -167,17 +152,10 @@ pub fn certified_offset_net(
     k: &Kernel,
     surface: &Surface,
     tolerance: f64,
-<<<<<<< HEAD
-) -> solidcore::Result<Option<(Surface, f64)>> {
-    match surface.kind() {
-        SurfaceKind::OffsetSurface(offset) => {
-            certified_offset_surface(k, offset, tolerance).map(Some)
-=======
 ) -> solidcore::Result<Option<(Surface, f64, bool)>> {
     match surface.kind() {
         SurfaceKind::OffsetSurface(offset) => {
             certified_offset_surface_with_joints(k, offset, tolerance).map(Some)
->>>>>>> nguyenhien
         }
         _ => Ok(None),
     }
@@ -366,12 +344,9 @@ fn offset_refused(
         OffsetFailure::Collapses {
             distance, radius, ..
         } => OffsetRefusal::Collapses { distance, radius },
-<<<<<<< HEAD
-=======
         OffsetFailure::NarrowerThanWall { distance, .. } => {
             OffsetRefusal::NarrowerThanWall { distance }
         }
->>>>>>> nguyenhien
         OffsetFailure::WallsMeetAcross {
             distance, largest, ..
         } => OffsetRefusal::WallsMeetAcross { distance, largest },
@@ -588,8 +563,6 @@ fn shell_brep_full(
     distance: f64,
     open: &[FaceId],
 ) -> solidcore::Result<Brep> {
-<<<<<<< HEAD
-=======
     shell_brep_full_with_walls(k, b, distance, open).map(|(made, _)| made)
 }
 
@@ -600,20 +573,12 @@ fn shell_brep_full_with_walls(
     distance: f64,
     open: &[FaceId],
 ) -> solidcore::Result<(Brep, Vec<ThickWall>)> {
->>>>>>> nguyenhien
     let options = ShellOptions {
         offset: offset_options(distance),
         create_offset_solid: true,
         merge_sheet_side_walls: true,
     };
     // (solidcraft#32524) a solid with closed cavities, shell by shell: its cavities stay empty
-<<<<<<< HEAD
-    if let Some(made) = shell_by_shell(k, b, options, open)? {
-        return Ok(made);
-    }
-    // (a feature narrower than twice an inward wall stays solid: `thin_features`)
-    shell_brep(k, b, options, open)
-=======
     let (made, walls) = match shell_by_shell(k, b, options, open)? {
         Some(made) => made,
         // (a feature narrower than twice an inward wall stays solid: `thin_features`)
@@ -637,7 +602,6 @@ pub struct ThickWall {
     pub outside: [f64; 3],
     /// How far apart the hollow and the outside of the body are there.
     pub thickness: f64,
->>>>>>> nguyenhien
 }
 
 /// The kernel's room test for a wall of `wall` (> 0) inward from every face of `b` but `open`:
@@ -768,11 +732,6 @@ pub fn shell_with(
     thickness: f64,
     contract: Contract,
 ) -> Result<()> {
-<<<<<<< HEAD
-    if !distance_ok(thickness) {
-        return Err(Error::Argument);
-    }
-=======
     shell_with_walls(body, order, open, thickness, contract).map(|_| ())
 }
 
@@ -792,7 +751,6 @@ pub fn shell_with_walls(
         return Err(Error::Argument);
     }
     let mut thick = Vec::new();
->>>>>>> nguyenhien
     with_body_proof("SmApiShellBrepFull", body, |k, b, proof, kept| {
         let open = match faces_of(b, order, open) {
             Ok(f) => f,
@@ -836,26 +794,12 @@ pub fn shell_with_walls(
         // region more than the solid had: without one the offset's walls were lost
         let closed_inset = thickness < 0.0 && open.is_empty() && expect.solid();
         let regions = b.regions().iter().count();
-<<<<<<< HEAD
-        match shell_brep_full(k, b, thickness, &open) {
-            Ok(made) if closed_inset && made.regions().iter().count() <= regions => {
-=======
         match shell_brep_full_with_walls(k, b, thickness, &open) {
             Ok((made, _)) if closed_inset && made.regions().iter().count() <= regions => {
->>>>>>> nguyenhien
                 Ok(Err(Error::Internal(
                     "SmApiShellBrepFull: the closed shell came out with no cavity".into(),
                 )))
             }
-<<<<<<< HEAD
-            Ok(made) => match contract {
-                Contract::Proved => replace_keeping(k, b, made, expect, kept),
-                Contract::Closed => replace_closed(k, b, made, expect),
-            },
-            Err(e) => Ok(Err(status(e, &in_order(order)))),
-        }
-    })?
-=======
             Ok((made, walls)) => {
                 thick = walls;
                 match contract {
@@ -867,7 +811,6 @@ pub fn shell_with_walls(
         }
     })??;
     Ok(thick)
->>>>>>> nguyenhien
 }
 
 /// The faces of the solid `body` with record indices `faces` (through `order`, its record's
@@ -1855,11 +1798,7 @@ fn draft_refused(r: DraftRefusal) -> Error {
 /// [`Order`]) drafted by `angle` radians about the neutral plane through `neutral_origin` with
 /// normal `neutral_normal`, so that they lean in going along `pull` (a negative angle leans
 /// them out): a plane parallel to the pull turns about the line where it meets the neutral
-<<<<<<< HEAD
-/// plane, a cone or cylinder about the pull about its circle on it ([`draft_surface`]), and the
-=======
 /// plane, a cone or cylinder about the pull about its circle on it ([`draft_surfaces`]), and the
->>>>>>> nguyenhien
 /// faces around them are extended or trimmed to meet them. The tangent blends on the drafted
 /// faces follow them, as they follow [`offset_faces`]: taken off, the faces drafted, put back at
 /// their sizes ([`OffsetFacesExecutive::move_onto`]).
@@ -1946,27 +1885,11 @@ pub fn draft_with(
         // (solidcraft#33728) the lumps the draft does not touch: apart for the draft, joined
         // back after, so a side drafted into another lump makes one solid with it
         let rest = solidcore::offset::offset_faces::lumps::other_lumps_apart(k, b, &picked)?;
-<<<<<<< HEAD
-        let mut surfaces = Vec::new();
-        for &f in &picked {
-            match draft_surface(k, b, f, &the_draft) {
-                Ok(Ok(s)) => surfaces.push(s),
-                Ok(Err(r)) => return Ok(Err(draft_refused(r))),
-                Err(e) => return Ok(Err(status(e, &in_order(order)))),
-            }
-        }
-        // a drafted cone that would reach a cavity's wall closes the wall: refused with the
-        // largest angle that keeps it, before anything changes
-        if let Err(e) = refuse_closing_wall(k, b, &picked, &the_draft) {
-            return Ok(Err(status(e, &in_order(order))));
-        }
-=======
         let surfaces = match draft_surfaces(k, b, &picked, &the_draft) {
             Ok(Ok(s)) => s,
             Ok(Err(r)) => return Ok(Err(draft_refused(r))),
             Err(e) => return Ok(Err(status(e, &in_order(order)))),
         };
->>>>>>> nguyenhien
         // the marks live for this call only: put on the picked faces, read and removed once the
         // kernel has moved them (a refused call puts the body back as it came in, unmarked)
         // a face the drafted faces would cut through (a hole's wall within the draft of the

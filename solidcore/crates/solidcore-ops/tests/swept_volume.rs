@@ -17,11 +17,6 @@ use solidcore::math::det;
 use solidcore_ops::boolean::{boolean, BooleanOp};
 use solidcore_ops::sweep::{extrude, revolve, Curve, DraftCorner};
 use solidcore_ops::swept_volume::{
-<<<<<<< HEAD
-    screw_cut, swept_volume, swept_volume_along, swept_volume_along_curve, Motion, PathPiece,
-};
-use solidcore_ops::{affine, make_box, make_cylinder, make_sphere, make_torus, Body, Error};
-=======
     screw_cut, swept_parts, swept_volume, swept_volume_along, swept_volume_along_curve,
     swept_volume_direct, swept_volume_framed, swept_volume_moved, Motion, Moves, PathPiece,
 };
@@ -29,7 +24,6 @@ use solidcore_ops::{
     affine, blend, make_box, make_cylinder, make_sphere, make_torus, Blend, Body, Corners, Error,
     PointClass,
 };
->>>>>>> nguyenhien
 
 /// tan 59°, the drill's half angle (the kernel's own trigonometry is not ops').
 const TAN_59: f64 = 1.664_279_482_350_518_3;
@@ -48,14 +42,11 @@ fn degrees(d: f64) -> f64 {
 fn matches(name: &str, body: &Body, volume: f64, area: f64) {
     let v = body.volume(1e-10).unwrap();
     let a = body.area(1e-10).unwrap();
-<<<<<<< HEAD
-=======
     eprintln!(
         "{name}: volume {v} ({:+.3e} of the bench's), area {a} ({:+.3e})",
         v - volume,
         a - area
     );
->>>>>>> nguyenhien
     assert!(
         (v - volume).abs() <= 1e-6 * volume && (a - area).abs() <= 1e-6 * area,
         "{name}: volume {v} (bench {volume}), area {a} (bench {area})"
@@ -311,8 +302,6 @@ fn a_square_bar_on_its_edge_swung() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A creased bar (brep-bench's convex polyhedron with corners `a u + b v + h n`, `h` in -4, 0, 4,
 /// `a` from `10 + |h| tan 2°` to `13 - |h| tan 2°`, `|b| ≤ 2 - |h| tan 2°`, `u = x`,
 /// `v = (0, cos 20°, -sin 20°)`, `n = (0, sin 20°, cos 20°)`) built as a degree-1 loft of its
@@ -355,7 +344,6 @@ fn a_creased_bar_turned_280_degrees() {
     assert!((v - 1_609.881_864).abs() <= 1e-6 * v, "swept volume {v}");
 }
 
->>>>>>> nguyenhien
 /// swept/drum-swung-partway-into-ring-sector: 80π/3 − (πr²/2 + (π/6)·2Dr)·1.
 #[test]
 fn a_drum_swung_partway_into_a_ring_sector() {
@@ -546,9 +534,6 @@ fn a_square_bar_screwed_through_a_rod() {
     );
 }
 
-<<<<<<< HEAD
-/// A screw that would need a cone's characteristic off its axis is refused by name.
-=======
 /// A 2 mm square bar lying right through the axis, screwed at a lead of 6 mm through a rod of
 /// radius 5 and length 20: both its ends cut, half a turn and so 3 mm apart. At radius `ρ > 1` each
 /// end's shadow is `2 + 2 (3/π) asin(1/ρ)` high, so the two leave nothing where that is 3 or more
@@ -582,7 +567,6 @@ fn a_bar_through_the_axis_cuts_with_both_ends() {
 /// prism, and the traced pieces of the cone are not certified to be carried clear of themselves
 /// ([`swept_volume`]'s prism check): it is still refused, by that reason ("across itself"), never
 /// built across itself.
->>>>>>> nguyenhien
 #[test]
 fn a_screw_off_a_cones_axis_is_refused_by_name() {
     let bit = upright_revolution(5.0, &[[0.0, -2.0], [5.0, 3.0], [0.0, 3.0]]);
@@ -596,11 +580,7 @@ fn a_screw_off_a_cones_axis_is_refused_by_name() {
         },
     );
     assert!(
-<<<<<<< HEAD
-        matches!(r, Err(Error::Unsupported(why)) if why.contains("screwed")),
-=======
         matches!(r, Err(Error::Unsupported(why)) if why.contains("across itself")),
->>>>>>> nguyenhien
         "{r:?}"
     );
 }
@@ -863,8 +843,6 @@ fn bar_turn_removes() -> f64 {
     TAU * volume
 }
 
-<<<<<<< HEAD
-=======
 /// The bar 4.5 <= x <= 12, -8 <= y <= 8, -0.45 <= z <= 0.45 turned a half turn about the z axis
 /// and lowered 0.5, then screwed about the z axis rising 1 a turn, for 1.9, 2.0, 2.1 and 2.5 turns.
 ///
@@ -930,7 +908,6 @@ fn a_bar_screwed_two_turns_grows_by_its_shadow_each_turn() {
     }
 }
 
->>>>>>> nguyenhien
 /// A ball of radius 3 carried a quarter turn round an arc of radius 12 (the swing of
 /// brep-bench swept/ball-swung-groove, without its block): a quarter of a torus's tube closed by
 /// two half balls, `πr²·Rθ + 4πr³/3` and `2πr·Rθ + 4πr²`, θ = π/2.
@@ -1001,15 +978,11 @@ fn what_a_curve_cannot_carry_yet_is_refused_by_name() {
         start: [0.0; 3],
         end: [10.0, 0.0, -1.0],
     };
-<<<<<<< HEAD
-    let r = swept_volume_along_curve(&drum, &[ramp]);
-=======
     let back = Curve::Line {
         start: [10.0, 0.0, -1.0],
         end: [20.0, 0.0, -2.0],
     };
     let r = swept_volume_along_curve(&drum, &[ramp, back]);
->>>>>>> nguyenhien
     assert!(
         matches!(r, Err(Error::Unsupported(why)) if why.contains("ramp")),
         "{r:?}"
@@ -1810,8 +1783,6 @@ fn a_leaning_bull_nose_slid_sweeps_its_shadow() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// The tool `body` placed at a screw's turn of `from` degrees about the z axis rising
 /// `per_turn` a turn, and the screw from there to `to` degrees.
 fn screw_from(body: &Body, from: f64, to: f64, per_turn: f64) -> Motion {
@@ -2737,7 +2708,6 @@ fn a_ball_turned_about_an_axis_of_any_length_sweeps_the_unit_axis_s_canal() {
     assert!(vl == vu && al == au, "{vl} {vu} {al} {au}");
 }
 
->>>>>>> nguyenhien
 /// The bar brep-bench calls creased: corners `a u + b v + h n` for `h` in {-4, 0, 4}, `a` from
 /// `10 + |h| tan 2°` to `13 - |h| tan 2°`, `|b| <= 2 - |h| tan 2°`, with `u = x`,
 /// `v = (0, cos 20°, -sin 20°)`, `n = (0, sin 20°, cos 20°)`: a loft at degree 1 through its
@@ -2838,8 +2808,6 @@ fn a_lofted_creased_bar_slid_is_its_envelope() {
         );
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A cylinder of radius 3 and length 8 lying across the z axis, its near end `from` it, turned
 /// about it. The rims of its ends run along the turn at their top and bottom, where the walls
@@ -3704,4 +3672,3 @@ fn a_cylinder_turned_about_a_far_parallel_axis() {
         );
     }
 }
->>>>>>> nguyenhien

@@ -319,8 +319,6 @@ fn the_reply_type_serializes_as_before() {
         matches(&r);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// `one_window_setting` goes beside `slicer` (#22558), and the reply with both matches its schema.
 #[test]
@@ -345,4 +343,3 @@ fn the_one_window_setting_goes_beside_the_slicer() {
     assert_eq!(keys(&r), ["bytes", "format", "one_window_setting", "path", "slicer"].map(String::from).into(), "{r}");
     matches(&r);
 }
->>>>>>> nguyenhien

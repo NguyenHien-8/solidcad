@@ -189,8 +189,6 @@ fn shell_thicker_than_half_a_step_keeps_the_step_solid() {
     assert!(v.ok() && matches!(v.smlib, Some(solidcraft_kernel::SmlibCheck::Valid)), "{v:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// The steps of a 60 x 60 x 20 plate with a dome on top: a loft from a half disc of radius `r`
 /// to a point `h` over the middle of its straight side, its `tip` smooth ("tangent") or pointed.
 fn domed_plate(r: f64, h: f64, smooth: bool) -> Session {
@@ -354,7 +352,6 @@ fn a_shell_saved_by_0_69_0_with_a_slot_floor_just_past_the_inside_round_rebuilds
     assert!(bad.is_empty(), "{bad:?}");
 }
 
->>>>>>> nguyenhien
 /// A shell thicker than a small chamfer can survive (#17130, robustness seeds 12 and 324): a
 /// 0.5 chamfer between two faces at a right angle is 0.5 √2 wide, its inset narrows by
 /// 2 t tan 22.5° and closes at t = 0.854. At a wall of 2 it has no inset, so the cavity is

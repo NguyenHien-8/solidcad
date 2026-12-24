@@ -226,8 +226,6 @@ fn open_found_rows(app: &mut SolveApp, rows: Vec<(String, bool)>) {
     app.tree.found_rows = opened;
 }
 
-<<<<<<< HEAD
-=======
 fn open_component_group_ancestors(app: &SolveApp, path: &[u64], start_open: bool, rows: &mut Vec<(String, bool)>) {
     for (depth, &occ_id) in path.iter().enumerate() {
         let Some(parent_comp) = app.session.doc.occurrences.iter().find(|o| o.id == occ_id).map(|o| o.parent) else { continue };
@@ -237,7 +235,6 @@ fn open_component_group_ancestors(app: &SolveApp, path: &[u64], start_open: bool
     }
 }
 
->>>>>>> nguyenhien
 /// Open the rows down to an item of `folder` (keyed `key` there) in the placement at `path` of
 /// `component`: the design, the placements, the folder and the groups around the item. Rows that
 /// started closed and were opened by the last find close again unless they are on this path or
@@ -248,10 +245,7 @@ fn open_found_item_rows(app: &mut SolveApp, component: u64, path: &[u64], folder
     // An item of the design itself is in no placement: its folder is the design's (`c0`).
     let scope = if path.is_empty() { format!("c{component}") } else { occurrence_key(path) };
     let mut rows = vec![("c0".to_string(), true)];
-<<<<<<< HEAD
-=======
     open_component_group_ancestors(app, path, start_open, &mut rows);
->>>>>>> nguyenhien
     rows.extend((1..=path.len()).map(|depth| (occurrence_key(&path[..depth]), placement_start_open)));
     rows.push((format!("{scope}/{folder}"), start_open));
     rows.extend(group_chain(app, component, folder, key).into_iter().map(|id| (format!("{scope}/g{id}"), start_open)));
@@ -334,15 +328,10 @@ fn find_occurrence_in_tree(app: &mut SolveApp, path: &[u64]) {
     app.tree.reveal_construction = None;
     app.tree.found = None;
     app.tree.reveal_occurrence = Some(path.to_vec());
-<<<<<<< HEAD
-    let placement_start_open = app.preferences.browser_components_open && rows_start_open(app);
-    let mut rows = vec![("c0".to_string(), true)];
-=======
     let start_open = rows_start_open(app);
     let placement_start_open = app.preferences.browser_components_open && start_open;
     let mut rows = vec![("c0".to_string(), true)];
     open_component_group_ancestors(app, path, start_open, &mut rows);
->>>>>>> nguyenhien
     rows.extend((1..path.len()).map(|depth| (occurrence_key(&path[..depth]), placement_start_open)));
     open_found_rows(app, rows);
 }
@@ -547,8 +536,6 @@ struct BodyRevealSource {
     creator: u64,
 }
 
-<<<<<<< HEAD
-=======
 /// What is picked in the browser (parts, canvases, joints, motion links, timeline folders) and the
 /// timeline's Shift-click range start, parked with their design in its tab slot while another
 /// design is shown (#6990). They name things by numbers every design reuses, so another design
@@ -594,7 +581,6 @@ pub(crate) fn restore_picks(app: &mut SolveApp, picks: BrowserPicks) {
     t.timeline_anchor = picks.timeline_anchor;
 }
 
->>>>>>> nguyenhien
 /// Pending presentation requests parked alongside their session in a bounded document slot.
 /// Pointer input (`view_pick`) deliberately never travels with the slot.
 #[derive(Default)]
@@ -888,15 +874,12 @@ fn group_item_shown(app: &SolveApp, g: &solidcraft_engine::doc::BrowserGroup, ke
         ("bodies", Some((names, path))) => !v.hidden_bodies.contains(&names.name(key, g.component, path)),
         ("bodies", None) => !v.hidden_bodies.iter().any(|b| b == key),
         ("sketches", _) => key.parse().is_ok_and(|id| sketch_visible(app, id)),
-<<<<<<< HEAD
-=======
         ("components", _) => {
             let Ok(occ_id) = key.parse::<u64>() else { return true };
             let mut child_path = placed.map_or_else(Vec::new, |(_, p)| p.to_vec());
             child_path.push(occ_id);
             !app.session.occurrence_hidden(&child_path)
         }
->>>>>>> nguyenhien
         _ => key.parse().ok().and_then(|id| app.session.doc.feature(id)).is_none_or(|f| !v.hidden_origin.contains(&f.name)),
     }
 }
@@ -964,8 +947,6 @@ pub fn toggle_sketches_folder(app: &mut SolveApp, component: u64, scope: &str) {
     let _ = app.run("browser.visibility", json!({ "tree_folders": [format!("{scope}/sketches")], "contents": true, "visible": show }));
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the Canvases folder and every canvas in it show. If they do, Alt-click on the folder's
 /// eye and the folder's menu hide them all. If not, they show them all (#29121).
 pub(crate) fn canvases_folder_shown(app: &SolveApp) -> bool {
@@ -978,7 +959,6 @@ pub fn toggle_canvases_folder(app: &mut SolveApp) {
     let _ = app.run("browser.visibility", json!({ "tree_folders": [CANVASES], "contents": true, "visible": show }));
 }
 
->>>>>>> nguyenhien
 pub fn group_name(app: &SolveApp, id: ObjectId) -> Option<String> {
     find_group(app, id).map(|g| g.name.clone())
 }
@@ -1050,8 +1030,6 @@ pub fn group_items(app: &SolveApp, id: ObjectId, scope: &str) -> Vec<Item> {
     v.push(contents);
     if g.folder == "bodies" {
         v.push(isolate_bodies_item(app, &group_bodies(app, &state, id, placed)));
-<<<<<<< HEAD
-=======
     } else if g.folder == "components" {
         let paths = crate::browser_search::component_group_paths(&app.session, id, &path);
         if let Some(first) = paths.first() {
@@ -1064,7 +1042,6 @@ pub fn group_items(app: &SolveApp, id: ObjectId, scope: &str) -> Vec<Item> {
                 v.push(iso);
             }
         }
->>>>>>> nguyenhien
     }
     let fold_params = if path.is_empty() { json!({ "group": id }) } else { json!({ "path": path, "group": id }) };
     v.push(Item::sep());
@@ -1081,9 +1058,6 @@ pub(crate) fn sketches_to_parts_item(sketches: Vec<String>) -> Item {
     Item::action("component.move_sketches.to_parts", "Move Sketches to Their Parts", "move").with(json!({ "sketches": ids }))
 }
 
-<<<<<<< HEAD
-/// The menu of a folder row (Bodies, Sketches, Construction).
-=======
 /// The menu of the Canvases folder.
 fn canvases_folder_items(app: &SolveApp) -> Vec<Item> {
     // Every canvas at once; Alt-click on the folder's eye does the same (#29121).
@@ -1095,7 +1069,6 @@ fn canvases_folder_items(app: &SolveApp) -> Vec<Item> {
 }
 
 /// The menu of a folder row (Bodies, Sketches, Construction, Canvases).
->>>>>>> nguyenhien
 pub fn folder_items(app: &SolveApp, component: u64, folder: &str, scope: &str) -> Vec<Item> {
     if folder == "annotations" {
         return crate::model_annotations::folder_items(app, component);
@@ -1103,12 +1076,9 @@ pub fn folder_items(app: &SolveApp, component: u64, folder: &str, scope: &str) -
     if folder == "welds" || folder == "weld_symbols" {
         return weld_folder_items(app, folder);
     }
-<<<<<<< HEAD
-=======
     if folder == "canvases" {
         return canvases_folder_items(app);
     }
->>>>>>> nguyenhien
     if folder == "origin" {
         return vec![Item::action("ui.folderVisible", "Show/Hide", "eye").key("V").with(json!({"key":format!("{scope}/origin")}))];
     }
@@ -1306,11 +1276,6 @@ pub(crate) fn toggle_picked_folder(app: &mut SolveApp) -> bool {
     true
 }
 
-<<<<<<< HEAD
-/// Selected browser items of the folder of a body or sketch, when more than one (for Group
-/// Selected in their menus).
-pub fn selection_group(app: &SolveApp, target: &Target) -> Option<Value> {
-=======
 /// Selected browser items of the folder of a body, sketch, construction item or sibling
 /// component placement, when more than one (for Group Selected in their menus).
 pub fn selection_group(app: &SolveApp, target: &Target) -> Option<Value> {
@@ -1333,7 +1298,6 @@ pub fn selection_group(app: &SolveApp, target: &Target) -> Option<Value> {
         }
         return (items.len() > 1).then(|| json!({ "component": parent, "folder": "components", "items": items, "path": parent_path }));
     }
->>>>>>> nguyenhien
     let (comp, folder) = match target {
         Target::Body { name } => {
             let st = crate::open_meshing::session_world(&app.session);
@@ -1384,13 +1348,9 @@ pub fn group_action(app: &mut SolveApp, action: &str, p: &Value) {
                 if let Some(parent) = parent {
                     set_open(app, &format!("{scope}/g{parent}"), start_open, true);
                 }
-<<<<<<< HEAD
-                set_open(app, &format!("{scope}/{folder}"), start_open, true);
-=======
                 if folder != "components" {
                     set_open(app, &format!("{scope}/{folder}"), start_open, true);
                 }
->>>>>>> nguyenhien
                 set_open(app, &format!("{scope}/g{g}"), start_open, true);
             }
         }
@@ -1666,14 +1626,10 @@ fn placement_drag(dragged: &Dragged) -> Option<&PlacementDrag> {
 
 /// A click on a selectable row, as the panel read its modifiers: the row alone, toggled, or the
 /// rows from the anchor (Shift), added with Ctrl.
-<<<<<<< HEAD
-fn click_select(app: &mut SolveApp, how: Option<&How>, sel: Option<Sel>) {
-=======
 ///
 /// Returns `true` when the click changed ordinary selection, or `false` when it was consumed by
 /// an open dialog's body picker or had nothing to select.
 fn click_select(app: &mut SolveApp, how: Option<&How>, sel: Option<Sel>) -> bool {
->>>>>>> nguyenhien
     if let Some(How::Range(ids) | How::RangeAdd(ids)) = how {
         let items: Vec<Sel> = ids.iter().filter_map(|id| app.tree.node_keys.get(id)).filter_map(|key| sel_of_key(key)).collect();
         // Move/Copy (and any open command whose active input takes bodies) gets every body
@@ -1686,21 +1642,12 @@ fn click_select(app: &mut SolveApp, how: Option<&How>, sel: Option<Sel>) -> bool
             })
             .collect();
         if offer_bodies(app, &names, Take::Add) {
-<<<<<<< HEAD
-            return;
-        }
-        let _ = app.run("select.set", json!({ "items": items, "add": matches!(how, Some(How::RangeAdd(_))) }));
-        return;
-    }
-    let Some(sel) = sel else { return };
-=======
             return false;
         }
         let _ = app.run("select.set", json!({ "items": items, "add": matches!(how, Some(How::RangeAdd(_))) }));
         return true;
     }
     let Some(sel) = sel else { return false };
->>>>>>> nguyenhien
     if matches!(how, Some(How::Toggle)) {
         if app.session.selection.contains(&sel) {
             let rest: Vec<Sel> = app.session.selection.iter().filter(|x| **x != sel).cloned().collect();
@@ -1718,10 +1665,7 @@ fn click_select(app: &mut SolveApp, how: Option<&How>, sel: Option<Sel>) -> bool
             crate::feature_dims::clicked(app, Some(&sel), None);
         }
     }
-<<<<<<< HEAD
-=======
     true
->>>>>>> nguyenhien
 }
 
 fn sel_of_key(k: &str) -> Option<Sel> {
@@ -1880,12 +1824,6 @@ pub(crate) fn toggle_fold(app: &mut SolveApp, key: &str, default: bool) {
 /// Apply Expand All / Expand All Visible / Collapse All to the rows the command listed, whichever
 /// way each starts. They count as folded by hand: the next Find in Browser leaves them as they
 /// are.
-<<<<<<< HEAD
-pub fn apply_fold(app: &mut SolveApp, open: bool, open_by_default: &[String], closed_by_default: &[String], close: &[String]) {
-    app.tree.found_rows.retain(|(row, _)| !open_by_default.contains(row) && !closed_by_default.contains(row) && !close.contains(row));
-    let searching = app.tree.search.on();
-    for key in open_by_default.iter().chain(closed_by_default) {
-=======
 pub fn apply_fold<K: AsRef<str>>(app: &mut SolveApp, open: bool, open_by_default: &[K], closed_by_default: &[K], close: &[K]) {
     // The command sorts each list. Avoid rescanning the entire reply for every
     // row temporarily opened by Find in Browser.
@@ -1896,17 +1834,13 @@ pub fn apply_fold<K: AsRef<str>>(app: &mut SolveApp, open: bool, open_by_default
     let searching = app.tree.search.on();
     for key in open_by_default.iter().chain(closed_by_default) {
         let key = key.as_ref();
->>>>>>> nguyenhien
         set_open(app, key, false, open);
         if !open && searching {
             app.tree.search.close(key);
         }
     }
     for key in close {
-<<<<<<< HEAD
-=======
         let key = key.as_ref();
->>>>>>> nguyenhien
         set_open(app, key, false, false);
         if searching {
             app.tree.search.close(key);
@@ -1914,8 +1848,6 @@ pub fn apply_fold<K: AsRef<str>>(app: &mut SolveApp, open: bool, open_by_default
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The most the preferences keep of the Browser's folds: the JSON text of the row keys of both
 /// sets together, each with its quotes and comma. The web app keeps the preferences in the
 /// browser's local storage, which takes about 5 MB for the whole site and refuses a value that
@@ -1968,7 +1900,6 @@ pub(crate) fn folds_from_prefs(v: &Value) -> (BTreeSet<String>, BTreeSet<String>
     (keys("browser_collapsed").map(str::to_owned).collect(), keys("browser_expanded").map(str::to_owned).collect())
 }
 
->>>>>>> nguyenhien
 /// Everything a frame's rows want done, applied after drawing.
 #[derive(Default)]
 pub(crate) struct Actions {
@@ -2749,13 +2680,7 @@ fn component_rows_inner(
         let Some(slot) = root.folders.first_mut() else { return };
         let data = slot.get_or_insert_with(|| cache.folder(app, id, None, "bodies"));
         folder_rows_at(app, rows, id, None, "bodies", depth.saturating_sub(1), acts, data);
-<<<<<<< HEAD
-        for path in &root.children {
-            occurrence_rows(app, rows, path, depth, acts, cache);
-        }
-=======
         component_level(app, rows, id, None, &root.key, &root.component_rows, None, depth, &root.component_top_order, false, acts, cache);
->>>>>>> nguyenhien
         return;
     }
     let key = &root.key;
@@ -2795,14 +2720,6 @@ fn component_rows_inner(
         ..Default::default()
     };
     // Bodies and sketches dropped on a component move into it; a placement dropped on it moves
-<<<<<<< HEAD
-    // into it (the design row: out to the design).
-    let accept = |d: &Dragged, zone: Zone| {
-        zone == Zone::Into
-            && same_document(app, d)
-            && (item_drag(d).is_some_and(|d| d.comp != id && d.folder != "construction" && d.groups.is_empty())
-                || placement_drag(d).is_some_and(|d| occurrence_can_land(app, d, id)))
-=======
     // into it (the design row: out to the design), or out of its component group when already here.
     let accept = |d: &Dragged, zone: Zone| {
         zone == Zone::Into
@@ -2811,7 +2728,6 @@ fn component_rows_inner(
                 (d.folder == "components" && d.comp == id && !d.groups.is_empty())
                     || (d.comp != id && d.folder != "construction" && d.folder != "components" && d.groups.is_empty())
             }) || placement_drag(d).is_some_and(|d| occurrence_can_land(app, d, id) || grouped_children_of(app, d, id).is_some()))
->>>>>>> nguyenhien
     };
     let spec = Spec {
         key,
@@ -2882,11 +2798,6 @@ fn component_rows_inner(
         acts.menu = Some((p, Target::Component { id }));
     }
     if let Some((d, _, source)) = r.dropped_as::<ItemDrag>() {
-<<<<<<< HEAD
-        acts.drop_from(source, DropAction::Component { to: id, folder: d.folder, keys: d.keys.clone(), path: None });
-    } else if let Some((d, _, source)) = r.dropped_as::<PlacementDrag>() {
-        acts.drop_from(source, DropAction::Reparent { paths: d.paths.clone(), parent: id, parent_path: Vec::new() });
-=======
         if d.folder == "components" && d.comp == id {
             acts.drop_from(
                 source,
@@ -2908,7 +2819,6 @@ fn component_rows_inner(
         } else {
             acts.drop_from(source, DropAction::Reparent { paths: d.paths.clone(), parent: id, parent_path: Vec::new() });
         }
->>>>>>> nguyenhien
     }
     if !open {
         return;
@@ -2950,10 +2860,6 @@ fn component_rows_inner(
         }
         light_hovered_weld(app, acts);
     }
-<<<<<<< HEAD
-    for path in &root.children {
-        occurrence_rows(app, rows, path, d, acts, cache);
-=======
     component_level(app, rows, id, None, key, &root.component_rows, None, d, &root.component_top_order, false, acts, cache);
 }
 
@@ -3136,7 +3042,6 @@ fn component_level(
         if gopen && (!searching || has_match_inside) {
             component_level(app, rows, parent_comp, parent_path, prefix, &group.rows, Some(id), depth + 1, top, group_faded, acts, cache);
         }
->>>>>>> nguyenhien
     }
 }
 
@@ -3160,9 +3065,6 @@ pub(crate) fn close_placement(app: &mut SolveApp, path: &[u64]) {
 
 /// A placement, rather than a component definition: repeated child IDs remain distinct
 /// because their complete paths are the selection and row identity.
-<<<<<<< HEAD
-fn occurrence_rows(app: &mut SolveApp, rows: &mut Rows<'_>, path: &[u64], depth: usize, acts: &mut Actions, cache: &mut cache::Cache) {
-=======
 #[allow(clippy::too_many_arguments)]
 fn occurrence_rows(
     app: &mut SolveApp,
@@ -3175,18 +3077,13 @@ fn occurrence_rows(
     acts: &mut Actions,
     cache: &mut cache::Cache,
 ) {
->>>>>>> nguyenhien
     // Own this cached row while drawing: children can populate the cache without copying it.
     let Some((path, mut placement)) = cache.take_occurrence(app, path) else { return };
     let prev = (app.preferences.browser_color_tabs
         && app.tree.search.hits().is_none_or(|h| h.lists(&path))
         && (rows.next_visible() || is_open(app, &placement.key, true)))
     .then(|| set_tab_color(rows, component_tab_color(app, cache, placement.component)));
-<<<<<<< HEAD
-    occurrence_rows_inner(app, rows, &path, depth, acts, cache, &mut placement);
-=======
     occurrence_rows_inner(app, rows, parent_comp, &path, depth, holder, top, acts, cache, &mut placement);
->>>>>>> nguyenhien
     if let Some(prev) = prev {
         set_tab_color(rows, prev);
     }
@@ -3267,13 +3164,6 @@ fn count_placement_row(add: impl FnOnce(&mut PlacementRowWork)) {
 /// select, drag, drop, menu), then, when it is open, the rows below it: its folders, features,
 /// joints and the placements inside it. `placement` is its cached row, which `occurrence_rows`
 /// holds out of the cache meanwhile.
-<<<<<<< HEAD
-fn occurrence_rows_inner(
-    app: &mut SolveApp,
-    rows: &mut Rows<'_>,
-    path: &[u64],
-    depth: usize,
-=======
 #[allow(clippy::too_many_arguments)]
 fn occurrence_rows_inner(
     app: &mut SolveApp,
@@ -3283,7 +3173,6 @@ fn occurrence_rows_inner(
     depth: usize,
     holder: Option<ObjectId>,
     top: &[BrowserEntry],
->>>>>>> nguyenhien
     acts: &mut Actions,
     cache: &mut cache::Cache,
     placement: &mut cache::Node,
@@ -3365,15 +3254,6 @@ fn occurrence_rows_inner(
     // any other row, moves the placement into this row's component. Bodies and sketches dropped on
     // it move into its component.
     let (component, occurrence) = (placement.component, placement.occurrence);
-<<<<<<< HEAD
-    let accept = |d: &Dragged, zone: Zone| {
-        same_document(app, d)
-            && match zone {
-                Zone::Before => placement_drag(d).is_some_and(|d| occurrence_sibling(app, d, occurrence).is_some()),
-                Zone::Into => {
-                    item_drag(d).is_some_and(|d| d.comp != component && d.folder != "construction" && d.groups.is_empty())
-                        || placement_drag(d).is_some_and(|d| occurrence_can_land(app, d, component))
-=======
     let holder_level = holder.map_or(0, |h| app.session.doc.group_level(h));
     let accept = |d: &Dragged, zone: Zone| {
         same_document(app, d)
@@ -3396,7 +3276,6 @@ fn occurrence_rows_inner(
                             || (d.comp != component && d.folder != "construction" && d.folder != "components" && d.groups.is_empty())
                     }) || placement_drag(d)
                         .is_some_and(|d| occurrence_can_land(app, d, component) || grouped_children_of(app, d, component).is_some())
->>>>>>> nguyenhien
                 }
             }
     };
@@ -3488,13 +3367,8 @@ fn occurrence_rows_inner(
         let offered = crate::dialogs_assembly::row_picks_bodies(app, path, &names, |app, bodies, add| {
             offer_bodies(app, bodies, if add { Take::Add } else { Take::Toggle })
         });
-<<<<<<< HEAD
-        if !offered {
-            click_select(app, r.how.as_ref(), Some(Sel::Occurrence { path: path.to_vec() }));
-=======
         if !offered && click_select(app, r.how.as_ref(), Some(Sel::Occurrence { path: path.to_vec() })) {
             release_dialog_value_focus(app, rows.ui().ctx());
->>>>>>> nguyenhien
         }
     }
     if rename_here {
@@ -3511,29 +3385,6 @@ fn occurrence_rows_inner(
         }
         acts.menu = Some((p, Target::Occurrence { path: path.to_vec() }));
     }
-<<<<<<< HEAD
-    if let Some((d, _, source)) = r.dropped_as::<ItemDrag>() {
-        acts.drop_from(source, DropAction::Component { to: placement.component, folder: d.folder, keys: d.keys.clone(), path: Some(path.to_vec()) });
-    } else if let Some((d, zone, source)) = r.dropped_as::<PlacementDrag>() {
-        match (zone, occurrence_sibling(app, d, placement.occurrence)) {
-            (Zone::Before, Some((parent, dragged))) => {
-                let mut order: Vec<u64> = app.session.doc.occurrences.iter().filter(|o| o.parent == parent).map(|o| o.id).collect();
-                app.session.doc.sort_placements(parent, &mut order);
-                let mut moving = Vec::with_capacity(dragged.len());
-                order.retain(|id| {
-                    if dragged.contains(id) {
-                        moving.push(*id);
-                        false
-                    } else {
-                        true
-                    }
-                });
-                let at = order.iter().position(|o| *o == placement.occurrence).unwrap_or(order.len());
-                order.splice(at..at, moving);
-                acts.drop_from(source, DropAction::OccurrenceOrder { parent, order });
-            }
-            (Zone::Into, _) => acts.drop_from(source, DropAction::Reparent { paths: d.paths.clone(), parent: component, parent_path: path.to_vec() }),
-=======
     if let Some((d, zone, source)) = r.dropped_as::<ItemDrag>() {
         if d.folder == "components" {
             let before = BrowserEntry::item(&occurrence.to_string());
@@ -3605,7 +3456,6 @@ fn occurrence_rows_inner(
                     acts.drop_from(source, DropAction::Reparent { paths: d.paths.clone(), parent: component, parent_path: path.to_vec() });
                 }
             }
->>>>>>> nguyenhien
             (Zone::Before, None) => {}
         }
     }
@@ -3635,11 +3485,6 @@ fn occurrence_rows_inner(
         features::rows(app, rows, placement.component, path, depth + 1, acts);
     }
     if path.len() < 64 {
-<<<<<<< HEAD
-        for child in &placement.children {
-            occurrence_rows(app, rows, child, depth + 1, acts, cache);
-        }
-=======
         let child_faded = !visible;
         component_level(
             app,
@@ -3655,7 +3500,6 @@ fn occurrence_rows_inner(
             acts,
             cache,
         );
->>>>>>> nguyenhien
     }
 }
 
@@ -3899,11 +3743,7 @@ fn origin_rows_at(app: &mut SolveApp, rows: &mut Rows<'_>, depth: usize, acts: &
                     pick_from_browser(app, x, r.how.as_ref());
                 }
             } else {
-<<<<<<< HEAD
-                click_select(app, r.how.as_ref(), sel);
-=======
                 let _ = click_select(app, r.how.as_ref(), sel);
->>>>>>> nguyenhien
             }
         }
     }
@@ -3944,13 +3784,9 @@ pub(crate) fn joint_origin_rows(app: &mut SolveApp, rows: &mut Rows<'_>, depth: 
                 app.tree.picked_timeline_groups.clear();
                 app.tree.timeline_anchor = None;
             }
-<<<<<<< HEAD
-            click_select(app, r.how.as_ref(), Some(sel));
-=======
             if click_select(app, r.how.as_ref(), Some(sel)) {
                 release_dialog_value_focus(app, rows.ui().ctx());
             }
->>>>>>> nguyenhien
         }
         if let Some(at) = r.secondary {
             crate::context_menu::open_for(app, at, Target::JointOrigin { name });
@@ -5099,9 +4935,6 @@ fn canvas_rows(app: &mut SolveApp, rows: &mut Rows<'_>, depth: usize, acts: &mut
         toggle(app, key, start_open);
     }
     if r.eye {
-<<<<<<< HEAD
-        toggle_folder(app, CANVASES);
-=======
         // Alt-click (Option on macOS) shows or hides every canvas in the folder (#29121).
         if rows.ui().input(|i| i.modifiers.alt) {
             toggle_canvases_folder(app);
@@ -5111,7 +4944,6 @@ fn canvas_rows(app: &mut SolveApp, rows: &mut Rows<'_>, depth: usize, acts: &mut
     }
     if let Some(p) = r.secondary {
         acts.menu = Some((p, Target::Folder { component: 0, folder: "canvases".into(), scope: "c0".into() }));
->>>>>>> nguyenhien
     }
     if !open {
         return;
@@ -5243,9 +5075,6 @@ pub(crate) enum CanvasGripKind {
 #[derive(Clone, Debug)]
 pub(crate) struct CanvasEditDrag {
     pub(crate) kind: CanvasGripKind,
-<<<<<<< HEAD
-    pub(crate) depth: usize,
-=======
     /// The design when the grip was pressed: the drag's one undo step holds it, so the step is
     /// found by this, not by the undo stack's length (which stays at its limit when full).
     pub(crate) start: std::sync::Arc<Document>,
@@ -5255,7 +5084,6 @@ pub(crate) struct CanvasEditDrag {
     pub(crate) step: Option<usize>,
     /// The redo steps at the press, put back when Esc cancels the drag.
     pub(crate) redo: Vec<solidcraft_engine::Snapshot>,
->>>>>>> nguyenhien
     pub(crate) pointer: [f64; 2],
     pub(crate) center: [f64; 2],
     pub(crate) width: f64,
@@ -5276,11 +5104,7 @@ pub struct CanvasPanel {
     pub points: Vec<[f64; 2]>,
     /// Trace Region: how far a colour may differ from the clicked one (percent, 0 to 100).
     pub tolerance: f64,
-<<<<<<< HEAD
-    /// Trace Region: Transient selection state, with one shared tolerance in the interactive card.
-=======
     /// Trace Region: the card shares one tolerance by default and can edit each region separately.
->>>>>>> nguyenhien
     pub(crate) trace_state: crate::browser_canvas::TraceState,
     /// Undo depth when the panel opened.
     pub(crate) depth: usize,
@@ -5374,29 +5198,18 @@ fn dialog_takes_body(app: &SolveApp) -> bool {
     app.dialog.as_ref().and_then(|d| d.active_input()).is_some_and(|i| i.accept & crate::selection::BODIES != 0)
 }
 
-<<<<<<< HEAD
-/// A plain click on a sketch (a Browser row or a History item) while a form that takes profiles
-/// is open (Extrude, Revolve, Emboss, Sweep, Loft, and the surface Extrude, Revolve, Sweep and
-/// Loft) gives the dialog every
-/// profile of that sketch (#6106, #7381). False when it is not one: the click then selects as
-/// usual.
-pub(crate) fn pick_sketch_into_dialog(app: &mut SolveApp, id: u64) -> bool {
-=======
 /// Offer a plain click on a Browser or History sketch to the active input. Profile inputs take
 /// the drawn profiles and path inputs take the curves. Otherwise the click selects as usual.
 pub(crate) fn pick_sketch_into_dialog(app: &mut SolveApp, id: u64) -> bool {
     if app.applying.is_some() {
         return false;
     }
->>>>>>> nguyenhien
     let Some(mut d) = app.dialog.take() else { return false };
     let taken = d.pick_sketch(&app.session, id);
     app.dialog = Some(d);
     taken
 }
 
-<<<<<<< HEAD
-=======
 /// Selecting an item in the Browser while a dialog is open gives the keyboard back from any
 /// dialog value field so shortcuts such as Show/Hide (`V`) act on the selection instead of
 /// typing into that field (#35034).
@@ -5410,7 +5223,6 @@ fn release_dialog_value_focus(app: &mut SolveApp, ctx: &egui::Context) {
     }
 }
 
->>>>>>> nguyenhien
 /// Browser picks go only into compatible active dialog inputs. Outside a dialog, planes and
 /// axes become the selection; body rows use the ordinary Ctrl/Shift-aware selection path.
 fn pick_from_browser(app: &mut SolveApp, x: Sel, how: Option<&How>) {
@@ -6295,17 +6107,10 @@ fn entry_row(
             && let Some(Sel::Feature { id }) = e.sel
             && pick_sketch_into_dialog(app, id)
         {
-<<<<<<< HEAD
-            // The open form took all the sketch's profiles (#6106, #7381).
-            dialog_pick = true;
-        } else {
-            click_select(app, r.how.as_ref(), e.sel.clone());
-=======
             // The open form took the sketch.
             dialog_pick = true;
         } else if click_select(app, r.how.as_ref(), e.sel.clone()) {
             release_dialog_value_focus(app, rows.ui().ctx());
->>>>>>> nguyenhien
         }
         // A double-click on a construction plane, axis or point opens its editor, as its row in
         // the Features folder does (#30163): an open sketch or tool ends first, and inside a
@@ -6421,8 +6226,6 @@ fn occurrence_can_land(app: &SolveApp, d: &PlacementDrag, parent: u64) -> bool {
     moving
 }
 
-<<<<<<< HEAD
-=======
 /// When every dragged placement is a direct child of `parent`, return their occurrence ids.
 fn placements_of_parent(app: &SolveApp, d: &PlacementDrag, parent: u64) -> Option<Vec<u64>> {
     let occurrences = &app.session.doc.occurrences;
@@ -6483,7 +6286,6 @@ fn displayed_placement_keys(doc: &solidcraft_engine::doc::Document, parent: u64,
     out
 }
 
->>>>>>> nguyenhien
 /// For placements dropped before a sibling, their shared parent and occurrence ids to reorder.
 fn occurrence_sibling(app: &SolveApp, d: &PlacementDrag, target: u64) -> Option<(u64, Vec<u64>)> {
     let occurrences = &app.session.doc.occurrences;
@@ -6499,47 +6301,6 @@ fn occurrence_sibling(app: &SolveApp, d: &PlacementDrag, target: u64) -> Option<
 
 /// A drop, applied after the tree is drawn.
 enum DropAction {
-<<<<<<< HEAD
-    OccurrenceOrder {
-        parent: u64,
-        order: Vec<u64>,
-    },
-    /// Into a group (before an item of it), or out of groups.
-    Move {
-        comp: u64,
-        folder: &'static str,
-        keys: Vec<String>,
-        groups: Vec<ObjectId>,
-        group: Option<ObjectId>,
-        before: Option<BrowserEntry>,
-    },
-    /// Out of groups, in this order of the folder's top level.
-    Order {
-        comp: u64,
-        folder: &'static str,
-        keys: Vec<String>,
-        groups: Vec<ObjectId>,
-        order: Vec<BrowserEntry>,
-    },
-    /// Into another component (bodies and sketches), dropped on the row of the placement `path`:
-    /// that placement places the bodies, which a component placed more than once needs.
-    Component {
-        to: u64,
-        folder: &'static str,
-        keys: Vec<String>,
-        path: Option<Vec<u64>>,
-    },
-    /// Placements moved into another component (or the design, `parent` 0) as one edit.
-    Reparent {
-        paths: Vec<Vec<u64>>,
-        parent: u64,
-        parent_path: Vec<u64>,
-    },
-    /// A drawing's sheets, every one's id in the new order.
-    SheetOrder {
-        order: Vec<u64>,
-    },
-=======
     /// Into a group (before an item of it), or out of groups.
     Move { comp: u64, folder: &'static str, keys: Vec<String>, groups: Vec<ObjectId>, group: Option<ObjectId>, before: Option<BrowserEntry> },
     /// Out of groups, in this order of the folder's top level.
@@ -6551,7 +6312,6 @@ enum DropAction {
     Reparent { paths: Vec<Vec<u64>>, parent: u64, parent_path: Vec<u64> },
     /// A drawing's sheets, every one's id in the new order.
     SheetOrder { order: Vec<u64> },
->>>>>>> nguyenhien
 }
 
 fn entry_json(e: &BrowserEntry) -> Value {
@@ -6568,28 +6328,17 @@ fn entries_json(keys: &[String], groups: &[ObjectId]) -> Vec<Value> {
 
 fn apply_drop(app: &mut SolveApp, d: DropAction) {
     match d {
-<<<<<<< HEAD
-        DropAction::OccurrenceOrder { parent, order } => {
-            let order: Vec<String> = order.iter().map(u64::to_string).collect();
-            let _ = app.run("browser.order", json!({ "folder": "components", "component": parent, "order": order }));
-        }
-=======
->>>>>>> nguyenhien
         DropAction::Move { comp, folder, keys, groups, group, before } => {
             let items = entries_json(&keys, &groups);
             let before = before.map(|b| entry_json(&b));
             let _ = app.run("browser.move", json!({ "component": comp, "folder": folder, "items": items, "group": group, "before": before }));
         }
         DropAction::Order { comp, folder, keys, groups, order } => {
-<<<<<<< HEAD
-            let _ = app.run("browser.move", json!({ "component": comp, "folder": folder, "items": entries_json(&keys, &groups) }));
-=======
             let needs_move = keys.iter().any(|k| app.session.doc.group_of_item(comp, folder, k).is_some())
                 || groups.iter().any(|g| app.session.doc.browser_group(*g).is_some_and(|g| g.parent.is_some()));
             if needs_move {
                 let _ = app.run("browser.move", json!({ "component": comp, "folder": folder, "items": entries_json(&keys, &groups) }));
             }
->>>>>>> nguyenhien
             let order: Vec<Value> = order.iter().map(entry_json).collect();
             let _ = app.run("browser.order", json!({ "component": comp, "folder": folder, "order": order }));
         }

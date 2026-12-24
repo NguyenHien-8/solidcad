@@ -202,19 +202,10 @@ fn take_part_properties(source: &Document, comp: u64, metadata: &mut Metadata) {
     }
     // A design holds no free properties of its own: they go where an imported part's are kept,
     // which a design that links or inserts this one reads.
-<<<<<<< HEAD
-    if c.properties.is_empty() {
-        metadata.0.remove("step.properties");
-    } else {
-        let properties: serde_json::Map<String, Value> = c.properties.iter().map(|(k, v)| (k.clone(), Value::String(v.clone()))).collect();
-        metadata.0.insert("step.properties".to_string(), Value::Object(properties));
-    }
-=======
     // Also when there are none: a missing mirror lets a link fall back to the first
     // subcomponent's properties, as for an imported STEP file.
     let properties: serde_json::Map<String, Value> = c.properties.iter().map(|(k, v)| (k.clone(), Value::String(v.clone()))).collect();
     metadata.0.insert("step.properties".to_string(), Value::Object(properties));
->>>>>>> nguyenhien
 }
 
 /// Remove the parameters nothing in `doc` uses any more, directly or through other parameters.
@@ -232,14 +223,11 @@ fn prune_params(doc: &mut Document) {
         }
         used.extend(doc.assembly.exprs().into_iter().flat_map(|(_, _, e)| references(e)));
         used.extend(doc.occurrences.iter().flat_map(|o| &o.expressed_moves).flat_map(|m| m.exprs()).flat_map(|(_, e)| references(e)));
-<<<<<<< HEAD
-=======
         // A quantity and a built part number name parameters too.
         for m in std::iter::once(&doc.metadata).chain(doc.components.iter().map(|c| &c.metadata)) {
             used.extend(m.bom_quantity().into_iter().flat_map(references));
             used.extend(m.text(solidcraft_doc::metadata::PART_NUMBER_EXPRESSION).into_iter().flat_map(solidcraft_doc::text_params::references));
         }
->>>>>>> nguyenhien
         used.extend(doc.params.iter().flat_map(|p| references(&p.expr)));
         used.extend(doc.text_params.iter().filter(|p| p.built).flat_map(|p| solidcraft_doc::text_params::references(&p.text)));
         let before = doc.params.len();
@@ -784,10 +772,6 @@ fn placed_only_inside(s: &Session, comp: u64, subtree: &mut BTreeSet<u64>) {
 fn scope(s: &Session, comp: u64, cmd: &str) -> Result<Scope> {
     let source = &s.doc;
     let name = source.components.iter().find(|c| c.id == comp).map(|c| c.name.clone()).ok_or_else(|| bad(cmd, "pick a component, not the design"))?;
-<<<<<<< HEAD
-    if source.links.contains_key(&comp) {
-        return Err(bad(cmd, format!("{name} is linked to a design file already")));
-=======
     if let Some(link) = source.links.get(&comp) {
         // Replace with Link would swap a link for a link: Relink Source changes its file, for a
         // design's link only (it refuses an imported file's).
@@ -797,7 +781,6 @@ fn scope(s: &Session, comp: u64, cmd: &str) -> Result<Scope> {
             ""
         };
         return Err(bad(cmd, format!("{name} is linked to a design file already{relink}")));
->>>>>>> nguyenhien
     }
     if let Some(why) = super::kept_component_refusal(s, comp) {
         return Err(bad(cmd, why));
@@ -1252,10 +1235,7 @@ fn clear_history(s: &mut Session, sc: &Scope) {
         c.parent = up;
     }
     d.remove_configuration_components(children);
-<<<<<<< HEAD
-=======
     d.remove_configuration_occurrences(inner);
->>>>>>> nguyenhien
     d.occurrences.retain(|o| !inner.contains(&o.id));
     d.body_components.retain(|_, c| !sc.subtree.contains(c));
     d.body_offsets.retain(|b, _| !sc.bodies.contains(b));
@@ -2173,8 +2153,6 @@ mod tests {
         (s, plate, other)
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn the_new_design_keeps_the_parameters_its_parts_quantities_and_part_numbers_name() {
         let dir = std::env::temp_dir().join(format!("solidcraft-extract-parameters-{}", std::process::id()));
@@ -2206,7 +2184,6 @@ mod tests {
         assert!(!new.doc.params.iter().any(|p| p.name == "unused"), "a parameter nothing names still stays behind");
     }
 
->>>>>>> nguyenhien
     /// The extracted component's own placement keeps its display opacity; those of the placements
     /// that went into the new design go with them.
     #[test]
@@ -2241,8 +2218,6 @@ mod tests {
         assert_eq!(part.visibility.disabled_occurrences, vec![vec![inner]], "in the new design");
     }
 
-<<<<<<< HEAD
-=======
     /// A configuration column that suppresses a placement inside the extracted component goes
     /// with that placement (#33176): a column left for it would refuse every row afterwards.
     #[test]
@@ -2262,7 +2237,6 @@ mod tests {
         assert_eq!(s.doc.active_occurrences().filter(|o| o.id == outer).count(), 1);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn extract_keeps_inserted_step_placements_and_joint() {
         use solidcraft_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_products};
@@ -4691,8 +4665,6 @@ mod tests {
         let row = &bom["rows"][0];
         assert_eq!((&row["part_number"], &row["description"], &row["properties"]["vendor"]), (&json!("UNIT-7"), &json!(""), &json!("Acme")), "{bom}");
     }
-<<<<<<< HEAD
-=======
 
     /// A component with no free properties of its own gives its link none: the link does not take
     /// them from the first subcomponent of the new design.
@@ -4717,5 +4689,4 @@ mod tests {
         assert!(vendors.iter().all(Value::is_null), "the Unit has no vendor, only its Pin does: {bom}");
         let _ = std::fs::remove_dir_all(&dir);
     }
->>>>>>> nguyenhien
 }

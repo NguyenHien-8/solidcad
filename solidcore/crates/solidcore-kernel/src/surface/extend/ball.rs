@@ -66,12 +66,8 @@ const OP: &str = "surface::extend::ball::ball_extended_sides";
 const BRACKET_TRIES: usize = 60;
 /// Halvings of the bracket: the length met to `MEET` of it, or the bracket a few ulps wide.
 const BISECTIONS: usize = 200;
-<<<<<<< HEAD
-/// The relative accuracy the closed-form length is met to.
-=======
 /// The relative accuracy the closed-form length is met to, before the rounding of the
 /// points' coordinates ([`solved_length_met`]).
->>>>>>> nguyenhien
 const MEET: f64 = 1e-12;
 
 /// The angle between `a` and `b`, in radians.
@@ -360,19 +356,10 @@ fn extend_side_world(
                 "the extension moved the source's net",
             ));
         }
-<<<<<<< HEAD
-        if !super::knot_fixup_preserves(out.u_knots())
-            || !super::knot_fixup_preserves(out.v_knots())
-        {
-            return Ok(Built::NotExact);
-        }
-        Ok(Built::Surface(BSplineSurface::from_gw_nurb(&out), bound))
-=======
         let Some(made) = super::extension_surface(net, &out) else {
             return Ok(Built::NotExact);
         };
         Ok(Built::Surface(made, bound))
->>>>>>> nguyenhien
     };
     // the iso across the side at its middle, from the side (0) to the extension's end (1)
     let from_end = side.at(&dom);
@@ -502,11 +489,7 @@ fn extend_side_world(
     };
     let across = across_of(&grown, bound)?;
     // a length solved for is met, or the extension is refused naming a length that works
-<<<<<<< HEAD
-    if goal.is_some_and(|goal| !solved_length_met(&across, bound, goal, e <= least)) {
-=======
     if goal.is_some_and(|goal| !solved_length_met(&across, bound, goal, size, e <= least)) {
->>>>>>> nguyenhien
         return Err(refused(
             ExtendRefusal::NotExact,
             super::workable(Some(&across), bound),
@@ -620,12 +603,8 @@ fn extend_side_local(
     };
     // The probes that steer the solve for an extension parameter are plain evaluations in
     // the local frame: they may be asked far past what is certified, and nothing is accepted
-<<<<<<< HEAD
-    // from them. The extension finally built is measured by `measure`.
-=======
     // from them. The extension finally built is measured by `measure`, and where the two
     // lengths differ by more than the stop the parameter is settled on `measure`'s ([`settle`]).
->>>>>>> nguyenhien
     let probe = |s: &BSplineSurface| -> Result<Measure> {
         let x0 = s.evaluate_point(at(s, 0.0))?;
         let x1 = s.evaluate_point(at(s, 1.0))?;
@@ -704,21 +683,6 @@ fn extend_side_local(
             }
         }
     };
-<<<<<<< HEAD
-    let g = made(e)?.ok_or_else(|| {
-        SolidError::surface(
-            OP,
-            SurfaceFailure::Defect {
-                why: "the extension at the distance the solve reached could not be made, though the solve returns only an ask it made and measured, and making an ask is deterministic",
-            },
-        )
-    })?;
-    let across = across_of(&g)?;
-    let bound = g.bound;
-    let grown = g.world;
-    // a length solved for is met, or the extension is refused naming a length that works
-    if goal.is_some_and(|goal| !solved_length_met(&across, bound, goal, e <= least)) {
-=======
     let extension = |e: f64| -> Result<(super::local_iso::Made, Across)> {
         let g = made(e)?.ok_or_else(|| {
             SolidError::surface(
@@ -762,17 +726,12 @@ fn extend_side_local(
     let grown = g.world;
     // a length solved for is met, or the extension is refused naming a length that works
     if goal.is_some_and(|goal| !solved_length_met(&across, bound, goal, size, e <= least)) {
->>>>>>> nguyenhien
         return Err(refused(
             ExtendRefusal::NotExact,
             super::workable(Some(&across), bound),
         ));
     }
-<<<<<<< HEAD
-    // The certificate is sized on the sphere's own radius, not the centre's position.
-=======
     // The certificate is sized on the ball and its extension, not the centre's position.
->>>>>>> nguyenhien
     certify_circle_local(&grown, side, middle, c)?;
     Ok(Some((grown, across, capped, bound)))
 }
@@ -782,15 +741,6 @@ fn extend_side_local(
 /// within the owner's `1e-6` of it) and its middle within the bisection's stop of it, at or
 /// past it at the least step (`least_step`), which can be no shorter. A bisection that ran
 /// out before meeting it does not.
-<<<<<<< HEAD
-pub(super) fn solved_length_met(across: &Across, bound: f64, goal: f64, least_step: bool) -> bool {
-    let off = across.enclosure.mid() - goal;
-    super::exact(across, bound, goal)
-        && if least_step {
-            off >= -MEET * goal
-        } else {
-            off.abs() <= MEET * goal
-=======
 ///
 /// The stop is `MEET` of the goal plus one rounding of the points' coordinates, `size` being
 /// their largest (the centre's distance from the origin and the radius). Far from the origin
@@ -812,7 +762,6 @@ pub(super) fn solved_length_met(
             off >= -stop
         } else {
             off.abs() <= stop
->>>>>>> nguyenhien
         }
 }
 
@@ -976,8 +925,6 @@ fn bisect(
     Ok(hi)
 }
 
-<<<<<<< HEAD
-=======
 /// The parameter near `e` where `f` (increasing) is within `MEET` of `target`, for an `e`
 /// solved on another measure of the same length: bracketed from `e` by the share of the target
 /// `f` misses it by, doubled until it is on the other side, then bisected ([`bisect`]). `None`
@@ -1035,7 +982,6 @@ fn within_bracket(found: Result<f64>) -> Result<Option<f64>> {
     }
 }
 
->>>>>>> nguyenhien
 /// Whether the iso across `side` of `s` at the side's middle `middle` lies in a plane:
 /// every determinant of three spread homogeneous control points (from the centre `c`) and
 /// a fourth is zero within its rounding (`size` the points' absolute size), and the three
@@ -1118,18 +1064,12 @@ fn certify_circle(
     Ok(())
 }
 
-<<<<<<< HEAD
-/// The local-frame certificate: the extraction's world-sized input budget is kept
-/// separate from the local determinant's arithmetic, so a far-away, perfectly spread
-/// plane is not read as rank-deficient.
-=======
 /// The local-frame certificate: the net is moved into the ball's own frame (centre `c` at
 /// the origin) before the iso is extracted, so the extraction's rounding, like the
 /// determinant's, is sized on the ball and its extension and not on the centre's distance
 /// from the origin. Far out, a budget sized on the world coordinates covered the plane's own
 /// minor and a perfectly spread plane was refused as not exact (solidcraft#32235). The stored
 /// points' own rounding stays sized on where they are stored, once.
->>>>>>> nguyenhien
 fn certify_circle_local(s: &BSplineSurface, side: BoxSide, middle: Point2, c: Vec3) -> Result<()> {
     let net = s.gw_nurb().ok_or_else(|| {
         SolidError::surface(
@@ -1145,25 +1085,6 @@ fn certify_circle_local(s: &BSplineSurface, side: BoxSide, middle: Point2, c: Ve
     } else {
         (middle.x, Direction::V)
     };
-<<<<<<< HEAD
-    let iso = extract_iso_crv(net, t, dir)?;
-    // Extraction happens BEFORE translation and therefore still has a
-    // world-sized input budget. Keep it separate from the local determinant's
-    // arithmetic; using world-sized row magnitudes also for its rank test would
-    // incorrectly declare a far-away, perfectly spread plane rank-deficient.
-    let degree = if side.is_u() { net.q() } else { net.p() };
-    let mut input = 0.0_f64;
-    for p in net.cpts().iter().flatten() {
-        let w = if p.w == NOW { 1.0 } else { p.w };
-        input = input.max(
-            p.x.abs().max(p.y.abs()).max(p.z.abs())
-                + (1.0 + c.x.abs().max(c.y.abs()).max(c.z.abs())) * w.abs(),
-        );
-    }
-    // Convex de Boor extraction: <=12q+4 operations on a path; the extra
-    // four cover input/translation and evaluating this bound (Higham §3).
-    let error = gamma(12 * degree + 8) * input * (1.0 + gamma(8));
-=======
     // The net in the ball's frame: each homogeneous point `(w x, w y, w z, w)` moved to
     // `(w (x - c), w)`, each coordinate one fused rounding of its exact local value, so its
     // error is a rounding of the local coordinate and never of `c w` at the centre's size.
@@ -1189,23 +1110,11 @@ fn certify_circle_local(s: &BSplineSurface, side: BoxSide, middle: Point2, c: Ve
     // `lies_on` reads a net (`|H| + |O| W`): far out a few ulps of the world coordinates, which
     // no frame they are read in makes smaller. That is the one place the world's size enters.
     let error = (gamma(12 * degree + 9) * input + gamma(4) * stored) * (1.0 + gamma(8));
->>>>>>> nguyenhien
     let mut rows: Vec<[f64; 4]> = Vec::new();
     let mut mags: Vec<f64> = Vec::new();
     for p in iso.cpts() {
         let w = if p.w == NOW { 1.0 } else { p.w };
-<<<<<<< HEAD
-        // One fused rounding per local coordinate, already covered by the
-        // determinant's `gamma_32` below; never round C w separately at |C|.
-        let local = [
-            (-c.x).mul_add(w, p.x),
-            (-c.y).mul_add(w, p.y),
-            (-c.z).mul_add(w, p.z),
-            w,
-        ];
-=======
         let local = [p.x, p.y, p.z, w];
->>>>>>> nguyenhien
         mags.push(local.iter().fold(0.0_f64, |m, x| m.max(x.abs())));
         rows.push(local);
     }
@@ -1320,8 +1229,6 @@ mod tests {
         let theta = farthest_from_pole(q, a, b);
         assert!((theta - 0.75 * PI).abs() <= 1e-15, "{theta}");
     }
-<<<<<<< HEAD
-=======
 
     /// The circle certificate in the ball's frame (solidcraft#32235) still refuses an iso off
     /// its plane. A half circle of radius 10 round `c` (two rational quarter arcs along u, their
@@ -1376,5 +1283,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

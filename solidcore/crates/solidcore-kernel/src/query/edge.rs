@@ -781,22 +781,15 @@ pub fn radial_sector_classify_at_edge(
 }
 
 /// A point of an edge the sector classifications read at, with where the classified edge
-<<<<<<< HEAD
-/// passes it: the parameters on both edges and the sum of their tolerances.
-=======
 /// passes it: the parameters on both edges, the sum of their tolerances and the distance within
 /// which two places on them are one.
->>>>>>> nguyenhien
 #[derive(Clone, Copy)]
 struct EdgePoint {
     start_point: Point3,
     this_param: f64,
     other_param: f64,
     tolerance: f64,
-<<<<<<< HEAD
-=======
     reach: f64,
->>>>>>> nguyenhien
 }
 
 /// The point of `edge` at `normalized_param` of its interval and its parameter on the edge of
@@ -836,15 +829,12 @@ fn edge_point(
         .as_ref()
         .ok_or_else(|| SolidError::query(OP_RADIAL, QueryFailure::EdgeWithoutCurve))?;
     let tolerance = other.tolerance + this.tolerance;
-<<<<<<< HEAD
-=======
     let size = start_point
         .x
         .abs()
         .max(start_point.y.abs())
         .max(start_point.z.abs());
     let reach = crate::geom::tol::coincidence_reach_3d(k, this.tolerance, other.tolerance, size);
->>>>>>> nguyenhien
 
     // get the corresponding classify edge parameter value
     // 1. when the curves are the same - reuse param value
@@ -881,10 +871,7 @@ fn edge_point(
         this_param,
         other_param,
         tolerance,
-<<<<<<< HEAD
-=======
         reach,
->>>>>>> nguyenhien
     })
 }
 
@@ -935,10 +922,7 @@ pub fn lamina_side_classify_at_edge(
         this_param,
         other_param,
         tolerance,
-<<<<<<< HEAD
-=======
         reach,
->>>>>>> nguyenhien
     } = edge_point(
         k,
         brep,
@@ -987,10 +971,7 @@ pub fn lamina_side_classify_at_edge(
             this_param: other_param,
             other_param: this_param,
             tolerance,
-<<<<<<< HEAD
-=======
             reach,
->>>>>>> nguyenhien
         };
         let sector = sector_classify(
             k,
@@ -1064,8 +1045,6 @@ fn parting_step(last: (f64, f64), this: (f64, f64), tolerance: f64) -> Option<f6
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the side of a sector face that the classified face is on is read from how their steps
 /// have parted, by `gap`, not from their binormals, `angle` apart ([`sector_classify`], not
 /// upstream): the two leave the edge close together, and the steps have parted by more than
@@ -1115,7 +1094,6 @@ fn inside_by_steps(
     side_by_points(angle, gap, reach).then(|| to3.is_inside_sector(to1, normal, to2))
 }
 
->>>>>>> nguyenhien
 /// The body of [`radial_sector_classify_between`] (`step` set) and
 /// [`radial_sector_classify_at_edge`] (`step` clear: `None` instead of the first step).
 #[allow(clippy::too_many_arguments)] // upstream's arguments and the step choice
@@ -1138,10 +1116,7 @@ fn sector_classify(
         this_param,
         other_param,
         tolerance,
-<<<<<<< HEAD
-=======
         reach,
->>>>>>> nguyenhien
     } = point;
 
     // locals for geometric classification
@@ -1178,11 +1153,8 @@ fn sector_classify(
     let mut s1 = StepOffVectors::default();
     let mut s2 = StepOffVectors::default();
     let mut s3 = StepOffVectors::default();
-<<<<<<< HEAD
-=======
     // Where the three faces' steps start, the points of the first round, which steps by 0.
     let mut feet = [Point3::UNDEF; 3];
->>>>>>> nguyenhien
 
     // A sector face that a step has left while the classified face, tangent to the sector's
     // other face on another surface, is still followed: its last step is kept (not upstream).
@@ -1350,8 +1322,6 @@ fn sector_classify(
             }));
         }
 
-<<<<<<< HEAD
-=======
         if count == 0 {
             feet = [s1.point, s2.point, s3.point];
         }
@@ -1361,14 +1331,10 @@ fn sector_classify(
         let diff3 = s2.point.distance(s3.point);
         min_dist = diff2.min(diff3);
 
->>>>>>> nguyenhien
         // classify the binormal vector set
         inside = if lamina_edge {
             true
         } else {
-<<<<<<< HEAD
-            bin3.is_inside_sector(s1.binormal, norm1, s2.binormal)
-=======
             // Each step from its own face's edge, square to the edge as `bin3`: the classified
             // edge may lie up to the tolerance off this one, and that offset is no side.
             let square = |v: Vec3| s1.tangent.cross(v).cross(s1.tangent);
@@ -1385,19 +1351,10 @@ fn sector_classify(
                 inside_by_steps(steps, [s1.binormal, s2.binormal, bin3], norm1, reach)
             };
             by_steps.unwrap_or_else(|| bin3.is_inside_sector(s1.binormal, norm1, s2.binormal))
->>>>>>> nguyenhien
         };
 
         done = true;
 
-<<<<<<< HEAD
-        // check distances between stepOff points to detect coincidence
-        let diff2 = s1.point.distance(s3.point);
-        let diff3 = s2.point.distance(s3.point);
-        min_dist = diff2.min(diff3);
-
-=======
->>>>>>> nguyenhien
         // after 2 iterations and given nicely separated stepoff points
         if count > 2 && min_dist > tolerance {
             // and working with a lamina edge
@@ -2107,8 +2064,6 @@ mod tests {
         assert_eq!(CurveSectorClass::CoincidentRadial.code(), 3);
     }
 
-<<<<<<< HEAD
-=======
     /// solidcraft#29915: a ball of radius R dipped d into a plane crosses it in a circle of
     /// radius a = √(d (2R + d)). At s inside the circle the two are |a − s| / R off parallel (the
     /// angle's sine) and s (2a − s) / (2R) apart, to second order: at the ball's lowest point,
@@ -2168,7 +2123,6 @@ mod tests {
         assert_eq!((read(7e-5), read(-7e-5)), (Some(true), Some(false)));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn a_vector_operations_error_stays_the_cause() {
         // a zero-length vector: the status `SER` passes on, over the operation's error

@@ -71,11 +71,7 @@ use crate::topology::face::p2 as fp2;
 use crate::topology::shell::{self, ShellType};
 use crate::topology::{
     edge, edgeuse::p1 as eu1, topology_traverser, vertex, Brep, BrepEdit, EdgeId, EdgeuseId,
-<<<<<<< HEAD
-    FaceId, LoopId, RegionId, ShellId,
-=======
     FaceId, LoopId, LoopuseStart, RegionId, ShellId,
->>>>>>> nguyenhien
 };
 use crate::{EntityRef, Result, SolidError};
 
@@ -633,11 +629,7 @@ pub fn calculate_bounding_box_in(
     if tight {
         return tight_face_box(k, lb, f);
     }
-<<<<<<< HEAD
-    loose_face_box(k, lb.get(), f, None)
-=======
     loose_face_box(k, lb.get(), f, EdgeBoxLookup::None)
->>>>>>> nguyenhien
 }
 
 /// Loose face bounding box reusing edge loose boxes already computed by
@@ -648,9 +640,6 @@ pub(crate) fn calculate_bounding_box_with_edges(
     f: FaceId,
     edge_boxes: &std::collections::HashMap<EdgeId, Extent3d>,
 ) -> Result<Extent3d> {
-<<<<<<< HEAD
-    loose_face_box(k, b, f, Some(edge_boxes))
-=======
     loose_face_box(k, b, f, EdgeBoxLookup::Map(edge_boxes))
 }
 
@@ -680,18 +669,13 @@ impl EdgeBoxLookup<'_> {
             Self::Slice(slice) => slice.get(e.index() as usize).copied().flatten(),
         }
     }
->>>>>>> nguyenhien
 }
 
 fn loose_face_box(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
-<<<<<<< HEAD
-    edge_boxes: Option<&std::collections::HashMap<EdgeId, Extent3d>>,
-=======
     edge_boxes: EdgeBoxLookup<'_>,
->>>>>>> nguyenhien
 ) -> Result<Extent3d> {
     let mut face_box = Extent3d::new();
 
@@ -702,31 +686,6 @@ fn loose_face_box(
     let v_deg = surface.degree_with_nurb(k, SurfParamType::V)?;
 
     // If one of the directions of the surface is linear we can compute the bounding box
-<<<<<<< HEAD
-    // using the edges and vertices.
-    if u_deg == 1 || v_deg == 1 {
-        for v in super::p2::face_vertices(b, f, false, None)? {
-            let mut v_box = Extent3d::from_point(vertex::point(b, v)?);
-            v_box.expand_absolute(vertex::tolerance(b, v)?);
-            face_box = face_box.union(&v_box);
-        }
-
-        // Now load the Edge Tree
-        for e in topology_traverser::face_edges(b, f)? {
-            if let Some(&cached) = edge_boxes.and_then(|map| map.get(&e)) {
-                if b.edge(e)?.curve.is_some() {
-                    let mut e_box = cached;
-                    e_box.expand_absolute(edge::tolerance(b, e)?);
-                    face_box = face_box.union(&e_box);
-                }
-            } else if let Some(curve) = edge::curve(b, e)? {
-                let mut e_box = curve
-                    .calculate_bounding_box(k, &edge::interval(b, e)?, NORMAL_BOX, true)?
-                    .normal
-                    .ok_or_else(|| SolidError::invalid_input(OP_FACE_BOX, "missing edge box"))?;
-                e_box.expand_absolute(edge::tolerance(b, e)?);
-                face_box = face_box.union(&e_box);
-=======
     // using the edges and vertices. Walk the upward faceuse's loopuses directly without
     // allocating intermediate vertex/edge lists (Extent3d::union is idempotent).
     if u_deg == 1 || v_deg == 1 {
@@ -832,7 +791,6 @@ fn loose_face_box(
                         }
                     }
                 }
->>>>>>> nguyenhien
             }
         }
     } else {
@@ -1753,8 +1711,6 @@ pub fn point_within_face_outline(
     point_on_face_within(k, b, f, point, tolerance, opts)
 }
 
-<<<<<<< HEAD
-=======
 /// (not upstream) Whether `point` lies on face `f` within `tolerance` away from its edges and
 /// vertices: [`point_on_face`], with the classification inside the face's trimmed area.
 ///
@@ -1784,7 +1740,6 @@ pub fn point_inside_face(
     Ok(point.distance(nearest) <= tolerance)
 }
 
->>>>>>> nguyenhien
 /// [`point_on_face`] with the classification's loop options `opts`.
 fn point_on_face_within(
     k: &Kernel,

@@ -6,11 +6,7 @@ use emath::GuiRounding as _;
 
 use crate::{
     Align2, Context, Id, InnerResponse, LayerId, Layout, NumExt as _, Order, Pos2, Rect, Response,
-<<<<<<< HEAD
-    Sense, Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetRect, WidgetWithState, emath, pos2,
-=======
     Sense, Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetRect, WidgetWithState, pos2,
->>>>>>> nguyenhien
 };
 
 /// State of an [`Area`] that is persisted between frames.
@@ -246,14 +242,11 @@ impl Area {
         self.movable && self.enabled
     }
 
-<<<<<<< HEAD
-=======
     /// The position set with [`Self::current_pos`] or [`Self::fixed_pos`], if any.
     pub(crate) fn new_pos(&self) -> Option<Pos2> {
         self.new_pos
     }
 
->>>>>>> nguyenhien
     /// If false, clicks goes straight through to what is behind us.
     ///
     /// Can be used for semi-invisible areas that the user should be able to click through.

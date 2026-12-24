@@ -104,8 +104,6 @@ def test_connect_passes_the_allowed_folders_on(monkeypatch):
     assert seen == [["--connect", "127.0.0.1:1", "--allow-path", "/a", "--allow-path", "/b", "--compact"]]
 
 
-<<<<<<< HEAD
-=======
 @pytest.mark.parametrize("mode", ["pinned", "package"])
 def test_client_headless_and_connect_resolve_pinned_cli(monkeypatch, mode):
     launched = []
@@ -153,7 +151,6 @@ def test_find_cli_pinned_honors_bundled_binary_and_reports_missing_version(tmp_p
         sc.find_cli(pinned=True)
 
 
->>>>>>> nguyenhien
 def test_describe_gives_a_commands_schemas(d):
     about = d.describe("solid.hole")
     assert about["id"] == "solid.hole" and "input" in about, about

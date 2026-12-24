@@ -53,11 +53,7 @@ setup() {
   (umask 077 && printf '%s\n' "$MAS_API_KEY_P8" >"$KEYS/AuthKey_$MAS_API_KEY_ID.p8")
   python3 -I "$SCRIPT_DIR/mas_profiles.py" --key "$KEYS/AuthKey_$MAS_API_KEY_ID.p8" --key-id "$MAS_API_KEY_ID" \
     --issuer "$MAS_API_ISSUER" --out "$PROFILES" \
-<<<<<<< HEAD
-    io.github.cirnetlab.solidcad io.github.cirnetlab.solidcad.thumbnail io.github.cirnetlab.solidcad.preview
-=======
     io.tangencylabs.solidcraft io.tangencylabs.solidcraft.thumbnail io.tangencylabs.solidcraft.preview
->>>>>>> nguyenhien
   {
     echo "MAS_APP_IDENTITY=$app"
     echo "MAS_INSTALLER_IDENTITY=$installer"

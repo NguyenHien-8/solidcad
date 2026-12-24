@@ -540,11 +540,7 @@ fn every_point_kind_reports_its_command_and_reference_parameters() {
             PointDef::TwoEdges { a, b } => (vec!["a", "b"], vec![a, b]),
             PointDef::ThreePlanes { a, b, c } => (vec!["a", "b", "c"], vec![a, b, c]),
             PointDef::Center { of } => (vec!["of"], vec![of]),
-<<<<<<< HEAD
-            PointDef::EdgeAndPlane { edge, plane } => (vec!["edge", "plane"], vec![edge, plane]),
-=======
             PointDef::EdgeAndPlane { edge, plane, .. } => (vec!["edge", "plane"], vec![edge, plane]),
->>>>>>> nguyenhien
             PointDef::Average { points } => (vec!["points"; 3], points.iter().collect()),
             PointDef::AlongPath { .. } => panic!("{command}: a point along a path"),
         };
@@ -701,8 +697,6 @@ fn planes_through_a_corner_in_a_moved_component_take_the_corner_where_it_is_show
     assert!(parallel(pl.normal(), Vec3::X) && on_plane(&pl, Vec3::new(100.0, 10.0, 10.0)), "{pl:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// #36438: a point added to a tangent plane where it already touches changes nothing, the way the
 /// plane faces included: in a hole as on a shaft, it faces as the surface without the point does
 /// (away from the axis), so a sketch on it extrudes to the same side.
@@ -757,7 +751,6 @@ fn a_tangent_plane_at_a_corner_in_a_moved_component_takes_the_corner_where_it_is
     assert!(parallel(pl.normal(), Vec3::X) && near(pl.origin, Vec3::new(110.0, 10.0, 10.0)), "{pl:?}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn axis_through_an_edge_of_one_of_several_bodies_sharing_its_name() {
     // A bar along X and a wall along Y, members of one Frame Member feature, so their edges share names. An axis
@@ -876,8 +869,6 @@ fn point_at_the_centre_of_a_circle_sphere_or_torus() {
     assert!(near(point(&s, "T"), Vec3::new(0.0, 60.0, 0.0)), "{:?}", point(&s, "T"));
 }
 
-<<<<<<< HEAD
-=======
 /// The two points are `a` and `b`, in either order.
 fn assert_two_sides(points: [Vec3; 2], a: Vec3, b: Vec3) {
     let [p, q] = points;
@@ -961,7 +952,6 @@ fn point_where_an_arc_edge_crosses_a_plane_once() {
     assert!(near(point(&s, "P"), Vec3::new(2.0, 1.0, 20.0)), "{:?}", point(&s, "P"));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn point_at_edge_and_plane() {
     let mut s = part();
@@ -992,15 +982,10 @@ fn point_where_a_sketch_curve_crosses_a_plane() {
     let refused = |s: &mut Session, edge: Value, plane: Value| {
         s.execute("construct.point.edge_plane", &json!({"edge": edge, "plane": plane})).map_or_else(|e| e.to_string(), |v| v.to_string())
     };
-<<<<<<< HEAD
-    let twice = refused(&mut s, curve("c1"), x(50.0));
-    assert!(twice.contains("more than once"), "{twice}");
-=======
     // A circle crosses the plane at two points: one, or with `other_side` the other (#33741).
     run(&mut s, "construct.point.edge_plane", json!({"edge": curve("c1"), "plane": x(50.0), "name": "C"}));
     run(&mut s, "construct.point.edge_plane", json!({"edge": curve("c1"), "plane": x(50.0), "other_side": true, "name": "D"}));
     assert_two_sides([point(&s, "C"), point(&s, "D")], Vec3::new(50.0, 5.0, 0.0), Vec3::new(50.0, -5.0, 0.0));
->>>>>>> nguyenhien
     let none = refused(&mut s, curve("s1"), x(100.0));
     assert!(none.contains("does not cross"), "{none}");
     // Two of three crossings close together are still counted.
@@ -1009,11 +994,7 @@ fn point_where_a_sketch_curve_crosses_a_plane() {
     run(&mut s, "sketch.finish", json!({}));
     let second = s.doc.features.last().unwrap().id;
     let thrice = refused(&mut s, json!({"sketch": second, "curve": "s1"}), json!({"plane": {"origin": [0, 0, 0], "normal": [0, 1, 0]}}));
-<<<<<<< HEAD
-    assert!(thrice.contains("more than once"), "{thrice}");
-=======
     assert!(thrice.contains("more than twice"), "{thrice}");
->>>>>>> nguyenhien
     // A circle touching the plane meets it at one point.
     run(&mut s, "construct.point.edge_plane", json!({"edge": curve("c1"), "plane": x(55.0), "name": "T"}));
     assert!(near(point(&s, "T"), Vec3::new(55.0, 0.0, 0.0)), "{:?}", point(&s, "T"));
@@ -1117,8 +1098,6 @@ fn plane_tangent_to_the_cut_face_of_a_split() {
     run(&mut s, "construct.plane.tangent", json!({"face": {"face": [10, 17.5, 5.5]}, "name": "T"}));
     let t = plane(&s, "T");
     assert!(parallel(t.normal(), Vec3::X) && on_plane(&t, Vec3::new(10.0, 3.0, 2.0)) && on_plane(&t, Vec3::new(10.0, 30.0, 9.0)), "{t:?}");
-<<<<<<< HEAD
-=======
     // With a point on it too (#26900).
     run(&mut s, "construct.plane.tangent", json!({"face": {"face": [10, 17.5, 5.5]}, "point": {"point": [10, 30, 9]}, "name": "P"}));
     let t = plane(&s, "P");
@@ -1214,7 +1193,6 @@ fn a_plane_saved_without_its_half_follows_the_width() {
     let t = plane(&old, "T");
     assert!(parallel(t.normal(), Vec3::Y) && on_plane(&t, Vec3::new(3.0, 50.0, 7.0)), "{t:?}");
     assert!(construction_planes(&old).iter().all(|p| p.1 != "Cut"), "a cut face is not guessed");
->>>>>>> nguyenhien
 }
 
 /// #26900: an `at` the command cannot read is refused, not dropped. `at` takes a point in
@@ -1301,8 +1279,6 @@ fn plane_tangent_lined_up_with_a_reference() {
     assert_eq!(construction_planes(&s).len(), count);
 }
 
-<<<<<<< HEAD
-=======
 /// #26900: a point places a tangent plane: it touches the picked face, or a face joined smoothly
 /// to it, where the point is, and follows the point. On a 40 × 30 × 20 box whose upright edges
 /// are rounded (radius 5), a point along the top rim's whole chain takes the plane round every
@@ -1421,7 +1397,6 @@ fn plane_tangent_at_a_point_off_its_faces_is_refused() {
     assert_eq!(construction_planes(&s).len(), count);
 }
 
->>>>>>> nguyenhien
 /// A tangent plane on a cylinder side saved as a piece of it still touches the side once an
 /// edit makes the side whole again and also moves it off the saved point. A post of diameter
 /// `d` (10 mm) has a round cut across its side: the cut and the cylinder's seam leave two pieces
@@ -3390,8 +3365,6 @@ fn an_inch_design_saved_by_0_62_with_a_plane_offset_beside_a_parameter_says_it_c
     assert!((plane(&scripted, "Shelf").origin.z - 20.32).abs() < 1e-9);
 }
 
-<<<<<<< HEAD
-=======
 /// #34710: `scale-about-cap-face-before-34710.sc`, saved with its model by a build of main from
 /// before the change (da0f968e064). `Stock` is read from STEP (no make-family result before the
 /// Scale): a cylinder of radius 10 from z = 0 to 5 with a through bore of radius 2 at x = 3,
@@ -3423,7 +3396,6 @@ fn a_scale_about_a_flat_face_saved_with_its_mesh_centre_says_it_came_out_differe
     }
 }
 
->>>>>>> nguyenhien
 /// A pick 0.01 mm below the rim is on the seam, whose endpoints are z=0 and z=20.
 #[test]
 fn seam_near_rim_keeps_its_path_and_straight_axis() {

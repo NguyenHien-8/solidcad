@@ -69,8 +69,6 @@ fn outcome(r: Result<Value>) -> (Outcome, u64) {
             if let Some(o) = v.as_object_mut() {
                 o.remove("elapsed_ms");
                 o.remove("measurements");
-<<<<<<< HEAD
-=======
                 // What the reference does not say: the nearest points and the note on sampling.
                 o.remove("sampling");
                 for pair in o.get_mut("pairs").and_then(Value::as_array_mut).into_iter().flatten() {
@@ -80,7 +78,6 @@ fn outcome(r: Result<Value>) -> (Outcome, u64) {
                         }
                     }
                 }
->>>>>>> nguyenhien
             }
             (Ok(v), m)
         }
@@ -146,11 +143,7 @@ fn seen_list(m: &HashMap<(String, String), Seen>) -> Vec<String> {
         .iter()
         .map(|((a, b), seen)| match seen {
             Seen::Overlap => format!("{a} {b} overlap"),
-<<<<<<< HEAD
-            Seen::Gap(d) => format!("{a} {b} gap {:x}", d.to_bits()),
-=======
             Seen::Gap(g) => format!("{a} {b} gap {:x}", g.distance.to_bits()),
->>>>>>> nguyenhien
             Seen::Unchecked => format!("{a} {b} unchecked"),
         })
         .collect();
@@ -738,8 +731,6 @@ fn bench_sweep_clearance_poses() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Restores profiler state when a profiling test finishes or unwinds.
 struct ProfileGuard;
 
@@ -1028,7 +1019,6 @@ fn hinge_sweep_exact_bounds_bench() {
     );
 }
 
->>>>>>> nguyenhien
 /// `inspect.sweep_clearance` as it was before #28216, unchanged but for the paths of its
 /// sibling modules: the reference the command is checked against.
 fn old_sweep_clearance(s: &mut Session, p: &Value) -> Result<Value> {
@@ -1309,11 +1299,8 @@ fn old_sweep_clearance(s: &mut Session, p: &Value) -> Result<Value> {
             b: st.b,
             min_clearance: st.min.map(|(least, _)| least),
             at: st.min.map(|(_, at)| at),
-<<<<<<< HEAD
-=======
             from: None,
             to: None,
->>>>>>> nguyenhien
             overlap_intervals: st.intervals,
             first_contact,
             unchecked_steps: st.unchecked,
@@ -1334,11 +1321,8 @@ fn old_sweep_clearance(s: &mut Session, p: &Value) -> Result<Value> {
         measurements,
         refinement_truncated,
         elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
-<<<<<<< HEAD
-=======
         sampling: String::new(),
         not_checked: Vec::new(),
->>>>>>> nguyenhien
         param_warnings: Vec::new(),
     };
     serde_json::to_value(reply).map_err(|e| bad(CMD, e.to_string()))

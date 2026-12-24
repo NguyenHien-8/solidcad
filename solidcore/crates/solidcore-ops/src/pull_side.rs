@@ -4,10 +4,7 @@
 //! directions as arrays. Nothing is measured here: the values are handed to the kernel and its
 //! answer handed back.
 
-<<<<<<< HEAD
-=======
 use solidcore::query::face_normal_angle::NormalPast as KernelPast;
->>>>>>> nguyenhien
 use solidcore::query::pull_side::{self as ps, Face};
 pub use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
 use solidcore::Vec3;
@@ -81,8 +78,6 @@ pub struct OnPlane {
 
 impl Answer for OnPlane {}
 
-<<<<<<< HEAD
-=======
 /// Whether a face's outward normal turns more than an angle from a direction anywhere on it
 /// ([`Body::normals_past`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -106,7 +101,6 @@ pub struct NormalsPast {
 
 impl Answer for NormalsPast {}
 
->>>>>>> nguyenhien
 impl Body {
     /// The facts about each face of this body against `pull` (the kernel's
     /// [`faces_on_side`](solidcore::query::pull_side::faces_on_side)). `surfaces` gives each
@@ -175,8 +169,6 @@ impl Body {
             })
         })
     }
-<<<<<<< HEAD
-=======
 
     /// Whether each of this body's faces `faces` (record numbers) has an outward normal that
     /// turns more than `angle` (radians) from `direction` anywhere on it (the kernel's
@@ -215,5 +207,4 @@ impl Body {
             })
         })
     }
->>>>>>> nguyenhien
 }

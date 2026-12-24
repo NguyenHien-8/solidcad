@@ -14,23 +14,6 @@
 //! `RemoveExcessFaces` uses it);
 //! a failed internal point, point solve or normal skips the face as the fork does, but an
 //! unported dependency still propagates. No recursion.
-<<<<<<< HEAD
-
-use super::p1::{solve_original_brep_point, OriginalKeys};
-use crate::error::offset::OffsetFailure;
-use crate::error::{ignored, Failure, Result, SM_ERR_NULL_POINTER};
-use crate::geom::global_solver::{SolutionRequested, SolverOperation};
-use crate::geom::vector2d::Point2;
-use crate::intersect::point_class::live_owned_surface_global_point_solve;
-use crate::kernel::Kernel;
-use crate::math::Point3;
-use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
-use crate::nurbs::knots::Side;
-use crate::topology::brep_cache::BrepCache;
-use crate::topology::edgeuse::p1 as eu;
-use crate::topology::face::p2 as face;
-use crate::topology::{Brep, RegionId};
-=======
 //!
 //! Not in the fork (solidcraft#32440): `solid_where_hollow`, points that every correct shell
 //! hollows, tried against the regions an inset keeps.
@@ -56,7 +39,6 @@ use crate::topology::brep_cache::BrepCache;
 use crate::topology::edgeuse::p1 as eu;
 use crate::topology::face::p2 as face;
 use crate::topology::{Brep, BrepId, FaceId, RegionId};
->>>>>>> nguyenhien
 
 const OP: &str = "offset::offset_executive::cavity::is_cavity_region";
 
@@ -185,8 +167,6 @@ fn count_behind_ahead(
     }
     Ok((behind, ahead))
 }
-<<<<<<< HEAD
-=======
 
 /// (not upstream, solidcraft#32440) The grid each wall gives points from in
 /// [`solid_where_hollow`]: `GRID` by `GRID` points over the face's UV box, of which those inside
@@ -404,4 +384,3 @@ fn material_at(
     };
     ignored(region_material(classifier.brep(), region))
 }
->>>>>>> nguyenhien

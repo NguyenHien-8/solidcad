@@ -46,10 +46,7 @@ fn joint(id: u64, a: u64, b: u64) -> Joint {
         base_exprs: Vec::new(),
         starts_at: None,
         constraint: None,
-<<<<<<< HEAD
-=======
         center_faces: false,
->>>>>>> nguyenhien
         dynamics: Vec::new(),
     }
 }
@@ -92,13 +89,8 @@ fn documents() -> (Document, Document) {
         NamedOrigin { name: "Outside".into(), origin: at(9), export_frame: false },
     ];
     source.assembly.links = vec![
-<<<<<<< HEAD
-        MotionLink { a: 1, ia: 0, b: 2, ib: 0, ratio: -2.0, offset: 0.3, coupling: None, lift: Vec::new(), carried_cam: false },
-        MotionLink { a: 1, ia: 0, b: 3, ib: 0, ratio: 1.0, offset: 0.0, coupling: None, lift: Vec::new(), carried_cam: false },
-=======
         MotionLink { a: 1, ia: 0, b: 2, ib: 0, ratio: -2.0, offset: 0.3, coupling: None, lift: Vec::new(), carried_cam: false, offset_expr: None },
         MotionLink { a: 1, ia: 0, b: 3, ib: 0, ratio: 1.0, offset: 0.0, coupling: None, lift: Vec::new(), carried_cam: false, offset_expr: None },
->>>>>>> nguyenhien
     ];
     source.assembly.contact_sets = vec![
         ContactSet { id: 1, name: "Internal contact".into(), occurrences: vec![1, 2], suppressed: true },
@@ -245,10 +237,7 @@ fn copied_gears_take_their_picked_faces_along() {
             coupling: Some(gear(circle("F1:side"))),
             lift: Vec::new(),
             carried_cam: false,
-<<<<<<< HEAD
-=======
             offset_expr: None,
->>>>>>> nguyenhien
         },
         MotionLink {
             a: 2,
@@ -260,10 +249,7 @@ fn copied_gears_take_their_picked_faces_along() {
             coupling: Some(gear(circle("F99:side"))),
             lift: Vec::new(),
             carried_cam: false,
-<<<<<<< HEAD
-=======
             offset_expr: None,
->>>>>>> nguyenhien
         },
     ];
     let mut destination = source.clone();
@@ -381,8 +367,6 @@ fn paste_new_internal_motion_study_drives_only_the_copied_assembly_and_reopens()
     assert!(reopened.assembly.studies.iter().any(|m| m.name == "Travel (2)" && m.keys[0].joint == copied_joint));
 }
 
-<<<<<<< HEAD
-=======
 /// A motion link whose offset follows a parameter keeps following it when its assembly is copied
 /// within the design (the parameters are the same), and is copied with the offset as a number
 /// into another design, whose parameter of the same name is another one (#34095).
@@ -423,7 +407,6 @@ fn a_copied_motion_link_offset_follows_a_parameter_only_in_its_own_design() {
     assert!(links.iter().all(|l| l.offset_expr.as_deref() == Some("Phase")), "{links:?}");
 }
 
->>>>>>> nguyenhien
 /// A configuration row that suppresses a joint inside the pasted assembly suppresses the copy's
 /// joint too: the copy's joint takes the column the original's has, with the same cell in each row.
 /// Before, the copy's joint kept whatever state it had when it was copied, in every row.

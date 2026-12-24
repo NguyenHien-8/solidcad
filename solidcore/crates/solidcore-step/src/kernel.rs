@@ -13,8 +13,6 @@ pub(crate) use solidcore::eval::uv::{Starts, unwrap};
 /// Why a record cannot be evaluated: it does not convert (too deep), or the kernel refuses it.
 pub(crate) type Error = String;
 
-<<<<<<< HEAD
-=======
 /// Certified upper bounds on the distance between a spline record's two boundary curves along u
 /// and along v, over the whole of the other parameter, rounding counted
 /// ([`solidcore::nurbs::b_spline_surface::BSplineSurface::boundary_gap_bound`], docs/
@@ -56,7 +54,6 @@ fn clamped_exactly(knots: &[f64], count: usize) -> bool {
     ends(knots) && ends(&reversed)
 }
 
->>>>>>> nguyenhien
 /// The kernel's geometric radial order of the faces leaving an edge. Record uses
 /// are returned as a permutation, with their side flags unchanged.
 pub(crate) fn radial_order(curve: &Curve, interval: [f64; 2], faces: &[(&Surface, &Curve2, bool)]) -> Result<Vec<usize>, Error> {
@@ -128,8 +125,6 @@ pub(crate) fn curve_axis_range(curve: &Curve, interval: [f64; 2], origin: Vec3, 
     range.is_finite().then_some(range)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether every curve of `a` is proved to keep clear of every curve of `b` by more than their
 /// reaches together ([`solidcore::curve::curve::Curve::proved_apart`], on enclosing hulls, never
 /// samples). Each is a curve, its interval and its reach (how far round it counts as on it).
@@ -163,7 +158,6 @@ pub(crate) fn curves_apart(a: &[(&Curve, [f64; 2], f64)], b: &[(&Curve, [f64; 2]
 /// Most pairs of curves [`curves_apart`] looks at.
 const MAX_APART_PAIRS: usize = 10_000;
 
->>>>>>> nguyenhien
 /// A record curve over an interval of its parameter, made the kernel's once to drop points onto
 /// ([`Self::nearest`]).
 pub(crate) struct CurveNearest {

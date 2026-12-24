@@ -42,11 +42,7 @@ use crate::nurbs::crv_common::DEFAULT_ANGLE_TOL;
 
 mod crossing;
 
-<<<<<<< HEAD
-pub use crossing::{loop_crosses, near_miss};
-=======
 pub use crossing::{loop_crosses, loops_meet, near_miss};
->>>>>>> nguyenhien
 pub use crossing::{on_arc, on_seg};
 
 const OP_CURVE: &str = "prism::profile::curve_on_frame";
@@ -337,8 +333,6 @@ impl Region2 {
         }
         (lo.is_finite() && hi.is_finite()).then_some((lo, hi))
     }
-<<<<<<< HEAD
-=======
 
     /// How far it reaches behind the point `p` against the unit direction `d`: `d · p` less its
     /// least coordinate along `d` ([`Region2::extent_along`], within `eps`). Positive where some
@@ -354,7 +348,6 @@ impl Region2 {
         let behind = p.dot(d) - lo;
         behind.is_finite().then_some(behind)
     }
->>>>>>> nguyenhien
 }
 
 /// The most pieces [`Region2::extent_along`] halves one span into before it gives up.

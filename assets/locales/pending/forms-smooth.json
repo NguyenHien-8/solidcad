@@ -81,8 +81,6 @@
     "forms.smooth.mode": "모드",
     "forms.smooth.smooth": "부드럽게",
     "forms.smooth.strength_range": "강도는 0보다 크고 1 이하여야 합니다."
-<<<<<<< HEAD
-=======
   },
   "uk": {
     "cmd.form.prototype.smooth": "Згладити форму",
@@ -93,6 +91,5 @@
     "forms.smooth.mode": "Режим",
     "forms.smooth.smooth": "Згладити",
     "forms.smooth.strength_range": "Сила має бути більшою за 0 і не більшою за 1."
->>>>>>> nguyenhien
   }
 }

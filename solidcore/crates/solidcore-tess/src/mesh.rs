@@ -6,11 +6,7 @@ pub use cad_mesh::{Mesh, MeshBufferLimits};
 
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Brep, Surface};
-<<<<<<< HEAD
-use std::collections::HashMap;
-=======
 use std::collections::{BTreeMap, BTreeSet, HashMap};
->>>>>>> nguyenhien
 
 /// Whether the straight chord between `pa` and `pb` on `face_idx` lies on the exact B-rep surface
 /// with zero chord sag: any chord on a plane, an axial ruling on a cylinder, or a generator
@@ -82,8 +78,6 @@ fn chord_is_exact_on_face(face_idx: u32, pa: Vec3, pb: Vec3, record: &Brep) -> b
     }
 }
 
-<<<<<<< HEAD
-=======
 fn face_is_planar(face_idx: u32, record: &Brep) -> bool {
     record.faces.get(face_idx as usize).is_some_and(|f| {
         matches!(
@@ -448,16 +442,11 @@ fn ensure_exact_face_interiors(
     true
 }
 
->>>>>>> nguyenhien
 /// Conformingly subdivide coarse planar or straight-ruling triangles of `source` (decided from
 /// `record`'s exact B-rep surfaces) so planar faces (whose display mesh only carries boundary
 /// corner vertices) gain interior sample points with zero chord sag. Original vertices
 /// `0..source.positions.len()` stay untouched at the front; edges, seams, and face labels are
-<<<<<<< HEAD
-/// preserved. Returns `None` when no exact flat/ruling edge exceeds `max_edge` or `source`
-=======
 /// preserved. Returns `None` when no exact flat/ruling face needs subdivision or `source`
->>>>>>> nguyenhien
 /// already reaches `max_verts`.
 #[must_use]
 pub fn subdivide_flat_edges(
@@ -476,10 +465,6 @@ pub fn subdivide_flat_edges(
     let mut tri_face = source.tri_face.clone();
     let mut changed = false;
 
-<<<<<<< HEAD
-    for _pass in 0..5 {
-        if positions.len() >= max_verts {
-=======
     // Reserve one vertex slot per uncovered planar or ruled face so multi-pass refinement of
     // large faces cannot starve smaller faces of an interior sample.
     let (init_edges, init_uncovered) = collect_uncovered_faces(&triangles, &tri_face);
@@ -491,7 +476,6 @@ pub fn subdivide_flat_edges(
 
     for _pass in 0..5 {
         if positions.len() >= refine_cap {
->>>>>>> nguyenhien
             break;
         }
         let mut midpoints: HashMap<(u32, u32, u32), u32> = HashMap::new();
@@ -512,11 +496,7 @@ pub fn subdivide_flat_edges(
                 if let Some(&m) = midpoints.get(&key) {
                     return Some(m);
                 }
-<<<<<<< HEAD
-                if !should_split(a, b, f, pos) || pos.len() >= max_verts {
-=======
                 if !should_split(a, b, f, pos) || pos.len() >= refine_cap {
->>>>>>> nguyenhien
                     return None;
                 }
                 let (Some(&pa), Some(&pb), Some(&na), Some(&nb)) = (
@@ -532,17 +512,7 @@ pub fn subdivide_flat_edges(
                     0.5 * (pa.y + pb.y),
                     0.5 * (pa.z + pb.z),
                 );
-<<<<<<< HEAD
-                let (nx, ny, nz) = (na.x + nb.x, na.y + nb.y, na.z + nb.z);
-                let nlen = (nx * nx + ny * ny + nz * nz).sqrt();
-                let mn = if nlen > 1e-12 {
-                    Vec3::new(nx / nlen, ny / nlen, nz / nlen)
-                } else {
-                    na
-                };
-=======
                 let mn = normalize_or(Vec3::new(na.x + nb.x, na.y + nb.y, na.z + nb.z), na);
->>>>>>> nguyenhien
                 let idx = u32::try_from(pos.len()).ok()?;
                 pos.push(mp);
                 norm.push(mn);
@@ -607,8 +577,6 @@ pub fn subdivide_flat_edges(
         tri_face = next_face;
     }
 
-<<<<<<< HEAD
-=======
     if ensure_exact_face_interiors(
         &mut positions,
         &mut normals,
@@ -620,7 +588,6 @@ pub fn subdivide_flat_edges(
         changed = true;
     }
 
->>>>>>> nguyenhien
     if !changed {
         return None;
     }
@@ -658,8 +625,6 @@ pub fn facet_inside(mesh: &Mesh, facet: u32) -> Option<Vec3> {
         })
         .map(|[a, b, c]| (a + b + c) / 3.0)
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -787,4 +752,3 @@ mod tests {
         );
     }
 }
->>>>>>> nguyenhien

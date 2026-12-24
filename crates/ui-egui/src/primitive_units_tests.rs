@@ -1475,8 +1475,6 @@ fn a_point_selected_in_the_open_sketch_still_places_the_sphere_when_the_sketch_e
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_point_kept_from_a_finished_sketch_is_not_taken_for_the_open_sketchs() {
     // Finish Sketch leaves the picked point named with its sketch. Started from the next sketch,
     // which has a point of the same id, the sphere goes to the picked point.
@@ -1496,7 +1494,6 @@ fn a_point_kept_from_a_finished_sketch_is_not_taken_for_the_open_sketchs() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_point_selected_in_a_reopened_sketch_places_box_sphere_torus_and_wedge() {
     // Reopening an earlier sketch sets a restore marker, so finishing it clears the selection;
     // the selected sketch point is kept to place the started primitive.
@@ -1558,14 +1555,11 @@ fn shows_body_name(h: &Harness) -> bool {
         .any(|(_, n)| n.role() == egui::accesskit::Role::TextInput && n.label() == Some(label) && !n.is_disabled())
 }
 
-<<<<<<< HEAD
-=======
 /// The name in the open dialog's Body Name row, if any.
 fn shown_body_name(h: &Harness) -> Option<String> {
     crate::dialogs::typed_body_name(h.app.dialog.as_ref().unwrap()).map(str::to_string)
 }
 
->>>>>>> nguyenhien
 /// The `body_name` the open dialog's OK sends, if any.
 fn sent_body_name(h: &Harness) -> Option<String> {
     // A refusal (a Cut with nothing to cut) sends nothing, so no name either.
@@ -1618,9 +1612,6 @@ fn editing_a_primitive_shows_the_name_its_body_was_given() {
     h.app.edit_feature(id);
     h.frames(3);
     assert!(shows_body_name(&h));
-<<<<<<< HEAD
-    assert_eq!(sent_body_name(&h).as_deref(), Some("Frame"));
-=======
     assert_eq!(shown_body_name(&h).as_deref(), Some("Frame"));
     assert_eq!(sent_body_name(&h), None, "an unchanged name is not sent: the box keeps its own");
     ok(&mut h);
@@ -1762,7 +1753,6 @@ fn an_edit_that_leaves_body_name_alone_keeps_what_was_asked_for() {
     let after = names(&h, "Pair").1;
     assert_eq!(after[0], "Top");
     assert!(after[1].chars().count() <= 128, "{after:?}");
->>>>>>> nguyenhien
 }
 
 /// #20674: the Coil dialog sizes the coil by revolutions and pitch (as before), height and pitch,

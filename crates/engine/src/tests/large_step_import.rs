@@ -157,13 +157,10 @@ fn a_preview_cancelled_while_the_read_is_held_leaves_no_failure_in_the_shared_ca
     let _ = std::fs::remove_file(path);
 }
 
-<<<<<<< HEAD
-=======
 /// The file-size limits are process-wide: tests that read or change them take turns.
 #[cfg(any(not(target_arch = "wasm32"), feature = "solidcore"))]
 pub(crate) static FILE_LIMITS_TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
->>>>>>> nguyenhien
 #[cfg(feature = "solidcore")]
 /// The largest files read (#4086). Over the default limits a STEP file, a design file and a glTF
 /// file (#17446) are refused before anything is read, saying how to raise the limit; with the
@@ -181,10 +178,7 @@ fn raised_file_limits_let_larger_step_and_design_files_be_read() {
             let _ = limits::set_preferred(FileLimits::DEFAULT);
         }
     }
-<<<<<<< HEAD
-=======
     let _turn = FILE_LIMITS_TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
->>>>>>> nguyenhien
     let _defaults = Defaults;
     let dir = std::env::temp_dir().join(format!("solidcraft-4086-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -309,8 +303,6 @@ fn a_step_file_too_large_for_the_memory_opens_with_a_warning() {
     );
     let _ = std::fs::remove_file(path);
 }
-<<<<<<< HEAD
-=======
 
 /// #36728: `long-plain-edge-open-0.69.0.sc` was saved by the SolidCraft 0.69.0 release CLI after
 /// `file.insert_step` of the block of
@@ -337,4 +329,3 @@ fn a_part_with_a_long_plain_edge_saved_open_by_0_69_0_opens_as_the_solid() {
     let volume = body["volume_mm3"].as_f64().unwrap();
     assert!((volume - 100_000.0).abs() < 1e-9 * 100_000.0, "volume {volume}");
 }
->>>>>>> nguyenhien

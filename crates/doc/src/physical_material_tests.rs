@@ -14,8 +14,6 @@ fn orthotropic(e: [f64; 3], nu: [f64; 3]) -> Value {
         "young_moduli_pa":e,"shear_moduli_pa":[4e9,4e9,4e9],"poisson_ratios":nu}})
 }
 
-<<<<<<< HEAD
-=======
 /// A schema 1 card saves the bytes it saved before card schema 2. Library revisions and linked
 /// bodies' material fingerprints hash these bytes, so they must not move.
 #[test]
@@ -38,7 +36,6 @@ fn a_version_1_card_keeps_its_exact_bytes() {
     assert_eq!(crate::LinkedBodyProperties::fingerprint(&material).unwrap(), "0801faaf6098a2222a35c9f99f30f634eaf059eacc5cdd95d9b4b9fc14f9f6c7");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn directional_isotropy_and_principal_axes_match_analytic_values() {
     let iso = admit_card(&card(isotropic(12e9, 0.25))).unwrap();
@@ -97,10 +94,7 @@ fn directional_queries_refuse_unknown_unstable_and_nonfinite_inputs() {
         data: PropertyData::Elasticity { model: Elasticity::Isotropic { young_modulus_pa: 12e9, poisson_ratio: 0.6 } },
         source_id: "test".into(),
         conditions: Conditions::default(),
-<<<<<<< HEAD
-=======
         basis: None,
->>>>>>> nguyenhien
     });
     assert!(material.directional_modulus([1., 0., 0.]).is_err());
 }
@@ -240,11 +234,7 @@ fn hostile_units_sources_fields_and_budgets_are_rejected() {
     bad["sources"] = json!([valid["sources"][0], valid["sources"][0]]);
     assert!(validate_card(&bad).is_err());
     let mut bad = valid.clone();
-<<<<<<< HEAD
-    bad["schema_version"] = json!(2);
-=======
     bad["schema_version"] = json!(3);
->>>>>>> nguyenhien
     assert!(validate_card(&bad).is_err());
     let mut bad = valid.clone();
     bad["designation"] = json!("x".repeat(257));
@@ -260,8 +250,6 @@ fn hostile_units_sources_fields_and_budgets_are_rejected() {
     }
     assert!(validate_card(&deep).is_err());
 }
-<<<<<<< HEAD
-=======
 
 /// A property citing the fixture's source, with an optional direction and basis.
 fn property(data: Value, direction: Option<&str>, basis: Option<&str>) -> Value {
@@ -554,4 +542,3 @@ fn report_labels_name_each_repeat() {
     saved.as_object_mut().unwrap().remove("unspecified_basis");
     assert!(serde_json::from_value::<Validation>(saved).unwrap().unspecified_basis.is_empty());
 }
->>>>>>> nguyenhien

@@ -74,20 +74,13 @@ use crate::geom::solution_array::{
 use crate::geom::tol::{zone_tol3d, USE_DEFAULT};
 use crate::geom::vector2d::Point2;
 use crate::geom::vector3d::{Point3, Vec3};
-<<<<<<< HEAD
-use crate::intersect::point_class::PointClassType;
-=======
 use crate::intersect::point_class::{PointClassType, PointClassification};
->>>>>>> nguyenhien
 use crate::intersect::surface_intersector::p1::SurfaceIntersector;
 use crate::kernel::Kernel;
 use crate::math::EFF_ZERO;
 use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::query::brep::{BrepFaceServices, CurveFaceObject, CurveFaceServices, FaceCaches};
-<<<<<<< HEAD
-=======
 use crate::query::face::p1::{point_3d_classify_at, Point3dClassifyOptions};
->>>>>>> nguyenhien
 use crate::surface::plane::Plane;
 use crate::surface::surface::{Surface, SurfaceIntersection, SurfaceKind, TsectCurveType};
 use crate::surface::surface_cache::face_context::FaceQueries;
@@ -98,10 +91,7 @@ use crate::topology::brep_cache::CacheObject;
 use crate::topology::face::p3::{face_intersect_breps, FaceBreps, FaceIntersectOptions};
 use crate::topology::Brep;
 use crate::topology::FaceId;
-<<<<<<< HEAD
-=======
 use crate::EntityRef;
->>>>>>> nguyenhien
 
 const OP: &str = "intersect::api_intersectors::intersect_brep_with_plane";
 const OP_CURVES: &str = "intersect::api_intersectors::intersect_curves";
@@ -1250,8 +1240,6 @@ pub(crate) fn intersect_curve_face_keeping(
     found(hits, OP_CURVE_FACE)
 }
 
-<<<<<<< HEAD
-=======
 /// Where a curve meets a face, and how the face classifies the meeting ([`curve_face_contacts`]).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Contact {
@@ -1432,7 +1420,6 @@ fn range_contacts(
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// `SmApiIntersectCurveBrep`: [`intersect_curve_face`] over every face of `b` with a
 /// surface (`GetFaces` order), each point or overlap reported once: a point within
 /// `0.001` of an earlier one, or an overlap whose ends match an earlier one (a curve

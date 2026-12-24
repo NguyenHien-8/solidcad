@@ -253,11 +253,8 @@ pub fn extended_levels(
             major,
             minor,
         } => {
-<<<<<<< HEAD
-=======
             // A lemon's ring radius is negative; its bounding sphere is no wider than its size's.
             let major = major.abs();
->>>>>>> nguyenhien
             let h = (center - plane_origin).dot(n);
             out.extend([h - major - minor, h + major + minor]);
         }

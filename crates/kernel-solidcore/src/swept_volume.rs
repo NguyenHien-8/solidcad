@@ -14,8 +14,6 @@ use crate::{KernelError, Result};
 /// [`KernelError::Invalid`] for a motion or a face solidcore refuses by name (its reason kept);
 /// [`KernelError::Failed`] when the kernel cannot take the body or the build fails.
 pub fn swept_volume(b: &Body, motion: &SolidMotion) -> Result<Body> {
-<<<<<<< HEAD
-=======
     swept(b, motion, solidcore_ops::swept_volume::swept_volume).and_then(|s| held(&s))
 }
 
@@ -30,7 +28,6 @@ pub fn swept_parts(b: &Body, motion: &SolidMotion) -> Result<Vec<Body>> {
 
 /// `sweep` of `b` under `motion`, its refusals made the kernel's own error.
 fn swept<T>(b: &Body, motion: &SolidMotion, sweep: fn(&solidcore_ops::Body, &Motion) -> solidcore_ops::Result<T>) -> Result<T> {
->>>>>>> nguyenhien
     b.require_brep("swept volume")?;
     let form = b.ops_body().ok_or_else(|| KernelError::Failed("swept volume: the kernel could not take the body".into()))?;
     let (ops, _) = &*form;
@@ -40,11 +37,6 @@ fn swept<T>(b: &Body, motion: &SolidMotion, sweep: fn(&solidcore_ops::Body, &Mot
         SolidMotion::Turn { point, axis, angle } => Motion::Turn { point: xyz(point), axis: xyz(axis), angle },
         SolidMotion::Screw { point, axis, angle, rise } => Motion::Screw { point: xyz(point), axis: xyz(axis), angle, rise },
     };
-<<<<<<< HEAD
-    let swept = solidcore_ops::swept_volume::swept_volume(ops, &motion).map_err(|e| match e {
-        solidcore_ops::Error::Unsupported(why) => KernelError::Invalid(why.into()),
-        e => KernelError::Failed(format!("swept volume: {e}")),
-=======
     sweep(ops, &motion).map_err(|e| match e {
         solidcore_ops::Error::Unsupported(why) => KernelError::Invalid(why.into()),
         e => KernelError::Failed(format!("swept volume: {e}")),
@@ -76,7 +68,6 @@ pub fn swept_volume_along(b: &Body, path: &[crate::PathSeg]) -> Result<Body> {
             KernelError::Invalid("swept volume along a path: an empty path, or one whose start gives no direction".into())
         }
         e => KernelError::Failed(format!("swept volume: {e}")),
->>>>>>> nguyenhien
     })?;
     let (record, _) = swept.to_record().map_err(|e| KernelError::Failed(format!("swept volume: {e}")))?;
     Body::from_record(record)

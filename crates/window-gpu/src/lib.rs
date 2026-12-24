@@ -207,8 +207,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn stale_surface_extent_reconciles_to_live_window_size() {
         use crate::painter::reconcile_extent;
         use core::num::NonZeroU32;
@@ -238,7 +236,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn a_skipped_minimized_viewport_syncs_shared_textures_before_skipping() {
         use crate::painter::sync_textures_and_skip_present_with;
         use crate::recovery::TextureShadow;
@@ -314,11 +311,7 @@ mod tests {
         let [(id, whole)] = full.as_slice() else { panic!("expected only font texture in shadow, got {}", full.len()) };
         assert_eq!(*id, font);
         let ImageData::Color(pixels) = &whole.image;
-<<<<<<< HEAD
-        assert_eq!(pixels.pixels.iter().filter(|p| **p == Color32::WHITE).count(), 4, "partial glyph patch reached shadow");
-=======
         assert_eq!(pixels.pixels().iter().filter(|p| **p == Color32::WHITE).count(), 4, "partial glyph patch reached shadow");
->>>>>>> nguyenhien
 
         // Minimized viewport with offscreen capture uploads set, suspends, and defers frees.
         events.lock().unwrap().clear();
@@ -448,11 +441,7 @@ mod tests {
         let [(id, whole)] = full.as_slice() else { panic!("expected only font texture in shadow, got {}", full.len()) };
         assert_eq!(*id, font);
         let ImageData::Color(pixels) = &whole.image;
-<<<<<<< HEAD
-        assert_eq!(pixels.pixels.iter().filter(|p| **p == Color32::WHITE).count(), 4, "partial glyph patch reached shadow");
-=======
         assert_eq!(pixels.pixels().iter().filter(|p| **p == Color32::WHITE).count(), 4, "partial glyph patch reached shadow");
->>>>>>> nguyenhien
 
         // Minimized viewport with offscreen capture still runs the render pass and defers frees.
         let temp = TextureId::Managed(8);

@@ -316,46 +316,6 @@ fn run(ahead: solidcraft_engine::Ahead, cmds: &[(String, Value)], check: Check) 
 }
 
 /// The window's commands as the check runs them (New Body, Join or a Cut this window chose all
-<<<<<<< HEAD
-/// run as a Join), with what tells them from other inputs.
-fn check_commands(cmds: &[(String, Value)], revision: u64, shown: Option<Vec<String>>, inside: Option<String>) -> (Vec<(String, Value)>, u64) {
-    let mut out = cmds.to_vec();
-    for (command, p) in &mut out {
-        let mut was_new = false;
-        if let Some(op) = p.get_mut("operation")
-            && op.as_str().is_some_and(|o| matches!(o, "new" | "join" | "cut"))
-        {
-            was_new = op.as_str() == Some("new");
-            *op = Value::from("join");
-            // Only a cut keeps the material it removes (#29393): the Join the check runs keeps none,
-            // and is refused with it.
-            if let Some(map) = p.as_object_mut() {
-                map.remove("keep_removed");
-            }
-        }
-        let Some(map) = p.as_object_mut() else { continue };
-        // Extrude's New Body checks as the Join its window sends with Target Bodies at All, To
-        // body apart included: a change between the two keeps the check (and the Join OK takes).
-        if was_new && command == "solid.extrude" && !map.contains_key("targets") && !map.contains_key("participants") {
-            // All leaves out a body in a component inside the active one: a sketch on such a
-            // body joins it by name, as the window's Join then does (#32041).
-            if let Some(body) = &inside {
-                map.insert("targets".into(), Value::from(vec![body.clone()]));
-            } else {
-                map.insert("participants".into(), Value::Array(Vec::new()));
-                map.insert("all_bodies_touched".into(), Value::Bool(true));
-            }
-            if map.contains_key("to") || map.contains_key("to2") {
-                map.insert("to_body_apart".into(), Value::Bool(true));
-            }
-        }
-        // The choice goes by what is shown, as it does for every window, though Target Bodies' All
-        // takes hidden bodies too once made.
-        if let Some(shown) = &shown
-            && map.remove("all_bodies_touched").is_some()
-        {
-            map.insert("targets".into(), Value::from(shown.clone()));
-=======
 /// run as the same Join), with what tells them from other inputs.
 fn check_commands(cmds: &[(String, Value)], revision: u64, shown: Option<Vec<String>>, join_targets: &[String]) -> (Vec<(String, Value)>, u64) {
     let mut out = cmds.to_vec();
@@ -395,7 +355,6 @@ fn check_commands(cmds: &[(String, Value)], revision: u64, shown: Option<Vec<Str
         }
         if command == "solid.extrude" && (map.contains_key("to") || map.contains_key("to2")) {
             map.insert("to_body_apart".into(), Value::Bool(true));
->>>>>>> nguyenhien
         }
     }
     use std::hash::{Hash, Hasher};
@@ -430,11 +389,7 @@ pub fn update(app: &mut SolveApp, d: &mut Dialog) {
         return;
     }
     let changed = if rule.extrude { !matches!(d.kind, Kind::Extrude { auto_op: true, .. }) } else { d.op_auto.set.is_some_and(|set| set != op) };
-<<<<<<< HEAD
-    if picked || changed {
-=======
     if picked || changed || crate::dialogs::targets::picked_by_hand(&d.inputs, &d.auto_targets) {
->>>>>>> nguyenhien
         d.op_auto.manual = true;
         // Extrude's own choice stops too.
         if let Kind::Extrude { auto_op, .. } = &mut d.kind {
@@ -463,13 +418,8 @@ pub fn update(app: &mut SolveApp, d: &mut Dialog) {
         d.op_auto.set = Some(op);
         return;
     };
-<<<<<<< HEAD
-    let inside = crate::dialogs::targets::inside_body(&app.session, d);
-    let (cmds, key) = check_commands(&cmds, app.session.revision, solidcraft_engine::shown_scope(&app.session), inside);
-=======
     let join_targets = crate::dialogs::targets::join_default_targets(&app.session, d);
     let (cmds, key) = check_commands(&cmds, app.session.revision, solidcraft_engine::shown_scope(&app.session), &join_targets);
->>>>>>> nguyenhien
     let session = &app.session;
     let found = app.op_check.result(key, || session.ahead(), cmds, session.revision, Check::Choose { inside: rule.cut });
     let chosen = match found {
@@ -576,14 +526,10 @@ pub fn scope_targets(app: &SolveApp, d: &Dialog, cmds: &mut [(String, Value)]) -
     if !matches!(d.kind, Kind::Emboss { .. }) || d.editing.is_some() {
         return Ok(());
     }
-<<<<<<< HEAD
-    let Some(shown) = solidcraft_engine::shown_scope(&app.session) else { return Ok(()) };
-=======
     // A Deboss is a cut: a shown mesh body beside a solid is not one of its targets (#33717).
     let deboss = matches!(d.kind, Kind::Emboss { deboss: true, .. });
     let operation = if deboss { solidcraft_engine::doc::Operation::Cut } else { solidcraft_engine::doc::Operation::Join };
     let Some(shown) = solidcraft_engine::shown_scope_for(&app.session, operation) else { return Ok(()) };
->>>>>>> nguyenhien
     for (_, p) in cmds {
         // With a Target Face an Emboss names that face's body as its target, so it is left as it is.
         let named = ["targets", "participants"].iter().any(|k| p.get(*k).and_then(Value::as_array).is_some_and(|a| !a.is_empty()));

@@ -107,8 +107,6 @@ fn a_missing_3d_profile_index_is_refused() {
     let err = s.execute("surface.patch", &json!({ "sketch": "S", "profiles_3d": [9] })).unwrap_err();
     assert!(err.to_string().contains("profile"), "{err}");
 }
-<<<<<<< HEAD
-=======
 
 /// The one body's area and its kernel edge count.
 fn patched(s: &mut Session) -> (f64, u64) {
@@ -196,4 +194,3 @@ fn a_patch_of_the_first_loop_stays_on_the_plate_beside_an_arc_hole() {
     assert!((area - (1600.0 - 25.0 * std::f64::consts::PI)).abs() < 1e-9, "{area}");
     assert_eq!(edges, 6, "four lines and two arcs");
 }
->>>>>>> nguyenhien

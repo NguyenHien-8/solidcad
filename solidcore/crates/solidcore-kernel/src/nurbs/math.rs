@@ -2612,8 +2612,6 @@ mod tests {
         a.transpose_in_place().unwrap();
         assert_eq!(a.get(0, 0).unwrap(), 2.0);
     }
-<<<<<<< HEAD
-=======
 
     /// The cause and kind of an error a routine returned.
     #[track_caller]
@@ -2719,5 +2717,4 @@ mod tests {
             assert_cause(solve_quadratic(a, b, c), &Numerical, Failed);
         }
     }
->>>>>>> nguyenhien
 }

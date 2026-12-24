@@ -308,8 +308,6 @@ fn a_cylinder_rim_round_goes_to_step_as_its_torus() {
     let pappus = PI * big * big * height - 2.0 * PI * (big - r * (10.0 - 3.0 * PI) / (3.0 * (4.0 - PI))) * (1.0 - PI / 4.0) * r * r;
     assert!(rel(a, pappus) < 1e-7 && rel(b, pappus) < 1e-7, "{a} {b} {pappus}");
 }
-<<<<<<< HEAD
-=======
 /// A spline turned a full turn about an axis it does not touch is one rational B-spline face,
 /// closed around the axis and open along the profile (#34070). STEP says so: `u_closed .T.` (the
 /// angle: the net's first and last rows are one row) and `v_closed .F.` (the profile's ends are
@@ -336,7 +334,6 @@ fn a_full_turn_of_a_spline_goes_to_step_closed_around_its_axis() {
     assert!(rel(flagged, made) < 1e-6, "{flagged} vs {made}");
 }
 
->>>>>>> nguyenhien
 /// A small round of a cylinder's rim builds whether the cylinder is the primitive (its seam at an
 /// odd angle) or an extruded circle (#16748: the primitive's was refused as larger than its faces
 /// allow, at any radius up to about a twentieth of the cylinder's). Pappus: the round takes off
@@ -535,8 +532,6 @@ fn fillet_max_finds_the_largest_radius_that_works() {
     assert_eq!(fillet_max(&b, &[Vec3::new(500.0, 0.0, 5.0)], 1.0, FilletTurn::Mitre).unwrap_err().to_string(), e.to_string());
 }
 
-<<<<<<< HEAD
-=======
 /// Two upright edges of a 40 x 30 x 20 block that share no face (#33882). R25 rounds each on its
 /// own: 24000 less (1 − π/4)·25² along 20, twice, 18634.95 mm³. R50 overflows both faces of each
 /// edge, and the two rounds meet past them: SMLib's result encloses no positive volume (turned
@@ -554,7 +549,6 @@ fn rounds_of_two_edges_that_would_turn_the_block_inside_out_are_refused() {
     assert!(matches!(e, KernelError::TooLarge(_)), "{e}");
 }
 
->>>>>>> nguyenhien
 /// T-5606: rounds of both bottom rims of a tube with 1 mm walls (radii 4 and 5) meet at the
 /// wall's middle at 0.5, so R1 on both is refused naming 0.5, which builds. Searching from that
 /// name the search builds it and refuses the next size up (0.501): two blends, where bisecting
@@ -688,11 +682,6 @@ fn tapered_extrudes() {
     let m = measure(&b).unwrap();
     assert!(rel(m.volume, v) < 1e-6, "{} vs {v}", m.volume);
     assert_eq!(m.merged.faces, 10);
-<<<<<<< HEAD
-    // At 30° the hole would grow past the outer wall: refused, saying why.
-    let e = extrude_tapered(&Plane::XY, &ring, 30.0, 1.0, -30f64.to_radians(), crate::DraftCorner::default()).unwrap_err();
-    assert!(e.to_string().contains("hole"), "{e}");
-=======
     // At 30° the hole's side passes the outer side at d = 7.5. The section up to there is
     // the outer square less the hole, and nothing above: area (40 − 2tz)² − (10 + 2tz)²
     // = 1500 − 200 t z, t = tan 30°, integrated to z = 7.5/t, which is 5625/t.
@@ -701,7 +690,6 @@ fn tapered_extrudes() {
     let v = 5625.0 / 30f64.to_radians().det_tan();
     let m = measure(&b).unwrap();
     assert!(rel(m.volume, v) < 1e-9, "{} vs {v}", m.volume);
->>>>>>> nguyenhien
 }
 
 /// A slot (two lines and two half-circles, tangent) tapered inward: every edge moves in by
@@ -920,15 +908,10 @@ fn tapered_extrude_between_with_a_foot() {
 }
 
 /// A taper steeper than a profile's details: a slot narrower than the taper closes partway up
-<<<<<<< HEAD
-/// and the solid builds, the slot's walls meeting above where its end wall closes to a point; a
-/// ring's hole smaller than the taper closes the whole hole and is refused, saying why.
-=======
 /// and the solid builds, the slot's walls meeting above where its end wall closes to a point. A
 /// ring whose hole is smaller than the taper pinches that hole shut partway up and builds on
 /// (#33460): below the pinch the section is the outer circle less the hole, and above it the
 /// outer circle alone.
->>>>>>> nguyenhien
 #[test]
 fn tapered_extrude_closes_a_narrow_slot_and_refuses_a_closing_hole() {
     let slot = Loop2::polygon(&[
@@ -953,11 +936,6 @@ fn tapered_extrude_closes_a_narrow_slot_and_refuses_a_closing_hole() {
     let v = ((10.0 + 4.0 * t).det_powi(3) - 1000.0) / (6.0 * t) - 0.08 / t;
     let m = measure(&b).unwrap();
     assert!(rel(m.volume, v) < 1e-6, "{} vs {v}", m.volume);
-<<<<<<< HEAD
-    let ring = Region2 { outer: Loop2::circle(Vec2::ZERO, 5.0), holes: vec![Loop2::circle(Vec2::ZERO, 0.3).reversed()] };
-    let e = extrude_tapered(&Plane::XY, &ring, 2.0, 1.0, 10f64.to_radians(), crate::DraftCorner::default()).unwrap_err();
-    assert!(e.to_string().contains("the taper closes the profile"), "{e}");
-=======
     let (outer_r, hole_r, height, angle) = (5.0, 0.3, 2.0, 10f64.to_radians());
     let ring = Region2 { outer: Loop2::circle(Vec2::ZERO, outer_r), holes: vec![Loop2::circle(Vec2::ZERO, hole_r).reversed()] };
     let body = extrude_tapered(&Plane::XY, &ring, height, 1.0, angle, crate::DraftCorner::default()).unwrap();
@@ -1058,7 +1036,6 @@ fn a_tapered_extrude_builds_when_two_holes_grow_into_each_other() {
     assert!((measured.bbox.min.x).abs() < 1e-6 && (measured.bbox.max.x - 40.0).abs() < 1e-6, "{:?}", measured.bbox);
     assert!((measured.bbox.min.y).abs() < 1e-6 && (measured.bbox.max.y - 20.0).abs() < 1e-6, "{:?}", measured.bbox);
     assert!(measured.bbox.min.z.abs() < 1e-6 && (measured.bbox.max.z - height).abs() < 1e-6, "{:?}", measured.bbox);
->>>>>>> nguyenhien
 }
 
 /// A regular tetrahedron (corners (3, 3, 3), (3, -3, -3), (-3, 3, -3), (-3, -3, 3), edge
@@ -1176,8 +1153,6 @@ fn an_extruded_box_shelled_closed_keeps_a_cavity_two_tolerances_thick() {
     assert!((volume - expected).abs() < 1e-6, "{volume} vs {expected}");
 }
 
-<<<<<<< HEAD
-=======
 /// #33152: a rounded offset rounds a corner where four edges meet (it was refused: "the body
 /// built is not a manifold solid"). Everything within d = 1 of a convex polyhedron has the volume
 /// V + S d + sum over edges of L (theta / 2) d^2 + (4 pi / 3) d^3, theta the angle between the
@@ -1255,7 +1230,6 @@ fn a_rounded_offset_rounds_corners_where_four_edges_meet() {
     }
 }
 
->>>>>>> nguyenhien
 /// #27213: a 60 x 40 x 25 block shelled closed with a wall of 12.49 keeps a sealed cavity
 /// 35.02 x 15.02 x 0.02 (it was refused as leaving no room): 60000 - 35.02 * 15.02 * 0.02 =
 /// 59989.479992, the cavity a void shell of its own. A wall of 12.5, half the height, closes the
@@ -3236,11 +3210,7 @@ fn fillet_partial_mixed_arc_and_line_perimeter_run() {
 /// resolution, the intersection loop stays open, and main returned the sector unchanged
 /// (volume 20π) as success. The right cut is 479π/24 (kernel cases
 /// `booleans/23570-sector-groove-cut-by-screwed-disc-*`); until it is built (a filed follow-up)
-<<<<<<< HEAD
-/// the cut is refused by name, never returned unchanged.
-=======
 /// the cut is refused by name, never returned unchanged. The tangent contact must be refused by name before radial-sector classification.
->>>>>>> nguyenhien
 #[test]
 fn a_cut_by_a_screwed_disc_touching_a_groove_is_refused_not_returned_unchanged() {
     let (lead, a0, turns) = (0.5, (-140f64).to_radians(), 280.0 / 360.0);
@@ -3264,14 +3234,6 @@ fn a_cut_by_a_screwed_disc_touching_a_groove_is_refused_not_returned_unchanged()
         let disc = Region2 { outer: Loop2::circle(Vec2::new(10.0, 0.0), 1.0), holes: Vec::new() };
         let ramp = sweep_helix(&at, &disc, Vec3::ZERO, Vec3::Z, lead, turns).unwrap();
         match boolean(&cut1, &ramp, BoolOp::Cut) {
-<<<<<<< HEAD
-            // refused by name: the disc's wall hugs the groove's cylinders past half a turn
-            // (`screw_edge_run`), or, where that rule does not read it, a loop left open
-            Err(e) => assert!(
-                e.to_string().contains("the intersection loop is left open across the cut") || e.to_string().contains("screw-swept wall"),
-                "wall {wall}: {e}"
-            ),
-=======
             Err(e) => {
                 let reason = e.to_string();
                 assert!(
@@ -3279,7 +3241,6 @@ fn a_cut_by_a_screwed_disc_touching_a_groove_is_refused_not_returned_unchanged()
                     "wall {wall}: {e}"
                 );
             }
->>>>>>> nguyenhien
             Ok(r) => {
                 let v = r.map(|b| measure(&b).unwrap().volume);
                 // a built cut: the same 5e-5 nets over about 85 mm^2 of walls, 6.8e-5 relative
@@ -3758,8 +3719,6 @@ fn a_half_space_keeping_all_of_a_body_reports_its_faces_as_the_bodys_own() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn half_space_part_matches_half_space_body_and_history_bit_for_bit() {
     let block = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let notch = box_solid(Vec3::new(4.0, -1.0, 25.0), Vec3::new(6.0, 21.0, 31.0)).unwrap();
@@ -3846,7 +3805,6 @@ fn half_space_part_refuses_mesh_body_like_half_space() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn orientation_mesh_reuses_missing_face_check_at_matching_tolerance() {
     for scale in [0.001, 1.0, 1000.0] {
         let body = box_solid(Vec3::ZERO, Vec3::new(10., 20., 30.) * scale).unwrap();
@@ -5833,16 +5791,10 @@ struct Before {
     moved: Cell<usize>,
 }
 
-<<<<<<< HEAD
-/// [`crate::body::edge_points`] before #28211, word for word but for the two counters. It reads
-/// the curve with the same evaluator (`ExactCurve` since #28560): another one may round a rational
-/// curve's points differently.
-=======
 /// [`crate::body::edge_points`] before #28211, word for word but for the two counters and the
 /// test that a spline stays within the chord between the three points (#37225). It reads the curve
 /// with the same evaluator (`ExactCurve` since #28560): another one may round a rational curve's
 /// points differently.
->>>>>>> nguyenhien
 fn edge_points_before(e: &brep::Edge, chord: f64, count: &Before) -> Result<Vec<Vec3>> {
     const MAX_POINTS: usize = 4096;
     let curve = solidcore_ops::eval_curve::ExactCurve::read(e.parameters()).map_err(|err| KernelError::Invalid(err.to_string()))?;
@@ -5855,10 +5807,7 @@ fn edge_points_before(e: &brep::Edge, chord: f64, count: &Before) -> Result<Vec<
         return Ok(vec![at(t0)?, at(t1)?]);
     }
     let half_turn = (DISPLAY_ANGLE * 0.5).det_cos();
-<<<<<<< HEAD
-=======
     let spline = crate::body::edge_spline(e.parameters());
->>>>>>> nguyenhien
     let mut ts = vec![t0, t1];
     let mut k = 0;
     while k + 1 < ts.len() && ts.len() < MAX_POINTS {
@@ -5868,12 +5817,8 @@ fn edge_points_before(e: &brep::Edge, chord: f64, count: &Before) -> Result<Vec<
         let (first, second) = (pa.dist(pm), pm.dist(pb));
         let across = pa.dist(pb);
         let turns = first.min(second) > 1e-3 && (across * across - first * first - second * second) / (2.0 * first * second) < half_turn;
-<<<<<<< HEAD
-        if turns || pm.dist(pa.lerp(pb, 0.5)) > chord {
-=======
         let strays = || spline.as_ref().is_some_and(|(knots, ctrl)| solidcraft_geom::bspline::strays(knots, ctrl, [a, b], [pa, pb], chord));
         if turns || pm.dist(pa.lerp(pb, 0.5)) > chord || strays() {
->>>>>>> nguyenhien
             count.moved.set(count.moved.get() + ts.len() - (k + 1));
             ts.insert(k + 1, m);
         } else {
@@ -6047,8 +5992,6 @@ fn edge_points_evaluates_each_point_once_and_each_rejected_midpoint_once() {
     assert!(old >= 3 * new, "{old} vs {new}");
 }
 
-<<<<<<< HEAD
-=======
 /// The farthest the curve of `e` gets from `polyline`, over a dense grid of its interval.
 fn farthest_from(e: &brep::Edge, polyline: &[Vec3]) -> f64 {
     let curve = solidcore_ops::eval_curve::ExactCurve::read(e.parameters()).unwrap();
@@ -6112,7 +6055,6 @@ fn edge_points_follow_an_s_shaped_spline_whose_middle_lies_on_its_chord() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 #[ignore = "bench: prints the curve points evaluated before and after"]
 fn bench_edge_points_counts() {
@@ -6172,8 +6114,6 @@ fn cylinder_cut_into_nearly_axial_extruded_wall_passes_decoded_check() {
     assert!((vol - expected_vol).abs() < 1e-3, "volume {vol} vs expected {expected_vol}");
 }
 
-<<<<<<< HEAD
-=======
 /// #28775: a Bézier turned past a quarter turn about an axis it does not reach, offset by Offset
 /// Surface. The offset of the B-spline was fitted across the circles' full-multiplicity knots and
 /// missed half the face tolerance, so the face was refused. The face offsets as a surface of
@@ -6253,7 +6193,6 @@ fn offset_a_spline_revolved_from_a_smooth_pole() {
     }
 }
 
->>>>>>> nguyenhien
 /// solidcore's refusal to move faces keeps its cause, whatever its words, for a caller that
 /// advises by it (Parting Draft); another failure has none. (Crossing loops: the Parting Draft
 /// engine tests, from a real draft.)
@@ -6279,8 +6218,6 @@ fn a_refusal_to_move_faces_keeps_its_cause() {
     assert_eq!(call_error(&refused(Why::EdgeVanishes)).words, refused(Why::EdgeVanishes).to_string());
 }
 
-<<<<<<< HEAD
-=======
 /// A face SMLib's refusal names, by its index among the faces of the copy it was given, is told
 /// as a face of the body's record: the same index for a copy in the record's own order, the
 /// record face the copy's numbering gives otherwise, and none where the numbering isn't known or
@@ -6323,7 +6260,6 @@ fn a_refusal_names_its_face_in_the_record_s_numbering() {
     assert_eq!(on_face(plain.clone(), Some(3)), plain);
 }
 
->>>>>>> nguyenhien
 /// #28696: a body revolved from one Bézier that leaves the axis square to it (a smooth nose)
 /// and comes back to it at a sharp tip, so its one face has a pole at each end, shelled closed.
 /// The inward offset of the profile meets the axis short of the tip (at y = 173.494068 for
@@ -6527,8 +6463,6 @@ fn exact_tangent_balls_meet_without_reference_meshes() {
     assert!(a.meets(&b).unwrap());
     assert_eq!(a.meets_each(&[b]).unwrap(), vec![true]);
 }
-<<<<<<< HEAD
-=======
 
 /// #35263: two equal parallel cylinders overlapping by 2e-5 must join and intersect cleanly
 /// across scales (r = 5, 50, 500, 5000), both at the origin and 100 km away, in either
@@ -6576,4 +6510,3 @@ fn issue_35263_parallel_cylinders_overlapping_by_2e_5() {
     }
     assert!(failed.is_empty(), "#35263 failures ({}):\n{}", failed.len(), failed.join("\n"));
 }
->>>>>>> nguyenhien

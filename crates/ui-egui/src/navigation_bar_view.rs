@@ -27,11 +27,7 @@ pub(crate) fn measured(app: &SolveApp, ctx: &egui::Context, content: Rect) -> Ba
     };
     let (caps, own_pick) = (canvas_caps(app), own_pick(app));
     let has_sheet = crate::drawing_workspace::active(app) && crate::drawing_sheet_page::active_sheet(app).is_some();
-<<<<<<< HEAD
-    let shown = |slot: &Slot| shows(slot, caps, own_pick) && (slot.id != SHEET_ZOOM || has_sheet) && (slot.id != LINE_WIDTH || has_sheet);
-=======
     let shown = |slot: &Slot| shows(slot, caps, own_pick) && (!sheet_only(slot) || has_sheet);
->>>>>>> nguyenhien
     let mut bar = measure(content, &prefs, shown, label_width);
     let Some(_) = app.universal_panel_frame() else {
         return bar;
@@ -122,11 +118,6 @@ fn tip(app: &SolveApp, slot: &Slot, hidden: Option<&str>, key: bool) -> String {
 
 /// Slot `slot`, at `index` of the stored list, as the bar component draws it.
 fn preview_slot(app: &SolveApp, bar: &BarLayout, slot: &'static Slot, index: usize, rect: Rect, editing: (NavCaps, bool)) -> SlotView<'static> {
-<<<<<<< HEAD
-    // The editor's Render preview picks through Render's own filter, as Render does.
-    let (caps, render) = editing;
-    let hidden = (!shows(slot, caps, render)).then_some(if render { "navbar.custom.hidden_render" } else { "navbar.custom.hidden_design" });
-=======
     // The editor's Render preview picks through Render's own filter, as Render does;
     // a slot the bar shows only on a drawing sheet is dimmed in both previews.
     let (caps, render) = editing;
@@ -135,7 +126,6 @@ fn preview_slot(app: &SolveApp, bar: &BarLayout, slot: &'static Slot, index: usi
     } else {
         "navbar.custom.hidden_design"
     });
->>>>>>> nguyenhien
     let key = slot.command.and_then(|id| crate::keymap::display_for(app, id));
     let value = slot.kind == NavigationKind::Menu && app.preferences.navigation_bar.menu_display(slot.id) == MenuDisplay::IconAndValue;
     SlotView {
@@ -364,16 +354,11 @@ fn current_value<'a>(app: &'a SolveApp, slot: &Slot) -> Option<&'a str> {
         "visual_style" => Some(current_style(app)),
         "selection_mode" => Some(app.tr_by_id(crate::selection_mode::label_id(app.ui.pick_mode))),
         crate::navigation_slots::DRAG_SCOPE => Some(app.tr_by_id(crate::drag_scope::label_id(app.ui.drag_scope))),
-<<<<<<< HEAD
-=======
         SHEET_ZOOM => Some("100 %"),
->>>>>>> nguyenhien
         _ => None,
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether the bar shows `slot` only on a drawing sheet.
 fn sheet_only(slot: &Slot) -> bool {
     slot.id == SHEET_ZOOM || slot.id == LINE_WIDTH
@@ -384,7 +369,6 @@ pub(crate) fn has_value_display(slot: &Slot) -> bool {
     !slot.value_icons.is_empty() || slot.id == SHEET_ZOOM
 }
 
->>>>>>> nguyenhien
 pub(crate) fn slot_text<'a>(app: &'a SolveApp, slot: &Slot) -> &'a str {
     if slot.id == LINE_WIDTH {
         return app.tr_by_id(if crate::drawing_sheet_page::line_width_is_ideal(app) { "navbar.line_width.ideal" } else { "navbar.line_width.paper" });
@@ -479,8 +463,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// `sheet_zoom` only appears on a drawing sheet, so both Design and Render previews dim it
     /// with the matching hover reason, show the compact `"100 %"` value instead of its full
     /// catalogue label, and respect `IconOnly` when chosen in the inspector.
@@ -514,7 +496,6 @@ mod tests {
         assert!(!view_icon.show_text, "IconOnly hides the value text in the preview");
     }
 
->>>>>>> nguyenhien
     #[test]
     fn projection_lock_belongs_only_to_the_sketching_view() {
         let mut app = crate::SolveApp::new(Default::default(), Default::default());

@@ -368,8 +368,6 @@ impl BendReliefShape {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The narrowest bend relief that is cut: a narrower one would leave hairline edges.
 pub const MIN_BEND_RELIEF: f64 = 0.01;
 
@@ -440,7 +438,6 @@ pub struct JunctionRelief {
     pub depth: f64,
 }
 
->>>>>>> nguyenhien
 /// How a rule's bend angles read in the DXF bend notes (a rule's `angle_display`). The bend
 /// table gives both angles, and a flange's `angle` is always the bend angle.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

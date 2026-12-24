@@ -6,11 +6,7 @@ use super::{
     glyph_atlas::UvRect,
     index::{ByteIndex, ByteRange, ByteRangeExt as _, CharIndex},
 };
-<<<<<<< HEAD
-use crate::{Color32, FontId, Mesh, Stroke, text::FontsView};
-=======
 use crate::{Color32, CornerRadius, FontId, Margin, Mesh, Stroke, text::FontsView};
->>>>>>> nguyenhien
 use emath::{Align, GuiRounding as _, NumExt as _, OrderedFloat, Pos2, Rect, Vec2, pos2, vec2};
 pub use font_types::Tag;
 use smallvec::SmallVec;
@@ -129,18 +125,10 @@ impl LayoutJob {
     #[inline]
     pub fn simple(text: String, font_id: FontId, color: Color32, wrap_width: f32) -> Self {
         Self {
-<<<<<<< HEAD
-            sections: vec![LayoutSection {
-                leading_space: 0.0,
-                byte_range: ByteRange::full(&text),
-                format: TextFormat::simple(font_id, color),
-            }],
-=======
             sections: vec![LayoutSection::new(
                 ByteRange::full(&text),
                 TextFormat::simple(font_id, color),
             )],
->>>>>>> nguyenhien
             text,
             wrap: TextWrapping {
                 max_width: wrap_width,
@@ -155,15 +143,7 @@ impl LayoutJob {
     #[inline]
     pub fn simple_format(text: String, format: TextFormat) -> Self {
         Self {
-<<<<<<< HEAD
-            sections: vec![LayoutSection {
-                leading_space: 0.0,
-                byte_range: ByteRange::full(&text),
-                format,
-            }],
-=======
             sections: vec![LayoutSection::new(ByteRange::full(&text), format)],
->>>>>>> nguyenhien
             text,
             break_on_newline: true,
             ..Default::default()
@@ -174,18 +154,10 @@ impl LayoutJob {
     #[inline]
     pub fn simple_singleline(text: String, font_id: FontId, color: Color32) -> Self {
         Self {
-<<<<<<< HEAD
-            sections: vec![LayoutSection {
-                leading_space: 0.0,
-                byte_range: ByteRange::full(&text),
-                format: TextFormat::simple(font_id, color),
-            }],
-=======
             sections: vec![LayoutSection::new(
                 ByteRange::full(&text),
                 TextFormat::simple(font_id, color),
             )],
->>>>>>> nguyenhien
             text,
             wrap: Default::default(),
             break_on_newline: false,
@@ -196,15 +168,7 @@ impl LayoutJob {
     #[inline]
     pub fn single_section(text: String, format: TextFormat) -> Self {
         Self {
-<<<<<<< HEAD
-            sections: vec![LayoutSection {
-                leading_space: 0.0,
-                byte_range: ByteRange::full(&text),
-                format,
-            }],
-=======
             sections: vec![LayoutSection::new(ByteRange::full(&text), format)],
->>>>>>> nguyenhien
             text,
             wrap: Default::default(),
             break_on_newline: true,
@@ -240,12 +204,7 @@ impl LayoutJob {
 
         self.sections.push(LayoutSection {
             leading_space,
-<<<<<<< HEAD
-            byte_range,
-            format,
-=======
             ..LayoutSection::new(byte_range, format)
->>>>>>> nguyenhien
         });
     }
 
@@ -378,8 +337,6 @@ pub struct LayoutSection {
     /// Can be used for first row indentation.
     pub leading_space: f32,
 
-<<<<<<< HEAD
-=======
     /// Where the rows that a paragraph wraps onto start, in points.
     ///
     /// Use it for a hanging indent, e.g. so the wrapped rows of a list item line up
@@ -392,7 +349,6 @@ pub struct LayoutSection {
     /// Only applies to left-aligned text that is neither justified nor centered.
     pub wrap_indent: f32,
 
->>>>>>> nguyenhien
     /// Range into [`LayoutJob::text`].
     pub byte_range: ByteRange,
 
@@ -400,8 +356,6 @@ pub struct LayoutSection {
     pub format: TextFormat,
 }
 
-<<<<<<< HEAD
-=======
 impl LayoutSection {
     /// A section with no [`Self::leading_space`] and no [`Self::wrap_indent`].
     #[inline]
@@ -415,24 +369,17 @@ impl LayoutSection {
     }
 }
 
->>>>>>> nguyenhien
 impl core::hash::Hash for LayoutSection {
     #[inline]
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         let Self {
             leading_space,
-<<<<<<< HEAD
-=======
             wrap_indent,
->>>>>>> nguyenhien
             byte_range,
             format,
         } = self;
         OrderedFloat(*leading_space).hash(state);
-<<<<<<< HEAD
-=======
         OrderedFloat(*wrap_indent).hash(state);
->>>>>>> nguyenhien
         byte_range.hash(state);
         format.hash(state);
     }
@@ -568,19 +515,11 @@ pub struct TextFormat {
     /// Text color
     pub color: Color32,
 
-<<<<<<< HEAD
-=======
     /// Background color. The background covers the font, not [`Self::line_height`].
->>>>>>> nguyenhien
     pub background: Color32,
 
     /// Amount to expand background fill by.
     ///
-<<<<<<< HEAD
-    /// Default: 1.0
-    pub expand_bg: f32,
-
-=======
     /// This does not affect the layout, so the background may overlap neighboring text.
     ///
     /// Default: 1.0
@@ -610,20 +549,14 @@ pub struct TextFormat {
     /// Default: [`Stroke::NONE`]
     pub background_stroke: Stroke,
 
->>>>>>> nguyenhien
     pub coords: VariationCoords,
 
     pub italics: bool,
 
-<<<<<<< HEAD
-    pub underline: Stroke,
-
-=======
     /// Underline, at the bottom of the font, not of [`Self::line_height`].
     pub underline: Stroke,
 
     /// Strikethrough, at the middle of the font, not of [`Self::line_height`].
->>>>>>> nguyenhien
     pub strikethrough: Stroke,
 
     /// If you use a small font and [`Align::TOP`] you
@@ -655,12 +588,9 @@ impl Default for TextFormat {
             color: Color32::GRAY,
             background: Color32::TRANSPARENT,
             expand_bg: 1.0,
-<<<<<<< HEAD
-=======
             background_margin: Margin::ZERO,
             background_corner_radius: CornerRadius::ZERO,
             background_stroke: Stroke::NONE,
->>>>>>> nguyenhien
             coords: VariationCoords::default(),
             italics: false,
             underline: Stroke::NONE,
@@ -680,12 +610,9 @@ impl core::hash::Hash for TextFormat {
             color,
             background,
             expand_bg,
-<<<<<<< HEAD
-=======
             background_margin,
             background_corner_radius,
             background_stroke,
->>>>>>> nguyenhien
             coords,
             italics,
             underline,
@@ -700,12 +627,9 @@ impl core::hash::Hash for TextFormat {
         color.hash(state);
         background.hash(state);
         emath::OrderedFloat(*expand_bg).hash(state);
-<<<<<<< HEAD
-=======
         background_margin.hash(state);
         background_corner_radius.hash(state);
         background_stroke.hash(state);
->>>>>>> nguyenhien
         coords.hash(state);
         italics.hash(state);
         underline.hash(state);
@@ -746,11 +670,7 @@ pub enum TextWrapMode {
 }
 
 /// Controls the text wrapping and elision of a [`LayoutJob`].
-<<<<<<< HEAD
-#[derive(Clone, Debug, PartialEq)]
-=======
 #[derive(Clone, Copy, Debug, PartialEq)]
->>>>>>> nguyenhien
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct TextWrapping {
     /// Wrap text so that no row is wider than this.
@@ -1090,8 +1010,6 @@ impl Glyph {
     pub fn logical_rect(&self) -> Rect {
         Rect::from_min_size(self.pos - vec2(0.0, self.font_ascent), self.size())
     }
-<<<<<<< HEAD
-=======
 
     /// The rect of the font around this glyph, from the top to the bottom of the font.
     ///
@@ -1103,7 +1021,6 @@ impl Glyph {
             vec2(self.advance_width, self.font_height),
         )
     }
->>>>>>> nguyenhien
 }
 
 // ----------------------------------------------------------------------------

@@ -14,8 +14,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 * Clarify Response::interact_pointer_pos documentation [#9032](https://github.com/emilk/egui/pull/9032) by [@MSedgeMC](https://github.com/MSedgeMC)
 
@@ -103,7 +101,6 @@ https://github.com/user-attachments/assets/bf9e9307-91f8-43db-b15c-b9085bbc52e9
 * Speed up glyph rasterizer [#8789](https://github.com/emilk/egui/pull/8789) by [@qarmin](https://github.com/qarmin)
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - Colored emojis! 🚀
 
 ### Highlights ✨

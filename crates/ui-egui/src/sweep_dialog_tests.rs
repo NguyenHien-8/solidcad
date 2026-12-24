@@ -21,8 +21,6 @@ fn setup(h: &mut Harness) -> u64 {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_browser_sketch_fills_a_sweep_or_pipe_path_with_its_curves() {
     for command in ["solid.sweep", "surface.sweep", "solid.pipe"] {
         let mut h = Harness::new();
@@ -84,7 +82,6 @@ fn replacing_a_path_with_a_planar_sketch_sends_all_drawn_segments_in_one_command
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_new_sweep_takes_its_options_from_the_dialog() {
     let mut h = Harness::new();
     let sketch = setup(&mut h);
@@ -526,8 +523,6 @@ fn pipe_and_path_pattern_take_a_tangent_chain_of_body_edges() {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn sketch_tangent_chain_stops_at_corners_and_restores_the_pick() {
     let mut h = Harness::new();
@@ -610,7 +605,6 @@ fn pipe_reopens_with_the_selected_sketch_tangent_chain() {
     assert_eq!(path.chain, Some(false));
 }
 
->>>>>>> nguyenhien
 /// Every input that takes a chain of edges offers Tangent Chain, off: both Sweeps' Path, the
 /// Surface Loft's sections, Blend's two edge sets, Boundary's curves, Patch's boundary and
 /// Ruled's edges.
@@ -641,8 +635,6 @@ fn edge_chain_inputs_offer_tangent_chain() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn double_click_toggles_only_the_connected_3d_path() {
     let mut h = Harness::new();
     let profile = setup(&mut h);
@@ -674,14 +666,10 @@ fn double_click_toggles_only_the_connected_3d_path() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn double_click_selects_connected_sweep_path_curves() {
     let mut h = Harness::new();
     let profile = setup(&mut h);
     h.app.run("sketch.create", json!({"plane":"XZ","name":"Chain"})).unwrap();
-<<<<<<< HEAD
-    h.app.run("sketch.line", json!({"points":[[0,0],[0,-20],[10,-40]],"ids":["seg1","seg2"]})).unwrap();
-=======
     // Neither the centerline nor the construction bridge to "far" belongs to this path.
     h.app
         .run(
@@ -694,7 +682,6 @@ fn double_click_selects_connected_sweep_path_curves() {
         .unwrap();
     h.app.run("sketch.centerline", json!({"curves":["axis"],"value":true})).unwrap();
     h.app.run("sketch.construction", json!({"curves":["bridge"],"value":true})).unwrap();
->>>>>>> nguyenhien
     h.app.run("sketch.line", json!({"points":[[60,0],[60,10]],"ids":["lone"]})).unwrap();
     h.app.run("sketch.finish", json!({})).unwrap();
     let sketch = h.app.session.doc.find_feature("Chain").unwrap().id;
@@ -933,8 +920,6 @@ fn a_coil_from_the_dialog_can_make_a_new_component_and_reopens_on_it() {
     assert_eq!(d.extra.get("component_name").and_then(serde_json::Value::as_str), Some("Spring"));
 }
 
-<<<<<<< HEAD
-=======
 /// Editing a Box that started a component, after that component was moved (#33755): the window
 /// opens on New Component, so OK keeps the Box there, also with nothing changed.
 #[test]
@@ -1007,7 +992,6 @@ fn a_box_in_a_moved_component_is_edited_and_stays_in_its_component() {
     }
 }
 
->>>>>>> nguyenhien
 /// A sweep made without picking profiles, from a square with a round hole, keeps that default
 /// as a rule (`drawn_material`) that follows the sketch (#33362): an unchanged edit keeps it, and
 /// boxing the region it already has saves that pick instead.

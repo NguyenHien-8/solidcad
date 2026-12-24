@@ -1,12 +1,8 @@
 //! The Loft and Surface Loft dialogs' guide rails (#201): rails picked in the dialog reach the
 //! commands with their sketches and the fit, and editing the loft brings them back and keeps them.
 //! Their sections follow the picks, two of them from one sketch included (#8221), and profiles
-<<<<<<< HEAD
-//! picked one after another in one sketch are one section (#11720).
-=======
 //! picked one after another in one sketch are one section (#11720). The dialog lists the sections,
 //! to move up or reverse without picking again (#34781).
->>>>>>> nguyenhien
 use crate::dialogs::Kind;
 use crate::dialogs_surface::Surf;
 use crate::scenario::Harness;
@@ -14,10 +10,7 @@ use crate::viewport::Hit;
 use serde_json::json;
 use solidcraft_engine::Sel;
 use solidcraft_engine::doc::{FeatureKind, PathEntry, RailFit, SketchId, SweepRail};
-<<<<<<< HEAD
-=======
 use solidcraft_engine::kernel::Continuity;
->>>>>>> nguyenhien
 
 /// Circles `Base` (z = 0) and `Top` (z = 40) and in `R` on XZ a rail `out` from (10, 0, 0) out to
 /// x = 15 halfway and back to (10, 0, 40); the circles' and the rail's sketch ids.
@@ -149,8 +142,6 @@ fn sketch_at(h: &mut Harness, name: &str, z: i32, draw: &[(&str, serde_json::Val
     h.app.session.doc.find_feature(name).unwrap().id
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn browser_sketches_fill_loft_rails_centerlines_and_open_surface_sections() {
     let mut h = Harness::new();
@@ -189,7 +180,6 @@ fn browser_sketches_fill_loft_rails_centerlines_and_open_surface_sections() {
     }
 }
 
->>>>>>> nguyenhien
 /// Two sections can come from one sketch (#8221): Surface Loft from one line of `A`, over `B`'s,
 /// back to `A`'s other line makes three sections in pick order, and an edit keeps them.
 #[test]
@@ -881,8 +871,6 @@ fn a_surface_loft_that_samples_its_3d_sections_keeps_that_through_an_edit() {
         assert_eq!(says(&h), sampled, "{body}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// Click a widget the dialog publishes by its handle, then let the dialog draw again.
 fn click(h: &mut Harness, handle: &str) {
@@ -1272,4 +1260,3 @@ fn an_older_loft_moves_onto_its_rails_only_when_its_edit_changes_them_and_says_s
         assert!((now - want).abs() < 1e-6 * want, "swapped {swap}: {now}, wanted {want}");
     }
 }
->>>>>>> nguyenhien

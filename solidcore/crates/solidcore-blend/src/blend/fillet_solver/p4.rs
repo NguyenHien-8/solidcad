@@ -2531,17 +2531,6 @@ fn c3_trace_start(
     // toward the next through point (the chord between their points on the first offset
     // surface): the offsets touch there and the edge's end tangent can be the line along
     // which they touch to second order.
-<<<<<<< HEAD
-    if let (Some(&first), Some(&next)) = (st.tsect_pnts.first(), st.tsect_pnts.get(1)) {
-        let first = st.store.get(cx.fillets, first)?;
-        if first.point_type == IntersectionPointType::TangentPoint {
-            let uv_from = first.uv_pos(SrfIndex::First);
-            let uv_to = st.store.get(cx.fillets, next)?.uv_pos(SrfIndex::First);
-            let from = offset_evaluate_point(cx.k, ops, 0, uv_from)?;
-            let to = offset_evaluate_point(cx.k, ops, 0, uv_to)?;
-            let chord = to - from;
-            if chord.length() > st.trace.approx_tol_3d {
-=======
     //
     // Not upstream (T-7758): where the next point is a tangent point too (a round that fades
     // out at both ends of its edge, as along a chamfer that pinches out at each end where
@@ -2564,7 +2553,6 @@ fn c3_trace_start(
                 d > 0.0 && chord.dot(st.trace.dir) >= 0.5 * c * d
             };
             if chord.length() > st.trace.approx_tol_3d && (!next_tangent || along_the_edge()) {
->>>>>>> nguyenhien
                 st.trace.dir = chord;
             }
         }
@@ -4435,19 +4423,11 @@ fn c6_compute_point_values(
         * curve_trace_direction;
 
     // :3571 surfaces tangent to within tolerance. Not upstream (#31466): with a previous
-<<<<<<< HEAD
-    // point, normals parallel to within `SM_EFF_ZERO_RAD` (the intersector's
-    // `start_parallel_tol_radians`) count too. Their cross product there is rounding
-    // noise, not the tangent: at a node, such as the start of a trace on a vertex where
-    // two faces touch, its direction is any between the crossing branches. The previous
-    // point's tangent and the finite differences along it pick the branch.
-=======
     // point, normals parallel to within `EFF_ZERO_RAD` (1e-4 deg) count too. Their cross
     // product there is rounding noise, not the tangent: at a node, such as the start of a
     // trace on a vertex where two faces touch, its direction is any between the crossing
     // branches. The previous point's tangent and the finite differences along it pick the
     // branch.
->>>>>>> nguyenhien
     let tangent_within_tolerance = point.crv_deriv().length_squared() < 10000.0 * EFF_ZERO_SQ
         || (previous.is_some() && point.tangent_plane_angle_rad < EFF_ZERO_RAD);
     if tangent_within_tolerance {
@@ -4515,11 +4495,7 @@ fn c6_compute_point_values(
         }
 
         // :3629 surface points before the next StepSolve changes the offsets
-<<<<<<< HEAD
-        let forw_pts = if found_forw {
-=======
         let mut forw_pts = if found_forw {
->>>>>>> nguyenhien
             let p0 = offset_evaluate_point(k, ops, 0, step_forw.uv_pos(SrfIndex::First))?;
             let p1 = offset_evaluate_point(k, ops, 1, step_forw.uv_pos(SrfIndex::Second))?;
             Some((p0, p1))
@@ -4527,8 +4503,6 @@ fn c6_compute_point_values(
             None
         };
 
-<<<<<<< HEAD
-=======
         // At a surface tangency where a NURBS face meets an analytic face within B-rep
         // tolerance, a tiny gap of order `approx_tol_3d` opens a hyperbola gap of width
         // `sqrt(2 R gap)` around the pinch vertex. A 1e-3 step smaller than that gap misses
@@ -4596,7 +4570,6 @@ fn c6_compute_point_values(
             }
         }
 
->>>>>>> nguyenhien
         // :3640 backward step
         step = -step;
         let mut step_back = TsectPnt::new();
@@ -4656,13 +4629,6 @@ fn c6_compute_point_values(
             let norm2 = offset_evaluate_normal(k, ops, 1, uv1)?;
             let mut curve_direction = norm1.cross(norm2);
             if curve_direction.length_squared() < EFF_ZERO_SQ {
-<<<<<<< HEAD
-                return Err(fail(SolverFailure::OffsetNormalsParallel));
-            }
-            curve_direction *= curve_trace_direction;
-            if curve_direction.dot(point.crv_deriv()) < 0.0 {
-                *point.crv_deriv_mut() = -point.crv_deriv();
-=======
                 // Not upstream (T-7758): at a degenerate corner where a face pinches out
                 // (its boundary collapsed to the corner point), the step off it stays on the
                 // collapsed boundary, so the offsets' normals there are the corner's own and
@@ -4678,7 +4644,6 @@ fn c6_compute_point_values(
                 if curve_direction.dot(point.crv_deriv()) < 0.0 {
                     *point.crv_deriv_mut() = -point.crv_deriv();
                 }
->>>>>>> nguyenhien
             }
         }
     }
@@ -5669,10 +5634,7 @@ impl crate::blend::fillet_intersector::FilletSolverOps for IntersectorSolver<'_>
             None
         };
         let chamfer = self.ops.solver().chamfer;
-<<<<<<< HEAD
-=======
         let keeps_own_offset = self.ops.solver().chamfer_keeps_own_offset;
->>>>>>> nguyenhien
         let solver = self.ops.solver_mut();
         let approx_tol_3d = solver.approx_tol_3d;
         let this_ang_tol_rad = solver.this_ang_tol_rad();
@@ -5690,10 +5652,7 @@ impl crate::blend::fillet_intersector::FilletSolverOps for IntersectorSolver<'_>
             radii,
             chord,
             chamfer,
-<<<<<<< HEAD
-=======
             keeps_own_offset,
->>>>>>> nguyenhien
             ang_tol_rad: this_ang_tol_rad,
             law,
         };

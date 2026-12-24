@@ -82,15 +82,12 @@ pub struct Keymap {
     /// A key that another command uses: (command, key, its slot, the other commands).
     conflict: Option<(String, String, usize, Vec<String>)>,
     message: Option<String>,
-<<<<<<< HEAD
-=======
     /// The Keep level row of Preferences › Navigation waits for a key (#29141).
     recording_level: bool,
     /// The Keep level key that is down, when it is not a modifier (`level_key::track`).
     pub(crate) level_down: Option<egui::Key>,
     /// Why that row refused the last key pressed.
     pub(crate) level_error: Option<String>,
->>>>>>> nguyenhien
 }
 
 /// A chord is one ordinary key plus modifier state, as in the platform key-event model.
@@ -541,10 +538,6 @@ fn keys_for_spec<'a>(app: &'a SolveApp, command: &CommandSpec) -> Vec<&'a str> {
     }
 }
 
-<<<<<<< HEAD
-pub fn display_for(app: &SolveApp, id: &str) -> Option<String> {
-    effective(app, id).map(|key| crate::ui_kit::chord_label(&key))
-=======
 /// The key every menu row, tooltip and command search row shows beside `id`, as the platform
 /// names it (#35620). Every place that shows a command's key asks here, never the registered key.
 pub fn display_for(app: &SolveApp, id: &str) -> Option<String> {
@@ -608,7 +601,6 @@ fn kept_out_of_the_sketch(app: &SolveApp, id: &str) -> bool {
         && !crate::render_workspace::active(app)
         && scope(id) != Scope::Sketch
         && !runs_everywhere(id)
->>>>>>> nguyenhien
 }
 
 /// The key a sketch shape's menu shows beside `id` (#22247): a family's key starts the variant
@@ -676,16 +668,6 @@ fn runs_everywhere(id: &str) -> bool {
 /// everywhere: a model command's key pressed in a sketch (E, F) runs nothing, nor a sketch
 /// tool's in the model.
 pub fn command_for(app: &SolveApp, key: &str) -> Option<&'static str> {
-<<<<<<< HEAD
-    let here = if crate::render_workspace::active(app) {
-        Scope::Render
-    } else if app.session.active_sketch.is_some() {
-        Scope::Sketch
-    } else {
-        Scope::Model
-    };
-    let model_view = here != Scope::Render && !crate::drawing_workspace::active(app);
-=======
     command_here(app, key, |id| {
         solidcraft_engine::find_command(id).is_some_and(|c| crate::render_workspace::interactive_command_info(app, c).enabled)
     })
@@ -695,7 +677,6 @@ pub fn command_for(app: &SolveApp, key: &str) -> Option<&'static str> {
 /// is now. [`shown_key`] asks it with every command enabled.
 fn command_here(app: &SolveApp, key: &str, may_run: impl Fn(&'static str) -> bool) -> Option<&'static str> {
     let (here, model_view) = view_here(app);
->>>>>>> nguyenhien
     let enabled: Vec<&'static str> = commands_for(app, key)
         .into_iter()
         .filter(|id| {
@@ -709,13 +690,7 @@ fn command_here(app: &SolveApp, key: &str, may_run: impl Fn(&'static str) -> boo
                 },
             };
             // Shared panel bindings run only in the host's late input path.
-<<<<<<< HEAD
-            available
-                && solidcraft_engine::panels::ContextualPanelAction::from_command_id(id).is_none()
-                && solidcraft_engine::find_command(id).is_some_and(|c| crate::render_workspace::interactive_command_info(app, c).enabled)
-=======
             available && solidcraft_engine::panels::ContextualPanelAction::from_command_id(id).is_none() && may_run(id)
->>>>>>> nguyenhien
         })
         .collect();
     let brush_shortcut = enabled.iter().any(|&id| matches!(id, crate::brush_3d::COMMAND | crate::brush_3d::ERASE));
@@ -756,11 +731,7 @@ pub fn press(app: &mut SolveApp, key: &str, repeat: bool) {
             }
             return;
         }
-<<<<<<< HEAD
-        if repeat && matches!(id, "tab.view.pop_out" | "tab.view.move_to_window") {
-=======
         if repeat && matches!(id, "tab.view.pop_out" | "tab.view.move_to_window" | "view.wireframe") {
->>>>>>> nguyenhien
             return;
         }
         if id == DRAG_ZOOM {
@@ -1530,8 +1501,6 @@ pub fn stop_capture(app: &mut SolveApp) {
     app.keymap.recorder = Recorder::default();
     app.keymap.conflict = None;
     app.keymap.message = None;
-<<<<<<< HEAD
-=======
     app.keymap.recording_level = false;
     app.keymap.level_error = None;
 }
@@ -1545,23 +1514,16 @@ pub(crate) fn record_level(app: &mut SolveApp) {
 /// Is that row waiting for a key?
 pub(crate) fn recording_level(app: &SolveApp) -> bool {
     app.prefs_window.shell.open && app.keymap.recording_level
->>>>>>> nguyenhien
 }
 
 /// Is the page waiting for a key (so the key must not also run a command)? On the Shortcuts page,
 /// or in a Preferences search, which shows the matching shortcuts on the page it started from
 /// (#10043).
 pub fn capturing(app: &SolveApp) -> bool {
-<<<<<<< HEAD
-    app.prefs_window.shell.open
-        && app.keymap.capturing.is_some()
-        && (app.prefs_window.shell.section == crate::prefs::PAGE_SHORTCUTS || !app.prefs_window.shell.filter.trim().is_empty())
-=======
     recording_level(app)
         || app.prefs_window.shell.open
             && app.keymap.capturing.is_some()
             && (app.prefs_window.shell.section == crate::prefs::PAGE_SHORTCUTS || !app.prefs_window.shell.filter.trim().is_empty())
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]
@@ -1690,8 +1652,6 @@ mod tests {
         assert!(keys(&restored, "panel.toggle").is_empty());
     }
 
-<<<<<<< HEAD
-=======
     /// #33137: the command opens no chooser, even when the last style was
     /// chosen from the normal Visual Style menu.
     #[test]
@@ -1752,7 +1712,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn assistant_shortcut_can_be_rebound_cleared_saved_and_reset() {
         let mut h = crate::scenario::Harness::new();
@@ -3943,8 +3902,6 @@ mod card_tests {
         assert!(scenario::handle_at("keymap:remove:test.no_icon").is_none());
         assert!(scenario::handle_at("keymap:reset:test.no_icon").is_none());
     }
-<<<<<<< HEAD
-=======
 
     /// #35580: Edit Feature on a key opens the selected feature for editing, as the History bar's
     /// Edit Feature does, instead of running with no feature; with none selected it says so.
@@ -3968,5 +3925,4 @@ mod card_tests {
             assert_eq!(editing, Some(id), "{command}: the selected feature opens for editing");
         }
     }
->>>>>>> nguyenhien
 }

@@ -13,8 +13,6 @@ MODEL → CREATE lists the plastic enclosure features:
 
 Plastic Rules are in MANAGE → RULES. Rib and web in MODEL → CREATE complete the set. These features are checked against
 hand-computed geometry.
-<<<<<<< HEAD
-=======
 
 ## Lip / Groove
 
@@ -66,4 +64,3 @@ The matching lid is a box 80 × 50 × 10, shelled 2 thick on its top face. Give 
 1 wide and 2 high, with a clearance of 0.2. The cut is 1.2 wide, out to 78.4 × 48.4, and 2.2 deep:
 it removes (78.4 × 48.4 − 76 × 46) × 2.2 = 656.832 mm³ from the lid. Turned over onto the case,
 the lid's groove takes the lip with 0.2 to spare in width and in depth.
->>>>>>> nguyenhien

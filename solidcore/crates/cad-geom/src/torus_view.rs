@@ -41,8 +41,6 @@ pub fn tube_centres(
     Ok([center + side * major, center - side * major])
 }
 
-<<<<<<< HEAD
-=======
 /// The four points of a torus (ring centre `center`, axis `axis`, ring radius `major`, tube radius
 /// `minor`) whose tangent planes are square to `way`, a direction square to the axis (to a sine of
 /// `lean`), each with how far it reaches along `way` from the centre, farthest first. They lie on
@@ -82,7 +80,6 @@ pub fn tangents_along(
     Ok(reach.map(|r| (r, center + way * r)))
 }
 
->>>>>>> nguyenhien
 /// The point `angle` round a circle of `radius` about `centre` that lies flat on a view with the
 /// unit axes `x` and `y`: from `x` towards `y`.
 #[must_use]
@@ -134,8 +131,6 @@ mod tests {
         );
     }
 
-<<<<<<< HEAD
-=======
     /// A barrel's side: a tube of radius 50 on a ring of radius 30 about Z. Along X its tangents
     /// square to X reach 80, 20, -20 and -80, farthest first; a way that leans off square to the
     /// axis is refused, and one a hair off is put square so the points stay on the torus.
@@ -195,7 +190,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     /// A quarter turn from the view's x towards its y: on a circle of radius 2.5 about
     /// (317.5, 20, 7.5) with x = X and y = Z, the point (317.5, 20, 10).
     #[test]

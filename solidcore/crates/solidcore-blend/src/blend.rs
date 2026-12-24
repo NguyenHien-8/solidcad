@@ -7,11 +7,8 @@
 //! `SM_API/SmApiFillets`.
 
 pub mod apex_cone;
-<<<<<<< HEAD
-=======
 pub mod ball_filled;
 pub mod band_islands;
->>>>>>> nguyenhien
 pub mod band_room;
 pub mod blend_corner;
 pub mod blend_refusal;
@@ -21,11 +18,8 @@ pub mod carried_face;
 pub mod chain_seams;
 pub mod chamfer_section;
 pub mod chamfer_side;
-<<<<<<< HEAD
-=======
 pub mod consume;
 pub mod contact_crossings;
->>>>>>> nguyenhien
 pub use solidcore_kernel::blend::definition_check;
 pub mod edge_support;
 pub mod exact_round;
@@ -53,14 +47,6 @@ pub use solidcore_kernel::blend::hcr;
 pub mod identify_fillet;
 pub use solidcore_kernel::blend::ids;
 pub mod law_corners;
-<<<<<<< HEAD
-pub mod past_opening;
-pub mod pinched_wall;
-pub mod rim_cone;
-pub mod round_chain;
-pub mod round_into_wall;
-pub use solidcore_kernel::blend::round_room;
-=======
 pub mod paired_riser;
 pub mod past_opening;
 pub mod pinched_wall;
@@ -71,7 +57,6 @@ pub mod round_into_wall;
 pub use solidcore_kernel::blend::round_room;
 pub mod rounds_run_into;
 pub mod run_on;
->>>>>>> nguyenhien
 pub mod run_out;
 pub mod seam_pieces;
 pub mod straight_wedge;

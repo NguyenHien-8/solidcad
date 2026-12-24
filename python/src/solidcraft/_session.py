@@ -183,12 +183,8 @@ def find(word: str = "", limit: int = 20, width: int = 300) -> str:
 
 
 def headless(design: str | None = None, allow_paths: Sequence[str] = (), report: bool = False, cli: str | None = None, extra_args: Sequence[str] = ()) -> Session:
-<<<<<<< HEAD
-    """A session on its own headless SolidCraft (closed with the session)."""
-=======
     """A session on its own headless SolidCraft (closed with the session).
     Pass ``cli="pinned"`` (or ``cli="package"``) to run this package's own ``solidcraft-cli`` version."""
->>>>>>> nguyenhien
     args = ["--headless"]
     if design:
         args += ["--in", design]
@@ -206,12 +202,8 @@ def connect(
     extra_args: Sequence[str] = (),
 ) -> Session:
     """A session on a running SolidCraft window (its control channel at ``address``).
-<<<<<<< HEAD
-    ``allow_paths`` are folders the script may open designs from and save into."""
-=======
     ``allow_paths`` are folders the script may open designs from and save into.
     Pass ``cli="pinned"`` (or ``cli="package"``) to run this package's own ``solidcraft-cli`` version."""
->>>>>>> nguyenhien
     args = ["--connect", address] + (["--token", token] if token else [])
     for p in allow_paths:
         args += ["--allow-path", p]

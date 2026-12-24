@@ -143,24 +143,6 @@ pub fn arc_between(arc: &Seg2, a: Vec2, b: Vec2) -> Option<Seg2> {
     else {
         return None;
     };
-<<<<<<< HEAD
-    let s0 = (a.y - center.y).det_atan2(a.x - center.x);
-    let s1 = (b.y - center.y).det_atan2(b.x - center.x);
-    let turn = std::f64::consts::TAU;
-    let mut sw = (s1 - s0).rem_euclid(turn);
-    if sweep < 0.0 {
-        sw -= turn;
-    }
-    // A cut that turned the arc round runs over the other side of the circle: its middle is
-    // opposite the arc's. A long arc cut much shorter keeps its middle on the arc's side, so the
-    // change in sweep alone is no test (an arc of TAU - 0.4 cut to 1.25 is right).
-    let middle_turn = (s0 + sw / 2.0) - (start + sweep / 2.0);
-    (sw.abs() > 1e-9 && sw.abs() < turn && middle_turn.det_cos() > 0.0).then_some(Seg2::Arc {
-        center,
-        radius,
-        start: s0,
-        sweep: sw,
-=======
     let turn = std::f64::consts::TAU;
     if !(center.x.is_finite()
         && center.y.is_finite()
@@ -208,7 +190,6 @@ pub fn arc_between(arc: &Seg2, a: Vec2, b: Vec2) -> Option<Seg2> {
         radius,
         start: s0,
         sweep: sign * span,
->>>>>>> nguyenhien
     })
 }
 
@@ -549,8 +530,6 @@ mod tests {
         let line = Seg2::Line { a, b };
         assert!(arc_between(&line, a, b).is_none());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn arc_between_keeps_asymmetric_sub_arcs_and_rejects_reversed_near_zero_cuts() {
@@ -690,5 +669,4 @@ mod tests {
             .is_none()
         );
     }
->>>>>>> nguyenhien
 }

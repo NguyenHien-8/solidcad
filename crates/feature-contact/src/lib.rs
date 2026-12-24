@@ -3,15 +3,11 @@
 //! A flat part has only faces square to one direction (caps, at any number of levels) and walls
 //! along it, flat or cylindrical, its outlines lines and arcs: a plate, a pin, a counterbored hole,
 //! a boss. Between two levels its section is the same, so it is a stack of layers, each a straight
-<<<<<<< HEAD
-//! prism. Two such parts along one direction share volume where two of their layers do: where their
-=======
 //! prism. A hole drilled across the direction (a cylinder or a cone, its axis square to it) leaves it
 //! one too: where the hole passes, a layer keeps the most there can be and the least there is, and
 //! against a part that is one prism, what it has between the levels the two share where the hole is a
 //! round one with rims square to its axis (a pin going into a hole drilled into an edge). Two such
 //! parts along one direction share volume where two of their layers do: where their
->>>>>>> nguyenhien
 //! thicknesses overlap and their outlines share area. So what a contact sweep asks (do they overlap,
 //! how far apart are they) is answered in one plane, without a mesh or an intersection of solids.
 //!
@@ -20,10 +16,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-<<<<<<< HEAD
-=======
 use cad_geom::axis_geom::{cone_radius_within, direction_in_plane, is_square_to, points_to_axis, span_along_axis, winding_turn};
->>>>>>> nguyenhien
 use cad_geom::det::DetMath;
 
 mod pair;
@@ -31,16 +24,11 @@ mod segments;
 
 pub use pair::{FlatPair, MetLayers};
 
-<<<<<<< HEAD
-use cad_values::{Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel::{Body, FaceSurface, face_surface, plane_section_regions};
-=======
 use std::f64::consts::TAU;
 use std::sync::{Arc, Mutex};
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use solidcraft_kernel::{Body, BoolOp, FaceSurface, face_surface, planar_regions_boolean, plane_section_regions};
->>>>>>> nguyenhien
 use solidcraft_math::prelude::*;
 
 use segments::{Boxed, clearance};
@@ -59,15 +47,12 @@ const MAX_LEVELS: usize = 64;
 /// Furthest coordinate, and largest radius, of an outline (mm): past it a double has too few digits
 /// left to tell where two segments meet ([`segments::MEET`]).
 const MAX_REACH: f64 = 1e6;
-<<<<<<< HEAD
-=======
 /// How finely the levels a layer is narrowed between are taken (mm): a part moved in its plane meets
 /// another between the same levels, but for the last digits. Parts this near the same levels keep them
 /// ([`FlatPair::keeps_levels`]).
 const NARROW_LEVELS: f64 = 1e-9;
 /// Most narrowings of one outline kept.
 const MAX_NARROWED: usize = 64;
->>>>>>> nguyenhien
 
 /// A flat part's outline in the body's own frame: its layers along the normal of `plane`, which is
 /// through the origin, from the bottom up. A straight prism is one layer.
@@ -77,11 +62,6 @@ pub struct Outline {
     /// How far its outlines reach from the origin in the plane, and its levels from the plane, put
     /// together: turning the plane by an angle moves no point of the part further than this times it.
     reach: f64,
-<<<<<<< HEAD
-}
-
-/// The part between two levels, the same section from one to the other.
-=======
     /// Its layers narrowed ([`Outline::narrowed`]): the layer, the levels in steps of
     /// [`NARROW_LEVELS`], and the layer narrowed between them (none where it is not).
     narrowed: Mutex<Vec<(usize, (i64, i64), Option<Arc<Layer>>)>>,
@@ -121,7 +101,6 @@ impl Outline {
 
 /// The part between two levels, the same section from one to the other.
 #[derive(Clone)]
->>>>>>> nguyenhien
 struct Layer {
     lo: f64,
     hi: f64,
@@ -129,8 +108,6 @@ struct Layer {
     regions: Vec<Region2>,
     /// Every segment of `regions`, with its box.
     segs: Vec<Boxed>,
-<<<<<<< HEAD
-=======
     /// Where holes pass through the layer across the direction, `regions` is the most there can be (as
     /// if they were not there) and this the least there is: the section less each hole's whole band,
     /// from side to side. `None`: the section is the same all the way through.
@@ -168,15 +145,11 @@ impl Across {
         let outer = Loop2::polygon(&[at(self.from, -wide), at(self.to, -wide), at(self.to, wide), at(self.from, wide)]);
         Region2 { outer, holes: Vec::new() }
     }
->>>>>>> nguyenhien
 }
 
 impl Layer {
     fn new(lo: f64, hi: f64, regions: Vec<Region2>) -> Self {
         let segs = regions.iter().flat_map(Region2::loops).flat_map(|l| &l.segs).map(|s| (*s, s.bounds())).collect();
-<<<<<<< HEAD
-        Self { lo, hi, regions, segs }
-=======
         Self { lo, hi, regions, segs, least: None, across: None }
     }
 
@@ -208,7 +181,6 @@ impl Layer {
     /// The least there is of the layer ([`Layer::least`]): the layer itself where no hole passes.
     fn least(&self) -> &Layer {
         self.least.as_deref().unwrap_or(self)
->>>>>>> nguyenhien
     }
 
     /// Whether the layer is of lines and arcs alone, near enough to the origin to be compared.
@@ -224,11 +196,7 @@ impl Layer {
             };
             kind && at(s.start()) && at(s.end())
         };
-<<<<<<< HEAD
-        near(self.lo) && near(self.hi) && self.segs.iter().all(usable)
-=======
         near(self.lo) && near(self.hi) && self.segs.iter().all(usable) && self.least.as_deref().is_none_or(Layer::is_usable)
->>>>>>> nguyenhien
     }
 }
 
@@ -252,12 +220,8 @@ pub fn outlines(body: &Body) -> Vec<Outline> {
         }
     }
     let mut read: Vec<Outline> = axes.into_iter().filter_map(|n| outline_along(body, &surfaces, n)).collect();
-<<<<<<< HEAD
-    read.sort_by_key(|o| o.layers.len());
-=======
     // Those that are the part all the way through before those with holes across them.
     read.sort_by_key(|o| (o.layers.iter().any(|l| l.least.is_some()), o.layers.len()));
->>>>>>> nguyenhien
     read
 }
 
@@ -294,15 +258,11 @@ fn traces(body: &Body, surfaces: &[FaceSurface], plane: &Plane) -> Option<Vec<Tr
         }
     }
     for (f, surface) in surfaces.iter().enumerate() {
-<<<<<<< HEAD
-        let FaceSurface::Cylinder { origin, radius, .. } = surface else { continue };
-=======
         let FaceSurface::Cylinder { origin, radius, axis } = surface else { continue };
         // (A hole across shows in no section that is taken.)
         if !parallel(axis.vec(), plane.normal()) {
             continue;
         }
->>>>>>> nguyenhien
         let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
         for (e, _) in topology.face_edge_loops(f)?.into_iter().flatten() {
             for p in ends(e as usize)? {
@@ -342,18 +302,6 @@ fn is_whole(layer: &Layer, level: f64, traces: &[Trace]) -> bool {
     })
 }
 
-<<<<<<< HEAD
-/// The outline along `n`, when every face is a cap or a wall along `n`. Only a cap begins or ends a
-/// wall, so the section half way between two levels with caps is the section all the way.
-fn outline_along(body: &Body, surfaces: &[FaceSurface], n: Vec3) -> Option<Outline> {
-    let plane = Plane::from_normal(Vec3::ZERO, n)?;
-    let mut levels = Vec::new();
-    for surface in surfaces {
-        match surface {
-            FaceSurface::Plane { normal, point } if parallel(normal.vec(), n) => levels.push(plane.height(*point)),
-            FaceSurface::Plane { normal, .. } if normal.vec().dot(n).abs() <= PARALLEL => {}
-            FaceSurface::Cylinder { axis, .. } if parallel(axis.vec(), n) => {}
-=======
 /// The outline along `n`, when every face is a cap, a wall along `n` or the wall of a hole across it.
 /// Only a cap begins or ends a wall, so a section between two levels with caps that no hole passes is
 /// the section all the way, as if the holes were not there.
@@ -366,7 +314,6 @@ fn outline_along(body: &Body, surfaces: &[FaceSurface], n: Vec3) -> Option<Outli
             FaceSurface::Plane { normal, .. } if is_square_to(normal.vec(), n, PARALLEL) => {}
             FaceSurface::Cylinder { axis, .. } if parallel(axis.vec(), n) => {}
             FaceSurface::Cylinder { axis, .. } | FaceSurface::Cone { axis, .. } if is_square_to(axis.vec(), n, PARALLEL) => across.push(f),
->>>>>>> nguyenhien
             _ => return None,
         }
     }
@@ -374,32 +321,13 @@ fn outline_along(body: &Body, surfaces: &[FaceSurface], n: Vec3) -> Option<Outli
     // is read to, and caps further apart than that, but too near to tell apart, leave the body unread:
     // a boss lost between them could be deeper than a touch.
     let same = 1e-9 * body.size().max(1.0);
-<<<<<<< HEAD
-    levels.sort_by(f64::total_cmp);
-    levels.dedup_by(|x, y| (*x - *y).abs() <= same.min(READ));
-=======
     let near = same.min(READ);
     levels.sort_by(f64::total_cmp);
     levels.dedup_by(|x, y| (*x - *y).abs() <= near);
->>>>>>> nguyenhien
     if levels.len() > MAX_LEVELS || levels.windows(2).any(|w| matches!(w, [lo, hi] if hi - lo <= same)) {
         return None;
     }
     let traces = traces(body, surfaces, &plane)?;
-<<<<<<< HEAD
-    let mut layers = Vec::new();
-    for pair in levels.windows(2) {
-        let [lo, hi] = *pair else { continue };
-        let middle = 0.5 * (lo + hi);
-        let regions = plane_section_regions(body, &plane.offset(middle), READ).ok()?;
-        let layer = Layer::new(lo, hi, regions);
-        if !layer.is_usable() || !is_whole(&layer, middle, &traces) {
-            return None;
-        }
-        // (Nothing between two levels: a body in lumps, one above the other.)
-        if !layer.segs.is_empty() {
-            layers.push(layer);
-=======
     let bands = if across.is_empty() { Vec::new() } else { hole_bands(body, surfaces, &across, &plane)? };
     // Which side of each hole's wall the material is on is asked first where there are fewer holes than
     // layers to read, as it was before: a boss among them then leaves the part unread at once. Where there
@@ -446,15 +374,11 @@ fn outline_along(body: &Body, surfaces: &[FaceSurface], n: Vec3) -> Option<Outli
             layers.push(layer);
         } else {
             layers.extend(holed(&layer, &passing, &cuts, same)?);
->>>>>>> nguyenhien
         }
     }
     let far = |x: f64, y: f64| x.abs().max(y.abs());
     let across = layers.iter().flat_map(|l| &l.segs).map(|(_, b)| far(b.min.x, b.max.x).det_hypot(far(b.min.y, b.max.y)));
     let reach = across.fold(0.0, f64::max) + levels.iter().fold(0.0, |most: f64, h| most.max(h.abs()));
-<<<<<<< HEAD
-    (!layers.is_empty()).then_some(Outline { plane, layers, reach })
-=======
     (!layers.is_empty()).then_some(Outline { plane, layers, reach, narrowed: Mutex::default() })
 }
 
@@ -644,7 +568,6 @@ fn holed(layer: &Layer, bands: &[&Band], levels: &[f64], same: f64) -> Option<Ve
         out.push(piece);
     }
     Some(out)
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]

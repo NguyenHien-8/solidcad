@@ -276,11 +276,7 @@ use crate::geom::global_solver::{ObjectZoneTol, SolutionRequested, SolverOperati
 use crate::geom::solution_array::{SolutionArray, SolutionObject, SolutionType};
 use crate::geom::tol::{approx_tol3d, are_same, within_contact_tol, zone_tol_3d_of_curve};
 use crate::intersect::point_class::{ClassGeometry, ClassObject};
-<<<<<<< HEAD
-use crate::kernel::Kernel;
-=======
 use crate::kernel::{Kernel, NodeEnds};
->>>>>>> nguyenhien
 use crate::math::det;
 use crate::math::{
     max2, min2, Point2, Point3, Vec3, BIG_DOUBLE, EFF_ZERO, EFF_ZERO_PARAM, EFF_ZERO_SQRT, PI,
@@ -644,13 +640,10 @@ const MATCHED_RAIL_OFF_EDGE: &str = "a rail made from the offset edge's own curv
      edge's interval does not span that interval, though the edge's ends were matched to its \
      settled vertices";
 
-<<<<<<< HEAD
-=======
 /// How many points of an edge, and of the curve offered as its offset, [`bends_the_other_way`]
 /// compares.
 const BEND_SAMPLES: usize = 24;
 
->>>>>>> nguyenhien
 /// A status upstream ignores (whatever it is, `SM_ERR_INVALID_INPUT` included), except
 /// the errors that cannot be ignored here: unported callees and undefined behaviour
 /// upstream ([`dangling`]).
@@ -920,8 +913,6 @@ pub trait OffsetExecutive<O> {
     fn refines_rounded_thread_corners(&self) -> bool {
         false
     }
-<<<<<<< HEAD
-=======
     /// Not upstream (tangency-labs/solidcraft#36673): whether an edge of a local operation ends
     /// on the kept edge of two faces that meet within [`BLUNT_EDGE_DEG`] of tangentially;
     /// `false` unless the adapter says so.
@@ -930,7 +921,6 @@ pub trait OffsetExecutive<O> {
     }
     /// Notes that an edge was ended so; nothing unless the adapter keeps it.
     fn note_blunt_end(&mut self) {}
->>>>>>> nguyenhien
     /// Not upstream: whether original edge use `original`'s edge keeps its geometry in a
     /// local operation (its faces and every face at its vertices keep their surfaces):
     /// its offsets keep their faces' own curves, not mated again; `false` unless the
@@ -1506,8 +1496,6 @@ fn edgeuse_normalized_evaluate<O>(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (solidcraft#36869): whether the curve `curves` (3D, and UV on each of
 /// `surfaces`) over `interval`, offered as the offset of the edge of `uses`, clearly bends the
 /// other way than that edge: at a point of it the two faces meet at a ridge where the edge has a
@@ -1623,7 +1611,6 @@ fn bends_the_other_way<O: ClassObject + Copy>(
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// `pEdgeuse->CreateUVTrimCurve(rdMaxDist, rpUVCurve, pdMaxDeviation = NULL,
 /// pOptDropCurveFail = NULL)`: the largest distance and the new UV curve (stored, not
 /// attached to the edge use: upstream's caller owns it).
@@ -4363,8 +4350,6 @@ fn line_trim_gap(k: &Kernel, surface: &Surface, c3: &Curve, uv: &Curve) -> Resul
     }))
 }
 
-<<<<<<< HEAD
-=======
 /// The largest angle in degrees between two faces' planes across a kept edge of a local operation
 /// at which the edge gives the end of a moved edge that runs up to it, as a tangent edge does
 /// (`end_on_kept_tangent_edge`; tangency-labs/solidcraft#36673). A crossing of two curves solved to
@@ -4372,7 +4357,6 @@ fn line_trim_gap(k: &Kernel, surface: &Surface, c3: &Curve, uv: &Curve) -> Resul
 /// 30. Moves were refused for it at angles up to 11 degrees.
 const BLUNT_EDGE_DEG: f64 = 30.0;
 
->>>>>>> nguyenhien
 impl OffsetGeometryCreation {
     /// `SmOffsetGeometryCreation(dOffsetDistance, dThisApproxTol3d)`: tangency
     /// tolerance 2 degrees, analytics made.
@@ -4700,10 +4684,6 @@ impl OffsetGeometryCreation {
             }
         } // end 2 coincident bounding curve checks
 
-<<<<<<< HEAD
-        // when vertex does not have 3 bounding edges or is part of a lamina edge
-        if bounding_edges.len() != 3 || brep.vertex_is_lamina(original_vertex)? {
-=======
         // when vertex does not have 3 bounding edges (not upstream, #33152: or 4 arcs of the
         // vertex's ball, which bound its cap as three do) or is part of a lamina edge
         let whole_ball = match bounding_edges.len() {
@@ -4721,7 +4701,6 @@ impl OffsetGeometryCreation {
             _ => true,
         };
         if whole_ball {
->>>>>>> nguyenhien
             let mut arc: Option<BSplineCurve> = None;
             let mut placement = Axis2Placement::IDENTITY;
             let vertex_point = brep.vertex_point(original_vertex)?;
@@ -4801,11 +4780,7 @@ impl OffsetGeometryCreation {
             };
             out.surface = Some(brep.insert_surface(Surface::from(sphere))?);
         } else {
-<<<<<<< HEAD
-            // 3 boundary curves none of which are lamina
-=======
             // 3 boundary curves (or 4 arcs of the vertex's ball, #33152) none of which are lamina
->>>>>>> nguyenhien
             // In this simple case we will assume that we are doing a constant radius
             // offset and that all of the edges are arcs of the same radius
             // (SM_CAST_PTR(SmBSplineCurve, curve), NER: a missing curve or a failed cast is
@@ -4989,18 +4964,12 @@ impl OffsetGeometryCreation {
                 out.trimming_curves
                     .push(brep.insert_curve(Curve::from(copy))?);
             }
-<<<<<<< HEAD
-        } // end given 3 boundary curves branch
-=======
         } // end given 3 boundary curves (or 4 arcs) branch
->>>>>>> nguyenhien
 
         // all done
         Ok(out)
     }
 
-<<<<<<< HEAD
-=======
     /// Whether every one of a vertex's bounding edges is an arc of the vertex's ball
     /// (#33152): a B-spline kind of curve that is an arc within `tolerance`, its centre at
     /// the vertex and its radius the offset distance, each within `tolerance`. Four such
@@ -5034,7 +5003,6 @@ impl OffsetGeometryCreation {
         Ok(true)
     }
 
->>>>>>> nguyenhien
     /// The "find the closest point to the plane" blocks of `VertexOffset`: of the
     /// intersections of the arc's circle with a plane, the one closest to the arc's
     /// midpoint; `SM_ERR` for three intersections (impossible) or when the closest is
@@ -6304,13 +6272,8 @@ impl OffsetGeometryCreation {
     }
 
     /// Not upstream (SCX catalogue 229, #34027): where the original vertex `vertex` of
-<<<<<<< HEAD
-    /// `base_edge` has one other edge whose two faces both keep their surfaces and meet
-    /// tangentially along it, the parameter on `curve` (the base edge's offset curve) of its
-=======
     /// `base_edge` has one other edge whose two faces both keep their surfaces and meet within
     /// `tan_tol_deg` of tangentially along it, the parameter on `curve` (the base edge's offset curve) of its
->>>>>>> nguyenhien
     /// crossing with that edge's curve, run on by the distance from the vertex to the farther
     /// end of `curve` past both ends: the crossing nearest the vertex, within that run.
     /// `None` without exactly one such edge, without a crossing, or where the crossing is off
@@ -6329,13 +6292,8 @@ impl OffsetGeometryCreation {
         vertex: O,
         base_edge: O,
         curve: O,
-<<<<<<< HEAD
-    ) -> Result<Option<f64>> {
-        let tan_tol_deg = self.tangency_tol_degrees();
-=======
         tan_tol_deg: f64,
     ) -> Result<Option<f64>> {
->>>>>>> nguyenhien
         let mut kept: Option<O> = None;
         for g in brep.vertex_edges(vertex)? {
             if g == base_edge {
@@ -6610,11 +6568,6 @@ impl OffsetGeometryCreation {
                         .edgeuse_ccw(other_base)?
                         .ok_or(dangling("edge use without CCW"))?;
                     if obccw != other_base {
-<<<<<<< HEAD
-                        let other_base_vertex = brep
-                            .edge_other_vertex(base_edge, base_vertex)?
-                            .ok_or(dangling("edge without other vertex"))?;
-=======
                         // (not upstream) where the two edge uses meet, the end being trimmed;
                         // upstream asks at the edge's other end, so whether a neighbour that
                         // runs on from the edge counted as one crossing it hung on which of
@@ -6622,7 +6575,6 @@ impl OffsetGeometryCreation {
                         let other_base_vertex = brep
                             .edgeuse_vertex(obccw)?
                             .ok_or(dangling("edge use without vertex"))?;
->>>>>>> nguyenhien
                         let other_base_edge = brep
                             .edgeuse_edge(other_base)?
                             .ok_or(dangling("edge use without edge"))?;
@@ -6684,16 +6636,10 @@ impl OffsetGeometryCreation {
                         .edgeuse_cw(other_base)?
                         .ok_or(dangling("edge use without CW"))?;
                     if obcw != other_base {
-<<<<<<< HEAD
-                        let other_base_vertex = brep
-                            .edge_other_vertex(base_edge, base_vertex)?
-                            .ok_or(dangling("edge without other vertex"))?;
-=======
                         // (not upstream) as above, where the two edge uses meet
                         let other_base_vertex = brep
                             .edgeuse_vertex(other_base)?
                             .ok_or(dangling("edge use without vertex"))?;
->>>>>>> nguyenhien
                         let other_base_edge = brep
                             .edgeuse_edge(other_base)?
                             .ok_or(dangling("edge use without edge"))?;
@@ -6862,20 +6808,13 @@ impl OffsetGeometryCreation {
             // off on a top turned 5 degrees over such a boss). The end is the curve's
             // crossing of that edge's curve, run on past its ends, which is transversal.
             if executive.is_local_operation() {
-<<<<<<< HEAD
-                if let Some(param) = self.end_on_kept_tangent_edge(
-=======
                 let mut on_kept = self.end_on_kept_tangent_edge(
->>>>>>> nguyenhien
                     k,
                     brep,
                     &*executive,
                     base_vertex,
                     base_edge,
                     curve_3d,
-<<<<<<< HEAD
-                )? {
-=======
                     tan_tol_deg,
                 )?;
                 // (tangency-labs/solidcraft#36673) two faces meeting at a very blunt edge (large
@@ -6905,7 +6844,6 @@ impl OffsetGeometryCreation {
                     }
                 }
                 if let Some(param) = on_kept {
->>>>>>> nguyenhien
                     if brep.edge_is_closed(base_edge)? {
                         // a closed edge's one vertex is both its ends: its curves are
                         // started there and kept whole (where they cannot all be, its ends
@@ -7876,8 +7814,6 @@ impl OffsetGeometryCreation {
         Ok(open.is_empty())
     }
 
-<<<<<<< HEAD
-=======
     /// (not upstream, solidcraft#36869) Whether `interval` of `curve`, one of the pieces `pieces`
     /// an intersection was found in, stops where the curve does and another of them goes on
     /// ("the same point" as in [`Self::goes_on_at_both_ends`]).
@@ -7914,7 +7850,6 @@ impl OffsetGeometryCreation {
         Ok(false)
     }
 
->>>>>>> nguyenhien
     /// (not upstream) Whether the piece of `curve_3d` between the trim points `ends` (of the
     /// base edge use's start vertex and of its end vertex) is the other of the two arcs they
     /// bound on a closed curve: going from the first to the second, it leaves the one and
@@ -9296,27 +9231,19 @@ impl OffsetGeometryCreation {
         // UV-space tangent intersections and when trimming both curves to `common_trim_interval`).
         let edge_tol = brep.edge_tolerance(edge)?;
         let ext_surface = surface_of(brep, ext_surf_h)?.clone_for_evaluation()?;
-<<<<<<< HEAD
-        let lifted = ext_surface
-            .lift_curve_matching_parameterization(
-=======
         // Not upstream (#33282): the fit broken at the edge's own ends, where the extension
         // starts and where an edge that ends on its face's side runs onto the surface's
         // extension: a span across either was fitted only to the fit's shortest span, up to
         // 1.2e-4 mm off there, and its end missed the vertex's offset.
         let lifted = ext_surface
             .lift_curve_matching_parameterization_breaking_at(
->>>>>>> nguyenhien
                 k,
                 &ext_domain,
                 &Curve::from(uv_curve_extended.clone()),
                 &ext_ivl,
                 thread_corner::rail_lift_tolerance(edge_tol, shifted_rail_tolerance),
                 false,
-<<<<<<< HEAD
-=======
                 &[ivl.min(), ivl.max()],
->>>>>>> nguyenhien
             )?
             .curve;
         let lifted_curve = lifted;
@@ -9711,14 +9638,10 @@ impl OffsetGeometryCreation {
     ///
     /// `SM_ERR_NULL_POINTER` for a null edge use or a missing UV curve; `SM_ERR`
     /// [`OffsetFailure::TangentBranchUncertified`] where tangent curved neighbours now cross
-<<<<<<< HEAD
-    /// without a proof of the retained intersection branch or a unique physical circle;
-=======
     /// without a proof of the retained intersection branch or a unique physical circle, or
     /// where the only curves that can be trimmed stop at a node short of the edge's end
     /// ([`Self::stops_where_another_goes_on`]) or bend the other way than the edge
     /// ([`bends_the_other_way`]);
->>>>>>> nguyenhien
     /// [`OffsetFailure::PeriodicBranchAmbiguous`] where multiple SSI branches claim
     /// the same periodic boundary event;
     /// when no intersection curve can be trimmed ([`OffsetFailure::TangentEndOffCurve`]
@@ -10014,11 +9937,8 @@ impl OffsetGeometryCreation {
 
         // Now see if we have an intersection curve that has proper trimming
         let mut off_curve: Option<SolidError> = None;
-<<<<<<< HEAD
-=======
         // (#36869) a curve was no candidate because it is on another branch, or half of one
         let mut other_branch = false;
->>>>>>> nguyenhien
         let mut min_dist = BIG_DOUBLE;
         // (not upstream) the chosen curve's trim points that no neighbour gave
         let mut min_dropped = usize::MAX;
@@ -10145,8 +10065,6 @@ impl OffsetGeometryCreation {
                 }
                 (my_trim, _) => my_trim,
             };
-<<<<<<< HEAD
-=======
             // (#36869) Where the ends at nodes are drawn so that branches crossing there can be
             // joined, nor is a piece that was not joined there and leaves an end of the edge
             // unreached (what closes the gap knows no branch), nor a curve that bends the other
@@ -10177,7 +10095,6 @@ impl OffsetGeometryCreation {
                 }
                 t => t,
             };
->>>>>>> nguyenhien
 
             // when intersection was successfully trimmed
             if let Some(TrimmedEdge {
@@ -10316,12 +10233,9 @@ impl OffsetGeometryCreation {
 
         // Error Exit - no XSectCurve found: no curve was cut at the edge's ends
         let Some((curve_3d_found, uv_curve1_found, uv_curve2_found)) = min_curve else {
-<<<<<<< HEAD
-=======
             if other_branch {
                 return Err(failed(OP_MATE, OffsetFailure::TangentBranchUncertified));
             }
->>>>>>> nguyenhien
             return Err(
                 off_curve.unwrap_or_else(|| failed(OP_MATE, OffsetFailure::ExtendedEdgeUntrimmed))
             );
@@ -14462,8 +14376,6 @@ mod tests {
         assert_eq!(e.cause(), Some(&built));
     }
 
-<<<<<<< HEAD
-=======
     /// A vertex's bounding arcs for [`a_vertex_of_four_arcs_gets_a_cap_trimmed_by_them`]:
     /// [`ArcCorner`] with the vertex a lamina one or not.
     struct RingCorner {
@@ -14616,7 +14528,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// No vertex is the caller's argument (`SM_ERR_NULL_POINTER`, as upstream's `NER`); a
     /// vertex whose three bounding curves are not all arcs (two arcs and a line: no shell
     /// either) gets no sphere (`SM_ERR`).
@@ -14732,11 +14643,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(e.offset_failure(), Some(&OffsetFailure::LocalFaceNotListed));
         assert_eq!(e.upstream_status(), Some(SM_ERR));
-<<<<<<< HEAD
-        assert_eq!(e.kind(), crate::error::ErrorKind::InvalidInput);
-=======
         assert_eq!(e.kind(), crate::error::ErrorKind::StageFailed);
         assert!(e.is_defect(), "{e}");
->>>>>>> nguyenhien
     }
 }

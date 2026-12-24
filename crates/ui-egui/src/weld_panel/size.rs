@@ -113,14 +113,9 @@ pub(super) fn size_rows<'a>(
     let (weld_type, face) = (state.weld_type, state.face);
     // the design's unit, as the boxes read their bare numbers (item 18)
     let unit: &'a str = if state.unit.0 == "mm" { tr!("ui.weld.mm") } else { state.unit.0.as_str() };
-<<<<<<< HEAD
-    // (h1 and h2, a face set on each half, have their boxes under Advanced)
-    let SizeValues { a, z, z1, z2, h, h1: _, h2: _, s, d, n, l, e, t, w } = &mut state.size;
-=======
     // (h1 and h2, a face set on each half, have their boxes under Advanced; o, a row of spots'
     // inset, has its own under the sketch)
     let SizeValues { a, z, z1, z2, h, h1: _, h2: _, s, d, n, l, e, t, w, o: _ } = &mut state.size;
->>>>>>> nguyenhien
     let mut boxes = [
         ("a", Some(a)),
         ("z", Some(z)),
@@ -406,12 +401,6 @@ pub(super) fn show(host: &mut impl ToolBody, state: &mut WeldPanelState, event: 
             WeldType::Edge => {
                 render(sink, [Field::hint("size_edge", "The bead covers both plate edges: its width comes from the plates.")]);
             }
-<<<<<<< HEAD
-            WeldType::Spot | WeldType::Seam => {}
-        }
-    });
-}
-=======
             WeldType::Spot => spot_row(sink, state),
             WeldType::Seam => {}
         }
@@ -431,4 +420,3 @@ fn spot_row(sink: &mut FieldsSink<'_>, state: &mut WeldPanelState) {
     };
     render(sink, [Field::text("row_inset", &inset, &mut state.size.o, ""), second]);
 }
->>>>>>> nguyenhien

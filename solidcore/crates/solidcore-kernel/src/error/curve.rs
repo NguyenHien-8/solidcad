@@ -846,11 +846,7 @@ impl CurveFailure {
     /// failure, the kind the status it replaced had ([`ErrorKind::Failed`],
     /// [`ErrorKind::Missing`], [`ErrorKind::InvalidInput`]), named per variant;
     /// [`ErrorKind::StageFailed`] for a stage that failed, reviewed or not, a defect;
-<<<<<<< HEAD
-    /// [`ErrorKind::PortInvariant`] for a piece outside its span, a port invariant broken;
-=======
     /// [`ErrorKind::StageFailed`] for a piece outside its span, a stage the kernel got wrong;
->>>>>>> nguyenhien
     /// [`ErrorKind::InvalidInput`] for a check of the caller's argument or curve,
     /// [`ErrorKind::Unsupported`] for what the routine does not do,
     /// [`ErrorKind::Degenerate`] for a curve, arc or offset with no extent to work on,
@@ -942,14 +938,9 @@ impl CurveFailure {
             | Self::StartsApart { .. }
             | Self::SubdivisionCap { .. } => ErrorKind::NotWithinTolerance,
             Self::Missing(_) => ErrorKind::Missing,
-<<<<<<< HEAD
-            Self::PieceOutsideSpan { .. } => ErrorKind::PortInvariant,
-            Self::StageFailed | Self::Defect { .. } => ErrorKind::StageFailed,
-=======
             Self::PieceOutsideSpan { .. } | Self::StageFailed | Self::Defect { .. } => {
                 ErrorKind::StageFailed
             }
->>>>>>> nguyenhien
             Self::TargetDidNotDrop => ErrorKind::NotFound,
         }
     }
@@ -1385,8 +1376,6 @@ mod tests {
     /// recorded with (#21871).
     #[test]
     fn curve_causes_have_their_class_whatever_their_status() {
-<<<<<<< HEAD
-=======
         crate::error::tests::assert_reviewed_class(&[(
             CurveFailure::PieceOutsideSpan {
                 a: 0.0,
@@ -1396,7 +1385,6 @@ mod tests {
             },
             ErrorKind::StageFailed,
         )]);
->>>>>>> nguyenhien
         crate::error::tests::assert_kind_of_cause(&[
             (CurveFailure::Failed("x"), ErrorKind::Failed),
             (CurveFailure::InfiniteTangent { t: 0.25 }, ErrorKind::Failed),
@@ -1555,8 +1543,6 @@ mod tests {
             assert_eq!(e.to_string(), text);
             assert_eq!(e.curve_failure(), Some(&refusal));
         }
-<<<<<<< HEAD
-=======
         // solidcore-side port failure, and it replaced no status either
         let piece = CurveFailure::PieceOutsideSpan {
             a: 0.0,
@@ -1570,7 +1556,6 @@ mod tests {
         assert!(!piece.replaces_upstream_status());
         assert!(e.is_defect() && !e.is_refusal());
         assert!(!e.is_port_failure());
->>>>>>> nguyenhien
     }
 
     /// The named causes keep the status of the phrase they replace, and `upstream_status`

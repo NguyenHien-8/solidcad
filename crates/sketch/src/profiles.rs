@@ -92,15 +92,12 @@ impl Profile {
         Some((self.complete_outer.clone()?, self.complete_holes.clone()?))
     }
 
-<<<<<<< HEAD
-=======
     /// The whole source curves of the outer loop alone, certified as in
     /// [`Self::whole_curve_boundaries`], whether or not the holes are whole.
     pub fn whole_outer_curves(&self) -> Option<&[String]> {
         self.complete_outer.as_deref()
     }
 
->>>>>>> nguyenhien
     /// Whether `p` is in the profile: what `region.contains(p)` answers, from the loops sampled
     /// once. A point clearly outside the outer loop's box ([`hull_box`]) is answered without
     /// sampling anything, so the profiles away from the cursor cost a box test.
@@ -4523,10 +4520,6 @@ mod tests {
     }
 
     fn text_into(sk: &mut Sketch, text: &str, at: Vec2, height: f64) {
-<<<<<<< HEAD
-        let source =
-            crate::LinkSource::Text { text: text.into(), at, height, angle: 0.0, font: None, style: Default::default(), exprs: Default::default() };
-=======
         let source = crate::LinkSource::Text {
             text: text.into(),
             at,
@@ -4537,7 +4530,6 @@ mod tests {
             style: Default::default(),
             exprs: Default::default(),
         };
->>>>>>> nguyenhien
         sk.add_link(crate::LinkKind::Text, source, &crate::text_geometry(text, at, height, 0.0).unwrap()).unwrap();
     }
 
@@ -5689,10 +5681,7 @@ mod tests {
             height: 10.0,
             angle: 0.0,
             font: None,
-<<<<<<< HEAD
-=======
             color: None,
->>>>>>> nguyenhien
             style: Default::default(),
             exprs: Default::default(),
         };

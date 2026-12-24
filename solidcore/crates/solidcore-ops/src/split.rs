@@ -23,10 +23,7 @@ use solidcore::geom::extent2d::Extent2d;
 use solidcore::geom::object::ObjectRef;
 use solidcore::geom::tol::approx_tol3d;
 use solidcore::kernel::Kernel;
-<<<<<<< HEAD
-=======
 use solidcore::query::api_queries::brep_is_closed_touching_solids;
->>>>>>> nguyenhien
 use solidcore::query::brep::BrepFaceServices;
 use solidcore::query::face::p1::calculate_bounding_box;
 use solidcore::surface::from_parameters::from_parameters;
@@ -382,17 +379,11 @@ fn slice(k: &mut Kernel, body: &Body, sheet: Brep) -> solidcore::Result<Result<O
 
 /// Both parts, `side` making each side's sheet (`true`: turned over, for the back). A body
 /// that is no manifold solid is [`Error::NotSolid`]; a side left empty is `None`, and with
-<<<<<<< HEAD
-/// `whole` so is a part that is no manifold solid: a slice with a sheet that only nicks a
-/// region behaves as a difference, leaving the sheet's piece as a slit in the body and a
-/// lamina on the other side, which is no cut.
-=======
 /// `whole` so is a part that is neither a manifold solid nor closed solids touching along
 /// edges or at vertices (as when a tool is tangent to a face of the body and pinches one side
 /// into two wedges sharing the tangent line): a slice with a sheet that only nicks a region
 /// behaves as a difference, leaving the sheet's piece as a slit in the body and a lamina on
 /// the other side, which is no cut.
->>>>>>> nguyenhien
 fn both_sides(
     k: &mut Kernel,
     body: &Body,
@@ -416,12 +407,8 @@ fn both_sides(
     let [Some(back), Some(front)] = parts else {
         return Ok(Ok(None));
     };
-<<<<<<< HEAD
-    if whole && !(is_manifold_solid(&back)? && is_manifold_solid(&front)?) {
-=======
     let closed = |b: &Brep| Ok(is_manifold_solid(b)? || brep_is_closed_touching_solids(b)?);
     if whole && !(closed(&back)? && closed(&front)?) {
->>>>>>> nguyenhien
         return Ok(Ok(None));
     }
     Ok(Ok(Some((back, front))))
@@ -429,13 +416,6 @@ fn both_sides(
 
 /// The manifold solid `body` cut in two by `tool`: the part behind the surface (its normal
 /// points away) and the part in front, each closed by the tool's piece inside the body and
-<<<<<<< HEAD
-/// each possibly several solids. A tool that closes on itself (a sphere, a whole torus) cuts
-/// the body into the part inside it and the part outside. An open tool that misses leaves both
-/// parts the whole body; a closed tool that misses leaves nothing inside it, so it gives `None`.
-/// `None` when a side is left empty, or when the tool ends inside the body: it only nicks it,
-/// and a part that is no manifold solid is no cut. `body` is unchanged.
-=======
 /// each possibly several solids (which may touch along an edge or at a vertex where the tool
 /// is tangent to a face of the body). A tool that closes on itself (a sphere, a whole torus)
 /// cuts the body into the part inside it and the part outside. An open tool that misses leaves
@@ -443,7 +423,6 @@ fn both_sides(
 /// `None`. `None` when a side is left empty, or when the tool ends inside the body: it only
 /// nicks it, and a part that is neither a manifold solid nor closed touching solids is no cut.
 /// `body` is unchanged.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// [`Error::NotSolid`] for a body that is no manifold solid; the kernel's errors (a tool it
@@ -577,8 +556,6 @@ pub fn split_body_by_sheet(
     Ok(r.map(|(b, f)| (Body::new(b), Body::new(f))))
 }
 
-<<<<<<< HEAD
-=======
 /// Why a face tool's side can't be continued ([`Reached::Refused`]).
 pub use solidcore::surface::reach::NotContinued;
 
@@ -761,6 +738,5 @@ pub fn face_tool(
     })?
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests;

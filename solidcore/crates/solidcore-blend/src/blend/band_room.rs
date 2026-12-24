@@ -419,19 +419,6 @@ impl EdgeBand {
                     upper = upper.min(hi);
                 }
             } else {
-<<<<<<< HEAD
-                let Some(base) = edge.curve.as_ref().and_then(b_spline_of) else {
-                    // no control points to bound it by: no room proved here
-                    return Ok([0.0, upper]);
-                };
-                let (mut above, mut below, mut least, mut behind) =
-                    (true, true, f64::INFINITY, true);
-                for cp in base.control_points()? {
-                    let w = if cp.w == NOW { 1.0 } else { cp.w };
-                    if !(w > 0.0 && w.is_finite()) || cp.z == NOZ {
-                        // no hull to bound it by: no room proved here
-                        return Ok([0.0, upper]);
-=======
                 // An edge with no hull to bound it by proves no room here, but the edges after
                 // it still bound the room from above (#35677).
                 let Some(base) = edge.curve.as_ref().and_then(b_spline_of) else {
@@ -448,7 +435,6 @@ impl EdgeBand {
                         // a weight that makes no hull
                         hull = false;
                         break;
->>>>>>> nguyenhien
                     }
                     // the point divided out: one rounding per component
                     let q = Point3::new(cp.x / w, cp.y / w, cp.z / w);
@@ -462,13 +448,10 @@ impl EdgeBand {
                     behind &= s.hi() <= 0.0;
                     least = least.min(s.lo());
                 }
-<<<<<<< HEAD
-=======
                 if !hull {
                     lower = 0.0;
                     continue;
                 }
->>>>>>> nguyenhien
                 if above || below || behind {
                     continue;
                 }
@@ -616,12 +599,8 @@ pub fn band_room(k: &Kernel, b: &mut Brep, e: EdgeId, stations: &[f64]) -> Resul
 /// # Errors
 /// [`SolidError::RoundRefused`] with [`RoundRefusal::RoomRunsOut`] (the station, and the
 /// room's lower end there as the largest radius proved to fit); [`SolidError::InvalidInput`]
-<<<<<<< HEAD
-/// for a station outside [0, 1] or a law that is not a B-spline radius; those of the room's
-=======
 /// for a station outside [0, 1], a law that is not a B-spline radius, or one whose weights
 /// are not positive or whose rounding bound overflows; those of the room's
->>>>>>> nguyenhien
 /// measure (not [`band_room`]'s refusals: an end that leans is not judged) and of the law's
 /// evaluation.
 pub fn law_fits_band(
@@ -638,13 +617,6 @@ pub fn law_fits_band(
         .law_curve()
         .ok_or_else(|| SolidError::invalid_input(OP, "the law is a B-spline radius"))?;
     // de Boor's evaluation of the radius (x) rounds within gamma_{2p+2} of its control radii
-<<<<<<< HEAD
-    let largest = curve
-        .control_points()?
-        .iter()
-        .fold(0.0_f64, |m, c| m.max(c.x.abs()));
-    let radius_error = gamma(2 * curve.degree()? + 2) * largest;
-=======
     let points = curve.control_points()?;
     let largest = points.iter().fold(0.0_f64, |m, c| m.max(c.x.abs()));
     let rounds = 2 * curve.degree()? + 2;
@@ -653,7 +625,6 @@ pub fn law_fits_band(
     } else {
         rational_radius_error(points, rounds)?
     };
->>>>>>> nguyenhien
     let Some(band) = EdgeBand::of(k, b, e)? else {
         return Ok(());
     };
@@ -685,8 +656,6 @@ pub fn law_fits_band(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// The rounding of a rational radius law's evaluation, `x_h / w` with each sum evaluated by
 /// de Boor's scheme within `gamma_rounds` of its control values (#35677): the numerator is
 /// off by at most `gamma max |x_h|`, the weight by `gamma max w`, and the quotient by those
@@ -720,7 +689,6 @@ fn rational_radius_error(points: &[crate::nurbs::math::CPoint], rounds: usize) -
     Ok(bound)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 #[path = "band_room_tests.rs"]
 mod tests;

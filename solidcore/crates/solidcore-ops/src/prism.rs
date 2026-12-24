@@ -62,8 +62,6 @@ pub const MAX_TOLERANCE: f64 = 1.0;
 /// The tolerance the planar extrusion closes and splits its loops with (mm).
 pub const EXTRUDE_TOLERANCE: f64 = 1e-7;
 
-<<<<<<< HEAD
-=======
 /// Circular buffer of a line-and-arc path, with round ends and joins. The exact elementary
 /// pieces come from the shared planar maths and are joined by the planar boolean.
 pub fn buffer_planar_path(segments: &[Seg2], radius: f64) -> Result<Vec<Region2>> {
@@ -325,7 +323,6 @@ fn subtract_planar_openings_in_region(
     Ok((material, skipped))
 }
 
->>>>>>> nguyenhien
 /// A call's own refusal, else its value, as a kernel call answers inside [`run`].
 struct Out<T>(std::result::Result<T, Error>);
 
@@ -914,8 +911,6 @@ pub fn extrude_planar_regions(
     )
 }
 
-<<<<<<< HEAD
-=======
 /// The solid of the kernel's `region` in `frame`'s coordinates between the levels `[lo, hi]`
 /// ([`extrude::extrude_region`]).
 ///
@@ -933,7 +928,6 @@ pub(crate) fn extrude_in_frame(
     made.0.map(Body::new)
 }
 
->>>>>>> nguyenhien
 /// A uniform prism along a plane's normal, as [`prism_section`] proves it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PrismSection {
@@ -1144,8 +1138,6 @@ pub fn region_extent_along(region: &Region2, d: Vec2, eps: f64) -> Option<(f64, 
     convert::region2(region).extent_along(convert::vec2(d), eps)
 }
 
-<<<<<<< HEAD
-=======
 /// How far `region` reaches behind the point `p` against the unit `d`: `d · p` less its least
 /// coordinate along `d` ([`region_extent_along`], within `eps`; [`kp::Region2::reach_behind`]).
 /// `None` where [`region_extent_along`] is, or for a `p` that is not finite.
@@ -1154,7 +1146,6 @@ pub fn region_reach_behind(region: &Region2, p: Vec2, d: Vec2, eps: f64) -> Opti
     convert::region2(region).reach_behind(convert::vec2(p), convert::vec2(d), eps)
 }
 
->>>>>>> nguyenhien
 /// Where a point lies against a planar region ([`region_place`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegionPlace {
@@ -1796,8 +1787,6 @@ pub fn plane_section_regions(body: &Body, plane: &Plane, tolerance: f64) -> Resu
 pub fn regions_overlap(a: &Region2, b: &Region2, eps: f64) -> Option<bool> {
     kp::regions_overlap(&convert::region2(a), &convert::region2(b), eps)
 }
-<<<<<<< HEAD
-=======
 
 /// For each box of `boxes`, the group it falls in: boxes that meet, directly or through others,
 /// share one group (a union-find over a sweep along x). Coincident boxes join the first of them
@@ -1885,4 +1874,3 @@ mod grouping_tests {
         assert_ne!(groups[50_001], groups[0]);
     }
 }
->>>>>>> nguyenhien

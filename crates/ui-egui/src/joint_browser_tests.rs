@@ -213,9 +213,6 @@ fn drivable_joints_exclude_rigid_suppressed_self_and_zero_dof_pairs() {
         j.limits = vec![Some((-1.0, 1.0)); limits];
         j
     };
-<<<<<<< HEAD
-    let link = |a: u64, b: u64| MotionLink { a, ia: 0, b, ib: 0, ratio: 1.0, offset: 0.0, coupling: None, lift: Vec::new(), carried_cam: false };
-=======
     let link = |a: u64, b: u64| MotionLink {
         a,
         ia: 0,
@@ -228,7 +225,6 @@ fn drivable_joints_exclude_rigid_suppressed_self_and_zero_dof_pairs() {
         carried_cam: false,
         offset_expr: None,
     };
->>>>>>> nguyenhien
     let pair = (ground.min(part), ground.max(part));
     let other_pair = (part.min(other), part.max(other));
     let dof = BTreeMap::from([(ground, 0), (part, 1), (other, 2)]);
@@ -2005,8 +2001,6 @@ fn weld_symbols_find_again_only_the_joints_a_change_touches() {
     assert!(crate::model_weld_symbols::tie_calls() <= calls + 2, "the undone weld alone is found again");
 }
 
-<<<<<<< HEAD
-=======
 /// A configuration row that turns a weld off leaves no symbol for it on the model, and turning it
 /// back on brings the symbol back where it was (#24180 W36).
 #[test]
@@ -2059,7 +2053,6 @@ fn a_weld_column_in_the_configurations_panel_has_boxes_and_can_be_removed() {
     assert!(configs.rows.iter().all(|row| row.cells.len() == 1), "its cells went with it");
 }
 
->>>>>>> nguyenhien
 /// Moving a symbol by `weld.symbol.place` asks the kernel for nothing: the joint is where it was.
 #[test]
 fn moving_a_weld_symbol_finds_no_joint_again() {

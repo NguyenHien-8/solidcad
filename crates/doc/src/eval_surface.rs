@@ -140,17 +140,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                 for g in std::iter::once(continuity.all).chain(continuity.edges.iter().map(|e| e.g)) {
                     kernel::built_by(g, kernel::Construction::Patch).map_err(kernel::KernelError::from)?;
                 }
-<<<<<<< HEAD
-                let spec = kernel::PatchSpec {
-                    continuity: continuity.all,
-                    edges: continuity.edges.iter().map(|e| (e.edge.0, e.g)).collect(),
-                    points: crate::plain(points),
-                    crown: *crown,
-                };
-                made.push(from_shown(doc, st, f, *shown_pick, |st| {
-                    let i = body_at(st, body, &crate::plain(edges))?;
-                    let b = st.bodies.get(i).ok_or_else(|| DocError::Invalid("body".into()))?;
-=======
                 made.push(from_shown(doc, st, f, *shown_pick, |st| {
                     let i = body_at(st, body, &crate::plain(edges))?;
                     let b = st.bodies.get(i).ok_or_else(|| DocError::Invalid("body".into()))?;
@@ -166,16 +155,11 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                         points: crate::plain(points),
                         crown: *crown,
                     };
->>>>>>> nguyenhien
                     // The loop's picks may also lie on the other surfaces (#23659): the kernel
                     // sews the ones they lie on to the named body for the fill.
                     let others = st.bodies.iter().enumerate().filter(|(k, o)| *k != i && o.body.is_surface()).map(|(_, o)| &o.body);
                     let bodies: Vec<&kernel::Body> = std::iter::once(&b.body).chain(others).collect();
-<<<<<<< HEAD
-                    Ok(kernel::patch_edges_across(&bodies, &crate::plain(edges), &spec)?)
-=======
                     Ok(kernel::patch_edges_across(&bodies, &edges, &spec)?)
->>>>>>> nguyenhien
                 })?);
             }
             if made.is_empty() {
@@ -364,11 +348,7 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             }
             warn_empty_cut(st, f, *operation, "a body", warning, |st| apply_traced(doc, st, f, tools, *operation, &resolved_targets))
         }
-<<<<<<< HEAD
-        FeatureKind::SurfaceFillet { a, b, radius, trim, extend } => {
-=======
         FeatureKind::SurfaceFillet { a, b, radius, trim, extend, section } => {
->>>>>>> nguyenhien
             let r = val(vals, radius, Kind::Length)?;
             if !(r.is_finite() && r > 0.0) {
                 return Err(DocError::Invalid("Surface Fillet: the radius must be positive".into()));
@@ -376,10 +356,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             // As Fillet builds it, so the round's face is named after the two faces it replaces.
             // Where a seam turns at a sharp edge of one surface, the rounds run on and meet in a
             // mitre, which carries that edge on through them: the edge is not rounded.
-<<<<<<< HEAD
-            let round =
-                |body: &kernel::Body, seams: &[Vec<Vec3>]| Ok(kernel::fillet_removing(body, &seams.concat(), r, kernel::FilletTurn::Mitre)?.0);
-=======
             // A chord or curvature-continuous round is Fillet's own of that type.
             let section = *section;
             let round = |body: &kernel::Body, seams: &[Vec<Vec3>]| -> Result<kernel::Body> {
@@ -390,7 +366,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                     crate::SurfaceFilletType::Curvature => kernel::fillet_g2(body, &edges, r)?,
                 })
             };
->>>>>>> nguyenhien
             round_seam(doc, st, f, [a, b], *trim, *extend, &round)
         }
         FeatureKind::SurfaceChamfer { a, b, distance, distance2, angle, flip, trim, extend } => {
@@ -407,9 +382,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             };
             round_seam(doc, st, f, [a, b], *trim, *extend, &bevel)
         }
-<<<<<<< HEAD
-        FeatureKind::SurfaceTrim { body, plane, tool, tool_body, keep, keep_more, curves, with, keep_with, stitch, extend } => {
-=======
         FeatureKind::SurfaceTrim {
             body,
             plane,
@@ -425,14 +397,11 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             stitch,
             extend,
         } => {
->>>>>>> nguyenhien
             let i = st.bodies.iter().position(|b| &b.name == body).ok_or_else(|| DocError::Unknown(format!("body `{body}`")))?;
             let Some(mb) = st.bodies.get(i).cloned() else { return Err(DocError::Invalid("body".into())) };
             let picks: Vec<Vec3> = std::iter::once(keep.0).chain(keep_more.iter().map(|p| p.0)).collect();
             let keeps = if keep_more.is_empty() { kernel::TrimKeep::Side(keep.0) } else { kernel::TrimKeep::Regions(&picks) };
             if let Some(other) = with {
-<<<<<<< HEAD
-=======
                 if !with_more.is_empty() {
                     let picks_with: Vec<Vec<Vec3>> =
                         std::iter::once(crate::plain(keep_with)).chain(keep_with_more.iter().map(|k| crate::plain(k))).collect();
@@ -443,7 +412,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                         .collect();
                     return several_trim(doc, st, i, &picks, &others, *stitch, *extend);
                 }
->>>>>>> nguyenhien
                 return mutual_trim(doc, st, i, other, keeps, &crate::plain(keep_with), *stitch, *extend);
             }
             // A tool face, a cutting sheet and curves are read where they are shown from this
@@ -603,13 +571,7 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                     let (out, notes) = kernel::extend_surface_noted(sheet, &edges, &at(kernel::ExtendLimit::Distance(d)))?;
                     // Never silent: an edge whose distance is met at its side's middle only, an
                     // extension that could not be checked for running back through its face.
-<<<<<<< HEAD
-                    for said in notes.iter().filter_map(|n| middle_only(n, d).or_else(|| self_crossing_unchecked(n))) {
-                        super::append_warning(warning, said);
-                    }
-=======
                     say_distance_notes(&notes, d, &f.name, warning);
->>>>>>> nguyenhien
                     (out, notes)
                 }
                 Some(crate::ExtendTo::Bounds) => (kernel::extend_surface(sheet, &edges, &at(kernel::ExtendLimit::Bounds))?, Vec::new()),
@@ -732,21 +694,11 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             let ss = sketch_in_feature_frame(doc, super::require_sketch(doc, st, sketch.0, "sketch")?, f.component)?;
             // Two curves are the two sides of a bridge. Three or four run round a loop: the Coons
             // patch of the loop, which lies in the sketch's plane with them, so every order holds.
-<<<<<<< HEAD
-            let body = if curves.len() >= 3 {
-                if *crown != 0.0 {
-                    return Err(DocError::Invalid(
-                        "not supported yet: crown on a patch through three or four curves (it is the flat patch of its sides)".into(),
-                    ));
-                }
-                loop_patch(&ss, curves)?
-=======
             // A crown raises its middle as Patch's crown raises a fitted patch's, on the same edges
             // and flat along them, so every order still holds (#34060).
             let body = if curves.len() >= 3 {
                 let flat = loop_patch(&ss, curves)?;
                 if *crown == 0.0 { flat } else { kernel::crown_loop_sheet(&flat, *crown)? }
->>>>>>> nguyenhien
             } else {
                 let boundaries = boundary_frames(&ss, curves, orders, *samples)?;
                 kernel::boundary_patch(&boundaries, *crown, *samples)?
@@ -764,13 +716,8 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             if !matches!(operation, crate::Operation::NewBody | crate::Operation::Join) {
                 return Err(DocError::Invalid("a boundary surface is a new body or joins the body of its edges".into()));
             }
-<<<<<<< HEAD
-            let us = network_sources(doc, vals, st, f, u, "U")?;
-            let vs = network_sources(doc, vals, st, f, v, "V")?;
-=======
             let us = network_sources(doc, vals, st, f, u, ("U", 0))?;
             let vs = network_sources(doc, vals, st, f, v, ("V", u.iter().map(|c| c.edges.len()).sum()))?;
->>>>>>> nguyenhien
             let made = kernel::boundary_surface(&network_curves(&us), &network_curves(&vs))?;
             if *operation == crate::Operation::Join {
                 // Into the body of the first curve picked on a body's edges.
@@ -1190,25 +1137,18 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             crown,
             rails,
             rail_fit,
-<<<<<<< HEAD
-=======
             centerline,
->>>>>>> nguyenhien
             faced,
             stays_surface,
             connectors,
             leave,
             sampled_ends,
             sampled_sections,
-<<<<<<< HEAD
-        } => {
-=======
             rails_leaning,
             measured_spacing,
         } => {
             // How its sections are spaced (#33625): a loft saved before keeps the spacing it had.
             let homogeneous_spacing = !*measured_spacing;
->>>>>>> nguyenhien
             use kernel::Continuity::{G0, G1};
             let in_space = sections.iter().any(|s| section_in_space(st, s));
             let sketch_only = sections.iter().all(|s| s.body.is_none());
@@ -1238,8 +1178,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                     ));
                 }
             }
-<<<<<<< HEAD
-=======
             // A centerline (#7754): the walls of the solid loft along it, without its two ends.
             if let Some(line) = centerline {
                 // The command refuses these together, so only a file edited by hand holds both:
@@ -1251,7 +1189,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                 }
                 return surface_loft_along_centerline(doc, st, f, sections, line, planar, rails, *continuity, *stays_surface, homogeneous_spacing);
             }
->>>>>>> nguyenhien
             let plain = planar && *continuity == [G0, G0];
             // Ends above g0 through planar sketch sections are square to the sections' planes,
             // exactly, as a solid loft's (#20545); designs saved before keep their sampled ends.
@@ -1261,24 +1198,15 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                 let mut secs = Vec::with_capacity(sections.len());
                 let mut sketches = Vec::with_capacity(sections.len());
                 let mut joins = Vec::with_capacity(sections.len());
-<<<<<<< HEAD
-                for sec in sections {
-                    let (ss, chain) = planar_loft_section(doc, loft_section_sketch(doc, st, sec)?, f, sec)?;
-=======
                 for (i, sec) in sections.iter().enumerate() {
                     let raw = loft_section_sketch(doc, st, sec)?;
                     let (ss, chain) = planar_loft_section(doc, raw, f, sec).map_err(|e| in_loft_section(e, i, raw))?;
->>>>>>> nguyenhien
                     joins.push(section_joins(&ss, &chain));
                     secs.push((ss.plane, chain));
                     sketches.push(ss);
                 }
                 if secs.iter().all(|(_, chain)| kernel::loft_section_spans_plane(chain)) {
-<<<<<<< HEAD
-                    let body = kernel::loft_sheet_square_ends(&secs, &joins, *faced, *continuity, *crown)?;
-=======
                     let body = kernel::loft_sheet_square_ends(&secs, &joins, *faced, *continuity, *crown, homogeneous_spacing)?;
->>>>>>> nguyenhien
                     let loops: Vec<cad_values::Loop2> = secs.iter().map(|(_, c)| cad_values::Loop2 { segs: c.clone() }).collect();
                     let traced =
                         crate::lineage::SectionRoles { sections: sketches.iter().zip(&loops).map(|(s, lp)| (s, vec![lp])).collect() }.tool(body);
@@ -1320,21 +1248,12 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                 // The loft through the sections' own curves.
                 let made = (|| -> Result<_> {
                     let rails = crate::eval::rail_polylines(doc, st, rails, f.component, start)?;
-<<<<<<< HEAD
-                    let fit = crate::eval::kernel_rail_fit(*rail_fit);
-                    // The pieces of one drawn curve are one curve for the loft (#17014).
-                    Ok(if *faced {
-                        kernel::loft_sheet_space_with_rails_joined(&secs, &joins, &rails, fit)?
-                    } else {
-                        kernel::loft_sheet_space_with_rails_legacy_sides(&secs, &joins, &rails, fit)?
-=======
                     let fit = crate::eval::loft_rail_fit(*rail_fit, *rails_leaning, rails.len());
                     // The pieces of one drawn curve are one curve for the loft (#17014).
                     Ok(if *faced {
                         kernel::loft_sheet_space_with_rails_joined(&secs, &joins, &rails, fit, homogeneous_spacing)?
                     } else {
                         kernel::loft_sheet_space_with_rails_legacy_sides(&secs, &joins, &rails, fit, homogeneous_spacing)?
->>>>>>> nguyenhien
                     })
                 })();
                 let body = match made {
@@ -1370,14 +1289,9 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             let mut secs = Vec::with_capacity(sections.len());
             let mut sketches = Vec::with_capacity(sections.len());
             let mut joins = Vec::with_capacity(sections.len());
-<<<<<<< HEAD
-            for sec in sections {
-                let (ss, chain) = planar_loft_section(doc, loft_section_sketch(doc, st, sec)?, f, sec)?;
-=======
             for (i, sec) in sections.iter().enumerate() {
                 let raw = loft_section_sketch(doc, st, sec)?;
                 let (ss, chain) = planar_loft_section(doc, raw, f, sec).map_err(|e| in_loft_section(e, i, raw))?;
->>>>>>> nguyenhien
                 joins.push(section_joins(&ss, &chain));
                 secs.push((ss.plane, chain));
                 sketches.push(ss);
@@ -1401,17 +1315,10 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                     let start = secs.first().and_then(|(p, c)| c.first().map(|seg| p.to_world(seg.start()))).unwrap_or_default();
                     crate::eval::rail_polylines(doc, st, rails, f.component, start)?
                 };
-<<<<<<< HEAD
-                let fit = crate::eval::kernel_rail_fit(*rail_fit);
-                let shaped: Vec<super::loft_shape::ShapeSection> =
-                    sketches.iter().zip(&secs).map(|(ss, (_, chain))| super::loft_shape::ShapeSection { ss, segs: chain.as_slice() }).collect();
-                let shape = super::loft_shape::kernel_shape(connectors, leave, &shaped)?;
-=======
                 let fit = crate::eval::loft_rail_fit(*rail_fit, *rails_leaning, rails.len());
                 let shaped: Vec<super::loft_shape::ShapeSection> =
                     sketches.iter().zip(&secs).map(|(ss, (_, chain))| super::loft_shape::ShapeSection { ss, segs: chain.as_slice() }).collect();
                 let shape = kernel::LoftShape { homogeneous_spacing, ..super::loft_shape::kernel_shape(connectors, leave, &shaped)? };
->>>>>>> nguyenhien
                 // The pieces of one drawn curve are one curve for the loft (#17014); with `faced`
                 // off, each wall along its skinned surface's normal, as designs saved before it.
                 kernel::loft_sheet_shaped(&secs, &joins, &rails, fit, *faced, &shape)?
@@ -1567,21 +1474,12 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
             stays_a_surface(st, *stays_surface);
             Ok(())
         }
-<<<<<<< HEAD
-        FeatureKind::SurfaceUntrim { face, holes, outer, in_place, shown_pick } => {
-=======
         FeatureKind::SurfaceUntrim { face, holes, outer, full, in_place, shown_pick } => {
->>>>>>> nguyenhien
             let i = st.bodies.iter().position(|b| b.name == face.body).ok_or_else(|| DocError::Unknown(format!("body `{}`", face.body)))?;
             let Some(mb) = st.bodies.get(i).cloned() else { return Err(DocError::Invalid("body".into())) };
             let hole_points = holes.as_ref().map(|points| crate::plain(points));
             // A surface body's face is untrimmed where it is when asked; a solid's is copied out.
             let replace = *in_place && mb.body.is_surface();
-<<<<<<< HEAD
-            let build = |mb: &ModelBody| -> Result<Traced> {
-                let fi = crate::appearance::face_index_at(mb, face.point.0)
-                    .ok_or_else(|| DocError::Invalid(format!("Untrim: no face of {} at {}", mb.name, face.point.0)))?;
-=======
             // Full on a face that isn't held as a cylinder, cone, sphere or torus restores its span:
             // said so (#34053).
             let span_only = std::cell::Cell::new(false);
@@ -1596,20 +1494,15 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                         matches!(kernel::face_surface(&mb.body, fi), Some(S::Cylinder { .. } | S::Cone { .. } | S::Sphere { .. } | S::Torus { .. }));
                     span_only.set(!analytic || kernel::face_label(&mb.body, fi) == kernel::FaceLabel::Spline);
                 }
->>>>>>> nguyenhien
                 let which = match &hole_points {
                     None => kernel::UntrimHoles::All,
                     Some(points) => kernel::UntrimHoles::At(points),
                 };
-<<<<<<< HEAD
-                Ok(mb.traced().then(kernel::untrim(&mb.body, fi, which, *outer, replace)?))
-=======
                 let outer = match (*outer, *full) {
                     (true, true) => kernel::UntrimOuter::Full,
                     (o, _) => o.into(),
                 };
                 Ok(mb.traced().then(kernel::untrim(&mb.body, fi, which, outer, replace)?))
->>>>>>> nguyenhien
             };
             // The body kept stays in its own frame; a new one is made in this feature's.
             let made = if replace {
@@ -1627,8 +1520,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                 let name = new_name(st, f, 0);
                 st.bodies.push(ModelBody::traced_new(name, made, f.id));
             }
-<<<<<<< HEAD
-=======
             if span_only.get() {
                 append_warning(
                     warning,
@@ -1636,7 +1527,6 @@ pub(super) fn eval(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
                         .to_string(),
                 );
             }
->>>>>>> nguyenhien
             Ok(())
         }
         _ => Err(DocError::Invalid("not a surface feature".into())),
@@ -1936,8 +1826,6 @@ enum NetSource {
     Point(Vec3),
 }
 
-<<<<<<< HEAD
-=======
 /// The bodies a patch's picked edges are looked for on: the body named or picked (`first`), then
 /// the other surfaces, which its loop may run over (#23659).
 fn patch_pick_bodies(st: &ModelState, first: usize) -> Vec<&ModelBody> {
@@ -1996,43 +1884,30 @@ pub fn surface_edge_names(doc: &Document, st: &ModelState, component: u64, kind:
     if names.iter().all(String::is_empty) { Vec::new() } else { names }
 }
 
->>>>>>> nguyenhien
 /// A network curve resolved: its label, its source, its continuity and its tangent strength.
 type Resolved = (String, NetSource, kernel::Continuity, f64);
 
 /// The curves of one direction of a network, resolved: each one sketch chain, 3D sketch chain,
 /// edge chain or point, labelled `U1`, `U2`, … (with `dir` "U") for messages, with its
-<<<<<<< HEAD
-/// continuity and its tangent strength (1 where none is given).
-=======
 /// continuity and its tangent strength (1 where none is given). `first_name` is where the names
 /// of this direction's picked edges begin in the feature's edge names ([`surface_edge_names`]).
->>>>>>> nguyenhien
 fn network_sources(
     doc: &Document,
     vals: &BTreeMap<String, Value>,
     st: &ModelState,
     f: &Feature,
     list: &[crate::NetworkCurve],
-<<<<<<< HEAD
-    dir: &str,
-=======
     (dir, first_name): (&str, usize),
->>>>>>> nguyenhien
 ) -> Result<Vec<Resolved>> {
     if list.len() > MAX_NETWORK_CURVES {
         return Err(DocError::Invalid(format!("at most {MAX_NETWORK_CURVES} curves each way")));
     }
     let mut out = Vec::with_capacity(list.len());
-<<<<<<< HEAD
-    for (k, c) in list.iter().enumerate() {
-=======
     let mut next_name = first_name;
     for (k, c) in list.iter().enumerate() {
         let names = f.edge_names.get(next_name..).unwrap_or_default();
         let names = names.get(..c.edges.len().min(names.len())).unwrap_or_default();
         next_name += c.edges.len();
->>>>>>> nguyenhien
         let label = format!("{dir}{}", k + 1);
         let given = [c.sketch.is_some() || !c.curves.is_empty(), c.body.is_some() || !c.edges.is_empty(), c.point.is_some()];
         if given.iter().filter(|g| **g).count() != 1 {
@@ -2045,11 +1920,7 @@ fn network_sources(
                 return Err(DocError::Invalid(format!("{label} needs points on the edges of {name}")));
             }
             let b = st.body(name).ok_or_else(|| DocError::Unknown(format!("body `{name}`")))?;
-<<<<<<< HEAD
-            NetSource::Edges(b.body.clone(), crate::plain(&c.edges))
-=======
             NetSource::Edges(b.body.clone(), followed(&[b], names, &c.edges))
->>>>>>> nguyenhien
         } else {
             let sk = c.sketch.ok_or_else(|| DocError::Invalid(format!("{label} needs the sketch its curves are in")))?;
             if c.curves.is_empty() || c.curves.len() > MAX_CHAIN_CURVES {
@@ -2277,10 +2148,6 @@ fn round_the_seam(sewn: &Traced, round: SeamBlend<'_>) -> Result<Traced> {
     }
     let rounded = match round(&sewn.body, &picks) {
         Ok(rounded) => rounded,
-<<<<<<< HEAD
-        Err(together) if picks.len() > 1 && does_not_fit(&together) => return Err(seam_that_does_not_fit(&sewn.body, round, &picks, together)),
-        Err(e) => return Err(e),
-=======
         Err(e) if stopped(&e) => return Err(e),
         Err(e) => {
             // The code of the blend as it is, before the try below fails with its own.
@@ -2308,15 +2175,12 @@ fn round_the_seam(sewn: &Traced, round: SeamBlend<'_>) -> Result<Traced> {
                 e => e,
             });
         }
->>>>>>> nguyenhien
     };
     // The round blends an edge this feature made (the seam), so the sewn body is a stage of the
     // feature: its faces and edges are named first, and the round is named after the faces beside it.
     Ok(sewn.then(rounded.with_preserved_planar_sources(&sewn.body)?))
 }
 
-<<<<<<< HEAD
-=======
 /// The blend `round` of `picks` on `sewn` where a seam ends partway along an edge of one of the
 /// surfaces (a wall standing on a larger floor, #32433), which the blend refuses as it is: the
 /// faces that run on past the seam's ends split there and set aside, the rest blended, and the
@@ -2329,7 +2193,6 @@ fn with_seam_ends_apart(sewn: &kernel::Body, round: SeamBlend<'_>, picks: &[Vec<
     Ok(Some(kernel::seam_ends_rejoined(&apart, &blended)?))
 }
 
->>>>>>> nguyenhien
 /// Whether `e` says a blend does not build (too large, or failed in the kernel), as opposed to a
 /// bad parameter, a cancelled evaluation or anything else, which no seam is to blame for.
 fn does_not_fit(e: &DocError) -> bool {
@@ -2438,8 +2301,6 @@ fn one_reference_along_each_seam(sewn: &kernel::Body, seams: &[Vec<Vec3>], flip:
 /// rounded as between two surfaces. The solid is not changed. With `trim` both or first (alike
 /// for this pair: the solid is never cut) the surface's body is the cut-back surface sewn to every
 /// round; with `none` the surface is as it was and each round alone is a new surface body.
-<<<<<<< HEAD
-=======
 ///
 /// Where that face alone does not build (the seam runs on across an edge of the face onto
 /// others), every face of the solid the seam runs across is taken instead
@@ -2447,7 +2308,6 @@ fn one_reference_along_each_seam(sewn: &kernel::Body, seams: &[Vec<Vec3>], flip:
 /// and the round runs across them as it does across a surface's faces, meeting in a mitre where
 /// the seam turns at a sharp edge of the solid. What builds from the one face is never changed.
 /// Where the surface or the faces run on past the other, the round ends partway along the seam.
->>>>>>> nguyenhien
 fn round_to_solid_face(
     doc: &Document,
     st: &mut ModelState,
@@ -2477,24 +2337,6 @@ fn round_to_solid_face(
         kernel::copy_faces(&solid_shown.body, &[solid.point.0])?
     };
     let face = Traced::step(face, &[&solid_shown]);
-<<<<<<< HEAD
-    let (ts, tf) = kernel::mutual_trim(&sb.body, &face.body, kernel::TrimKeep::Side(sheet.point.0), kernel::TrimKeep::Side(solid.point.0), extend)?;
-    let (ts, tf) = (Traced::step(ts, &[&sb.traced()]), Traced::step(tf, &[&face]));
-    // Sewn along whole edges, every cut edge is sewn to the other's along all its length. A
-    // surface narrower or wider than the face leaves part of the longer cut edge free (the
-    // stitch split it where the other's ends lie), where the round would have to end partway
-    // along an edge; no seam at all is two that don't meet.
-    let sewn = kernel::stitch(&[&ts.body, &tf.body], 0.0)?;
-    if kernel::sewn_seams(&sewn)?.is_empty() || !kernel::sewn_along_whole_edges(&sewn)? {
-        return Err(DocError::Invalid(format!(
-            "Surface Fillet and Chamfer: `{}` doesn't meet the face of `{}` along whole edges: the surface must reach across the face \
-             where they meet, each cut ending where the face's does (trim the surface to the face first; a surface narrower or wider than the face is not supported yet)",
-            sheet.body, solid.body
-        )));
-    }
-    let sewn = Traced::step(sewn, &[&ts, &tf]);
-    let rounded = round_the_seam(&sewn, round)?;
-=======
     let one_face = match round_to_faces(st, f, i, &sb, sheet, solid, &face, trim, extend, false, round) {
         Ok(true) => return Ok(()),
         Ok(false) => None,
@@ -2579,29 +2421,18 @@ fn round_to_faces(
         Err(e) if whole || stopped(&e) => return Err(e),
         Err(_) => return Err(refused(", and its round can't end partway along the seam there")),
     };
->>>>>>> nguyenhien
     let (piece, blends) = kernel::rounded_parts(&rounded.body, sheet.point.0, solid.point.0)?;
     let piece = rounded.then(piece);
     if trim == FilletTrim::None {
         push_rounds(st, f, &rounded, blends);
-<<<<<<< HEAD
-        return Ok(());
-=======
         return Ok(true);
->>>>>>> nguyenhien
     }
     let blends: Vec<Traced> = blends.into_iter().map(|b| rounded.then(b)).collect();
     let joined = sewn_to_rounds(&piece, &blends)?;
     if let Some(slot) = st.bodies.get_mut(i) {
-<<<<<<< HEAD
-        *slot = ModelBody::traced_new(sb.name, joined, sb.feature);
-    }
-    Ok(())
-=======
         *slot = ModelBody::traced_new(sb.name.clone(), joined, sb.feature);
     }
     Ok(true)
->>>>>>> nguyenhien
 }
 
 /// Mutual Trim: the body at `i` and `other` trimmed by each other (each keeping its picks), the
@@ -2672,8 +2503,6 @@ fn mutual_trim(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// What a mutual trim keeps of a surface, by its points: the side of one, the regions of several.
 fn keep_of(picks: &[Vec3]) -> kernel::TrimKeep<'_> {
     match picks {
@@ -2821,7 +2650,6 @@ fn all_joined(trimmed: &[Traced]) -> Result<bool> {
     Ok(reached.iter().all(|r| *r))
 }
 
->>>>>>> nguyenhien
 /// Builds a new sheet from the model its picks were made in: with `shown_pick`, the bodies where
 /// they are shown from `f`'s component, where the new sheet is kept, as a blend's are (#31349);
 /// else each where it is modelled.
@@ -2962,9 +2790,6 @@ pub(super) fn loft_section_sketch<'a>(doc: &Document, st: &'a ModelState, sec: &
 }
 
 fn loft_section_chain_error() -> DocError {
-<<<<<<< HEAD
-    DocError::Invalid("each loft section must be one chain: one profile without holes, or curves meeting end to end".into())
-=======
     DocError::Invalid("its curves do not form one chain: pick one profile, or curves that meet end to end".into())
 }
 
@@ -2975,7 +2800,6 @@ pub(super) fn in_loft_section(e: DocError, i: usize, ss: &SolvedSketch) -> DocEr
         DocError::Invalid(why) => DocError::Invalid(format!("loft section {} (sketch `{}`): {why}", i.saturating_add(1), ss.name)),
         e => e,
     }
->>>>>>> nguyenhien
 }
 
 /// Which pieces of a section's chain come from the same drawn sketch curve as the piece before
@@ -3010,12 +2834,6 @@ pub(super) fn planar_loft_section_in(doc: &Document, raw: &SolvedSketch, compone
         (p, _) => p.as_ref(),
     };
     let mut chains = sheet_chains(&ss, profiles, &sec.curves)?.into_iter();
-<<<<<<< HEAD
-    let (Some(chain), None) = (chains.next(), chains.next()) else { return Err(loft_section_chain_error()) };
-    Ok((ss, chain))
-}
-
-=======
     let (Some(chain), None) = (chains.next(), chains.next()) else {
         // One profile and nothing else is more than one chain only by its holes.
         if let (Some(sel), true) = (profiles, sec.curves.is_empty())
@@ -3089,21 +2907,13 @@ fn stopped(e: &DocError) -> bool {
         || crate::progress::cancelled()
 }
 
->>>>>>> nguyenhien
 /// Why a Surface Loft through 3D sketch sections without guide rails is blended after all, as
 /// its warning says it, from the error `e` of the loft through the sections' own curves (#32055).
 /// Main blended every such loft, so any refusal of the exact loft falls back to the blend; work
 /// that was stopped (a cancel, out of fuel) is no answer about the sections and is passed on.
 fn space_loft_blend_note(e: DocError) -> Result<String> {
-<<<<<<< HEAD
-    let cancelled = kernel::stop_token().is_some_and(|token| token.is_cancelled()) || kernel::watch::cancelled() || crate::progress::cancelled();
-    match e {
-        e @ DocError::Kernel(kernel::KernelError::Stopped(_)) => Err(e),
-        e if cancelled => Err(e),
-=======
     match e {
         e if stopped(&e) => Err(e),
->>>>>>> nguyenhien
         // Past its size limits: a section of more than 4096 pieces, or more curves in all than
         // the skin takes.
         DocError::Kernel(kernel::KernelError::TooLarge(why)) => Ok(format!("the sections are too large to loft through their own curves ({why})")),
@@ -3139,11 +2949,7 @@ fn loft_blend(
     }
     let mut pieces = Vec::with_capacity(sections.len());
     let mut centres = Vec::with_capacity(sections.len());
-<<<<<<< HEAD
-    for sec in sections {
-=======
     for (i, sec) in sections.iter().enumerate() {
->>>>>>> nguyenhien
         if let Some(name) = sec.body.as_deref() {
             if sec.edges.is_empty() {
                 return Err(DocError::Invalid("a loft section picked from a body needs a chain of its edges".into()));
@@ -3158,16 +2964,6 @@ fn loft_blend(
             // 3D sketch curves are followed through their points, as a boundary surface's u and v
             // curves are.
             if sec.profiles.is_some() {
-<<<<<<< HEAD
-                return Err(loft_section_chain_error());
-            }
-            let mapped = path_in_frame(doc, raw, f.component)?;
-            let path = path_points(&curves_in(mapped.as_ref(), &sec.curves), Vec3::new(f64::NAN, f64::NAN, f64::NAN))?
-                .ok_or_else(loft_section_chain_error)?;
-            kernel::point_path_points(&path)
-        } else {
-            let (ss, chain) = planar_loft_section(doc, raw, f, sec)?;
-=======
                 return Err(in_loft_section(loft_section_chain_error(), i, raw));
             }
             let mapped = path_in_frame(doc, raw, f.component)?;
@@ -3177,7 +2973,6 @@ fn loft_blend(
             kernel::point_path_points(&path)
         } else {
             let (ss, chain) = planar_loft_section(doc, raw, f, sec).map_err(|e| in_loft_section(e, i, raw))?;
->>>>>>> nguyenhien
             chain.iter().flat_map(|s| s.polyline(1e-2)).map(|p| ss.plane.to_world(p)).collect()
         };
         centres.push(pts.iter().fold(cad_values::Vec3::ZERO, |a, p| a + *p) * (1.0 / pts.len().max(1) as f64));
@@ -3255,21 +3050,6 @@ fn space_loft_sections(
 ) -> Result<(Vec<kernel::SpaceLoftSection>, Vec<Vec<bool>>)> {
     let mut secs = Vec::with_capacity(sections.len());
     let mut joins = Vec::with_capacity(sections.len());
-<<<<<<< HEAD
-    for sec in sections {
-        let raw = loft_section_sketch(doc, st, sec)?;
-        if section_in_space(st, sec) {
-            if sec.profiles.is_some() {
-                return Err(loft_section_chain_error());
-            }
-            let mapped = path_in_frame(doc, raw, f.component)?;
-            let path = path_points(&curves_in(mapped.as_ref(), &sec.curves), Vec3::new(f64::NAN, f64::NAN, f64::NAN))?
-                .ok_or_else(loft_section_chain_error)?;
-            secs.push(kernel::SpaceLoftSection::Space(path));
-            joins.push(Vec::new());
-        } else {
-            let (ss, chain) = planar_loft_section(doc, raw, f, sec)?;
-=======
     for (i, sec) in sections.iter().enumerate() {
         let raw = loft_section_sketch(doc, st, sec)?;
         if section_in_space(st, sec) {
@@ -3284,7 +3064,6 @@ fn space_loft_sections(
             joins.push(Vec::new());
         } else {
             let (ss, chain) = planar_loft_section(doc, raw, f, sec).map_err(|e| in_loft_section(e, i, raw))?;
->>>>>>> nguyenhien
             joins.push(section_joins(&ss, &chain));
             secs.push(kernel::SpaceLoftSection::Planar { plane: ss.plane, segs: chain });
         }
@@ -3333,16 +3112,6 @@ fn middle_only(n: &kernel::ExtendNote, d: f64) -> Option<String> {
 
 /// What Surface Extend says about an extension that could not be checked for running back
 /// through the face it extends ([`kernel::ExtendNote::SelfCrossingUnchecked`], #34464): it is
-<<<<<<< HEAD
-/// built as asked, and the user is told it was not checked, in their terms: the kernel's reason
-/// (an SMLib check's text) is for the log, not the warning. Nothing for another note.
-fn self_crossing_unchecked(n: &kernel::ExtendNote) -> Option<String> {
-    match n {
-        kernel::ExtendNote::SelfCrossingUnchecked { why } => {
-            log::debug!("Surface Extend: self-crossing check not made: {why}");
-            Some("the extension could not be checked for running back through the face it extends, so it is built unchecked: look it over".into())
-        }
-=======
 /// built as asked, and the user is told it was not checked and what to do. The kernel's reason
 /// (an SMLib check's text) is not the user's: it goes to the log ([`say_distance_notes`],
 /// #35352, #35483). Nothing for another note.
@@ -3353,13 +3122,10 @@ fn self_crossing_unchecked(n: &kernel::ExtendNote) -> Option<String> {
              look it over, and if it does run back through the face, extend it a shorter distance, or in another mode"
                 .to_string(),
         ),
->>>>>>> nguyenhien
         _ => None,
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Adds to `warning` what the notes of the Surface Extend `feature`, extended a distance `d`,
 /// say: each edge met at its side's middle only ([`middle_only`]), and once, however many faces
 /// it was missed on, that the self-crossing check could not be made ([`self_crossing_unchecked`]).
@@ -3381,30 +3147,10 @@ fn say_distance_notes(notes: &[kernel::ExtendNote], d: f64, feature: &str, warni
     }
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-    /// #34464: an extension the self-crossing check could not be made on is built and said,
-    /// without the kernel's reason, after a warning already said; the other note is not taken for it.
-    #[test]
-    fn an_extension_not_checked_against_its_own_face_says_so() {
-        let n = kernel::ExtendNote::SelfCrossingUnchecked { why: "a classification found 0 nearest points".into() };
-        assert_eq!(
-            self_crossing_unchecked(&n).as_deref(),
-            Some("the extension could not be checked for running back through the face it extends, so it is built unchecked: look it over")
-        );
-        assert_eq!(middle_only(&n, 20.0), None);
-        let other = kernel::ExtendNote::MiddleOnly { at: Vec3::new(0.0, 0.0, 0.0), uniform_up_to: None, why: String::new() };
-        assert_eq!(self_crossing_unchecked(&other), None);
-        let mut warning = Some("earlier".to_string());
-        for said in [n].iter().filter_map(|n| middle_only(n, 20.0).or_else(|| self_crossing_unchecked(n))) {
-            super::super::append_warning(&mut warning, said);
-        }
-        assert!(warning.as_deref().is_some_and(|w| w.starts_with("earlier; the extension could not be checked")), "{warning:?}");
-=======
     /// #34464, #35352: an extension the self-crossing check could not be made on is built and
     /// said after a warning already said, in a plain sentence with none of the kernel's reason
     /// (SMLib's check output, here with its `SmTrimmingTools` test name), which goes to the log;
@@ -3427,7 +3173,6 @@ mod tests {
         let mut alone = None;
         say_distance_notes(&[other.clone(), n], 20.0, "Extend1", &mut alone);
         assert_eq!(alone, Some(format!("{}; {sentence}", middle_only(&other, 20.0).unwrap_or_default())));
->>>>>>> nguyenhien
     }
 
     /// #32916: an edge whose distance is met at its side's middle only is said, with how far
@@ -3540,11 +3285,7 @@ mod tests {
         // A failed call of the kernel's wrapper (the blend failed in SMLib) is a blend that does
         // not build too, and naming its seam keeps the wrapper's words.
         let wrapper = || {
-<<<<<<< HEAD
-            let error = kernel::api::CallError { words: "the blend failed (status 1001)".into(), status: Some(1001), offset: None };
-=======
             let error = kernel::api::CallError { words: "the blend failed (status 1001)".into(), status: Some(1001), offset: None, face: None };
->>>>>>> nguyenhien
             DocError::Kernel(kernel::KernelError::Wrapper { call: "SMLib fillet: operation".into(), error, note: String::new() })
         };
         assert!(does_not_fit(&wrapper()));
@@ -3575,11 +3316,7 @@ mod tests {
         // Refused as too large, or failed in the kernel's wrapper (reworded as a failure).
         let refused = || coded(kernel::KernelError::TooLarge("the radius is too large; the largest radius that fits is 1.2 mm".into()), all.clone());
         let wrapper = || {
-<<<<<<< HEAD
-            let error = kernel::api::CallError { words: "the blend failed (status 1001)".into(), status: Some(1001), offset: None };
-=======
             let error = kernel::api::CallError { words: "the blend failed (status 1001)".into(), status: Some(1001), offset: None, face: None };
->>>>>>> nguyenhien
             coded(kernel::KernelError::Wrapper { call: "SMLib fillet: operation".into(), error, note: String::new() }, all.clone())
         };
         let body = kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 10.0)).unwrap();

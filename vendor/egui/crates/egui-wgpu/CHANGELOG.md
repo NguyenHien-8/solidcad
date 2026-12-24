@@ -6,8 +6,6 @@ This file is updated upon each release.
 Changes since the last release can be found at <https://github.com/emilk/egui/compare/latest...HEAD> or by running the `scripts/generate_changelog.py` script.
 
 
-<<<<<<< HEAD
-=======
 ## 0.38.1 - 2026-12-14
 * Fix slow wgpu screenshots when the read-back buffer isn't CPU-cached [#9034](https://github.com/emilk/egui/pull/9034) by [@atishay-kasliwal](https://github.com/atishay-kasliwal)
 * Fix wgpu screenshots of hidden windows never arriving [#9285](https://github.com/emilk/egui/pull/9285) by [@lucasmerlin](https://github.com/lucasmerlin)
@@ -21,7 +19,6 @@ Changes since the last release can be found at <https://github.com/emilk/egui/co
 * Fix `transparent` child viewports with `wgpu` [#8963](https://github.com/emilk/egui/pull/8963) by [@rustbasic](https://github.com/rustbasic)
 
 
->>>>>>> nguyenhien
 ## 0.37.0 - 2026-10-15
 * Fix `Frame::set_wgpu_surface_config` being ignored [#8442](https://github.com/emilk/egui/pull/8442) by [@chicoferreira](https://github.com/chicoferreira)
 

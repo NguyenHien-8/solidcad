@@ -17,19 +17,11 @@ use super::component::{MirrorAsSchema, MirrorComponentsResult, MirrorSymmetrySch
 use super::config::NameList;
 use super::motion::require;
 use super::types::{
-<<<<<<< HEAD
-    AngleExpr, AxisDirExpr, CombineOperation, ConventionParam, Direction3, DirectionParam, DraftCornerParam, EdgeRefs, ExtentKeyword,
-    ExtrudeOperation, FaceRefs, FacesParam, FeatureCommon, FilletCornerParam, FilletFitParam, FilletOverflowParam, FilletTurnParam, FilletTypeParam,
-    FromObject, GeoRefParam, IdOrName, LengthExpr, NumberExpr, OffsetBase, OffsetEdgesParam, OperationParam, PathList, PatternAxis, PlaneAxis,
-    PlaneCommon, PlaneOrFace, PlaneParam, Point3, PointExpr3, ProfilesParam, ScaleFactors, SketchRef, StringList, ThinSideParam, ThreadFromPoint,
-    ToObject, ToObject2, ToolFacesParam, TouchingParam, feature_common, present,
-=======
     AngleExpr, AxisDirExpr, ChamferCornerParam, ChamferOverflowParam, CombineOperation, ConventionParam, Direction3, DirectionParam,
     DraftCornerParam, EdgeRefs, ExtentKeyword, ExtrudeOperation, FaceRef, FaceRefs, FacesParam, FeatureCommon, FilletCornerParam, FilletFitParam,
     FilletOverflowParam, FilletTurnParam, FilletTypeParam, FromObject, GeoRefParam, IdOrName, LengthExpr, NumberExpr, OffsetBase, OffsetEdgesParam,
     OperationParam, PathList, PatternAxis, PlaneAxis, PlaneCommon, PlaneOrFace, PlaneParam, Point3, PointExpr3, ProfilesParam, ScaleFactors,
     SketchRef, StringList, ThinSideParam, ThreadFromPoint, ToObject, ToObject2, ToolFacesParam, TouchingParam, feature_common, present,
->>>>>>> nguyenhien
 };
 use super::types::{RevolveAxis, RevolveConventionParam, RevolveDirection, RevolveToPoint};
 use crate::params::MAX_STRING_LIST;
@@ -246,12 +238,8 @@ pub struct ExtrudeParams {
     pub to_body_apart: Option<bool>,
     /// True with no `targets`: a Join or Cut takes every body it touches each time the model
     /// rebuilds, hidden or not, without the default a Join from a body's face stores or the
-<<<<<<< HEAD
-    /// shown bodies kept as its participants.
-=======
     /// shown bodies kept as its participants. A Cut or Intersect from a profile on the face of a
     /// body in a component inside the active one still changes only the bodies of that component.
->>>>>>> nguyenhien
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "bool")]
     pub all_bodies_touched: Option<bool>,
@@ -350,12 +338,8 @@ pub struct RevolveParams {
     #[serde(default)]
     pub angle2: Option<AngleExpr>,
     /// `symmetric` splits the angle evenly either side of the profile, whichever way the axis
-<<<<<<< HEAD
-    /// points. The handler ignores every other value.
-=======
     /// points. `positive` turns one way, the same as leaving it out. The command refuses every
     /// other value, `null` aside, whatever the parameter check.
->>>>>>> nguyenhien
     #[serde(default)]
     pub direction: Option<RevolveDirection>,
     /// When true, the same as `direction: symmetric`.
@@ -430,13 +414,9 @@ pub struct RevolveParams {
     #[serde(default)]
     pub target_features: Option<super::types::FeatureRefList>,
     /// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time
-<<<<<<< HEAD
-    /// the model rebuilds, hidden or not, without a default of its own: the window's All.
-=======
     /// the model rebuilds, hidden or not, without a default of its own: the window's All. A Cut
     /// or Intersect from a profile on the face of a body in a component inside the active one
     /// still changes only the bodies of that component.
->>>>>>> nguyenhien
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "bool")]
     pub all_bodies_touched: Option<bool>,
@@ -457,13 +437,8 @@ pub struct RevolveParams {
 pub struct FeatureNotice {
     /// The text to show.
     pub message: String,
-<<<<<<< HEAD
-    /// How the bodies split off touched the others: `along_edge`, `at_point` or `touching` (along
-    /// a line or at a point their boundaries don't hold).
-=======
     /// How the bodies split off touched the others: `along_edge`, `along_line`, `at_point` or
     /// `touching` (along a line or at a point their boundaries don't hold).
->>>>>>> nguyenhien
     pub contact: String,
     /// The command that changes the feature as the notice offers.
     pub action: NoticeAction,
@@ -1445,9 +1420,6 @@ pub struct MirrorParams {
 /// Faces or edges, and the size the fillet's `type` needs ([`fillet_size`]).
 fn fillet_selection(schema: &mut Schema) {
     fillet_size(schema);
-<<<<<<< HEAD
-    schema.insert("anyOf".into(), json!([{"required": ["faces"]}, {"required": ["edges"]}]));
-=======
     // Keep the alternatives as required keys so find_commands can list them.
     schema.insert("anyOf".into(), json!([{"required": ["faces"]}, {"required": ["edges"]}, {"required": ["between_faces"]}]));
     schema.insert(
@@ -1457,7 +1429,6 @@ fn fillet_selection(schema: &mut Schema) {
             "anyOf": [{"required": ["faces"]}, {"required": ["edges"]}, {"required": ["edge_radii"]}]
         }),
     );
->>>>>>> nguyenhien
 }
 
 /// Round edges of a body: a constant radius by default, or a chord, a curvature-continuous
@@ -1465,11 +1436,6 @@ fn fillet_selection(schema: &mut Schema) {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields, transform = fillet_selection)]
 pub struct FilletParams {
-<<<<<<< HEAD
-    /// Faces whose boundary edges are found again on replay.
-    #[serde(default)]
-    pub faces: Option<FaceRefs>,
-=======
     /// With `type: full_round`, pick three flat faces of one prism in order. Pick a side,
     /// the end to round and the parallel side. Other types round each face's eligible boundary
     /// edges, found again on replay.
@@ -1479,16 +1445,11 @@ pub struct FilletParams {
     /// Omit `faces`, `edges` and `edge_radii`. Tangent propagation must be off.
     #[serde(default)]
     pub between_faces: Option<[FaceRef; 2]>,
->>>>>>> nguyenhien
     /// The edges to round: a point on each, or `{body, index}`.
     #[serde(default)]
     pub edges: Option<EdgeRefs>,
     /// The radius; the chord's width with `type: chord`, the equivalent circular setback with
-<<<<<<< HEAD
-    /// `type: curvature`, the start radius with `type: variable` or `spline`.
-=======
     /// `type: curvature`, the start radius with `type: variable` or `spline`. Omit for a full round.
->>>>>>> nguyenhien
     #[serde(default)]
     pub radius: Option<LengthExpr>,
     /// `type: two_distance`: the setback on the more upward-facing face.
@@ -1504,13 +1465,8 @@ pub struct FilletParams {
     /// body, shown or hidden, and a point on edges of 2 bodies is refused, naming them.
     #[serde(default)]
     pub body: Option<String>,
-<<<<<<< HEAD
-    /// Round each picked edge's tangent chain with it. Default: true; false rounds exactly the
-    /// picked edges.
-=======
     /// Round each picked edge's tangent chain with it. Defaults to true except with `between_faces`,
     /// which rounds exactly the shared edges.
->>>>>>> nguyenhien
     #[serde(default)]
     pub tangent_chain: Option<bool>,
     /// Each picked edge's own radius, one per edge in the order of `edges`, all rounded in one
@@ -1558,12 +1514,6 @@ pub struct FilletParams {
     pub common: FeatureCommon,
 }
 
-<<<<<<< HEAD
-fn fillet_size(schema: &mut Schema) {
-    schema.insert("if".into(), json!({"required": ["type"], "properties": {"type": {"pattern": "^[tT][wW][oO]_[dD][iI][sS][tT][aA][nN][cC][eE]$"}}}));
-    schema.insert("then".into(), json!({"required": ["distance", "distance2"]}));
-    schema.insert("else".into(), json!({"required": ["radius"]}));
-=======
 /// A full round takes only its three faces and the usual body and feature settings.
 pub(crate) const FULL_ROUND_FORBIDDEN: &[&str] = &[
     "edges",
@@ -1599,7 +1549,6 @@ fn fillet_size(schema: &mut Schema) {
             "else": {"required": ["radius"]}
         }),
     );
->>>>>>> nguyenhien
 }
 
 fn face_or_edges(schema: &mut Schema) {
@@ -1701,22 +1650,15 @@ pub struct ChamferParams {
     /// edges.
     #[serde(default)]
     pub tangent_chain: Option<bool>,
-<<<<<<< HEAD
-=======
     #[serde(default)]
     pub corner: Option<ChamferCornerParam>,
     #[serde(default)]
     pub overflow: Option<ChamferOverflowParam>,
->>>>>>> nguyenhien
     #[serde(flatten, deserialize_with = "feature_common")]
     pub common: FeatureCommon,
 }
 
-<<<<<<< HEAD
-/// The radius `fit: reduce` gave one edge.
-=======
 /// The radius applied to one edge.
->>>>>>> nguyenhien
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct AppliedRadius {
     /// A point on the edge.
@@ -1725,26 +1667,15 @@ pub struct AppliedRadius {
     pub radius: f64,
 }
 
-<<<<<<< HEAD
-/// What `solid.fillet` returns: a feature command's reply, with the radii `fit: reduce` used.
-=======
 /// What `solid.fillet` returns: a feature command's reply, with any automatically chosen radii.
->>>>>>> nguyenhien
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct FilletResult {
     #[serde(flatten)]
     pub feature: FeatureResult,
-<<<<<<< HEAD
-    /// With `fit: reduce` where it reduced the radius: the smallest radius used.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub radius_applied: Option<f64>,
-    /// With `fit: reduce` where it reduced the radius: each edge's radius.
-=======
     /// The automatic full round radius, or the smallest radius used by `fit: reduce` if reduced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub radius_applied: Option<f64>,
     /// The radius of each edge in a full round or a reduced fillet.
->>>>>>> nguyenhien
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub radii_applied: Option<Vec<AppliedRadius>>,
 }
@@ -1778,13 +1709,8 @@ fn pattern_reversed2<'de, D: Deserializer<'de>>(d: D) -> Result<Option<bool>, D:
     reversed_at(d, "reversed2")
 }
 
-<<<<<<< HEAD
-/// Copy features, bodies or components evenly round an axis. Give one of `features`, `bodies` or
-/// `components`. One undo step.
-=======
 /// Copy features, bodies, components or picked faces evenly round an axis. Give one of
 /// `features`, `bodies`, `components` or `faces`. One undo step.
->>>>>>> nguyenhien
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct PatternCircularParams {
@@ -1801,8 +1727,6 @@ pub struct PatternCircularParams {
     /// The bodies to copy, by name. Used when `components` is left out or empty.
     #[serde(default)]
     pub bodies: Option<NameList>,
-<<<<<<< HEAD
-=======
     /// The faces of a pocket, hole or boss of one body, by a point on each or their names: what
     /// they close in is copied, and each copy cut from or joined to that body. Where the picked
     /// faces alone do not close, the rest of the pocket or boss is taken too and the reply warns.
@@ -1812,19 +1736,13 @@ pub struct PatternCircularParams {
     /// The body `faces` are on. Default: the one body the points lie on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
->>>>>>> nguyenhien
     /// The components to place more of, by id or name, each from its first placement. The reply
     /// then lists the new occurrences. Not with `occurrences`.
     #[serde(default)]
     pub components: Option<NameList>,
     /// Exact component placement paths from the root to place again. A new pattern whose paths are
-<<<<<<< HEAD
-    /// each a root-level placement of a different component, none a copy a pattern places, is a
-    /// pattern of those components (a timeline feature whose copies follow the placements picked),
-=======
     /// each a root-level placement (two of one component too), or all inside one subassembly's first
     /// placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked),
->>>>>>> nguyenhien
     /// unless the active component is placed moved or turned. Otherwise they are all placed once,
     /// as free placements, and the reply warns. Not with `components`.
     #[serde(default)]
@@ -2077,13 +1995,8 @@ fn skipped_pattern_members_schema(_: &mut SchemaGenerator) -> Schema {
             {"anyOf":[{"type":"integer","minimum":0}, name]}, member]}})
 }
 
-<<<<<<< HEAD
-/// Copy features, bodies or components in a row, or a grid with a second direction. Give one of
-/// `features`, `bodies` or `components`. One undo step.
-=======
 /// Copy features, bodies, components or picked faces in a row, or a grid with a second direction.
 /// Give one of `features`, `bodies`, `components` or `faces`. One undo step.
->>>>>>> nguyenhien
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields, transform = rectangular_required)]
 pub struct PatternRectangularParams {
@@ -2100,8 +2013,6 @@ pub struct PatternRectangularParams {
     /// The bodies to copy, by name. Used when `components` is left out or empty.
     #[serde(default)]
     pub bodies: Option<NameList>,
-<<<<<<< HEAD
-=======
     /// The faces of a pocket, hole or boss of one body, by a point on each or their names: what
     /// they close in is copied, and each copy cut from or joined to that body. Where the picked
     /// faces alone do not close, the rest of the pocket or boss is taken too and the reply warns.
@@ -2111,19 +2022,13 @@ pub struct PatternRectangularParams {
     /// The body `faces` are on. Default: the one body the points lie on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
->>>>>>> nguyenhien
     /// The components to place more of, by id or name, each from its first placement. The reply
     /// then lists the new occurrences. Not with `occurrences`.
     #[serde(default)]
     pub components: Option<NameList>,
     /// Exact component placement paths from the root to place again. A new pattern whose paths are
-<<<<<<< HEAD
-    /// each a root-level placement of a different component, none a copy a pattern places, is a
-    /// pattern of those components (a timeline feature whose copies follow the placements picked),
-=======
     /// each a root-level placement (two of one component too), or all inside one subassembly's first
     /// placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked),
->>>>>>> nguyenhien
     /// unless the active component is placed moved or turned. Otherwise they are all placed once,
     /// as free placements, and the reply warns. Not with `components`.
     #[serde(default)]
@@ -2400,13 +2305,8 @@ pub struct PatternPathParams {
     #[serde(default)]
     pub components: Option<NameList>,
     /// Exact component placement paths from the root to place again. A new pattern whose paths are
-<<<<<<< HEAD
-    /// each a root-level placement of a different component, none a copy a pattern places, is a
-    /// pattern of those components (a timeline feature whose copies follow the placements picked),
-=======
     /// each a root-level placement (two of one component too), or all inside one subassembly's first
     /// placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked),
->>>>>>> nguyenhien
     /// unless the active component is placed moved or turned. Otherwise they are all placed once,
     /// as free placements, and the reply warns. Not with `components`.
     #[serde(default)]
@@ -2713,29 +2613,17 @@ fn thread_steep_flank_schema(_: &mut SchemaGenerator) -> Schema {
 }
 
 fn thread_tip<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
-<<<<<<< HEAD
-    thread_word(d, &["none", "start", "both"], |t| match t {
-        "chamfer" => "tip `chamfer` is now `both` (every free end) or `start` (the end the thread starts from)".to_string(),
-        t => format!("unknown tip `{t}` (none, start or both)"),
-=======
     thread_word(d, &["none", "start", "end", "both"], |t| match t {
         "chamfer" => "tip `chamfer` is now `both` (every free end), `start` (the start only) or `end` (the far end only)".to_string(),
         t => format!("unknown tip `{t}` (none, start, end or both)"),
->>>>>>> nguyenhien
     })
 }
 
 fn thread_tip_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
-<<<<<<< HEAD
-        "description": "Chamfered ends, on any thread, cosmetic or modelled: on a shaft a chamfered end as in ISO 4753, the last teeth tapering into the cone; in a hole a countersunk entry. none; start (the end the thread starts from, which must be free: not with an `offset`, which starts the thread inside the face); or both (each free end the thread reaches). A modelled thread's chamfered end is the same cut as a Chamfer of that rim after the Thread: the cone trims the thread's first teeth. Default: none.",
-        "type": ["string", "null"],
-        "enum": ["none", "start", "both", null]
-=======
         "description": "Chamfered ends, on any thread, cosmetic or modelled: on a shaft a chamfered end as in ISO 4753, the last teeth tapering into the cone; in a hole a countersunk entry. none; start (the end the thread starts from, which must be free: not with an `offset`, which starts the thread inside the face); end (only the far end, which must be free); or both (each free end the thread reaches). A modelled thread's chamfered end is the same cut as a Chamfer of that rim after the Thread: the cone trims the thread's first teeth. Default: none.",
         "type": ["string", "null"],
         "enum": ["none", "start", "end", "both", null]
->>>>>>> nguyenhien
     })
 }
 
@@ -2952,21 +2840,13 @@ pub struct ThreadParams {
     #[schemars(schema_with = "thread_tip_schema")]
     pub tip: Option<String>,
     /// A chamfered end's angle to the axis, on any thread, cosmetic or modelled: a shaft's tip, a
-<<<<<<< HEAD
-    /// hole's countersunk entry. Default: 45 deg. Only with `tip: start` or `both`.
-=======
     /// hole's countersunk entry. Default: 45 deg. Only with `tip: start`, `end` or `both`.
->>>>>>> nguyenhien
     #[serde(default)]
     pub chamfer_angle: Option<AngleExpr>,
     /// A chamfered end's depth, radial: on a shaft from the major diameter, in a hole from the
     /// minor. Default for a metric shaft: down to the external minor diameter d3 = d - 1.226869 P
     /// (ISO 724), the largest ISO 4753 allows; for every other thread as far past its root in
-<<<<<<< HEAD
-    /// proportion to its depth (1.226869 / 1.082532 of it). Only with `tip: start` or `both`.
-=======
     /// proportion to its depth (1.226869 / 1.082532 of it). Only with `tip: start`, `end` or `both`.
->>>>>>> nguyenhien
     #[serde(default)]
     pub chamfer_depth: Option<LengthExpr>,
     /// Gone: always refused, with a note. A thread's start runs off its free end, plain or

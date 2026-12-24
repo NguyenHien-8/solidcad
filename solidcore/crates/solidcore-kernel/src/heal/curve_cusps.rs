@@ -33,15 +33,12 @@
 //!    - `trim_same_parameter_gap_bound_within` certifies `max |C(t) - S(W(t))| <= allowed_gap`
 //!      (never exceeding `edge.tolerance`, or the original certified gap if already larger).
 //! 4. Install the replacement trim with `max_dist_to_surface = 0.0` so no tolerance grows.
-<<<<<<< HEAD
-=======
 //!
 //! ## A split where the construction gives the parameter
 //! [`split_sharp_edge_at`] is the exact edge split above for one edge at a parameter its
 //! construction names (the end of a knee known in closed form), where the search of
 //! `split_sharp_ends` would cut elsewhere or find no piece: made only where the edge or a trim
 //! fails its test, and kept under the same certificate.
->>>>>>> nguyenhien
 
 use std::collections::BTreeSet;
 
@@ -176,8 +173,6 @@ pub fn heal_curve_cusps(
     Ok(out)
 }
 
-<<<<<<< HEAD
-=======
 /// What [`split_sharp_edge_at`] did with its edge.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SharpEdgeSplit {
@@ -275,7 +270,6 @@ fn edge_reads_sharp(k: &Kernel, b: &mut Brep, e: EdgeId) -> Result<bool> {
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// Evaluates `BSplineCurve::assert_valid_on_edge` and returns `(passed, reports)`.
 fn check_bspline(
     k: &Kernel,
@@ -1012,10 +1006,6 @@ fn try_split_3d_cusp_edge(
     t_fails: &[f64],
     env: &mut NotifyEnv<'_>,
 ) -> Result<Option<SplitCuspEdge>> {
-<<<<<<< HEAD
-    let edge_tol = edge::tolerance(b, e)?;
-=======
->>>>>>> nguyenhien
     let (lo, hi) = (ivl.min(), ivl.max());
     let scaled_zero = EFF_ZERO_PARAM * (1.0 + lo.abs().max(hi.abs()));
     let mut split_params: Vec<f64> = Vec::new();
@@ -1063,8 +1053,6 @@ fn try_split_3d_cusp_edge(
         return Ok(None);
     }
     split_params.sort_by(f64::total_cmp);
-<<<<<<< HEAD
-=======
     split_3d_edge_at(k, b, e, &split_params, env)
 }
 
@@ -1081,7 +1069,6 @@ fn split_3d_edge_at(
     let edge_tol = edge::tolerance(b, e)?;
     let ivl = b.edge(e)?.interval;
     let scaled_zero = EFF_ZERO_PARAM * (1.0 + ivl.min().abs().max(ivl.max().abs()));
->>>>>>> nguyenhien
 
     // Validate in a rollback boundary with an isolated `NotifyEnv` (`context: Some(tmp_ctx)`)
     // so `issue_curve_identity` can allocate temporary keys without notifying the caller's
@@ -1097,11 +1084,7 @@ fn split_3d_edge_at(
                 context: Some(&mut tmp_ctx),
                 key_of: env.key_of,
             };
-<<<<<<< HEAD
-            validate_split_3d_cusp_edge(k, b, e, edge_tol, scaled_zero, &split_params, &mut tmp_env)
-=======
             validate_split_3d_cusp_edge(k, b, e, edge_tol, scaled_zero, split_params, &mut tmp_env)
->>>>>>> nguyenhien
         },
         |_| false,
     )?;

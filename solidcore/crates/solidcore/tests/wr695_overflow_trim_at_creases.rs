@@ -183,8 +183,6 @@ fn block_with_hole(k: &mut Kernel) -> Brep {
     boolean_difference(k, block, drill).unwrap()
 }
 
-<<<<<<< HEAD
-=======
 /// The #32233 commands with Y and Z exchanged, so the primitive drill's Z axis
 /// is the hole axis. The overlap is measured from the round's rail at x = 52000.
 #[test]
@@ -234,7 +232,6 @@ fn large_round_over_a_barely_overlapping_hole_rim() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// A 10 x 20 x 30 box.
 fn box_10_20_30(k: &mut Kernel) -> Brep {
     create_box(k, Point3::ZERO, 10.0, 20.0, 30.0).unwrap()

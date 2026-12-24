@@ -346,8 +346,6 @@ fn layers_along_z(b: &Body) -> Vec<(f64, f64, f64)> {
     out
 }
 
-<<<<<<< HEAD
-=======
 /// The area of the least there is of each layer read along z, from the top down: `None` where no hole
 /// passes it across.
 fn least_along_z(b: &Body) -> Vec<Option<f64>> {
@@ -374,7 +372,6 @@ fn across_y(x: f64, z: f64, r: f64) -> Body {
     solidcraft_kernel::cylinder(Vec3::new(x, -40.0, z), Vec3::Y, r, 80.0).unwrap()
 }
 
->>>>>>> nguyenhien
 fn assert_layers(b: &Body, want: &[(f64, f64, f64)]) {
     let got = layers_along_z(b);
     assert_eq!(got.len(), want.len(), "{got:?}");
@@ -408,17 +405,11 @@ fn a_stepped_part_is_read_as_layers() {
     // A shouldered pin.
     let pin = joined(&round(0.0, 0.0, 3.0, -5.0, 12.0), &round(0.0, 0.0, 6.0, 12.0, 18.0));
     assert_layers(&pin, &[(12.0, 18.0, 36.0 * PI), (-5.0, 12.0, 9.0 * PI)]);
-<<<<<<< HEAD
-    // A hole across it is along no one direction with the rest.
-    let across = transform_matrix(&round(0.0, 0.0, 1.0, -10.0, 10.0), turned(Vec3::ZERO, FRAC_PI_2, 0.0)).unwrap();
-    assert!(outlines(&less(&pin, &across)).is_empty());
-=======
     // A hole across it: the shank where it passes, as if it were not there, and less its band.
     let across = less(&pin, &across_y(0.0, 0.0, 1.0));
     assert_layers(&across, &[(12.0, 18.0, 36.0 * PI), (1.0, 12.0, 9.0 * PI), (-1.0, 1.0, 9.0 * PI), (-5.0, -1.0, 9.0 * PI)]);
     let band = 2.0 * (8_f64.sqrt() + 9.0 * (1.0_f64 / 3.0).det_asin());
     assert_least(&across, &[None, None, Some(9.0 * PI - band), None]);
->>>>>>> nguyenhien
     // A countersink: a cone is no wall.
     let plane = Plane { origin: Vec3::new(15.0, 10.0, 0.0), x: Vec3::X, y: Vec3::Z };
     let v = Vec2::new;
@@ -427,8 +418,6 @@ fn a_stepped_part_is_read_as_layers() {
     assert!(outlines(&less(&block(), &cone[0])).is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// A pin of radius 5 from z = 5.5 to 10.5 against the edge of a block 16 high, with blind holes of
 /// radius 2 and 7 drilled 10 deep into that edge, their axes at z = 8. Where the pin's caps are, 2.5
 /// from the axes, the small hole is not there and the large one is 2 sqrt(42.75) wide, wider than the
@@ -464,7 +453,6 @@ fn a_pin_goes_into_a_hole_across_an_edge_as_far_as_the_hole_is_wide_at_its_caps(
     }
 }
 
->>>>>>> nguyenhien
 /// A pin with a head in a counterbored hole: 0.1 mm of room round the shank and 0.2 mm round the
 /// head, which rests on the shoulder at z = 12.
 #[test]
@@ -503,15 +491,6 @@ fn a_shouldered_pin_in_a_counterbored_hole() {
     assert!(both_say(&plate, &fits, &over(12.01)));
     // How far it is from the shoulder, from the wall, and from the layer the move leads into.
     let (op, of) = (outlines(&plate), outlines(&fits));
-<<<<<<< HEAD
-    let pair = |at: &Mat| FlatPair::new(&op, &IDENTITY, &of, at).unwrap().gap(&MetLayers::default());
-    assert!((pair(&shift(0.0, 0.0, 0.03)) - 0.03).abs() < 1e-9);
-    assert!((pair(&shift(0.0, 0.0, 2.0)) - 0.1).abs() < 1e-9);
-    let resting = FlatPair::new(&op, &IDENTITY, &of, &IDENTITY).unwrap();
-    assert!(resting.gap(&MetLayers::default()) < 1e-9);
-    let aside = FlatPair::new(&op, &IDENTITY, &of, &shift(0.15, 0.0, 0.0)).unwrap().overlap(TOUCH).unwrap();
-    assert!(!aside.is_empty() && (resting.gap(&aside) - 0.1).abs() < 1e-9, "{aside:?}");
-=======
     let pair = |at: &Mat| FlatPair::new(&op, &IDENTITY, &of, at).unwrap().gap(&MetLayers::default(), false).unwrap();
     assert!((pair(&shift(0.0, 0.0, 0.03)) - 0.03).abs() < 1e-9);
     assert!((pair(&shift(0.0, 0.0, 2.0)) - 0.1).abs() < 1e-9);
@@ -519,7 +498,6 @@ fn a_shouldered_pin_in_a_counterbored_hole() {
     assert!(resting.gap(&MetLayers::default(), false).unwrap() < 1e-9);
     let aside = FlatPair::new(&op, &IDENTITY, &of, &shift(0.15, 0.0, 0.0)).unwrap().overlap(TOUCH).unwrap();
     assert!(!aside.is_empty() && (resting.gap(&aside, false).unwrap() - 0.1).abs() < 1e-9, "{aside:?}");
->>>>>>> nguyenhien
 }
 
 /// A square boss, 10 wide, in a square pocket with 0.1 mm of room each side, turning: its corners
@@ -548,17 +526,10 @@ fn parts_resting_on_each_other_have_no_gap() {
         outlines(&plate(rect(40.0, 40.0, 20.0, 20.0), Vec::new(), 0.0, 10.0)),
     );
     for off in [-1e-9, -1e-13, 0.0, 1e-13, 1e-9] {
-<<<<<<< HEAD
-        let gap = FlatPair::new(&a, &IDENTITY, &b, &shift(0.0, 0.0, 10.0 + off)).unwrap().gap(&MetLayers::default());
-        assert!(gap <= 2e-9, "{off}: {gap}");
-    }
-    let gap = |x: f64, z: f64| FlatPair::new(&a, &IDENTITY, &b, &shift(x, 0.0, z)).unwrap().gap(&MetLayers::default());
-=======
         let gap = FlatPair::new(&a, &IDENTITY, &b, &shift(0.0, 0.0, 10.0 + off)).unwrap().gap(&MetLayers::default(), false).unwrap();
         assert!(gap <= 2e-9, "{off}: {gap}");
     }
     let gap = |x: f64, z: f64| FlatPair::new(&a, &IDENTITY, &b, &shift(x, 0.0, z)).unwrap().gap(&MetLayers::default(), false).unwrap();
->>>>>>> nguyenhien
     assert!((gap(0.0, 12.0) - 2.0).abs() < 1e-12);
     assert!((gap(63.0, 4.0) - 3.0).abs() < 1e-12);
     assert!((gap(63.0, 14.0) - 5.0).abs() < 1e-12);
@@ -793,8 +764,6 @@ fn one_loop_does_not_stand_for_two_walls_a_hair_apart() {
     assert!(!is_whole(&section(vec![inner]), 5.0, &walls), "without the outer wall");
     assert!(is_whole(&section(vec![outer]), 5.0, &[circle(5.0), circle(5.0)]), "one wall in two faces");
 }
-<<<<<<< HEAD
-=======
 
 /// A plate 40 x 30 x 10 with a hole of radius 2 across it along y, its axis at x = 20, z = 5.
 fn cross_drilled() -> Body {
@@ -993,4 +962,3 @@ fn scattered_pairs_with_holes_across_are_decided_as_their_solids() {
     }
     assert!(seen[0] > 15 && seen[1] > 15 && seen[2] < seen[0] + seen[1], "{seen:?}");
 }
->>>>>>> nguyenhien

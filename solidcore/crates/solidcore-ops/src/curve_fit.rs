@@ -10,20 +10,14 @@
 //! same bounds ([`fit_spline_bounds`]).
 
 use solidcore::curve::from_parameters::{from_parameters, record_of as kernel_record, EdgeCurve};
-<<<<<<< HEAD
-=======
 use solidcore::error::nurbs::NurbsFailure;
->>>>>>> nguyenhien
 use solidcore::geom::tol::{context_zone_tol_3d, SmallTopoType};
 use solidcore::kernel::Kernel;
 use solidcore::nurbs::crv_deviation::{certified_distance, interpolation_bound};
 use solidcore::nurbs::crv_fit::end_directions::{interp_end_directions, square_to_plane};
 use solidcore::nurbs::crv_fit::p1::{approx_knots, param_values, DerivEnd, ParamMethod};
 use solidcore::nurbs::crv_fit::p2::interp;
-<<<<<<< HEAD
-=======
 use solidcore::nurbs::crv_fit::p3::{approx_closed_conditions, interp_high_derivs};
->>>>>>> nguyenhien
 use solidcore::nurbs::crv_fit::within::refit_within;
 use solidcore::nurbs::geom::Interval;
 use solidcore::nurbs::knots::{clamped_uniform, periodic_uniform, KnotVector, Side, MAX_DEGREE};
@@ -162,8 +156,6 @@ pub fn ep_curve_with_ends(
     })?
 }
 
-<<<<<<< HEAD
-=======
 /// As [`ep_curve_with_ends`], taking each given vector as the exact end first derivative with
 /// respect to the chord-length parameter on `[0, 1]` — both its direction and its length are
 /// preserved ([`interp_high_derivs`]). With neither given it is [`ep_curve`].
@@ -266,7 +258,6 @@ pub fn closed_ep_curve(points: &[[f64; 3]], degree: usize) -> Result<(Curve, f64
     })?
 }
 
->>>>>>> nguyenhien
 /// What an end of a curve through edit points is held to ([`ep_curve_with_end_conditions`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EndCondition {
@@ -1258,8 +1249,6 @@ mod tests {
             );
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn ep_curve_with_end_derivatives_preserves_direction_and_length() {
@@ -1417,5 +1406,4 @@ mod tests {
         let dup_adj = [tri[0], tri[0], tri[1], tri[2]];
         assert_eq!(closed_ep_curve(&dup_adj, 3), Err(Error::Argument));
     }
->>>>>>> nguyenhien
 }

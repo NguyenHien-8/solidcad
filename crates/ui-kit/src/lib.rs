@@ -23,10 +23,7 @@ pub mod nav_bar_layout;
 pub mod navigation_bar;
 pub mod panel_runtime;
 pub mod plugin_ui;
-<<<<<<< HEAD
-=======
 pub use solidcraft_ui_kit_macros::plugin;
->>>>>>> nguyenhien
 pub mod prefs_appearance;
 pub mod prefs_appearance_figures;
 pub mod prefs_appearance_page;
@@ -50,10 +47,7 @@ mod assistant_entry;
 mod attention;
 #[cfg(not(target_arch = "wasm32"))]
 mod blur_plan;
-<<<<<<< HEAD
-=======
 pub mod calendar;
->>>>>>> nguyenhien
 mod card;
 mod checks;
 mod choice;
@@ -272,10 +266,7 @@ pub use preferences_navigation::*;
 pub use preferences_small::*;
 pub use radial::RADIAL_RADIUS;
 pub use radial::radial_menu;
-<<<<<<< HEAD
-=======
 pub use radial::radial_menu_preview;
->>>>>>> nguyenhien
 pub use reports::*;
 pub use review::ReviewAndApply;
 pub use search::CommandSearch;

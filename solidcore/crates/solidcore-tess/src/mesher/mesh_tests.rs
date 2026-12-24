@@ -4,11 +4,7 @@
 
 use std::collections::BTreeMap;
 
-<<<<<<< HEAD
-use solidcore::eval::plan::EvalSurface;
-=======
 use solidcore::eval::plan::{EvalCurve, EvalSurface};
->>>>>>> nguyenhien
 use solidcore_ops::boolean::boolean;
 use solidcore_ops::{BooleanOp, make_box, make_cylinder, make_sphere, make_torus};
 use solidcore_record::Vec3 as P;
@@ -107,8 +103,6 @@ fn a_sphere_on_the_mesh_path_keeps_its_angle_at_its_poles() {
     assert!(stats.unshaped.is_empty(), "{:?}", stats.unshaped);
 }
 
-<<<<<<< HEAD
-=======
 /// The mesh of a body whose curved faces are parts of balls round `centre`, at chord `tol`: how
 /// many triangles. Closed, nothing folded, every curved face's facets at 25 degrees or more in 3D
 /// and nowhere farther off their ball than the chord: the farthest point of a flat facet inside a ball is the one nearest
@@ -328,7 +322,6 @@ fn a_dome_that_runs_into_a_wall_is_no_ball() {
     assert!(count < 20_000, "{count} triangles");
 }
 
->>>>>>> nguyenhien
 /// A torus 20 / 5: its speed round the tube varies by 3 / 5 to 5 / 3 of the mean between its
 /// inside and outside (FieldCraft's trial at e728f90e: a bent tube at 0.06 degrees; the display
 /// 9.54).
@@ -1020,11 +1013,7 @@ fn a_loop_collapsed_at_a_pole_bounds_no_area_on_the_mesh_path() {
     let (h, speed) = size::face_size(&s, &uv::domain(&s), &rules);
     let shape = Shape { min_angle: 20.0, side: None, size_at: None, sides: Sides::Split, planar: Planar::Shaped, curved: CurvedFaces::Shaped };
     let mut stats = PlanStats::default();
-<<<<<<< HEAD
-    let plan = plan_face(3, "rational spline", &face, std::slice::from_ref(&collapsed), &rules, (h, speed), 1e-6, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
     let plan = plan_face(3, "rational spline", &face, std::slice::from_ref(&collapsed), &[], &rules, (h, speed), 1e-6, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
     let Ok(Planned::Face(fp)) = plan else { panic!("the collapsed loop is left out") };
     assert_eq!(fp.face, 3);
     assert!(fp.triangles.is_empty() && fp.uv.is_empty());
@@ -1044,11 +1033,7 @@ fn a_loop_collapsed_at_a_pole_with_the_patch_on_its_left_is_refused() {
     let (h, speed) = size::face_size(&s, &uv::domain(&s), &rules);
     let shape = Shape { min_angle: 20.0, side: None, size_at: None, sides: Sides::Split, planar: Planar::Shaped, curved: CurvedFaces::Shaped };
     let mut stats = PlanStats::default();
-<<<<<<< HEAD
-    let plan = plan_face(3, "rational spline", &face, std::slice::from_ref(&collapsed), &rules, (h, speed), 1e-6, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
     let plan = plan_face(3, "rational spline", &face, std::slice::from_ref(&collapsed), &[], &rules, (h, speed), 1e-6, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
     match plan {
         Err(why) => {
             let why = format!("{why:?}");
@@ -1243,11 +1228,7 @@ fn a_cusp_at_a_pole_is_fanned_on_the_mesh_path() {
     for (before, after) in [(true, false), (false, true), (true, true)] {
         let l = cusp_loop(&s, 0.0, before, after);
         let mut stats = PlanStats::default();
-<<<<<<< HEAD
-        let plan = plan_face(0, "rational spline", &face, std::slice::from_ref(&l), &rules, (h, speed), 3.6e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
         let plan = plan_face(0, "rational spline", &face, std::slice::from_ref(&l), &[], &rules, (h, speed), 3.6e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
         let fp = match plan {
             Ok(Planned::Face(fp)) => fp,
             Ok(Planned::Split(_)) => panic!("before {before}, after {after}: sides split though they are kept"),
@@ -1295,11 +1276,7 @@ fn a_sliver_narrower_than_the_reach_is_meshed_by_its_boundary_nodes() {
     let (h, speed) = size::face_size(&s, &uv::domain(&s), &rules);
     let shape = Shape { min_angle: 20.0, side: None, size_at: None, sides: Sides::Kept, planar: Planar::Shaped, curved: CurvedFaces::Shaped };
     let mut stats = PlanStats::default();
-<<<<<<< HEAD
-    let plan = plan_face(7, "spline", &face, std::slice::from_ref(&sliver), &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
     let plan = plan_face(7, "spline", &face, std::slice::from_ref(&sliver), &[], &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
     let fp = match plan {
         Ok(Planned::Face(fp)) => fp,
         Ok(Planned::Split(sides)) => panic!("the sliver asked for {} sides split", sides.len()),
@@ -1326,11 +1303,7 @@ fn a_tiny_open_patch_within_the_reach_is_never_given_an_empty_plan() {
     let (h, speed) = size::face_size(&s, &uv::domain(&s), &rules);
     let shape = Shape { min_angle: 20.0, side: None, size_at: None, sides: Sides::Kept, planar: Planar::Shaped, curved: CurvedFaces::Shaped };
     let mut stats = PlanStats::default();
-<<<<<<< HEAD
-    let plan = plan_face(9, "spline", &face, std::slice::from_ref(&tiny), &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
     let plan = plan_face(9, "spline", &face, std::slice::from_ref(&tiny), &[], &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
     if let Ok(Planned::Face(fp)) = plan {
         assert!(!fp.triangles.is_empty(), "a face with area was given an empty plan");
     }
@@ -1352,11 +1325,7 @@ fn an_open_patch_with_a_span_under_a_billionth_of_its_domain_is_never_given_an_e
     let (h, speed) = size::face_size(&s, &uv::domain(&s), &rules);
     let shape = Shape { min_angle: 20.0, side: None, size_at: None, sides: Sides::Kept, planar: Planar::Shaped, curved: CurvedFaces::Shaped };
     let mut stats = PlanStats::default();
-<<<<<<< HEAD
-    let plan = plan_face(9, "spline", &face, std::slice::from_ref(&thin), &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
-=======
     let plan = plan_face(9, "spline", &face, std::slice::from_ref(&thin), &[], &rules, (h, speed), 1e-3, &mut stats, Lenient::No, Purpose::Mesh(shape));
->>>>>>> nguyenhien
     if let Ok(Planned::Face(fp)) = plan {
         assert!(!fp.triangles.is_empty(), "a face with area was given an empty plan");
     }
@@ -2444,8 +2413,6 @@ fn a_thin_patch_with_a_pole_and_a_bent_trim_meshes_at_a_fine_chord() {
         assert_bent_pole_patch_meshes(0.03, 0.3, 0.0, chord, &format!("bent, chord {chord}"));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// A face with a pole at one corner (tangency-labs/solidcraft#35859) meshed alone to `chord`, a
 /// side of `side` asked of it (the part it came from asks for sides longer than the face, so its
@@ -2866,4 +2833,3 @@ fn a_narrow_bump_in_an_extruded_spline_side_is_as_high_all_the_way_up() {
         assert!(worst.0 <= 1.1 * tol, "{what}: {} off the side at {:?}", worst.0, worst.1);
     }
 }
->>>>>>> nguyenhien

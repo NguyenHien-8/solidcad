@@ -93,10 +93,7 @@ impl FeatureKind {
             FeatureKind::Pipe { path_sketch, path, .. } | FeatureKind::Pattern { pattern: PatternKind::Path { path_sketch, path, .. }, .. } => {
                 ids(path_sketch.0, path)
             }
-<<<<<<< HEAD
-=======
             FeatureKind::SolidSweep { path_sketch: Some(path_sketch), path, .. } => ids(path_sketch.0, path),
->>>>>>> nguyenhien
             FeatureKind::Split { sketch: Some(s), line, curves, .. } => {
                 if s.0 == sketch && line.as_deref() == Some(curve) {
                     // `line` stays one of the pieces; the others join its chain.
@@ -138,21 +135,14 @@ impl FeatureKind {
                     }
                 }
             }
-<<<<<<< HEAD
-            FeatureKind::SurfaceLoft { sections, rails: r, .. } => {
-=======
             FeatureKind::SurfaceLoft { sections, rails: r, centerline, .. } => {
->>>>>>> nguyenhien
                 for section in sections {
                     ids(section.sketch.0, &mut section.curves);
                 }
                 rails(r);
-<<<<<<< HEAD
-=======
                 if let Some(line) = centerline {
                     entries(line.sketch, &mut line.curves);
                 }
->>>>>>> nguyenhien
             }
             FeatureKind::SurfaceTrim { curves: Some(t), .. } => ids(t.sketch.0, &mut t.curves),
             // Separate members would become more members; only a continuous chain stays one.

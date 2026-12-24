@@ -22,11 +22,7 @@ use solidcraft_engine::geom::{Mesh, Vec3Geom};
 use crate::SolveApp;
 use crate::context_menu::act;
 use crate::dialogs::Kind;
-<<<<<<< HEAD
-use crate::prefs::{NavigatorStyle, NavigatorTexture};
-=======
 use crate::prefs::{NavigatorPosition, NavigatorStyle, NavigatorTexture};
->>>>>>> nguyenhien
 use crate::selection::{BODIES, SelInput};
 use crate::ui_kit::Item;
 use solidcraft_engine::Sel;
@@ -358,12 +354,8 @@ fn snapshot(name: &str, mesh: &Mesh, colour: Option<[u8; 3]>, faces: &BTreeMap<u
 }
 
 /// The menu a right-click on the view navigator opens: Axes and Custom, the current one
-<<<<<<< HEAD
-/// marked. Custom opens the Custom View Navigator panel, which sets it on OK.
-=======
 /// marked, the corner Position submenu, then Home. Custom opens the Custom View Navigator panel,
 /// which sets it on OK.
->>>>>>> nguyenhien
 pub(crate) fn menu_items(app: &SolveApp) -> Vec<Item> {
     let mut items: Vec<Item> = NavigatorStyle::ALL
         .into_iter()
@@ -379,8 +371,6 @@ pub(crate) fn menu_items(app: &SolveApp) -> Vec<Item> {
             })
         })
         .collect();
-<<<<<<< HEAD
-=======
     // Which corner of the 3D view shows the navigator (#28233): Top left, Top right (default),
     // Bottom left, Bottom right.
     let mut position = act("ui.navigatorPositionMenu", tr!(app, "navbar.custom.position"), "move");
@@ -394,7 +384,6 @@ pub(crate) fn menu_items(app: &SolveApp) -> Vec<Item> {
         .collect();
     items.push(Item::sep());
     items.push(position);
->>>>>>> nguyenhien
     // The design's own Home view (#19972): the camera as it is now, and back to the iso view.
     items.push(Item::sep());
     items.push(act("ui.setHome", "Set Current View as Home", "home"));
@@ -844,19 +833,11 @@ mod tests {
             }
             let rows = items(&h.app, &Target::ViewGizmo);
             let labels: Vec<_> = rows.iter().map(|r| r.label.as_str()).collect();
-<<<<<<< HEAD
-            // Test change: Set as (#6455) and its separator now open the navigator's menu.
-            assert_eq!(
-                labels,
-                ["Set as", "", "Axes", "Custom", "", "Set Current View as Home", "Reset Home View"],
-                "Set as, the two types, then Home"
-=======
             // Test change: Set as (#6455) opens the navigator's menu and Position (#28233) sits between the types and Home.
             assert_eq!(
                 labels,
                 ["Set as", "", "Axes", "Custom", "", "Position", "", "Set Current View as Home", "Reset Home View"],
                 "Set as, the two types, Position, then Home"
->>>>>>> nguyenhien
             );
             let current: Vec<_> = rows.iter().filter(|i| i.shortcut == "current").collect();
             assert_eq!(current.len(), 1);
@@ -869,8 +850,6 @@ mod tests {
         assert!(!h.app.session.has_selection(), "a right-click on the navigator selects nothing");
     }
 
-<<<<<<< HEAD
-=======
     /// #28233: right-clicking the navigator offers Position (Top left, Top right, Bottom left,
     /// Bottom right) and picking a corner moves the navigator and persists across restarts.
     #[test]
@@ -923,7 +902,6 @@ mod tests {
         assert!(centers[1].y < centers[3].y, "Top right is above Bottom right");
     }
 
->>>>>>> nguyenhien
     /// The navigator's menu sets the camera as it is now as the design's Home view, and Home goes
     /// there instead of framing the model from the iso view, until Reset Home View (#19972).
     #[test]

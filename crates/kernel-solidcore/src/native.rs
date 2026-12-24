@@ -318,15 +318,11 @@ pub(crate) fn decode_record_body(bytes: &[u8], make: fn(solidcore_record::brep::
         let saved = file::decode(bytes).map_err(refused)?;
         check(&saved)?;
         let size = saved.runtime.size;
-<<<<<<< HEAD
-        let mut body = make(saved.solid)?;
-=======
         let (solid, note) = within_tolerance_limit(saved.solid);
         let mut body = make(solid)?;
         if let Some(note) = note {
             body = body.with_import_note(note);
         }
->>>>>>> nguyenhien
         if size > 0.0 {
             body.size = size;
         }
@@ -608,8 +604,6 @@ fn check(saved: &Saved) -> Result<()> {
     solidcore_ops::record_check::geometry(&saved.solid).map_err(invalid)
 }
 
-<<<<<<< HEAD
-=======
 /// A stored `record` with no edge or vertex tolerance above the most a body may have
 /// ([`solidcraft_smlib::flat::MAX_TOLERANCE`]), which nothing can measure or work on. SolidCraft
 /// 0.70.0 saved such bodies: it read very inaccurate STEP parts with tolerances of twice their
@@ -628,7 +622,6 @@ pub(crate) fn within_tolerance_limit(mut record: solidcore_record::brep::Brep) -
     (record, note)
 }
 
->>>>>>> nguyenhien
 /// How many values `v` is (a collection and each of its items): [`file::MAX_VALUES`] at most.
 #[cfg(test)]
 fn value_nodes(v: &serde_json::Value) -> usize {
@@ -650,8 +643,6 @@ mod tests {
     use solidcraft_geom::prelude::*;
     use std::sync::Arc;
 
-<<<<<<< HEAD
-=======
     /// A 4 x 3 x 2 mm box stored with an edge tolerance over 1 mm, as 0.70.0 stored some imported
     /// parts: read back at 1 mm, it measures 24 mm³. With a corner really 1.2 mm off its edges it
     /// is still read back, and says so.
@@ -680,7 +671,6 @@ mod tests {
         assert!(read.import_note.is_some_and(|n| n.contains("more than 1 mm apart")));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn an_encoded_identity_misses_when_anything_the_encoder_reads_changes() {
         let body = crate::box_solid(Vec3::ZERO, Vec3::new(4.0, 3.0, 2.0)).unwrap();

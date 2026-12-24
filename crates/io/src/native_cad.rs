@@ -1,9 +1,5 @@
 //! Other CAD formats read through [cadmpeg](https://github.com/cadmpeg/cadmpeg): FreeCAD
-<<<<<<< HEAD
-//! `.FCStd` files are read, and Rhino `.3dm` and OpenUSD files read and written
-=======
 //! `.FCStd` and Creo `.prt`/`.asm` files are read, and Rhino `.3dm` and OpenUSD files read and written
->>>>>>> nguyenhien
 //! ([`usd`], [`cadmpeg_export`]); STEP and IGES files are read when the cadmpeg reader is
 //! chosen ([`cadmpeg_step_records`], [`cadmpeg_iges_records`]) and written through it. cadmpeg decodes the file into its neutral model (CADIR). By default
 //! cadmpeg's STEP writer restates that as STEP, which the Import feature then reads and keeps like
@@ -11,11 +7,6 @@
 //! switch "Import with cadmpeg", off by default) the model is read straight into B-rep records
 //! ([`native_cad_records`]) and the Import feature keeps those records, with no STEP text in between.
 //!
-<<<<<<< HEAD
-//! Only codecs for open formats are compiled in (the workspace enables cadmpeg-registry's
-//! `fcstd`, `iges`, `rhino`, `step` and `usd` features alone). cadmpeg's codecs for commercial formats, and its
-//! `sat` codec (a ShapeManager stream decoder that reads ACIS as one dialect), are not built.
-=======
 //! Only the codecs SolidCraft reads with are compiled in (cadmpeg-registry's `creo`, `fcstd`,
 //! `iges`, `rhino`, `step` and `usd` features alone). cadmpeg's other codecs for commercial formats,
 //! and its `sat` codec (a ShapeManager stream decoder that reads ACIS as one dialect), are not built.
@@ -24,7 +15,6 @@
 //! files of their own, read from the assembly's folder where there is one (not in the browser),
 //! and placed as the assembly places them. Creo saves each version as its own file (`part.prt.3`):
 //! the version is not part of the extension ([`cad_extension`]).
->>>>>>> nguyenhien
 //!
 //! Every file is decoded, and every model read into records, by `crates/cadmpeg`
 //! ([`solidcraft_cadmpeg::import`], and `solidcraft_cadmpeg::staged` for the routes that have not
@@ -34,13 +24,6 @@
 //! compare with our own STEP reader, without changing that reader.
 
 /// File extensions read through cadmpeg (lower case).
-<<<<<<< HEAD
-pub const NATIVE_CAD_EXTS: [&str; 2] = ["fcstd", "3dm"];
-
-/// Is this a FreeCAD or Rhino file name (any case)?
-pub fn is_native_cad_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| NATIVE_CAD_EXTS.iter().any(|x| e.eq_ignore_ascii_case(x)))
-=======
 pub const NATIVE_CAD_EXTS: [&str; 4] = ["fcstd", "3dm", "prt", "asm"];
 
 /// Creo's extensions (lower case): a part and an assembly.
@@ -100,7 +83,6 @@ pub fn is_native_cad_path(path: &str) -> bool {
 /// Is this a Creo part or assembly file name (`.prt`, `.asm`, any case, a version number allowed)?
 pub fn is_creo_path(path: &str) -> bool {
     cad_extension(path).is_some_and(|e| CREO_EXTS.contains(&e.as_str()))
->>>>>>> nguyenhien
 }
 
 /// Is this a FreeCAD file name (any case)?
@@ -528,15 +510,9 @@ fn file_name(file: &str) -> String {
     std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string())
 }
 
-<<<<<<< HEAD
-/// `name`'s extension, lower case.
-fn extension(name: &str) -> String {
-    name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default()
-=======
 /// `name`'s extension, lower case ([`cad_extension`]: a Creo version number is not it).
 fn extension(name: &str) -> String {
     cad_extension(name).unwrap_or_default()
->>>>>>> nguyenhien
 }
 
 /// `imported` as an import kept as B-rep records, with what cadmpeg could not bring over.
@@ -550,25 +526,6 @@ fn records_read(imported: solidcraft_cadmpeg::Imported) -> RecordsRead {
     }
 }
 
-<<<<<<< HEAD
-/// Read a FreeCAD or Rhino file (`file` is its name) into an import kept as B-rep records,
-/// with what cadmpeg could not bring over, and whether its contents are a FreeCAD design: the
-/// contents say which of the two it is (a Rhino file can be called `.FCStd`), the name only where
-/// they do not. Panics inside cadmpeg or the reader become errors.
-pub fn native_cad_records(bytes: &[u8], file: &str) -> Result<RecordsRead, String> {
-    use solidcraft_cadmpeg::Format;
-    let name = file_name(file);
-    let ext = extension(&name);
-    if !NATIVE_CAD_EXTS.contains(&ext.as_str()) {
-        return Err(format!("{name}: not supported (FreeCAD .FCStd and Rhino .3dm only)"));
-    }
-    let format = match solidcraft_cadmpeg::detect(bytes) {
-        Some(f @ (Format::FreeCad | Format::Rhino)) => f,
-        _ if ext == "fcstd" => Format::FreeCad,
-        _ => Format::Rhino,
-    };
-    solidcraft_cadmpeg::import(bytes, format, &cadmpeg_options(&name)).map(records_read).map_err(|e| e.to_string())
-=======
 /// Read a FreeCAD, Rhino or Creo file (`file` is its name; its path, for a Creo assembly whose
 /// parts are read from beside it) into an import kept as B-rep records, with what cadmpeg could
 /// not bring over, and whether its contents are a FreeCAD design: the contents say which format
@@ -633,7 +590,6 @@ fn creo_folder(file: &str) -> Option<std::path::PathBuf> {
     }
     let dir = std::path::Path::new(file).parent()?;
     Some(if dir.as_os_str().is_empty() { std::path::PathBuf::from(".") } else { dir.to_path_buf() })
->>>>>>> nguyenhien
 }
 
 /// Read a STEP file (`file` is its name) with cadmpeg's STEP decoder into an import kept as
@@ -771,20 +727,11 @@ impl CadmpegOptions {
         bodies.is_empty() && !doc.occurrences.is_empty() && doc.occurrences.iter().all(|o| solidcraft_doc::is_placement(&o.transform))
     }
 }
-<<<<<<< HEAD
-pub(crate) use export::FREECAD_REFUSED;
-
-/// The bodies of `world` (the design's model placed in the world; all of them when `bodies` is
-/// empty) as a `format` file called `file`, written by cadmpeg: OpenUSD ([`crate::Format::Usd`],
-/// the extension picking the encoding), Rhino ([`crate::Format::Rhino`]), or STEP and IGES
-/// ([`crate::Format::Step`], [`crate::Format::Iges`]: SolidCraft's own writers are the default; this is
-=======
 
 /// The bodies of `world` (the design's model placed in the world; all of them when `bodies` is
 /// empty) as a `format` file called `file`, written by cadmpeg: OpenUSD ([`crate::Format::USD`],
 /// the extension picking the encoding), Rhino ([`crate::Format::RHINO`]), or STEP and IGES
 /// ([`crate::Format::STEP`], [`crate::Format::IGES`]: SolidCraft's own writers are the default; this is
->>>>>>> nguyenhien
 /// the choice of writing them with cadmpeg); FreeCAD is refused,
 /// as cadmpeg cannot write a new FreeCAD file yet. With no bodies chosen, a design with components
 /// keeps them where the format holds them: `model`, the model before placing, holds each
@@ -821,11 +768,7 @@ pub fn usd_from_design(
     file: &str,
     quality: crate::MeshQuality,
 ) -> Result<(Vec<u8>, Vec<String>), String> {
-<<<<<<< HEAD
-    cadmpeg_export(doc, model, world, bodies, options, file, quality, crate::Format::Usd)
-=======
     cadmpeg_export(doc, model, world, bodies, options, file, quality, crate::Format::USD)
->>>>>>> nguyenhien
 }
 
 /// An OpenUSD file (`file` is its name) read for an import of its exact geometry, kept as records

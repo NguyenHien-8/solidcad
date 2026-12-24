@@ -136,8 +136,6 @@ pub struct RepairOptions {
 /// The inner loops Untrim takes away: [`crate::modelling::UntrimHoles`], named here too.
 pub use crate::modelling::UntrimHoles;
 
-<<<<<<< HEAD
-=======
 /// What Untrim does with a face's outer boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UntrimOuter {
@@ -160,7 +158,6 @@ impl From<bool> for UntrimOuter {
     }
 }
 
->>>>>>> nguyenhien
 /// What the offset is taken from.
 #[derive(Clone, Copy, Debug)]
 pub enum OffsetFrom<'a> {
@@ -332,20 +329,14 @@ pub struct LoftShape {
     /// otherwise along the section's extrusion drafted by it, outward from its inside when
     /// positive (a body's drafted walls, where the section is its face).
     pub draft: [f64; 2],
-<<<<<<< HEAD
-=======
     /// The sections are spaced as before #33625, by the distances between their homogeneous
     /// control points, so a loft through arcs, ellipses or conics keeps the shape it was made with
     /// then. Off, they are spaced by points on them, and where the loft lies does not change it.
     pub homogeneous_spacing: bool,
->>>>>>> nguyenhien
 }
 
 impl Default for LoftShape {
     fn default() -> Self {
-<<<<<<< HEAD
-        Self { connectors: Vec::new(), leave: [LoftLeave::default(); 2], continuity: [crate::Continuity::G0; 2], draft: [0.0; 2] }
-=======
         Self {
             connectors: Vec::new(),
             leave: [LoftLeave::default(); 2],
@@ -353,21 +344,14 @@ impl Default for LoftShape {
             draft: [0.0; 2],
             homogeneous_spacing: false,
         }
->>>>>>> nguyenhien
     }
 }
 
 impl LoftShape {
-<<<<<<< HEAD
-    /// Whether it changes nothing: no connector, both ends at their default and at `g0`.
-    pub fn is_plain(&self) -> bool {
-        self.connectors.is_empty() && self.leaves_default() && self.free_ends()
-=======
     /// Whether it changes nothing: no connector, both ends at their default and at `g0`, the
     /// sections spaced as a new loft's.
     pub fn is_plain(&self) -> bool {
         self.connectors.is_empty() && self.leaves_default() && self.free_ends() && !self.homogeneous_spacing
->>>>>>> nguyenhien
     }
 
     /// Whether both ends only pass through their sections (`g0`).
@@ -1339,8 +1323,6 @@ impl SeamHeal {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// What `heal_face_loops` did: face loops SMLib's check refuses as running the wrong way or
 /// enclosing no area, fixed without moving any geometry.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1378,7 +1360,6 @@ impl LoopHeal {
     }
 }
 
->>>>>>> nguyenhien
 /// A face rebuilt so SMLib takes it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RebuiltFace {
@@ -1450,12 +1431,9 @@ pub struct RepairReport {
     /// Periodic-surface seam defects (`SmFace::Test #36`, `#29`, `#31`, `SmVertexuse::Test #5`)
     /// healed without growing tolerances.
     pub seam_healed: Option<SeamHeal>,
-<<<<<<< HEAD
-=======
     /// Face loops running the wrong way or enclosing no area (`SmTrimmingTools::Test #3`, `#4`)
     /// healed without moving geometry.
     pub loop_healed: Option<LoopHeal>,
->>>>>>> nguyenhien
     /// The heal of those defects failed inside the kernel (a panic it caught), and this is
     /// why: the repair went on without it, from the part as it was.
     pub heal_failed: Option<String>,
@@ -1476,10 +1454,7 @@ impl RepairReport {
             || self.gap_repaired.is_some()
             || self.cusp_healed.is_some()
             || self.seam_healed.is_some()
-<<<<<<< HEAD
-=======
             || self.loop_healed.is_some()
->>>>>>> nguyenhien
             || !self.rebuilt.is_empty()
             || !self.sewn.is_empty()
             || self.holes.iter().any(|h| h.patched)

@@ -9,10 +9,7 @@ use super::{
     orient, Result,
 };
 use crate::error::SolidError;
-<<<<<<< HEAD
-=======
 use std::collections::BTreeSet;
->>>>>>> nguyenhien
 
 /// Compare directions without changing the original corner attributes. Scaling
 /// first avoids overflow and underflow for finite, nonzero normals.
@@ -38,12 +35,9 @@ pub(super) fn same_normal_direction(a: [f64; 3], b: [f64; 3]) -> bool {
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Indices and, when given, corner normals after zero-area seals were retiled.
 pub(super) type Retiled = (Vec<u32>, Option<Vec<[f64; 3]>>);
 
->>>>>>> nguyenhien
 /// Normalized topology. Retained facet slots keep their original order and winding.
 #[derive(Debug)]
 pub(super) struct PreparedTopology {
@@ -54,15 +48,11 @@ pub(super) struct PreparedTopology {
     /// Such a vertex may move only onto one of them.
     pub crease: Vec<Option<[usize; 2]>>,
     pub retained: Vec<bool>,
-<<<<<<< HEAD
-    pub triangles: usize,
-=======
     /// The input's indices and corner normals after zero-area seals were
     /// retiled, when any was; retained slots index into these.
     pub retiled: Option<Retiled>,
     pub triangles: usize,
     pub removed_duplicate_triangles: usize,
->>>>>>> nguyenhien
     pub removed_degenerate_triangles: usize,
     pub closed: bool,
 }
@@ -218,22 +208,17 @@ impl Feature {
 /// Validate topology and mark endpoints of boundary, sharp and normal-seam edges.
 /// A vertex with exactly two sharp edges and no other feature edge lies inside a
 /// crease: it is not protected but may only slide along that crease.
-<<<<<<< HEAD
-=======
 ///
 /// Zero-area facets are dropped first, as they always were, so every mesh that
 /// reduced that way keeps its result. Only when dropping them would open a
 /// sealed edge (`MeshReductionBoundarySeal`) are the seals retiled into their
 /// neighbours instead (`retile_split_seals`).
->>>>>>> nguyenhien
 pub(super) fn validate_with_cancel(
     indices: &[u32],
     positions: &[[f64; 3]],
     corner_normals: Option<&[[f64; 3]]>,
     cancel: &mut impl FnMut() -> bool,
 ) -> Result<PreparedTopology> {
-<<<<<<< HEAD
-=======
     match prepare(indices, positions, corner_normals, false, cancel) {
         Err(SolidError::MeshReductionBoundarySeal { .. }) => {
             prepare(indices, positions, corner_normals, true, cancel)
@@ -251,7 +236,6 @@ fn prepare(
     retile: bool,
     cancel: &mut impl FnMut() -> bool,
 ) -> Result<PreparedTopology> {
->>>>>>> nguyenhien
     if indices.len() % 3 != 0 {
         return Err(invalid("indices are not triangle triples"));
     }
@@ -330,8 +314,6 @@ fn prepare(
     if triangles == 0 && removed_degenerate_triangles > 0 {
         return Err(invalid("mesh has no triangles with nonzero area"));
     }
-<<<<<<< HEAD
-=======
     let removed_duplicate_triangles = original_triangles
         .checked_sub(triangles)
         .and_then(|removed| removed.checked_sub(removed_degenerate_triangles))
@@ -367,7 +349,6 @@ fn prepare(
         Some((work, normals)) => (work.as_slice(), normals.as_deref()),
         None => (indices, corner_normals),
     };
->>>>>>> nguyenhien
 
     // The low bit records direction; the remaining bits are the face index.
     let mut edges = Vec::new();
@@ -560,28 +541,14 @@ fn prepare(
         protected,
         crease,
         retained,
-<<<<<<< HEAD
-        triangles,
-=======
         retiled,
         triangles,
         removed_duplicate_triangles,
->>>>>>> nguyenhien
         removed_degenerate_triangles,
         closed,
     })
 }
 
-<<<<<<< HEAD
-fn triangle_edge_records(face: usize, [a, b, c]: [u32; 3]) -> [(u64, usize); 3] {
-    [(a, b), (b, c), (c, a)].map(|(from, to)| {
-        let (lo, hi) = if from < to { (from, to) } else { (to, from) };
-        let key = (u64::from(lo) << 32) | u64::from(hi);
-        (key, (face << 1) | usize::from(from < to))
-    })
-}
-
-=======
 /// The undirected key of edge `from`-`to` and its direction bit.
 fn edge_key(from: u32, to: u32) -> (u64, usize) {
     let (lo, hi) = if from < to { (from, to) } else { (to, from) };
@@ -911,7 +878,6 @@ fn retile_split_seals(
     Ok(retiled)
 }
 
->>>>>>> nguyenhien
 fn pairs_boundary_edge(edges: &[(u64, usize)], key: u64, dropped: usize) -> bool {
     let first = edges.partition_point(|record| record.0 < key);
     edges.get(first).is_some_and(|&(kept_key, kept)| {
@@ -1188,8 +1154,6 @@ mod tests {
             "cancelled sorting must not keep comparing records"
         );
     }
-<<<<<<< HEAD
-=======
 
     /// Grid cubes with split edges, seals, cracks, holes, fans of slivers along
     /// a border and repeated or loose slivers. Wherever dropping the zero-area
@@ -1291,5 +1255,4 @@ mod tests {
             "{dropped_ok} {differs} {retiled}"
         );
     }
->>>>>>> nguyenhien
 }

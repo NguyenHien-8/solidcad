@@ -24,13 +24,9 @@ pub struct UiBuilder {
     pub layout: Option<Layout>,
     pub disabled: bool,
     pub invisible: bool,
-<<<<<<< HEAD
-    pub sizing_pass: bool,
-=======
 
     /// `None` inherits from the parent; a root defaults to `false`.
     pub sizing_pass: Option<bool>,
->>>>>>> nguyenhien
     pub style: Option<Arc<Style>>,
     pub sense: Option<Sense>,
     pub accessibility_parent: Option<Id>,
@@ -40,11 +36,7 @@ pub struct UiBuilder {
 }
 
 /// Is this [`Ui`] a root or a child of another [`Ui`]?
-<<<<<<< HEAD
-#[derive(Clone)]
-=======
 #[derive(Clone, Copy)]
->>>>>>> nguyenhien
 pub enum IdSource {
     /// Explicitly use this [`Id`]
     Explicit(Id),
@@ -160,12 +152,6 @@ impl UiBuilder {
     /// where we size up the contents of the Ui, without actually showing it.
     ///
     /// If the `sizing_pass` flag is set on the parent,
-<<<<<<< HEAD
-    /// the child will inherit it automatically.
-    #[inline]
-    pub fn sizing_pass(mut self) -> Self {
-        self.sizing_pass = true;
-=======
     /// the child will inherit it automatically unless explicitly overridden
     /// with [`Self::no_sizing_pass`].
     #[inline]
@@ -187,7 +173,6 @@ impl UiBuilder {
     #[inline]
     pub fn no_sizing_pass(mut self) -> Self {
         self.sizing_pass = Some(false);
->>>>>>> nguyenhien
         self
     }
 

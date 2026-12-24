@@ -309,8 +309,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #34335: a program that only runs commands, through engine-app or engine-cam, compiles no
     /// plugin runtime. The workspace dependency on the engine leaves `plugins` off and the crates
     /// that load plugins ask for it themselves; before that, these graphs reached wasmtime.
@@ -324,7 +322,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     #[test]
     fn the_tree_is_read_with_every_edge() {
         let g = parse_tree(TREE);

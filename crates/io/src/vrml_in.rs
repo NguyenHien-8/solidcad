@@ -437,9 +437,6 @@ impl Reader {
         }
         match node.kind.to_ascii_lowercase().as_str() {
             "transform" => {
-<<<<<<< HEAD
-                let mut local = solidcraft_doc::IDENTITY;
-=======
                 // VRML 97 (6.52): a point is scaled in the frame the scale orientation turns, turned by the
                 // rotation, and moved by the translation, all about the centre: T · C · R · SR · S · SR⁻¹ · C⁻¹.
                 // Built from the right.
@@ -463,7 +460,6 @@ impl Reader {
                 if let Some((axis, angle)) = orientation {
                     local = mat_mul(&rigid(Vec3::ZERO, Vec3::ZERO, axis, -angle), &local);
                 }
->>>>>>> nguyenhien
                 if let Some(scale) = node.numbers("scale") {
                     let s = [scale.first().copied().unwrap_or(1.0), scale.get(1).copied().unwrap_or(1.0), scale.get(2).copied().unwrap_or(1.0)];
                     if s.iter().all(|v| v.is_finite() && *v > 0.0) {
@@ -472,24 +468,6 @@ impl Reader {
                         self.warn("VRML model has an invalid scale");
                     }
                 }
-<<<<<<< HEAD
-                if let Some(rotation) = node.numbers("rotation") {
-                    let axis = Vec3::new(
-                        rotation.first().copied().unwrap_or(0.0),
-                        rotation.get(1).copied().unwrap_or(0.0),
-                        rotation.get(2).copied().unwrap_or(0.0),
-                    );
-                    let angle = rotation.get(3).copied().unwrap_or(0.0);
-                    if axis.len2() > 1e-12 && angle.is_finite() {
-                        local = mat_mul(&rigid(Vec3::ZERO, Vec3::ZERO, axis, angle), &local);
-                    }
-                }
-                if let Some(t) = node.numbers("translation") {
-                    let v = Vec3::new(t.first().copied().unwrap_or(0.0), t.get(1).copied().unwrap_or(0.0), t.get(2).copied().unwrap_or(0.0));
-                    if v.is_finite() {
-                        local = mat_mul(&rigid(v, Vec3::ZERO, Vec3::Z, 0.0), &local);
-                    }
-=======
                 if let Some((axis, angle)) = orientation {
                     local = mat_mul(&rigid(Vec3::ZERO, Vec3::ZERO, axis, angle), &local);
                 }
@@ -501,7 +479,6 @@ impl Reader {
                 }
                 if let Some(v) = vec3("translation") {
                     local = mat_mul(&rigid(v, Vec3::ZERO, Vec3::Z, 0.0), &local);
->>>>>>> nguyenhien
                 }
                 let m = mat_mul(transform, &local);
                 for child in node.nodes("children") {
@@ -514,9 +491,6 @@ impl Reader {
                 }
             }
             "switch" => {
-<<<<<<< HEAD
-                if let Some(child) = node.nodes("choice").into_iter().next() {
-=======
                 // `whichChoice` names the one child that is drawn, counting from 0 (VRML 97, 6.46). Without
                 // it, or with a negative one, the first is taken, as it was before the field was read.
                 let choice = match node.numbers("whichChoice").and_then(|n| n.first().copied()) {
@@ -524,7 +498,6 @@ impl Reader {
                     _ => 0,
                 };
                 if let Some(child) = node.nodes("choice").into_iter().nth(choice) {
->>>>>>> nguyenhien
                     self.walk(child, transform, depth + 1);
                 }
             }

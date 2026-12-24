@@ -8,8 +8,6 @@ use sha2::{Digest, Sha256};
 use solidcraft_doc::{ModelState, SavedModel};
 
 const FORMAT: &str = "solidcraft-model-cache/10";
-<<<<<<< HEAD
-=======
 // Only caches with drafted or separate walls need a reader that understands them. A reader
 // that sees the old format could turn the difference into permanent base features. A design
 // with both names both, so a reader that knows only one of them evaluates it again.
@@ -23,7 +21,6 @@ fn model_format(records: &Value) -> &'static str {
     }
 }
 
->>>>>>> nguyenhien
 const PRODUCER: &str = "solidcraft-truck-adapter/4";
 const MANIFEST: &str = "cache/model.json";
 const PAYLOAD: &str = "cache/bodies.bin";
@@ -41,11 +38,6 @@ pub(super) fn max_manifest() -> usize {
     MIN_MANIFEST.max(max_design() / 8)
 }
 
-<<<<<<< HEAD
-/// The build that wrote a cache (recorded; earlier builds read only their own caches). A program
-/// that never set its commit (a test or an example, `crate::set_source_commit`) is a build of its
-/// own for each run, so it never takes the import caches of another build.
-=======
 /// The most text a kept model's records can take: a model with more is never kept, so a caller
 /// that keeps a copy only to open faster need not make one
 /// ([`solidcraft_doc::Model::final_sketches_fit`]).
@@ -55,7 +47,6 @@ pub fn max_model_records() -> usize {
 
 /// The build that wrote a cache, recorded in the saved model. A program that never set its commit
 /// (a test or an example, `crate::set_source_commit`) gets a separate identity for each run.
->>>>>>> nguyenhien
 fn build() -> String {
     static UNSET: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
         use std::hash::BuildHasher as _;
@@ -100,11 +91,6 @@ pub(super) fn identity_for_kernel(kernel: &str) -> Value {
 /// [`identity_for_kernel`] on a route that asks registered kernels for some operations (its
 /// spelling, `docs/design/kernel-layer.md` §8: "the route enters the evaluation cache key only
 /// when it isn't all-solidcore"): its bodies are those kernels', so its caches are its own. The
-<<<<<<< HEAD
-/// all-solidcore route (empty) keeps the identity every cache has today.
-pub(super) fn identity_for_route(kernel: &str, route: &std::collections::BTreeMap<String, String>) -> Value {
-    let mut identity = vec![json!(FORMAT), json!(PRODUCER), json!(env!("CARGO_PKG_VERSION")), json!(build())];
-=======
 /// all-solidcore route (empty) uses the base identity.
 pub(super) fn identity_for_route(kernel: &str, route: &std::collections::BTreeMap<String, String>) -> Value {
     // Keep the per-run identity for callers that did not set a build, and the existing identity
@@ -114,7 +100,6 @@ pub(super) fn identity_for_route(kernel: &str, route: &std::collections::BTreeMa
         _ => build(),
     };
     let mut identity = vec![json!(FORMAT), json!(PRODUCER), json!(env!("CARGO_PKG_VERSION")), json!(source)];
->>>>>>> nguyenhien
     if kernel != "solidcore" {
         identity.push(json!(kernel));
     }
@@ -812,11 +797,7 @@ impl Encoded {
             } else {
                 evaluation()
             },
-<<<<<<< HEAD
-            format: FORMAT,
-=======
             format: model_format(records),
->>>>>>> nguyenhien
             kernel: &kernel,
             model: records,
             payload: digest(&data),
@@ -878,12 +859,8 @@ pub enum CacheStanding {
 fn standing(manifest: &Value, document: &[u8]) -> Option<CacheStanding> {
     let kernel = solidcraft_kernel::persistent_cache_kernel()?;
     let is = |key: &str, value: &str| manifest.get(key).and_then(Value::as_str) == Some(value);
-<<<<<<< HEAD
-    if !(is("format", FORMAT) && is("producer", PRODUCER) && is("kernel", &kernel) && is("document", &digest(document))) {
-=======
     if !(is("format", model_format(manifest.get("model")?)) && is("producer", PRODUCER) && is("kernel", &kernel) && is("document", &digest(document)))
     {
->>>>>>> nguyenhien
         return None;
     }
     let ours =
@@ -891,8 +868,6 @@ fn standing(manifest: &Value, document: &[u8]) -> Option<CacheStanding> {
     Some(if ours { CacheStanding::Current } else { CacheStanding::Stale })
 }
 
-<<<<<<< HEAD
-=======
 /// The fitted rounds a model cache another build wrote holds, and where the bodies they were made
 /// on are in its payload.
 #[derive(Default)]
@@ -954,7 +929,6 @@ pub(super) fn by_another_build(manifest: &Value) -> bool {
     by.strip_suffix("/unchecked").unwrap_or(by) != evaluation()
 }
 
->>>>>>> nguyenhien
 /// The native bodies the last save encoded, by [`solidcraft_kernel::EncodedIdentity`] (#28222):
 /// the next save takes the bytes of a body unchanged since instead of encoding it and decoding it
 /// back again. Only the last save's bodies are kept, at most [`LAST_ENCODED_BYTES`] of them, and a
@@ -1031,11 +1005,7 @@ thread_local! {
 /// Who computes the converted STEP imports this build keeps ([`super::ImportCache`]'s
 /// [`solidcraft_kernel::ImportStore`]): the model cache's key, but the document. `None` when this
 /// build trusts no cache (its source could not be hashed) or its kernel keeps none.
-<<<<<<< HEAD
-pub(super) fn import_store_identity() -> Option<String> {
-=======
 pub fn import_store_identity() -> Option<String> {
->>>>>>> nguyenhien
     let kernel = solidcraft_kernel::persistent_cache_kernel()?;
     if !source_trusted(env!("SOLIDCRAFT_EVALUATION_SOURCE"), cfg!(any(test, feature = "trust-unknown-source"))) {
         return None;
@@ -1051,19 +1021,11 @@ pub(super) fn source_trusted(source: &str, in_tests: bool) -> bool {
 
 /// [`read_geometry_with`], a cache another build computed too, saying which it read.
 pub(super) fn read_geometry_any_build<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8]) -> Result<(SavedModel, CacheStanding)> {
-<<<<<<< HEAD
-    read_geometry(reader, document, true)
-}
-
-pub(super) fn read_geometry_with<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8]) -> Result<SavedModel> {
-    current_only(read_geometry(reader, document, true))
-=======
     read_geometry(reader, document)
 }
 
 pub(super) fn read_geometry_with<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8]) -> Result<SavedModel> {
     current_only(read_geometry(reader, document))
->>>>>>> nguyenhien
 }
 
 fn current_only(read: Result<(SavedModel, CacheStanding)>) -> Result<SavedModel> {
@@ -1073,26 +1035,6 @@ fn current_only(read: Result<(SavedModel, CacheStanding)>) -> Result<SavedModel>
     }
 }
 
-<<<<<<< HEAD
-/// [`read_geometry_with`] for a reader whose document is read next: reading it runs the same
-/// migrations and validation and fails the open when they fail, so validating it here as well
-/// parsed and validated a large design twice (the model is dropped with the failed open).
-/// It reads a stale cache too ([`CacheStanding::Stale`]), and says which it read.
-pub(super) fn read_geometry_before_document<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8]) -> Result<(SavedModel, CacheStanding)> {
-    read_geometry(reader, document, false)
-}
-
-/// The model cache and how it stands. A stale cache is decoded with every bound and check a
-/// current one has: it is the same untrusted input.
-fn read_geometry<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8], validate: bool) -> Result<(SavedModel, CacheStanding)> {
-    let (manifest, standing) = read_manifest(reader, document)?;
-    // Validate the small parametric metadata before decoding any geometry.
-    if validate {
-        #[cfg(test)]
-        VALIDATED.with(|n| n.set(n.get() + 1));
-        Document::from_json(std::str::from_utf8(document).map_err(invalid)?)?;
-    }
-=======
 /// The model cache and how it stands. A stale cache is decoded with every bound and check a
 /// current one has: it is the same untrusted input.
 fn read_geometry<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8]) -> Result<(SavedModel, CacheStanding)> {
@@ -1101,7 +1043,6 @@ fn read_geometry<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8])
     #[cfg(test)]
     VALIDATED.with(|n| n.set(n.get() + 1));
     Document::from_json(std::str::from_utf8(document).map_err(invalid)?)?;
->>>>>>> nguyenhien
     Ok((decode_geometry(reader, manifest)?, standing))
 }
 

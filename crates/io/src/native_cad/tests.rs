@@ -92,8 +92,6 @@ fn extensions() {
         assert!(!is_native_cad_path(other), "{other}");
     }
     assert!(crate::is_step_path("c.FCStd") && crate::is_step_path("c.3dm"), "read as an Import feature like STEP and IGES");
-<<<<<<< HEAD
-=======
     // Creo: parts and assemblies, each version saved as a file of its own.
     for creo in ["a/Part.PRT", "top.asm", "part.prt.3", "TOP.ASM.12"] {
         assert!(is_native_cad_path(creo) && crate::is_creo_path(creo) && crate::is_step_path(creo), "{creo}");
@@ -190,7 +188,6 @@ fn a_creo_part_imports_and_a_cut_one_is_refused() {
         let e = native_cad_records(other, "other.prt").expect_err("not Creo");
         assert_eq!(e, "other.prt: not a Creo file, though it is named like one");
     }
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -1267,11 +1264,7 @@ fn galvanometer_solids() -> Vec<(i64, [i64; 6])> {
 fn a_box_exports_to_rhino_and_reads_back() {
     let mut doc = solidcraft_doc::Document::new("Block");
     add_box(&mut doc, cad_values::Vec3::ZERO, [10.0, 20.0, 30.0], 0);
-<<<<<<< HEAD
-    let (bytes, warnings) = exported(&doc, "block.3dm", crate::Format::Rhino).unwrap();
-=======
     let (bytes, warnings) = exported(&doc, "block.3dm", crate::Format::RHINO).unwrap();
->>>>>>> nguyenhien
     assert!(bytes.starts_with(b"3D Geometry File Format "), "{:?}", bytes.get(..32));
     assert!(warnings.is_empty(), "{warnings:?}");
     let name = evaluated(&doc).state().bodies[0].name.clone();
@@ -1300,11 +1293,7 @@ fn rhino_export_keeps_colours_and_writes_a_sphere_as_its_mesh() {
     let names: Vec<String> = evaluated(&doc).state().bodies.iter().map(|b| b.name.clone()).collect();
     doc.appearances.bodies.insert(names[0].clone(), solidcraft_doc::appearance::Look::custom([255, 128, 0], 1.0));
     doc.appearances.bodies.insert(names[1].clone(), solidcraft_doc::appearance::Look::custom([0, 64, 255], 1.0));
-<<<<<<< HEAD
-    let (bytes, warnings) = exported(&doc, "parts.3dm", crate::Format::Rhino).unwrap();
-=======
     let (bytes, warnings) = exported(&doc, "parts.3dm", crate::Format::RHINO).unwrap();
->>>>>>> nguyenhien
     let sphere = &names[1];
     assert!(warnings.iter().any(|w| w.starts_with(&format!("{sphere}: written as its mesh only"))), "{warnings:?}");
     assert!(warnings.iter().any(|w| w.starts_with(&format!("{sphere}: written as a mesh without its name or colour"))), "{warnings:?}");
@@ -1339,11 +1328,7 @@ fn a_hidden_body_rhino_writes_as_a_mesh_is_said_to_be_shown() {
     let options =
         crate::CadmpegOptions { hidden: crate::Hidden { bodies: names.iter().cloned().collect(), ..Default::default() }, ..Default::default() };
     let (_, warnings) =
-<<<<<<< HEAD
-        cadmpeg_export(&doc, &model.state(), &world, &[], &options, "parts.3dm", crate::MeshQuality::Standard, crate::Format::Rhino).unwrap();
-=======
         cadmpeg_export(&doc, &model.state(), &world, &[], &options, "parts.3dm", crate::MeshQuality::Standard, crate::Format::RHINO).unwrap();
->>>>>>> nguyenhien
     let shown = |name: &str| warnings.iter().any(|w| w.starts_with(&format!("{name}: hidden, but written shown")));
     assert!(shown(&names[1]), "{warnings:?}");
     assert!(!shown(&names[0]), "{warnings:?}");
@@ -1353,11 +1338,7 @@ fn a_hidden_body_rhino_writes_as_a_mesh_is_said_to_be_shown() {
 /// shows it, with a warning, and reads back there.
 #[test]
 fn an_assembly_exports_to_rhino_where_the_design_shows_it() {
-<<<<<<< HEAD
-    let (bytes, warnings) = exported(&galvanometer(), "galvanometer.3dm", crate::Format::Rhino).unwrap();
-=======
     let (bytes, warnings) = exported(&galvanometer(), "galvanometer.3dm", crate::Format::RHINO).unwrap();
->>>>>>> nguyenhien
     assert!(warnings.iter().any(|w| w.contains("components and placements are not written")), "{warnings:?}");
     for reader in READERS {
         let sf = read(&bytes, "galvanometer.3dm", reader);
@@ -1372,32 +1353,18 @@ fn an_assembly_exports_to_rhino_where_the_design_shows_it() {
 fn cadmpeg_export_refuses_what_it_cannot_write() {
     let mut doc = solidcraft_doc::Document::new("Block");
     add_box(&mut doc, cad_values::Vec3::ZERO, [10.0, 20.0, 30.0], 0);
-<<<<<<< HEAD
-    let e = exported(&doc, "block.FCStd", crate::Format::FreeCad).unwrap_err();
-    assert!(e.contains("FreeCAD files cannot be exported yet"), "{e}");
-    let e = exported(&doc, "block.obj", crate::Format::Obj).unwrap_err();
-=======
     let e = exported(&doc, "block.FCStd", crate::Format::FREECAD).unwrap_err();
     assert!(e.contains("FreeCAD files cannot be exported yet"), "{e}");
     let e = exported(&doc, "block.obj", crate::Format::OBJ).unwrap_err();
->>>>>>> nguyenhien
     assert!(e.contains("not written through cadmpeg"), "{e}");
     // The plain export says the same of FreeCAD, and sends Rhino to `file.export`.
     let state = evaluated(&doc).state();
     let painted = doc.painted(&state);
-<<<<<<< HEAD
-    let e = crate::export(&painted, &[], crate::Format::FreeCad, "Block").unwrap_err().to_string();
-    assert!(e.contains("FreeCAD files cannot be exported yet"), "{e}");
-    let e = crate::export(&painted, &[], crate::Format::Rhino, "Block").unwrap_err().to_string();
-    assert!(e.contains("use file.export"), "{e}");
-    assert!(exported(&solidcraft_doc::Document::new("Empty"), "empty.3dm", crate::Format::Rhino).is_err());
-=======
     let e = crate::export(&painted, &[], crate::Format::FREECAD, "Block").unwrap_err().to_string();
     assert!(e.contains("FreeCAD files cannot be exported yet"), "{e}");
     let e = crate::export(&painted, &[], crate::Format::RHINO, "Block").unwrap_err().to_string();
     assert!(e.contains("use file.export"), "{e}");
     assert!(exported(&solidcraft_doc::Document::new("Empty"), "empty.3dm", crate::Format::RHINO).is_err());
->>>>>>> nguyenhien
     let model = evaluated(&doc);
     let st = model.state();
     assert!(
@@ -1409,21 +1376,13 @@ fn cadmpeg_export_refuses_what_it_cannot_write() {
             &crate::CadmpegOptions::default(),
             "x.3dm",
             crate::MeshQuality::Standard,
-<<<<<<< HEAD
-            crate::Format::Rhino
-=======
             crate::Format::RHINO
->>>>>>> nguyenhien
         )
         .is_err()
     );
     let mut odd = solidcraft_doc::Document::new("\0\u{7}  ");
     add_box(&mut odd, cad_values::Vec3::new(1e9, -1e9, 0.0), [1e-3, 1e6, 1.0], 0);
-<<<<<<< HEAD
-    let r = std::panic::catch_unwind(|| exported(&odd, "\0.3dm", crate::Format::Rhino));
-=======
     let r = std::panic::catch_unwind(|| exported(&odd, "\0.3dm", crate::Format::RHINO));
->>>>>>> nguyenhien
     assert!(r.is_ok(), "an odd design panicked");
 }
 
@@ -1468,28 +1427,6 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
     let (parts, parts_want) = box_and_cylinder();
     let blue = [0.0, 64.0 / 255.0, 1.0];
     for (label, doc, want) in [("parts", parts, parts_want), ("galvanometer", galvanometer(), galvanometer_solids())] {
-<<<<<<< HEAD
-        for (file, format) in [("x.step", crate::Format::Step), ("x.igs", crate::Format::Iges)] {
-            let (bytes, warnings) = exported(&doc, file, format).unwrap_or_else(|e| panic!("{label} {file}: {e}"));
-            let assembly = label == "galvanometer";
-            let flattened = warnings.iter().any(|w| w.contains("components and placements are not written"));
-            assert_eq!(flattened, assembly && format == crate::Format::Iges, "{label} {file}: {warnings:?}");
-            // STEP names the components but not the solids; nothing else is reported lost.
-            let unnamed = warnings.iter().any(|w| w.contains("the bodies' names are not written"));
-            assert_eq!(unnamed, format == crate::Format::Step, "{label} {file}: {warnings:?}");
-            assert_eq!(warnings.len(), usize::from(flattened) + usize::from(unnamed), "{label} {file}: {warnings:?}");
-            let ours = crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::SolidCraft).unwrap();
-            assert_eq!(solids(&ours), want, "{label} {file}: SolidCraft's reader");
-            let theirs = match format {
-                crate::Format::Step => {
-                    crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::Cadmpeg).unwrap()
-                }
-                _ => iges_by_cadmpeg(&bytes),
-            };
-            assert_eq!(solids(&theirs), want, "{label} {file}: cadmpeg's reader");
-            let theirs: Vec<_> = theirs.import.bodies.iter().map(|b| (colour_of(b), b.path.clone(), body_box(b))).collect();
-            if format == crate::Format::Step {
-=======
         for (file, format) in [("x.step", crate::Format::STEP), ("x.igs", crate::Format::IGES)] {
             let (bytes, warnings) = exported(&doc, file, format).unwrap_or_else(|e| panic!("{label} {file}: {e}"));
             let assembly = label == "galvanometer";
@@ -1509,7 +1446,6 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
             assert_eq!(solids(&theirs), want, "{label} {file}: cadmpeg's reader");
             let theirs: Vec<_> = theirs.import.bodies.iter().map(|b| (colour_of(b), b.path.clone(), body_box(b))).collect();
             if format == crate::Format::STEP {
->>>>>>> nguyenhien
                 assert!(ours.import.schema.contains("AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF"), "{}", ours.import.schema);
             }
             let ours: Vec<_> = ours.import.bodies.iter().map(|b| (colour_of(b), b.path.clone(), body_box(b))).collect();
@@ -1529,11 +1465,7 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
                         1,
                         "{label} {file} {reader}: only the cylinder is coloured: {bodies:?}"
                     );
-<<<<<<< HEAD
-                } else if format == crate::Format::Step {
-=======
                 } else if format == crate::Format::STEP {
->>>>>>> nguyenhien
                     let needles = bodies.iter().filter(|(_, p, _)| p.iter().map(String::as_str).eq(["Galvanometer", "Frame", "Needle"])).count();
                     assert_eq!(needles, 2, "{label} {file} {reader}: {bodies:?}");
                 }
@@ -1559,11 +1491,7 @@ fn cadmpeg_step_keeps_a_faces_own_colour() {
         strict_name: false,
         certificate: None,
     });
-<<<<<<< HEAD
-    let (bytes, warnings) = exported(&doc, "x.step", crate::Format::Step).unwrap();
-=======
     let (bytes, warnings) = exported(&doc, "x.step", crate::Format::STEP).unwrap();
->>>>>>> nguyenhien
     assert!(warnings.iter().all(|w| w.contains("the bodies' names are not written")), "{warnings:?}");
     for reader in [crate::StepReader::SolidCraft, crate::StepReader::Cadmpeg] {
         let read = crate::step_import_feature_read(&bytes, "x.step", crate::StepNames::default(), reader).unwrap();
@@ -1774,8 +1702,6 @@ fn a_polar_pitch_becomes_an_angle_only_where_it_means_the_same() {
     assert_eq!(design::polar_angle(deg(119.999_999_980_866_68), 4.0), None);
     assert_eq!(design::polar_angle(deg(150.0), 4.0), None);
 }
-<<<<<<< HEAD
-=======
 
 /// macOS's file dialog goes by a name's last extension, which for `plate.prt.12` is the version.
 #[test]
@@ -1792,4 +1718,3 @@ fn a_dialog_that_goes_by_the_last_extension_lists_creo_versions() {
     }
     assert_eq!(dialog_last_extensions("step"), ["step"]);
 }
->>>>>>> nguyenhien

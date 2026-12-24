@@ -31,11 +31,7 @@ pub struct InlineSketch {
     /// The design and undo history before the first New Sketch: Cancel goes back to it.
     checkpoint: u64,
     start_doc: Arc<Document>,
-<<<<<<< HEAD
-    start_undo: crate::agent_chat::UndoMark,
-=======
     start_undo: crate::undo_merge::UndoMark,
->>>>>>> nguyenhien
     /// The design when the dialog was put aside: a sketch not in it is the new one.
     parked_doc: Arc<Document>,
     /// The status line has said how to go back to the dialog.
@@ -94,11 +90,7 @@ pub fn begin(app: &mut SolveApp, d: Dialog, plane: Option<Sel>) {
             command,
             input,
             start_doc: parked_doc.clone(),
-<<<<<<< HEAD
-            start_undo: crate::agent_chat::UndoMark::of(&app.session.undo),
-=======
             start_undo: crate::undo_merge::UndoMark::of(&app.session.undo),
->>>>>>> nguyenhien
             checkpoint: app.session.checkpoint(),
             parked_doc,
             told: false,
@@ -165,11 +157,7 @@ pub fn closed(app: &mut SolveApp, applied: bool) {
     let Some(inline) = app.inline_sketch.take() else { return };
     if applied {
         let label = solidcraft_engine::find_command(inline.command).map_or(inline.command, |c| c.label);
-<<<<<<< HEAD
-        crate::agent_chat::merge_undo(&mut app.session.undo, &inline.start_doc, &inline.start_undo, label);
-=======
         crate::undo_merge::merge_undo(&mut app.session.undo, &inline.start_doc, &inline.start_undo, label);
->>>>>>> nguyenhien
         let _ = app.session.execute("edit.restore_checkpoint", &json!({"checkpoint": inline.checkpoint, "forget": true}));
     } else {
         let _ = app.session.execute("edit.restore_checkpoint", &json!({"checkpoint": inline.checkpoint}));

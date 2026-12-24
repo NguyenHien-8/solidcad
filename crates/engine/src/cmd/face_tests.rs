@@ -355,8 +355,6 @@ fn face_extrude_of_a_split_face_in_another_component_refuses_an_uncaptured_sourc
     assert_eq!(s.pending_moves, pending);
 }
 
-<<<<<<< HEAD
-=======
 /// The same split face, its component placed 30 mm out by an exploded view alone: the extrude
 /// is refused because the view shows the face elsewhere than the design has it, which hiding the
 /// view clears, not because of a position to capture, which Capture Position cannot (#31065).
@@ -409,7 +407,6 @@ fn a_face_extrude_on_a_part_an_exploded_view_leaves_in_place_is_made() {
     assert_eq!(s.doc.occurrences, placed);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn repeated_source_face_profile_requires_and_uses_the_exact_active_occurrence() {
     let mut s = Session::default();
@@ -648,8 +645,6 @@ fn shelled_cylinder_floor_keeps_its_cap_identity() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// `shelled-cylinder-inner-steps-0.69.0.sc`, saved by SolidCraft 0.69.0: a cylinder r 10, 40 high,
 /// shelled 2 with its top open, a boss r 3, 5 high on the inner floor, and the inner wall offset 1
 /// into the cavity (#33075, which names a shell's moved faces anew on open). Both later steps pick
@@ -681,7 +676,6 @@ fn steps_on_a_shelled_cylinders_inner_faces_saved_by_0_69_0_still_find_them() {
     near(&mut s, "taller", 2438.0 * PI);
 }
 
->>>>>>> nguyenhien
 /// #13704: a capsule end (a cylinder r 5, 10 high, under a half ball r 5) shelled inward and
 /// open at its dome keeps the dome up to where the inner wall meets it, and rebuilds as the
 /// wall changes. The inner wall, r 5 - t, meets the dome h = sqrt(25 - (5 - t)^2) above the
@@ -1297,8 +1291,6 @@ fn offset_face_moves_a_boss_wall_off_a_notch_corner_it_shares() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Offset Face on a cone's top that carries two bosses side by side: the bosses' walls are
 /// cylinders whose axes, read back from the body, differ in their last bits, and where the
 /// walls meet beside the top their radical plane was not certified and the move was refused.
@@ -1359,7 +1351,6 @@ fn offset_face_moves_a_cone_top_with_two_bosses_a_tolerance_apart() {
     }
 }
 
->>>>>>> nguyenhien
 /// #26099: a cylinder wall moved inward past two tiny notches beside a plug (a pocket at
 /// (0, 20) cut from the base, a plug at (0, 19.4) joined there) closes the notches where the
 /// wall reaches their corners, r = sqrt(397.2416), and goes on; it was refused (an edge of
@@ -2150,8 +2141,6 @@ fn offset_face_beside_a_tangent_round_body_uses_the_reported_point() {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn qualified_round_wall_edge_reopens_when_the_wall_is_whole() {
     let mut s = Session::default();
@@ -2222,7 +2211,6 @@ fn a_patterned_holes_edge_saved_on_a_piece_of_its_wall_is_found_when_the_wall_is
     assert!(locate(&saved.replace(&wall, &format!("{hole}.7")), rim).is_err());
 }
 
->>>>>>> nguyenhien
 /// Refs #10422: cutting down from a filleted cylinder cap must preserve the round rim.
 #[test]
 fn a_negative_face_extrude_cuts_a_filleted_cylinder_cap() {

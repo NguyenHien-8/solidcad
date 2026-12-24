@@ -65,13 +65,9 @@ use crate::nurbs::srf_basic::{Direction, Surface, WEIGHT_TOL};
 use crate::nurbs::srf_fit::interp_params;
 use crate::nurbs::srf_tool::p4::remove_knots_constrained;
 
-<<<<<<< HEAD
-use super::p4::{adjust_deriv_srf, adjust_weight_scale, merge_knot_vectors};
-=======
 use super::p4::{
     adjust_deriv_srf, adjust_weight_scale, homogeneous_params, merge_knot_vectors, skin_sample_grid,
 };
->>>>>>> nguyenhien
 
 const OP: &str = "nurbs::srf_adv::p5::create_skin_srf_boundary_continuity";
 
@@ -144,12 +140,9 @@ pub struct SkinBoundaryOptions {
     pub ts: Option<Vec<f64>>,
     /// Knot vector of the skinning direction (upstream `kns`); computed when `None`.
     pub kns: Option<Vec<f64>>,
-<<<<<<< HEAD
-=======
     /// Not upstream: parameters computed as before #33625, from the distances between the
     /// sections' homogeneous control points (no effect with `ts`).
     pub homogeneous_spacing: bool,
->>>>>>> nguyenhien
 }
 
 impl Default for SkinBoundaryOptions {
@@ -165,10 +158,7 @@ impl Default for SkinBoundaryOptions {
             dir: Direction::U,
             ts: None,
             kns: None,
-<<<<<<< HEAD
-=======
             homogeneous_spacing: false,
->>>>>>> nguyenhien
         }
     }
 }
@@ -1280,18 +1270,6 @@ fn skin_boundary_fit(
     // Get parameters.
     let mut tl = vec![0.0; k + 1];
     if !has_rail && ts.is_none() {
-<<<<<<< HEAD
-        let mut rw: Net = net(k, nc);
-        for i in 0..=k {
-            let c = crv(cur, i)?;
-            nc = c.n();
-            let cw = c.cpts();
-            for j in 0..=nc {
-                put2(&mut rw, i, j, at(cw, j)?)?;
-            }
-        }
-        tl = interp_params(&rw, ParamMethod::ChordLength, DataDir::U)?;
-=======
         let sampled = if input == SkinInput::Sections && !opt.homogeneous_spacing {
             skin_sample_grid(cur)?
         } else {
@@ -1313,7 +1291,6 @@ fn skin_boundary_fit(
             }
             tl = interp_params(&rw, ParamMethod::ChordLength, DataDir::U)?;
         }
->>>>>>> nguyenhien
     } else {
         for (i, t) in tl.iter_mut().enumerate() {
             *t = tsv(i)?;
@@ -1818,8 +1795,6 @@ mod tests {
         assert_eq!(BoundaryContinuity::from_flag(7), BoundaryContinuity::G1);
         assert_eq!(BoundaryContinuity::C1.flag(), 1);
     }
-<<<<<<< HEAD
-=======
 
     /// Two rational sections with the same Euclidean control polygon but different relative
     /// weights have distinct curve shapes, so skinning must produce distinct, strictly increasing
@@ -1929,5 +1904,4 @@ mod tests {
             }
         }
     }
->>>>>>> nguyenhien
 }

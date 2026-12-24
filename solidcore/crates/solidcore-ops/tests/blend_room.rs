@@ -9,13 +9,9 @@
 //! side continued (owner 2026-12-06: overflow builds), and past a leaning round wall's rim, by that
 //! wall continued (SolidCraft #31899); a concave chamfer at least as wide as
 //! the floor it runs along, built flush with the continued outer wall (#24779); a chamfer or
-<<<<<<< HEAD
-//! round at a flush tab's foot built beside a rounded boss with chamfered feet (solidcore#3741).
-=======
 //! round at a flush tab's foot built beside a rounded boss with chamfered feet (solidcore#3741);
 //! a blend that leaves a flat ring a hair wide beside a hole's rim or another blend, whichever
 //! way round the seams stand (SolidCraft #32350, #32351).
->>>>>>> nguyenhien
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
 
 mod common;
@@ -668,8 +664,6 @@ fn a_boss_foot_round_past_the_blocks_rim_is_trimmed_by_its_sides() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// SolidCraft #32172: a boss of radius 5 hangs 0.5 over one side of a plate and stands 0.5 from
 /// the side beside it, which its foot's blend runs past. Where the boss's seam (at +x) splits
 /// what is left of the foot, the blend was refused; over +x, where the seam is off the plate, it
@@ -806,7 +800,6 @@ fn a_cone_boss_foot_round_past_two_sides_builds_whichever_side_the_boss_hangs_ov
     }
 }
 
->>>>>>> nguyenhien
 /// The area two circles of radii `a` and `b`, their centres `d` apart, have in common, the
 /// first not round the second.
 #[allow(clippy::disallowed_methods)] // the test's closed form, not ops computing geometry
@@ -1190,10 +1183,7 @@ fn an_oversize_round_rolled_onto_a_sharp_rim_is_refused_with_few_polls() {
                 &picked_ids,
                 &sizes,
                 &[],
-<<<<<<< HEAD
-=======
                 solidcore::blend::seam_pieces::PieceLength::Short,
->>>>>>> nguyenhien
             )
             .unwrap();
             seam_tok.polls().unwrap()
@@ -1882,8 +1872,6 @@ fn issue_32352_equal_radius_corner_rounds_far_from_origin() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// #35336: a block's uprights rounded a few units in the last place of its coordinates off 5
 /// (as a round's cylinder read back from its NURBS form far from the origin comes back), then
 /// its top edges 5. Each top round's rail on the top closes to the upright's axis to within that
@@ -1962,7 +1950,6 @@ fn an_equal_round_whose_rail_closes_within_the_rounding_far_from_the_origin_buil
     }
 }
 
->>>>>>> nguyenhien
 /// Issue #33211: rounding the eight top edges of a 0.6 x 0.4 x 0.25 block to a radius larger
 /// than its 0.05 upright corner rounds (`r_top = 0.0505, 0.051, 0.06, 0.1`) builds a valid
 /// tight-corner solid at every translation from the origin out to `(100000, -200000, 50000)`,
@@ -2287,8 +2274,6 @@ fn a_round_wider_than_a_low_step_keeps_its_foot_or_rolls_past_it_onto_the_floor(
         }
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #36291: a 0.4 x 0.4 pin on a step 0.2 high, 0.5 to 0.9 from the step's top edge, inside the
 /// strip a round of 1 rolled past the step's foot takes off, and a 0.5 x 2 block on a step 0.5
@@ -3644,4 +3629,3 @@ fn a_rim_chamfer_near_the_short_face_s_height_is_the_executives_until_they_refus
         }
     }
 }
->>>>>>> nguyenhien

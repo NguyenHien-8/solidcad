@@ -390,8 +390,6 @@ fn a_blend_of_an_input_its_caller_checked_builds_the_same_without_checking_it() 
     );
     assert_eq!(taken, made, "the same result");
 }
-<<<<<<< HEAD
-=======
 
 /// A 0.5 mm riser below a tread from x = 11.03 to 12: the ordinary workflow refuses unit rounds.
 /// The coupled pair's tread contact, 13-sqrt(7)/2 = 11.677, lies on that tread.
@@ -489,4 +487,3 @@ fn a_paired_riser_is_built_only_where_it_is_asked_for() {
     );
     assert!(coupled.is_ok(), "{coupled:?}");
 }
->>>>>>> nguyenhien

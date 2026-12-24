@@ -26,8 +26,6 @@ fn vec(v: &Value) -> Vec3 {
     Vec3::new(v[0].as_f64().unwrap_or(f64::NAN), v[1].as_f64().unwrap_or(f64::NAN), v[2].as_f64().unwrap_or(f64::NAN))
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn a_blend_moving_across_join_keeps_the_named_rim_on_the_consumed_tool() {
     let mut s = crate::session();
@@ -57,7 +55,6 @@ fn a_blend_moving_across_join_keeps_the_named_rim_on_the_consumed_tool() {
     }
 }
 
->>>>>>> nguyenhien
 /// A `l` x `w` x `h` plate with a through hole of radius 5 in the middle.
 fn plate_with_hole(s: &mut Session, l: f64, w: f64, h: f64) {
     run(s, "solid.box", json!({"length": l, "width": w, "height": h, "body_name": "Plate"}));

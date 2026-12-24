@@ -67,11 +67,7 @@ pub(crate) fn cut(
     for s in segments {
         let mut key = |e: End| -> Option<u32> {
             let mut point = |q: [f64; 2]| -> Option<u32> {
-<<<<<<< HEAD
-                let bits = [q[0].to_bits(), q[1].to_bits()];
-=======
                 let bits = q.map(|x| if x == 0.0 { 0 } else { x.to_bits() });
->>>>>>> nguyenhien
                 if let Some(&k) = points.get(&bits) {
                     return Some(k);
                 }
@@ -373,8 +369,6 @@ mod tests {
         let b = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
         assert!(cut(&b, &[std::ops::Range { start: 0, end: 4 }], &[], [1.0, 1.0], &|_, _, _, _| Vec::new()).is_none());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn a_cross_at_signed_zero_origin_unifies_center_node() {
@@ -410,5 +404,4 @@ mod tests {
         let total: f64 = pieces.iter().map(|p| area(&all, &p.ring)).sum();
         assert!((total - 4.0).abs() < 1e-12, "{total}");
     }
->>>>>>> nguyenhien
 }

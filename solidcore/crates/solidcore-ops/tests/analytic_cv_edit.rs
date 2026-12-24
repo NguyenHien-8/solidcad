@@ -2,13 +2,8 @@
 //! surface's exact NURBS form (the kernel's `editable_sheet`), a rational net; a moved CV keeps
 //! its weight, every other CV and weight stays where it was, and the points that are one point
 //! (a seam's twins, a pole's row) move together, so a closed surface comes back closed, with one
-<<<<<<< HEAD
-//! seam edge. A rational net is not rebuilt: the kernel has no certified bound for a rational
-//! surface's refit.
-=======
 //! seam edge. A rational net is rebuilt to a non-rational one, kept within the kernel's
 //! certified bound for a rational surface's refit.
->>>>>>> nguyenhien
 
 #![allow(
     clippy::unwrap_used,
@@ -19,14 +14,10 @@
 )]
 
 use solidcore_ops::body::{make_cylinder, make_sphere, make_torus};
-<<<<<<< HEAD
-use solidcore_ops::surface_cvs::{control_net, move_cvs, move_net, rebuild, Net, Picks};
-=======
 use solidcore_ops::surface_cvs::{
     control_net, edit_faces, move_cvs, move_net, rebuild, EdgeKind, EditLimits, FaceRebuild, Net,
     Picks,
 };
->>>>>>> nguyenhien
 use solidcore_ops::sweep::{extrude, Curve, DraftCorner};
 use solidcore_ops::Error;
 use solidcore_record::brep::{Brep, Loop, Surface};
@@ -203,14 +194,6 @@ fn a_torus_seam_pick_moves_its_twin_by_the_same_delta() {
     assert_eq!(seams(&moved), 2);
 }
 
-<<<<<<< HEAD
-#[test]
-fn a_rational_net_is_not_rebuilt() {
-    assert!(matches!(
-        rebuild(&sphere(), 3, 3, 4, 4, 1.0),
-        Err(Error::Unsupported(_))
-    ));
-=======
 /// solidcraft#34063: the sphere's rational net (radius 5) rebuilt to four cubic spans each way
 /// is a non-rational 7 × 7 net, kept within its certified bound. The refit is a least-squares fit
 /// at the net's own parameters, and the bound compares the two at the same parameters: four
@@ -274,7 +257,6 @@ fn a_rational_wall_is_rebuilt_in_place_with_its_seam() {
         (1, 2),
         "{report:?}"
     );
->>>>>>> nguyenhien
 }
 
 #[test]

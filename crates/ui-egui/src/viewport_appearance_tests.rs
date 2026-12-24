@@ -466,23 +466,14 @@ fn an_appearance_edit_resolves_only_the_bodies_it_changes() {
     app.run("solid.box", json!({"length": 20, "width": 15, "height": 10, "body_name": "A"})).unwrap();
     app.run("solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [40, 0, 0], "body_name": "B"})).unwrap();
     let _ = build_scene(&app);
-<<<<<<< HEAD
-    let before = app.viewport.appearance.lock().unwrap().resolved;
-    app.run("appearance.assign", json!({"bodies": ["A"], "color": "#336699"})).unwrap();
-    let _ = build_scene(&app);
-    let after = app.viewport.appearance.lock().unwrap().resolved;
-=======
     let before = app.viewport.appearance_resolves.load(std::sync::atomic::Ordering::Relaxed);
     app.run("appearance.assign", json!({"bodies": ["A"], "color": "#336699"})).unwrap();
     let _ = build_scene(&app);
     let after = app.viewport.appearance_resolves.load(std::sync::atomic::Ordering::Relaxed);
->>>>>>> nguyenhien
     assert_eq!(after.saturating_sub(before), 1, "only the body whose look changed is resolved again");
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn hovering_and_clearing_selection_reuses_the_cached_face_appearances() {
     let mut app = SolveApp::new(Session::default(), Services::default());
     app.ui.ground_shadow = false;
@@ -508,7 +499,6 @@ fn hovering_and_clearing_selection_reuses_the_cached_face_appearances() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn a_colour_edit_reuses_every_block_vertex() {
     let mut app = SolveApp::new(Session::default(), Services::default());
     app.ui.ground_shadow = false;
@@ -1296,8 +1286,6 @@ fn a_click_on_a_lost_projections_ring_selects_it_for_delete() {
     assert!(super::lost_sources(&h.app).is_empty());
 }
 
-<<<<<<< HEAD
-=======
 /// A lost projected vertex has a point and no curve. Its red ring took a click only for a
 /// projection with a curve (`LostSource::curve`), so a click on a lost vertex's ring went
 /// through to whatever lay under it and the error's advice to delete it could not be followed
@@ -1397,7 +1385,6 @@ fn a_filtered_out_lost_vertex_ring_leaves_a_construction_point_beside_it_to_pick
     );
 }
 
->>>>>>> nguyenhien
 /// A 40 x 20 x 10 block and, in the same design (no components), `copies` sketches (Outline,
 /// Outline2, ...) on a plane `offset` off XZ, each projecting the block's front face beside a
 /// circle; then the block's front side drawn again, so each fails for its projection. Returns

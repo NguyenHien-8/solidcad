@@ -1859,55 +1859,6 @@ fn stitched_bodies(unit: &str, name: &str) -> Vec<Brep> {
     bodies
 }
 
-<<<<<<< HEAD
-/// #18166 regression: `primitive.api_primitives` `gen1108` builds a pyramid whose stitch
-/// cover raises edges 6, 9 and 15 (lines 5.5e8 long, given a tolerance of 1e-5) for their
-/// trimless faces, while their UV line trims are bounded at 2.5e-5 to 2.8e-5. The cover now
-/// bounds a UV line trim on a plane (`topology::edgeuse::p3` `raised_trim_bound`) and raises
-/// once to the largest trim bound (`cover_raised_trims`; bounding again at each raised
-/// tolerance climbed to 5.8e-5). Every raised edge covers its trims and faces, and is no
-/// looser than the largest of those bounds (within 1%).
-#[test]
-fn a_stitch_cover_raises_its_edges_to_their_trims_bounds() {
-    let bodies = stitched_bodies("primitive.api_primitives", "gen1108");
-    let k = Kernel::default();
-    let mut bad = Vec::new();
-    let mut raised = 0;
-    for (i, b) in bodies.iter().enumerate() {
-        for (e, rec) in b.edges().iter() {
-            let tol = rec.tolerance;
-            if tol <= 1.0e-5 {
-                continue;
-            }
-            raised += 1;
-            let mut bounds = trim_bounds(&k, b, e);
-            for f in edge::faces(b, e, None).expect("faces") {
-                let trimmed = rec.edgeuses.iter().any(|&eu| {
-                    eu1::face(b, eu).expect("face") == Some(f)
-                        && b.edgeuse(eu).expect("edgeuse").uv_trim_curve.is_some()
-                });
-                if !trimmed {
-                    bounds.push(face_bound(&k, b, e, f, tol));
-                }
-            }
-            let Some(most) = bounds
-                .iter()
-                .map(|x| x.unwrap_or(f64::INFINITY))
-                .reduce(f64::max)
-            else {
-                continue;
-            };
-            if !(most <= tol && tol <= 1.01 * most) {
-                bad.push(format!(
-                    "body {i} edge {}: tol {tol:e} bounds {bounds:?}",
-                    e.index()
-                ));
-            }
-        }
-    }
-    assert!(raised >= 3, "the cover raised {raised} edges");
-    assert!(bad.is_empty(), "{}", bad.join("\n"));
-=======
 /// The largest distance between a straight edge and what each of its faces has for it, for
 /// `e` on planes only: on a face where a use of `e` holds a UV trim, that trim's image; on any
 /// other face, the plane itself. An edge, its trims and the planes are all affine here (two
@@ -2036,7 +1987,6 @@ fn a_moved_trim_of_a_long_straight_edge_is_seen() {
     ));
     let (gap, _) = straight_edge_gap(&k, b, e);
     assert!((1.0e-5..4.0e-5).contains(&gap), "gap {gap:e}");
->>>>>>> nguyenhien
 }
 
 /// #18166 regression: `heal.stitch_p1` `cov_tjunc9_into_shell` raises vertex 22 with an edge

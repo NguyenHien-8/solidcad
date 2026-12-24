@@ -257,8 +257,6 @@ fn units_materials_and_rules_come_back() {
     assert_eq!(a, b, "mass comes from the replayed material");
 }
 
-<<<<<<< HEAD
-=======
 /// A design material's look keeps its surface response (`pbr`), a look with a label no library of
 /// the app has (one `library.apply` leaves) replays as its colour and response, and the engineering
 /// card comes back. The script used to carry the colour and opacity alone, and its replay stopped
@@ -300,7 +298,6 @@ fn a_materials_surface_response_look_name_and_card_come_back() {
     assert_eq!(omitted, ["look name `Timber tint` of material `Timber`"]);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn design_properties_come_back_and_odd_keys_are_listed() {
     let mut s = Session::default();
@@ -530,21 +527,6 @@ fn left_out(s: &mut Session, reason: &str) {
     assert!(t.doc.configs.is_empty(), "the table is left out whole");
 }
 
-<<<<<<< HEAD
-#[test]
-fn a_column_for_a_text_parameter_leaves_the_table_out() {
-    let mut s = Session::default();
-    plate(&mut s);
-    // The script does not create text parameters, so a replay would have no `Label` to configure.
-    s.doc_mut().text_params.push(solidcraft_doc::text_params::TextParam {
-        name: "Label".into(),
-        text: "Plate".into(),
-        comment: String::new(),
-        built: false,
-    });
-    run(&mut s, "config.configure", json!({"params": ["Label"]}));
-    left_out(&mut s, "parameter `Label`");
-=======
 /// A text parameter the export leaves out (it reads a parameter the script does not create) is no
 /// column for the replay to configure: the table is left out whole, as for any such column.
 #[test]
@@ -627,7 +609,6 @@ fn a_text_parameter_in_a_namespace_replays_after_its_namespace() {
     run(&mut s, "sketch.text", json!({"text_expression": "Board.tag", "at": [0, 0], "height": "5 mm"}));
     run(&mut s, "sketch.finish", json!({}));
     replays_its_parameters(&mut s);
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -902,15 +883,11 @@ fn add_resolves_legacy_seed_and_plane_names() {
 /// A script recorded before the point stored with a To construction point stopped naming a face
 /// (#8527) holds a name for that point before the From face's. Replay takes the point's name out,
 /// as opening a saved design does, so the From face keeps its own name; a step this build records
-<<<<<<< HEAD
-/// replays unchanged.
-=======
 /// replays unchanged. A script that says it is of a format before the change (84), or of the
 /// change's own format written while it was pending without it (85 with an empty
 /// `format_pending`), gets the format's own step instead, and the name is taken out once; one of
 /// that format that has the change, or of a later format that still runs other steps (86), has it
 /// taken out as a script of this build's has (#34235).
->>>>>>> nguyenhien
 #[test]
 fn add_takes_out_the_names_an_older_script_gave_reference_points() {
     let mut s = Session::default();
@@ -929,10 +906,6 @@ fn add_takes_out_the_names_an_older_script_gave_reference_points() {
     assert_eq!(names.len(), 1, "{names:?}");
     assert!(names[0].starts_with(&format!("F{plate}:")), "{names:?}");
     let recorded = script(&mut s);
-<<<<<<< HEAD
-    for (old, kept) in [(json!(["F2:x0", names[0]]), &names), (json!(names), &names)] {
-        let mut script = recorded.clone();
-=======
     use solidcraft_doc::format::format_string;
     let (older, own, later) = (format_string(84), format_string(85), format_string(86));
     let (without, with) = (json!([]), json!(["extrude-reference-points-name-no-face"]));
@@ -953,7 +926,6 @@ fn add_takes_out_the_names_an_older_script_gave_reference_points() {
         if let Some(pending) = pending {
             script["about"]["format_pending"] = pending.clone();
         }
->>>>>>> nguyenhien
         let step = script["commands"]
             .as_array_mut()
             .unwrap()
@@ -963,11 +935,7 @@ fn add_takes_out_the_names_an_older_script_gave_reference_points() {
         step["params"]["feature"]["face_names"] = old;
         let t = replay(&script);
         let post = t.doc.find_feature("Post").unwrap();
-<<<<<<< HEAD
-        assert_eq!(&post.face_names, kept);
-=======
         assert_eq!(&post.face_names, kept, "{format:?} {pending:?}");
->>>>>>> nguyenhien
         assert!(t.model.result(post.id).is_some_and(|r| r.error.is_none()));
     }
 }
@@ -1736,8 +1704,6 @@ fn rule_lengths_keep_their_size_through_a_script_export_after_a_units_switch() {
     assert_eq!(t.doc.plastic.rules[0].draft, s.doc.plastic.rules[0].draft, "an angle is left as stored");
     assert_eq!(sheet.k_factor, s.doc.sheet.rules[0].k_factor, "a unitless field is left as stored");
 }
-<<<<<<< HEAD
-=======
 
 /// Two circles, radius 4 mm at z 0 and 8 mm at z 12, lofted as a surface `Sheet` with a `g1`
 /// start, as this build lofts it (square ends, #20545), and the script it exports (#34235).
@@ -1920,4 +1886,3 @@ fn cable_routes_are_listed_as_left_out_and_a_cable_body_is_refused() {
     let e = s.execute("timeline.export_script", &json!({})).unwrap_err().to_string();
     assert!(e.contains("not supported yet") && e.contains("a Cable body"), "{e}");
 }
->>>>>>> nguyenhien

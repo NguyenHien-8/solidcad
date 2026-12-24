@@ -836,8 +836,6 @@ fn gear_union_loops_classified(z: u32) -> u64 {
 fn a_gear_union_classifies_no_tooth_root_loop() {
     assert_eq!([12, 24, 48].map(gear_union_loops_classified), [0, 0, 0]);
 }
-<<<<<<< HEAD
-=======
 
 /// Not the fork's: the UV trims built while [`woven_grid`] and [`diagonal_wavy_strip`] unite
 /// ([`solidcore::kernel::WorkCounters::uv_trim_builds`]), after checking the union is the one
@@ -968,4 +966,3 @@ fn holes_through_a_spline_wall_classify_no_loop() {
         [0, 0]
     );
 }
->>>>>>> nguyenhien

@@ -1,10 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 //! #11597: offsetting a chain of an arc, a line and a spline.
 use cad_geom::det::DetMath;
-<<<<<<< HEAD
-=======
 use cad_geom::prelude::*;
->>>>>>> nguyenhien
 use serde_json::Value;
 use solidcraft_derive::json;
 
@@ -83,8 +80,6 @@ fn the_chain_offset_ends_lie_one_millimetre_from_the_source_ends() {
     assert!(near(27.057152168740334, 4.6392170815647855), "the arc's free end: {ends:?}");
     assert!(near(16.7566174523, 22.8085245156), "the spline's free end: {ends:?}");
 }
-<<<<<<< HEAD
-=======
 
 fn curve_id(reply: Value) -> String {
     reply["curves"][0].as_str().unwrap().to_string()
@@ -325,4 +320,3 @@ fn a_tangent_line_on_a_rational_ellipse_arc_offsets_to_the_arcs_side() {
         }
     }
 }
->>>>>>> nguyenhien

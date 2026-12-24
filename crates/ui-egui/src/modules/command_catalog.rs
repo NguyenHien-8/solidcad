@@ -214,11 +214,8 @@ struct CachedTab {
     profile: String,
     variants: crate::sketch_families::Choices,
     bindings: BTreeMap<String, Vec<String>>,
-<<<<<<< HEAD
-=======
     /// Where the view is and the shortcut preferences the shown keys depend on (#35620).
     keys: crate::keymap::KeyContext,
->>>>>>> nguyenhien
     customization: toolbar_custom::ToolbarCustom,
     commands: Commands,
     description: Arc<Described>,
@@ -231,10 +228,7 @@ impl CachedTab {
             && self.profile == app.preferences.keyboard_profile
             && self.variants == app.preferences.sketch_variants
             && self.bindings == app.keymap.custom
-<<<<<<< HEAD
-=======
             && self.keys == crate::keymap::KeyContext::read(app)
->>>>>>> nguyenhien
             && self.customization.panels == app.toolbar_custom.panels
             && self.customization.small == app.toolbar_custom.small
             && self.customization.menus == app.toolbar_custom.menus
@@ -560,10 +554,7 @@ impl Module<SolveApp> for CommandCatalog {
             profile: app.preferences.keyboard_profile.clone(),
             variants: app.preferences.sketch_variants.clone(),
             bindings: app.keymap.custom.clone(),
-<<<<<<< HEAD
-=======
             keys: crate::keymap::KeyContext::read(app),
->>>>>>> nguyenhien
             customization: app.toolbar_custom.clone(),
         });
         description
@@ -696,8 +687,6 @@ mod tests {
         assert!(find(&next_ribbon(&mut h).root, "catalog/render/jobs/render.start").is_some());
     }
 
-<<<<<<< HEAD
-=======
     /// #35620: the keys the ribbon shows depend on where the view is and on Keep model keys out of
     /// sketches, so the cached tab is rebuilt when either changes, as it is for a rebinding.
     #[test]
@@ -715,7 +704,6 @@ mod tests {
         assert_eq!(action(&next_ribbon(&mut h), id).shortcut.as_deref(), Some("E"));
     }
 
->>>>>>> nguyenhien
     #[test]
     fn ribbon_snapshot_shows_and_drops_a_search_reveal_on_the_next_frame() {
         let mut h = Harness::new();

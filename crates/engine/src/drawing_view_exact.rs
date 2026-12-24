@@ -71,11 +71,8 @@ pub(super) struct Exact {
     /// The edges of bodies drawn exact that the view draws and `hlr` doesn't, by shown body and edge:
     /// splits between two faces of one surface (#2455). The caller draws them from the mesh.
     pub split: Vec<(usize, usize)>,
-<<<<<<< HEAD
-=======
     /// Exact edges omitted under another stroke. Pick-only, in paper coordinates.
     pub covered_edges: Vec<(usize, Source, Seg2)>,
->>>>>>> nguyenhien
     /// Pieces drawn by another piece, left out.
     pub covered: usize,
     /// Pieces whose visibility `hlr` couldn't tell, drawn as visible.
@@ -411,10 +408,7 @@ pub(super) fn lines(
         let mut exact = Exact {
             drawn,
             split: Vec::new(),
-<<<<<<< HEAD
-=======
             covered_edges: Vec::new(),
->>>>>>> nguyenhien
             covered: 0,
             uncertain: 0,
             prepared: made,
@@ -636,8 +630,6 @@ impl Calls<'_> {
             let mut pieces = Vec::with_capacity(line.pieces.len());
             for piece in &line.pieces {
                 let Some(visibility) = shown_as(piece.visibility, piece.covered, hidden, &mut exact.covered, &mut exact.uncertain) else {
-<<<<<<< HEAD
-=======
                     // HLR drops coincident strokes. Keep their model references separate from
                     // the painted paths, bounded per view. Never pick an end-on edge or a chord.
                     const MAX_COVERED_EDGES: usize = 8192;
@@ -657,7 +649,6 @@ impl Calls<'_> {
                             }
                         }
                     }
->>>>>>> nguyenhien
                     continue;
                 };
                 // An edge seen end on is a point on the lines that meet at its ends, so `hlr` gives it
@@ -680,8 +671,6 @@ impl Calls<'_> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// HLR can split one circular edge into several rational quadratics. Keep each
 /// exact span with its edge, without flattening other conics or accepting chords.
 fn covered_segments(piece: &hlr::Piece) -> impl Iterator<Item = Seg2> {
@@ -700,7 +689,6 @@ fn covered_segments(piece: &hlr::Piece) -> impl Iterator<Item = Seg2> {
     })
 }
 
->>>>>>> nguyenhien
 /// The parts of `path` (on the view's plane) inside `area`, each run end to end, and whether it was
 /// cut on chords within `chord`: a piece inside is kept as it is and a line is cut where it
 /// crosses. Another curve is cut on its chords, and an arc's part (a circular conic's too) then
@@ -1404,8 +1392,6 @@ mod tests {
         if clockwise { (b, c + Vec2::new(5.0, 5.0), a) } else { (a, c + Vec2::new(5.0, 5.0), b) }
     }
 
-<<<<<<< HEAD
-=======
     #[test]
     fn covered_picks_keep_both_quarters_of_a_circle_but_no_ellipse_or_sampled_path() {
         let (a, apex, b) = quarter(false);
@@ -1431,7 +1417,6 @@ mod tests {
         assert!(covered_segments(&piece).next().is_none());
     }
 
->>>>>>> nguyenhien
     /// An uncertain piece is drawn as a visible stroke and counted; a covered piece is left out and
     /// counted; a hidden piece is drawn only when hidden lines are asked for. Tested here on the
     /// pieces' values, because no body drawn exact can leave `hlr` uncertain through commands: a

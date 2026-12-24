@@ -72,19 +72,11 @@
 //!   [`crate::geom::solution_array::Solution::limit_root`]) gives no vote, and the next test
 //!   point is tried, as `topology_traverser::is_inner_shell` abandons such a ray.
 //! - **Shell walk.** `DeleteFace` marks everything its shell joins to the first vertex
-<<<<<<< HEAD
-//!   of the deleted face, then reads the marks of that face's vertices. With a table of
-//!   marks ([`delete_face`]) the port's walk ends when the last of those vertices is
-//!   marked: the same answer, and the same marks as far as the walk goes. With the
-//!   caller's records ([`delete_face_with_body_identity`]), which keep the marks after
-//!   the call as upstream's objects do, the walk is upstream's.
-=======
 //!   of the deleted face, then reads the marks of that face's vertices. The port's walk
 //!   ends when the last of those vertices is marked, with a table of marks
 //!   ([`delete_face`]) and with the caller's records ([`delete_face_with_body_identity`])
 //!   alike: the same answer, and the same marks as far as the walk goes. The marks are
 //!   of the delete's own mark generation, which nothing reads after it (#6478).
->>>>>>> nguyenhien
 //! - **Split shells' regions.** The fork's `SplitDisconnectedShells` gives each part a
 //!   bounded region's split shell leaves a region of its own. The port regroups the parts
 //!   by nesting: a void part lying directly inside an outer part stays in that part's
@@ -246,29 +238,17 @@ impl Brep {
     /// Removes `f` from the face list (`m_pFaceListHead->Remove`, also what deleting
     /// the face does through `~SmTopology`).
     pub(crate) fn remove_from_face_list(&mut self, f: FaceId) {
-<<<<<<< HEAD
-        self.face_list.retain(|&x| x != f);
-=======
         crate::topology::remove_listed(&mut self.face_list, f);
->>>>>>> nguyenhien
     }
 
     /// Removes `e` from the edge list (`~SmTopology` of a deleted edge).
     pub(crate) fn remove_from_edge_list(&mut self, e: EdgeId) {
-<<<<<<< HEAD
-        self.edge_list.retain(|&x| x != e);
-=======
         crate::topology::remove_listed(&mut self.edge_list, e);
->>>>>>> nguyenhien
     }
 
     /// Removes `v` from the vertex list (`~SmTopology` of a deleted vertex).
     pub(crate) fn remove_from_vertex_list(&mut self, v: VertexId) {
-<<<<<<< HEAD
-        self.vertex_list.retain(|&x| x != v);
-=======
         crate::topology::remove_listed(&mut self.vertex_list, v);
->>>>>>> nguyenhien
     }
 
     /// `PreInsert(pRegion)` on the B-rep's region list: the region joins the list as
@@ -1826,26 +1806,16 @@ pub fn api_brep_copy(
     brep: Option<&Brep>,
     source_key: &dyn Fn(EntityRef) -> ObjectRef,
 ) -> Result<Brep> {
-<<<<<<< HEAD
-    api_brep_copy_mapped(k, env, brep, source_key, None)
-}
-
-/// [`api_brep_copy`], filling `reverse_map` (when given) with each source entity's copy.
-=======
     api_brep_copy_mapped(k, env, brep, source_key, None, None)
 }
 
 /// [`api_brep_copy`], with optional maps from copy to source and from source to copy.
->>>>>>> nguyenhien
 fn api_brep_copy_mapped(
     k: &mut Kernel,
     env: &mut NotifyEnv<'_>,
     brep: Option<&Brep>,
     source_key: &dyn Fn(EntityRef) -> ObjectRef,
-<<<<<<< HEAD
-=======
     copy_map: Option<&mut CopyBrepMap<EntityRef>>,
->>>>>>> nguyenhien
     reverse_map: Option<&mut CopyBrepMap<EntityRef>>,
 ) -> Result<Brep> {
     let Some(brep) = brep else {
@@ -1902,11 +1872,7 @@ fn api_brep_copy_mapped(
             )
         })
         .collect();
-<<<<<<< HEAD
-    let copy = copy_brep(k, env, brep, source, None, reverse_map, true, false);
-=======
     let copy = copy_brep(k, env, brep, source, copy_map, reverse_map, true, false);
->>>>>>> nguyenhien
     for (key, handles) in lent {
         for h in handles {
             env.attributes.remove_attribute(key, h, false)?;
@@ -1952,11 +1918,7 @@ fn api_brep_copy_mapped(
 /// Those of [`api_brep_copy`] (the two namings are the B-rep's own and never share an
 /// attribute key).
 pub fn brep_copy(k: &mut Kernel, brep: &Brep) -> Result<Brep> {
-<<<<<<< HEAD
-    brep_copy_into(k, brep, None)
-=======
     brep_copy_into(k, brep, None, None)
->>>>>>> nguyenhien
 }
 
 /// [`brep_copy`] and the copy of each of `brep`'s entities: the copy's ids are its own
@@ -1968,9 +1930,6 @@ pub fn brep_copy(k: &mut Kernel, brep: &Brep) -> Result<Brep> {
 /// Those of [`brep_copy`].
 pub fn brep_copy_mapped(k: &mut Kernel, brep: &Brep) -> Result<(Brep, CopyBrepMap<EntityRef>)> {
     let mut map = CopyBrepMap::default();
-<<<<<<< HEAD
-    let copy = brep_copy_into(k, brep, Some(&mut map))?;
-=======
     let copy = brep_copy_into(k, brep, None, Some(&mut map))?;
     Ok((copy, map))
 }
@@ -1986,17 +1945,13 @@ pub fn brep_copy_with_source_map(
 ) -> Result<(Brep, CopyBrepMap<EntityRef>)> {
     let mut map = CopyBrepMap::new();
     let copy = brep_copy_into(k, brep, Some(&mut map), None)?;
->>>>>>> nguyenhien
     Ok((copy, map))
 }
 
 fn brep_copy_into(
     k: &mut Kernel,
     brep: &Brep,
-<<<<<<< HEAD
-=======
     copy_map: Option<&mut CopyBrepMap<EntityRef>>,
->>>>>>> nguyenhien
     reverse_map: Option<&mut CopyBrepMap<EntityRef>>,
 ) -> Result<Brep> {
     use crate::topology::loopuse::notify_ref;
@@ -2004,12 +1959,8 @@ fn brep_copy_into(
     let mut env = state.env(None);
     // both B-reps under their own naming: `api_brep_copy` names the source in a
     // private domain for the copy, so the source's attribute lists stay its own
-<<<<<<< HEAD
-    let mut copy = api_brep_copy_mapped(k, &mut env, Some(brep), &notify_ref, reverse_map)?;
-=======
     let mut copy =
         api_brep_copy_mapped(k, &mut env, Some(brep), &notify_ref, copy_map, reverse_map)?;
->>>>>>> nguyenhien
     // (not upstream) `copy_brep` records every geometry owner under `env.key_of`,
     // which is the Notify scheme's own identity: the copy is named as a fresh body
     copy.set_naming(crate::topology::NamingScheme::Notify);
@@ -3266,11 +3217,7 @@ pub fn delete_face(
 
 /// Delete a face using the actual notification records for traversal marks and
 /// an explicitly issued B-rep notification identity. The records keep the marks of the
-<<<<<<< HEAD
-/// walk over what is left of the shell, so that walk is upstream's whole one.
-=======
 /// walk, which ends at the deleted face's last vertex as with a table of marks (#6478).
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// Those of [`delete_face`]. Earlier edits and retained marks remain on failure.
@@ -4343,8 +4290,6 @@ fn faceuse_seed_vertex(b: &Brep, fu: FaceuseId) -> Result<Option<VertexId>> {
     Ok(None)
 }
 
-<<<<<<< HEAD
-=======
 /// Generation-stamped arena-index mask with overflow `BTreeSet` fallback for O(1) membership
 /// and O(1) reset across shells without any out-of-bounds panic risk.
 struct StampMask {
@@ -4395,7 +4340,6 @@ impl StampMask {
     }
 }
 
->>>>>>> nguyenhien
 /// Reconciles every surviving touched shell after a batch deletion: destroys empty
 /// shells, gives surviving isolated vertices their own vertex shells, and splits any
 /// disconnected shell into one shell per connected component in a single pass.
@@ -4444,25 +4388,6 @@ fn reconcile_shells_after_batch(
     }
 
     let mut shell_iso_verts: BTreeMap<ShellId, Vec<VertexuseId>> = BTreeMap::new();
-<<<<<<< HEAD
-    for v in p1::vertices(b, None)? {
-        if !vertex::is_shell_vertex(b, v)? {
-            continue;
-        }
-        let Some(vu) = vertex::primary_vertexuse(b, v)? else {
-            continue;
-        };
-        if let VertexuseOwner::Shell(Some(raw_s)) = b.vertexuse(vu)?.owner {
-            let s = resolve_merged_shell(merged_into, raw_s);
-            if s != raw_s {
-                b.vertexuse_mut(vu)?.owner = VertexuseOwner::Shell(Some(s));
-            }
-            if touched_shells.contains(&s) {
-                shell_iso_verts.entry(s).or_default().push(vu);
-            }
-        }
-    }
-=======
     let mut iso_candidates: Vec<(VertexuseId, ShellId)> = Vec::new();
     for &v in b.vertex_list() {
         let Some(&vu) = b.vertex(v)?.vertexuses.first() else {
@@ -4485,7 +4410,6 @@ fn reconcile_shells_after_batch(
     let mut visited_fus = StampMask::new();
     let mut visited_eus = StampMask::new();
     let mut comp_fu_mask = StampMask::new();
->>>>>>> nguyenhien
 
     for &shell in touched_shells {
         if merged_into.contains_key(&shell) {
@@ -4553,16 +4477,11 @@ fn reconcile_shells_after_batch(
         // `lock`'s mark generation on each call.
         let mut lock = MarkLock::new(core::slice::from_mut(&mut k.context), 0, ALL_MARKS)?;
         let mut marks = Marks::default();
-<<<<<<< HEAD
-        let mut visited_fus: BTreeSet<FaceuseId> = BTreeSet::new();
-        let mut visited_eus: BTreeSet<EdgeuseId> = BTreeSet::new();
-=======
         visited_fus.clear_for_slots(b.faceuses().slot_count());
         let track_eus = !wires.is_empty();
         if track_eus {
             visited_eus.clear_for_slots(b.edgeuses().slot_count());
         }
->>>>>>> nguyenhien
         let mut components: Vec<(Vec<FaceuseId>, Vec<EdgeuseId>, bool)> = Vec::new();
 
         let walk_res: Result<()> = (|| {
@@ -4579,13 +4498,6 @@ fn reconcile_shells_after_batch(
                     Some(&mut comp_fus),
                     &lock,
                 )?;
-<<<<<<< HEAD
-                if comp_fus.iter().any(|fu| visited_fus.contains(fu)) {
-                    continue;
-                }
-                visited_fus.extend(&comp_fus);
-                visited_eus.extend(&comp_eus);
-=======
                 if comp_fus.iter().any(|fu| visited_fus.contains(fu.index())) {
                     continue;
                 }
@@ -4597,17 +4509,12 @@ fn reconcile_shells_after_batch(
                         visited_eus.insert(eu.index());
                     }
                 }
->>>>>>> nguyenhien
                 if !comp_fus.is_empty() || !comp_eus.is_empty() {
                     components.push((comp_fus, comp_eus, true));
                 }
             }
             for &fu in &all_fus {
-<<<<<<< HEAD
-                if visited_fus.contains(&fu) {
-=======
                 if visited_fus.contains(fu.index()) {
->>>>>>> nguyenhien
                     continue;
                 }
                 let Some(seed_v) = faceuse_seed_vertex(b, fu)? else {
@@ -4625,10 +4532,6 @@ fn reconcile_shells_after_batch(
                     Some(&mut comp_fus),
                     &lock,
                 )?;
-<<<<<<< HEAD
-                visited_fus.extend(&comp_fus);
-                visited_eus.extend(&comp_eus);
-=======
                 for &fu_id in &comp_fus {
                     visited_fus.insert(fu_id.index());
                 }
@@ -4637,17 +4540,12 @@ fn reconcile_shells_after_batch(
                         visited_eus.insert(eu_id.index());
                     }
                 }
->>>>>>> nguyenhien
                 if !comp_fus.is_empty() || !comp_eus.is_empty() {
                     components.push((comp_fus, comp_eus, false));
                 }
             }
             for &eu in &wires {
-<<<<<<< HEAD
-                if visited_eus.contains(&eu) {
-=======
                 if visited_eus.contains(eu.index()) {
->>>>>>> nguyenhien
                     continue;
                 }
                 let (_, seed_v) = eu_vertex(b, eu)?;
@@ -4663,17 +4561,12 @@ fn reconcile_shells_after_batch(
                     Some(&mut comp_fus),
                     &lock,
                 )?;
-<<<<<<< HEAD
-                visited_fus.extend(&comp_fus);
-                visited_eus.extend(&comp_eus);
-=======
                 for &fu_id in &comp_fus {
                     visited_fus.insert(fu_id.index());
                 }
                 for &eu_id in &comp_eus {
                     visited_eus.insert(eu_id.index());
                 }
->>>>>>> nguyenhien
                 if !comp_fus.is_empty() || !comp_eus.is_empty() {
                     components.push((comp_fus, comp_eus, false));
                 }
@@ -4699,11 +4592,7 @@ fn reconcile_shells_after_batch(
                 // Match `wire_split_shell`'s face-use order when a wire split moved this
                 // component out of the wire-bearing shell.
                 for &fu in &all_fus {
-<<<<<<< HEAD
-                    if !visited_fus.contains(&fu) {
-=======
                     if !visited_fus.contains(fu.index()) {
->>>>>>> nguyenhien
                         comp0_fus.push(fu);
                     }
                 }
@@ -4722,17 +4611,6 @@ fn reconcile_shells_after_batch(
             continue;
         };
         if !last_seeded && !last_fus.is_empty() {
-<<<<<<< HEAD
-            let comp_set: BTreeSet<FaceuseId> = last_fus.into_iter().collect();
-            last_fus = all_fus
-                .iter()
-                .copied()
-                .filter(|fu| comp_set.contains(fu))
-                .collect();
-        }
-        for &fu in &all_fus {
-            if !visited_fus.contains(&fu) {
-=======
             comp_fu_mask.clear_for_slots(b.faceuses().slot_count());
             for &fu in &last_fus {
                 comp_fu_mask.insert(fu.index());
@@ -4745,20 +4623,12 @@ fn reconcile_shells_after_batch(
         }
         for &fu in &all_fus {
             if !visited_fus.contains(fu.index()) {
->>>>>>> nguyenhien
                 last_fus.push(fu);
             }
         }
 
         for (mut comp_fus, comp_eus, seeded) in components {
             if !seeded && !comp_fus.is_empty() {
-<<<<<<< HEAD
-                let comp_set: BTreeSet<FaceuseId> = comp_fus.into_iter().collect();
-                comp_fus = all_fus
-                    .iter()
-                    .copied()
-                    .filter(|fu| comp_set.contains(fu))
-=======
                 comp_fu_mask.clear_for_slots(b.faceuses().slot_count());
                 for &fu in &comp_fus {
                     comp_fu_mask.insert(fu.index());
@@ -4767,7 +4637,6 @@ fn reconcile_shells_after_batch(
                     .iter()
                     .copied()
                     .filter(|fu| comp_fu_mask.contains(fu.index()))
->>>>>>> nguyenhien
                     .collect();
             }
             let new_shell = b.add_shell_record(crate::topology::Shell {
@@ -4888,23 +4757,6 @@ fn delete_face_nesting(
             }
             if need_traversal {
                 // The walk answers one question: which of the face's vertices the shell
-<<<<<<< HEAD
-                // still joins to `v`. A table of marks is read for those vertices and
-                // nothing else, so there the walk ends at the last of them (not upstream).
-                // The caller's records keep every mark after the call, as upstream's
-                // objects do, so there the walk marks everything joined to `v`.
-                let mut asked = match marks {
-                    // (a vertex whose test fails stays asked about, so the loop reports
-                    // the failure after the walk, as before)
-                    DeletionMarks::Indexed(_) => verts
-                        .iter()
-                        .flatten()
-                        .copied()
-                        .filter(|&x| !vertex::is_shell_vertex(b, x).unwrap_or(false))
-                        .collect(),
-                    DeletionMarks::Retained => std::collections::BTreeSet::new(),
-                };
-=======
                 // still joins to `v`, so it ends at the last of them (not upstream), with a
                 // table of marks and with the caller's records alike. Upstream's walk marked
                 // everything joined to `v`; those marks belong to this delete's mark
@@ -4919,7 +4771,6 @@ fn delete_face_nesting(
                     .copied()
                     .filter(|&x| !vertex::is_shell_vertex(b, x).unwrap_or(false))
                     .collect();
->>>>>>> nguyenhien
                 marks.with_marks(env.records, env.key_of, |marks| {
                     tt::shell_traversal_to_vertices(k, b, marks, v, shell, &mut asked, lock)
                 })?;
@@ -7456,11 +7307,8 @@ mod tests {
             assert_ne!(legacy_key, body.key);
             let face = b.face_list()[0];
             let face_ref = key_of(EntityRef::Face(face));
-<<<<<<< HEAD
-=======
             let face_vertices =
                 crate::topology::face::p4::vertices(&b, face, None, false, None).unwrap();
->>>>>>> nguyenhien
             if fail_after_notifications {
                 // Defined NER after the actual public-edit notification prefix.
                 b.face_mut(face).unwrap().faceuse = None;
@@ -7518,11 +7366,6 @@ mod tests {
                 assert!(records
                     .values()
                     .any(|record| record.get_mark(MarkType::Mark2) > 0));
-<<<<<<< HEAD
-                // the records keep the whole walk: every face left in the shell
-                assert!(b.face_list().iter().all(|&f| {
-                    records[&key_of(EntityRef::Face(f)).key].is_marked(&k.context, MarkType::Mark2)
-=======
                 // the records keep the walk's answer: the deleted face's vertices, all still
                 // joined to the shell, are marked (#6478: the walk ends once they are, so it
                 // need not mark every face left in the shell)
@@ -7530,7 +7373,6 @@ mod tests {
                 assert!(face_vertices.iter().all(|&v| {
                     records[&key_of(EntityRef::Vertex(v)).key]
                         .is_marked(&k.context, MarkType::Mark2)
->>>>>>> nguyenhien
                 }));
             }
             outer

@@ -27,11 +27,7 @@
 
 use solidcore::blend::blend_refusal::{
     chain_continuation, round_too_small, tangent_chain, BlendRefusal, NotBlendable,
-<<<<<<< HEAD
-    SetbackTooLongWhy, SetbackTooShortWhy,
-=======
     SetbackTooLongWhy, SetbackTooShortWhy, SetbackUncertifiedWhy,
->>>>>>> nguyenhien
 };
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::blend::fillet_executive::session::FilletSession;
@@ -227,8 +223,6 @@ fn a_box_edge_is_its_own_chain() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A circular rim split into a thousand exact arcs is one tangent chain. The chain grouping
 /// labels every rim edge alike, and a seed expands in the topology's edge order: the previous
 /// arc at the start vertex, then the next arc at the end vertex, outwards from both sides.
@@ -287,7 +281,6 @@ fn a_thousand_edge_rim_preserves_chain_labels_and_order() {
     assert_eq!(chain, expected);
 }
 
->>>>>>> nguyenhien
 /// The seam where the corner's cylinder runs into the tab's flat side has no blend: its faces
 /// meet tangentially all along it. The arc beside it prepares.
 #[test]
@@ -589,8 +582,6 @@ fn a_setback_asked_that_does_not_fit_or_stops_short_is_refused() {
     run(8.0).0.unwrap();
 }
 
-<<<<<<< HEAD
-=======
 /// The top corner of a `size` box, its three edges rounded at `radii` (along x, y and z) and,
 /// where `asked`, set back that far: the filleting's result, the setback it names and the
 /// corner's vertex.
@@ -675,7 +666,6 @@ fn a_setback_that_builds_only_past_its_edge_is_refused_at_its_vertex() {
     );
 }
 
->>>>>>> nguyenhien
 /// A setback asked with an ease past where a far corner cuts a round (#2835). The box's top
 /// corner (60, 40, 50) is rounded 5 on its three edges and set back with an ease of 1, and the
 /// top front edge is rounded too: at (60, 0, 50) the right edge's round turns at the unrounded

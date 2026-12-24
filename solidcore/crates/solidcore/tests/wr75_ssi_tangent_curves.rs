@@ -197,8 +197,6 @@ fn wr75_steinmetz_crossing_points_are_reported() {
         assert!(touches_at(&fixed, n), "{n:?}: {:?}", fixed.curve_types);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// solidcraft#33606 (SCX's truth catalogue, `flat-contact-misread`): the strip
 /// `z = (x - 1/2)^4` over `[0, 1]^2` (degree 4 by 1, control heights
@@ -252,4 +250,3 @@ fn a_quartic_strip_touching_a_plane_along_a_line_is_one_tangent_curve() {
         assert!(lo < 1e-6 && hi > 1.0 - 1e-6, "y from {lo} to {hi}");
     }
 }
->>>>>>> nguyenhien

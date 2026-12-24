@@ -371,8 +371,6 @@ fn beads_leave_the_part_s_proof_standing() {
     assert_eq!(beads(&[&part], &[joint], 0.0).unwrap().len(), 1);
     assert_eq!(second_cut(part), bare, "the beads dropped the part's proof");
 }
-<<<<<<< HEAD
-=======
 
 /// solidcore#3714: attaching provenance (and replacing existing tags) leaves a body's proof and
 /// primitive template intact, so the next proved boolean does not re-prove the tagged operand.
@@ -434,4 +432,3 @@ fn attach_keeps_the_proof_and_primitive_template() {
         "attach dropped the primitive body's template"
     );
 }
->>>>>>> nguyenhien

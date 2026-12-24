@@ -12,12 +12,8 @@
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::panic,
-<<<<<<< HEAD
-    clippy::indexing_slicing
-=======
     clippy::indexing_slicing,
     clippy::cast_precision_loss
->>>>>>> nguyenhien
 )]
 
 use solidcore::geom::extent2d::Extent2d;
@@ -379,8 +375,6 @@ fn isolated_contact_near_a_crossing_curve_is_retained() {
         assert_eq!((crossing, touching), (1, 1));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// solidcraft#33606 (SCX's truth catalogue, `flat-contact-misread`): the biquartic Bezier
 /// patch `z = (x - 1/2)^4 + (y - 1/2)^4` over `[0, 1]^2` (control heights `b_i + b_j`,
@@ -406,4 +400,3 @@ fn a_quartic_touching_a_plane_at_one_point_is_found() {
         assert_points(&touching_points(&x, a, bb), &[[0.5, 0.5, 0.0]], 1e-5);
     }
 }
->>>>>>> nguyenhien

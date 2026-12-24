@@ -230,8 +230,6 @@ then edit `length` and see it rebuild; out-of-range refusal; hostile input and r
   only the given parameters. `parameters.change` in the assembly does not reach into a linked part.
 - **Not done in this change** (follow-ups): `body_names` for pattern copies, a thread designation driven by a
   parameter, and `model.threads` on every copy of a patterned thread.
-<<<<<<< HEAD
-=======
 
 Installed Parts Library generators appear automatically in Insert From Ordering Code and
 `generator.list`, without restarting. A release has one top folder (the `library.toml`
@@ -243,4 +241,3 @@ Use `solidcraft-generator/2`; `model` names the adjacent `<id>.sc`. Packages may
 The newest installed version of each library wins. Standalone packages (including the
 environment override) take precedence, then libraries and package folders in sorted order;
 the first package with an id wins.
->>>>>>> nguyenhien

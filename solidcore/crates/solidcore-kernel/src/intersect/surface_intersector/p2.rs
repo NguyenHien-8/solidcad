@@ -102,13 +102,9 @@ use crate::surface::surface::p2::{drop_vectors, TsectCurveType, B_SPLINE_SURFACE
 use crate::surface::surface::{Surface, SurfaceKind};
 use crate::surface::surface_cache::PatchBoundaryBoundingPlanes;
 
-<<<<<<< HEAD
-use super::p1::{flush_crv, IntersectionPointType, SrfIndex, SurfaceIntersector, TsectPnt};
-=======
 use super::p1::{
     flush_crv, span_speed, IntersectionPointType, SrfIndex, SurfaceIntersector, TsectPnt,
 };
->>>>>>> nguyenhien
 use super::p4::IntersectorVirtuals;
 use super::sphere_span;
 
@@ -579,21 +575,6 @@ impl SurfaceIntersector<'_> {
             };
 
             // load Surface eval matrix into the point
-<<<<<<< HEAD
-            let m = match self.surface(s).evaluate(k, uv, 2, 2, flags) {
-                Ok(m) => m,
-                Err(e) if e.is_unported_or_cancelled() => return Err(e),
-                Err(e) => {
-                    // upstream evaluates into the point's matrix before the zero
-                    // tangent replacement fails: those exact derivatives stay
-                    if let Ok(raw) = self.surface(s).evaluate(k, uv, 2, 2, exact) {
-                        copy_upper_half(point.srf_eval_matrix_mut(s), &raw, 2);
-                    }
-                    return Err(e);
-                }
-            };
-            copy_upper_half(point.srf_eval_matrix_mut(s), &m, 2);
-=======
             let mut fast = [[Vec3::ZERO; 3]; 3];
             if let Ok(true) = self
                 .surface(s)
@@ -622,7 +603,6 @@ impl SurfaceIntersector<'_> {
                 };
                 copy_upper_half(point.srf_eval_matrix_mut(s), &m, 2);
             }
->>>>>>> nguyenhien
 
             // store a unitized surface normal
             let mut norm = point.srf_du(s).cross(point.srf_dv(s));
@@ -1159,11 +1139,7 @@ impl SurfaceIntersector<'_> {
             // 2. the segment's Hermite end points and tangents (scaled by the span)
             let p1 = prev.crv_pos();
             let p4 = curr.crv_pos();
-<<<<<<< HEAD
-            let scale = curr.curve_parameter - prev.curve_parameter;
-=======
             let scale = span_speed(prev, curr);
->>>>>>> nguyenhien
             let d1 = prev.crv_deriv() * scale;
             let d2 = curr.crv_deriv() * scale;
 
@@ -1339,10 +1315,6 @@ impl SurfaceIntersector<'_> {
     /// Not upstream (#30534): drops interior trace points bounding any cubic Hermite span whose
     /// four Bezier control points all lie within `SmBSplineCurve::Test #15`'s internal-pole
     /// tolerance (`ZONE_TOL_3D / 10`), whenever merging the sub-pole span into an adjacent span
-<<<<<<< HEAD
-    /// passes [`Self::run_span_keeps_accuracy`]. Endpoints and C0 corner marks (`#18488`) are
-    /// never dropped, and traces with no sub-pole span are returned unchanged.
-=======
     /// passes [`Self::run_span_keeps_accuracy`]. Endpoints are never dropped, and traces with no
     /// sub-pole span are returned unchanged.
     ///
@@ -1353,7 +1325,6 @@ impl SurfaceIntersector<'_> {
     /// traced; the second one now starts at the first corner, no farther than the pole tolerance
     /// from where it did, and that distance joins the deviation. Two corners whose one would be a
     /// kink stay two ([`Self::corners_merge`]).
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -1369,10 +1340,7 @@ impl SurfaceIntersector<'_> {
         while pnts.len() >= 3 {
             k.check_cancelled(OP_FLUSH)?;
             let mut drop_idx: Option<usize> = None;
-<<<<<<< HEAD
-=======
             let mut merged_corner: Option<usize> = None;
->>>>>>> nguyenhien
             let last_idx = pnts.len() - 1;
             for i in 0..last_idx {
                 let (Some(a), Some(b)) = (pnts.get(i), pnts.get(i + 1)) else {
@@ -1381,8 +1349,6 @@ impl SurfaceIntersector<'_> {
                 if b.corner || !span_is_internal_pole(a, b, pole_tol) {
                     continue;
                 }
-<<<<<<< HEAD
-=======
                 if i > 0 && a.corner && pnts.get(i + 2).is_some_and(|next| next.corner) {
                     if self.corners_merge(k, &pnts, i)? {
                         merged_corner = Some(i);
@@ -1390,7 +1356,6 @@ impl SurfaceIntersector<'_> {
                     }
                     continue;
                 }
->>>>>>> nguyenhien
                 // Prefer dropping the interior end of this sub-pole span that merges cleanly
                 // into its neighbour without dropping either trace endpoint or either side of a
                 // C0 corner mark (`#18488`).
@@ -1411,18 +1376,6 @@ impl SurfaceIntersector<'_> {
                     }
                 }
             }
-<<<<<<< HEAD
-            let Some(idx) = drop_idx else {
-                break;
-            };
-            if let Some(removed) = pnts.get(idx) {
-                deviation = deviation.max(removed.deviation);
-                angle = angle.max(removed.tangent_plane_angle_rad);
-            }
-            let mut next_pnts = Vec::new();
-            for (i, p) in pnts.into_iter().enumerate() {
-                if i != idx {
-=======
             let removed = match (merged_corner, drop_idx) {
                 (Some(i), _) => i..=i + 1,
                 (None, Some(i)) => i..=i,
@@ -1443,7 +1396,6 @@ impl SurfaceIntersector<'_> {
             let mut next_pnts = Vec::new();
             for (i, p) in pnts.into_iter().enumerate() {
                 if !removed.contains(&i) {
->>>>>>> nguyenhien
                     next_pnts.push(p);
                 }
             }
@@ -1453,8 +1405,6 @@ impl SurfaceIntersector<'_> {
         Ok((pnts, deviation, angle, dropped))
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the corners on either side of the sub-pole span from `pnts[i]` to `pnts[i + 1]` can
     /// be one ([`Self::collapse_pole_spans`]): neither the curve nor its trims, each on its
     /// surface, have a kink there, as the check of a B-spline curve reads it (tests 7 and 8). A
@@ -1502,7 +1452,6 @@ impl SurfaceIntersector<'_> {
         Ok(true)
     }
 
->>>>>>> nguyenhien
     /// [`SurfaceIntersector::span_keeps_accuracy`] for a run: an error other than cancellation or
     /// an unported operation (the test can't be evaluated) is "does not pass", so the run stays.
     fn run_span_keeps_accuracy(&self, k: &Kernel, a: &TsectPnt, b: &TsectPnt) -> Result<bool> {
@@ -1518,11 +1467,7 @@ impl SurfaceIntersector<'_> {
 /// all lie within `pole_tol` of `p1` (the exact condition checked by
 /// `BSplineCurve::has_internal_pole` / `SmBSplineCurve::Test #15 Bad Repeated CPts`).
 fn span_is_internal_pole(a: &TsectPnt, b: &TsectPnt, pole_tol: f64) -> bool {
-<<<<<<< HEAD
-    let scale = b.curve_parameter - a.curve_parameter;
-=======
     let scale = span_speed(a, b);
->>>>>>> nguyenhien
     if !scale.is_finite() {
         return false;
     }
@@ -2706,8 +2651,6 @@ mod tests {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// Two points `chord` apart, both with the unit tangent -z and the UV tangent -v, the
     /// step between them as long as the chord (as the trace counts it).
     fn flushed_span(chord: Vec3) -> TsectCurves {
@@ -2775,7 +2718,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// Marks the trace's points at `idx` singular (`SM_IP_SINGULARITY`), as the trace marks
     /// the points it places at a nexus of intersection curves.
     fn mark_singular(si: &mut SurfaceIntersector, idx: &[usize]) {

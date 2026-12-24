@@ -18,17 +18,10 @@ use solidcore::boolean::api_brep::{boolean_difference, boolean_intersection, boo
 use solidcore::math::Point3;
 use solidcore::primitive::api_primitives::{create_box, create_cone, create_cylinder};
 use solidcore_ops::session;
-<<<<<<< HEAD
-use solidcore_ops::sweep::{extrude, loft_to_point, Curve, DraftCorner};
-use solidcore_ops::{
-    blend, blend_ordered, blend_with, chamfer_sides_facing, make_box, Blend, BlendOptions, Body,
-    ChamferCorner, ChamferSecond, CheckLevel, Corners, Error, FitKind, Order,
-=======
 use solidcore_ops::sweep::{extrude, loft_to_point, revolve, Curve, DraftCorner};
 use solidcore_ops::{
     blend, blend_ordered, blend_with, chamfer_sides_facing, make_box, shell, Blend, BlendOptions,
     Body, ChamferCorner, ChamferSecond, CheckLevel, Corners, Error, FitKind, Order,
->>>>>>> nguyenhien
 };
 
 /// The record's edge indices (the order `blend_ordered` reads) of the edges from `a` to `b`, each
@@ -1800,8 +1793,6 @@ fn chamfers_of_a_notch_through_a_rounded_straight_rim_take_the_closed_form() {
         assert!((removed - want).abs() <= 1e-7, "{removed} vs {want}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The middles of the octahedron's edges, in the order they are chamfered.
 const OCTAHEDRON_EDGES: [[f64; 3]; 12] = [
@@ -2725,4 +2716,3 @@ fn a_small_round_after_the_chamfer_into_a_leaning_end_builds() {
         }
     }
 }
->>>>>>> nguyenhien

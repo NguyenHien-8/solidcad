@@ -1,16 +1,11 @@
 //! A wall a cable leans on: the plane's own geometry, and the least-change turns a solve makes
 //! against it. The solve itself lives in the feature crate; this is the maths it leans on.
 
-<<<<<<< HEAD
-=======
 use crate::det::DetMath;
->>>>>>> nguyenhien
 use cad_values::Vec3;
 
 use crate::vec_geom::Vec3Geom;
 
-<<<<<<< HEAD
-=======
 /// How much an end-tangency row's residual turns as its endpoint moves: a cylinder's
 /// normal is its position's own (the shape operator 1/r), so a direction share `dir` that
 /// moves the endpoint by `step` along it turns the normal, and the row's own tangent `t`
@@ -23,7 +18,6 @@ pub fn normal_turn(wall: &LeanWall, t: Vec3, normal: Vec3, dir: Vec3, step: f64)
     step / radius * (t.dot(dir) - t.dot(normal) * dir.dot(normal) - t.dot(axis) * dir.dot(axis))
 }
 
->>>>>>> nguyenhien
 /// A wall a cable leans on: a plane, or a rounded one (a cylinder). The cable stays where the
 /// wall's `clearance` is zero or above, and leans on it where the clearance is zero — the
 /// touch's `outward` naming the cable's own side, the side the wall pushes it to.
@@ -53,14 +47,11 @@ fn v_of(p: Vec3) -> crate::constraint::V<f64> {
     crate::constraint::V::of([p.x, p.y, p.z])
 }
 
-<<<<<<< HEAD
-=======
 /// Displacement from the axis to `p`, in the plane normal to the unit `axis`.
 fn radial_offset(origin: Vec3, axis: Vec3, p: Vec3) -> Vec3 {
     plane_shadow(p - origin, Vec3::ZERO, axis)
 }
 
->>>>>>> nguyenhien
 impl LeanWall {
     /// The wall's clearance at `p`, in mm: zero on its surface, above it where the cable may
     /// be, below it where the cable would cross the wall. A plane's is the plane's own signed
@@ -74,12 +65,6 @@ impl LeanWall {
                 origin,
                 axis,
                 radius,
-<<<<<<< HEAD
-            } => (p - origin - axis * (p - origin).dot(axis)).len() - radius,
-        }
-    }
-
-=======
             } => radial_offset(origin, axis, p).len() - radius,
         }
     }
@@ -168,20 +153,13 @@ impl LeanWall {
         length.is_finite().then_some(length)
     }
 
->>>>>>> nguyenhien
     /// The wall's unit normal at the point on its surface nearest `p`, naming the cable's own
     /// side. `None` where the wall has no normal to name a side (a point on a cylinder's axis).
     /// A rounded wall's turns with the touch; a plane's never moves.
     pub fn outward(&self, p: Vec3) -> Option<Vec3> {
         match *self {
             LeanWall::Plane { normal, .. } => Some(normal),
-<<<<<<< HEAD
-            LeanWall::Cylinder { origin, axis, .. } => {
-                (p - origin - axis * (p - origin).dot(axis)).normalized()
-            }
-=======
             LeanWall::Cylinder { origin, axis, .. } => radial_offset(origin, axis, p).normalized(),
->>>>>>> nguyenhien
         }
     }
 }
@@ -202,8 +180,6 @@ pub fn slid_off(t: Vec3, normal: Vec3, amount: f64) -> Option<Vec3> {
     (t - along * amount).normalized()
 }
 
-<<<<<<< HEAD
-=======
 /// A guide's own path for a cable lying along it: a straight support meeting a corner's
 /// arc, planar. The parameter is the arc length along the profile from where the line meets
 /// the arc: negative along the line (towards the support's far end), positive round the
@@ -442,7 +418,6 @@ pub fn normal_share(t: Vec3, normal: Vec3) -> f64 {
     t.dot(normal)
 }
 
->>>>>>> nguyenhien
 /// `normal`'s shares on a tangent basis `(u, v)`: a solve's row along the wall, the direction's
 /// own part in the held node's clearance.
 pub fn tangent_shares(u: Vec3, v: Vec3, normal: Vec3) -> [f64; 2] {
@@ -450,8 +425,6 @@ pub fn tangent_shares(u: Vec3, v: Vec3, normal: Vec3) -> [f64; 2] {
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
-=======
 mod guide_tests {
     use super::*;
 
@@ -566,7 +539,6 @@ mod guide_tests {
 }
 
 #[cfg(test)]
->>>>>>> nguyenhien
 mod tests {
     use super::*;
 
@@ -621,8 +593,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn segment_clearance_includes_the_ends_and_the_interior() {
         let a = v(80.0, 0.0, -2.0);
         let b = v(81.0, 0.0, 8.0);
@@ -677,7 +647,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn tangent_shares_split_the_normal_on_the_basis() {
         let u = v(1.0, 0.0, 0.0);
         let w = v(0.0, 1.0, 0.0);

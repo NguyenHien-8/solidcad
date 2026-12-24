@@ -40,10 +40,6 @@ use crate::SolveApp;
 use crate::gpu::{GpuScene, SceneSlot};
 use solidcraft_theme::Tokens;
 
-<<<<<<< HEAD
-/// Colours a preview is drawn with (straight sRGBA).
-#[derive(Clone, Copy, Debug)]
-=======
 #[cfg(any(target_arch = "wasm32", test))]
 mod browser_gear;
 #[cfg(target_arch = "wasm32")]
@@ -51,7 +47,6 @@ pub use browser_gear::{BrowserGearOutcome, BrowserGearPreview};
 
 /// Colours a preview is drawn with (straight sRGBA).
 #[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
->>>>>>> nguyenhien
 pub struct Colors {
     pub body: [u8; 4],
     /// The tool a join, cut or intersect adds, a datum plane a preview creates, and, where the
@@ -175,12 +170,9 @@ pub struct Built {
     pub outlines: Vec<(String, Arc<Mesh>)>,
     /// Why the feature failed, when the scene only shows its tool body.
     pub error: Option<String>,
-<<<<<<< HEAD
-=======
     /// The faces the feature refused, grouped by why, when `error` is such a refusal: the
     /// dialog lists them and lights the one under the pointer.
     pub refused: Option<Arc<solidcraft_engine::doc::RefusedFaces>>,
->>>>>>> nguyenhien
     /// What the feature says about itself when it builds without failing (a warning of its
     /// reply): the sheet metal hardware dialog shows it.
     pub warning: Option<String>,
@@ -380,11 +372,8 @@ const ALIGN_EASE_MS: f64 = 200.0;
 
 #[derive(Default)]
 pub struct PreviewState {
-<<<<<<< HEAD
-=======
     #[cfg(target_arch = "wasm32")]
     browser_gear: browser_gear::State,
->>>>>>> nguyenhien
     /// Align's eased move in progress, and the move its bodies are shown at now.
     align_ease: Option<AlignEase>,
     align_pose: Option<solidcraft_engine::doc::Mat>,
@@ -452,11 +441,8 @@ pub struct PreviewState {
     pub sketches: Vec<SketchPreview>,
     /// Why the current inputs don't make a feature (nothing is previewed then).
     pub error: Option<String>,
-<<<<<<< HEAD
-=======
     /// The faces behind `error`, when it is a refusal of faces ([`Built::refused`]).
     pub refused: Option<Arc<solidcraft_engine::doc::RefusedFaces>>,
->>>>>>> nguyenhien
     /// What the previewed feature warns of while it builds (see [`Built::warning`]).
     pub warning: Option<String>,
     /// A preview is being computed.
@@ -492,13 +478,10 @@ pub struct PreviewState {
     /// The bodies and plane ([`mirror_key`]) the Mirror dialog last set its operation for: an
     /// operation picked by hand afterwards stays until they change.
     pub mirror_decided: Option<u64>,
-<<<<<<< HEAD
-=======
     /// The bodies and plane ([`mirror_key`]) for which OK set the Mirror dialog's operation to
     /// one the row did not show, and that operation (Join: `true`): the window stays open saying
     /// why, and the next OK applies it (#34433).
     pub mirror_ok_set: Option<(u64, bool)>,
->>>>>>> nguyenhien
     /// The members of the previewed Frame Member, for Remove Tube in its dialog.
     pub centrelines: Vec<crate::dialogs_frame::Centreline>,
     /// The sampled lines of a joint preview (including an empty set if none resolve).
@@ -725,11 +708,8 @@ impl PreviewState {
     }
 
     pub(crate) fn clear(&mut self) {
-<<<<<<< HEAD
-=======
         #[cfg(target_arch = "wasm32")]
         self.browser_gear.clear();
->>>>>>> nguyenhien
         self.align_ease = None;
         self.align_pose = None;
         self.retain_joint_pose = false;
@@ -747,10 +727,7 @@ impl PreviewState {
         self.polled = None;
         self.dropped_refusal = None;
         self.error = None;
-<<<<<<< HEAD
-=======
         self.refused = None;
->>>>>>> nguyenhien
         self.plugin_view = None;
         self.warning = None;
         self.applied = None;
@@ -761,10 +738,7 @@ impl PreviewState {
         self.grown = None;
         self.mirror_meets = None;
         self.mirror_decided = None;
-<<<<<<< HEAD
-=======
         self.mirror_ok_set = None;
->>>>>>> nguyenhien
         self.points.clear();
         self.directions.clear();
         self.axes.clear();
@@ -884,10 +858,7 @@ impl PreviewState {
                 self.plugin_view = b.plugin_view;
                 self.active = true;
                 self.error = b.error;
-<<<<<<< HEAD
-=======
                 self.refused = b.refused;
->>>>>>> nguyenhien
                 self.warning = b.warning;
                 self.applied = b.applied;
                 self.stopped = b.stopped;
@@ -942,10 +913,7 @@ impl PreviewState {
                 self.plugin_view = None;
                 self.sketches.clear();
                 self.error = Some(e);
-<<<<<<< HEAD
-=======
                 self.refused = None;
->>>>>>> nguyenhien
                 self.warning = None;
                 self.applied = None;
                 self.stopped = None;
@@ -955,10 +923,7 @@ impl PreviewState {
                 self.grown = None;
                 self.mirror_meets = None;
                 self.mirror_decided = None;
-<<<<<<< HEAD
-=======
                 self.mirror_ok_set = None;
->>>>>>> nguyenhien
                 self.points.clear();
                 self.directions.clear();
                 self.axes.clear();
@@ -1016,10 +981,7 @@ impl PreviewState {
             if self.error.take().is_some() {
                 self.dropped_refusal = self.shown_key;
             }
-<<<<<<< HEAD
-=======
             self.refused = None;
->>>>>>> nguyenhien
             self.warning = None;
             self.grown = None;
             // A constraint's reply says how free its part is with the inputs it was for: with other
@@ -1284,13 +1246,10 @@ fn rounds_edges(command: &str) -> bool {
 /// Keep the preview in step with the open dialog: start a computation when its inputs changed,
 /// take finished results. Called once per frame.
 pub fn update(app: &mut SolveApp, ctx: &egui::Context) {
-<<<<<<< HEAD
-=======
     // Form mode shows its cage as the preview scene (`forms_prototype::view_scene`).
     if crate::forms_prototype::open(app) {
         return;
     }
->>>>>>> nguyenhien
     crate::control_joint_drive::expire(app);
     if app.dialog.as_ref().and_then(crate::dialogs::transform_face::pivot_input).is_some() {
         // Pick on the unchanged model, even while a previous drag's scratch job is in flight.
@@ -1301,13 +1260,10 @@ pub fn update(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     step_align(app, ctx);
-<<<<<<< HEAD
-=======
     #[cfg(target_arch = "wasm32")]
     if browser_gear::update(app, ctx) {
         return;
     }
->>>>>>> nguyenhien
     // Do not turn a half-typed joint offset into a preview refusal. In particular,
     // drawing the refusal scrolls the form away from the active editor.
     if crate::dialogs_assembly::pending_offset(app, ctx) {
@@ -1320,18 +1276,12 @@ pub fn update(app: &mut SolveApp, ctx: &egui::Context) {
     app.preview.retain_joint_pose = app.dialog.as_ref().is_some_and(|d| d.preview_enabled && crate::dialogs_assembly::alignment_dialog(d));
     // A Mirror's operation follows whether a copy meets the body it was made from: Join when one
     // overlaps or touches its body, New Body when none does. It is set once for each pick of
-<<<<<<< HEAD
-    // bodies and plane, so an operation picked by hand afterwards stays until they change.
-    if let Some((key, meets)) = app.preview.mirror_meets
-        && app.preview.mirror_decided != Some(key)
-=======
     // bodies and plane, so an operation picked by hand afterwards stays until they change. The
     // check shown stays until the preview of new picks comes in: only one made for the current
     // picks sets the row, so a leftover for earlier picks never replaces a hand pick (#34433).
     if let Some((key, meets)) = app.preview.mirror_meets
         && app.preview.mirror_decided != Some(key)
         && app.dialog.as_ref().and_then(|d| dialog_mirror(app, d)).is_some_and(|p| mirror_key(&p) == key)
->>>>>>> nguyenhien
         && let Some(d) = app.dialog.as_mut().filter(|d| matches!(d.kind, crate::dialogs::Kind::Mirror))
     {
         d.extra.insert("combine".into(), Value::Bool(meets));
@@ -1800,10 +1750,6 @@ fn compute_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors) -> Wor
             .map_err(|_| "the preview failed".to_string()),
         );
     }
-<<<<<<< HEAD
-    // Joints and drives move occurrences: shown on the placed model.
-    if let Some(job) = crate::dialogs_assembly::world_preview(s, cmds, colors) {
-=======
     // Joints and drives move occurrences: shown on the placed model. A Mirror of bodies in a
     // design with components placed away from their frames is shown here too, and still says
     // whether a copy meets its body: without it the dialog never set its operation, and OK set
@@ -1815,7 +1761,6 @@ fn compute_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors) -> Wor
             }
             b
         });
->>>>>>> nguyenhien
         return WorkerResult::settled(job);
     }
     if let Some(p) = mirror_of(cmds) {
@@ -1851,10 +1796,7 @@ pub(crate) fn compute_whole(s: &Session, cmds: &[(String, Value)], colors: Color
 
 fn compute_whole_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors, lit: &[String]) -> WorkerResult {
     // The model evaluated for exactly `cmds` (OK's commands) is kept for OK (#27101).
-<<<<<<< HEAD
-=======
     let guard = |f: &dyn Fn() -> Built| std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|_| "the preview failed".to_string());
->>>>>>> nguyenhien
     let (p, mut evaluated) = match match crate::dialogs::pattern_edit_all_copies(cmds) {
         Some(all) => s.preview_world(&all).or_else(|_| s.preview_world(cmds)).map(|p| (p, None)),
         None => s
@@ -1862,11 +1804,6 @@ fn compute_whole_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors, 
             .map(|(p, model)| (p, Some(Evaluation { cmds: cmds.to_vec(), revision: 0, model, trim_pieces: Vec::new() }))),
     } {
         Ok(pair) => pair,
-<<<<<<< HEAD
-        Err(e) => return WorkerResult::err(e),
-    };
-    let guard = |f: &dyn Fn() -> Built| std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|_| "the preview failed".to_string());
-=======
         // A refusal that names its faces keeps them, for the dialog to list: the model is shown
         // as it is (nothing changed), with the error. A fast preview's refusal still waits for
         // its certified retry (#29568), as any other does.
@@ -1882,7 +1819,6 @@ fn compute_whole_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors, 
         }
         Err(e) => return WorkerResult::err(e),
     };
->>>>>>> nguyenhien
     let mut combine = combine_of(s, &p.before, cmds);
     // A placed tool's ghost is drawn where the placement puts its copy, not where the
     // tool body is (#23542).
@@ -2122,27 +2058,12 @@ pub(crate) fn mirror_operation_picked(app: &mut SolveApp, d: &crate::dialogs::Di
     if let Some(p) = dialog_mirror(app, d) {
         app.preview.mirror_decided = Some(mirror_key(&p));
     }
-<<<<<<< HEAD
-=======
     app.preview.mirror_ok_set = None;
->>>>>>> nguyenhien
 }
 
 /// OK on a Mirror whose operation is not set yet for its bodies and plane (the preview has not
 /// said whether a copy meets its body): set it now, on the same exact check the preview makes.
 /// OK then makes the same Mirror however soon after the picks it comes (#17377).
-<<<<<<< HEAD
-pub(crate) fn decide_mirror_operation(app: &mut SolveApp, d: &mut crate::dialogs::Dialog) {
-    let Some(p) = dialog_mirror(app, d) else { return };
-    let key = mirror_key(&p);
-    if app.preview.mirror_decided == Some(key) {
-        return;
-    }
-    if let Ok(Some(meets)) = app.session.mirror_meets(&p) {
-        d.extra.insert("combine".into(), Value::Bool(meets));
-        app.preview.mirror_decided = Some(key);
-    }
-=======
 ///
 /// `true` when that changed the operation the Operation row showed: OK must not apply it unseen
 /// (#34433), so the window stays open with the row showing it and a note saying why
@@ -2176,7 +2097,6 @@ pub(crate) fn mirror_ok_note(app: &SolveApp, d: &crate::dialogs::Dialog) -> Opti
         return None;
     }
     Some(if join { tr!("ui.mirror_ok_joins") } else { tr!("ui.mirror_ok_new_body") })
->>>>>>> nguyenhien
 }
 
 /// The bodies and plane of a Mirror's parameters, apart from its operation: what the dialog's
@@ -2235,10 +2155,7 @@ fn build_copies(before: &ModelState, after: &ModelState, sources: &[String], c: 
         replaced: Vec::new(),
         outlines: Vec::new(),
         error: None,
-<<<<<<< HEAD
-=======
         refused: None,
->>>>>>> nguyenhien
         warning: None,
         bounds: Aabb3::EMPTY,
         applied: None,
@@ -2341,10 +2258,7 @@ fn build_tool(before: &ModelState, after: &ModelState, c: Colors, op: &str) -> B
         replaced: Vec::new(),
         outlines: Vec::new(),
         error: None,
-<<<<<<< HEAD
-=======
         refused: None,
->>>>>>> nguyenhien
         warning: None,
         bounds: Aabb3::EMPTY,
         applied: None,
@@ -2864,10 +2778,7 @@ fn build_scene(
         replaced,
         outlines,
         error: None,
-<<<<<<< HEAD
-=======
         refused: None,
->>>>>>> nguyenhien
         warning: None,
         bounds: Aabb3::EMPTY,
         applied: None,
@@ -3580,10 +3491,7 @@ mod tests {
             replaced: vec!["Lid".into()],
             outlines: Vec::new(),
             error: None,
-<<<<<<< HEAD
-=======
             refused: None,
->>>>>>> nguyenhien
             warning: None,
             bounds: Aabb3::EMPTY,
             applied: None,
@@ -4421,8 +4329,6 @@ mod tests {
         assert_eq!(operation(&mut h), Some(false), "apart: New Body");
         pick(&mut h, "Face");
         assert_eq!(operation(&mut h), Some(true), "about its face again: Join");
-<<<<<<< HEAD
-=======
 
         // #34433: the check shown for the earlier picks (about its face: Join) stays until the
         // preview of new picks comes in. New Body picked by hand for the new plane in between is
@@ -4452,7 +4358,6 @@ mod tests {
         h.frame();
         assert_eq!(combine(&h), Some(false), "nothing set yet from the far plane's check");
         assert_eq!(operation(&mut h), Some(true), "the current check sets Join");
->>>>>>> nguyenhien
     }
 
     /// #17377: OK on a Mirror before its preview has set the operation sets it on the spot, so a
@@ -4468,25 +4373,12 @@ mod tests {
         h.app.run("construct.plane.offset", json!({"base": "YZ", "offset": 10, "name": "Face"})).unwrap();
         h.app.start("solid.mirror");
         let combine = |h: &Harness| h.app.dialog.as_ref().and_then(|d| d.extra.get("combine")).and_then(Value::as_bool);
-<<<<<<< HEAD
-        // Picks made and OK pressed with no frame in between: the preview has set nothing.
-=======
         // Picks made and OK pressed with no frame in between: the preview has set nothing. Whether
         // OK changed what the row showed (#34433: then it shows it before applying).
->>>>>>> nguyenhien
         let ok_now = |h: &mut Harness, plane: &str| {
             let mut d = h.app.dialog.take().unwrap();
             d.inputs[0].items = vec![Sel::Body { name: "Block".into() }];
             d.inputs[1].items = vec![Sel::Plane { name: plane.into(), feature: None }];
-<<<<<<< HEAD
-            decide_mirror_operation(&mut h.app, &mut d);
-            h.app.dialog = Some(d);
-        };
-        ok_now(&mut h, "Face");
-        assert_eq!(combine(&h), Some(true), "about its own face: Join, as the preview sets it");
-        ok_now(&mut h, "Far");
-        assert_eq!(combine(&h), Some(false), "apart: New Body");
-=======
             let changed = decide_mirror_operation(&mut h.app, &mut d);
             h.app.dialog = Some(d);
             changed
@@ -4496,17 +4388,12 @@ mod tests {
         assert!(ok_now(&mut h, "Far"), "the row showed Join");
         assert_eq!(combine(&h), Some(false), "apart: New Body");
         assert!(!ok_now(&mut h, "Far"), "set already: OK applies what the row shows");
->>>>>>> nguyenhien
         // About the face again, New Body picked by hand before any preview: OK keeps it.
         let mut d = h.app.dialog.take().unwrap();
         d.inputs[1].items = vec![Sel::Plane { name: "Face".into(), feature: None }];
         d.extra.insert("combine".into(), json!(false));
         mirror_operation_picked(&mut h.app, &d);
-<<<<<<< HEAD
-        decide_mirror_operation(&mut h.app, &mut d);
-=======
         assert!(!decide_mirror_operation(&mut h.app, &mut d), "picked by hand: nothing to show first");
->>>>>>> nguyenhien
         h.app.dialog = Some(d);
         assert_eq!(combine(&h), Some(false), "picked by hand: OK keeps New Body");
         // The preview comes in afterwards and says the copy meets the block: the pick still stays.
@@ -4521,8 +4408,6 @@ mod tests {
         assert_eq!(combine(&h), Some(false), "picked by hand: the preview's choice does not replace it");
     }
 
-<<<<<<< HEAD
-=======
     /// #34433: a Mirror of a box about its own side face, the Operation row showing New Body (not
     /// clicked), applied a Join the row never showed. What OK applies is now always what the row
     /// shows:
@@ -4687,7 +4572,6 @@ mod tests {
         assert!(scrolled > 0, "in at least one of these windows the form is taller than its room and scrolls");
     }
 
->>>>>>> nguyenhien
     /// #17154: the preview of a point along a path in a moved component marks where the point
     /// lands in the view, not where it lies in the component's own frame.
     #[test]
@@ -5236,8 +5120,6 @@ mod tests {
         assert!(slot.lock().unwrap().as_ref().is_some_and(|s| s.xray.is_empty() && s.blocks.is_empty()));
         assert!(!pv.active && pv.replaced.is_empty());
     }
-<<<<<<< HEAD
-=======
 
     /// #29568 with a refusal that names its faces: with "Certify geometry" off, a Draft the fast
     /// preview refuses (a post's four walls at 20°, the -X wall's edge closing) is shown with its
@@ -5264,7 +5146,6 @@ mod tests {
             assert_eq!(again.refused.as_deref(), Some(&*listed), "the same faces, listed again");
         });
     }
->>>>>>> nguyenhien
 }
 
 #[cfg(test)]

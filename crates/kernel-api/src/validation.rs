@@ -88,8 +88,6 @@ pub trait BodyChecks: crate::Backend {
     /// # Errors
     /// The record cannot be made, or the check refuses it other than by a gap.
     fn largest_gap(&self, body: &Self::Form) -> Result<Option<f64>, String>;
-<<<<<<< HEAD
-=======
     /// The first edge of `body` that runs through the inside of one of its faces: two of its faces
     /// cross. Not part of [`BodyChecks::validity`], the check a feature's result gets: asked for
     /// on its own (a check on request, a certified export), as it costs a solve for each edge that
@@ -120,5 +118,4 @@ impl std::fmt::Display for Crossing {
         let [x, y, z] = self.at;
         write!(f, "edge {} runs through face {} at ({x:.6}, {y:.6}, {z:.6})", index(self.edge), index(self.face))
     }
->>>>>>> nguyenhien
 }

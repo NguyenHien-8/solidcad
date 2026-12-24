@@ -1,10 +1,6 @@
 use alloc::collections::VecDeque;
 
-<<<<<<< HEAD
-#[derive(Clone, Debug, PartialEq)]
-=======
 #[derive(Clone, Copy, Debug, PartialEq)]
->>>>>>> nguyenhien
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct Settings {
     /// Maximum number of undos.

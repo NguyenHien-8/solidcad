@@ -35,11 +35,8 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::num::IntErrorKind;
 
-<<<<<<< HEAD
-=======
 use super::short_names::SHORT_NAMES;
 
->>>>>>> nguyenhien
 /// Largest STEP text [`parse`] and [`parse_with`] read. A caller whose user raised the limit
 /// passes its own to [`parse_with_max_bytes`] (SolidCraft's Preferences › General › Largest file
 /// to open, #13329).
@@ -795,58 +792,6 @@ impl Lexer<'_> {
     }
 }
 
-<<<<<<< HEAD
-/// Part 21 short entity names (the short-name form ISO 10303-21 allows, which some AP203 writers
-/// use, STEP Tools' among them) of the entities a B-rep, its representation, product and units
-/// are read from, with their long names. Every pair is as ISO's short-names file gives it
-/// (<http://standards.iso.org/iso/10303/tech/short_names/short-names.txt>), checked entry by entry.
-/// `step-import`'s table (#2582) mapped `CMCRSG` to `COMPOSITE_CURVE`; it is
-/// `COMPOSITE_CURVE_SEGMENT`, and `COMPOSITE_CURVE` is `CMPCRV`.
-const SHORT_NAMES: [(&str, &str); 36] = [
-    ("A2PL3D", "AXIS2_PLACEMENT_3D"),
-    ("ADVFC", "ADVANCED_FACE"),
-    ("BSCWK", "B_SPLINE_CURVE_WITH_KNOTS"),
-    ("BSSWK", "B_SPLINE_SURFACE_WITH_KNOTS"),
-    ("CLSSHL", "CLOSED_SHELL"),
-    ("CMCRSG", "COMPOSITE_CURVE_SEGMENT"),
-    ("CMPCRV", "COMPOSITE_CURVE"),
-    ("CNBSUN", "CONVERSION_BASED_UNIT"),
-    ("CRTPNT", "CARTESIAN_POINT"),
-    ("DMNEXP", "DIMENSIONAL_EXPONENTS"),
-    ("DRCTN", "DIRECTION"),
-    ("EDGCRV", "EDGE_CURVE"),
-    ("EDGLP", "EDGE_LOOP"),
-    ("FBSR", "FACETED_BREP_SHAPE_REPRESENTATION"),
-    ("FCBND", "FACE_BOUND"),
-    ("FCOTBN", "FACE_OUTER_BOUND"),
-    ("FCSRF", "FACE_SURFACE"),
-    ("FCTBR", "FACETED_BREP"),
-    ("GMRPCN", "GEOMETRIC_REPRESENTATION_CONTEXT"),
-    ("GMTST", "GEOMETRIC_SET"),
-    ("LMWU", "LENGTH_MEASURE_WITH_UNIT"),
-    ("LNGUNT", "LENGTH_UNIT"),
-    ("MNSLBR", "MANIFOLD_SOLID_BREP"),
-    ("NMDUNT", "NAMED_UNIT"),
-    ("ORNEDG", "ORIENTED_EDGE"),
-    ("PAMWU", "PLANE_ANGLE_MEASURE_WITH_UNIT"),
-    ("PLYLP", "POLY_LOOP"),
-    ("PRDCT", "PRODUCT"),
-    ("PRDDFN", "PRODUCT_DEFINITION"),
-    ("PRDFSH", "PRODUCT_DEFINITION_SHAPE"),
-    ("SHDFRP", "SHAPE_DEFINITION_REPRESENTATION"),
-    ("SHPRPR", "SHAPE_REPRESENTATION"),
-    ("SHRPRL", "SHAPE_REPRESENTATION_RELATIONSHIP"),
-    ("TRMCRV", "TRIMMED_CURVE"),
-    ("UMWU", "UNCERTAINTY_MEASURE_WITH_UNIT"),
-    ("VRTPNT", "VERTEX_POINT"),
-];
-
-/// An entity name as its long form where it is one of [`SHORT_NAMES`].
-fn long_name(name: String) -> String {
-    match SHORT_NAMES.iter().find(|(short, _)| *short == name) {
-        Some((_, long)) => (*long).to_string(),
-        None => name,
-=======
 /// An entity name as its long form where it is a short name of ISO's short-names file
 /// ([`SHORT_NAMES`]). `step-import`'s table (#2582) mapped `CMCRSG` to `COMPOSITE_CURVE`; it is
 /// `COMPOSITE_CURVE_SEGMENT`, and `COMPOSITE_CURVE` is `CMPCRV`.
@@ -856,7 +801,6 @@ fn long_name(name: String) -> String {
             .get(i)
             .map_or(name, |(_, long)| (*long).to_string()),
         Err(_) => name,
->>>>>>> nguyenhien
     }
 }
 
@@ -1475,8 +1419,6 @@ FILE_NAME('a');junk').;ENDSEC;DATA;ENDSEC;END-ISO-10303-21;"
         assert_eq!(name(3).as_deref(), Some("SOME_SHRT"));
     }
 
-<<<<<<< HEAD
-=======
     /// The table is ISO's short-names file in short-name order, each short and each long name
     /// once, which the binary search in [`long_name`] needs.
     #[test]
@@ -1537,7 +1479,6 @@ FILE_NAME('a');junk').;ENDSEC;DATA;ENDSEC;END-ISO-10303-21;"
         assert_eq!(parts(5), ["LENGTH_UNIT", "NAMED_UNIT", "SI_UNIT"]);
     }
 
->>>>>>> nguyenhien
     #[test]
     fn an_apostrophe_the_writer_did_not_double_stays_in_the_text() {
         // Some writers put names like `Brut d'usinage` in strings without doubling the quote

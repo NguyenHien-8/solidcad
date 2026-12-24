@@ -53,8 +53,6 @@ fn face(b: &Body, order: &Order, pick: impl Fn(&Extent3d) -> bool) -> usize {
         .unwrap()
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#34784: a box of 60 x 40 x 20 with a pocket of 30 x 20 x 10 and curvature rounds of
 /// size 2 on the three edges at one bottom corner of the pocket, set back 3 and filled, whose fill
 /// cannot be extended by 2. An outer wall is moved or drafted: no face at the corner moves, so the fill
@@ -181,7 +179,6 @@ fn a_bored_ring_shells_where_its_bore_runs_out_through_the_cavitys_roof() {
     }
 }
 
->>>>>>> nguyenhien
 /// #22792's 10 s part: a ball r 20 cut flat at z = 12 (the flat r 16), a notch r 2 from z = 0
 /// up through the flat's rim, its axis 3 along the rim from the sphere's seam on either side
 /// (10.742 degrees), shelled 1.6 inward with the flat open. The notch wall's offset loses its
@@ -1585,8 +1582,6 @@ fn a_cones_side_broken_through_by_a_hole_past_its_seam_shells_to_its_closed_form
     );
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#32230: a block a 60 x 40 x 25 (times `s`) with a hole r 5 down through it, its
 /// axis g short of 11 s from the face x = 0, shelled 3 s inward with its top open. The wall round
 /// the hole reaches r 8 s, g past the side's offset x = 3 s: the floor's offset has two loops,
@@ -1684,7 +1679,6 @@ fn a_holes_wall_crossing_the_side_wall_at_a_shallow_angle_shells_to_its_closed_f
     }
 }
 
->>>>>>> nguyenhien
 /// solidcraft#31827: a pointed cone 100 high or higher could not be shelled (99.9 built). The
 /// cavity of a cone of radius R and height h shelled by t is the cone's own shape, its side
 /// t √(R² + h²) / R lower along the axis and its bottom, where that is closed, t higher: its
@@ -1789,8 +1783,6 @@ fn a_plate_with_a_cone_boss_as_high_as_the_wall_is_hollowed() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#37004: a 60 x 60 x 12 plate with a hole of radius 8 and a rectangular one, x 7.1 to
 /// 14.1 and y `from` to 13.1, that runs into it and leaves less than 1.7 of its side x = 7.1
 /// below it, shelled 3.6 with the top open. Moved in, that side is empty: its ends have
@@ -1854,7 +1846,6 @@ fn a_hole_that_comes_back_out_is_refused_with_its_wall_in_two_faces_too() {
     }
 }
 
->>>>>>> nguyenhien
 /// solidcraft#31827: the pointed cone grown by t, its rim kept sharp, ends at its apex on the
 /// sphere of radius t about it. From 100 high the body was built without that rounding and
 /// too small by its volume (6.95 on the 50 x 110 cone). Closed form: the sharp cone with its
@@ -3720,29 +3711,6 @@ fn a_cut_capsule_that_does_not_hold_the_inner_walls_meeting_is_still_bridged() {
     }
 }
 
-<<<<<<< HEAD
-/// The capsule with its dome split in two at z = 12, a band and a cap, shelled 1 inward and
-/// open at both (#13704). The side's offset run on meets the dome's sphere at z = 13,
-/// sqrt 10 from the edge, on the cap: past the band the side borders, whose other edge, the
-/// circle at z = 12, is only 2 from the edge. The band does not hold the strip up to the
-/// crossing, so the case is the bridged one, decided before anything is built: the step from
-/// the edge to its offset is capped and the body is cut flat where the dome begins, as before
-/// the change. V = 250 pi - pi 16 9 = 106 pi: the cylinder less the cavity r 4 from z 1 to 10.
-/// (Mating the side to a dome in several faces, which would give 124 pi, is not built.)
-#[test]
-fn a_capsule_whose_open_dome_is_two_faces_still_shells_with_its_rim_bridged() {
-    all_fixes();
-    let b = split_at_height(&capsule([0.0; 3]), [0.0, 0.0, 15.0], 12.0);
-    let o = order(&b);
-    let band = face(&b, &o, |bx| {
-        (bx.min().z - 10.0).abs() < 1e-6 && (bx.max().z - 12.0).abs() < 1e-6
-    });
-    let cap = face(&b, &o, |bx| (bx.max().z - 15.0).abs() < 1e-6);
-    shell(&b, &o, &[band, cap], -1.0).unwrap();
-    assert!(b.is_manifold_solid().unwrap());
-    assert_eq!(b.check(crate::CheckLevel::All).unwrap().failures, 0);
-    assert!(rel(volume(&b), 106.0 * PI) < 1e-9, "{}", volume(&b));
-=======
 /// `body` with every face that reaches past z = 10 and lies on no plane split by the plane
 /// through `origin` along `u` and `v`, where that plane meets it.
 fn dome_split(body: Body, plane: ([f64; 3], [f64; 3], [f64; 3])) -> Body {
@@ -4033,7 +4001,6 @@ fn a_split_dome_cut_off_below_the_crossing_is_bridged_as_a_whole_one() {
             volume(&b)
         );
     }
->>>>>>> nguyenhien
 }
 
 /// A slot's end: the block x 0..20, y -5..5, z 0..10 with the half cylinder r 5 about the
@@ -4074,8 +4041,6 @@ fn a_slot_shelled_open_at_its_round_end_keeps_the_round_up_to_its_inner_walls() 
     assert!(rel(volume(&b), want) < 1e-9, "{} {want}", volume(&b));
 }
 
-<<<<<<< HEAD
-=======
 /// The slot's end of [`a_slot_shelled_open_at_its_round_end_keeps_the_round_up_to_its_inner_walls`]
 /// with each half of its round split by the plane x = 22, short of the inner walls' crossing
 /// at x = 23, and open at all four (#33991): the same solid, so the same volume. It was cut flat
@@ -4110,7 +4075,6 @@ fn a_slot_shelled_open_at_a_split_round_end_keeps_the_round_up_to_its_inner_wall
     assert!(rel(volume(&b), want) < 1e-9, "{} {want}", volume(&b));
 }
 
->>>>>>> nguyenhien
 /// A 20 x 10 x 10 block whose top edge along y at x = 20 is rounded r 3, shelled 1 inward and
 /// open at its top (#13704): the round runs smoothly into the open top, and its offset, the
 /// round r 2 about the same axis, turns away from the top's plane and never reaches it. The
@@ -4991,8 +4955,6 @@ fn a_closed_shell_keeps_a_thin_cavity_across_scales_and_away_from_origin() {
     }
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn a_closed_cylinder_shell_keeps_a_cavity_two_tolerances_high() {
     use solidcore_record::brep::{Curve, Surface};
@@ -5043,7 +5005,6 @@ fn a_closed_cylinder_shell_keeps_a_cavity_two_tolerances_high() {
     }
 }
 
->>>>>>> nguyenhien
 /// solidcraft#27213: balls shelled closed keep a ball of a hundredth of a millimetre or less
 /// inside, whatever their size (refused before at radius 10, wall 9.97, and radius 1000, wall
 /// 999), down to the limit: a ball of radius 2e-4 and 6e-5 (12 tolerances across) inside one of
@@ -6169,8 +6130,6 @@ fn a_cones_top_moved_past_a_hole_touching_its_rim_splits_their_vertex() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#29697: a cylinder r 20, 60 tall, hollowed to a closed 2.4 wall, with a hole r 2.4
 /// cut 20 deep from its top at x = 17.59999, which leaves 1e-5 of wall, the body's tolerance, so
 /// the two rims share a vertex. The part was turned and turned back before the cut, as a
@@ -6249,7 +6208,6 @@ fn a_hollow_cylinders_top_moves_beside_a_hole_that_all_but_reaches_its_side() {
     }
 }
 
->>>>>>> nguyenhien
 // Definitions and certificates §5: at tens of mm, coordinates within this floor agree.
 const PART_SCALE_FLOOR_MM: f64 = 1e-10;
 
@@ -6744,8 +6702,6 @@ fn transform_face_refuses_an_inverted_box_and_restores_its_input() {
     assert!(rel(volume(&b), ABC) <= 1e-9);
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#36753: a block of 60 x 50 x 20 with a pocket, a bore through the pocket's floor and a
 /// closed hollow (a ball) under it. The bore keeps the turned floor from closing, so the move
 /// is refused as it is without the hollow; the block's open skin was dropped and the hollow,
@@ -6902,7 +6858,6 @@ fn transform_face_does_not_lose_a_piece_inside_another_pieces_hollow() {
     assert!(rel(volume(&b), want) <= 1e-9, "{} not {want}", volume(&b));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn transform_face_checks_inputs_before_accepting_identity() {
     all_fixes();
@@ -9058,8 +9013,6 @@ fn a_cut_loft_thickens_with_the_uncut_ones_edge_tolerances() {
     assert!(split <= uncut, "cut {split:e} mm, uncut {uncut:e} mm");
 }
 
-<<<<<<< HEAD
-=======
 /// #33282: [`dome`] cut along its sides by the plane z = 10, a cut that follows no line of its
 /// net and ends on the sheet's two free edges, both pieces kept, thickens as exactly as the
 /// uncut dome, and its trims cost no more to prove than those of the cut along its joints
@@ -9122,7 +9075,6 @@ fn a_loft_cut_along_its_sides_thickens_with_the_uncut_ones_edge_tolerances() {
     );
 }
 
->>>>>>> nguyenhien
 /// #27907: [`dome`] cut by the plane x = 0 and then by the plane z = 10, thickened 1, 2, 3.2
 /// and 5 inwards (the report's four-section sheet failed at 2, 3.2 and 5; this dome at 1).
 /// The two planes do not meet on the dome (x = 0 crosses it at its top and bottom, z = 10 at
@@ -10863,8 +10815,6 @@ mod drafts {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// #32548: the four sides drafted until the top is a small square, its sides up to two
     /// tolerances long. Opposite corners of it have no edge between them, only two edges and a
     /// third corner: with a diagonal within the corners' tolerances added (a side up to
@@ -11108,7 +11058,6 @@ mod drafts {
         draft(&b, &o, &sides, c, up, up, angle).map(|()| b)
     }
 
->>>>>>> nguyenhien
     /// A block's four sides drafted about its base until the top face is 0.00002 wide: twice the
     /// tolerance, so its corners across the sliver are two tolerances apart and stay four vertices,
     /// for the blocks 0.6 x 0.4 x 0.25, 60 x 40 x 25 and
@@ -11319,8 +11268,6 @@ mod drafts {
         assert_eq!(volume(&b), before);
     }
 
-<<<<<<< HEAD
-=======
     /// Two adjacent extruded B-spline walls meeting at sharp vertical edges: drafting both walls
     /// at a valid angle builds a valid solid, while an invalid second face (or an over-steep fold
     /// angle) is refused during fast wall preparation before building certified offset nets.
@@ -11412,7 +11359,6 @@ mod drafts {
         assert!(volume(&b) < before);
     }
 
->>>>>>> nguyenhien
     /// Acid-6's needle: R = 0.5, h = 1000, neutral at z = -1600, theta = 0.02 degrees.
     /// r(z) = R - (z + 1600) tan(theta), so the frustum volume is
     /// `pi h (R^2 + R r_top + r_top^2) / 3` = 364.684642297274456 mm^3;
@@ -11738,8 +11684,6 @@ mod drafts {
         }
     }
 
-<<<<<<< HEAD
-=======
     /// 1.5 degrees, radians.
     const ONE_AND_A_HALF: f64 = 0.026_179_938_779_914_945;
 
@@ -11851,7 +11795,6 @@ mod drafts {
         }
     }
 
->>>>>>> nguyenhien
     /// solidcraft#33729 (found by SCX's truth catalogue, brett19): the block 20 x 20 x 10 with a
     /// boss r 4 standing on its side x = 20, along x out to x = 23 about (y, z) = (10, 5), the
     /// side drafted by a about z = 0. Drafted, the side is the plane x = 20 - z tan a (positive a
@@ -12803,8 +12746,6 @@ mod drafts {
         assert!(rel(volume(&ledge), want) < 1e-9, "{}", volume(&ledge));
     }
 
-<<<<<<< HEAD
-=======
     /// The ledge of the test above drawn in the profile: the section 30 x 10 in x and z less the
     /// 0.02 x 0.02 corner at (30, 10), extruded 20 along y. The side x = 30 is then a face of
     /// the extrusion, its plane made only as far as the ledge (z = 9.98), where the cut ledge's
@@ -12850,7 +12791,6 @@ mod drafts {
         assert_eq!(report.failures, 0, "{}", report.text);
     }
 
->>>>>>> nguyenhien
     /// #18252 (stress corpus S3289's pins on a block): a 4 x 3 x 2 block, two pins r 0.145,
     /// 0.29 high, standing on its top at (1.76, -0.155) and (1.76, 0.155), 0.02 apart, each
     /// reaching x = 1.905, inside the rim at 2. The +X side (and then all four sides) drafted
@@ -12940,10 +12880,6 @@ mod drafts {
     /// S1767 of the public stress corpus: two touching pads, the second 0.00002
     /// taller, stay above the cylinder's top while its side drafts under their feet.
     #[test]
-<<<<<<< HEAD
-    #[ignore = "S1767: the joined input fails draft's solid precondition (#18805)"]
-=======
->>>>>>> nguyenhien
     fn a_cylinder_with_touching_stepped_bosses_drafts_under_both() {
         all_fixes();
         let cylinder = make_cylinder([0.0; 3], 1.5, 4.0).unwrap();
@@ -14479,8 +14415,6 @@ fn a_hole_in_the_round_stays_when_the_step_is_cut() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// The area two discs cover together: radii `a` and `b`, their centres `d` apart, where they
 /// overlap (the discs less their common lens, whose two parts are circular segments).
 #[allow(clippy::disallowed_methods)] // closed-form oracle, not ops geometry
@@ -14774,7 +14708,6 @@ fn a_round_part_with_a_blind_hole_beside_its_pocket_is_hollowed_whole_or_refused
     }
 }
 
->>>>>>> nguyenhien
 /// solidcraft#31610: the block |x| <= 30, |y| <= 20, 0 <= z <= 12, its upright edges rounded at
 /// 8 and its bottom edge at `r`, with a step 15 wide and 8 deep cut into its front (y = -20)
 /// down to z = `h` about each x of `steps`, shelled `t` inward, open at the top or closed. Where
@@ -18313,8 +18246,6 @@ fn a_ring_that_fails_once_built_leaves_the_wall_to_the_general_move() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #32348: both sets of rounds are thinner than the wall of an open shell.
 #[test]
 fn shell_with_both_upright_and_top_rounds_thinner_than_the_wall() {
@@ -18396,7 +18327,6 @@ fn shell_with_both_upright_and_top_rounds_thinner_than_the_wall() {
     }
 }
 
->>>>>>> nguyenhien
 /// #29848: a 60 m × 40 m × 25 m tray whose four vertical edges are rounded to 3000.01 mm
 /// and shelled inward by 3000 mm leaves 0.01 mm inner corner rounds that are 22 m tall.
 /// Re-recognising those inner cylinders through `Cone::is_nurb_surface_cylinder` must keep
@@ -20562,8 +20492,6 @@ fn an_extruded_rounded_square_with_a_chamfered_rim_keeps_mains_shell() {
     );
 }
 
-<<<<<<< HEAD
-=======
 /// A 40 x 30 x 20 block with corner rounds of 0.2 is a valid solid ten metres from the origin,
 /// and shells to a wall of 0.15 there with its top open, as at the origin. The check held the
 /// rounds' angles to 9.1e-11 degrees, less than their coordinates can carry at that distance,
@@ -20611,7 +20539,6 @@ fn a_block_with_small_corner_rounds_shells_far_from_the_origin() {
     }
 }
 
->>>>>>> nguyenhien
 /// #33411: drafting the +X face of a 20 x 20 x 20 mm cube inward about the top neutral plane
 /// (z = 20) swallows an adjacent 1.5 x 1.5 mm chamfer on the bottom +X edge once the angle
 /// exceeds `atan(1.5 / 20) ≈ 4.289 deg`, leaving a valid 6-face, 12-edge slanted wedge with
@@ -20929,8 +20856,6 @@ fn issue_34110_inward_offset_of_revolved_bezier_profile_extends_to_caps() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Regression for #34026: deep inward sharp offset (`offset_solid(-t, false)`) of a block
 /// `[-30, 30] x [-20, 20] x [0, 25]` intersected with a ball of radius `35.75` centred at
 /// `(0, 0, 12.5)`. At `t >= 4`, the inset box's corner distance
@@ -21009,7 +20934,6 @@ fn issue_34026_deep_inward_offset_of_ball_trimmed_block() {
     );
 }
 
->>>>>>> nguyenhien
 /// tangency-labs/solidcraft#34111: a closed shell of a 30x20x10 block whose front top edge has a
 /// G2 curvature-continuous round (size 4) and whose other three top edges have r = 1 rounds must
 /// build at t = 1.5 as well as t = 2.0 (instead of refusing t = 1.5 as collapsing at curvature
@@ -21455,8 +21379,6 @@ fn local_events_names_a_frustum_top_that_closes_to_a_point() {
     assert!(found.unclassified.is_empty(), "{found:?}");
 }
 
-<<<<<<< HEAD
-=======
 /// solidcraft#35124: a 60 x 40 x 12 plate whose bottom-front edge is an exact quarter-cylinder
 /// of radius r = 3.5 (axis y = -16.5, z = 3.5), cut by a central 15 x 8 slot from the front
 /// down to h = 5.5, and shelled open at the top for walls just past h - t = r (2.008..2.012).
@@ -21620,7 +21542,6 @@ fn a_shell_slot_floor_just_past_an_exact_round_builds_in_every_face_order() {
     assert!(failures.is_empty(), "failures:\n{}", failures.join("\n"));
 }
 
->>>>>>> nguyenhien
 /// The capsule of [`capsule`] with its rim in three pieces: the side's seam turned `seam` degrees
 /// about z, and the ball turned so that its poles lie on the rim at y = -5 and y = 5 with its seam
 /// below, inside the side. Each pole and the side's seam split the rim, so for a seam near 90
@@ -21723,8 +21644,6 @@ fn a_capsule_notched_at_its_rim_keeps_the_rim_bridged() {
         );
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #19551: two slots through a half-cylinder, with the front end open.
 /// Write A(r,z) for the area of the circular segment above z. The original
@@ -21868,4 +21787,3 @@ fn in_line_slots_whose_bridge_is_thinner_than_two_walls_shell_with_the_bridge_so
         assert!(rel(got, want) < 1e-9, "w={w}: {got} != {want}");
     }
 }
->>>>>>> nguyenhien

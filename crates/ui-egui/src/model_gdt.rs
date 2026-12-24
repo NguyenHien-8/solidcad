@@ -395,13 +395,9 @@ fn planes(app: &SolveApp, component: u64) -> Vec<(On, String, Plane)> {
         .filter_map(|p| Some((On::Plane(p.id), p.name.clone(), model_annotations::plane_of(app, p.id)?)))
         .collect();
     for (view, name) in VIEWS {
-<<<<<<< HEAD
-        let Some(plane) = solidcraft_engine::annotation_view_plane(view) else { continue };
-=======
         let Some(plane) = solidcraft_engine::annotation_view_plane(view).map(|p| model_annotations::placed_frame(app, component, p)) else {
             continue;
         };
->>>>>>> nguyenhien
         let same = |o: &Plane| o.origin.dist(plane.origin) < 1e-9 && o.x.dist(plane.x) < 1e-9 && o.y.dist(plane.y) < 1e-9;
         if !out.iter().any(|(_, _, o)| same(o)) {
             let label = solidcraft_ui_text::format("ui.model_gdt.new_plane", &[("name", solidcraft_ui_text::tr_label(name))]);
@@ -437,14 +433,10 @@ fn on(app: &SolveApp, k: &Tool, inputs: &[SelInput]) -> Option<(On, Plane)> {
     });
     match chosen {
         Some(On::Plane(id)) => Some((On::Plane(id), model_annotations::plane_of(app, id)?)),
-<<<<<<< HEAD
-        Some(On::View(view)) => Some((On::View(view), solidcraft_engine::annotation_view_plane(view)?)),
-=======
         // A new view plane stands where it will once made: at its component's place (#33815).
         Some(On::View(view)) => {
             Some((On::View(view), model_annotations::placed_frame(app, component, solidcraft_engine::annotation_view_plane(view)?)))
         }
->>>>>>> nguyenhien
         None => {
             let offered = planes(app, component);
             let on = facing(app, &offered)?;
@@ -997,11 +989,8 @@ mod tests {
         let Some(DialogKind::ModelGdt(k)) = h.app.dialog.as_ref().map(|d| &d.kind) else { panic!("the plane dimension tool opens") };
         let mut k = (**k).clone();
         assert_eq!(k.what, What::Dimension);
-<<<<<<< HEAD
-=======
         let title = crate::dialogs::report_title(h.app.dialog.as_ref().unwrap());
         assert_eq!(title, "Dimension", "an issue report names the tool in words, not by its message id (#35651)");
->>>>>>> nguyenhien
         let mut inputs = h.app.dialog.as_ref().unwrap().inputs.clone();
         assert!(commands(&h.app, &k, &inputs).is_err(), "nothing measured yet");
         inputs[0].items = vec![Sel::Edge { body: "Box".into(), index: 0, point: Vec3::new(40.0, 0.0, 30.0) }];
@@ -1094,8 +1083,6 @@ mod tests {
         run(&mut h.app, &k, &inputs).unwrap();
         assert_eq!(h.app.session.doc.annotations.planes[0].frames[0].at, [95.0, 25.0]);
     }
-<<<<<<< HEAD
-=======
 
     /// A dimension on the annotation plane of a component placed away from the origin is drawn on
     /// the edges it measures, where the component is, not at the component's own coordinates
@@ -1122,7 +1109,6 @@ mod tests {
         assert!((o.x - 60.0).abs() < 1e-9 && o.y.abs() < 1e-9 && (o.z - 190.0).abs() < 1e-9, "the plane stands at the component's origin: {o:?}");
     }
 
->>>>>>> nguyenhien
     /// In an assembly, an annotation on a sub-component's face is that component's, not the root's:
     /// it goes on that component's plane, takes that component's next datum letter and standard,
     /// and its editor sets that component's standard.

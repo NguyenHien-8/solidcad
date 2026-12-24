@@ -18,11 +18,7 @@
 //! |------------------------------------------|----------|
 //! | `FilletSession::roll_over_tangent_edges`, `round_apart`, `rounds_ends`, `face_vertices` (private) | none |
 //! | `rails_wholly_past`, `sides_wholly_off`, `carried` (private) | none (the tangent case `ProcessFullRollOver` refuses as "Unimplemented Tangent Rollover Case") |
-<<<<<<< HEAD
-//! | `is_ball_at`, `contact_at`, `offset_proved_regular`, `nurb_offset_unfolded` (private) | none |
-=======
 //! | `is_ball_at`, `contact_at`, `offset_proved_regular`, `offset_proved_on_meridian`, `nurb_offset_unfolded` (private) | none |
->>>>>>> nguyenhien
 //! | `SessionObjects::rolled_rails_on_their_faces`, `rail_within_face`, `rail_clear_of` (private) | none |
 //!
 //! The sections only propose such a rollover: it is accepted after the trace, once each rolled
@@ -38,25 +34,16 @@
 //! most `RAIL_PIECES` of them for each face, each halved at most `RAIL_DEPTH` times; the fold
 //! bound's boxes likewise, at most `FOLD_BOXES`, each halved at most `FOLD_DEPTH` times).
 
-<<<<<<< HEAD
-use super::ball_regular::{ball_section_at, set_ball_radius};
-use super::{FilletObject, FilletSession, SessionObjects, SolverObject};
-=======
 use std::collections::BTreeMap;
 
 use super::ball_regular::{ball_section_at, ball_section_from, set_ball_radius};
 use super::{FilletObject, FilletSession, SessionObjects, SolverObject};
 use crate::blend::contact_crossings::{END_CLEARANCE, END_STUB};
->>>>>>> nguyenhien
 use crate::blend::edge_support::{
     edge_support, EdgeSupport, FanParameter, CURVE_TOL, LINE_SAMPLES,
 };
 use crate::blend::fillet_custom_solver::{OffsetSurface, SurfaceId};
-<<<<<<< HEAD
-use crate::blend::fillet_geom::p1::{FilletBrep, FilletSolverId};
-=======
 use crate::blend::fillet_geom::p1::{FilletBrep, FilletSolverId, FilletVertexType};
->>>>>>> nguyenhien
 use crate::blend::fillet_solver::p1::{
     test_manifold_tangent_rollover, FilletSolver, FilletSurfaceGenerator,
     FilletSurfaceGeneratorType, OffsetSurfaceSlot, RolledEdge, RolloverProof, SeamDomain,
@@ -82,11 +69,7 @@ use crate::surface::surface::Surface;
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::face::p1 as face_p1;
 use crate::topology::face::p4 as face_p4;
-<<<<<<< HEAD
-use crate::topology::{edge, Brep, EdgeId, FaceId, FaceuseId, VertexId};
-=======
 use crate::topology::{edge, Brep, EdgeId, FaceId, VertexId};
->>>>>>> nguyenhien
 
 const OP: &str = "blend::fillet_executive::session::tangent_rollover";
 
@@ -196,15 +179,12 @@ pub(super) struct Inputs {
     /// one, where a concave chamfer keeps the cliff edge and ends flush with the wall continued
     /// (docs/generic-blend.md §3.4).
     pub(super) chamfer: bool,
-<<<<<<< HEAD
-=======
     /// The session builds the pieces of edges split where their ball's contact crosses a
     /// tangent seam (`FilletSession::set_seam_split`): only then does a piece's end on that
     /// seam roll over as such (the section walk, [`end_contact_beside`], [`end_on_far_edge`],
     /// the second hop and the other side's trial in [`rails_wholly_past`], and
     /// [`seam_section_end`]); every other round rolls over as before.
     pub(super) seam_split: bool,
->>>>>>> nguyenhien
 }
 
 impl FilletSession<'_> {
@@ -238,8 +218,6 @@ impl FilletSession<'_> {
                 _ => None,
             })
             .collect();
-<<<<<<< HEAD
-=======
         // a session that builds the pieces of an edge split at a tangent seam marks its
         // solvers so, for the corners where the pieces meet
         // (`FilletSolver::seam_split`)
@@ -247,7 +225,6 @@ impl FilletSession<'_> {
         for &id in &ids {
             self.objects.solver_mut(id)?.base_mut().seam_split = seam_split;
         }
->>>>>>> nguyenhien
         let ends = self.rounds_ends(&ids)?;
         self.objects.rolled_ends_unbuilt.clear();
         // each round's closed-form decision, made once on the faces as they are before any
@@ -299,13 +276,10 @@ impl FilletSession<'_> {
                 _ => None,
             })
             .collect();
-<<<<<<< HEAD
-=======
         // each edge's tangency, asked by every round's apart test of the faces beside it: worked
         // out once for all the rounds (the body does not change in this loop), not once a round
         // (a plate's face beside 408 rims has their 1632 edges: #6478)
         let mut tangency = Tangency::default();
->>>>>>> nguyenhien
         for (i, &id) in ids.iter().enumerate() {
             self.objects.solver_mut(id)?.base_mut().rollover_proof = RolloverProof::AfterTrace;
             let Some(inputs) = all_inputs.get(i).and_then(Option::as_ref) else {
@@ -314,11 +288,7 @@ impl FilletSession<'_> {
             let apart = if lone {
                 Apart::No
             } else {
-<<<<<<< HEAD
-                self.round_apart(k, i, ends.as_deref(), inputs, &decided)?
-=======
                 self.round_apart(k, i, ends.as_deref(), inputs, &decided, &mut tangency)?
->>>>>>> nguyenhien
             };
             let closed = if lone || apart != Apart::No {
                 match own_decisions.get_mut(i).and_then(Option::take) {
@@ -345,11 +315,7 @@ impl FilletSession<'_> {
                 }
                 && sharp_far_edge(k, &*self.objects.target, inputs)?;
             let onto_edge_only = sharp && closed.is_some();
-<<<<<<< HEAD
-            let rollovers = if let Some(rollovers) = closed.filter(|_| !sharp) {
-=======
             let mut rollovers = if let Some(rollovers) = closed.filter(|_| !sharp) {
->>>>>>> nguyenhien
                 // the section is every section only on a face beyond that is prismatic
                 // along the edge too; elsewhere the rolled rails are proved after the trace
                 // (a lone round's as on main)
@@ -395,16 +361,6 @@ impl FilletSession<'_> {
                 // smooth edge onto a face that no face at an open end of its edge meets: noted
                 // with the largest radius whose rail does not
                 if !lone && !onto_edge_only {
-<<<<<<< HEAD
-                    if let Some(limit) =
-                        rolled_end_unbuilt(k, on, solver, inputs, i, ends.as_deref())?
-                    {
-                        self.objects.rolled_ends_unbuilt.push((id, limit));
-                    }
-                }
-                rails_wholly_past(k, on, solver, inputs, onto_edge_only)?
-            };
-=======
                     if let Some(limit) = rolled_end_unbuilt(
                         k,
                         on,
@@ -435,7 +391,6 @@ impl FilletSession<'_> {
                 }
             }
 
->>>>>>> nguyenhien
             for (rail, rollover) in rollovers.into_iter().enumerate() {
                 if let Some(rollover) = rollover {
                     self.roll_rail_over(k, id, rail, rollover)?;
@@ -456,12 +411,8 @@ impl FilletSession<'_> {
     /// round then lies at its ends or on the face it may roll off, and another round's band
     /// on the face beyond is a band on a face both rounds' rails lie on, which the bands'
     /// check (`geometry_bands_clear_other_rails`) compares with this round's rolled rail.
-<<<<<<< HEAD
-    /// [`Apart::No`] where `ends` is `None`.
-=======
     /// [`Apart::No`] where `ends` is `None`. `tangency` holds each edge's tangency test once
     /// made, for the other rounds' tests on the same body.
->>>>>>> nguyenhien
     ///
     /// # Errors
     /// Those of the topology queries and of the tangency test.
@@ -472,10 +423,7 @@ impl FilletSession<'_> {
         ends: Option<&[Vec<VertexId>]>,
         inputs: &Inputs,
         decided: &[Decision],
-<<<<<<< HEAD
-=======
         tangency: &mut Tangency,
->>>>>>> nguyenhien
     ) -> Result<Apart> {
         let Some(ends) = ends else {
             return Ok(Apart::No);
@@ -492,30 +440,12 @@ impl FilletSession<'_> {
         }
         let target = &mut *self.objects.target;
         for &face in &inputs.faces {
-<<<<<<< HEAD
-            for e in face_p4::edges(target, face, None, false, None)? {
-                if e == inputs.edge {
-                    continue;
-                }
-                // a tangency test that fails (an edge with no mate, as on a sheet) finds no
-                // smooth edge, as in the sections' probe ([`sides_wholly_off`])
-                let tangent = probe(test_manifold_tangent_rollover(
-                    k,
-                    target,
-                    e,
-                    inputs.tangency,
-                ))?;
-                if !tangent.is_some_and(|(tangent, _)| tangent) {
-                    continue;
-                }
-=======
             // a tangency test that fails (an edge with no mate, as on a sheet) finds no
             // smooth edge, as in the sections' probe ([`sides_wholly_off`])
             for (e, _) in smooth_edges(k, target, face, inputs.tangency, tangency)? {
                 if e == inputs.edge {
                     continue;
                 }
->>>>>>> nguyenhien
                 let t_ends: Vec<VertexId> = edge::vertices(target, e, None)?
                     .into_iter()
                     .flatten()
@@ -633,10 +563,7 @@ impl FilletSession<'_> {
             offsets,
             tangency,
             chamfer: section == Some(FilletSurfaceGeneratorType::Linear),
-<<<<<<< HEAD
-=======
             seam_split: self.executive.seam_split,
->>>>>>> nguyenhien
         }))
     }
 
@@ -770,13 +697,9 @@ fn roll_solver_surface(
 /// The ball's sections of `solver` at each of `ts` along `curve`, its filleted edge's curve
 /// (each solved from the one before as its fallback guess), or `None` where one is not found
 /// or is not the ball of radii `offsets` there ([`is_ball_at`], each rail's contact read past
-<<<<<<< HEAD
-/// its base's domain where `past_domain` says).
-=======
 /// its base's domain where `past_domain` says). With `walk` (a piece of an edge split at a
 /// tangent seam), each section is walked from the one before ([`section_walked`]).
 #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
 fn sections(
     k: &Kernel,
     target: &mut Brep,
@@ -785,15 +708,10 @@ fn sections(
     past_domain: [bool; 2],
     curve: &Curve,
     ts: &[f64],
-<<<<<<< HEAD
-) -> Result<Option<Vec<TsectPnt>>> {
-    let mut out: Vec<TsectPnt> = Vec::new();
-=======
     walk: bool,
 ) -> Result<Option<Vec<TsectPnt>>> {
     let mut out: Vec<TsectPnt> = Vec::new();
     let mut previous_t: Option<f64> = None;
->>>>>>> nguyenhien
     for &t in ts {
         k.check_cancelled(OP)?;
         // on the trace's domain, extended past a closed surface's seam, as on main: a proposal
@@ -802,19 +720,6 @@ fn sections(
         // ([`rail_within_face`]) refuses a rolled rail that comes within the gap of a face
         // across its face's edges, as one does that ends on such a face; wrapped, the sections
         // would propose rails rolled across a seam onto the rest of their surface, which the
-<<<<<<< HEAD
-        // recovery builds on main
-        let Some(section) = ball_section_at(
-            k,
-            target,
-            solver,
-            curve,
-            t,
-            out.last(),
-            SeamDomain::Extended,
-        )?
-        else {
-=======
         // recovery builds on main. A piece of an edge split at a tangent seam walks from the
         // section before ([`section_walked`]); every other round takes the solve as main does
         let solved = if walk {
@@ -839,23 +744,17 @@ fn sections(
             )?
         };
         let Some(section) = solved else {
->>>>>>> nguyenhien
             return Ok(None);
         };
         if !is_ball_at(k, target, solver, offsets, past_domain, curve, t, &section)? {
             return Ok(None);
         }
         out.push(section);
-<<<<<<< HEAD
-=======
         previous_t = Some(t);
->>>>>>> nguyenhien
     }
     Ok(Some(out))
 }
 
-<<<<<<< HEAD
-=======
 /// Halvings of the step from one section to the next where the ball's centre leaves the
 /// previous one's neighbourhood ([`section_walked`]).
 const WALK_HALVINGS: u32 = 4;
@@ -960,7 +859,6 @@ fn section_walked(
     Ok(None)
 }
 
->>>>>>> nguyenhien
 /// Whether `section`, solved by `solver` at `t` along `curve` (its filleted edge's curve), is
 /// the ball there: the two sides' offset points at its contacts (the ball's centre as each
 /// side's offset gives it) agree, the centre lies on the plane through the edge's point square
@@ -1034,12 +932,8 @@ pub(super) fn is_ball_at(
 /// extension a hair past the smooth edge it ends at, where the next round of the chain crosses
 /// back onto the round itself; rolled onto the face beyond, its rail would end at that round,
 /// which the acceptance ([`rail_within_face`]) refuses, while the trace on the extension builds
-<<<<<<< HEAD
-/// it (#26014).
-=======
 /// it (#26014). A piece of an edge split at a tangent seam reads a plane's, cone's, sphere's or
 /// torus's contact unclamped too ([`read_past`]).
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// Those of the domain and the evaluation.
@@ -1063,8 +957,6 @@ pub(super) fn contact_at(
     offset.base_point_extending_for_call(k, at)
 }
 
-<<<<<<< HEAD
-=======
 /// Whether an end section's contact `uv` on rail `rail`, rolled onto `face`, lies off the face
 /// only by the turn of a tangent edge: a point of the face, as trimmed, lies within the ball's
 /// radius times the tangent of the roll-over's angle budget (`inputs.tangency`), and the body's
@@ -1175,7 +1067,6 @@ fn read_past(solver: &SolverObject, inputs: &Inputs, past: [bool; 2]) -> Result<
     Ok(out)
 }
 
->>>>>>> nguyenhien
 /// How `uv` on `face`'s surface classifies against the face, within `tolerance`: in it, on its
 /// boundary, or off it (`Unknown` or `Nothing`).
 pub(super) fn classify(
@@ -1226,8 +1117,6 @@ fn probe<T>(result: Result<T>) -> Result<Option<T>> {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Each edge's tangency test ([`test_manifold_tangent_rollover`], probed) at a tangency
 /// tolerance (its bits), kept for one pass of [`FilletSession::roll_over_tangent_edges`]: the
 /// body does not change in that pass, while every round's tests ask it again of each edge of
@@ -1301,7 +1190,6 @@ fn tangency_of(
     Ok(made)
 }
 
->>>>>>> nguyenhien
 /// Not upstream (T-4583): whether a rail of a round of several lies past its face all along
 /// the round's edge ([`sides_wholly_off`]), beyond a smooth far edge of that face, while it would
 /// end at an open end of the round's edge (a vertex no other round's edge has, `ends` being each
@@ -1324,10 +1212,7 @@ fn rolled_end_unbuilt(
     inputs: &Inputs,
     i: usize,
     ends: Option<&[Vec<VertexId>]>,
-<<<<<<< HEAD
-=======
     tangency: &mut Tangency,
->>>>>>> nguyenhien
 ) -> Result<Option<f64>> {
     let Some(ends) = ends else {
         return Ok(None);
@@ -1369,26 +1254,10 @@ fn rolled_end_unbuilt(
     let mut sides_unbuilt = [false; 2];
     for (rail, &face) in inputs.faces.iter().enumerate() {
         let mut beyond: Vec<FaceId> = Vec::new();
-<<<<<<< HEAD
-        for e in face_p4::edges(target, face, None, false, None)? {
-            if e == inputs.edge {
-                continue;
-            }
-            let Some((true, _)) = probe(test_manifold_tangent_rollover(
-                k,
-                target,
-                e,
-                inputs.tangency,
-            ))?
-            else {
-                continue;
-            };
-=======
         for (e, _) in smooth_edges(k, target, face, inputs.tangency, tangency)? {
             if e == inputs.edge {
                 continue;
             }
->>>>>>> nguyenhien
             beyond.extend(
                 edge::faces(target, e, None)?
                     .into_iter()
@@ -1431,11 +1300,7 @@ fn rolled_end_unbuilt(
     }
     // a side so placed whose rail lies past its face all along the edge
     let saved = solver.base().clone();
-<<<<<<< HEAD
-    let off = probe(sides_wholly_off(k, target, solver, inputs, false));
-=======
     let off = probe(sides_wholly_off(k, target, solver, inputs, false, tangency));
->>>>>>> nguyenhien
     *solver.base_mut() = saved.clone();
     let Some(Some(sides)) = off? else {
         return Ok(None);
@@ -1459,14 +1324,9 @@ fn rolled_end_unbuilt(
             offsets: inputs.offsets.map(|d| d * (mid / own)),
             tangency: inputs.tangency,
             chamfer: inputs.chamfer,
-<<<<<<< HEAD
-        };
-        let off = probe(sides_wholly_off(k, target, solver, &trial, false));
-=======
             seam_split: inputs.seam_split,
         };
         let off = probe(sides_wholly_off(k, target, solver, &trial, false, tangency));
->>>>>>> nguyenhien
         *solver.base_mut() = saved.clone();
         let rolls = matches!(off?, Some(Some(ref s)) if s.wholly_off.get(rail) == Some(&true));
         if rolls {
@@ -1506,17 +1366,11 @@ fn rails_wholly_past(
     solver: &mut SolverObject,
     inputs: &Inputs,
     onto_edge_only: bool,
-<<<<<<< HEAD
-=======
     tangency: &mut Tangency,
->>>>>>> nguyenhien
 ) -> Result<[Option<Rollover>; 2]> {
     let none = [None, None];
     // the section solves set the solver's trace state: it is put back after the probe
     let saved = solver.base().clone();
-<<<<<<< HEAD
-    let probed = probe(sides_wholly_off(k, target, solver, inputs, onto_edge_only));
-=======
     let probed = probe(sides_wholly_off(
         k,
         target,
@@ -1525,7 +1379,6 @@ fn rails_wholly_past(
         onto_edge_only,
         tangency,
     ));
->>>>>>> nguyenhien
     *solver.base_mut() = saved;
     let Some(Some(sides)) = probed? else {
         return Ok(none);
@@ -1533,11 +1386,8 @@ fn rails_wholly_past(
     // a trial rolling onto an edge runs on a copy: its classifications build edge uses' UV trims
     let mut copy: Option<Brep> = None;
     let mut out = none;
-<<<<<<< HEAD
-=======
     // both sides carried in one trial already: the trial of the pair after is not run again
     let mut pair_carried = false;
->>>>>>> nguyenhien
     for (rail, (slot, found)) in out.iter_mut().zip(&sides.candidates).enumerate() {
         if sides.wholly_off.get(rail) != Some(&true) {
             continue;
@@ -1558,9 +1408,6 @@ fn rails_wholly_past(
             }
         }
     }
-<<<<<<< HEAD
-    if out.iter().all(Option::is_some) {
-=======
     // a side whose trial failed with the other side on its own face, tried again with the other
     // side rolled as its trial found: past a tangent seam the ball's contact on one side moves
     // with the face the other side rolls on, so a side rolls over only with the other
@@ -1597,7 +1444,6 @@ fn rails_wholly_past(
         }
     }
     if out.iter().all(Option::is_some) && !pair_carried {
->>>>>>> nguyenhien
         let on: &mut Brep = if out.iter().flatten().any(|r| r.onto_edge) {
             copy_of(&mut copy, target)?
         } else {
@@ -1705,10 +1551,7 @@ fn sides_wholly_off(
     solver: &mut SolverObject,
     inputs: &Inputs,
     onto_edge_only: bool,
-<<<<<<< HEAD
-=======
     tangency: &mut Tangency,
->>>>>>> nguyenhien
 ) -> Result<Option<Sides>> {
     let Some(curve) = edge::evaluation_curve(target, inputs.edge)? else {
         return Ok(None);
@@ -1722,18 +1565,6 @@ fn sides_wholly_off(
     let mut concave: Option<bool> = None;
     let mut candidates: [Vec<Rollover>; 2] = [Vec::new(), Vec::new()];
     for (found, &face) in candidates.iter_mut().zip(&inputs.faces) {
-<<<<<<< HEAD
-        for e in face_p4::edges(target, face, None, false, None)? {
-            if e == inputs.edge {
-                continue;
-            }
-            let Some((tangent, opposite_normals)) = probe(test_manifold_tangent_rollover(
-                k,
-                target,
-                e,
-                inputs.tangency,
-            ))?
-=======
         // (#6478) a chamfer rolls over smooth edges only (below), so it reads just those
         let edges: Vec<EdgeId> = if inputs.chamfer {
             smooth_edges(k, target, face, inputs.tangency, tangency)?
@@ -1749,7 +1580,6 @@ fn sides_wholly_off(
             }
             let Some((tangent, opposite_normals)) =
                 tangency_of(k, target, e, inputs.tangency, tangency)?
->>>>>>> nguyenhien
             else {
                 continue;
             };
@@ -1787,8 +1617,6 @@ fn sides_wholly_off(
             });
         }
     }
-<<<<<<< HEAD
-=======
     // a face beyond a smooth far edge that is itself a sliver: the face across its own smooth
     // edges, after the faces next to the round's own. An edge split where its ball's contact
     // crosses a tangent seam ([`crate::blend::contact_crossings`]) has a piece whose contact
@@ -1834,7 +1662,6 @@ fn sides_wholly_off(
             }
         }
     }
->>>>>>> nguyenhien
     // a face with a smooth far edge rolls over it; a sharp one is rolled onto only where it has none
     for found in &mut candidates {
         if onto_edge_only {
@@ -1864,15 +1691,10 @@ fn sides_wholly_off(
     // the ball's own sections, solved one at a time while a side with candidates may still
     // have its contact off its face at every one
     let mut wholly_off = candidates.each_ref().map(|found| !found.is_empty());
-<<<<<<< HEAD
-    let mut previous: Option<TsectPnt> = None;
-    for &t in &ts {
-=======
     let mut first_section: Option<TsectPnt> = None;
     let mut previous: Option<TsectPnt> = None;
     let last = ts.len().saturating_sub(1);
     for (index, &t) in ts.iter().enumerate() {
->>>>>>> nguyenhien
         k.check_cancelled(OP)?;
         let on: &mut Brep = if over_smooth {
             &mut *target
@@ -1892,12 +1714,8 @@ fn sides_wholly_off(
         else {
             return Ok(None);
         };
-<<<<<<< HEAD
-        if !is_ball_at(k, on, solver, &inputs.offsets, onto, &curve, t, &section)? {
-=======
         let past = read_past(solver, inputs, onto)?;
         if !is_ball_at(k, on, solver, &inputs.offsets, past, &curve, t, &section)? {
->>>>>>> nguyenhien
             return Ok(None);
         }
         for (rail, (off_face, &face)) in wholly_off.iter_mut().zip(&inputs.faces).enumerate() {
@@ -1907,15 +1725,6 @@ fn sides_wholly_off(
                 } else {
                     &mut *target
                 };
-<<<<<<< HEAD
-                *off_face = off(classify(
-                    k,
-                    on,
-                    face,
-                    section.uv_pos(side_of(rail)),
-                    tolerance,
-                )?);
-=======
                 let cl = classify(k, on, face, section.uv_pos(side_of(rail)), tolerance)?;
                 // an end's contact on the face's edge onto a face beyond: the edge split where
                 // the contact crosses a tangent seam ([`crate::blend::contact_crossings`])
@@ -1933,16 +1742,11 @@ fn sides_wholly_off(
                         section.uv_pos(side_of(rail)),
                     )?;
                 *off_face = off(cl) || on_far_edge;
->>>>>>> nguyenhien
             }
         }
         if wholly_off.iter().all(|&w| !w) {
             return Ok(None);
         }
-<<<<<<< HEAD
-        previous = Some(section);
-    }
-=======
         if index == 0 {
             first_section = Some(section.clone());
         }
@@ -1966,7 +1770,6 @@ fn sides_wholly_off(
     if wholly_off.iter().all(|&w| !w) {
         return Ok(None);
     }
->>>>>>> nguyenhien
     Ok(Some(Sides {
         curve,
         ts,
@@ -1977,8 +1780,6 @@ fn sides_wholly_off(
     }))
 }
 
-<<<<<<< HEAD
-=======
 /// Clears `wholly_off[rail]` for sharp-edge rollover candidates (`onto[rail] == true`, i.e.
 /// concave rounds whose far edge is sharp) when a straight filleted edge's rail actually enters
 /// its own face past an end vertex along the edge's line continuation (e.g. a concave fillet
@@ -2122,7 +1923,6 @@ fn end_on_far_edge(
     Ok(false)
 }
 
->>>>>>> nguyenhien
 /// Whether the faces beyond carry the ball rolled on them on the sides `rollovers` names, at
 /// every one of `sides`'s sections: solved with each such side's offset surface on its face
 /// beyond's surface (its sign following the normals across the edge), each such side's contact
@@ -2181,29 +1981,6 @@ fn onto_edge_roll(
     )))
 }
 
-<<<<<<< HEAD
-/// The use of `face` whose side is a void region (the side its outward normal points to).
-///
-/// # Errors
-/// Those of the topology queries.
-fn void_faceuse(target: &Brep, face: FaceId) -> Result<Option<FaceuseId>> {
-    let (first, mate) = crate::topology::face::p2::faceuses(target, face)?;
-    for faceuse in [first, mate].into_iter().flatten() {
-        let Some(shell) = target.faceuse(faceuse)?.shell else {
-            continue;
-        };
-        let Some(region) = crate::topology::shell::shell_region(target, shell)? else {
-            continue;
-        };
-        if target.region(region)?.is_void() != 0 {
-            return Ok(Some(faceuse));
-        }
-    }
-    Ok(None)
-}
-
-=======
->>>>>>> nguyenhien
 /// The outward unit normal of `face` at the point of its surface nearest `point`, on the side of
 /// its void region; `None` where the face has no surface, the drop fails or no use of it faces
 /// a void.
@@ -2225,11 +2002,7 @@ fn outward_normal_near(
     if !dropped.success {
         return Ok(None);
     }
-<<<<<<< HEAD
-    let Some(away) = void_faceuse(target, face)? else {
-=======
     let Some(away) = crate::blend::contact_crossings::void_faceuse(target, face)? else {
->>>>>>> nguyenhien
         return Ok(None);
     };
     Ok(Some(
@@ -2360,15 +2133,6 @@ fn carried_rolled(
         roll_solver_surface(k, solver.base_mut(), rail, &surface, *rollover, None)?;
     }
     // a rolled side's contact is on the face beyond, past its domain only on an edge's pipe; an
-<<<<<<< HEAD
-    // unrolled side's as the probe read it
-    let mut past_domain = sides.onto;
-    for (past, rollover) in past_domain.iter_mut().zip(&rollovers) {
-        if let Some(r) = rollover {
-            *past = r.onto_edge;
-        }
-    }
-=======
     // unrolled side's as the probe read it. A piece of an edge split at a tangent seam
     // (`inputs.seam_split`) reads a rolled side's contact past the face beyond's box: an end's
     // contact may stand on that face's edge or just past it ([`end_contact_beside`]), where a
@@ -2380,7 +2144,6 @@ fn carried_rolled(
         }
     }
     let past_domain = read_past(solver, inputs, past_domain)?;
->>>>>>> nguyenhien
     let Some(rolled) = sections(
         k,
         target,
@@ -2389,10 +2152,7 @@ fn carried_rolled(
         past_domain,
         &sides.curve,
         &sides.ts,
-<<<<<<< HEAD
-=======
         inputs.seam_split,
->>>>>>> nguyenhien
     )?
     else {
         return Ok(false);
@@ -2411,12 +2171,8 @@ fn carried_rolled(
     } else {
         inputs.tangency
     };
-<<<<<<< HEAD
-    for section in &rolled {
-=======
     let last = rolled.len().saturating_sub(1);
     for (index, section) in rolled.iter().enumerate() {
->>>>>>> nguyenhien
         for (rail, rollover) in rollovers.iter().enumerate() {
             let Some(rollover) = rollover else {
                 continue;
@@ -2492,16 +2248,12 @@ fn carried_rolled(
                 }
                 continue;
             }
-<<<<<<< HEAD
-            if off(classify(k, target, rollover.face, uv, tolerance)?) {
-=======
             if off(classify(k, target, rollover.face, uv, tolerance)?)
                 && !(inputs.seam_split && (index == 0 || index == last))
                     .then(|| end_contact_beside(k, target, solver, inputs, rail, rollover.face, uv))
                     .transpose()?
                     .unwrap_or(false)
             {
->>>>>>> nguyenhien
                 return Ok(false);
             }
         }
@@ -2550,14 +2302,11 @@ const FOLD_DEPTH: u32 = 32;
 /// reverse over the whole surface, read at `at`, a point of the face, where the two must agree
 /// to within 60 degrees. Anything else is not proved.
 ///
-<<<<<<< HEAD
-=======
 /// A surface of revolution, a torus among them, is proved on one meridian first
 /// ([`offset_proved_on_meridian`]): the boxes over the whole of a thin ring's rational net, as
 /// an earlier round leaves on a boss, are proved so slowly that they used up [`FOLD_BOXES`] of
 /// them and stayed unproved.
 ///
->>>>>>> nguyenhien
 /// # Errors
 /// Those of the evaluations, the NURB and the bound; a cancellation.
 fn offset_proved_regular(
@@ -2605,9 +2354,6 @@ fn offset_proved_regular(
     let d = if facing > 0.0 { offset } else { -offset };
     let domain = crate::topology::face::p2::uv_domain(target, face)?;
     let uv_box = [domain.min.x, domain.max.x, domain.min.y, domain.max.y];
-<<<<<<< HEAD
-    nurb_offset_unfolded(k, nurb, d, uv_box)
-=======
     if offset_proved_on_meridian(k, surface, nurb, d, uv_box)? {
         return Ok(true);
     }
@@ -2899,7 +2645,6 @@ fn nurb_offset_unfolded_once(
         )?)))
     })?;
     Ok(verdict > 0.5)
->>>>>>> nguyenhien
 }
 
 /// Whether the offset of the NURB surface `nurb` by `d` along its normal `Su x Sv` is proved
@@ -2918,14 +2663,11 @@ fn nurb_offset_unfolded_once(
 /// enclosed, each halved at most [`FOLD_DEPTH`] times, on an explicit stack; past either, or
 /// for a non-finite value anywhere in the net, its knots or `d`, nothing is proved.
 ///
-<<<<<<< HEAD
-=======
 /// Past [`FOLD_ALONE`] halved boxes the open ones are halved a batch at a time on the kernel's
 /// workers ([`solidcore_kernel::work_out_beside`]). The answer is the same in any order: which
 /// boxes are enclosed follows from each box alone, and it is `true` only where every one of them
 /// is proved within both limits.
 ///
->>>>>>> nguyenhien
 /// # Errors
 /// A cancellation.
 fn nurb_offset_unfolded(
@@ -2934,10 +2676,6 @@ fn nurb_offset_unfolded(
     d: f64,
     uv_box: [f64; 4],
 ) -> Result<bool> {
-<<<<<<< HEAD
-    if !d.is_finite() {
-        return Ok(false);
-=======
     Ok(nurb_offset_unfolded_counted(k, nurb, d, uv_box, FOLD_ALONE)?.is_some())
 }
 
@@ -2952,7 +2690,6 @@ fn nurb_offset_unfolded_counted(
 ) -> Result<Option<usize>> {
     if !d.is_finite() {
         return Ok(None);
->>>>>>> nguyenhien
     }
     // the enclosures' min and max folds drop a NaN: none may reach them
     let finite_knots = nurb
@@ -2966,11 +2703,7 @@ fn nurb_offset_unfolded_counted(
         .flatten()
         .all(|c| c.x.is_finite() && c.y.is_finite() && c.z.is_finite() && c.w.is_finite());
     if !finite_knots || !finite_net {
-<<<<<<< HEAD
-        return Ok(false);
-=======
         return Ok(None);
->>>>>>> nguyenhien
     }
     let [u0, u1, v0, v1] = uv_box;
     let (Some(&ku0), Some(&ku1), Some(&kv0), Some(&kv1)) = (
@@ -2979,31 +2712,6 @@ fn nurb_offset_unfolded_counted(
         nurb.v_knots().first(),
         nurb.v_knots().last(),
     ) else {
-<<<<<<< HEAD
-        return Ok(false);
-    };
-    let within = ku0 <= u0 && u0 < u1 && u1 <= ku1 && kv0 <= v0 && v0 < v1 && v1 <= kv1;
-    if !within {
-        return Ok(false);
-    }
-    let Ok(net) = crate::offset::construction::sheets::witness_net(nurb) else {
-        return Ok(false);
-    };
-    // the box cut at the knot lines inside it: each cell on one polynomial piece
-    let cuts = |knots: &[f64], lo: f64, hi: f64| {
-        let mut at = vec![lo];
-        for &x in knots {
-            if x > lo && x < hi && at.last() != Some(&x) {
-                at.push(x);
-            }
-        }
-        at.push(hi);
-        at
-    };
-    let (us, vs) = (cuts(nurb.u_knots(), u0, u1), cuts(nurb.v_knots(), v0, v1));
-    let mut examined = 0usize;
-    let mut stack: Vec<([f64; 4], u32, Open)> = Vec::new();
-=======
         return Ok(None);
     };
     let within = ku0 <= u0 && u0 < u1 && u1 <= ku1 && kv0 <= v0 && v0 < v1 && v1 <= kv1;
@@ -3018,77 +2726,21 @@ fn nurb_offset_unfolded_counted(
     let vs = knots_within(nurb.v_knots(), v0, v1);
     let mut examined = 0usize;
     let mut stack: Vec<OpenBox> = Vec::new();
->>>>>>> nguyenhien
     for (&a, &b) in us.iter().zip(us.iter().skip(1)) {
         for (&c, &e) in vs.iter().zip(vs.iter().skip(1)) {
             k.check_cancelled(OP)?;
             examined += 1;
             if examined > FOLD_BOXES {
-<<<<<<< HEAD
-                return Ok(false);
-=======
                 return Ok(None);
->>>>>>> nguyenhien
             }
             let cell = [a, b, c, e];
             match unfolded_on(&net, d, cell) {
                 Unfolded::Proved => {}
-<<<<<<< HEAD
-                Unfolded::Refused => return Ok(false),
-=======
                 Unfolded::Refused => return Ok(None),
->>>>>>> nguyenhien
                 Unfolded::Open(open) => stack.push((cell, 0, open)),
             }
         }
     }
-<<<<<<< HEAD
-    // an open box is halved across `u` or across `v`, whichever leaves its halves the nearer
-    // to proved (the larger of the two halvings' least lower bound; on a tie, across its larger
-    // extent); a half refused anywhere refuses
-    while let Some((cell, depth, open)) = stack.pop() {
-        k.check_cancelled(OP)?;
-        if depth >= FOLD_DEPTH {
-            return Ok(false);
-        }
-        let [a, b, c, e] = cell;
-        let (mu, mv) = (0.5 * (a + b), 0.5 * (c + e));
-        let mut best: Option<((f64, f64), Halving)> = None;
-        let across = [
-            ([[a, mu, c, e], [mu, b, c, e]], open.u_extent),
-            ([[a, b, c, mv], [a, b, mv, e]], open.v_extent),
-        ];
-        for (halves, extent) in across {
-            examined += 2;
-            if examined > FOLD_BOXES {
-                return Ok(false);
-            }
-            let judged = halves.map(|half| (half, unfolded_on(&net, d, half)));
-            let mut least = f64::INFINITY;
-            for (_, verdict) in &judged {
-                match verdict {
-                    Unfolded::Proved => {}
-                    Unfolded::Refused => return Ok(false),
-                    Unfolded::Open(o) => least = least.min(o.score),
-                }
-            }
-            let better = best.as_ref().is_none_or(|((score, longest), _)| {
-                least > *score || (least == *score && extent > *longest)
-            });
-            if better {
-                best = Some(((least, extent), judged));
-            }
-        }
-        if let Some((_, judged)) = best {
-            for (half, verdict) in judged {
-                if let Unfolded::Open(o) = verdict {
-                    stack.push((half, depth + 1, o));
-                }
-            }
-        }
-    }
-    Ok(true)
-=======
     let mut halved = 0usize;
     while !stack.is_empty() {
         k.check_cancelled(OP)?;
@@ -3196,7 +2848,6 @@ fn halve_open(
         }
     }
     Some(left)
->>>>>>> nguyenhien
 }
 
 /// A box halved, each half with [`unfolded_on`]'s answer.
@@ -3295,11 +2946,7 @@ impl SessionObjects<'_> {
         k: &Kernel,
         id: FilletSolverId,
     ) -> Result<bool> {
-<<<<<<< HEAD
-        let (rolled, rolled_edges, proof, geoms, fit, edgeuses) = {
-=======
         let (rolled, rolled_edges, proof, geoms, fit, edgeuses, crossed, seam_split) = {
->>>>>>> nguyenhien
             let base = self.solver(id)?.base();
             (
                 base.rolled_faces,
@@ -3308,11 +2955,8 @@ impl SessionObjects<'_> {
                 base.fillet_geoms(),
                 base.approx_tol_3d,
                 base.edgeuses,
-<<<<<<< HEAD
-=======
                 base.crossed_seams,
                 base.seam_split,
->>>>>>> nguyenhien
             )
         };
         if proof == RolloverProof::ClosedForm || rolled.iter().all(Option::is_none) {
@@ -3334,11 +2978,6 @@ impl SessionObjects<'_> {
                     Some(rolled) => {
                         rail_on_edge(k, &*self.target, &self.pseudo, rail, rolled.edge, fit)
                     }
-<<<<<<< HEAD
-                    None => {
-                        rail_within_face(k, self.target, &self.pseudo, rail, onto, orig_face, fit)
-                    }
-=======
                     None => rail_within_face(
                         k,
                         self.target,
@@ -3350,7 +2989,6 @@ impl SessionObjects<'_> {
                         fit,
                         seam_split,
                     ),
->>>>>>> nguyenhien
                 };
                 if probe(within)? != Some(true) {
                     return Ok(false);
@@ -3466,10 +3104,7 @@ fn rail_on_edge(
 ///
 /// # Errors
 /// Those of the lookups, the evaluations, the drop, the classification and the bounds.
-<<<<<<< HEAD
-=======
 #[allow(clippy::too_many_arguments)]
->>>>>>> nguyenhien
 fn rail_within_face(
     k: &Kernel,
     target: &mut Brep,
@@ -3477,13 +3112,9 @@ fn rail_within_face(
     rail: EdgeId,
     face: FaceId,
     orig_face: Option<FaceId>,
-<<<<<<< HEAD
-    fit: f64,
-=======
     transferred: Option<EdgeId>,
     fit: f64,
     seam_split: bool,
->>>>>>> nguyenhien
 ) -> Result<bool> {
     let Some((curve, lo, hi)) = rail_span(pseudo, rail)? else {
         return Ok(false);
@@ -3550,10 +3181,7 @@ fn rail_within_face(
         rail,
         face,
         orig_face,
-<<<<<<< HEAD
-=======
         transferred,
->>>>>>> nguyenhien
         surface: &surface,
         face_domain: &face_domain,
         domain: &domain,
@@ -3563,10 +3191,7 @@ fn rail_within_face(
         surface_tol,
         tolerance,
         gap,
-<<<<<<< HEAD
-=======
         seam_split,
->>>>>>> nguyenhien
     };
     for other in others {
         let bound_box = trimmed_box(k, target, other)?;
@@ -3588,10 +3213,7 @@ struct RailEndCheck<'a> {
     rail: EdgeId,
     face: FaceId,
     orig_face: Option<FaceId>,
-<<<<<<< HEAD
-=======
     transferred: Option<EdgeId>,
->>>>>>> nguyenhien
     surface: &'a Surface,
     face_domain: &'a Extent2d,
     domain: &'a Extent2d,
@@ -3601,12 +3223,9 @@ struct RailEndCheck<'a> {
     surface_tol: f64,
     tolerance: f64,
     gap: f64,
-<<<<<<< HEAD
-=======
     /// The rail is a piece's of an edge split at a tangent seam (`FilletSolver::seam_split`):
     /// its end may touch a face across that seam ([`seam_section_end`]).
     seam_split: bool,
->>>>>>> nguyenhien
 }
 
 /// Whether `point` drops onto `surface` within `surface_tol` and classifies on `face` (strictly
@@ -3652,10 +3271,6 @@ fn point_on_face(
     Ok(false)
 }
 
-<<<<<<< HEAD
-/// Whether the fillet vertex `vertex` in `pseudo` classifies on a target entity incident to
-/// `face` (an edge or edgeuse bounding `face`, a vertex of `face`, or `face` itself).
-=======
 /// Whether the fillet vertex `vertex` in `pseudo` is an end of a Join's shared section
 /// classified on a face other than `face` that shares an edge with it: the section where an
 /// edge split at a tangent seam its ball's contact crosses ([`crate::blend::contact_crossings`])
@@ -3692,7 +3307,6 @@ fn seam_section_end(
 /// because its ball's contact crosses a tangent seam ([`crate::blend::contact_crossings`]) ends
 /// on that seam, and is classified on the face on one side of it
 /// (`fillet_corner::topology::join`). The caller holds the end within the gap of `face` too.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// Those of the topology lookups.
@@ -3701,18 +3315,12 @@ fn rail_end_touches_face(
     pseudo: &FilletBrep,
     vertex: VertexId,
     face: FaceId,
-<<<<<<< HEAD
-=======
     beside: bool,
->>>>>>> nguyenhien
 ) -> Result<bool> {
     let Some(entity) = pseudo.fillet_vertex(vertex)?.point_class_object() else {
         return Ok(false);
     };
     match entity {
-<<<<<<< HEAD
-        EntityRef::Face(f) => Ok(f == face),
-=======
         EntityRef::Face(f) => {
             if f == face {
                 return Ok(true);
@@ -3727,7 +3335,6 @@ fn rail_end_touches_face(
             }
             Ok(false)
         }
->>>>>>> nguyenhien
         EntityRef::Edge(e) => Ok(edge::faces(target, e, None)?.contains(&face)),
         EntityRef::Edgeuse(eu) => match eu1::edge(target, eu)? {
             Some(e) => Ok(edge::faces(target, e, None)?.contains(&face)),
@@ -3741,9 +3348,6 @@ fn rail_end_touches_face(
 /// Finds a small parameter inset from `ctx.lo` (`at_start`) or `ctx.hi` where `ctx.curve` has
 /// moved strictly clear of `other` (certified lower bound `> 1.5 * ctx.gap`) while staying
 /// strictly inside `ctx.face` along the departure stub. Returns `None` if no inset up to 5% of
-<<<<<<< HEAD
-/// the rail's parameter span clears `other` cleanly inside `ctx.face`.
-=======
 /// the rail's parameter span clears `other` cleanly inside `ctx.face`; in a seam split session
 /// (`ctx.seam_split`), up to nine tenths of it. A piece of an edge split where its ball's
 /// contact crosses a tangent seam ([`crate::blend::contact_crossings`]) may be short, its rail
@@ -3751,7 +3355,6 @@ fn rail_end_touches_face(
 /// seam's gap, while the rail lies on `ctx.face` there (each stub point is checked on it), so it
 /// cannot cross into `other`, whose boundary with `ctx.face` the seam is. The stub is then checked
 /// at sixteen points, not three.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// Those of the evaluations, distance bounds, drops and classifications.
@@ -3763,27 +3366,17 @@ fn end_inset_clear_of(
     at_start: bool,
 ) -> Result<Option<f64>> {
     const FRACTIONS: [f64; 7] = [1e-5, 1e-4, 1e-3, 5e-3, 1e-2, 2.5e-2, 5e-2];
-<<<<<<< HEAD
-    const STUB_STEPS: [f64; 3] = [0.25, 0.5, 0.75];
-=======
     const SEAM_FRACTIONS: [f64; 5] = [0.1, 0.25, 0.5, 0.75, END_STUB];
     const STUB_STEPS: [f64; 3] = [0.25, 0.5, 0.75];
     const SEAM_STUB_STEPS: u32 = 16;
->>>>>>> nguyenhien
     let span = ctx.hi - ctx.lo;
     if !span.is_finite() || span <= 0.0 {
         return Ok(None);
     }
-<<<<<<< HEAD
-    let clear_want = 1.5 * ctx.gap;
-    let bound_want = 2.0 * ctx.gap;
-    for frac in FRACTIONS {
-=======
     let clear_want = END_CLEARANCE * ctx.gap;
     let bound_want = 2.0 * ctx.gap;
     let seam: &[f64] = if ctx.seam_split { &SEAM_FRACTIONS } else { &[] };
     for &frac in FRACTIONS.iter().chain(seam) {
->>>>>>> nguyenhien
         let delta = frac * span;
         let t_in = if at_start {
             ctx.lo + delta
@@ -3791,13 +3384,6 @@ fn end_inset_clear_of(
             ctx.hi - delta
         };
         let q = ctx.curve.evaluate_point(k, t_in)?;
-<<<<<<< HEAD
-        let lower = crate::query::distance_bound::face_distance_lower_bound(
-            k, target, other, q, bound_want,
-        )?;
-        if lower.is_nan() || lower <= clear_want {
-            continue;
-=======
         // The old plane continues under a transferred rail. Measure
         // clearance from its trimmed boundary, as for the interior.
         if let Some(seam) = ctx.transferred.filter(|_| ctx.orig_face == Some(other)) {
@@ -3816,7 +3402,6 @@ fn end_inset_clear_of(
             if lower.is_nan() || lower <= clear_want {
                 continue;
             }
->>>>>>> nguyenhien
         }
         if !point_on_face(
             k,
@@ -3832,9 +3417,6 @@ fn end_inset_clear_of(
         )? {
             continue;
         }
-<<<<<<< HEAD
-        for step in STUB_STEPS {
-=======
         if let Some(seam) = ctx.transferred.filter(|_| ctx.orig_face == Some(other)) {
             let Some(curve) = edge::curve(target, seam)? else {
                 return Ok(None);
@@ -3880,7 +3462,6 @@ fn end_inset_clear_of(
             STUB_STEPS.to_vec()
         };
         for step in steps {
->>>>>>> nguyenhien
             let t = if at_start {
                 ctx.lo + step * delta
             } else {
@@ -3907,11 +3488,6 @@ fn end_inset_clear_of(
     Ok(None)
 }
 
-<<<<<<< HEAD
-/// Certifies that `ctx.rail` stays clear of `other` everywhere except at trimmed end(s) that
-/// explicitly terminate on `other` (an End face, Join seam neighbour, or Turn side face — never
-/// `ctx.orig_face`, the narrow face the rail rolled off of).
-=======
 /// A transferred rail can double back across the seam between the face
 /// samples. Bound its whole departure in the tangent plane. With positive
 /// weights the signed distance is bounded by the projected control points.
@@ -3943,7 +3519,6 @@ fn stub_on_inward_side(stub: &[RailPiece], ends: [Point3; 2], inward: Vec3, gap:
 /// A rail can touch the face it rolled off at a shared section of a split edge
 /// ([`seam_section_end`]) or at the seam of a transferred contact. For the latter
 /// the trimmed seam bounds the departure and the interior of the rail.
->>>>>>> nguyenhien
 ///
 /// # Errors
 /// Those of the topology lookups, evaluations, distance bounds and curve decomposition.
@@ -3954,12 +3529,8 @@ fn rail_clear_with_end_touches(
     ctx: &RailEndCheck<'_>,
     other: FaceId,
 ) -> Result<bool> {
-<<<<<<< HEAD
-    if ctx.orig_face == Some(other) {
-=======
     let own = ctx.orig_face == Some(other);
     if own && !ctx.seam_split && ctx.transferred.is_none() {
->>>>>>> nguyenhien
         return Ok(false);
     }
     let p_lo = ctx.curve.evaluate_point(k, ctx.lo)?;
@@ -4004,14 +3575,6 @@ fn rail_clear_with_end_touches(
         )?;
         Ok(lower <= 2.0 * ctx.gap)
     };
-<<<<<<< HEAD
-    let touch_lo = match v_lo {
-        Some(v) => rail_end_touches_face(target, pseudo, v, other)? && near_other(target, p_lo)?,
-        None => false,
-    };
-    let touch_hi = match v_hi {
-        Some(v) => rail_end_touches_face(target, pseudo, v, other)? && near_other(target, p_hi)?,
-=======
     let touches = |target: &Brep, v: VertexId, pt: Point3| -> Result<bool> {
         let at_end = if own && ctx.seam_split {
             seam_section_end(target, pseudo, v, other)?
@@ -4026,7 +3589,6 @@ fn rail_clear_with_end_touches(
     };
     let touch_hi = match v_hi {
         Some(v) => touches(target, v, p_hi)?,
->>>>>>> nguyenhien
         None => false,
     };
     if !touch_lo && !touch_hi {
@@ -4054,8 +3616,6 @@ fn rail_clear_with_end_touches(
     let Some(interior) = rail_pieces_with_kernel(Some(k), ctx.curve, lo_in, hi_in)? else {
         return Ok(false);
     };
-<<<<<<< HEAD
-=======
     if let Some(seam) = ctx.transferred.filter(|_| ctx.orig_face == Some(other)) {
         for e in face_p4::edges(target, ctx.face, None, false, None)? {
             if e != seam && edge::faces(target, e, None)?.contains(&other) {
@@ -4064,7 +3624,6 @@ fn rail_clear_with_end_touches(
         }
         return clear_of_seam(k, target, seam, &interior, ctx.gap);
     }
->>>>>>> nguyenhien
     rail_clear_of(k, target, other, &interior, ctx.gap)
 }
 
@@ -4563,8 +4122,6 @@ fn coaxial_ellipse_distance_lower_bound(a: &Curve, b: &Curve) -> Option<f64> {
     lower.is_finite().then_some(lower.max(0.0))
 }
 
-<<<<<<< HEAD
-=======
 /// At a short straight link the two planar contacts may reach their respective
 /// smooth seams in reverse order. Between these stations both contacts lie
 /// on the neighbouring supports. The trace still has to pass the rail checks.
@@ -4752,7 +4309,6 @@ fn clear_of_seam(
     Ok(true)
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4853,8 +4409,6 @@ mod tests {
         assert!(!nurb_offset_unfolded(&k, &nurb, 12.0 * inward, uv_box).unwrap());
     }
 
-<<<<<<< HEAD
-=======
     /// The fold bound's boxes halved one by one and by batches on the kernel's workers are the
     /// same boxes, and give the same answer: for offsets toward the centre of a radius 5 sphere
     /// (the nearer to it, the more boxes, until the bound no longer closes), at it and past it,
@@ -4998,7 +4552,6 @@ mod tests {
         assert_ne!(proved(0.6), proved(-0.6));
     }
 
->>>>>>> nguyenhien
     /// A non-finite offset, control point or knot is not proved (the enclosures' folds would
     /// drop a NaN).
     #[test]
@@ -5021,8 +4574,6 @@ mod tests {
         assert!(!nurb_offset_unfolded(&k, &broken, 2.0 * inward, uv_box).unwrap());
     }
 
-<<<<<<< HEAD
-=======
     /// y = t(t - 0.2) leaves the face y >= 0 at the seam but is back
     /// inside at every old stub sample. Check both parameter directions.
     #[test]
@@ -5050,7 +4601,6 @@ mod tests {
         assert!(stub_on_inward_side(&[piece], ends, inward, 1e-4));
     }
 
->>>>>>> nguyenhien
     /// A rail with a NaN control point gives no pieces, and a piece with one no ball: the
     /// control-point folds (`f64::min`, `f64::max`) would drop it and leave a finite ball.
     #[test]

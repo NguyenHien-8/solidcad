@@ -85,12 +85,9 @@ use crate::surface::surface::{Surface, SurfaceKind};
 /// every meeting is proved by its Krawczyk box).
 const GUESS_GRID: u32 = 8;
 
-<<<<<<< HEAD
-=======
 /// The most pieces [`rows_coincide`] proves two boundary rows one over before it gives up.
 const ROW_PIECES: usize = 4096;
 
->>>>>>> nguyenhien
 /// An enclosed point or vector.
 pub(super) type I3 = [Ivl; 3];
 
@@ -280,14 +277,6 @@ impl Net {
         Self::of_bare(k, surface, tolerance, false)
     }
 
-<<<<<<< HEAD
-    /// [`Net::of`] for a surface that is no offset surface. A swept wall's definition
-    /// ([`Surface::procedural_sweep`]) rides on its net, which is only within the
-    /// definition's bound of the swept surface, so the net itself stands for a wall only
-    /// where the net is what is used: `as_offset_base`, for the base of an offset surface,
-    /// which the executive offsets and extends as that net (the offset keeps no definition)
-    /// whatever the definition beside it says.
-=======
     /// The net of a swept wall that a local operation keeps where it is, `None` for any other
     /// surface: the executive extends the wall by its net, and the extension keeps no
     /// definition ([`Surface::procedural_sweep`]), so the net is the surface the neighbours'
@@ -316,7 +305,6 @@ impl Net {
     /// the executive offsets and extends as that net (the offset keeps no definition), and
     /// for a wall that is only extended ([`Net::of_kept_sweep`]), whatever the definition
     /// beside it says.
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
@@ -325,11 +313,7 @@ impl Net {
         k: &Kernel,
         surface: &Surface,
         tolerance: f64,
-<<<<<<< HEAD
-        as_offset_base: bool,
-=======
         net_used: bool,
->>>>>>> nguyenhien
     ) -> Result<Option<Self>> {
         if !matches!(
             surface.kind(),
@@ -337,11 +321,7 @@ impl Net {
                 | SurfaceKind::SurfOfExtrusion(_)
                 | SurfaceKind::SurfOfRevolution(_)
         ) || crate::surface::implicit::AnalyticSupport::of(surface).is_some()
-<<<<<<< HEAD
-            || (!as_offset_base && surface.procedural_sweep().is_some())
-=======
             || (!net_used && surface.procedural_sweep().is_some())
->>>>>>> nguyenhien
         {
             return Ok(None);
         }
@@ -1142,14 +1122,11 @@ impl Net {
         (finite(pt) && finite(su) && finite(sv)).then_some((pt, su, sv))
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the net is taken offset from its stored control net.
     pub(super) fn is_offset(&self) -> bool {
         self.offset.is_some()
     }
 
->>>>>>> nguyenhien
     /// Whether the net closes in at least one parameter direction (e.g. a periodic spline
     /// wall or closed fillet loop).
     pub(super) fn is_closed(&self) -> bool {
@@ -1462,23 +1439,13 @@ impl Net {
         }))
     }
 
-<<<<<<< HEAD
-    /// An upper bound on the distance from `p` of the row of `side` over its range: the
-    /// enclosed distance of one point of it, found by Gauss–Newton from the grid point
-    /// nearest `p` (a choice only: any point of the row bounds the distance from above).
-=======
     /// The parameter, along the row of `side` and within its range, of its point near `p`:
     /// Gauss–Newton from the grid point nearest `p` (a choice only, nothing is proved of it).
->>>>>>> nguyenhien
     ///
     /// # Errors
     ///
     /// A cancel.
-<<<<<<< HEAD
-    fn row_near(&self, side: usize, p: Vec3) -> Result<Option<f64>> {
-=======
     fn row_foot(&self, side: usize, p: Vec3) -> Result<Option<f64>> {
->>>>>>> nguyenhien
         let Some((fixed, along_u, (r0, r1))) = self.row(side) else {
             return Ok(None);
         };
@@ -1513,8 +1480,6 @@ impl Net {
             }
             t = (t - (x - p).dot(d) / dd).max(r0).min(r1);
         }
-<<<<<<< HEAD
-=======
         Ok(Some(t))
     }
 
@@ -1529,7 +1494,6 @@ impl Net {
         let (Some((fixed, along_u, _)), Some(t)) = (self.row(side), self.row_foot(side, p)?) else {
             return Ok(None);
         };
->>>>>>> nguyenhien
         let jet = if along_u {
             self.jet(Ivl::from(t), Ivl::from(fixed))?
         } else {
@@ -1659,8 +1623,6 @@ impl Net {
         };
         Ok(built.map(|g| length_bound(sub(g.p, point(p)))))
     }
-<<<<<<< HEAD
-=======
 
     /// The sides (`BoxSide::ALL` order) whose boundary row on the net itself (not its offset,
     /// [`Net::offset`]) passes the point `p` of the B-rep within `tolerance`
@@ -1935,7 +1897,6 @@ pub(super) fn quadric_and_joined_nets_meet(
         }
     }
     Ok(nearest)
->>>>>>> nguyenhien
 }
 
 /// Whether the offset of `cn` by `distance` has no jump across the base's inner knots of
@@ -3700,8 +3661,6 @@ mod tests {
         Surface::from(BSplineSurface::from_gw_nurb(&patch))
     }
 
-<<<<<<< HEAD
-=======
     /// The plane z = 0 over x in [9, 11] as a bilinear net, y (its u) from `y0` to `y1`.
     fn strip(y0: f64, y1: f64) -> Surface {
         let row = |y: f64| {
@@ -3818,7 +3777,6 @@ mod tests {
         assert!(error.is_cancelled(), "{error}");
     }
 
->>>>>>> nguyenhien
     fn net(k: &Kernel, s: &Surface) -> Net {
         Net::of(k, s, 0.0).unwrap().unwrap()
     }

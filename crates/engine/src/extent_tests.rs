@@ -95,8 +95,6 @@ fn extrude_to_a_cylinder_follows_it() {
     assert!((b["volume_mm3"].as_f64().unwrap_or(0.0) - want).abs() < want * 2e-3, "{} vs {want}", b["volume_mm3"]);
 }
 
-<<<<<<< HEAD
-=======
 /// A post extruded up to a spline sheet that is lower than the post (#15508, #32917; Werner1303's
 /// test from #28034, credited): the sheet, one cubic Bézier with poles (−10, 10) (10, 25) (30, 0)
 /// (50, 20) extruded over z 5…15, is continued past its top edge, straight up as the extrusion
@@ -119,7 +117,6 @@ fn extrude_to_a_spline_sheet_shorter_than_the_profile_follows_it_continued() {
     assert!((b["volume_mm3"].as_f64().unwrap_or(0.0) - want).abs() < want * 1e-9, "{} vs {want}", b["volume_mm3"]);
 }
 
->>>>>>> nguyenhien
 /// A round post extruded up to a sphere (r 15 at z 40): it stops on the sphere's underside.
 #[test]
 fn extrude_to_a_sphere_follows_it() {
@@ -488,13 +485,8 @@ fn revolve_to_a_plane_does_not_depend_on_where_its_origin_sits_in_it() {
     }
 }
 
-<<<<<<< HEAD
-/// A plane a few tens of micrometres from the profile builds its sliver; nearer than the kernel
-/// resolves, the refusal says the plane is too close, not "out of reach".
-=======
 /// A plane a few tens of micrometres from the profile builds its sliver. Finer feature
 /// resolution can also build nearer slivers; any refusal there must say "too close".
->>>>>>> nguyenhien
 #[test]
 fn revolve_to_a_plane_a_few_micrometres_away_builds_or_says_too_close() {
     for offset in [1e-5_f64, 2e-5, 5e-5, 1e-3] {
@@ -502,11 +494,7 @@ fn revolve_to_a_plane_a_few_micrometres_away_builds_or_says_too_close() {
         run(&mut s, "construct.plane.offset", json!({"base": "XZ", "offset": offset, "name": "P"}));
         revolve_stop_profile(&mut s);
         let reply = s.execute("solid.revolve", &revolve_stop_params(json!("P")));
-<<<<<<< HEAD
-        if offset >= 5e-5 {
-=======
         if reply.is_ok() || offset >= 5e-5 {
->>>>>>> nguyenhien
             reply.expect("a reachable plane builds");
             let volume = solidcraft_kernel::measure(&s.model.state().body("B").unwrap().body).unwrap().volume;
             let want = revolve_to_offset_plane_volume(offset, 5.0, 8.0);
@@ -3811,8 +3799,6 @@ fn a_pattern_copies_a_new_one_body_feature_as_one_body_each() {
         check(&Session::new(solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap()));
     }
 }
-<<<<<<< HEAD
-=======
 
 /// #34092: a barrel turned from an arc of radius 50 through (20, 0), its centre 30 past the axis,
 /// whose side is now read as the lemon of a torus (ring radius -30, tube radius 50), and a block
@@ -3852,4 +3838,3 @@ fn extrude_to_next_from_a_turned_barrels_side_starts_at_its_level() {
     let (lo, hi) = (stub["bbox"]["min"][0].as_f64().unwrap(), stub["bbox"]["max"][0].as_f64().unwrap());
     assert!((lo - 20.0).abs() < 1e-3 && (hi - 25.0).abs() < 1e-3, "{lo}..{hi}: {stub}");
 }
->>>>>>> nguyenhien

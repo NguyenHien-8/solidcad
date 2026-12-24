@@ -2,18 +2,11 @@ use serde_json::Value;
 use solidcraft_derive::json;
 
 use super::{
-<<<<<<< HEAD
-    LibraryApplied, LibraryApplyParams, LibraryCreateParams, LibraryEntriesListed, LibraryEntryAddParams, LibraryEntryCopyParams,
-    LibraryEntryEditParams, LibraryEntryListParams, LibraryEntryRemoveParams, LibraryExportParams, LibraryExported, LibraryInspectParams,
-    LibraryInspected, LibraryPlaceChange, LibraryPlacesAddParams, LibraryPlacesListParams, LibraryPlacesListed, LibraryPlacesRefreshParams,
-    LibraryPlacesRefreshed, LibraryPlacesRemoveParams, LibraryPlacesSetParams, LibraryWritten,
-=======
     LibraryApplied, LibraryApplyParams, LibraryCopiesStatus, LibraryCopiesUpdated, LibraryCreateParams, LibraryEntriesListed, LibraryEntryAddParams,
     LibraryEntryCopyParams, LibraryEntryEditParams, LibraryEntryFavoriteParams, LibraryEntryFavorited, LibraryEntryListParams,
     LibraryEntryPicksParams, LibraryEntryRemoveParams, LibraryEntryStatusParams, LibraryEntryUpdateParams, LibraryExportParams, LibraryExported,
     LibraryInspectParams, LibraryInspected, LibraryPicksListed, LibraryPlaceChange, LibraryPlacesAddParams, LibraryPlacesListParams,
     LibraryPlacesListed, LibraryPlacesRefreshParams, LibraryPlacesRefreshed, LibraryPlacesRemoveParams, LibraryPlacesSetParams, LibraryWritten,
->>>>>>> nguyenhien
 };
 use crate::Session;
 use crate::schema::tests::{assert_keys, assert_strict_keeps_todays_errors, conforms};
@@ -51,13 +44,10 @@ fn schemas_and_the_key_check_agree() {
     assert_keys(input_schema_for::<LibraryEntryEditParams>(), &["definition", "entry", "provenance", "revision"]);
     assert_keys(input_schema_for::<LibraryEntryRemoveParams>(), &["entry", "revision"]);
     assert_keys(input_schema_for::<LibraryEntryCopyParams>(), &["entry", "to"]);
-<<<<<<< HEAD
-=======
     assert_keys(input_schema_for::<LibraryEntryStatusParams>(), &["looks", "materials"]);
     assert_keys(input_schema_for::<LibraryEntryUpdateParams>(), &["all", "discard_changes", "looks", "materials"]);
     assert_keys(input_schema_for::<LibraryEntryFavoriteParams>(), &["entry", "favorite"]);
     assert_keys(input_schema_for::<LibraryEntryPicksParams>(), &[]);
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -190,8 +180,6 @@ fn library_write_commands_reply_with_their_schemas() {
     check("library.entry.remove", json!({"entry": edited["entry"], "revision": edited["revision"]}), &written);
     let _ = std::fs::remove_dir_all(&folder);
 }
-<<<<<<< HEAD
-=======
 
 /// The copy commands reply as their output schemas say, in Warn without warnings: a library material
 /// and look copied into the design, their status, and an update.
@@ -234,4 +222,3 @@ fn library_copy_commands_reply_with_their_schemas() {
     }
     let _ = std::fs::remove_dir_all(&folder);
 }
->>>>>>> nguyenhien

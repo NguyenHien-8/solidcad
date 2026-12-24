@@ -472,8 +472,6 @@ fn an_arc_slot_is_drawn_without_a_redundant_constraint() {
         assert_eq!((rep.dof, rep.redundant), (5, Vec::<String>::new()), "{cmd}");
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The height of a line, as the sketch measures it.
 fn line_height(sk: &solidcraft_sketch::Sketch, id: &str) -> f64 {
@@ -531,4 +529,3 @@ fn a_driven_dimension_on_an_offset_side_toggles_driving() {
     let rep = report(&s);
     assert_eq!((rep.ok(), rep.dof), (true, 0), "{rep:?}");
 }
->>>>>>> nguyenhien

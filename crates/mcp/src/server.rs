@@ -3,15 +3,9 @@
 
 use std::collections::{BTreeSet, VecDeque};
 use std::sync::Arc;
-<<<<<<< HEAD
-use std::sync::atomic::AtomicBool;
-#[cfg(not(target_arch = "wasm32"))]
-use std::sync::atomic::{AtomicUsize, Ordering};
-=======
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::{AtomicBool, Ordering};
->>>>>>> nguyenhien
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Mutex, mpsc};
 #[cfg(not(target_arch = "wasm32"))]
@@ -27,11 +21,7 @@ use crate::backend::{Backend, DesignState};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::backend::{ChangeEvent, Remote, SubscribeOutcome};
 use crate::options::Options;
-<<<<<<< HEAD
-use crate::tools::{ASSISTANT_TOOLS, CORE_TOOLS, CallContext, call_tool_with_context, tool_definitions_with};
-=======
 use crate::tools::{ASSISTANT_TOOLS, CONJURE_TOOLS, CORE_TOOLS, CallContext, call_tool_with_context, tool_definitions_with};
->>>>>>> nguyenhien
 #[cfg(not(target_arch = "wasm32"))]
 use crate::tools::{call_tool_with, text_result};
 
@@ -112,12 +102,8 @@ fn uri_affected_by_design_change(uri: &str) -> bool {
 fn tool_may_change_design(name: &str, args: &Value) -> bool {
     match name {
         "running" | "quit_app" | "find_commands" | "skill_reference" | "list_commands" | "describe_command" | "version" | "crash_reports"
-<<<<<<< HEAD
-        | "preferences" | "agent_cursor" | "assistant_list" | "assistant_read" | "inspect_design" | "measure" | "body_topology" => false,
-=======
         | "preferences" | "agent_cursor" | "assistant_list" | "assistant_read" | "inspect_design" | "measure" | "body_topology" | "capture_views"
         | "cross_section" | "checkpoint" | "conjure_mode" => false,
->>>>>>> nguyenhien
         "documents" => args.get("action").is_some_and(|a| !a.is_null() && a.as_str() != Some("list")),
         "execute" => args.get("command").and_then(Value::as_str).is_none_or(|cmd| !crate::tools::is_read_only_command(cmd)),
         "call_command" => args.get("id").and_then(Value::as_str).is_none_or(|cmd| !crate::tools::is_read_only_command(cmd)),
@@ -253,12 +239,8 @@ const INSTRUCTIONS: &str = "SolidCraft is an independent parametric 3D CAD app, 
 open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it \
 with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\n\
 Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, \
-<<<<<<< HEAD
-ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then \
-=======
 ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow); when asked for \
 Conjure mode, call `conjure_mode {}` first. Then \
->>>>>>> nguyenhien
 `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\n\
 Build, check, fix: before building, write down the checks the result must pass, each with the number you expect: critical \
 dimensions and fits (an M6 clearance hole 6.4 to 6.6 mm), hole count and positions, walls and minimum thickness, clearance \
@@ -317,12 +299,8 @@ const CORE_INSTRUCTIONS: &str = "SolidCraft is an independent parametric 3D CAD 
 open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it \
 with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\n\
 Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, \
-<<<<<<< HEAD
-ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then \
-=======
 ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow); when asked for \
 Conjure mode, call `conjure_mode {}` first. Then \
->>>>>>> nguyenhien
 `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\n\
 Build, check, fix: before building, write down the checks the result must pass, each with the number you expect: critical \
 dimensions and fits (an M6 clearance hole 6.4 to 6.6 mm), hole count and positions, walls and minimum thickness, clearance \
@@ -374,8 +352,6 @@ A call whose error starts `still running:` was not cancelled: don't send it agai
 These are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or \
 as a `batch` step.";
 
-<<<<<<< HEAD
-=======
 /// [`INSTRUCTIONS`] for Conjure mode ([`Options::conjure`]): closed visual + numeric CAD loop
 /// where every mutating call carries a `delta` and automatic isometric screenshot, invalid solids
 /// auto-roll back with corrective hints, and multi-view, cross-section, silhouette-overlay and
@@ -411,7 +387,6 @@ internal features with `cross_section`, verify hole/wall numbers, and finish wit
 The user's current selection comes with every reply when connected to the desktop app. A call whose error starts \
 `still running:` was not cancelled: wait for it with `pending`.";
 
->>>>>>> nguyenhien
 /// The design files a call opens or saves (#7181): `open` and `save`, and the commands they run
 /// (`doc.open`, `file.save`, `file.save_as`) through `execute` or as `batch` steps. Each reads or
 /// writes the file it names through the agent's scope.
@@ -676,11 +651,8 @@ struct Agent {
     pending_notifications: VecDeque<Value>,
     /// Where each step that gets a `delta` is logged (`--step-log`).
     step_log: Option<crate::StepLog>,
-<<<<<<< HEAD
-=======
     /// Per-session named checkpoint bookmarks (`checkpoint` / `restore_checkpoint`).
     checkpoints: crate::conjure::CheckpointStore,
->>>>>>> nguyenhien
     /// True while [`Server::serve`] manages remote change subscriptions, avoiding a redundant
     /// synchronous `document.revision` baseline probe inside `on_initialized` / `subscribe_resource`.
     defer_remote_baseline: bool,
@@ -797,8 +769,6 @@ impl Agent {
         }
         self.options.or(self.app_options.unwrap_or_default())
     }
-<<<<<<< HEAD
-=======
 
     /// Replace the active MCP mode in memory with Conjure mode (or standard mode when `enable` is
     /// `false`), dropping the previous MCP configuration from memory and notifying the client to
@@ -833,7 +803,6 @@ pub(crate) fn instructions_for(effective: Options) -> &'static str {
     } else {
         INSTRUCTIONS
     }
->>>>>>> nguyenhien
 }
 
 /// `--structured`: the result's reply as data, `structuredContent: {"result", "notes"?}`, for a
@@ -860,26 +829,14 @@ pub(crate) fn structure(result: &mut Value) {
 
 impl Tools for Agent {
     fn instructions(&self) -> String {
-<<<<<<< HEAD
-        let instructions = if self.options.core_tools { CORE_INSTRUCTIONS } else { INSTRUCTIONS };
-=======
         let effective = self.options.or(self.app_options.unwrap_or_default());
         let instructions = instructions_for(effective);
->>>>>>> nguyenhien
         format!("{instructions} Backend: {}.", self.backend.describe())
     }
 
     fn list(&mut self) -> Vec<Value> {
         self.listed = self.options();
-<<<<<<< HEAD
-        let mut tools = tool_definitions_with(self.listed);
-        if self.listed.core_tools {
-            let include_assistant = self.backend.has_ui() && self.app_options.is_some() && !self.listed.in_app_assistant;
-            tools.retain(|t| t["name"].as_str().is_some_and(|n| CORE_TOOLS.contains(&n) || (include_assistant && ASSISTANT_TOOLS.contains(&n))));
-        }
-=======
         let mut tools = self.builtin_definitions();
->>>>>>> nguyenhien
         // Every installed, enabled plugin's entries, read afresh: a plugin turned off or removed
         // since the last listing is gone from this one.
         tools.extend(crate::plugin_tools::definitions(self.backend.as_mut()));
@@ -895,8 +852,6 @@ impl Tools for Agent {
         }
     }
 
-<<<<<<< HEAD
-=======
     fn builtin_definitions(&mut self) -> Vec<Value> {
         let mut tools = tool_definitions_with(self.listed);
         if self.listed.conjure && self.listed.core_tools {
@@ -909,7 +864,6 @@ impl Tools for Agent {
         tools
     }
 
->>>>>>> nguyenhien
     fn call(&mut self, name: &str, args: &Value) -> Value {
         self.call_with_progress(name, args, None)
     }
@@ -942,10 +896,6 @@ impl Tools for Agent {
         if track_changes {
             self.ensure_design_baseline();
         }
-<<<<<<< HEAD
-        let options = self.listed;
-        let ctx = CallContext { progress: progress.cloned(), cancel: self.cancel.clone(), step_log: self.step_log.clone() };
-=======
         let cancelled = self.cancel.as_ref().is_some_and(|c| c.load(Ordering::SeqCst));
         if !cancelled && name == "conjure_mode" {
             let empty = serde_json::Map::new();
@@ -968,7 +918,6 @@ impl Tools for Agent {
             step_log: self.step_log.clone(),
             checkpoints: self.checkpoints.clone(),
         };
->>>>>>> nguyenhien
         self.backend.set_progress(progress.cloned());
         self.backend.set_cancel_flag(self.cancel.clone());
         let backend = self.backend.as_mut();
@@ -1074,12 +1023,8 @@ impl Tools for Agent {
     }
 
     fn prompts(&self) -> Vec<Value> {
-<<<<<<< HEAD
-        crate::prompts::definitions()
-=======
         let conjure = self.options.or(self.app_options.unwrap_or_default()).conjure;
         crate::prompts::definitions(conjure)
->>>>>>> nguyenhien
     }
 
     fn get_prompt(&mut self, name: &str, args: &Value) -> Result<Value, String> {
@@ -1098,8 +1043,6 @@ impl Tools for Agent {
         true
     }
 
-<<<<<<< HEAD
-=======
     fn tool_list_changed(&self) -> bool {
         true
     }
@@ -1108,7 +1051,6 @@ impl Tools for Agent {
         true
     }
 
->>>>>>> nguyenhien
     fn subscribe_resource(&mut self, uri: &str) -> Result<(), ResourceError> {
         if !self.is_known_resource(uri) {
             return Err(ResourceError::NotFound(format!("unknown resource `{uri}`")));
@@ -1321,10 +1263,7 @@ impl Server {
             notification_sink: None,
             pending_notifications: VecDeque::new(),
             step_log: None,
-<<<<<<< HEAD
-=======
             checkpoints: crate::conjure::CheckpointStore::default(),
->>>>>>> nguyenhien
             defer_remote_baseline: false,
             #[cfg(not(target_arch = "wasm32"))]
             remote_call_succeeded: false,

@@ -42,8 +42,6 @@ pub(crate) fn path_tracer(app: &SolveApp) -> bool {
     !app.safe_graphics
 }
 
-<<<<<<< HEAD
-=======
 /// How long the text cursor keeps blinking on the software renderer after the last input, in
 /// seconds ([`steady_cursor`]).
 pub(crate) const CURSOR_BLINK_SECONDS: f64 = 10.0;
@@ -69,7 +67,6 @@ pub(crate) fn steady_cursor(app: &SolveApp, ctx: &egui::Context) {
     }
 }
 
->>>>>>> nguyenhien
 /// What the line over the view shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Line {
@@ -170,8 +167,6 @@ fn edit(app: &SolveApp, change: impl FnOnce(&mut serde_json::Map<String, serde_j
     object.insert(KEY.into(), serde_json::Value::Object(record));
     solidcraft_engine::io::safe_write::write_atomic(path, graphics.to_string().as_bytes(), false).map_err(|error| error.to_string())
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(test)]
 mod tests {
@@ -209,4 +204,3 @@ mod tests {
         assert!(sw_again >= 8, "a key starts it again: {drawn:?}");
     }
 }
->>>>>>> nguyenhien

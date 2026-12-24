@@ -580,11 +580,8 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             global_merge: false,
             trimming: true,
             classification: true,
-<<<<<<< HEAD
-=======
             keep_in_fills: false,
             run_on_past_gaps: false,
->>>>>>> nguyenhien
         };
         // the fork's (WR-631): no cliff overflow, no open ends yet
         self.cliff_overflow = false;
@@ -834,11 +831,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                     .max(brep_tol)
                     .min(stored)
             };
-<<<<<<< HEAD
-            let approx_tol = TOL_FACTOR * accuracy;
-=======
             let approx_tol = TOL_FACTOR * accuracy * self.tolerance_factor;
->>>>>>> nguyenhien
 
             let spec = match radius_type {
                 FilletSolverType::ConstRadius => {
@@ -1260,13 +1253,6 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
     {
         // Copy the FilletSolver pointers into a separate array.
         let mut solvers: Vec<Option<O>> = self.solvers.iter().copied().map(Some).collect();
-<<<<<<< HEAD
-        let mut sequence = Vec::new();
-
-        // Each pass removes at least one solver from the list.
-        while solvers.len() > 1 {
-            self.collect_tangent_edge_sequence_narrow(k, access, &mut solvers, &mut sequence)?;
-=======
         let mut state = SmoothSolverIndex::new(&solvers, &self.law_sequence_edges, access)?;
         let mut sequence = Vec::new();
 
@@ -1279,7 +1265,6 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                 &mut state,
                 &mut sequence,
             )?;
->>>>>>> nguyenhien
             self.create_smooth_edge_sequence(k, access, &sequence)?;
         }
         Ok(())
@@ -1327,39 +1312,6 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
     where
         A: SmoothSequenceAccess<O> + ?Sized,
     {
-<<<<<<< HEAD
-        sequence.clear();
-
-        if solvers.len() < 2 {
-            return Ok(());
-        }
-
-        // Check whether these FilletSolvers are in a Law sequence.
-        let mut start_edge: Option<O> = None;
-        for list in &self.law_sequence_edges {
-            for fs in solvers.iter() {
-                let fs = fs.ok_or_else(|| {
-                    null_defect(
-                        "a solver slot to walk is empty: the pass starts from the executive's \
-                         live solvers and compresses the list after each walk",
-                    )
-                })?;
-                let this_edge = access.smooth_solver_edge(fs)?;
-                if list.contains(&this_edge) {
-                    start_edge = list.first().copied(); // First in list.
-                    break;
-                }
-            }
-            if start_edge.is_some() {
-                break;
-            }
-        }
-
-        // Each tangent walk visits each solver at most once before it closes or ends.
-        let bound = solvers.len() + 1;
-        let mut idx = 0usize; // `lIdx`: FindElement leaves it unchanged on a miss
-        let mut ii = 0;
-=======
         if solvers.len() < 2 {
             sequence.clear();
             return Ok(());
@@ -1391,19 +1343,12 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
         let bound = state.live_count + 1;
         let mut idx = state.first_live; // `lIdx`: FindElement leaves it unchanged on a miss
         let mut ii = state.first_live;
->>>>>>> nguyenhien
         while ii < solvers.len() {
             let Some(mut fs) = solvers.get(ii).copied().flatten() else {
                 ii += 1;
                 continue;
             };
-<<<<<<< HEAD
-            if let Some(slot) = solvers.get_mut(ii) {
-                *slot = None;
-            }
-=======
             state.clear_slot(solvers, ii);
->>>>>>> nguyenhien
             ii += 1;
 
             // Traverse backwards, unless the start edge is given.
@@ -1420,10 +1365,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                 }
 
                 // If there is one, put the current FS into the list.
-<<<<<<< HEAD
-=======
                 let back_start = sequence.len();
->>>>>>> nguyenhien
                 if prev_fs.is_some() {
                     sequence.push(fs);
                 }
@@ -1436,21 +1378,11 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                         return Err(invalid("tangent solver chain longer than the solver list"));
                     }
                     // Add it to the list, and remove it from the main list.
-<<<<<<< HEAD
-                    sequence.insert(0, prev);
-                    if let Some(found) = solvers.iter().position(|s| *s == Some(prev)) {
-                        idx = found;
-                    }
-                    if let Some(slot) = solvers.get_mut(idx) {
-                        *slot = None;
-                    }
-=======
                     sequence.push(prev);
                     if let Some(found) = state.find_live(solvers, &prev) {
                         idx = found;
                     }
                     state.clear_slot(solvers, idx);
->>>>>>> nguyenhien
 
                     let prev_corner = access
                         .smooth_solver_other_corner(self, prev, curr_corner)?
@@ -1459,12 +1391,9 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                     prev_fs = access.smooth_corner_tangent_solver(k, self, prev_corner, curr_fs)?;
                     curr_corner = prev_corner;
                 }
-<<<<<<< HEAD
-=======
                 if let Some(tail) = sequence.get_mut(back_start..) {
                     tail.reverse();
                 }
->>>>>>> nguyenhien
             }
 
             // Traverse forwards.
@@ -1516,19 +1445,10 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
                 }
                 // Add it to the list, and remove it from the main list.
                 sequence.push(next);
-<<<<<<< HEAD
-                if let Some(found) = solvers.iter().position(|s| *s == Some(next)) {
-                    idx = found;
-                }
-                if let Some(slot) = solvers.get_mut(idx) {
-                    *slot = None;
-                }
-=======
                 if let Some(found) = state.find_live(solvers, &next) {
                     idx = found;
                 }
                 state.clear_slot(solvers, idx);
->>>>>>> nguyenhien
 
                 let next_corner = access
                     .smooth_solver_other_corner(self, next, curr_corner)?
@@ -1544,18 +1464,11 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             }
         }
 
-<<<<<<< HEAD
-        // CompressZeros
-        solvers.retain(Option::is_some);
-=======
         state.first_live = ii;
->>>>>>> nguyenhien
         Ok(())
     }
 }
 
-<<<<<<< HEAD
-=======
 struct SmoothSolverIndex<O: Ord> {
     solver_pos: std::collections::BTreeMap<O, Vec<usize>>,
     live_count: usize,
@@ -1663,7 +1576,6 @@ impl<O: ClassObject + SolutionObject + Ord> SmoothSolverIndex<O> {
     }
 }
 
->>>>>>> nguyenhien
 // ---- SurfaceSurfaceFillet -----------------------------------------------------------------
 
 /// The options of `SurfaceSurfaceFillet` after the two surfaces, radii and tolerance.
@@ -2404,8 +2316,6 @@ mod tests {
         assert_eq!(single(2, 3), None);
         assert_eq!(single(1, 1), Some(true));
     }
-<<<<<<< HEAD
-=======
 
     use crate::blend::fillet_executive::p1::ExecutiveObjects;
     use crate::geom::solution_array::ObjectKind;
@@ -2763,5 +2673,4 @@ mod tests {
             assert!(opt_solvers.is_empty());
         }
     }
->>>>>>> nguyenhien
 }

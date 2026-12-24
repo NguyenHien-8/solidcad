@@ -26,11 +26,7 @@ pub fn dir() -> Option<PathBuf> {
 }
 
 /// Make `dir`, readable by its owner only (on Unix).
-<<<<<<< HEAD
-fn make_private(dir: &Path) -> io::Result<()> {
-=======
 pub(crate) fn make_private(dir: &Path) -> io::Result<()> {
->>>>>>> nguyenhien
     std::fs::create_dir_all(dir)?;
     #[cfg(unix)]
     {

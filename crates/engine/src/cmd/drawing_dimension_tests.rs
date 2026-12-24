@@ -187,8 +187,6 @@ fn a_dimension_is_added_by_points_or_edges_and_saved_by_name() {
     assert_eq!(listed, json!(added.into_iter().map(ids::encode).collect::<Vec<_>>()));
 }
 
-<<<<<<< HEAD
-=======
 /// A dimension added now carries no `extension_from_point` mark and saves none, so its extension
 /// lines start past a visible edge in line with them (#32542); only an older drawing's are marked.
 #[test]
@@ -200,7 +198,6 @@ fn a_dimension_added_now_is_drawn_the_new_way() {
     assert!(!drawing.to_json().unwrap().contains("extension_from_point"));
 }
 
->>>>>>> nguyenhien
 /// Placing reads the new dimension on the caller's drawing and takes it out again: `add` and
 /// `from_model` both place on a drawing they keep using.
 #[test]
@@ -226,10 +223,7 @@ fn placing_leaves_the_callers_dimensions_as_they_were() {
         role: None,
         choose_diameter: false,
         fit_sheet: false,
-<<<<<<< HEAD
-=======
         clear_face_ends: false,
->>>>>>> nguyenhien
     };
     let (dimension, read) = placed(&mut s, &mut record, ADD, new).unwrap().unwrap_or_else(|e| panic!("{}", e.error()));
     assert!(!before.contains(&dimension.id) && read.is_some_and(|r| r.status == Status::Ok));
@@ -1733,11 +1727,7 @@ fn a_cylinders_diameter_is_read_between_its_silhouettes() {
         (cylinder(json!(on_fillet)), "isn't a whole cylinder in this view"),
         (cylinder(json!([23, 20, 15])), "the cylinder is seen end-on in this view"),
         (cylinder(json!([200, 200, 200])), "no face at [200, 200, 200]"),
-<<<<<<< HEAD
-        (cylinder(json!({"body": "Box", "index": 9999})), "body `Box` has no face 9999"),
-=======
         (cylinder(json!({"body": "Box", "index": 9999})), "body `Box` has no face 10000 (index 9999)"),
->>>>>>> nguyenhien
         (cylinder(json!({"body": "Box"})), "a face is a point on it"),
         (cylinder(json!({"body": 7, "index": 0})), "a face's `body` is its name"),
     ];
@@ -1866,8 +1856,6 @@ fn a_revolved_arcs_round_reads_its_radius_on_a_side_view() {
     assert_eq!(round["record"]["kind"]["torus"]["face"]["body"], "Turned", "{round}");
 }
 
-<<<<<<< HEAD
-=======
 /// #34092: a barrel turned from a profile whose side is an arc of radius 50 through (20, 0) and
 /// (17.69696, ±15), its centre 30 past the axis: the side is a lemon-shaped piece of a torus whose
 /// tube is wider than its ring. The front view reads its widest diameter, 40 at z = 0, as its
@@ -1894,7 +1882,6 @@ fn a_barrels_widest_diameter_reads_between_its_curved_sides_tangents() {
     reads(&add(&mut s, view, json!({"overall": {"body": "Barrel", "direction": "vertical"}})), 30.0, "30.00");
 }
 
->>>>>>> nguyenhien
 /// A round cut away on one side: the Ø40 disc with its top rim rounded 2.5, then everything left
 /// of its axis above the round's start (z 7.5) cut off. The tube's circle on the left has no
 /// torus on it any more, though its middle still lies on the body, at the disc's side: the
@@ -1953,14 +1940,10 @@ fn an_outline_on_the_sheet_reads_its_cylinder_and_side() {
     assert_eq!(left.sides(&right), Some([Far, Far]));
     assert_eq!(right.sides(&left), Some([Far, Far]));
     assert_eq!(left.sides(&boss), Some([Far, Near]));
-<<<<<<< HEAD
-    assert_eq!(left.sides(&left), None, "one cylinder's axis is one line with itself");
-=======
     // On one axis the sides are named by the way across it (as two walls of a bore are), so an outline
     // with itself is near one way and far the other: one line, no distance apart.
     let [a, b] = left.sides(&left).expect("an outline with itself names its sides");
     assert_ne!(a, b, "one silhouette with itself");
->>>>>>> nguyenhien
 
     let at = Vec2::new(160.0, 143.0);
     for (body, face, path, at) in [
@@ -2127,8 +2110,6 @@ fn a_dimension_that_cant_be_measured_gives_its_last_good_value() {
     assert!(run(&mut fresh, INSPECT, json!({"dimension": added["dimension"]})).get("last_good").is_none());
 }
 
-<<<<<<< HEAD
-=======
 /// The public #24224 plate and boss, with the boss at the given x and a front view centred on (200, 150).
 fn unequal_width_faces(scale: &str, boss_x: f64) -> (Session, u64) {
     let mut s = Session::default();
@@ -2261,7 +2242,6 @@ fn an_overall_face_dimension_keeps_its_clearance_when_the_sheet_chooses_the_othe
     assert!(right < -left, "the farther end is farther from the midpoint on the right: {left}, {right}");
 }
 
->>>>>>> nguyenhien
 /// Two flat faces the view sees edge-on: the box's ends read 80 across it and 80 along the view, each
 /// saved by its name; an edit takes a direction only. Refused, with the drawing unchanged: a face the
 /// view sees face on, one plane, a round face, and a direction along the faces.
@@ -2596,8 +2576,6 @@ fn an_overall_size_of_a_round_body_is_its_diameter() {
     assert!(width["record"]["kind"].get("faces").is_some(), "{width}");
 }
 
-<<<<<<< HEAD
-=======
 /// #28247: a ring of outer radius `R` = 50 and inner radius 40, 10 high along Z from the origin,
 /// called Ring, and a drawing of it, open, with its top view at 1:1. The top view sees both rims
 /// face on, so no corner marks the points on their left and right: the session and the view's id.
@@ -2877,7 +2855,6 @@ fn a_bars_length_over_its_round_ends_reads_between_their_outermost_points() {
     assert_eq!([kind["a"]["extreme"].clone(), kind["b"]["extreme"].clone()], [json!("low"), json!("high")], "{length}");
 }
 
->>>>>>> nguyenhien
 /// A shaft or sphere of radius 20 with the side past x = 12 cut away is 32 mm wide in the front
 /// view, from the tangent at x = -20 to the flat at x = 12. Each is saved as a faces dimension.
 #[test]
@@ -3491,11 +3468,8 @@ fn each_slot_reaches_its_own_reference() {
             edges: vec![format!("corner {name}")],
             centre: false,
             end_of_first: None,
-<<<<<<< HEAD
-=======
             extreme: None,
             extreme_along: None,
->>>>>>> nguyenhien
             path: Vec::new(),
         })
     };
@@ -4689,8 +4663,6 @@ fn a_half_way_inch_dimension_rounds_as_its_tolerance_does() {
     reads(&run(&mut s, ADD, toleranced), 34.925, "1.38 ±0.005");
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn a_decimal_override_uses_the_drafting_profiles_decimal_marker() {
     use solidcraft_doc::display_units::DecimalMarker;
@@ -4713,7 +4685,6 @@ fn a_decimal_override_uses_the_drafting_profiles_decimal_marker() {
     reads(&run(&mut s, ADD, decimal), 34.925, "1,38");
 }
 
->>>>>>> nguyenhien
 /// In a deferred drawing the layout reads the model as it is now, as `value` and `text` do, while the
 /// sheet shows what its last update drew. The plate's length changed from 100 to 120 with the drawing
 /// closed: the length's arrows are 60 apart in the layout (120 at 1:2), at x 150 - 30 = 120 and
@@ -5134,8 +5105,6 @@ fn a_drag_that_cant_place_is_refused_and_changes_nothing() {
     refuses(&mut s, &[(&lost, json!({"line_through_mm": [200, 190]}), "what it measures has no place to draw on its view")]);
 }
 
-<<<<<<< HEAD
-=======
 /// A dimension made ready to drag and laid out a way off is, byte for byte, what is drawn for it alone
 /// on its sheet once `drawing.object.move` moves it that way: a length, a hole's diameter, an angle,
 /// the distance between the box's side faces, a length on the view turned 30° and a horizontal length
@@ -5331,7 +5300,6 @@ fn a_set_moved_inside_what_it_measures_stays_in_its_own_words() {
     assert_eq!((s.drawing("test").unwrap().to_json().unwrap(), s.undo.len()), before, "nothing moved, no undo step");
 }
 
->>>>>>> nguyenhien
 /// A dimension on a view turned 90° keeps reading the same value (#13044's acceptance): the box's 80
 /// mm width, measured horizontally on the view's own axes. Its line turns with the view, so it runs up
 /// the sheet, and its text reads along it, up. Turned 180°, its line is horizontal again on the other
@@ -6322,8 +6290,6 @@ fn skew_parallel_and_hostile_intersection_picks_behave_strictly() {
     assert!(note_err.contains("end-on"), "{note_err}");
 }
 
-<<<<<<< HEAD
-=======
 /// Dimension `id`'s snaps (`drawing.dimension.snaps`), checked against its schema.
 fn snaps_of(s: &mut Session, id: &Value) -> Value {
     let reply = s.execute(SNAPS, &json!({"dimension": id})).unwrap_or_else(|e| panic!("{SNAPS}: {e}"));
@@ -6564,7 +6530,6 @@ fn on_a_flat_pattern_the_part_offset_snap_is_where_placing_puts_it() {
     }
 }
 
->>>>>>> nguyenhien
 #[test]
 fn repair_refuses_missing_occurrence_without_changing_the_sheet() {
     for deferred in [false, true] {
@@ -7184,17 +7149,6 @@ fn a_flat_pattern_view_dimensions_its_flat() {
 /// A flat pattern dimension placed with no offset lies outside the flat, 10 mm on paper past its
 /// outline on the nearer side, at 1:1 and 1:2: the blank's length between the flat's bottom and top
 /// edges, measured at their middle (x = 50 of a flat 100 wide), sits 50 + 10 mm from there at
-<<<<<<< HEAD
-/// 1:1 and 25 + 10 at 1:2, never across the flat.
-#[test]
-fn a_flat_dimension_goes_outside_the_flat() {
-    for (scale, factor) in [("1:1", 1.0), ("1:2", 0.5)] {
-        let (mut s, view, _) = flat_plate(scale, 0);
-        let o = flat_oracle(&mut s);
-        let blank = add_flat(&mut s, view, json!({"flat_distance": {"a": {"edge": [50, o.low]}, "b": {"edge": [50, o.high]}}}));
-        let offset = blank["record"]["offset_mm"].as_f64().unwrap_or_else(|| panic!("{blank}"));
-        assert!((offset.abs() - (50.0 * factor + 10.0)).abs() < 1e-6, "{scale}: {offset}");
-=======
 /// 1:1 and 25 + 10 at 1:2, never across the flat. With the drawing's dimension spacing set to 14 mm
 /// (#32542) it sits 50 + 14 mm from there at 1:1.
 #[test]
@@ -7208,7 +7162,6 @@ fn a_flat_dimension_goes_outside_the_flat() {
         let blank = add_flat(&mut s, view, json!({"flat_distance": {"a": {"edge": [50, o.low]}, "b": {"edge": [50, o.high]}}}));
         let offset = blank["record"]["offset_mm"].as_f64().unwrap_or_else(|| panic!("{blank}"));
         assert!((offset.abs() - (50.0 * factor + spacing)).abs() < 1e-6, "{scale}, spacing {spacing}: {offset}");
->>>>>>> nguyenhien
     }
 }
 
@@ -7481,8 +7434,6 @@ fn edge_on_circle_linear_dimension_extension_lines_start_outside_rim() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A flanged bush cut through its axis (#33758): a shaft Ø30 x 40 on a flange Ø60 x 8, a Ø12 bore
 /// through both, and four Ø9 bolt holes on a Ø45 circle at 45°, so the cut misses them. Its top view
 /// is at 1:1 and the full section A-A through the axis is placed with its centre at (280, 145): the
@@ -8060,7 +8011,6 @@ fn the_drawings_dimension_spacing_places_new_dimensions_and_keeps_placed_ones() 
     assert_eq!((back["own"].clone(), s.drawing("test").unwrap().dimension_spacing), (json!(false), None), "{back}");
 }
 
->>>>>>> nguyenhien
 /// A linear dimension between two face-on holes with centre marks starts each extension line
 /// 1.0 mm past the end of that hole's centre mark (radius + overshoot + gap) rather than from the
 /// centre of the hole.
@@ -8394,12 +8344,6 @@ fn a_section_dimensions_to_where_its_cut_crosses_a_round_edge() {
     assert_eq!(in_detail["status"], json!("ok"), "{in_detail}");
     assert!((in_detail["value"].as_f64().unwrap() - 4.0).abs() < 1e-9, "{in_detail}");
 
-<<<<<<< HEAD
-    // A point where no edge crosses the cut is still no corner, and a view that isn't a section
-    // has no cut to cross.
-    assert!(refused(&mut s, linear(&section, [40.0, 0.0, 0.0], [15.0, 0.0, 0.0], "horizontal")).contains("no corner at"));
-    assert!(refused(&mut s, linear(&top, [30.0, 0.0, 0.0], [15.0, 0.0, 0.0], "horizontal")).contains("no corner at"));
-=======
     // A point where no edge crosses the cut is still no corner. A view that isn't a section has no
     // cut to cross: there the same points are the rims' outermost points to the right (#28247).
     assert!(refused(&mut s, linear(&section, [40.0, 0.0, 0.0], [15.0, 0.0, 0.0], "horizontal")).contains("no corner at"));
@@ -8407,7 +8351,6 @@ fn a_section_dimensions_to_where_its_cut_crosses_a_round_edge() {
     let rim = &rims["record"]["kind"]["linear"]["a"];
     assert!(rim.get("crossing").is_none() && rim["extreme"] == json!("high"), "{rims}");
     assert!((rims["value"].as_f64().unwrap() - 15.0).abs() < 1e-9, "{rims}");
->>>>>>> nguyenhien
 }
 
 /// A dimension to where a section's cut crosses a round edge follows the model: the tube's wall

@@ -2071,8 +2071,6 @@ fn join_touching_along_an_edge_keeps_a_separate_body() {
     assert_eq!(s.model.state().bodies.len(), 2);
 }
 
-<<<<<<< HEAD
-=======
 /// #34911: two parallel cylinders overlapping by one tolerance (0.00001 mm) or tangent over a
 /// shorter span meet along a line, not at a point; both the join result and `document.inspect`
 /// (which `solidcraft-cli eval` reports) carry the line-contact notice, while a true point contact
@@ -2129,7 +2127,6 @@ fn join_touching_along_a_line_reports_along_line_and_inspect_shows_notice() {
     assert_eq!(insp["timeline"][1]["notice"]["contact"], "at_point", "{insp}");
 }
 
->>>>>>> nguyenhien
 /// A 1 mm floor extruded into a through hole, from the sketch the plate was extruded from: the
 /// disc's wall lies on the hole's and its foot in the plate's bottom face. A wedge extruded
 /// sideways on top keeps the plate from being a prism along Z (the 2D route would take it
@@ -2260,41 +2257,6 @@ fn join_of_a_lobed_disc_pattern_is_not_refused() {
     assert!(rel(got, want) < 1e-3, "{got} vs {want}");
 }
 
-<<<<<<< HEAD
-mod barrel_join;
-mod blend_fit;
-mod chamfer_open_rim_saved;
-mod chamfer_two_distance_saved;
-mod component_frames;
-mod curvature_radius;
-mod curved_seam_round;
-mod drafted_off_xy_saved;
-mod flush_join_loft;
-mod gltf_import;
-mod import_component;
-mod kernel_pool;
-mod kicad_import;
-mod large_step_import;
-mod loft_ring;
-mod loft_spacing;
-mod mirror_placed;
-mod mirror_planes;
-#[cfg(not(target_arch = "wasm32"))]
-mod native_cad_import;
-mod nudge_slivers;
-#[cfg(not(target_arch = "wasm32"))]
-mod openusd;
-mod path_scope;
-mod pleat_join;
-mod primitive_points;
-mod rim_cut;
-mod robustness;
-mod rounded_loft_face;
-mod sphere_lens;
-mod spiral_join;
-mod step_import_options;
-mod sweep_into_itself;
-=======
 mod ball_corner_delete_saved;
 mod barrel_join;
 mod bent_rod_saved;
@@ -2379,7 +2341,6 @@ mod torus_junction_saved;
 mod torus_round_used_saved;
 mod transform_face_through_saved;
 mod window_round_saved;
->>>>>>> nguyenhien
 mod xz_plane;
 
 /// Plan area a round of radius `r` fills at the concave corner `x` where circles (c1, r1) and
@@ -4631,8 +4592,6 @@ fn hole_direction_accepts_numeric_vectors_and_the_default() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #34092: a barrel turned from an arc of radius 50 through (20, 0) and (17.69696, ±15), its
 /// centre 30 past the axis: its side is the lemon of a torus of ring radius 30 and tube radius 50.
 /// Read as that torus or not, a hole placed on the side drills as it did before (by the facet
@@ -4671,7 +4630,6 @@ fn a_hole_off_a_barrels_middle_drills_as_it_did_before_the_side_was_a_torus() {
     assert!(removed > 0.0 && (removed - on_main_volume).abs() <= 1e-6 * on_main_volume, "removed {removed}, main {on_main_volume}");
 }
 
->>>>>>> nguyenhien
 /// Sketch-point holes ignore `direction` unless they use the Single hole mode.
 #[test]
 fn hole_direction_is_checked_for_single_sketch_holes() {
@@ -5055,8 +5013,6 @@ fn section_analysis() {
     assert!(Arc::ptr_eq(&doc, &s.doc) && !s.is_dirty());
 }
 
-<<<<<<< HEAD
-=======
 /// A section plane given as `{origin, normal}` whose numbers the engine cannot read says which of
 /// the two it is and the limit, and calls a normal "non-zero" only when it is all zeros.
 #[test]
@@ -5114,7 +5070,6 @@ fn section_analysis_refuses_a_flag_it_cannot_read() {
     assert!(why.contains("`add` must be true or false"), "{why}");
 }
 
->>>>>>> nguyenhien
 /// A section's distance is positive into the part: from a face's outward plane a positive
 /// offset cuts more of the part away, a negative one moves the cut out of it, and Flip keeps the
 /// plane where it is, hiding the other side.
@@ -5582,8 +5537,6 @@ fn face_kernel_info_names_a_face_s_kind_data_and_the_feature_that_made_it() {
     assert!(s.execute("inspect.face_kernel_info", &json!({"body": "Rod", "face": -1})).is_err());
 }
 
-<<<<<<< HEAD
-=======
 /// The kernel's kinds of `body`'s faces made by a fillet, with their areas, in face order.
 fn fillet_face_kinds(s: &mut Session, body: &str) -> Vec<(String, f64)> {
     let n = run(s, "model.faces", json!({"body": body}))["faces"].as_array().map_or(0, Vec::len);
@@ -5644,7 +5597,6 @@ fn a_round_about_a_hole_or_a_boss_on_a_flat_face_is_a_torus_also_when_saved_by_0
     assert!(opened.undo.is_empty(), "nothing kept as saved, nothing to undo");
 }
 
->>>>>>> nguyenhien
 /// Switching linked views restores every section plane, its hidden-folder state and hatch,
 /// without turning a passive paint swap into a model, history or display edit.
 #[test]
@@ -6302,8 +6254,6 @@ fn a_pipe_wall_that_is_not_a_thickness_says_what_a_wall_is() {
     assert!(!e.contains("unknown parameter"), "{e}");
 }
 
-<<<<<<< HEAD
-=======
 /// A pipe wall of zero or less was refused with "thinner than the radius", a cause it does not have.
 /// It is now refused as not a positive thickness, and a wall as thick as the radius keeps the old words.
 #[test]
@@ -6377,7 +6327,6 @@ fn a_size_past_the_kernels_limit_is_refused_naming_the_limit() {
     run(&mut s, "solid.pipe", json!({"path_sketch": "Curve", "path": ["s1"], "diameter": 8, "wall": "3.9999995 mm"}));
 }
 
->>>>>>> nguyenhien
 /// A Bounding Solid of listed bodies (no `contents`), as every saved design has it, keeps the box
 /// it always built: around the bodies' display meshes, not their exact bounds, so a design saved
 /// before component envelopes rebuilds at the same size.
@@ -9477,8 +9426,6 @@ fn unequal_chamfers() {
     assert!(s.execute("solid.chamfer", &json!({"edges": [[0, 15, 20]], "distance": 1, "distance2": 2, "angle": "30 deg"})).is_err());
 }
 
-<<<<<<< HEAD
-=======
 /// #14244: where every edge at a corner is chamfered, the chamfers meet in a mitre unless
 /// `corner: chamfer` asks for the corner cut off flat. A 10 mm cube's three edges at (10, 10, 10)
 /// chamfered d = 2 (planes x + y = 18, x + z = 18, y + z = 18): the three chamfers of length
@@ -9595,7 +9542,6 @@ fn a_chamfer_wider_than_its_step_keeps_the_foot_only_when_asked() {
     }
 }
 
->>>>>>> nguyenhien
 /// #15772: a 70 x 48 x 45 block, its top long edges chamfered 4 mm, the chamfers' edges with the
 /// top rounded 2 mm and with the sides 5 mm, then the end face's outline (the two sides, the
 /// rounds, the chamfers and the top: nine edges) rounded 2 mm, which failed. Every face along
@@ -13286,8 +13232,6 @@ fn targeted_cut_keeps_an_overlapping_body_that_is_not_a_target() {
     assert!(rel(volume(&mut s), 50.0 * 50.0 * 5.0 - 30.0 * 30.0 * 5.0 + 900.0) < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// The cap rests on the ring. Only the cap touches the extruded pin.
 #[test]
 fn extrude_join_keeps_a_ring_clear_of_the_pin_separate() {
@@ -13306,7 +13250,6 @@ fn extrude_join_keeps_a_ring_clear_of_the_pin_separate() {
     assert!(rel(v("Cap"), PI * (36.0 * 1.5 + 16.0 * 3.0)) < 1e-6);
 }
 
->>>>>>> nguyenhien
 /// A join with explicit `targets` merges into those bodies only; a touched non-target stays (#259).
 #[test]
 fn join_with_targets_leaves_other_touched_bodies_alone() {
@@ -14027,8 +13970,6 @@ fn multi_profile_extrude_names_every_body_after_body_name() {
     assert!(rel(volume(&mut s), 4500.0) < 1e-6);
 }
 
-<<<<<<< HEAD
-=======
 /// A `body_name` another body already has numbers every new body after it, the first one too:
 /// not a generic BodyN for the first while the rest are `Black (3)`, `Black (4)` (#33207).
 #[test]
@@ -14069,7 +14010,6 @@ fn a_taken_first_name_is_numbered_past_the_names_stored_for_later_outputs() {
     assert_eq!(second.name, "Black (2)", "the second output keeps the name stored for it");
 }
 
->>>>>>> nguyenhien
 /// Renaming one pattern copy leaves the other copies' names alone (#265).
 #[test]
 fn renaming_a_pattern_copy_keeps_the_other_copies_names() {
@@ -14163,12 +14103,8 @@ fn params_docs_list_working_parameters() {
 }
 
 /// Every body-creating feature documents the keys `add_feature` reads for all of them (`name`,
-<<<<<<< HEAD
-/// `body_name`), and those that take `targets` say so (#271).
-=======
 /// `body_name`), and those that take `targets` say so (#271). Every feature command whose contract
 /// takes `body_names` or `all_bodies_touched` names it in its note (`feature_common_doc!`).
->>>>>>> nguyenhien
 #[test]
 fn feature_params_docs_list_shared_keys() {
     let mut s = Session::default();
@@ -14184,8 +14120,6 @@ fn feature_params_docs_list_shared_keys() {
     for id in with_targets {
         assert!(params(id).contains("targets?"), "{id}: {}", params(id));
     }
-<<<<<<< HEAD
-=======
 
     // The options the shared contract types give many feature commands. `participants` is left
     // out on purpose: the engine writes it itself when a feature is redefined, and a description
@@ -14229,7 +14163,6 @@ fn feature_params_docs_list_shared_keys() {
         missing.join(", ")
     );
     assert!(extra.is_empty(), "{} note(s) name an option the contract does not take: {}", extra.len(), extra.join(", "));
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -14464,16 +14397,6 @@ fn a_round_as_large_as_the_round_it_runs_along_is_refused_not_failed() {
     }
 }
 
-<<<<<<< HEAD
-/// #17224: a sphere of radius 25 with a cylinder of radius 15 cut through it along Y, its axis 10.1
-/// above the centre, so the cylinder comes out at the top and meets the sphere in one loop of three
-/// edges (split where the cylinder's seam, at +X, crosses it). Rounding the loop, the two rounds
-/// that meet at a seam vertex end on one section where their contact lines cross the seam. The
-/// ball touching the cylinder on the seam (x = 15, z = 10.1) and the sphere inside has radius
-/// (297.99 - y^2) / 80, at most 3.725: a larger round's contact line never reaches the seam, and
-/// it failed there with "Unable to Compute Geometry". It is refused naming the largest radius
-/// that fits (297.99 / 80 less the fit margin, 3.724 mm, which builds); 2 mm builds as before.
-=======
 /// #17224 / #34107: a sphere of radius 25 cut by a cylinder of radius 15 along y at z = 10.1 (0.1
 /// above the centre) comes out at the top and meets the sphere in one loop of three edges (split
 /// where the cylinder's arbitrary seam at +X crosses it). Previously, rounding past
@@ -14482,7 +14405,6 @@ fn a_round_as_large_as_the_round_it_runs_along_is_refused_not_failed() {
 /// around the entire loop up to r < 10.05. Turning the swallowed cylinder seam out of the blend
 /// zone lets both r = 2 (36554.03) and r = 6 (29812.24781, matching the seam-free geometry) build
 /// as valid solids.
->>>>>>> nguyenhien
 fn sphere_with_a_cylindrical_cut() -> Session {
     let mut s = Session::default();
     run(&mut s, "sketch.create", json!({"plane": "XZ", "flip": true}));
@@ -14507,30 +14429,6 @@ fn a_round_whose_contact_line_misses_the_seam_it_joins_across_names_the_radius_t
     let mut s = sphere_with_a_cylindrical_cut();
     run(&mut s, "solid.fillet", json!({"edges": loop_edges, "radius": 2}));
     assert!(rel(volume(&mut s), 36554.03) < 1e-5, "{}", volume(&mut s));
-<<<<<<< HEAD
-    // The kernel's own refusal: without the search that builds candidates to confirm the size.
-    let mut s = sphere_with_a_cylindrical_cut();
-    s.set_validation(solidcraft_kernel::Validation::Off);
-    let e = s.execute("solid.fillet", &json!({"edges": loop_edges, "radius": 6})).unwrap_err().to_string();
-    assert!(!e.contains("Unable to Compute Geometry"), "{e}");
-    assert!(e.contains("larger than the faces beside its edges allow"), "{e}");
-    // The size named: the largest ball touching the seam, 297.99 / 80 at y = 0, less the fit
-    // margin (a thousand of the edge's tolerances, about 1.2e-5 here: 0.012).
-    let named: f64 = e
-        .split_once("it builds at a radius of ")
-        .and_then(|(_, rest)| rest.split_once(" mm"))
-        .and_then(|(n, _)| n.parse().ok())
-        .unwrap_or_else(|| panic!("no radius named: {e}"));
-    let bound = 297.99 / 80.0;
-    assert!(named < bound && bound - named < 0.02, "named {named}, bound {bound}: {e}");
-    // The size named builds: its contact line crosses the seam just inside the bound.
-    let mut s = sphere_with_a_cylindrical_cut();
-    if let Err(e) = s.execute("solid.fillet", &json!({"edges": loop_edges, "radius": named})) {
-        panic!("the named radius {named} does not build: {e}");
-    }
-    let v = volume(&mut s);
-    assert!(v > 0.0 && v < 36554.03, "{v}");
-=======
 
     // Past the old cylinder-seam bound (297.99 / 80 = 3.725 mm): turning the swallowed seam builds
     // the exact valid solid at r = 6 (truth 29812.24781 mm^3).
@@ -14571,7 +14469,6 @@ fn a_slanted_flat_round_saved_by_0_67_1_reopens_matching_its_twin() {
     for b in &opened.model.state().bodies {
         assert!(b.body.validity().is_empty(), "{}: {:?}", b.name, b.body.validity());
     }
->>>>>>> nguyenhien
 }
 
 fn block_with_a_square_notch() -> Session {
@@ -16971,8 +16868,6 @@ fn repeating_a_setting_command_with_the_same_values_adds_no_undo_step() {
     let tab = s.doc.features.last().unwrap().name.clone();
     run(&mut s, "component.create", json!({"name": "Part"}));
     run(&mut s, "component.activate", json!({"component": "root"}));
-<<<<<<< HEAD
-=======
     // A hinge and an extrusion, for the commands that edit a joint or a feature.
     for (name, y) in [("BasePlate", -40), ("LidPlate", 0)] {
         run(&mut s, "solid.box", json!({"length": 40, "width": 40, "height": 3, "corner": [-20, y, 0], "body_name": name}));
@@ -16992,7 +16887,6 @@ fn repeating_a_setting_command_with_the_same_values_adds_no_undo_step() {
     run(&mut s, "sketch.rectangle.two_point", json!({"p0": [0, 0], "p1": [40, 30]}));
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "solid.extrude", json!({"sketch": "Outline", "distance": 10, "name": "Slab"}));
->>>>>>> nguyenhien
     run(&mut s, "config.configure", json!({"params": ["w"]}));
     let rule = json!({"id": "span", "name": "Width range", "condition": {"type": "always"},
         "effect": {"type": "parameter_range", "parameter": "w", "minimum": "5 mm", "maximum": "100 mm"}});
@@ -17007,9 +16901,6 @@ fn repeating_a_setting_command_with_the_same_values_adds_no_undo_step() {
         ("body.print_face", json!({"body": "Block", "point": [5, 5, 10]})),
         ("contact.enable_sets", json!({"enabled": false})),
         ("component.rename", json!({"component": "Part", "name": "Part"})),
-<<<<<<< HEAD
-    ];
-=======
         ("joint.drive", json!({"joint": "Hinge", "value": 90})),
         ("joint.limits", json!({"joint": "Hinge", "min": 10, "max": 200})),
         ("joint.edit", json!({"joint": "Hinge", "flip": false})),
@@ -17036,7 +16927,6 @@ fn repeating_a_setting_command_with_the_same_values_adds_no_undo_step() {
         }
     }
     assert!(steps.is_empty(), "these made an undo step on the first call, with nothing to change: {steps:?}");
->>>>>>> nguyenhien
     // Once to give each its value; the second time changes nothing.
     for (command, params) in &settings {
         run(&mut s, command, params.clone());
@@ -17080,8 +16970,6 @@ fn a_face_look_given_again_wins_over_a_later_one_on_the_same_face() {
     assert_eq!(shown(&s), shown(&green));
 }
 
-<<<<<<< HEAD
-=======
 /// Undoing a command that gave out ids leaves the design with an older id counter, and the next
 /// edit raises it again (#28014). A setting repeated then still changes nothing: no undo step, and
 /// what was undone can still be redone.
@@ -17102,7 +16990,6 @@ fn repeating_a_setting_after_undoing_a_box_adds_no_undo_step_and_keeps_redo() {
     assert!(s.model.state().body("Block").is_some());
 }
 
->>>>>>> nguyenhien
 /// `tetrahedron-pocket-0.67.1.sc`, saved by SolidCraft 0.67.1: a 20 mm block about the origin
 /// and the regular tetrahedron with corners (3, 3, 3), (3, -3, -3), (-3, 3, -3), (-3, -3, 3)
 /// (edge e = 6 sqrt 2; a 6 mm cube split by four planes), cut from the block by Pocket, a

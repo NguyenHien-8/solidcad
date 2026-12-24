@@ -233,11 +233,7 @@ mod tests {
     }
 
     fn zone(n0: Vec2, n1: Vec2) -> Zone {
-<<<<<<< HEAD
-        Zone { joint: 0, region: Region2::default(), near: [n0, n1], far: [n0, n1], panels: [0, 1] }
-=======
         Zone { joint: 0, region: Region2::default(), near: [n0, n1], far: [n0, n1], panels: [0, 1], cuts: Vec::new() }
->>>>>>> nguyenhien
     }
 
     fn line(a: (f64, f64), b: (f64, f64)) -> Seg2 {

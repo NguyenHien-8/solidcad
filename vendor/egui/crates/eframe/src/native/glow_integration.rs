@@ -36,13 +36,9 @@ use log::warn;
 
 use super::{
     epi_integration, event_loop_context,
-<<<<<<< HEAD
-    winit_integration::{EventResult, PassMode, UserEvent, WinitApp, create_egui_context},
-=======
     winit_integration::{
         EventResult, PassMode, UserEvent, WinitApp, create_egui_context, shows_views_below,
     },
->>>>>>> nguyenhien
 };
 use crate::epaint::textures::TexturesDelta;
 use crate::{
@@ -84,12 +80,9 @@ struct GlowWinitRunning<'app> {
 
     /// Any not yet applied deltas for this app.
     pending_deltas: TexturesDelta,
-<<<<<<< HEAD
-=======
 
     /// Set once we warned that a view below egui's surface can't show through it.
     warned_about_opaque_surface: bool,
->>>>>>> nguyenhien
 }
 
 impl Drop for GlowWinitRunning<'_> {
@@ -438,10 +431,7 @@ impl<'app> GlowWinitApp<'app> {
                 window: Some(Arc::clone(&window)),
                 raw_display_handle: window.display_handle().map(|h| h.as_raw()),
                 raw_window_handle: window.window_handle().map(|h| h.as_raw()),
-<<<<<<< HEAD
-=======
                 embedded_views: integration.frame.embedded_views().clone(),
->>>>>>> nguyenhien
             };
             profiling::scope!("app_creator");
             app_creator(&cc).map_err(crate::Error::AppCreation)?
@@ -477,10 +467,7 @@ impl<'app> GlowWinitApp<'app> {
             glutin,
             painter,
             pending_deltas: Default::default(),
-<<<<<<< HEAD
-=======
             warned_about_opaque_surface: false,
->>>>>>> nguyenhien
         }))
     }
 }
@@ -847,10 +834,7 @@ impl GlowWinitRunning<'_> {
             glutin,
             painter,
             pending_deltas,
-<<<<<<< HEAD
-=======
             warned_about_opaque_surface,
->>>>>>> nguyenhien
             ..
         } = self;
 
@@ -880,8 +864,6 @@ impl GlowWinitRunning<'_> {
             return Ok(EventResult::Wait);
         };
 
-<<<<<<< HEAD
-=======
         // Unlike with wgpu, the GL surface can't be made transparent after it was created.
         if !*warned_about_opaque_surface
             && viewport.builder.transparent != Some(true)
@@ -893,7 +875,6 @@ impl GlowWinitRunning<'_> {
             );
         }
 
->>>>>>> nguyenhien
         viewport.info.events.clear(); // they should have been processed
         let window = viewport.window.clone().unwrap();
         let gl_surface = viewport.gl_surface.as_ref().unwrap();

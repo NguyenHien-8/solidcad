@@ -2208,17 +2208,6 @@ pub fn classify_curve_surface_xsect_point_with(
         only_upper_half: true,
         non_zero_tangents: false, // exact tangent values
     };
-<<<<<<< HEAD
-    let m = surface.evaluate(k, current_uv, 2, 2, flags)?;
-    let mut pvv = [[Vec3::UNDEF; 3]; 3];
-    for (i, row) in pvv.iter_mut().enumerate() {
-        for (j, slot) in row.iter_mut().enumerate() {
-            if i + j <= 2 {
-                *slot =
-                    m.get(i).and_then(|r| r.get(j)).copied().ok_or_else(|| {
-                        SolidError::invalid_input(OP_CLASSIFY, "short evaluation")
-                    })?;
-=======
     let mut pvv = [[Vec3::UNDEF; 3]; 3];
     let mut fast = [[Vec3::ZERO; 3]; 3];
     if surface.second_partials_fast_into(
@@ -2245,7 +2234,6 @@ pub fn classify_curve_surface_xsect_point_with(
                         SolidError::invalid_input(OP_CLASSIFY, "short evaluation")
                     })?;
                 }
->>>>>>> nguyenhien
             }
         }
     }

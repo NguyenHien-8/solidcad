@@ -30,16 +30,11 @@
 //! Deviations: out-params become return values; `std::min`/`std::max` keep their
 //! operand order (`cpp_min`/`cpp_max`); the `SetMinMax` status SMLib ignores is passed
 //! on (WR-658, fork e7ebc8d).
-<<<<<<< HEAD
-//! Not reached for higher-order contacts (equal curvature at the point), where the
-//! system is singular.
-=======
 //! Not the fork's (#33606): at a contact of higher order (equal curvatures at the point)
 //! the system is singular at the root, and the fork's iteration neither converged nor
 //! accepted it; there it runs on while its steps shrink linearly, and a system that turns
 //! singular after a step has reached the root, which the acceptance's gap and normal tests
 //! then judge (`tp_newton`).
->>>>>>> nguyenhien
 
 #[path = "contact_identity.rs"]
 mod identity;
@@ -273,8 +268,6 @@ fn tp_solve4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
     (d_min > 1.0e-13 * d_max).then_some(x)
 }
 
-<<<<<<< HEAD
-=======
 /// Not the fork's (#33606): the most Newton steps [`tp_newton`] takes towards a root it
 /// approaches only linearly (a contact of higher order); 25 otherwise, as the fork.
 const MAX_LINEAR_STEPS: usize = 100;
@@ -283,7 +276,6 @@ const MAX_LINEAR_STEPS: usize = 100;
 /// order; after fewer it ends as the fork's iteration does.
 const MIN_LINEAR_RUN: usize = 3;
 
->>>>>>> nguyenhien
 /// The result of [`tp_newton`]: the parameters when the iteration converged, and the
 /// gap `|Sa - Sb|` there.
 struct NewtonResult {
@@ -368,9 +360,6 @@ fn tp_newton(
         }
     }
 
-<<<<<<< HEAD
-    for _ in 0..25 {
-=======
     // Not the fork's (#33606): at a contact of higher order (the surfaces' curvatures
     // equal there, a quartic touching a plane) the system's Jacobian vanishes at the root,
     // so the steps shrink by a constant ratio (2/3 at a fourth-order contact) instead of
@@ -389,21 +378,17 @@ fn tp_newton(
         if it >= 25 && linear_run == 0 {
             break;
         }
->>>>>>> nguyenhien
         let a = tp_evaluate_kept(k, sa, Point2::new(par[0], par[1]), &mut last_a)?;
         let b = tp_evaluate_kept(k, sb, Point2::new(par[2], par[3]), &mut last_b)?;
         let (f, j) = stationary_system(a, b);
         let rhs = [-f[0], -f[1], -f[2], -f[3]];
         let Some(mut dx) = tp_solve4(j, rhs) else {
-<<<<<<< HEAD
-=======
             // singular after a run of linearly shrinking steps: at the root of a contact of
             // higher order (anywhere else, such as on coincident surfaces, as the fork)
             if linear_run >= MIN_LINEAR_RUN {
                 converged = true;
                 break;
             }
->>>>>>> nguyenhien
             return Ok(None);
         };
 
@@ -413,8 +398,6 @@ fn tp_newton(
             *step = cpp_max(-max, cpp_min(max, *step));
             d_rel = cpp_max(d_rel, step.abs() / cpp_max(size, EFF_ZERO));
         }
-<<<<<<< HEAD
-=======
         if let Some(prev) = last_rel {
             let ratio = d_rel / cpp_max(prev, EFF_ZERO_SQ);
             // steps that shrank linearly and stop shrinking have met the rounding of the
@@ -434,7 +417,6 @@ fn tp_newton(
             last_ratio = ratio;
         }
         last_rel = Some(d_rel);
->>>>>>> nguyenhien
         let new_a = dom_a.clamp_point(Point2::new(par[0] + dx[0], par[1] + dx[1]));
         let new_b = dom_b.clamp_point(Point2::new(par[2] + dx[2], par[3] + dx[3]));
         par = [new_a.x, new_a.y, new_b.x, new_b.y];

@@ -5,15 +5,12 @@ use std::collections::BTreeSet;
 use crate::{CurveSide, DocError, ProfileSel, Result, SidedCurve, SolvedSketch, WholeProfileBoundary};
 
 const MAX_SELECTIONS: usize = 128;
-<<<<<<< HEAD
-=======
 /// Grid cells picked together can number in the hundreds (#33081). Only references
 /// that record curve sides use this limit, also read by the command schema.
 pub const MAX_SIDED_PROFILES: usize = 1024;
 pub(crate) const MAX_SIDED_LOOP_CURVES: usize = 512;
 /// Keep the previous worst case (128 loops of 512 curves) for the selection as a whole.
 pub(crate) const MAX_SIDED_CURVES: usize = 65_536;
->>>>>>> nguyenhien
 /// An exact model profile may have many independent spline-drawn holes (#18759). Its
 /// curve count and per-boundary sizes are still bounded below. A design is read with the same
 /// limit (`format_stream.rs`), so what a pick accepts opens again.
@@ -661,15 +658,12 @@ fn selection_indices_in(
             DrawnPick::Material(material) => profiles_inside(ss, &material),
         },
         ProfileSel::Curves { loops, sides } => {
-<<<<<<< HEAD
-=======
             if !sides.is_empty() {
                 validate_sided_size(sides)?;
                 if loops.len() != sides.len() {
                     return Err(DocError::Invalid("a curve selection needs one side list per loop".into()));
                 }
             }
->>>>>>> nguyenhien
             let boundaries = reserved_boundaries(ss)?;
             let mut indices = Vec::with_capacity(loops.len());
             for (k, curves) in loops.iter().enumerate() {
@@ -1014,11 +1008,7 @@ fn curve_sides(sketch: &solidcraft_sketch::Sketch, profile: &solidcraft_sketch::
         Circle([f64; 2], f64),
     }
     let ids = solidcraft_sketch::distinct_curves(&profile.outer_curves);
-<<<<<<< HEAD
-    if ids.is_empty() || ids.len() > 512 || profile.region.outer.segs.len() > 4096 {
-=======
     if ids.is_empty() || ids.len() > MAX_SIDED_LOOP_CURVES || profile.region.outer.segs.len() > 4096 {
->>>>>>> nguyenhien
         return None;
     }
     let at = |i: usize| sketch.points.get(i).map(|p| <[f64; 2]>::from(p.pos));
@@ -1078,24 +1068,15 @@ fn curve_sides(sketch: &solidcraft_sketch::Sketch, profile: &solidcraft_sketch::
 /// Twins picked by index (regions the curves around them can't tell apart) saved by the sides
 /// of those curves each lies on, when every picked region has them and they name it alone.
 fn sided_capture(ss: &SolvedSketch, picked: &[usize]) -> Option<ProfileSel> {
-<<<<<<< HEAD
-    if picked.is_empty() || picked.len() > MAX_SELECTIONS {
-        return None;
-    }
-=======
     if picked.is_empty() || picked.len() > MAX_SIDED_PROFILES {
         return None;
     }
     let mut remaining = MAX_SIDED_CURVES;
->>>>>>> nguyenhien
     let loops = picked
         .iter()
         .map(|index| {
             let sides = curve_sides(&ss.sketch, ss.profiles.get(*index)?)?;
-<<<<<<< HEAD
-=======
             remaining = remaining.checked_sub(sides.len())?;
->>>>>>> nguyenhien
             Some(sides.into_iter().map(|(curve, side)| SidedCurve { curve, side }).collect::<Vec<_>>())
         })
         .collect::<Option<Vec<_>>>()?;
@@ -1111,19 +1092,6 @@ fn sided_capture(ss: &SolvedSketch, picked: &[usize]) -> Option<ProfileSel> {
 /// curves are never read ([`saved_sides`]) and a design saving them would not open again. That
 /// loop is then saved by its curves alone. Empty when no loop has sides.
 pub fn picked_sides(ss: &SolvedSketch, picked: &[usize], loops: &[Vec<String>], skip: &[bool]) -> Vec<Vec<SidedCurve>> {
-<<<<<<< HEAD
-    if picked.is_empty() || picked.len() > MAX_SELECTIONS || skip.len() != picked.len() || loops.len() != picked.len() {
-        return Vec::new();
-    }
-    let mut sides: Vec<Vec<SidedCurve>> = picked
-        .iter()
-        .zip(skip)
-        .map(|(index, skip)| {
-            let found = if *skip { None } else { ss.profiles.get(*index).and_then(|profile| curve_sides(&ss.sketch, profile)) };
-            found.map(|sides| sides.into_iter().map(|(curve, side)| SidedCurve { curve, side }).collect()).unwrap_or_default()
-        })
-        .collect();
-=======
     if picked.is_empty() || picked.len() > MAX_SIDED_PROFILES || skip.len() != picked.len() || loops.len() != picked.len() {
         return Vec::new();
     }
@@ -1137,7 +1105,6 @@ pub fn picked_sides(ss: &SolvedSketch, picked: &[usize], loops: &[Vec<String>], 
         remaining = left;
         sides.push(found.map(|sides| sides.into_iter().map(|(curve, side)| SidedCurve { curve, side }).collect()).unwrap_or_default());
     }
->>>>>>> nguyenhien
     let named: Vec<bool> = (0..sides.len()).map(|k| saved_sides(loops, &sides, k).is_some()).collect();
     for (sided, named) in sides.iter_mut().zip(named) {
         if !named {
@@ -1228,11 +1195,7 @@ fn joined_pieces(ss: &SolvedSketch, inside: impl Fn(&solidcraft_sketch::Profile)
 /// alone bound no such region, or several, or no profile lies inside it.
 fn sided_pieces(ss: &SolvedSketch, want: &std::collections::BTreeMap<&str, CurveSide>) -> Option<(Vec<usize>, String)> {
     let sketch = &ss.sketch;
-<<<<<<< HEAD
-    if want.is_empty() || want.len() > 512 || ss.profiles.len() > 10_000 {
-=======
     if want.is_empty() || want.len() > MAX_SIDED_LOOP_CURVES || ss.profiles.len() > 10_000 {
->>>>>>> nguyenhien
         return None;
     }
     let drawn = |id: &str| sketch.curves.iter().any(|curve| curve.id == id && !curve.construction && !curve.centerline);
@@ -1282,24 +1245,15 @@ fn sided_names(want: &std::collections::BTreeMap<&str, CurveSide>) -> String {
 /// A tie is an error. Two loops that land in one profile take it once.
 fn sided_indices(ss: &SolvedSketch, loops: &[Vec<SidedCurve>], mut notes: Option<&mut Vec<String>>) -> Result<Vec<usize>> {
     use std::collections::BTreeMap;
-<<<<<<< HEAD
-    if loops.is_empty() || loops.len() > MAX_SELECTIONS || ss.profiles.len() > 10_000 {
-        return Err(DocError::Invalid("a sided profile selection needs 1 to 128 profiles".into()));
-=======
     validate_sided_size(loops)?;
     if ss.profiles.len() > 10_000 {
         return Err(DocError::Invalid("a sided profile selection needs a sketch with at most 10000 profiles".into()));
->>>>>>> nguyenhien
     }
     let sides: Vec<Option<BTreeMap<String, CurveSide>>> = ss.profiles.iter().map(|profile| curve_sides(&ss.sketch, profile)).collect();
     let mut indices = Vec::with_capacity(loops.len());
     for stored in loops {
         let want: BTreeMap<&str, CurveSide> = stored.iter().map(|sided| (sided.curve.as_str(), sided.side)).collect();
-<<<<<<< HEAD
-        if want.is_empty() || want.len() != stored.len() || want.len() > 512 {
-=======
         if want.is_empty() || want.len() != stored.len() {
->>>>>>> nguyenhien
             return Err(DocError::Invalid("a sided profile lists no curve, or a curve twice".into()));
         }
         let same =
@@ -1345,8 +1299,6 @@ fn sided_indices(ss: &SolvedSketch, loops: &[Vec<SidedCurve>], mut notes: Option
     Ok(indices)
 }
 
-<<<<<<< HEAD
-=======
 /// Both forms can store curve sides. Bound them before constructing any lookup maps.
 fn validate_sided_size(loops: &[Vec<SidedCurve>]) -> Result<()> {
     if loops.is_empty() || loops.len() > MAX_SIDED_PROFILES {
@@ -1358,7 +1310,6 @@ fn validate_sided_size(loops: &[Vec<SidedCurve>]) -> Result<()> {
     Ok(())
 }
 
->>>>>>> nguyenhien
 /// [`sided_indices`]'s match after a change of the regions: the profile index and how many of the
 /// saved curves it shares on the same sides.
 fn sided_fallback(
@@ -1678,8 +1629,6 @@ mod tests {
         assert!((solidcraft_kernel::measure(&cold.state().bodies[0].body).unwrap().volume - volume).abs() < 1e-5);
     }
 
-<<<<<<< HEAD
-=======
     /// #33081: 19 by 7 unit cells give 133 distinct regions. A separate bisected
     /// circle gives two regions with identical curve IDs but opposite sides of the line.
     #[test]
@@ -1758,7 +1707,6 @@ mod tests {
         assert!(profile_selection_indices(&ss, &mismatched).is_err());
     }
 
->>>>>>> nguyenhien
     #[test]
     fn ordinary_profile_selection_keeps_legacy_large_and_duplicate_semantics() {
         let mut sketch = Sketch::new();

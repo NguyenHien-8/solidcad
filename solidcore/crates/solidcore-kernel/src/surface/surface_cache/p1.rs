@@ -1648,8 +1648,6 @@ pub struct ConnectedRegion {
     pub classified_neighbor: Option<NodeId>,
 }
 
-<<<<<<< HEAD
-=======
 /// Whether none of `roots`, with all they own, keeps state a read changes
 /// ([`SurfaceCache::reads_leave_unchanged`]).
 ///
@@ -1677,7 +1675,6 @@ fn reads_change_nothing<'a>(
     Ok(true)
 }
 
->>>>>>> nguyenhien
 /// The output of [`SurfaceCache::iso_boundary_curves`].
 #[derive(Debug, Clone)]
 pub struct IsoBoundaryCurves {
@@ -1687,8 +1684,6 @@ pub struct IsoBoundaryCurves {
     pub curves: [Curve; 4],
 }
 
-<<<<<<< HEAD
-=======
 /// The iso boundary curves a [`SurfaceCache`] keeps (`m_apIsoBoundaryCurves`) and the
 /// tolerance they were made with (`m_dIsoCurveTolerance`), held by themselves so that a
 /// search which only reads a cache need not copy it to keep them ([`CacheReader`]).
@@ -1908,7 +1903,6 @@ pub(crate) fn read_caches<O: Copy + PartialEq, T>(
     answer
 }
 
->>>>>>> nguyenhien
 /// The two modes a solve on a surface cache runs in. A solve starts from the values
 /// the cache was built with ([`SurfaceCache::solve_modes`]); a caller that needs other
 /// values for its own solve gives them to that solve instead of writing them into the
@@ -2959,20 +2953,7 @@ impl<O: Copy + PartialEq> SurfaceCache<O> {
     ///
     /// The geometry nesting bound ([`Surface::check_evaluation_copy_depth`]).
     pub(crate) fn reads_leave_unchanged(&self) -> Result<bool> {
-<<<<<<< HEAD
-        use crate::curve::curve::CurveKind as Kind;
-        use crate::surface::surface::p2::{any_nested_geometry, NestedGeometry};
-        const OP: &str = "surface::surface_cache::p1::reads_leave_unchanged";
-        let keeps_read_state = |g: NestedGeometry<'_>| match g {
-            NestedGeometry::Surface(s) => matches!(s.kind(), SurfaceKind::OffsetSurface(_)),
-            NestedGeometry::Curve(c) => {
-                matches!(c.kind(), Kind::CrvOnSurf(_) | Kind::TangentField(_))
-            }
-            NestedGeometry::Volume(_) => false,
-        };
-=======
         use crate::surface::surface::p2::NestedGeometry;
->>>>>>> nguyenhien
         let surfaces = core::iter::once(&self.surface)
             .chain(self.subdivision_surfaces.iter().map(|(_, s)| s))
             .map(NestedGeometry::Surface);
@@ -2988,16 +2969,7 @@ impl<O: Copy + PartialEq> SurfaceCache<O> {
             .flatten()
             .chain(alt_curves)
             .map(NestedGeometry::Curve);
-<<<<<<< HEAD
-        for root in surfaces.chain(curves) {
-            if any_nested_geometry(root, 0, OP, keeps_read_state)? {
-                return Ok(false);
-            }
-        }
-        Ok(true)
-=======
         reads_change_nothing(surfaces.chain(curves))
->>>>>>> nguyenhien
     }
 
     /// `SmSurfaceCache_TYPE` (`GetType`).
@@ -4314,72 +4286,6 @@ impl<O: Copy + PartialEq> SurfaceCache<O> {
         approx_tol_3d: f64,
     ) -> Result<IsoBoundaryCurves> {
         self.lazy_polar.clear();
-<<<<<<< HEAD
-        // See if crUVDomain matches the domain of the cache
-        let diff_min = uv_domain.min() - self.uv_domain.min();
-        let diff_max = uv_domain.max() - self.uv_domain.max();
-        let same_domain = !(diff_min.length_squared() > EFF_ZERO_SQ
-            || diff_max.length_squared() > EFF_ZERO_SQ
-            || approx_tol_3d < self.iso_curve_tolerance);
-
-        // If the domains match and there are cached boundary curves use them
-        if same_domain {
-            if let Some(c) = &self.iso_boundary_curves {
-                return Ok(IsoBoundaryCurves {
-                    cached: true,
-                    curves: c.clone(),
-                });
-            }
-        }
-
-        // remember the ApproxTol3d used to Create these IsoParamCurves
-        self.iso_curve_tolerance = approx_tol_3d;
-
-        // build isoParameter curves
-        let d = Some(*uv_domain);
-        let c0 = create_iso_parametric_curve(
-            k,
-            &self.surface,
-            SurfParamType::U,
-            uv_domain.min().x,
-            approx_tol_3d,
-            d,
-        )?;
-        let c1 = create_iso_parametric_curve(
-            k,
-            &self.surface,
-            SurfParamType::V,
-            uv_domain.min().y,
-            approx_tol_3d,
-            d,
-        )?;
-        let c2 = create_iso_parametric_curve(
-            k,
-            &self.surface,
-            SurfParamType::U,
-            uv_domain.max().x,
-            approx_tol_3d,
-            d,
-        )?;
-        let c3 = create_iso_parametric_curve(
-            k,
-            &self.surface,
-            SurfParamType::V,
-            uv_domain.max().y,
-            approx_tol_3d,
-            d,
-        )?;
-        let curves = [c0, c1, c2, c3];
-
-        // when domain is same as cache domain - cache curves
-        if same_domain {
-            self.iso_boundary_curves = Some(curves.clone());
-        }
-        Ok(IsoBoundaryCurves {
-            cached: same_domain,
-            curves,
-        })
-=======
         let mut held = self.take_edge_curves();
         let found =
             held.iso_boundary_curves(k, &self.surface, &self.uv_domain, uv_domain, approx_tol_3d);
@@ -4399,7 +4305,6 @@ impl<O: Copy + PartialEq> SurfaceCache<O> {
     fn set_edge_curves(&mut self, edges: EdgeCurves) {
         self.iso_boundary_curves = edges.curves;
         self.iso_curve_tolerance = edges.tolerance;
->>>>>>> nguyenhien
     }
 
     /// Side lengths and aspect ratios of the quad with corners `u0v0`, `u1v0`,
@@ -4870,10 +4775,6 @@ mod tests {
         assert!(c.is_kind_of(TYPE) && c.is_kind_of(object::OBJECT_TYPE) && !c.is_kind_of(15001));
         let k = Kernel::default();
         let d = c.uv_domain();
-<<<<<<< HEAD
-        let first = c.iso_boundary_curves(&k, &d, 0.001).unwrap();
-        assert!(first.cached);
-=======
         // a reader keeps the curves it makes; the cache it reads keeps none
         let mut reader = CacheReader::in_place_of_a_copy(&c).unwrap().unwrap();
         let read = reader.iso_boundary_curves(&k, &d, 0.001).unwrap();
@@ -4884,7 +4785,6 @@ mod tests {
         assert!(first.cached);
         assert_eq!(format!("{:?}", first.curves), format!("{:?}", read.curves));
         assert_eq!(copy.iso_curve_tolerance(), c.iso_curve_tolerance());
->>>>>>> nguyenhien
         let again = c.iso_boundary_curves(&k, &d, 0.01).unwrap();
         assert!(again.cached);
         let finer = c.iso_boundary_curves(&k, &d, 0.0001).unwrap();
@@ -4963,11 +4863,8 @@ mod tests {
             // Fresh caches prevent reuse of a tighter curve for a looser request.
             let mut cache =
                 SurfaceCache::<u32>::new(surface.clone(), domain, SurfaceCacheOptions::default());
-<<<<<<< HEAD
-=======
             // (evaluating an offset surface can change it: it is not read in place)
             assert!(CacheReader::in_place_of_a_copy(&cache).unwrap().is_none());
->>>>>>> nguyenhien
             let actual = cache.iso_boundary_curves(&k, &domain, tol).unwrap();
             for (i, curve) in actual.curves.iter().enumerate() {
                 assert_eq!(

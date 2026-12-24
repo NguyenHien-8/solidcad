@@ -311,8 +311,6 @@ fn a_sub_resolution_extension_is_not_reported_as_a_changed_sheet() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The quarter cylinder continued round its axis past its full turn (the rest of the turn is
 /// 15 pi = 47.12 long, short of 50): too far, carried with the kernel's reason and the longest
 /// distance that works when it names one (never past the rest of the turn), not folded into
@@ -328,7 +326,6 @@ fn an_extension_past_a_full_turn_is_too_far_with_its_reason() {
     }
 }
 
->>>>>>> nguyenhien
 /// The capi's argument checks for an extend, before any kernel call, and a body of more than
 /// one face.
 #[test]

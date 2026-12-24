@@ -103,11 +103,8 @@
 //!   and not ported. `SM_USE_OLDTOL` is the reference build's setting.
 //! - **Recursion.** None.
 
-<<<<<<< HEAD
-=======
 use std::collections::{BTreeMap, BTreeSet};
 
->>>>>>> nguyenhien
 use crate::boolean::merge::p1::{self, MergeOptions, MergeState, VertexCopy};
 use crate::boolean::topology_intersector::p1::{IntersectorBrep, Relations, TopologyIntersector};
 use crate::boolean::topology_intersector::p2::IntersectorBrepP2;
@@ -926,12 +923,6 @@ pub fn make_faceuse_attempt_with(
                     | SolidError::InvalidInput { .. }
                     | SolidError::PortInvariant { .. }),
                 ) => return Err(e),
-<<<<<<< HEAD
-                // the failed search is the cause
-                Err(e) => Err(Failure::new(OP_FACEUSE, BooleanFailure::NoRadialEdgeUse)
-                    .caused_by(e)
-                    .into_error()),
-=======
                 // A missing sector at a common screw-wall edge can reach face
                 // construction even after classification at another edge. Name
                 // that refusal here; contacts with a sector never take this path.
@@ -965,7 +956,6 @@ pub fn make_faceuse_attempt_with(
                         .caused_by(e)
                         .into_error())
                 }
->>>>>>> nguyenhien
             };
             // add the classified radial sector's Edgeuse to the sFaceEdgeuses list
             face_edgeuses.push(found?);
@@ -1236,16 +1226,12 @@ fn copy_uv_trim_curves_of_other_face(
         // An edge the other operand holds on this surface's seam stays on the side of the seam
         // its face is on (tangency-labs/solidcraft#31802)
         if !relations.copied_edges.contains(&new_edge) {
-<<<<<<< HEAD
-            if let Some(seam) = trim_back_on_seam(k, brep, new_eu, new_face, trim)? {
-=======
             let held = other.edge(other_edge)?.tolerance;
             if let Some((seam, gap)) = trim_back_on_seam(k, brep, new_eu, new_face, trim, held)? {
                 // the edge now stands for the piece of the seam too, so it covers the proved gap
                 // between them (`docs/validity-and-tolerances.md` §8), as a re-mated edge does;
                 // an edge that covers it already keeps its tolerance
                 edge::set_tolerance(brep, new_edge, gap, true, true)?;
->>>>>>> nguyenhien
                 eu::set_uv_trim_curve(
                     brep,
                     new_eu,
@@ -1419,16 +1405,6 @@ fn copy_uv_trim_curves_of_other_face(
 /// An intersection curve that touches the other operand's seam runs within tolerance of it for
 /// a short stretch, and there the other operand's edge is a piece of the seam (a ball whose pole
 /// lies on a round post's wall: the last few thousandths of a millimetre into the pole). The
-<<<<<<< HEAD
-/// primary edge it merged with keeps the intersection's own curve, up to the tolerance beside
-/// the seam. Where that is across the seam from the face, the drop gives the parameter at the
-/// far end of the period, and the face's loop jumps by the period there and back. On the seam
-/// it is where the face had it, its other parameter (the one along the seam) that of the drop.
-///
-/// `None` where `trim` does not lie along a seam, where the dropped trim is on its side, and
-/// where the moved trim is not proved within the edge's tolerance of the edge at equal
-/// parameters ([`eu3::trim_same_parameter_deviation_bound`]).
-=======
 /// primary edge it merged with keeps the intersection's own curve, beside the seam by up to the
 /// tolerance the two were made one within: the sum of both edges' tolerances
 /// ([`tol::constructed_gap_bound`](crate::geom::tol::constructed_gap_bound)). Where that is
@@ -1442,7 +1418,6 @@ fn copy_uv_trim_curves_of_other_face(
 /// edge's. With the trim comes the proved gap, which the caller has the edge cover: held to the
 /// edge's own tolerance, a run that left the seam between one tolerance and the sum kept its trim
 /// at the far end of the period (#32499: a post's wall 1.33e-5 beside the seam of a ball).
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -1454,12 +1429,8 @@ fn trim_back_on_seam(
     new_eu: EdgeuseId,
     new_face: FaceId,
     trim: &Curve,
-<<<<<<< HEAD
-) -> Result<Option<Curve>> {
-=======
     other_tolerance: f64,
 ) -> Result<Option<(Curve, f64)>> {
->>>>>>> nguyenhien
     let Some(surface) = brep.face(new_face)?.surface.as_ref() else {
         return Ok(None);
     };
@@ -1515,22 +1486,13 @@ fn trim_back_on_seam(
         return Ok(None);
     };
     let tolerance = brep.edge(e)?.tolerance;
-<<<<<<< HEAD
-=======
     let limit = crate::geom::tol::constructed_gap_bound(k, tolerance, other_tolerance);
->>>>>>> nguyenhien
     let gap = eu3::trim_same_parameter_deviation_bound(
         k,
         brep,
         new_eu,
         &moved,
         tolerance,
-<<<<<<< HEAD
-        [tolerance, tolerance],
-        Some(CARRY_PIECES),
-    )?;
-    Ok(gap.is_some_and(|g| g <= tolerance).then_some(moved))
-=======
         [tolerance, limit],
         Some(CARRY_PIECES),
     )?;
@@ -1538,7 +1500,6 @@ fn trim_back_on_seam(
     Ok(gap
         .filter(|&g| g.is_finite() && g <= limit)
         .map(|g| (moved, g)))
->>>>>>> nguyenhien
 }
 
 /// The control net of a UV trim that is a B-spline or a line; `None` for any other.
@@ -1823,22 +1784,14 @@ pub struct MergedTopology {
 
 const OP_ADDED: &str = "boolean::merge::p2::merge_added_topology";
 
-<<<<<<< HEAD
-/// `SmTArray::FindElement` + `AddUnique`.
-fn add_unique<O: PartialEq>(list: &mut Vec<O>, item: O) {
-    if !list.contains(&item) {
-=======
 /// `SmTArray::FindElement` + `AddUnique`, backed by a deterministic membership set so
 /// insertion stays O(log n) while preserving exact `Vec` order.
 fn add_unique<O: Ord + Copy>(list: &mut Vec<O>, seen: &mut BTreeSet<O>, item: O) {
     if seen.insert(item) {
->>>>>>> nguyenhien
         list.push(item);
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Remove the first matching occurrence in `list` for each entry in `deleted` in a single
 /// linear pass, preserving the exact order of all remaining elements.
 fn remove_first_occurrences<O: Ord + Copy>(list: &mut Vec<O>, deleted: &[O]) {
@@ -1860,7 +1813,6 @@ fn remove_first_occurrences<O: Ord + Copy>(list: &mut Vec<O>, deleted: &[O]) {
     });
 }
 
->>>>>>> nguyenhien
 /// `if (list.FindElement(item, lIdx)) list[lIdx] = NULL;` (the first occurrence).
 fn null_first<O: PartialEq + Copy>(list: &mut [Option<O>], item: O) {
     if let Some(slot) = list.iter_mut().find(|s| **s == Some(item)) {
@@ -1984,16 +1936,10 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
             edges.to_vec()
         } else {
             let mut list = Vec::new();
-<<<<<<< HEAD
-            for &f in &added_faces {
-                for e in brep.face_edges(f)? {
-                    add_unique(&mut list, e);
-=======
             let mut seen = BTreeSet::new();
             for &f in &added_faces {
                 for e in brep.face_edges(f)? {
                     add_unique(&mut list, &mut seen, e);
->>>>>>> nguyenhien
                 }
             }
             list
@@ -2003,25 +1949,15 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
         } else {
             // Collect from both Faces and Edges.
             let mut list = Vec::new();
-<<<<<<< HEAD
-            for &f in &added_faces {
-                for v in brep.face_vertices(f)? {
-                    add_unique(&mut list, v);
-=======
             let mut seen = BTreeSet::new();
             for &f in &added_faces {
                 for v in brep.face_vertices(f)? {
                     add_unique(&mut list, &mut seen, v);
->>>>>>> nguyenhien
                 }
             }
             for &e in &added_edges {
                 for v in brep.edge_vertices(e)? {
-<<<<<<< HEAD
-                    add_unique(&mut list, v);
-=======
                     add_unique(&mut list, &mut seen, v);
->>>>>>> nguyenhien
                 }
             }
             list
@@ -2335,17 +2271,6 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
         glued_edges.extend(efc.imprinted_edges.into_iter().map(Some));
         let mut imprinted_faces = efc.processed_faces;
         // If a face was split, add the new face to sMasterFaces or sAddedFaces.
-<<<<<<< HEAD
-        for (ii, split_face) in efc.split_faces.iter().enumerate() {
-            let new_face = *efc
-                .new_faces
-                .get(ii)
-                .ok_or(dangling(OP_ADDED, "fewer new than split faces"))?;
-            if master_faces.contains(split_face) {
-                master_faces.push(new_face);
-            } else if added_faces.contains(split_face) {
-                added_faces.push(new_face);
-=======
         if !efc.split_faces.is_empty() {
             let mut master_face_set: BTreeSet<O> = master_faces.iter().copied().collect();
             let mut added_face_set: BTreeSet<O> = added_faces.iter().copied().collect();
@@ -2361,7 +2286,6 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
                     added_faces.push(new_face);
                     added_face_set.insert(new_face);
                 }
->>>>>>> nguyenhien
             }
         }
 
@@ -2391,14 +2315,9 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
         // Any new intersection edges go into sGluedEdges.
         glued_edges.extend(new_edges);
         // Add intersected faces to ImprintedFaces list.
-<<<<<<< HEAD
-        for &f in processed_faces.iter().chain(&new_faces) {
-            add_unique(&mut imprinted_faces, f);
-=======
         let mut imprinted_face_set: BTreeSet<O> = imprinted_faces.iter().copied().collect();
         for &f in processed_faces.iter().chain(&new_faces) {
             add_unique(&mut imprinted_faces, &mut imprinted_face_set, f);
->>>>>>> nguyenhien
         }
 
         // ****    Face-Face Coinc:    ****
@@ -2420,21 +2339,10 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
         out.max_edge_gap = max2(out.max_edge_gap, gap);
         out.min_unstitched_edge_gap = min2(out.min_unstitched_edge_gap, min_unstitched);
         for &f in &surviving {
-<<<<<<< HEAD
-            add_unique(&mut imprinted_faces, f);
-        }
-        // Also remove deleted faces from that list.
-        for f in &deleted {
-            if let Some(i) = imprinted_faces.iter().position(|x| x == f) {
-                imprinted_faces.remove(i);
-            }
-        }
-=======
             add_unique(&mut imprinted_faces, &mut imprinted_face_set, f);
         }
         // Also remove deleted faces from that list.
         remove_first_occurrences(&mut imprinted_faces, &deleted);
->>>>>>> nguyenhien
         // Update mapping: if the deleted and surviving sizes differ, skip the loop
         // (upstream asserts).
         let num_deleted = if deleted.len() == surviving.len() {
@@ -2442,14 +2350,11 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
         } else {
             0
         };
-<<<<<<< HEAD
-=======
         let mut processed_face_set: BTreeSet<O> = if num_deleted > 0 {
             processed_faces.iter().copied().collect()
         } else {
             BTreeSet::new()
         };
->>>>>>> nguyenhien
         for (&del, &survivor) in deleted.iter().zip(&surviving).take(num_deleted) {
             if let Some(this_f) = other_mate_of_kind(&self.intersector, del, ClassObjectKind::Face)
             {
@@ -2459,11 +2364,7 @@ impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
                     .relate(k, brep, Some(survivor), Some(this_f))?;
             }
             // Also while we're here, add to ProcessedFace list.
-<<<<<<< HEAD
-            add_unique(&mut processed_faces, survivor);
-=======
             add_unique(&mut processed_faces, &mut processed_face_set, survivor);
->>>>>>> nguyenhien
         }
 
         // Done with combining topology. Fix up region nesting.
@@ -2901,8 +2802,6 @@ mod tests {
         .unwrap();
         assert_eq!(r, None);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn add_unique_and_remove_first_occurrences_preserve_exact_order() {
@@ -2924,5 +2823,4 @@ mod tests {
         assert_eq!(list, expected);
         assert_eq!(list, vec![4, 5, 2, 6]);
     }
->>>>>>> nguyenhien
 }

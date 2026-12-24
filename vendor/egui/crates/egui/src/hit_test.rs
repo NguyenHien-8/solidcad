@@ -2,11 +2,7 @@ use ahash::HashMap;
 
 use emath::TSTransform;
 
-<<<<<<< HEAD
-use crate::{LayerId, Pos2, Sense, WidgetRect, WidgetRects, emath, id::IdSet};
-=======
 use crate::{LayerId, Pos2, Sense, WidgetRect, WidgetRects, id::IdSet};
->>>>>>> nguyenhien
 
 /// Result of a hit-test against [`WidgetRects`].
 ///
@@ -447,11 +443,7 @@ mod tests {
 
     use emath::{Rect, pos2, vec2};
 
-<<<<<<< HEAD
-    use crate::{Id, Sense};
-=======
     use crate::Id;
->>>>>>> nguyenhien
 
     use super::*;
 

@@ -13,11 +13,7 @@
 use serde_json::json;
 use solidcraft_engine::doc::point_cloud::UNITS;
 
-<<<<<<< HEAD
-use crate::import_options::{Prompt, enqueue};
-=======
 use crate::import_options::{Picked, Prompt, answered, enqueue};
->>>>>>> nguyenhien
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, file_load, ui_kit};
 
@@ -38,11 +34,8 @@ pub struct Ask {
     pub tab: Option<u64>,
     /// More files chosen with the first. They take the same unit and the same origin tick.
     pub also: Vec<String>,
-<<<<<<< HEAD
-=======
     /// Their places in a pick of several files in File > Open, the first's and then `also`'s.
     pub picked: Option<Picked>,
->>>>>>> nguyenhien
 }
 
 /// Files that state no unit of their own and take one when imported.
@@ -59,14 +52,10 @@ pub fn ask(app: &mut SolveApp, path: &str, insert: bool) -> bool {
         return false;
     }
     let tab = insert.then(|| app.docs.active_tab());
-<<<<<<< HEAD
-    enqueue(app, Prompt::Mesh(Ask { path: path.into(), insert, choice: default_choice(), mesh: false, origin: false, tab, also: Vec::new() }));
-=======
     enqueue(
         app,
         Prompt::Mesh(Ask { path: path.into(), insert, choice: default_choice(), mesh: false, origin: false, tab, also: Vec::new(), picked: None }),
     );
->>>>>>> nguyenhien
     true
 }
 
@@ -78,9 +67,6 @@ pub fn ask_ply_as_mesh(app: &mut SolveApp, path: &str) -> bool {
         return false;
     }
     let tab = Some(app.docs.active_tab());
-<<<<<<< HEAD
-    enqueue(app, Prompt::Mesh(Ask { path: path.into(), insert: true, choice: default_choice(), mesh: true, origin: false, tab, also: Vec::new() }));
-=======
     enqueue(
         app,
         Prompt::Mesh(Ask {
@@ -94,7 +80,6 @@ pub fn ask_ply_as_mesh(app: &mut SolveApp, path: &str) -> bool {
             picked: None,
         }),
     );
->>>>>>> nguyenhien
     true
 }
 
@@ -123,9 +108,6 @@ fn ask_batch(app: &mut SolveApp, mut paths: Vec<String>) {
         return;
     }
     let tab = Some(app.docs.active_tab());
-<<<<<<< HEAD
-    enqueue(app, Prompt::Mesh(Ask { path: first, insert: true, choice: default_choice(), mesh, origin: false, tab, also: paths }));
-=======
     enqueue(app, Prompt::Mesh(Ask { path: first, insert: true, choice: default_choice(), mesh, origin: false, tab, also: paths, picked: None }));
 }
 
@@ -135,7 +117,6 @@ pub(crate) fn question(paths: Vec<String>, picked: Picked) -> Option<Ask> {
     let mut paths = paths.into_iter();
     let path = paths.next()?;
     Some(Ask { path, insert: false, choice: default_choice(), mesh: false, origin: false, tab: None, also: paths.collect(), picked: Some(picked) })
->>>>>>> nguyenhien
 }
 
 /// The unit chosen when the dialog opens: millimetres, the unit a file is read in without one.
@@ -170,15 +151,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     match action {
         ui_kit::Action::Ok => {
             app.mesh_units = None;
-<<<<<<< HEAD
-            for request in requests(&ask) {
-                let _ = file_load::begin_request(app, request);
-            }
-        }
-        ui_kit::Action::Cancel => app.mesh_units = None,
-        ui_kit::Action::None if closed => app.mesh_units = None,
-        _ => app.mesh_units = Some(ask),
-=======
             match &ask.picked {
                 Some(picked) => answered(app, picked, requests(&ask)),
                 None => {
@@ -195,7 +167,6 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                 answered(app, picked, Vec::new());
             }
         }
->>>>>>> nguyenhien
     }
     if app.mesh_units.is_none() && !app.import_options_waiting.is_empty() {
         ctx.request_repaint();
@@ -236,11 +207,7 @@ fn request_path(path: &str, insert: bool, mesh: bool, ask: &Ask) -> file_load::R
 fn requests(ask: &Ask) -> Vec<file_load::Request> {
     let mut out = vec![request(ask)];
     for path in &ask.also {
-<<<<<<< HEAD
-        out.push(request_path(path, true, solidcraft_engine::io::is_ply_path(path), ask));
-=======
         out.push(request_path(path, ask.insert, ask.insert && solidcraft_engine::io::is_ply_path(path), ask));
->>>>>>> nguyenhien
     }
     out
 }

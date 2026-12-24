@@ -1,13 +1,8 @@
 # Design configurations
 
 The configuration table stores named design variants. Add parameter, feature suppression,
-<<<<<<< HEAD
-physical material, body appearance, component appearance, and semantic face appearance columns
-with `config.configure` or `config.column`.
-=======
 occurrence suppression, physical material, body appearance, component appearance, and semantic
 face appearance columns with `config.configure` or `config.column`.
->>>>>>> nguyenhien
 The desktop Configuration Table's **Add Column** menu offers the same targets. Material and
 appearance cells have a **Library** picker; their text fields also accept exact saved values.
 
@@ -55,8 +50,6 @@ An invalid value leaves the table and undo history unchanged; accepted text keep
 Body style columns target body names. Assignments remain stored when a row suppresses the
 feature that produces that body, and become visible when it returns.
 
-<<<<<<< HEAD
-=======
 ## Suppress one occurrence
 
 An occurrence column leaves one placement of a component out of a configuration. The other
@@ -86,7 +79,6 @@ coordinates is that point where this occurrence shows the component. When a row 
 occurrence of the active component, world coordinates are taken at its first occurrence as the
 design has it, and what is made shows there once a row places it again.
 
->>>>>>> nguyenhien
 ## Link several configurations from one file
 
 `component.insert_design` accepts `configuration` as a row name or row id. Each linked

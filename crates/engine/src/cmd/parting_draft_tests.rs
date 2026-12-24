@@ -774,16 +774,11 @@ fn a_side_within_the_threshold_of_square_is_refused_with_what_to_do() {
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "solid.extrude", json!({"distance": 30, "direction": "symmetric", "name": "Block", "operation": "new"}));
     let e = s.execute("solid.parting_draft", &json!({"plane": "XY", "angle": 1.5})).expect_err("refused").to_string();
-<<<<<<< HEAD
-    assert!(
-        e.contains("within 0.01° of square") && e.contains("make them exactly along the pull where they're made") && !e.contains("undercut"),
-=======
     // #31696 reworded this refusal; it read "is within 0.01° of square to the pull, but not exactly"
     assert!(
         e.contains("almost, but not exactly, along the pull (within 0.01°)")
             && e.contains("make them exactly along the pull where they're made")
             && !e.contains("undercut"),
->>>>>>> nguyenhien
         "{e}"
     );
 }
@@ -831,8 +826,6 @@ fn enlarge_past_a_flush_tapered_wall_suggests_shrink() {
     run(&mut s, "solid.parting_draft", json!({"plane": "XY", "angle": 1.5, "method": "shrink"}));
 }
 
-<<<<<<< HEAD
-=======
 /// The same wall, held to its outcome: Enlarge is refused, never built, and the refusal names
 /// Shrink and the tapered wall; Shrink builds.
 #[test]
@@ -851,7 +844,6 @@ fn enlarge_past_a_flush_tapered_wall_is_refused_and_shrink_builds() {
     run(&mut s, "solid.parting_draft", json!({"plane": "XY", "angle": 1.5, "method": "shrink"}));
 }
 
->>>>>>> nguyenhien
 /// The radii of `body`'s cylinders, from the faces list.
 fn cylinder_radii(s: &mut Session, body: &str) -> Vec<f64> {
     let r = run(s, "model.faces", json!({"body": body}));
@@ -900,9 +892,6 @@ fn a_kept_round_tangent_to_a_drafted_wall_is_refused() {
     run(&mut s, "solid.fillet", json!({"edges": [[20, 15, 10]], "radius": 5, "name": "Corner"}));
     let at = [20.0 - 5.0 + 5.0 * std::f64::consts::FRAC_1_SQRT_2, 15.0 - 5.0 + 5.0 * std::f64::consts::FRAC_1_SQRT_2, 10.0];
     let e = s.execute("solid.parting_draft", &json!({"plane": "XY", "angle": 1.5, "exclude": [at]})).expect_err("refused").to_string();
-<<<<<<< HEAD
-    assert!(e.contains("kept undrafted but is tangent") && e.contains("Keep undrafted"), "{e}");
-=======
     // #31696 reworded this refusal; it read "is kept undrafted but is tangent to a drafted wall, so it can't stay as drawn",
     // with the advice "take them out of Keep undrafted, or keep the walls they touch too"
     assert!(
@@ -910,7 +899,6 @@ fn a_kept_round_tangent_to_a_drafted_wall_is_refused() {
             && e.contains("remove the listed face from Keep undrafted, or add the walls next to the listed face to Keep undrafted"),
         "{e}"
     );
->>>>>>> nguyenhien
 }
 
 /// A Keep undrafted pick on no face of the body is refused.
@@ -1017,8 +1005,6 @@ fn a_tiny_angle_never_reads_upright_walls_as_already_drafted() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The same tiny angle, held to its outcome: the draft builds, and the block's four upright
 /// sides are listed as drafted, none as already having the draft.
 #[test]
@@ -1029,7 +1015,6 @@ fn a_tiny_angle_drafts_upright_walls() {
     assert_eq!(listed(&r, "drafted").len(), 4, "{r}");
 }
 
->>>>>>> nguyenhien
 /// Split body's two sides are pieces of the body: they take its material, as Split Body's do.
 #[test]
 fn split_sides_take_the_body_s_material() {

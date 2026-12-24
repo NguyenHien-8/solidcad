@@ -19,22 +19,15 @@
 //! closure that deleted no topology and left the vertex with two common edges, instead of
 //! starting a new pass, so the ten passes are not a limit of ten gaps.
 //! Not upstream (#17118): in a union, difference or intersection, a face found coincident at a
-<<<<<<< HEAD
-//! common edge with a face of the other body on a surface of another analytic kind, when the
-=======
 //! common edge with a face of the other body on a surface of another kind, when the
->>>>>>> nguyenhien
 //! pair is not made (the partner already classified, or `FixFoundFaceCoincidence` pairing
 //! nothing), is classified once every common edge has been visited, as a copy of that part of
 //! its partner (`resolve_tangent_patches`), instead of being left to a ray. Not upstream
 //! (#21931): with no copy kept, such a face stays beside a kept partner, and one of the other
 //! body that stays is made in its partner's region on the side the operation keeps the other
 //! body's faces (`kept_patch_region`).
-<<<<<<< HEAD
-=======
 //! Not upstream (#25632): a spline patch against a plane uses its restricted net
 //! certificate in the same tangent-patch classification as a cone against a plane.
->>>>>>> nguyenhien
 //! Not upstream (#23570): with the intersection loop left open, a face with a point on the other
 //! side of the other operand's boundary, found where its radial sector decided at a common edge
 //! gives it the other class than its flood set's, refuses the boolean at the end of the merge
@@ -62,12 +55,8 @@
 //! its void flags follow the nesting): upstream's union that seals a void left the
 //! void's shell first and failed `SmBrep::AssertValid` test 12 (the fork's fix,
 //! tangency-labs/smlib `abastran/void-shell-check`; WR-265,
-<<<<<<< HEAD
-//! `WR-265`). Own design
-=======
 //! `WR-265`), while regions that are untouched or come from an internal solid-solid
 //! partition on either operand keep step 7's void flags (#33520). Own design
->>>>>>> nguyenhien
 //! (WR-619): a union whose step 6 deletes a face between the infinite region and a solid
 //! region, and after which that solid's side (the uses of its faces that stay) no longer lies
 //! in a solid region (the solid merged into the outside), is refused with `SM_ERR` (the face
@@ -78,11 +67,7 @@
 //! within the intersection tolerance (`crate::boolean::wall_strips`), takes the class of the
 //! material just inside that wall (`strip_region`), at a common edge before the radial sector
 //! and among the remaining faces before the edge points (docs/booleans.md §6). So does the band
-<<<<<<< HEAD
-//! between the two circles a cone and a ball centred on its axis cross in (#29896).
-=======
 //! between the two circles two coaxial surfaces of revolution cross in (#29896, #34750).
->>>>>>> nguyenhien
 //! Own design, not upstream: in step 6 a region that a deleted face joins to another, neither
 //! with merge data (no face of the other body was copied into them, as when a union fills a
 //! void exactly), takes the class a deleted face has on both sides ([`deleted_face_sides`]);
@@ -151,13 +136,10 @@ pub struct ManifoldState {
     pub primary_marks: Marks,
     /// Traversal marks of the other operand.
     pub other_marks: Marks,
-<<<<<<< HEAD
-=======
     /// The caller can refute an empty result using the original operands.
     pub(crate) diagnose_empty: bool,
     /// Evidence saved before deleting the faces of a possibly empty result.
     pub(crate) empty_crossing: Option<BooleanFailure>,
->>>>>>> nguyenhien
 }
 
 impl Default for ManifoldState {
@@ -174,11 +156,8 @@ impl Default for ManifoldState {
             other_components: Vec::new(),
             primary_marks: Marks::default(),
             other_marks: Marks::default(),
-<<<<<<< HEAD
-=======
             diagnose_empty: false,
             empty_crossing: None,
->>>>>>> nguyenhien
         }
     }
 }
@@ -607,22 +586,6 @@ fn other_keep_void(operation: BooleanOperation) -> Option<bool> {
     }
 }
 
-<<<<<<< HEAD
-/// Whether the surfaces of the two faces are of different analytic kinds
-/// ([`crate::surface::surface::Surface::is_other_analytic_kind`]): such faces coincide
-/// only over a patch on which they stay within the tolerance.
-fn surfaces_of_other_kinds(primary: &Brep, pf: FaceId, other: &Brep, of: FaceId) -> Result<bool> {
-    fn surface(b: &Brep, f: FaceId) -> Result<&crate::surface::surface::Surface> {
-        b.face(f)?
-            .surface
-            .as_ref()
-            .ok_or_else(|| SolidError::boolean(OP, BooleanFailure::FaceWithoutSurface))
-    }
-    Ok(surface(primary, pf)?.is_other_analytic_kind(surface(other, of)?))
-}
-
-=======
->>>>>>> nguyenhien
 /// Not upstream (#17118, #21931): classifies each tangent patch still unclassified once every
 /// common edge has been visited. A face on a surface of another kind than the face it coincides
 /// with lies on it only over a tangent patch within the tolerance, so within the tolerance it is
@@ -639,8 +602,6 @@ fn surfaces_of_other_kinds(primary: &Brep, pf: FaceId, other: &Brep, of: FaceId)
 /// classified by a later patch is visited again, so the order of the list does not matter; a
 /// patch whose partner is still unclassified when a pass classifies nothing more is left to the
 /// ray, as before.
-<<<<<<< HEAD
-=======
 /// Side membership sets mirroring [`Faces`]'s keep/delete lists during
 /// [`resolve_tangent_patches`] so partner classification lookups stay O(log F) while keeping
 /// the underlying `Vec`s in bit-for-bit identical order.
@@ -659,21 +620,12 @@ enum PatchStep {
     Waiting((bool, FaceId)),
 }
 
->>>>>>> nguyenhien
 fn resolve_tangent_patches(
     kernels: &BooleanKernels<'_>,
     state: &mut ManifoldState,
     faces: &mut Faces,
     marks: (MarkType, MarkType),
 ) {
-<<<<<<< HEAD
-    let mut pending = std::mem::take(&mut faces.tangent_patches);
-    loop {
-        let count = pending.len();
-        pending.retain(|&patch| !resolve_tangent_patch(kernels, state, faces, marks, patch));
-        if pending.len() == count {
-            break;
-=======
     let patches = std::mem::take(&mut faces.tangent_patches);
     if patches.is_empty() {
         return;
@@ -723,32 +675,20 @@ fn resolve_tangent_patches(
                     }
                 }
             }
->>>>>>> nguyenhien
         }
     }
 }
 
-<<<<<<< HEAD
-/// One patch of [`resolve_tangent_patches`]: whether it is settled (classified, or never to be
-/// classified here); `false` while its partner is unclassified.
-=======
 /// One patch of [`resolve_tangent_patches`]: classifies its source face if its partner is
 /// already classified, or returns the partner key it is waiting on.
->>>>>>> nguyenhien
 fn resolve_tangent_patch(
     kernels: &BooleanKernels<'_>,
     state: &mut ManifoldState,
     faces: &mut Faces,
-<<<<<<< HEAD
-    marks: (MarkType, MarkType),
-    patch: TangentPatch,
-) -> bool {
-=======
     sets: &mut FaceClassSets,
     marks: (MarkType, MarkType),
     patch: TangentPatch,
 ) -> PatchStep {
->>>>>>> nguyenhien
     let TangentPatch {
         reverse,
         pf,
@@ -756,41 +696,21 @@ fn resolve_tangent_patch(
         keep,
     } = patch;
     let Some(keep_copy) = keep else {
-<<<<<<< HEAD
-        return true;
-=======
         return PatchStep::Settled(None);
->>>>>>> nguyenhien
     };
     let (source_marked, partner_kept, partner_deleted) = if reverse {
         (
             state
                 .other_marks
                 .is_marked(kernels.other(), Entity::Face(of), marks.1),
-<<<<<<< HEAD
-            faces.keep.contains(&pf),
-            faces.delete.contains(&pf),
-=======
             sets.keep.contains(&pf),
             sets.delete.contains(&pf),
->>>>>>> nguyenhien
         )
     } else {
         (
             state
                 .primary_marks
                 .is_marked(kernels.primary, Entity::Face(pf), marks.0),
-<<<<<<< HEAD
-            faces.other_keep.contains(&of),
-            faces.other_delete.contains(&of),
-        )
-    };
-    if source_marked {
-        return true;
-    }
-    if !partner_kept && !partner_deleted {
-        return false;
-=======
             sets.other_keep.contains(&of),
             sets.other_delete.contains(&of),
         )
@@ -801,7 +721,6 @@ fn resolve_tangent_patch(
     if !partner_kept && !partner_deleted {
         let partner = if reverse { pf } else { of };
         return PatchStep::Waiting((reverse, partner));
->>>>>>> nguyenhien
     }
     let keep_source = keep_copy != partner_kept;
     if reverse {
@@ -811,31 +730,18 @@ fn resolve_tangent_patch(
         if keep_source {
             faces.kept_patches.push((of, pf));
             faces.other_keep.push(of);
-<<<<<<< HEAD
-        } else {
-            faces.other_delete.push(of);
-        }
-=======
             sets.other_keep.insert(of);
         } else {
             faces.other_delete.push(of);
             sets.other_delete.insert(of);
         }
         PatchStep::Settled(Some((true, of)))
->>>>>>> nguyenhien
     } else {
         state
             .primary_marks
             .mark(kernels.primary, Entity::Face(pf), marks.0);
         if keep_source {
             faces.keep.push(pf);
-<<<<<<< HEAD
-        } else {
-            faces.delete.push(pf);
-        }
-    }
-    true
-=======
             sets.keep.insert(pf);
         } else {
             faces.delete.push(pf);
@@ -843,7 +749,6 @@ fn resolve_tangent_patch(
         }
         PatchStep::Settled(Some((false, pf)))
     }
->>>>>>> nguyenhien
 }
 
 /// Not upstream (#21931): the region a face `f` of the other body is made in when
@@ -877,16 +782,10 @@ fn kept_patch_region(
     })
 }
 
-<<<<<<< HEAD
-/// Not upstream (#17118): a bound on how far any point of `f` lies from the plane of
-/// `partner_face`, proved rather than sampled, for a face on a cylinder or cone; `None` for any
-/// other pair of kinds, or where the bound below does not apply.
-=======
 /// Not upstream (#17118, #25632): a bound on how far any point of `f` lies from
 /// the plane of `partner_face`, for a cylinder, cone, spline patch or revolution. A spline uses
 /// its certified net restricted to its trimmed UV domain; `None` when no bound
 /// is known. The cone bound below is proved from its boundary.
->>>>>>> nguyenhien
 ///
 /// Every point of the cone is `O + h A + R(h) (cos t E1 + sin t E2)` with `R(h) = r + h tan(a)`,
 /// and the plane's signed distance `n . (X - P)` there is `C + D h + R(h) S(t)` with `S` a
@@ -901,11 +800,7 @@ fn kept_patch_region(
 /// with one loop that does not wind round the axis is the region inside that loop, so it lies in
 /// the box of its boundary. The box is widened by the face's edge tolerances, since the edges
 /// lie only within those of the cone.
-<<<<<<< HEAD
-fn cone_face_gap_to_plane(
-=======
 fn face_gap_to_plane(
->>>>>>> nguyenhien
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -921,20 +816,6 @@ fn face_gap_to_plane(
             .and_then(AnalyticSupport::of)
             .map(|support| support.implicit()))
     };
-<<<<<<< HEAD
-    let (
-        Some(Implicit::Cone {
-            origin,
-            axis,
-            radius,
-            tan_angle,
-        }),
-        Some(Implicit::Plane {
-            origin: plane_origin,
-            normal,
-        }),
-    ) = (implicit(b, f)?, implicit(partner, partner_face)?)
-=======
     let Some(Implicit::Plane {
         origin: plane_origin,
         normal,
@@ -967,7 +848,6 @@ fn face_gap_to_plane(
         radius,
         tan_angle,
     }) = implicit(b, f)?
->>>>>>> nguyenhien
     else {
         return Ok(None);
     };
@@ -1021,9 +901,6 @@ fn face_gap_to_plane(
     ))
 }
 
-<<<<<<< HEAD
-/// The bound of [`cone_face_gap_to_plane`] for a face whose boundary lies in the convex hull of
-=======
 /// A spline or revolution face's distance to a plane over its whole UV rectangle.
 /// A revolution's rational net is exact, so its restricted positive-weight hull
 /// encloses the swept profile, including angular extrema between trim edges. The
@@ -1058,7 +935,6 @@ fn spline_patch_gap_to_plane(
 }
 
 /// The bound of [`face_gap_to_plane`] for a face whose boundary lies in the convex hull of
->>>>>>> nguyenhien
 /// `points`, within `widen` of the cone `(O, A, r, tan(a))`, against the plane `(P, n)`.
 ///
 /// Rounding, with `g(m)` the bound `m u / (1 - m u)` on `m` roundings (`u` the unit roundoff)
@@ -1216,17 +1092,10 @@ fn face_boundary_points(k: &Kernel, b: &Brep, f: FaceId) -> Result<Vec<Vec3>> {
     Ok(points)
 }
 
-<<<<<<< HEAD
-/// Not upstream (#17118): whether the source face of a tangent patch (`of` when `reverse`, `pf`
-/// otherwise) is a copy of part of its partner face: it lies within the tolerance of the
-/// partner's surface everywhere, which is proved only for a face on a cylinder or cone against
-/// a plane ([`cone_face_gap_to_plane`]), and its boundary lies within the partner face's trimmed
-=======
 /// Not upstream (#17118, #25632): whether the source face of a tangent patch (`of` when `reverse`, `pf`
 /// otherwise) is a copy of part of its partner face: it lies within the tolerance of the
 /// partner's surface everywhere, proved for a cylinder, cone, B-spline patch or revolution against
 /// a plane ([`face_gap_to_plane`]), and its boundary lies within the partner face's trimmed
->>>>>>> nguyenhien
 /// extent ([`points_in_face`]). Any other face is left to the ray.
 fn within_partner(
     kernels: &BooleanKernels<'_>,
@@ -1242,12 +1111,6 @@ fn within_partner(
         (&*kernels.primary, primary, pf, kernels.other(), other, of)
     };
     let tol = face::tolerance(sb, sf)?.max(face::tolerance(pb, ppf)?);
-<<<<<<< HEAD
-    if !cone_face_gap_to_plane(sk, sb, sf, pb, ppf)?.is_some_and(|g| g <= tol) {
-        return Ok(false);
-    }
-    points_in_face(pk, pb, ppf, &face_boundary_points(sk, sb, sf)?, tol)
-=======
     if !face_gap_to_plane(sk, sb, sf, pb, ppf)?.is_some_and(|g| g <= tol) {
         return Ok(false);
     }
@@ -1255,7 +1118,6 @@ fn within_partner(
         return Ok(false);
     };
     Ok(ignored(points_in_face(pk, pb, ppf, &points, tol))? == Some(true))
->>>>>>> nguyenhien
 }
 
 fn region_pair(b: &Brep, fu: FaceuseId) -> Result<(RegionId, RegionId)> {
@@ -1809,14 +1671,10 @@ fn classify_edge_faces(
             "an edge use that is not a shell edge use has no face, though only shell edge \
              uses lie outside a face",
         )?;
-<<<<<<< HEAD
-        if source_marks.is_marked(source_k, Entity::Face(source_face), mark) {
-=======
         let source_marked = source_marks.is_marked(source_k, Entity::Face(source_face), mark);
         if source_marked
             && (operation != BooleanOperation::Difference || state.intersection_loop_closed)
         {
->>>>>>> nguyenhien
             continue;
         }
         // Not upstream (#18235): a strip of a wall crossing a parallel wall of the other
@@ -1843,12 +1701,9 @@ fn classify_edge_faces(
             )?
         };
         if let Some(r) = strip {
-<<<<<<< HEAD
-=======
             if source_marked {
                 continue;
             }
->>>>>>> nguyenhien
             let (source, source_marks, source_k, opposite) = if reverse {
                 (&*other, &mut state.other_marks, kernels.other(), &*primary)
             } else {
@@ -1911,10 +1766,6 @@ fn classify_edge_faces(
             ))?
         };
         let Some(sector) = sector else {
-<<<<<<< HEAD
-            continue;
-        };
-=======
             // A missing sector alone does not prove that a union or a closed cut
             // is invalid. Only an open difference needs this early cut refusal.
             if operation != BooleanOperation::Difference || state.intersection_loop_closed {
@@ -1974,7 +1825,6 @@ fn classify_edge_faces(
         if source_marked {
             continue;
         }
->>>>>>> nguyenhien
         if let Some(found) = sector.coincident_faceuse {
             let source_fu = linked(
                 eu::faceuse(if reverse { other } else { primary }, edgeuse)?,
@@ -2054,12 +1904,7 @@ fn classify_edge_faces(
                 BooleanOperation::Union
                     | BooleanOperation::Difference
                     | BooleanOperation::Intersection
-<<<<<<< HEAD
-            ) && surfaces_of_other_kinds(primary, pf, other, of)?
-                && within_partner(kernels, primary, pf, other, of, reverse)?;
-=======
             ) && within_partner(kernels, primary, pf, other, of, reverse)?;
->>>>>>> nguyenhien
             let keep = coincident_keep(operation, same_side, non_solid, None);
             if if reverse {
                 state
@@ -2562,13 +2407,8 @@ fn witness(
 /// it crosses by a hair past the contact tolerance, its distance from that wall proved within
 /// the tolerance ([`strip_witness`], docs/booleans.md §6), the region of `opposite` it lies in:
 /// the region of the point just inside that wall, classified with the boundary solve. `None`
-<<<<<<< HEAD
-/// where `f` is no such strip, or the point finds no region. A band between the two circles a
-/// cone and a ball centred on its axis cross in is read the same way (#29896).
-=======
 /// where `f` is no such strip, or the point finds no region. A band between the two circles two
 /// coaxial surfaces of revolution cross in is read the same way (#29896, #34750).
->>>>>>> nguyenhien
 ///
 /// # Errors
 ///
@@ -2601,8 +2441,6 @@ fn strip_region(
     })
 }
 
-<<<<<<< HEAD
-=======
 /// Whether `s` is a plane, a cone or cylinder, a sphere or a torus: a surface whose distance from
 /// another such is smooth and of low order ([`on_boundary_pair_deleted`]).
 fn analytic_surface(s: &crate::surface::surface::Surface) -> bool {
@@ -3000,7 +2838,6 @@ fn on_boundary_pair_deleted(
     Ok(true)
 }
 
->>>>>>> nguyenhien
 fn classify_remaining(
     kernels: &BooleanKernels<'_>,
     primary: &mut Brep,
@@ -3009,14 +2846,9 @@ fn classify_remaining(
     operation: BooleanOperation,
     marks: (MarkType, MarkType),
     faces: &mut Faces,
-<<<<<<< HEAD
-) -> Result<()> {
-    for reverse in [false, true] {
-=======
 ) -> Result<[Vec<FaceId>; 2]> {
     let mut candidates: [Vec<FaceId>; 2] = Default::default();
     for (pending, reverse) in candidates.iter_mut().zip([false, true]) {
->>>>>>> nguyenhien
         let (source, opposite, source_marks, source_k, opposite_k, mark) = if reverse {
             (
                 &*other,
@@ -3039,9 +2871,6 @@ fn classify_remaining(
         // The pass only reads `opposite`, so one query (and its cache) serves every face;
         // its geometry owners named by `opposite`'s naming scheme and proven owners.
         let query = BrepQuery::of_brep(opposite);
-<<<<<<< HEAD
-        for f in bp::faces(source, None)? {
-=======
         // Capture eligibility before this pass floods its traversal marks. A marked
         // face without a list entry can be intentional (e.g. an offset merge),
         // whereas an unmarked component is this pass's responsibility.
@@ -3051,7 +2880,6 @@ fn classify_remaining(
             }
         }
         for &f in pending.iter() {
->>>>>>> nguyenhien
             if source_marks.is_marked(source_k, Entity::Face(f), mark) {
                 continue;
             }
@@ -3132,9 +2960,6 @@ fn classify_remaining(
                     break;
                 }
             }
-<<<<<<< HEAD
-            let Some(region) = region else {
-=======
             // Not upstream: a face whose every edge point lies on `opposite`'s boundary, and
             // which leaves its edges tangent to a face of `opposite` (`touches_tangentially`),
             // takes the region its inside lies in (`p1::face_inside_region`).
@@ -3166,7 +2991,6 @@ fn classify_remaining(
                         faces.delete.extend(collected);
                     }
                 }
->>>>>>> nguyenhien
                 continue;
             };
             if reverse {
@@ -3195,11 +3019,6 @@ fn classify_remaining(
             }
         }
     }
-<<<<<<< HEAD
-    Ok(())
-}
-
-=======
     Ok(candidates)
 }
 
@@ -3389,7 +3208,6 @@ fn interior_face_sides(
     Ok((region_pair(b, fu)?, normal))
 }
 
->>>>>>> nguyenhien
 fn unique<T: Copy + Ord>(values: &mut Vec<T>) {
     // SmTArray::RemoveDuplicates retains the LAST occurrence of each entry.
     // Reverse/retain/reverse preserves precisely that order without pointer sort.
@@ -4106,8 +3924,6 @@ fn put_outer_shells_first(
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Regions of `b` that share a face with another distinct solid region of `b` (an internal
 /// solid-solid partition, #33520): alternating nesting parity is wrong for those regions.
 fn adjacent_solid_regions(
@@ -4129,7 +3945,6 @@ fn adjacent_solid_regions(
     Ok(keys)
 }
 
->>>>>>> nguyenhien
 fn find_and_set_infinite(
     kernels: &mut BooleanKernels<'_>,
     primary: &mut Brep,
@@ -4260,20 +4075,14 @@ fn editing_stages(
     operation: BooleanOperation,
     lock: &MarkLock,
     faces: &mut Faces,
-<<<<<<< HEAD
-=======
     orig_slots: [u32; 2],
->>>>>>> nguyenhien
 ) -> Result<bool> {
     // Mixed solid/sheet booleans deliberately retain lower-dimensional faces.
     // Record the operand contract before selection and deletion change topology.
     let solid_operands = crate::topology::brep::p2::is_manifold_solid(primary)?
         && crate::topology::brep::p2::is_manifold_solid(other)?;
-<<<<<<< HEAD
-=======
     let primary_adjacent_solids = adjacent_solid_regions(primary, false, intersector)?;
     let other_adjacent_solids = adjacent_solid_regions(other, true, intersector)?;
->>>>>>> nguyenhien
     let marks = (lock.mark_type1(), lock.mark_type2());
     let mut settled = false;
     for _ in 0..10 {
@@ -4375,14 +4184,10 @@ fn editing_stages(
         open_loop_evidence(kernels, primary, other, state, operation, faces)?
     };
     resolve_tangent_patches(kernels, state, faces, marks);
-<<<<<<< HEAD
-    classify_remaining(kernels, primary, other, state, operation, marks, faces)?;
-=======
     let candidates = classify_remaining(kernels, primary, other, state, operation, marks, faces)?;
     if solid_operands && manifold && !options.cookie_cutter && !options.imprint_and_classify_faces {
         decide_live_faces(kernels, primary, other, operation, faces, &candidates)?;
     }
->>>>>>> nguyenhien
     if operation != BooleanOperation::ExtractSeparate {
         repair_lists(primary, other, operation, faces)?;
     }
@@ -4390,8 +4195,6 @@ fn editing_stages(
         label_classification(state, intersector, faces, attributes)?;
         return Ok(true);
     }
-<<<<<<< HEAD
-=======
     // A difference has no union-leak refusal to give priority to. Once a
     // classified face has a proved witness across the open cut, copying the
     // other faces cannot repair it: it can only try to insert inconsistent
@@ -4409,7 +4212,6 @@ fn editing_stages(
             ));
         }
     }
->>>>>>> nguyenhien
     let mut keep_wires = Vec::new();
     if !options.cookie_cutter && operation != BooleanOperation::PartialMerge {
         intersector.process_wires(
@@ -4424,8 +4226,6 @@ fn editing_stages(
             &mut keep_wires,
         )?;
     }
-<<<<<<< HEAD
-=======
     // Keep diagnostic evidence for the existing refusal, while the faces are still present.
     // The remaining merge can still refuse for another reason or produce a valid result.
     let crossing = if open_loop.is_some()
@@ -4447,7 +4247,6 @@ fn editing_stages(
     } else {
         None
     };
->>>>>>> nguyenhien
     if !options.cookie_cutter && operation != BooleanOperation::ExtractSeparate {
         if matches!(
             operation,
@@ -4523,9 +4322,6 @@ fn editing_stages(
             None,
         )?;
     }
-<<<<<<< HEAD
-    put_outer_shells_first(kernels, primary, operation)?;
-=======
     // Not upstream (tangency-labs/solidcraft#33520): the nesting pass below sets void flags
     // by alternating parity from the infinite region, which flips inner solid regions of a
     // multi-region operand (two adjacent solid regions sharing a face) into voids. Preserve
@@ -4562,7 +4358,6 @@ fn editing_stages(
     for (r, flag) in preserved {
         primary.region_mut(r)?.set_is_void(flag);
     }
->>>>>>> nguyenhien
     intersector.propagate_regions(kernels, primary, other, attributes, operation)?;
     // #2963: remove only an extraneous cone sheet in an otherwise solid result.
     // Region flags alone are provisional during extrusion and cannot prove this.
@@ -4605,12 +4400,9 @@ fn editing_stages(
         }
     }
     if let Some(conflict) = open_loop {
-<<<<<<< HEAD
-=======
         if let Some(crossing) = crossing {
             return Err(SolidError::boolean(OP, crossing));
         }
->>>>>>> nguyenhien
         return Err(SolidError::boolean(
             OP,
             BooleanFailure::LoopLeftOpenAcrossCut {
@@ -4621,10 +4413,7 @@ fn editing_stages(
             },
         ));
     }
-<<<<<<< HEAD
-=======
     state.empty_crossing = crossing.filter(|_| primary.face_list().is_empty());
->>>>>>> nguyenhien
     Ok(false)
 }
 
@@ -4686,10 +4475,7 @@ fn manifold_boolean_transformed(
 ) -> Result<bool> {
     let a = operand(primary)?;
     let b = operand(other)?;
-<<<<<<< HEAD
-=======
     state.empty_crossing = None;
->>>>>>> nguyenhien
     kernels.primary.check_cancelled(OP)?;
     if let Some(other_kernel) = kernels.other.as_deref() {
         other_kernel.check_cancelled(OP)?;
@@ -4717,22 +4503,14 @@ fn manifold_boolean_transformed(
     // This outer scope matches sTempXfm's lifetime: every Result exit from the
     // complete operation (including imprint, extraction and deletion) first
     // leaves its mark/edit scopes, then restores only surviving operands.
-<<<<<<< HEAD
-    let mut environment = (kernels, intersector, attributes, kept);
-    transform.run(
-=======
     let shift_scale = transform.shift_scale();
     let inverse_shift = transform.inverse_placement();
     let mut environment = (kernels, intersector, attributes, kept);
     let outcome = transform.run(
->>>>>>> nguyenhien
         primary,
         other,
         &mut environment,
         |(kernels, intersector, attributes, _), primary, other| {
-<<<<<<< HEAD
-            manifold_boolean_translated(
-=======
             let prev_primary = kernels
                 .primary
                 .caches
@@ -4743,7 +4521,6 @@ fn manifold_boolean_transformed(
                 .as_deref()
                 .map(|k| k.caches.origin_shift_scale.replace(shift_scale));
             let out = manifold_boolean_translated(
->>>>>>> nguyenhien
                 kernels,
                 primary,
                 other,
@@ -4754,16 +4531,12 @@ fn manifold_boolean_transformed(
                 manifold,
                 operation,
                 caller_lock,
-<<<<<<< HEAD
-            )
-=======
             );
             kernels.primary.caches.origin_shift_scale.set(prev_primary);
             if let (Some(k), Some(prev)) = (kernels.other.as_deref(), prev_other) {
                 k.caches.origin_shift_scale.set(prev);
             }
             out
->>>>>>> nguyenhien
         },
         |(kernels, intersector, attributes, kept), brep, is_other, xfm, scale, scale_tol| {
             shift_operand(
@@ -4778,9 +4551,6 @@ fn manifold_boolean_transformed(
                 scale_tol,
             )
         },
-<<<<<<< HEAD
-    )
-=======
     );
     if let Some(crossing) = state.empty_crossing.as_mut() {
         untransform_crossing(crossing, inverse_shift.as_ref());
@@ -4978,7 +4748,6 @@ fn probe_operands_self_intersection(
         }
     }
     Ok(None)
->>>>>>> nguyenhien
 }
 
 /// One move of the temporary scope's operand `brep` (`is_other`): the shift, `Transform(sXfm)`
@@ -5049,13 +4818,10 @@ fn manifold_boolean_translated(
     kernels.doing_boolean(true);
     let edit_a = a.editing_enabled();
     let edit_b = b.editing_enabled();
-<<<<<<< HEAD
-=======
     let orig_slots = [
         u32::try_from(a.faces().slot_count()).unwrap_or(u32::MAX),
         u32::try_from(b.faces().slot_count()).unwrap_or(u32::MAX),
     ];
->>>>>>> nguyenhien
     a.set_editing_enabled(true);
     b.set_editing_enabled(true);
     let mut local_lock = MarkLock::unbound();
@@ -5096,10 +4862,7 @@ fn manifold_boolean_translated(
         operation,
         lock,
         &mut faces,
-<<<<<<< HEAD
-=======
         orig_slots,
->>>>>>> nguyenhien
     );
     if matches!(result, Ok(true)) {
         // Clear() disables restoring the other's editing flag. Deletion and
@@ -5263,8 +5026,6 @@ mod tests {
     use super::*;
 
     #[test]
-<<<<<<< HEAD
-=======
     fn boolean_live_faces_receive_decisions_on_both_operands() {
         use crate::primitive::api_primitives::create_box;
         let mut k = Kernel::default();
@@ -5362,7 +5123,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn paired_mark_contexts_survive_a_failing_action() {
         {
             let mut first = Kernel::default();
@@ -5498,8 +5258,6 @@ mod tests {
         assert_eq!(cone_box_gap(cylinder, tangent, &wide, 0.0), None);
     }
 
-<<<<<<< HEAD
-=======
     /// The interior of a cubic with both ends on a plane need not lie on it. A
     /// patch's certificate must enclose that bow, and must restrict the net to the
     /// face's UV domain rather than bounding the whole parent surface.
@@ -5607,7 +5365,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// #17118: a face counts as a copy of part of its partner only when its boundary lies within
     /// the partner face's edges, not only on its plane. The partner here is the top face of a
     /// 10 mm cube; a strip whose points run 2 mm past its edge, still on its plane, is refused.
@@ -5748,8 +5505,6 @@ mod tests {
             .unwrap();
     }
 
-<<<<<<< HEAD
-=======
     /// Reverse-order dependency chain and mixed forward/backward wakes match pass-by-pass
     /// fixed-point order while resolving in O((P + F) log(P + F)) time (#35730).
     #[test]
@@ -5841,7 +5596,6 @@ mod tests {
             .unwrap();
     }
 
->>>>>>> nguyenhien
     #[test]
     fn slice_keeps_a_coincident_pair_on_the_sheet_same_side_only() {
         // issue #528: against a sheet (void on both sides) a coincident pair is either

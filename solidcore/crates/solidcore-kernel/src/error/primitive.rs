@@ -187,12 +187,9 @@ pub enum PrimitiveFailure {
     /// other faces, so the faces rebuilt on it would carry edges far off their surface
     /// (not upstream: WR-536's fix refuses these, where upstream builds them).
     PlaneCannotCover,
-<<<<<<< HEAD
-=======
     /// A point body's coordinate is not finite (#30918). [`ErrorKind::InvalidInput`],
     /// status `SM_ERR_INVALID_INPUT`.
     PointNotFinite,
->>>>>>> nguyenhien
     /// A side of the polygon could not be made from its two corners (the line's error is
     /// the cause, and decides defect or refusal). Class `failed`, status `SM_ERR`.
     PolygonSideNotMade,
@@ -312,8 +309,6 @@ pub enum PrimitiveFailure {
     /// no result, or the tree names a B-rep twice. Class `failed`, status
     /// `SM_ERR_NULL_POINTER`.
     TreeLeftNoBrep,
-<<<<<<< HEAD
-=======
     /// A wire curve's start or end point is not finite (#30918). [`ErrorKind::InvalidInput`],
     /// status `SM_ERR_INVALID_INPUT`.
     WireCurveEndpointNotFinite,
@@ -330,7 +325,6 @@ pub enum PrimitiveFailure {
     /// A wire body's curves do not meet end-to-start within the B-rep's tolerance (#30918).
     /// [`ErrorKind::InvalidInput`], status `SM_ERR_INVALID_INPUT`.
     WireNotConnected,
->>>>>>> nguyenhien
 }
 
 /// Why the caller's curve cannot be revolved about the axis into one analytic face
@@ -449,10 +443,6 @@ impl PrimitiveFailure {
             | Self::PlanarDifferenceEmpty
             | Self::SphereEdgeNotDropped { .. }
             | Self::TreeLeftNoBrep => SM_ERR_NULL_POINTER,
-<<<<<<< HEAD
-            Self::HelixDeviates { .. } => SM_ERR_NOT_WITHIN_TOLERANCE,
-            Self::PlaneCannotCover => SM_ERR_INVALID_INPUT,
-=======
             Self::HelixDeviates { .. } | Self::WireCurveLengthNotProved => {
                 SM_ERR_NOT_WITHIN_TOLERANCE
             }
@@ -462,7 +452,6 @@ impl PrimitiveFailure {
             | Self::WireCurveTooShort
             | Self::WireHasNoCurves
             | Self::WireNotConnected => SM_ERR_INVALID_INPUT,
->>>>>>> nguyenhien
         }
     }
 
@@ -494,10 +483,7 @@ impl PrimitiveFailure {
             | Self::OffsetMapIndexOutOfRange { .. }
             | Self::OffsetMapMissing
             | Self::PlaneCannotCover
-<<<<<<< HEAD
-=======
             | Self::PointNotFinite
->>>>>>> nguyenhien
             | Self::ProfileFrameDegenerate
             | Self::ProfileMakesSeveralFaces { .. }
             | Self::ProfileNotOneComposite { .. }
@@ -508,10 +494,6 @@ impl PrimitiveFailure {
             | Self::SectionNotFinite
             | Self::SweepAngleTooSmall { .. }
             | Self::TooFewProfiles { .. }
-<<<<<<< HEAD
-            | Self::TreeLeavesMoreBreps { .. } => ErrorKind::InvalidInput,
-            Self::Defect { .. } => ErrorKind::StageFailed,
-=======
             | Self::TreeLeavesMoreBreps { .. }
             | Self::MergeOperandMissing { .. }
             | Self::WireCurveEndpointNotFinite
@@ -519,7 +501,6 @@ impl PrimitiveFailure {
             | Self::WireHasNoCurves
             | Self::WireNotConnected => ErrorKind::InvalidInput,
             Self::Defect { .. } | Self::MergeGaveNoBrep => ErrorKind::StageFailed,
->>>>>>> nguyenhien
             Self::AxisInsideFace
             | Self::CircleNotMade
             | Self::ClosestPointNotFound
@@ -527,11 +508,6 @@ impl PrimitiveFailure {
             | Self::CylinderDomainNotSet
             | Self::Failed(_)
             | Self::HelixNotEvaluated
-<<<<<<< HEAD
-            | Self::MergeGaveNoBrep
-            | Self::MergeOperandMissing { .. }
-=======
->>>>>>> nguyenhien
             | Self::OffsetFacesMissing
             | Self::OffsetMakesNoCurves
             | Self::PolygonSideNotMade
@@ -544,13 +520,9 @@ impl PrimitiveFailure {
             | Self::SweptFaceNotMade
             | Self::SweptSurfaceNotMade
             | Self::TreeLeftNoBrep => ErrorKind::Failed,
-<<<<<<< HEAD
-            Self::HelixDeviates { .. } => ErrorKind::NotWithinTolerance,
-=======
             Self::HelixDeviates { .. } | Self::WireCurveLengthNotProved => {
                 ErrorKind::NotWithinTolerance
             }
->>>>>>> nguyenhien
             Self::Missing(_) => ErrorKind::Missing,
             Self::OffsetMakesNoSurface
             | Self::PlanarDifferenceEmpty
@@ -640,10 +612,7 @@ impl core::fmt::Display for PrimitiveFailure {
             Self::PlaneCannotCover => {
                 f.write_str("a face's plane cannot be grown to cover the other faces")
             }
-<<<<<<< HEAD
-=======
             Self::PointNotFinite => f.write_str("point coordinate is not finite"),
->>>>>>> nguyenhien
             Self::PolygonSideNotMade => f.write_str("a polygon side could not be made"),
             Self::ProfileFrameDegenerate => f.write_str("the profile's frame is degenerate"),
             Self::ProfileMakesNoWire => f.write_str("a profile curve makes no wire"),
@@ -700,8 +669,6 @@ impl core::fmt::Display for PrimitiveFailure {
                 "the Boolean tree leaves {left} B-reps, more than the {given} it was given"
             ),
             Self::TreeLeftNoBrep => f.write_str("a slot the Boolean tree leaves holds no B-rep"),
-<<<<<<< HEAD
-=======
             Self::WireCurveEndpointNotFinite => f.write_str("wire curve endpoint is not finite"),
             Self::WireCurveLengthNotProved => {
                 f.write_str("wire curve length could not be proved greater than tolerance")
@@ -709,7 +676,6 @@ impl core::fmt::Display for PrimitiveFailure {
             Self::WireCurveTooShort => f.write_str("wire curve is shorter than tolerance"),
             Self::WireHasNoCurves => f.write_str("a wire requires at least one curve"),
             Self::WireNotConnected => f.write_str("wire curves do not form a connected chain"),
->>>>>>> nguyenhien
         }
     }
 }
@@ -1079,31 +1045,19 @@ mod tests {
             (
                 PrimitiveFailure::MergeOperandMissing { other: false },
                 SM_ERR_NULL_POINTER,
-<<<<<<< HEAD
-                K::Failed,
-=======
                 K::InvalidInput,
->>>>>>> nguyenhien
                 "the merge stage has no primary operand",
             ),
             (
                 PrimitiveFailure::MergeOperandMissing { other: true },
                 SM_ERR_NULL_POINTER,
-<<<<<<< HEAD
-                K::Failed,
-=======
                 K::InvalidInput,
->>>>>>> nguyenhien
                 "the merge stage has no other operand",
             ),
             (
                 PrimitiveFailure::MergeGaveNoBrep,
                 SM_ERR_NULL_POINTER,
-<<<<<<< HEAD
-                K::Failed,
-=======
                 K::StageFailed,
->>>>>>> nguyenhien
                 "the merge gave no result B-rep",
             ),
             (
@@ -1317,16 +1271,12 @@ mod tests {
             assert_eq!(super::super::upstream_status(&e), Some(status));
             assert_eq!(e.kind(), kind, "{failure:?}");
             assert_eq!(e.primitive_failure(), Some(&failure));
-<<<<<<< HEAD
-            assert!(!e.is_defect() && !e.is_refusal(), "{failure:?}");
-=======
             assert_eq!(
                 e.is_defect(),
                 matches!(failure, PrimitiveFailure::MergeGaveNoBrep),
                 "{failure:?}"
             );
             assert!(!e.is_refusal(), "{failure:?}");
->>>>>>> nguyenhien
             assert_eq!(e.to_string(), format!("{op}: {message}"));
         }
         // a caught error stays the cause: it decides defect, and the status stays the site's

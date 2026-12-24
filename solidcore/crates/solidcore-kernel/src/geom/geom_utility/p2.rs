@@ -977,13 +977,8 @@ pub fn intersect_two_planes(
 
     if plane3_norm.length_squared() < EFF_ZERO_SQ {
         let scaled_zero = EFF_ZERO * (1.0 + max2(p1.max_dimension(), p2.max_dimension()));
-<<<<<<< HEAD
-        let dist1 = (p2 - p1).dot(v1);
-        let dist2 = (p1 - p2).dot(v2);
-=======
         let dist1 = (p2 - p1).dot(v1).abs();
         let dist2 = (p1 - p2).dot(v2).abs();
->>>>>>> nguyenhien
         return Ok(PlanesIntersection::Parallel {
             coincident: dist1 < scaled_zero && dist2 < scaled_zero,
         });
@@ -1560,8 +1555,6 @@ mod tests {
         ));
     }
 
-<<<<<<< HEAD
-=======
     /// solidcraft#33607: antiparallel planes separated in the negative normal direction have equal
     /// negative signed distances `(p2 - p1)·v1 == (p1 - p2)·v2 < 0` and must be classified as
     /// parallel non-coincident, not coincident.
@@ -1631,7 +1624,6 @@ mod tests {
         );
     }
 
->>>>>>> nguyenhien
     #[test]
     fn sphere_circles_parallel() {
         let z = v(0.0, 0.0, 1.0);

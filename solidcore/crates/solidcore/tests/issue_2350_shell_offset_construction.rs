@@ -8125,8 +8125,6 @@ fn s5_ring_torus_outward_offset_refuses_fold_past_major_radius() {
         check_body(&mut k, &mut rev_brep);
     }
 }
-<<<<<<< HEAD
-=======
 
 /// What two arrangements must share to be the same complex, the second's pieces moved back by
 /// `-t`: the cell count, each cell's winding pair, each piece's multiplicities and its face's
@@ -8476,4 +8474,3 @@ fn s6_sheet_l_far_from_the_origin_joins_as_at_the_origin() {
         }
     }
 }
->>>>>>> nguyenhien

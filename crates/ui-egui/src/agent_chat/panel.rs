@@ -288,11 +288,8 @@ pub struct PanelView {
     pub(super) entity_index: Arc<super::entity_links::EntityIndex>,
     /// Switch to design tabs opened by the Assistant (`agent_follow_opened_tabs`).
     pub follow_opened_tabs: bool,
-<<<<<<< HEAD
-=======
     /// Allowed model IDs configured in Preferences → Assistant for this agent (empty: show all).
     pub visible_models: Vec<String>,
->>>>>>> nguyenhien
 }
 
 impl PanelView {
@@ -302,10 +299,7 @@ impl PanelView {
         let permission_agent =
             if app.agent_chat.state().running() { Some(app.agent_chat.running_id.clone()) } else { current.as_ref().map(|e| e.id.clone()) };
         let permission = permission_agent.as_deref().map_or(app.preferences.ai_permissions, |id| agents::mode_in_force(app, id));
-<<<<<<< HEAD
-=======
         let visible_models = permission_agent.as_deref().map(|id| super::visible_models_for(&app.preferences, id).to_vec()).unwrap_or_default();
->>>>>>> nguyenhien
         let entity_index = super::entity_links::cached_index(app);
         PanelView {
             shown: shown(app),
@@ -335,10 +329,7 @@ impl PanelView {
             busy_other_tab: super::busy_other_tab(app),
             entity_index,
             follow_opened_tabs: app.preferences.agent_follow_opened_tabs,
-<<<<<<< HEAD
-=======
             visible_models,
->>>>>>> nguyenhien
         }
     }
 }
@@ -478,14 +469,10 @@ fn toggle_or_reveal(app: &mut SolveApp, only_show: bool) {
         if let Err(reason) = app.dispatch_panel_layout(action) {
             app.agent_chat.open = was_open;
             let _ = crate::panel_runtime::refresh_production(app);
-<<<<<<< HEAD
-            app.set_status(solidcraft_engine::panels::commands::error_text(reason), true);
-=======
             let language = solidcraft_ui_text::Locale::for_language(&app.preferences.language);
             let subject = crate::panel_runtime::PanelSubject::Panel(tr!(language, "ui.assistant"));
             let message = crate::panel_runtime::panel_error_message(language, subject, &reason);
             app.set_localized_status(message, true);
->>>>>>> nguyenhien
         }
         return;
     }
@@ -851,20 +838,12 @@ fn picture_strip(ui: &mut egui::Ui, n: usize, pictures: &[Picture]) -> Option<us
                     continue;
                 }
             };
-<<<<<<< HEAD
-            let size = fit(texture.size_vec2(), vec2(THUMB_MAX.0, THUMB_MAX.1));
-=======
             let size = fit(texture.resolution_vec2(), vec2(THUMB_MAX.0, THUMB_MAX.1));
->>>>>>> nguyenhien
             let thumb = ui.add(egui::Image::new((texture.id(), size)).corner_radius(t.radius_sm).sense(Sense::click()));
             solidcraft_ui_registry::publish_handle(&format!("agent_chat:picture:{n}:{i}"), thumb.rect.center());
             let hover_max = (ui.ctx().content_rect().size() * 0.5).min(vec2(PREVIEW_MAX.0, PREVIEW_MAX.1));
             let thumb = thumb.on_hover_cursor(egui::CursorIcon::PointingHand).backing_on_hover_ui(|ui| {
-<<<<<<< HEAD
-                ui.add(egui::Image::new((texture.id(), fit(texture.size_vec2(), hover_max))).corner_radius(t.radius_sm));
-=======
                 ui.add(egui::Image::new((texture.id(), fit(texture.resolution_vec2(), hover_max))).corner_radius(t.radius_sm));
->>>>>>> nguyenhien
                 if !picture.note.is_empty() {
                     ui.label(&picture.note);
                 }
@@ -914,11 +893,7 @@ fn gallery_window(chat: &mut AgentChat, ctx: &egui::Context) {
         if let Some(picture) = gallery.pictures.get(gallery.at) {
             match picture.texture(ui.ctx()) {
                 Shown::Ready(texture) => {
-<<<<<<< HEAD
-                    let resp = ui.add(egui::Image::new((texture.id(), fit(texture.size_vec2(), max))).corner_radius(t.radius_sm));
-=======
                     let resp = ui.add(egui::Image::new((texture.id(), fit(texture.resolution_vec2(), max))).corner_radius(t.radius_sm));
->>>>>>> nguyenhien
                     solidcraft_ui_registry::publish_rect("agent_chat:gallery_picture", resp.rect);
                 }
                 Shown::Loading => {
@@ -1900,8 +1875,6 @@ fn transcript_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) ->
     // The height inside the margins, less a point so rounding never shows a scroll bar.
     let room = (height - 2.0 * f32::from(margin) - 1.0).max(0.0);
     let mut prose_rects = Vec::new();
-<<<<<<< HEAD
-=======
     let scroll_id = ui.make_persistent_id(egui::IdSalt::new("sc_agent_chat_scroll"));
     let conv_id = chat.ensure_conversation_scroll_id();
     let owner_key = scroll_id.with("conversation_id");
@@ -1916,7 +1889,6 @@ fn transcript_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) ->
         ui.ctx().data_mut(|d| d.insert_temp(owner_key, conv_id));
     }
     let before_offset_y = egui::scroll_area::State::load(ui.ctx(), scroll_id).map_or(0.0, |s| s.clamped_offset().y);
->>>>>>> nguyenhien
     let conversation = egui::ScrollArea::vertical()
         .id_salt("sc_agent_chat_scroll")
         .min_scrolled_height(0.0)
@@ -1931,13 +1903,10 @@ fn transcript_body(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) ->
             // Last, so the scroll goes to this area and not to one nested in the conversation.
             scroll_while_selecting(ui);
         });
-<<<<<<< HEAD
-=======
     chat.scroll_state = Some(conversation.state);
     if (conversation.state.clamped_offset().y - before_offset_y).abs() > 0.5 {
         ui.ctx().request_repaint();
     }
->>>>>>> nguyenhien
     solidcraft_ui_registry::publish_rect("agent_chat:conversation", conversation.inner_rect);
     quote_selection_overlay(chat, ui, &prose_rects);
     stage_height + conversation.content_size.y
@@ -1981,14 +1950,9 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
             || tr_by_id(if chat.detecting.is_some() { "ui.agent_chat_detecting" } else { "ui.agent_chat_none_found_short" }).to_string(),
             |e| e.name.clone(),
         );
-<<<<<<< HEAD
-        let models = !modern && chat.models_shown();
-        let providers = if models { chat.model_providers() } else { Vec::new() };
-=======
         let visible = &view.visible_models;
         let models = !modern && chat.models_shown();
         let providers = if models { chat.model_providers_filtered(visible) } else { Vec::new() };
->>>>>>> nguyenhien
         let mode_name = (!modern && !chat.modes.is_empty())
             .then(|| chat.modes.iter().find(|(id, _)| *id == chat.mode).map_or_else(|| chat.mode.clone(), |(_, n)| n.clone()));
         let mode_width = mode_name.as_deref().map(|name| picker_width(ui, name));
@@ -2055,11 +2019,6 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
         if models {
             // Models from several providers fold under their providers inside the picker, the
             // current model's provider open.
-<<<<<<< HEAD
-            let list = chat.grouped_models();
-            let open = chat.shown_provider().filter(|_| !providers.is_empty());
-            let cur = list.iter().find(|(m, _, _, _)| m.id == chat.model).map_or_else(|| chat.model.clone(), |(_, name, _, _)| name.clone());
-=======
             let list = chat.grouped_models_filtered(visible);
             let open = chat.shown_provider_filtered(visible).filter(|_| !providers.is_empty());
             let cur = list
@@ -2068,7 +2027,6 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
                 .map(|(_, name, _, _)| name.clone())
                 .or_else(|| chat.models.iter().find(|m| m.id == chat.model).map(|m| m.name.clone()))
                 .unwrap_or_else(|| chat.model.clone());
->>>>>>> nguyenhien
             let width = picker_width(ui, &cur);
             let choices: Vec<ui_kit::SearchChoice<'_>> = list
                 .iter()
@@ -2098,13 +2056,8 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
                 .inner;
             picker.response.backing_on_hover_text(tr!("ui.agent_chat_model_tip"));
             match picker.inner {
-<<<<<<< HEAD
-                Some(ui_kit::Picked::Listed(m)) => chat.actions.push(PanelAction::SetModel(m)),
-                Some(ui_kit::Picked::Custom(m)) => chat.actions.push(PanelAction::SetCustomModel(m)),
-=======
                 Some(ui_kit::Picked::Listed(m)) if chat.models.iter().any(|known| known.id == m) => chat.actions.push(PanelAction::SetModel(m)),
                 Some(ui_kit::Picked::Listed(m) | ui_kit::Picked::Custom(m)) => chat.actions.push(PanelAction::SetCustomModel(m)),
->>>>>>> nguyenhien
                 None => {}
             }
         }
@@ -2113,11 +2066,7 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
         ui.add(egui::Label::new(RichText::new(warning).color(t.warning).size(t.font_small)).wrap());
     }
     if let Some(options) = chat.config_options.clone() {
-<<<<<<< HEAD
-        config_selects(chat, ui, &options);
-=======
         config_selects(chat, ui, &options, &view.visible_models);
->>>>>>> nguyenhien
     } else if let Some(entry) = current.as_ref() {
         service_tier_picker(chat, ui, entry);
     }
@@ -2144,11 +2093,7 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-<<<<<<< HEAD
-const FLATPAK_OVERRIDE: &str = "flatpak override --user io.github.cirnetlab.solidcad --filesystem=~/.nvm:ro --filesystem=~/.local/bin:ro --filesystem=~/.local/share/claude:ro --filesystem=~/.claude --filesystem=~/.claude.json --share=network";
-=======
 const FLATPAK_OVERRIDE: &str = "flatpak override --user io.tangencylabs.solidcraft --filesystem=~/.nvm:ro --filesystem=~/.local/bin:ro --filesystem=~/.local/share/claude:ro --filesystem=~/.claude --filesystem=~/.claude.json --share=network";
->>>>>>> nguyenhien
 
 /// The strictly confined Snap can neither see nor start the agents installed on the computer, and
 /// no permission the user can grant changes that (#1458).
@@ -2273,11 +2218,7 @@ const CONFIG_LABEL_CHARS: usize = 64;
 /// An agent's select options are authoritative. Compact value pickers share a strip below the
 /// agent switcher; only a narrow chat wraps them, rather than spending two full rows per option.
 #[cfg(not(target_arch = "wasm32"))]
-<<<<<<< HEAD
-fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::ConfigOption]) {
-=======
 fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::ConfigOption], visible_models: &[String]) {
->>>>>>> nguyenhien
     let t = Tokens::get();
     let pending = chat.config_pending;
     let strip_width = ui.available_width().min(ui.max_rect().width()).max(0.0);
@@ -2294,11 +2235,7 @@ fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::Confi
         if !row.is_empty() && used + spacing + width > strip_width {
             ui.horizontal(|ui| {
                 for (option, width) in row.drain(..) {
-<<<<<<< HEAD
-                    config_select(chat, ui, option, width, pending);
-=======
                     config_select(chat, ui, option, width, pending, visible_models);
->>>>>>> nguyenhien
                 }
             });
             used = 0.0;
@@ -2309,22 +2246,13 @@ fn config_selects(chat: &mut AgentChat, ui: &mut egui::Ui, options: &[acp::Confi
     if !row.is_empty() {
         ui.horizontal(|ui| {
             for (option, width) in row {
-<<<<<<< HEAD
-                config_select(chat, ui, option, width, pending);
-=======
                 config_select(chat, ui, option, width, pending, visible_models);
->>>>>>> nguyenhien
             }
         });
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-<<<<<<< HEAD
-fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOption, width: f32, pending: bool) {
-    let t = Tokens::get();
-    let current = option.options.iter().find(|choice| choice.value == option.current_value);
-=======
 fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOption, width: f32, pending: bool, visible_models: &[String]) {
     let t = Tokens::get();
     let is_model = super::is_model_option(option);
@@ -2336,7 +2264,6 @@ fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOp
         .iter()
         .find(|choice| choice.value == option.current_value)
         .or_else(|| shown_options.iter().find(|choice| choice.value == option.current_value));
->>>>>>> nguyenhien
     let label = config_button_label(option, current);
     // Bound both the measurement and the visible label: agent-provided text may be huge.
     // Width follows the current value, leaving short choices room to sit on one line.
@@ -2357,18 +2284,10 @@ fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOp
         .collect::<Vec<_>>()
         .join("\n");
     let mut picked = None;
-<<<<<<< HEAD
-    let enabled = !pending && !option.options.is_empty();
-    let handles = format!("agent_chat:config:{}", option.id);
-    let response = if option.category == "model" {
-        let choices: Vec<ui_kit::SearchChoice<'_>> = option
-            .options
-=======
     let enabled = !pending && !shown_options.is_empty();
     let handles = format!("agent_chat:config:{}", option.id);
     let response = if is_model {
         let choices: Vec<ui_kit::SearchChoice<'_>> = shown_options
->>>>>>> nguyenhien
             .iter()
             .map(|choice| ui_kit::SearchChoice {
                 value: &choice.value,
@@ -2453,12 +2372,9 @@ fn config_select(chat: &mut AgentChat, ui: &mut egui::Ui, option: &acp::ConfigOp
     });
     response.backing_on_hover_text(tip);
     match picked {
-<<<<<<< HEAD
-=======
         Some(ui_kit::Picked::Listed(value)) if is_model && !option.options.iter().any(|choice| choice.value == value) => {
             chat.actions.push(PanelAction::SetCustomModel(value));
         }
->>>>>>> nguyenhien
         Some(ui_kit::Picked::Listed(value)) => chat.actions.push(PanelAction::SetConfigOption { id: option.id.clone(), value }),
         Some(ui_kit::Picked::Custom(value)) => chat.actions.push(PanelAction::SetCustomModel(value)),
         None => {}
@@ -2655,8 +2571,6 @@ mod config_ui_tests {
         assert!(solidcraft_ui_registry::handle_at("agent_chat:provider").is_none());
         assert!(solidcraft_ui_registry::handle_at("agent_chat:model").is_none());
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn visible_models_filters_acp_config_model_picker_and_keeps_all_chat_models() {
@@ -2805,7 +2719,6 @@ mod config_ui_tests {
         click_switcher_control(&mut app, &ctx, 420.0, "agent_chat:model:custom/delta");
         assert!(matches!(app.agent_chat.actions.pop(), Some(PanelAction::SetCustomModel(id)) if id == "custom/delta"));
     }
->>>>>>> nguyenhien
 }
 
 /// What is drawn under the agent switcher keeps the switcher's side margin (#10172): it starts
@@ -3992,11 +3905,7 @@ fn chip(ui: &mut egui::Ui, thumbs: &mut std::collections::HashMap<u64, egui::Tex
                         let tex = thumbs
                             .entry(f.id)
                             .or_insert_with(|| ui.ctx().load_texture(format!("sc_attach_{}", f.id), (**img).clone(), egui::TextureOptions::LINEAR));
-<<<<<<< HEAD
-                        let size = tex.size_vec2();
-=======
                         let size = tex.resolution_vec2();
->>>>>>> nguyenhien
                         ui.image((tex.id(), size * (22.0 / size.x.max(size.y).max(1.0)))).rect.width()
                     }
                     None if matches!(f.content, attach::Content::Folder { .. }) => {
@@ -4380,11 +4289,7 @@ mod tests {
         }
         // Another snap's variables (SolidCraft started from a confined editor's terminal) are not the Snap.
         let cases: [(&str, &[(&str, &str)]); 4] = [
-<<<<<<< HEAD
-            ("flatpak", &[("FLATPAK_ID", "io.github.cirnetlab.solidcad")]),
-=======
             ("flatpak", &[("FLATPAK_ID", "io.tangencylabs.solidcraft")]),
->>>>>>> nguyenhien
             ("snap", &[("SNAP", "/snap/solidcraft/12"), ("SNAP_NAME", "solidcraft")]),
             ("another snap", &[("SNAP", "/snap/code/200"), ("SNAP_NAME", "code")]),
             ("native", &[]),
@@ -4603,10 +4508,7 @@ mod tests {
             busy_other_tab: None,
             entity_index: Default::default(),
             follow_opened_tabs: true,
-<<<<<<< HEAD
-=======
             visible_models: Vec::new(),
->>>>>>> nguyenhien
         }
     }
 
@@ -5022,8 +4924,6 @@ mod tests {
             assert_eq!(seen, expected);
         }
     }
-<<<<<<< HEAD
-=======
 
     #[cfg(not(target_arch = "wasm32"))]
     fn seed_long_conversation(chat: &mut AgentChat, count: usize) {
@@ -5202,5 +5102,4 @@ mod tests {
         let (after_reset, _) = draw_transcript_in_scope(&ctx, &mut chat, &view, "doc-a", size);
         assert_eq!(after_reset, 0.0);
     }
->>>>>>> nguyenhien
 }

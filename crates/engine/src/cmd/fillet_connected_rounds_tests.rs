@@ -31,8 +31,6 @@ fn volume(s: &mut Session) -> f64 {
     value["total"]["volume_mm3"].as_f64().unwrap()
 }
 
-<<<<<<< HEAD
-=======
 /// #36397. Only the edge common to both faces may be passed to the blend.
 #[test]
 fn between_faces_rounds_only_the_shared_edge_of_a_cube() {
@@ -94,7 +92,6 @@ fn between_faces_refuses_invalid_pairs_without_changing_the_design() {
     }
 }
 
->>>>>>> nguyenhien
 /// Refs #9582: replay the reported two vertical edges, rather than a different round.
 #[test]
 fn reported_two_edge_round_on_a_74_by_50_by_45_block() {
@@ -281,22 +278,6 @@ fn outline_with_pocket() -> Session {
 
 /// The two halves of that vertical edge, below and above the floor, rounded together (picked, or
 /// the lower one with its tangent chain) meet the floor's two edges side by side at
-<<<<<<< HEAD
-/// (300, 150, 25), where they would end in a step: refused at that point, saying so, with the
-/// part left as it was.
-#[test]
-fn two_rounds_side_by_side_at_a_pocket_floor_corner_are_refused_saying_why() {
-    for tangent_chain in [true, false] {
-        let mut s = outline_with_pocket();
-        let before = s.doc.to_json();
-        let edges = if tangent_chain { json!([[300, 150, 10]]) } else { json!([[300, 150, 10], [300, 150, 32]]) };
-        let e = s.execute("solid.fillet", &json!({"edges": edges, "radius": 1.5, "tangent_chain": tangent_chain})).unwrap_err().to_string();
-        assert!(e.contains("not supported yet") && e.contains("at (300.000, 150.000, 25.000)"), "{e}");
-        assert!(e.contains("two rounds side by side round a vertex of four edges would meet in a step there"), "{e}");
-        assert!(!e.contains("status 1001") && !e.contains("Fillet Corner Error"), "{e}");
-        assert_eq!(s.doc.to_json(), before);
-    }
-=======
 /// (300, 150, 25). They were refused there as a step; the rounds are now built in turns (#32598),
 /// so both picks give one closed, valid plate with the same volume. A radius r round in a corner
 /// of angle b takes the section r^2 (cot(b/2) - (pi - b)/2) along its length, with no corner
@@ -324,7 +305,6 @@ fn two_rounds_side_by_side_at_a_pocket_floor_corner_build_in_turns() {
         assert!((t - expected).abs() < 1e-6 * expected, "taken {t} mm^3, expected {expected}");
     }
     assert!((taken[0] - taken[1]).abs() < 1e-6, "{taken:?}");
->>>>>>> nguyenhien
 }
 
 /// A cylinder of diameter `d` and height `h` with a square notch cut into its top rim (4.8 x 4.8
@@ -724,12 +704,8 @@ thread_local! {
 fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
     let a = p.get("edges").and_then(Value::as_array).ok_or_else(|| bad(cmd, "`edges` must be a list"))?;
     if a.is_empty() || a.len() > 1000 {
-<<<<<<< HEAD
-        return Err(bad(cmd, "select 1…1000 edges"));
-=======
         // The words of the refusal changed with #35866; the limit did not.
         return Err(bad(cmd, crate::schema::edge_count_message(a.len())));
->>>>>>> nguyenhien
     }
     let verb = match cmd {
         "solid.chamfer" => "chamfer",
@@ -1158,11 +1134,7 @@ fn edge_index_errors_come_at_the_same_pick() {
         (fillet(vec![index("Block", 0), json!({"body": "Block", "index": -1})]), "edge `index` must be a number"),
         (fillet(vec![index("Block", 1), json!([500, 500, 500]), index("Block", 2)]), "edge pick 2 of 3: no edge at [500, 500, 500]"),
         (json!({"edges": [index("Block", 0), index("Rod", 0)], "radius": 1, "body": "Rod"}), "but `body` is `Rod`"),
-<<<<<<< HEAD
-        (json!({"edges": vec![index("Block", 0); 1001], "radius": 1}), "select 1…1000 edges"),
-=======
         (json!({"edges": vec![index("Block", 0); 1001], "radius": 1}), "the selection has 1001 edges and one feature takes at most 1000"),
->>>>>>> nguyenhien
         (json!({"edges": [], "radius": 1}), "select 1…1000 edges"),
     ];
     for (p, says) in cases {
@@ -1175,8 +1147,6 @@ fn edge_index_errors_come_at_the_same_pick() {
     assert_eq!((before, after), (2, 1));
 }
 
-<<<<<<< HEAD
-=======
 /// #35866: the top and bottom faces of a plate with many rounded slots stand for 1368 edges, more
 /// than one Chamfer or Fillet takes. The refusal names both numbers and the way out, in the
 /// handler and the strict schema alike, and a list of exactly the limit is still taken.
@@ -1211,7 +1181,6 @@ fn too_many_edges_name_the_count_and_the_limit() {
     assert!(e.contains("select 1…1000 edges"), "{e}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn edge_index_random_picks_give_the_same_points_body_and_errors() {
     let s = two_bodies();
@@ -1273,8 +1242,6 @@ fn bench_fillet_edge_index_counts() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Two R5 rounds meet halfway along a 10 mm step. Drafting the entire tangent
 /// chain must certify the neighbouring cones, including their cap corners.
 #[test]
@@ -1403,7 +1370,6 @@ fn issue29970_command_rounds_in_reversed_foot_order() {
     }
 }
 
->>>>>>> nguyenhien
 /// A 0.5 mm round with the tangent chain on, on the rim where a flat cut meets a revolved collar
 /// whose outside steps out through a concave arc, a 30° cone line and a convex arc. The cut's
 /// slanted flat runs all but parallel to the cone line, so the chain runs over all three faces;
@@ -1714,8 +1680,6 @@ fn fillet_preview_retries_certified_after_unretried_fast_refusal() {
     });
 }
 
-<<<<<<< HEAD
-=======
 /// The rail and sleeve of #22150, its 4 mm rounds made after the through holes or before them.
 fn drilled_rail(holes_first: bool) -> Session {
     let mut s = Session::default();
@@ -1796,7 +1760,6 @@ fn narrow_shoulder_rounds_refused_by_0_69_0_build_when_opened() {
     assert!(rounded < saved - 1.0, "the rounds take material off: {rounded} against {saved}");
 }
 
->>>>>>> nguyenhien
 /// The cursor is 1.3 mm from B, outside A's 2 * 0.5 + 0.001 mm window.
 /// Its projected foot is only 0.8 mm from B and must not set the ghost observation.
 #[test]
@@ -1846,8 +1809,6 @@ fn a_round_past_a_mitred_slot_end_strip_rolls_onto_the_plane_beyond() {
         assert!((got - expected).abs() < 5e-3, "R{radius}: {got} mm^3, expected {expected}");
     }
 }
-<<<<<<< HEAD
-=======
 
 fn fixture(name: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures").join(name)
@@ -1963,4 +1924,3 @@ fn a_g2_round_at_two_close_bosses_saved_by_0_69_0_reopens_as_saved_and_takes_ano
         is(&mut opened, radius, want);
     }
 }
->>>>>>> nguyenhien

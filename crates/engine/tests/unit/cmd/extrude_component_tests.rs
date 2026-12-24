@@ -185,8 +185,6 @@ fn leaving_a_moved_component_is_refused() {
     assert_eq!(s.doc.to_json(), before);
 }
 
-<<<<<<< HEAD
-=======
 /// The refusal says which Operation keeps a Box in its moved component, and that edit applies (#33755).
 #[test]
 fn leaving_a_moved_component_names_the_operation_that_keeps_a_box_in_it() {
@@ -215,7 +213,6 @@ fn leaving_a_moved_component_names_the_operation_that_keeps_a_box_in_it() {
     assert!(close(bbox.min.x, 90.0) && close(bbox.max.x, 120.0), "{bbox:?}");
 }
 
->>>>>>> nguyenhien
 #[test]
 fn editing_new_component_to_join_joins_in_the_parent() {
     let mut s = crate::session();

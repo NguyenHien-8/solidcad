@@ -22,12 +22,8 @@ use windows_sys::Win32::Foundation::{
 };
 use windows_sys::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MonitorFromRect, MonitorFromWindow, RedrawWindow, ScreenToClient,
-<<<<<<< HEAD
-    ValidateRect, MONITORINFO, MONITOR_DEFAULTTONULL, RDW_INTERNALPAINT, SC_SCREENSAVE,
-=======
     ValidateRect, HMONITOR, MONITORINFO, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL,
     RDW_INTERNALPAINT, SC_SCREENSAVE,
->>>>>>> nguyenhien
 };
 use windows_sys::Win32::System::Ole::RevokeDragDrop;
 use windows_sys::Win32::System::Threading::{
@@ -60,12 +56,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     RI_MOUSE_WHEEL, SC_MINIMIZE, SC_RESTORE, SIZE_MAXIMIZED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
     SWP_NOZORDER, WHEEL_DELTA, WINDOWPOS,
     WMSZ_BOTTOM, WMSZ_BOTTOMLEFT, WMSZ_BOTTOMRIGHT, WMSZ_LEFT, WMSZ_RIGHT, WMSZ_TOP, WMSZ_TOPLEFT,
-<<<<<<< HEAD
-    WMSZ_TOPRIGHT, WM_CAPTURECHANGED, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DPICHANGED,
-=======
     WMSZ_TOPRIGHT, WM_CAPTURECHANGED, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DISPLAYCHANGE,
     WM_DPICHANGED,
->>>>>>> nguyenhien
     WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_GETMINMAXINFO, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION,
     WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_INPUT, WM_INPUT_DEVICE_CHANGE, WM_KEYDOWN,
     WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP,
@@ -87,11 +79,7 @@ use crate::event_loop::{ActiveEventLoop as RootAEL, ControlFlow, DeviceEvents, E
 use crate::keyboard::ModifiersState;
 use crate::platform::pump_events::PumpStatus;
 use crate::platform_impl::platform::dark_mode::try_theme;
-<<<<<<< HEAD
-use crate::platform_impl::platform::dpi::{become_dpi_aware, dpi_to_scale_factor};
-=======
 use crate::platform_impl::platform::dpi::{become_dpi_aware, dpi_to_scale_factor, hwnd_dpi};
->>>>>>> nguyenhien
 use crate::platform_impl::platform::drop_handler::FileDropHandler;
 use crate::platform_impl::platform::icon::WinCursor;
 use crate::platform_impl::platform::ime::ImeContext;
@@ -1252,9 +1240,6 @@ unsafe fn public_window_callback_inner(
                 // Use `MonitorFromRect` instead of `MonitorFromWindow` to select
                 // the correct monitor here.
                 // See https://github.com/MicrosoftEdge/WebView2Feedback/issues/2549
-<<<<<<< HEAD
-                let monitor = unsafe { MonitorFromRect(&params.rgrc[0], MONITOR_DEFAULTTONULL) };
-=======
                 // SolidCraft: keep `MonitorFromRect` primary for cross-monitor moves, but fall back
                 // to `MONITOR_DEFAULTTONEAREST` when `params.rgrc[0]` transiently misses every monitor
                 // instead of skipping the work-area clamp and leaving the `WS_THICKFRAME` overhang.
@@ -1262,7 +1247,6 @@ unsafe fn public_window_callback_inner(
                     unsafe { MonitorFromRect(&params.rgrc[0], MONITOR_DEFAULTTONULL) },
                     || unsafe { MonitorFromRect(&params.rgrc[0], MONITOR_DEFAULTTONEAREST) },
                 );
->>>>>>> nguyenhien
                 if let Ok(monitor_info) = monitor::get_monitor_info(monitor) {
                     params.rgrc[0] = monitor_info.monitorInfo.rcWork;
                 }
@@ -1580,8 +1564,6 @@ unsafe fn public_window_callback_inner(
             let w = super::loword(lparam as u32) as u32;
             let h = super::hiword(lparam as u32) as u32;
 
-<<<<<<< HEAD
-=======
             // SolidCraft: if the window's effective DPI changed while minimized (when Windows may not
             // deliver `WM_DPICHANGED`), refresh the cached scale factor on restore before emitting
             // `Resized`.
@@ -1589,7 +1571,6 @@ unsafe fn public_window_callback_inner(
                 sync_scale_factor(window, userdata);
             }
 
->>>>>>> nguyenhien
             let physical_size = PhysicalSize::new(w, h);
             let event = Event::WindowEvent {
                 window_id: RootWindowId(WindowId(window)),
@@ -2614,8 +2595,6 @@ unsafe fn public_window_callback_inner(
             result = ProcResult::Value(0);
         },
 
-<<<<<<< HEAD
-=======
         // SolidCraft: refresh the cached scale factor when display settings change without a
         // `WM_DPICHANGED` message reaching this window.
         WM_DISPLAYCHANGE => {
@@ -2623,7 +2602,6 @@ unsafe fn public_window_callback_inner(
             result = ProcResult::DefWindowProc(wparam);
         },
 
->>>>>>> nguyenhien
         WM_SETTINGCHANGE => {
             use crate::event::WindowEvent::ThemeChanged;
 
@@ -3002,8 +2980,6 @@ fn get_pointer_move_kind(
     }
 }
 
-<<<<<<< HEAD
-=======
 /// SolidCraft: select the monitor to clamp a maximized undecorated window's `WM_NCCALCSIZE`
 /// rect against. Keeps `from_rect` when it matched an intersecting monitor, and otherwise falls
 /// back to `nearest`.
@@ -3014,7 +2990,6 @@ fn maximized_nccalcsize_monitor(
     if from_rect != 0 { from_rect } else { nearest() }
 }
 
->>>>>>> nguyenhien
 /// `WM_DPICHANGED` applies the rect Windows suggests, as is, from Windows 11 on (the first build
 /// is 22000; `None` is a Windows whose version isn't 10.0, or a failed version query).
 ///
@@ -3033,8 +3008,6 @@ fn takes_suggested_rect(win10_build: Option<u32>, allow_resize: bool) -> bool {
     allow_resize && win10_build.map_or(true, |build| build >= 22000)
 }
 
-<<<<<<< HEAD
-=======
 /// SolidCraft: returns `Some(live)` when `live` is a usable, positive scale factor that
 /// differs from `cached`; `None` when unchanged or invalid.
 fn reconciled_scale_factor(cached: f64, live: f64) -> Option<f64> {
@@ -3099,7 +3072,6 @@ fn sync_scale_factor(window: HWND, userdata: &WindowData) {
     }
 }
 
->>>>>>> nguyenhien
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3175,8 +3147,6 @@ mod tests {
         // Normal focused path uses synchronous state alone.
         assert_eq!(effective_modifiers(true, shift, None, &mut inherited), shift);
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn reconciled_scale_factor_detects_valid_changes_only() {
@@ -3221,5 +3191,4 @@ mod tests {
         assert_eq!(maximized_nccalcsize_monitor(0, || 0), 0);
         assert!(monitor::get_monitor_info(0).is_err(), "zero monitor handle errors without panicking");
     }
->>>>>>> nguyenhien
 }

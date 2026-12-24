@@ -198,8 +198,6 @@ fn lists_out_of_id_order_untrim_the_face_asked() {
     let kept = untrim_face(&b, &o, top, Holes::Along(&[]), true, false).unwrap();
     one_face("the reversed top, hole kept", &kept, HOLED);
 }
-<<<<<<< HEAD
-=======
 
 /// The quarter cylinder (r 10, 20 high, angles 0 to 90 degrees) with its outer boundary full:
 /// the cylinder closes round its axis, so the face goes all the way round, its height kept:
@@ -252,4 +250,3 @@ fn a_surface_full_cannot_grow_is_refused_with_why() {
         Err(SolidError::Cancelled { .. })
     ));
 }
->>>>>>> nguyenhien

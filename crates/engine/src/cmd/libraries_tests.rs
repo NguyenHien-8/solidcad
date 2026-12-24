@@ -374,8 +374,6 @@ fn rich_material_copy_retains_engineering_card_label_optics_and_explicit_mass_de
     assert_eq!(s.doc.user_materials, reopened.doc.user_materials);
 }
 
-<<<<<<< HEAD
-=======
 /// A library entry's schema 2 card reaches the design whole.
 #[test]
 fn library_apply_copies_a_version_2_card_whole() {
@@ -401,7 +399,6 @@ fn library_apply_copies_a_version_2_card_whole() {
     assert_eq!(s.doc.user_materials[0].physical_card.as_ref().unwrap().card().schema_version, 2);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn explicit_v1_export_refuses_richer_data_before_overwriting_and_scalar_v1_still_works() {
     let file = File::new();
@@ -497,10 +494,7 @@ fn physical_catalog_import_respects_design_cap_and_builtin_names_without_partial
     for i in 0..solidcraft_doc::MAX_USER_MATERIALS {
         s.doc_mut().user_materials.push(solidcraft_doc::UserMaterial {
             name: format!("Existing {i}"),
-<<<<<<< HEAD
-=======
             origin: None,
->>>>>>> nguyenhien
             density: 1.0,
             appearance: None,
             physical_card: None,
@@ -723,8 +717,6 @@ fn a_read_only_place_takes_no_write_and_listing_entries_reads_no_files() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-<<<<<<< HEAD
-=======
 /// A design with the body Specimen in the component Part, and the user's library Shop at a writable
 /// place, holding the material Shop steel (with a look) and the look Shop blue. The folder goes
 /// when it is dropped.
@@ -1069,7 +1061,6 @@ fn library_entry_picks_lists_every_pick_with_its_state() {
     assert!(s.execute("library.entry.picks", &json!({"extra": 1})).is_err());
 }
 
->>>>>>> nguyenhien
 /// `appearance.assign` finds a look of the kept local library by its name or entry ID, as the
 /// built-in library's (#23643); a name two of its looks share is refused, not guessed.
 #[test]
@@ -1114,8 +1105,6 @@ fn assign_finds_a_kept_library_look_by_name_and_refuses_a_shared_name() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn a_material_name_the_library_cannot_carry_is_refused_when_the_material_is_made() {
     let file = File::new();
     let mut s = session();
@@ -1130,7 +1119,6 @@ fn a_material_name_the_library_cannot_carry_is_refused_when_the_material_is_made
 }
 
 #[test]
->>>>>>> nguyenhien
 fn appearance_assign_refuses_non_string_appearance_without_clearing_existing_look() {
     let mut s = Session::default();
     s.execute("solid.box", &json!({"body_name": "Block", "length": 10, "width": 10, "height": 10})).unwrap();

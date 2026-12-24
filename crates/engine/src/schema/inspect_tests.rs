@@ -5,15 +5,9 @@ use solidcraft_geom::Vec3Geom;
 
 use super::{
     BodyFeaturesParams, BodyListParams, ClassifyPointsParams, ClassifyPointsResult, ColoredComponentsParams, ColoredComponentsResult, CommandEntry,
-<<<<<<< HEAD
-    CommandsParams, DescribeParams, DocInfoParams, DocInfoResult, DocumentInspectParams, DocumentInspectResult, DocumentRevisionParams,
-    MaterialAssignParams, MaterialAssignResult, MaterialListParams, MaterialListResult, MeasureParams, MeasureResult, ModelBodyFeatures, ModelEdges,
-    ModelFaces, ModelThreads, ModelThreadsParams, RevisionResult, SketchInspectParams, SketchInspected,
-=======
     CommandsParams, DescribeParams, DistanceToBodyParams, DistanceToBodyResult, DocInfoParams, DocInfoResult, DocumentInspectParams,
     DocumentInspectResult, DocumentRevisionParams, MaterialAssignParams, MaterialAssignResult, MaterialListParams, MaterialListResult, MeasureParams,
     MeasureResult, ModelBodyFeatures, ModelEdges, ModelFaces, ModelThreads, ModelThreadsParams, RevisionResult, SketchInspectParams, SketchInspected,
->>>>>>> nguyenhien
 };
 use crate::Session;
 use crate::schema::tests::{assert_keys, assert_strict_keeps_todays_errors, conforms};
@@ -24,10 +18,7 @@ fn schemas_and_the_key_check_agree() {
     assert_keys(input_schema_for::<DescribeParams>(), &["command"]);
     assert_keys(input_schema_for::<BodyListParams>(), &["body"]);
     assert_keys(input_schema_for::<ClassifyPointsParams>(), &["body", "face", "points"]);
-<<<<<<< HEAD
-=======
     assert_keys(input_schema_for::<DistanceToBodyParams>(), &["body", "points"]);
->>>>>>> nguyenhien
     assert_keys(input_schema_for::<ModelThreadsParams>(), &[]);
     assert_keys(input_schema_for::<BodyFeaturesParams>(), &["body"]);
     assert_keys(input_schema_for::<ColoredComponentsParams>(), &["enabled"]);
@@ -407,19 +398,11 @@ fn describe_returns_both_schemas() {
 
 #[test]
 fn inspect_schemas_and_the_key_check_agree() {
-<<<<<<< HEAD
-    assert_keys(input_schema_for::<DocumentInspectParams>(), &["bodies", "limit", "measure", "offset", "sketch_counts", "timeline"]);
-    assert_keys(input_schema_for::<MeasureParams>(), &["bodies", "count_only", "items", "limit", "mode", "names_only", "offset", "within"]);
-    assert_keys(input_schema_for::<CommandsParams>(), &[]);
-    assert_keys(input_schema_for::<MaterialListParams>(), &[]);
-    assert_keys(input_schema_for::<MaterialAssignParams>(), &["bodies", "material"]);
-=======
     assert_keys(input_schema_for::<DocumentInspectParams>(), &["bodies", "history", "limit", "measure", "offset", "sketch_counts", "timeline"]);
     assert_keys(input_schema_for::<MeasureParams>(), &["bodies", "count_only", "items", "limit", "mode", "names_only", "offset", "within"]);
     assert_keys(input_schema_for::<CommandsParams>(), &[]);
     assert_keys(input_schema_for::<MaterialListParams>(), &[]);
     assert_keys(input_schema_for::<MaterialAssignParams>(), &["bodies", "entry", "material"]);
->>>>>>> nguyenhien
     assert_keys(input_schema_for::<SketchInspectParams>(), &["sketch"]);
     assert_keys(input_schema_for::<DocumentRevisionParams>(), &[]);
 }
@@ -552,11 +535,7 @@ fn the_types_read_each_key_as_the_handler_does() {
 }
 
 /// The schemas say what the handlers need: `material.assign` can't do without `bodies` and
-<<<<<<< HEAD
-/// `material`, though its type leaves them to the handler's message; `inspect.measure` takes
-=======
 /// `material` or `entry` (one of them), though its type leaves them to the handler's message; `inspect.measure` takes
->>>>>>> nguyenhien
 /// bodies or items.
 #[test]
 fn the_schemas_take_what_the_handlers_read() {
@@ -575,12 +554,9 @@ fn the_schemas_take_what_the_handlers_read() {
             (json!({"bodies": ["A"]}), false),
             (json!({"bodies": [], "material": "Steel"}), false),
             (json!({"bodies": ["A"], "material": 4}), false),
-<<<<<<< HEAD
-=======
             (json!({"bodies": ["A"], "entry": "user.shop/material-steel"}), true),
             (json!({"bodies": ["A"], "material": "Steel", "entry": "user.shop/material-steel"}), false),
             (json!({"bodies": ["A"], "entry": 4}), false),
->>>>>>> nguyenhien
         ],
     );
     takes(
@@ -721,8 +697,6 @@ fn document_inspect_replies_match_its_schema() {
     assert!(r["bodies"].as_array().is_some_and(|b| b.iter().any(|b| b["removed_later"] == true)), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// A parameter's `value` in `document.inspect` means what it means in `parameters.list`: mm
 /// for a length and degrees for an angle, not the radians it is stored in; `display_value` is
 /// in its own unit (#33364).
@@ -780,7 +754,6 @@ fn document_inspect_names_the_undo_and_redo_steps_without_playing_them() {
     assert!(r.get("undo_history").is_none() && r.get("redo_history").is_none(), "{r}");
 }
 
->>>>>>> nguyenhien
 /// `timeline` and `bodies` make a large design's reply small (#14162): a summary row has only
 /// what the feature is and the states it has, `"names"` lists only body names and measures
 /// nothing, `false` leaves either out. The default reply is as it was; a bad value is refused
@@ -1163,8 +1136,6 @@ fn the_command_list_matches_its_schema() {
     assert!(run(&mut warn, "engine.commands", json!({"lst": 1})).is_array());
 }
 
-<<<<<<< HEAD
-=======
 #[test]
 fn command_list_reports_default_ribbon_placements() {
     let list = run(&mut Session::default(), "engine.commands", json!({}));
@@ -1205,7 +1176,6 @@ fn every_default_ribbon_button_is_in_the_command_list() {
     }
 }
 
->>>>>>> nguyenhien
 /// A misspelt key runs in Warn and is reported, with a reply that still matches its schema.
 #[test]
 fn a_misspelt_key_is_reported_in_warn() {
@@ -1390,8 +1360,6 @@ fn classify_points_honours_tolerance_trim_and_face_selection() {
     assert!(s.execute(id, &json!({"body":"Block", "points":[[2,2,10]], "face":[5,5,10]})).is_err());
 }
 
-<<<<<<< HEAD
-=======
 /// Both sides of the boundary use the sum of the point and face tolerances (#32803).
 /// Here each is 1e-5 mm. Keep a little clear of the cutoff on curved faces where
 /// adding a tiny displacement to a large radius can round either way.
@@ -1422,7 +1390,6 @@ fn classify_points_counts_both_tolerances_at_a_plane_bore_and_ball() {
     }
 }
 
->>>>>>> nguyenhien
 #[cfg(feature = "solidcore")]
 /// A hollow rectangular tube (60x25x238 mm, 2.5 mm walls) with a batch containing points
 /// squarely on outer/inner planar faces, edges, vertices and within the `(tol, 2*tol)`
@@ -1534,8 +1501,6 @@ fn classify_points_refuses_hostile_inputs_in_every_check_mode() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A radius-4 through bore in a 20 mm cube. The point above the opening is 3 mm
 /// radially and 4 mm vertically from the rim, so its closest distance is 5, not 4.
 #[test]
@@ -1635,7 +1600,6 @@ fn distance_to_body_refuses_mesh_and_open_surface_bodies() {
     assert!(matches!(s.execute(id, &json!({"body":"Sheet", "points":[[1,1,1]]})), Err(crate::EngineError::BadParams { .. })));
 }
 
->>>>>>> nguyenhien
 /// An assembly inventory lists placements, not just definitions (#21797). The three boxes'
 /// names, bounds and 6000 mm3 volumes follow from their authored sizes and transforms.
 #[test]
@@ -1833,8 +1797,6 @@ fn measure_and_document_inspect_count_and_page() {
         ("document.inspect", json!({"offset": 1.5})),
     ]);
 }
-<<<<<<< HEAD
-=======
 
 /// The JSON paths of every negative zero in a reply.
 fn negative_zeros(v: &Value, at: &str, out: &mut Vec<String>) {
@@ -1889,4 +1851,3 @@ fn totals_over_no_bodies_read_plain_zeros_not_negative_zero() {
     assert_eq!(total["volume_mm3"].as_f64().map(f64::round), Some(1000.0), "{total}");
     assert_eq!(total["area_mm2"].as_f64().map(f64::round), Some(600.0), "{total}");
 }
->>>>>>> nguyenhien

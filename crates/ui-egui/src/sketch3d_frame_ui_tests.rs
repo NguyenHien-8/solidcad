@@ -1,11 +1,7 @@
 //! Real 3D drawing and triad input in a rotated second component occurrence.
 
 use cad_geom::det::DetMath;
-<<<<<<< HEAD
-use cad_values::Vec3;
-=======
 use cad_values::{Plane, Vec3};
->>>>>>> nguyenhien
 use serde_json::json;
 use solidcraft_engine::geom::prelude::*;
 
@@ -720,13 +716,8 @@ fn create3d_in_the_sketch_panel_menu_opens_a_3d_sketch_with_3d_line_and_no_plane
     assert!(h.app.tool.as_ref().is_some_and(|t| t.cmd == "sketch.line3d"), "and 3D Line running: {:?}", h.app.status);
     assert_eq!(h.app.session.undo.len(), undo + 1, "as one undo step");
     assert_eq!(h.app.settled_cam(), before, "the view does not turn: there is no plane to face");
-<<<<<<< HEAD
-    let hint = tr!(h.app, "sketch.hint.create3d").to_owned();
-    assert_eq!(h.app.status.as_ref().map(|status| status.0.as_str()), Some(hint.as_str()), "the hint says how to leave the plane");
-=======
     let hint = tr!(h.app, "sketch.hint.line3d_plane", plane = "XY").to_string();
     assert_eq!(h.app.status.as_ref().map(|status| status.0.as_str()), Some(hint.as_str()), "the hint names the plane and the key that changes it");
->>>>>>> nguyenhien
     // The box's top-face vertices are off the plane the sketch rests on: the line keeps them.
     for p in OFF_PLANE {
         h.step(&json!({"click": {"world": p}})).unwrap();
@@ -1125,8 +1116,6 @@ fn a_repeated_click_adds_no_point_to_a_3d_curve() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// An empty 3D sketch on `plane` with 3D Line running: nothing to snap to, so every click lands
 /// on the tool's drawing plane.
 fn line3d_in_an_empty_sketch(plane: serde_json::Value) -> (crate::scenario::Harness, u64) {
@@ -1418,7 +1407,6 @@ fn a_restarted_3d_line_tool_keeps_the_axis_snaps_of_its_chain() {
     assert_eq!(held_along(&h, sketch), ids.into_iter().map(|id| (id, Axis::X)).collect::<Vec<_>>());
 }
 
->>>>>>> nguyenhien
 /// Two lines along the box's top, both ending at x = 20 and running on along +X. The ends are
 /// 10 mm apart, so the blend's inner control points are 10/3 mm beyond each end along +X.
 #[test]
@@ -1642,8 +1630,6 @@ fn a_3d_line_and_an_axis_selected_for_tangent_start_the_tool() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn mixed_3d_constraint_glyph_is_pickable_and_deletable() {
     let (mut h, sketch, _, _) = preselected_one_then_click("Glyph3d", "sketch.constraint.perpendicular", true);
     h.step(&json!({"key":"Escape"})).unwrap();
@@ -1689,7 +1675,6 @@ fn mixed_3d_constraint_glyph_is_pickable_and_deletable() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn tangent_takes_a_3d_line_and_a_2d_circle() {
     let (mut h, sketch) = box_and_3d_sketch("Tan3d2d");
     let circle = h.app.run("sketch.circle.center", json!({"center":[0, 0], "radius": 10})).unwrap()["curves"][0].as_str().unwrap().to_string();
@@ -1738,8 +1723,6 @@ fn perpendicular_takes_a_preselected_3d_line_and_a_planar_face() {
     let d = wire_direction(&h, sketch, &line);
     assert!(d.x.abs() < 1e-6 && d.y.abs() < 1e-6 && d.z.abs() > 0.999, "line perpendicular to top face: {d:?}");
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn included_3d_wire_from_another_sketch_works_in_constraint_tools() {
@@ -2145,4 +2128,3 @@ fn a_3d_sketch_saved_by_0_69_0_opens_unchanged_and_keeps_drawing_on_its_plane() 
     let saved = h.app.session.doc.to_json();
     assert_eq!((saved.matches("\"three_d\": true").count(), saved.matches("no_plane_chosen").count()), (2, 0), "{saved}");
 }
->>>>>>> nguyenhien

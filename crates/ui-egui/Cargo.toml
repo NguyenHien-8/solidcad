@@ -13,11 +13,7 @@ autotests = false
 workspace = true
 
 [features]
-<<<<<<< HEAD
-default = ["solidcore", "mesh-convert", "cadir"]
-=======
 default = ["usage-stats", "solidcore", "mesh-convert", "cadir"]
->>>>>>> nguyenhien
 # solidcore, the kernel we ship (crates/kernel's `solidcore`); off in the kernel stub build
 # (`cargo xtask kernel-stub`, docs/design/kernel-layer.md §3).
 solidcore = ["solidcraft-kernel/solidcore", "solidcraft-engine-app/solidcore"]
@@ -55,12 +51,8 @@ solidcraft-viewport = { workspace = true }
 solidcraft-views = { workspace = true }
 cad-values = { workspace = true }
 solidcraft-kernel = { workspace = true }
-<<<<<<< HEAD
-solidcraft-engine = { workspace = true }
-=======
 # plugins: the UI installs and runs plugins and starts their screens (`plugin_screens.rs`).
 solidcraft-engine = { workspace = true, features = ["plugins"] }
->>>>>>> nguyenhien
 solidcraft-engine-app = { workspace = true }
 solidcraft-feature-forms = { workspace = true }
 solidcraft-control = { workspace = true }
@@ -100,11 +92,7 @@ semver = { workspace = true }
 # Updates: the downloaded package's SHA-256 (against the release's SHA256SUMS.txt), its optional
 # minisign signature (MIT), and the portable .zip's executables.
 sha2 = { workspace = true }
-<<<<<<< HEAD
-minisign-verify = "0.3"
-=======
 minisign-verify = { workspace = true }
->>>>>>> nguyenhien
 zip = { workspace = true }
 # Workshop links: the signed index's Ed25519 signature (already in the tree through solidcraft-io).
 ed25519-dalek = { workspace = true }
@@ -112,11 +100,7 @@ ed25519-dalek = { workspace = true }
 tiny-skia = { workspace = true }
 # The random installation id of usage statistics (MIT/Apache-2.0; already in the tree, `js` for
 # the browser's crypto).
-<<<<<<< HEAD
-getrandom = { version = "0.2", features = ["js"], optional = true }
-=======
 getrandom = { workspace = true, features = ["js"], optional = true }
->>>>>>> nguyenhien
 
 [target.'cfg(unix)'.dependencies]
 # Ends an agent's process group with the system call (MIT; already in the tree through zip).
@@ -125,22 +109,14 @@ nix = { workspace = true }
 [target.'cfg(windows)'.dependencies]
 # Updates: the folder the Windows installer recorded, so an install outside Program Files is still
 # updated by its installer (MIT; already in the tree as a build dependency).
-<<<<<<< HEAD
-winreg = "0.56"
-=======
 winreg = { workspace = true }
->>>>>>> nguyenhien
 
 [dev-dependencies]
 # Every command family installed when a test binary loads (engine-app's `test-support`), so no
 # test has to call solidcraft_engine_app::install() itself.
 solidcraft-engine-app = { workspace = true, features = ["test-support"] }
 craft-plugin-wasm = { workspace = true }
-<<<<<<< HEAD
-dhat = "0.3.3"
-=======
 dhat = { workspace = true }
->>>>>>> nguyenhien
 solidcraft-io = { workspace = true }
 # Tests report a context locked inside its own lock (#21091).
 egui = { workspace = true, features = ["lock_nesting_report"] }
@@ -162,22 +138,14 @@ quote = { workspace = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Our own window painter's frame hook, which the blur draws through (tests paint as it does).
 solidcraft-window-gpu = { workspace = true }
-<<<<<<< HEAD
-arboard = { version = "3.6", default-features = false, features = ["image-data"] }
-=======
 arboard = { workspace = true, default-features = false, features = ["image-data"] }
->>>>>>> nguyenhien
 fontdb = { workspace = true }
 # Waits for wgpu error scopes when a plugin background effect is built.
 pollster = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "wayland", "x11"] }
-<<<<<<< HEAD
-wat = "1"
-=======
 wat = { workspace = true }
->>>>>>> nguyenhien
 
 [build-dependencies]
 serde_json = { workspace = true }

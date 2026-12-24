@@ -89,11 +89,8 @@ fn tags_and_numbers() {
     assert_eq!(FAMILY.version_of("old/3"), Some(3), "the legacy tag is read");
     assert_eq!(FAMILY.version_of("other/3"), None);
     assert_eq!(FAMILY.pending_names(), vec!["d".to_string(), "e".to_string()]);
-<<<<<<< HEAD
-=======
     let made_of_changes: Vec<u32> = (0..=7).filter(|&v| FAMILY.has_changes(v)).collect();
     assert_eq!(made_of_changes, [4, 5, 6], "the folded formats and the pending one");
->>>>>>> nguyenhien
 }
 
 #[test]
@@ -137,8 +134,6 @@ fn a_newer_file_is_told_by_its_number_or_an_unknown_change() {
     assert_eq!(FAMILY.newer(4, Some(&["old-c".to_string()])), Some(Newer { format: 4, reads_up_to: 6, unknown_changes: vec!["old-c".to_string()] }));
     assert_eq!(FAMILY.newer(2, Some(&["z".to_string()])), None, "a list beside a hand-written format means nothing");
 }
-<<<<<<< HEAD
-=======
 
 /// `runs_change` says of each change exactly whether `upgrade` runs its step: for every format,
 /// with no list, an empty one, one naming a change and one naming it by its other spelling.
@@ -157,4 +152,3 @@ fn runs_change_agrees_with_upgrade() {
     }
     assert!(!FAMILY.runs_change(0, None, "a"), "format 0 runs nothing");
 }
->>>>>>> nguyenhien

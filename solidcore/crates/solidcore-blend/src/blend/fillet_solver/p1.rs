@@ -481,17 +481,6 @@ impl FilletSurfaceGenerator {
                 )?;
                 return Ok((Surface::from(s), kept));
             }
-<<<<<<< HEAD
-            // A collapsed contact between fitted B-spline supports needs a
-            // certified skin for the extensions used to trim those supports.
-            if solver_type == FilletSolverType::ConstRadius
-                && surfaces.iter().all(|s| {
-                    matches!(s.kind(), SurfaceKind::OffsetSurface(offset)
-                        if matches!(offset.base_surface().kind(), SurfaceKind::BSpline(_)))
-                })
-            {
-                if let Some([r, _]) = ball.radii.filter(|[a, b]| a == b && *a > approx_tol_3d) {
-=======
             // Refine a collapsed contact for a radius bound on the extension
             // used to trim a fitted support. At a cusp the first round can be
             // the only fitted support, opposite an analytic wall (#3750).
@@ -504,7 +493,6 @@ impl FilletSurfaceGenerator {
                     .radii
                     .filter(|[a, b]| has_fitted_support && a == b && *a > approx_tol_3d)
                 {
->>>>>>> nguyenhien
                     return g
                         .create_radius_checked_skin(k, approx_tol_3d, r, center, [rail1, rail2])
                         .map(|skin| (Surface::from(skin), None));
@@ -754,14 +742,11 @@ pub struct FilletSolver {
     /// ([`crate::blend::chamfer_section::offsets`]), not the straight section's. A two-distance
     /// round's exact conic between faces that bend in the section is built only from those.
     pub chamfer_on_curves: bool,
-<<<<<<< HEAD
-=======
     /// Not upstream (#36730): whether the chamfer keeps its edge's own offset beside a curved face
     /// where its chain's edges between planes have another. Where that face is flat under the
     /// chamfer it is then built on the flat's plane, as between two planes: the chain's next
     /// chamfer meets it at a slight angle, and a shell extends a plane across the gap there.
     pub chamfer_keeps_own_offset: bool,
->>>>>>> nguyenhien
     /// Not upstream (T-7073): where the chamfer holds two different setbacks at every station
     /// ([`FilletSolver::station_setbacks`]), rail 1's offset over rail 0's at the station last
     /// solved or read; the solver's radius is rail 0's offset and [`FilletSolver::set_offsets`]
@@ -782,11 +767,6 @@ pub struct FilletSolver {
     /// surface before the trace ([`crate::blend::fillet_tangent_rollover`]); the rails are made
     /// on it.
     pub rolled_faces: [Option<FaceId>; 2],
-<<<<<<< HEAD
-    /// The sharp edge each rail rolled onto, where its roll is onto an edge (`rolled_faces`
-    /// then names the face beyond it).
-    pub rolled_edges: [Option<RolledEdge>; 2],
-=======
     /// Smooth seams, by rail, when a pair of contact stations reversed order.
     pub(crate) crossed_seams: Option<[EdgeId; 2]>,
     /// The sharp edge each rail rolled onto, where its roll is onto an edge (`rolled_faces`
@@ -798,7 +778,6 @@ pub struct FilletSolver {
     /// do the roll-over and the corners take a piece's end on that seam
     /// (`session/tangent_rollover.rs`, `fillet_corner::p3`, `fillet_corner::topology::join`).
     pub seam_split: bool,
->>>>>>> nguyenhien
     /// Not upstream (solidcore-native, #18411): whether `rolled_faces` is proved after the
     /// trace or was decided in closed form ([`RolloverProof`]).
     pub rollover_proof: RolloverProof,
@@ -940,10 +919,7 @@ impl FilletSolver {
     pub fn new(approx_tol_3d: f64, ang_tol_rad: f64, tangency_tolerance: f64) -> Self {
         Self {
             rolled_edges: [None, None],
-<<<<<<< HEAD
-=======
             seam_split: false,
->>>>>>> nguyenhien
             edgeuses: [None, None],
             executive: None,
             executive_self_intersection_handler: None,
@@ -976,20 +952,14 @@ impl FilletSolver {
             g1_knots: Vec::new(),
             detached: Vec::new(),
             rolled_faces: [None, None],
-<<<<<<< HEAD
-=======
             crossed_seams: None,
->>>>>>> nguyenhien
             rollover_proof: RolloverProof::AfterTrace,
             seam_domain: SeamDomain::Extended,
             rail_end_names: RailEndNames::TrimCurveSide,
             end_plans: [None, None],
             chamfer: None,
             chamfer_on_curves: false,
-<<<<<<< HEAD
-=======
             chamfer_keeps_own_offset: false,
->>>>>>> nguyenhien
             station_ratio: 1.0,
             law_corner_pieces: Vec::new(),
         }
@@ -3748,13 +3718,6 @@ pub fn compute_uv_vectors(tsect: &mut TsectPnt) -> Result<()> {
             .ok_or_else(|| invalid("surface index out of range"))?;
         let du = pv[1][0];
         let dv = pv[0][1];
-<<<<<<< HEAD
-        let dropped = drop_vectors(du, dv, &[tsect.curve_pv[1]])?;
-        let v = dropped
-            .first()
-            .copied()
-            .ok_or_else(|| invalid("short drop result"))?;
-=======
         let v = match along_the_only_partial(du, dv, tsect.curve_pv[1]) {
             Some(v) => v,
             None => drop_vectors(du, dv, &[tsect.curve_pv[1]])?
@@ -3762,7 +3725,6 @@ pub fn compute_uv_vectors(tsect: &mut TsectPnt) -> Result<()> {
                 .copied()
                 .ok_or_else(|| invalid("short drop result"))?,
         };
->>>>>>> nguyenhien
         if let Some(uvp) = tsect.uv_curve_pv.get_mut(j) {
             uvp[1] = v;
         }
@@ -3770,8 +3732,6 @@ pub fn compute_uv_vectors(tsect: &mut TsectPnt) -> Result<()> {
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Not upstream (T-7758): the UV tangent of `t` at a point where one of the surface's
 /// partials vanishes and the other does not, as on a boundary that collapses to a point (the
 /// end of a chamfer that pinches out where its faces meet tangentially, a degenerate corner):
@@ -3797,7 +3757,6 @@ fn along_the_only_partial(du: Vec3, dv: Vec3, t: Vec3) -> Option<Vec2> {
     }
 }
 
->>>>>>> nguyenhien
 /// `SmTol::GetAngTolRad(const SmFilletSolver*)`: the solver's angle tolerance, the
 /// system one without a solver.
 #[must_use]
@@ -4011,10 +3970,7 @@ pub fn test_manifold_tangent_rollover(
     e: EdgeId,
     tangency_tol_rad: f64,
 ) -> Result<(bool, bool)> {
-<<<<<<< HEAD
-=======
     k.work_counters.add_tangent_rollover_test();
->>>>>>> nguyenhien
     let test_param = edge::interval(b, e)?.evaluate(0.34);
     test_manifold_tangent_rollover_at(k, b, e, test_param, tangency_tol_rad)
 }
@@ -4030,8 +3986,6 @@ pub(crate) fn test_manifold_tangent_rollover_at(
     test_param: f64,
     tangency_tol_rad: f64,
 ) -> Result<(bool, bool)> {
-<<<<<<< HEAD
-=======
     let (across, opposite_normals) = manifold_binormal_across(k, b, e, test_param)?;
     // Test tangency. Note, we're comparing vectors that would be perpendicular when
     // the Faces are tangent.
@@ -4077,7 +4031,6 @@ fn manifold_binormal_across(
     e: EdgeId,
     test_param: f64,
 ) -> Result<(f64, bool)> {
->>>>>>> nguyenhien
     let edge_use = eu::primary_edgeuse(b, e)?.ok_or_else(|| invalid("edge without edge use"))?;
     // SE(EvaluateBinormal(dTestParam, FALSE, sPnt, sBinVec, NULL, &sFaceuseNormal))
     let (_pnt, _bin_vec, mut faceuse_normal) = binormal_status_ignored(k, b, edge_use, test_param)?;
@@ -4095,18 +4048,7 @@ fn manifold_binormal_across(
         faceuse_normal2 = -faceuse_normal2;
     }
     let opposite_normals = faceuse_normal.dot(faceuse_normal2) < 0.0;
-<<<<<<< HEAD
-
-    // Test tangency. Note, we're comparing vectors that would be perpendicular when
-    // the Faces are tangent.
-    let dot_limit = det::cos(PI / 2.0 - tangency_tol_rad); // [B683]
-    if bin_vec2.dot(faceuse_normal).abs() > dot_limit {
-        return Ok((false, opposite_normals));
-    }
-    Ok((true, opposite_normals))
-=======
     Ok((bin_vec2.dot(faceuse_normal), opposite_normals))
->>>>>>> nguyenhien
 }
 
 /// `sm_TestSideEdgeConvexity(pSideEdge, bIsTangentialSideEdge)`: whether a radial

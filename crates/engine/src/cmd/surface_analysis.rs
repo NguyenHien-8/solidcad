@@ -101,19 +101,12 @@ pub static COMMANDS: &[CommandSpec] = &[
              junctions and corners); focus?: true draws in-range points in the body's own shading and highlights only \
              clipped out-of-range regions (default false); edge_margin?: a length (default 0) leaving out points within \
              that distance of a sharp convex edge (counted in `near_edge`, not `below_min`, and drawn in the body's own \
-<<<<<<< HEAD
-             colour); limits given as expressions follow the parameters they name; clear?: true turns the analysis off. \
-             Measured on the exact faces within a bounded amount of work (in the desktop app, beside the window; Esc stops \
-             it). → method, for each body measured/unmeasured/near_edge counts, thinnest and thickest ({thickness, point, \
-             face, center? in ball mode}), below_min/above_max counts, overall thinnest and thickest places, and left_out",
-=======
              colour); places?: 1 to 256, lists the thin places (`thin_places` of each body: the thinnest point of every face \
              that has points under `min`, with its face name and count, thinnest first; default none); limits given as \
              expressions follow the parameters they name; clear?: true turns the analysis off. \
              Measured on the exact faces within a bounded amount of work (in the desktop app, beside the window; Esc stops \
              it). → method, for each body measured/unmeasured/near_edge counts, thinnest and thickest ({thickness, point, \
              face, center? in ball mode}), below_min/above_max counts (null when none were measured), overall thinnest and thickest places, and left_out",
->>>>>>> nguyenhien
         ),
     CommandSpec::new("inspect.analysis", "View Analysis", crate::checked!("inspect.analysis", analysis))
         .icon("zebra")
@@ -357,12 +350,8 @@ fn overhang_report(s: &mut Session, p: &Value) -> Result<Value> {
         angle_tolerance_deg: settings.angle_tolerance_deg,
         effective_angle_deg: settings.effective_angle_deg(),
         plate_level_mm,
-<<<<<<< HEAD
-        total_area_mm2: faces.iter().map(|f| f.area_mm2).sum(),
-=======
         // An empty f64 sum is -0.0, which the report would print as "-0.0"; an area total is never negative.
         total_area_mm2: faces.iter().map(|f| f.area_mm2).sum::<f64>().abs(),
->>>>>>> nguyenhien
         face_count: faces.len(),
         steepest_angle_deg: steepest.map(|f| f.steepest_angle_deg),
         steepest_point_mm: steepest.map(|f| f.steepest_point_mm),
@@ -385,15 +374,10 @@ fn accessibility(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn curvature_map(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "inspect.curvature_map";
-<<<<<<< HEAD
-    let radius = match num(p, "radius") {
-        Some(r) if r.is_finite() && r > 1e-6 && r < 1e9 => r,
-=======
     // A number of 1e9 or more is no `num`: it is out of range, not left out.
     let radius = match num(p, "radius").or_else(|| p.get("radius").and_then(Value::as_f64)) {
         Some(r) if r.is_finite() && r > 1e-6 && r < 1e9 => r,
         Some(r) if r.is_finite() && r > 0.0 => return Err(bad(cmd, "`radius` must be between 1e-6 and 1e9 (more than 1e-6, less than 1e9)")),
->>>>>>> nguyenhien
         Some(_) => return Err(bad(cmd, "`radius` must be positive")),
         None => {
             // The box each body keeps: a pattern copy's mesh, its source's every triangle moved,
@@ -458,8 +442,6 @@ fn thickness(s: &mut Session, p: &Value) -> Result<Value> {
         None | Some(Value::Null) => 0.0,
         Some(_) => length_mm(s, p, "edge_margin", cmd)?,
     };
-<<<<<<< HEAD
-=======
     let places = match p.get("places") {
         None | Some(Value::Null) => 0,
         Some(v) => v
@@ -468,7 +450,6 @@ fn thickness(s: &mut Session, p: &Value) -> Result<Value> {
             .filter(|n| (1..=MAX_THIN_PLACES).contains(n))
             .ok_or_else(|| bad(cmd, format!("`places` must be a whole number from 1 to {MAX_THIN_PLACES}")))?,
     };
->>>>>>> nguyenhien
     if !(min > 0.0 && min < MAX_THICKNESS) {
         return Err(bad(cmd, format!("`min` must be more than 0 and less than {MAX_THICKNESS} mm")));
     }
@@ -502,16 +483,12 @@ fn thickness(s: &mut Session, p: &Value) -> Result<Value> {
         // A body with nothing to measure (not a closed solid) says so at once, on any thread.
         let map = if window && measurable(b) { s.thickness_kept(b) } else { Some(s.thickness_map_within(b, budget)) };
         match map {
-<<<<<<< HEAD
-            Some(m) => bodies.push(body_thickness(&m, min, max)),
-=======
             Some(m) => {
                 // The faces' names are worked out only when the places are asked for and a point is thin.
                 let thin = places > 0 && m.thickness.iter().any(|t| t.is_finite() && *t < min);
                 let names = if thin { solidcraft_doc::naming::face_names(b) } else { Default::default() };
                 bodies.push(body_thickness(&m, min, max, places, &names));
             }
->>>>>>> nguyenhien
             None => measuring.push(b.name.clone()),
         }
     }
@@ -529,11 +506,8 @@ fn thickness(s: &mut Session, p: &Value) -> Result<Value> {
         .map_err(|e| bad(cmd, e.to_string()))
 }
 
-<<<<<<< HEAD
-=======
 /// Most thin places `inspect.thickness` lists for one body.
 const MAX_THIN_PLACES: usize = 256;
->>>>>>> nguyenhien
 /// The thinnest wall a Thickness analysis looks for when none is given (mm).
 const DEFAULT_THICKNESS: f64 = 1.0;
 /// Thicknesses a Thickness analysis takes stay under this (mm): far past any real part.
@@ -676,15 +650,9 @@ fn expr_mm(s: &Session, e: &str) -> std::result::Result<f64, String> {
 }
 
 /// What one body's [`crate::ThicknessMap`] says: how many points were measured, the thinnest and
-<<<<<<< HEAD
-/// thickest of them, how many are thinner than `min` (and thicker than `max`), and why the
-/// points not measured were not.
-fn body_thickness(m: &crate::ThicknessMap, min: f64, max: Option<f64>) -> contract::BodyThickness {
-=======
 /// thickest of them, how many are thinner than `min` (and thicker than `max`, each `None` when no
 /// points were measured), and why the points not measured were not.
 fn body_thickness(m: &crate::ThicknessMap, min: f64, max: Option<f64>, places: usize, names: &[String]) -> contract::BodyThickness {
->>>>>>> nguyenhien
     let place = |i: usize| {
         let at = m.mesh.positions.get(i).copied().unwrap_or_default();
         contract::ThicknessPlace {
@@ -697,10 +665,7 @@ fn body_thickness(m: &crate::ThicknessMap, min: f64, max: Option<f64>, places: u
     let measured: Vec<(usize, f64)> = m.thickness.iter().copied().enumerate().filter(|(_, t)| t.is_finite()).collect();
     let thinnest = measured.iter().min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| place(*i));
     let thickest = measured.iter().max_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| place(*i));
-<<<<<<< HEAD
-=======
     let has_measured = !measured.is_empty();
->>>>>>> nguyenhien
     contract::BodyThickness {
         body: m.body.clone(),
         measured: measured.len(),
@@ -710,13 +675,6 @@ fn body_thickness(m: &crate::ThicknessMap, min: f64, max: Option<f64>, places: u
         not_measured: m.not_measured(),
         thinnest,
         thickest,
-<<<<<<< HEAD
-        below_min: measured.iter().filter(|(_, t)| *t < min).count(),
-        above_max: max.map(|max| measured.iter().filter(|(_, t)| *t > max).count()),
-    }
-}
-
-=======
         below_min: has_measured.then(|| measured.iter().filter(|(_, t)| *t < min).count()),
         thin_places: thin_places(m, &measured, min, places, names),
         above_max: max.map(|max| has_measured.then(|| measured.iter().filter(|(_, t)| *t > max).count())),
@@ -759,7 +717,6 @@ fn thin_places(m: &crate::ThicknessMap, measured: &[(usize, f64)], min: f64, pla
         .collect()
 }
 
->>>>>>> nguyenhien
 impl Session {
     /// Active Thickness analysis measurement settings `(method, edge_margin)`, or the default
     /// `(Ray, 0.0)` when another analysis (or none) is active.
@@ -1886,8 +1843,6 @@ mod tests {
     }
 
     #[test]
-<<<<<<< HEAD
-=======
     fn a_curvature_map_radius_outside_the_limits_is_named_as_out_of_range_not_as_not_positive() {
         let mut s = Session::default();
         boxed(&mut s, 10.0);
@@ -1903,7 +1858,6 @@ mod tests {
     }
 
     #[test]
->>>>>>> nguyenhien
     fn command_state_tracks_persistent_effects_and_transient_analyses() {
         use crate::cmd::state::{COMPONENT_COLORS, CommandState, PERSISTENT_COMMANDS, SURFACE_TYPES, StateOverlay, command_state, ribbon_pressed};
         let mut s = Session::default();
@@ -2829,8 +2783,6 @@ mod tests {
         assert!((body["thinnest"]["thickness"].as_f64().unwrap() - 2.0).abs() < 1e-6);
     }
 
-<<<<<<< HEAD
-=======
     /// A 10 mm slug with two blind bores from below that stop 0.5 and 0.1 mm short of its top:
     /// the thinnest place alone names one of them, `places` lists each face that has thin
     /// points, thinnest first, with where it is and how many points are thin there.
@@ -2883,7 +2835,6 @@ mod tests {
         }
     }
 
->>>>>>> nguyenhien
     /// The limits take a length expression (a bare number in the design's unit) and refuse what
     /// is no wall: none, a negative one, a maximum not past the minimum, something not a length.
     #[test]
@@ -3243,9 +3194,6 @@ mod tests {
         s.execute("surface.extrude", &json!({"sketch": "S", "curves": ["l1"], "distance": 4, "body_name": "Wall"})).unwrap();
         let body = thickness_of(&mut s, json!({}));
         assert_eq!(body["body"], "Wall");
-<<<<<<< HEAD
-        assert!(body["skipped"].is_string() && body["measured"].as_u64() == Some(0) && body["thinnest"].is_null(), "{body}");
-=======
         assert!(
             body["skipped"].is_string()
                 && body["measured"].as_u64() == Some(0)
@@ -3309,7 +3257,6 @@ mod tests {
         let measured_with_max = serde_json::to_value(super::body_thickness(&some_measured, 4.0, Some(5.0), 3, &[])).unwrap();
         assert_eq!(measured_with_max["below_min"], json!(1));
         assert_eq!(measured_with_max["above_max"], json!(0));
->>>>>>> nguyenhien
     }
 
     /// Rolling ball on a 4 mm plate: away from sharp outer edges every point reads 4 mm (equal to

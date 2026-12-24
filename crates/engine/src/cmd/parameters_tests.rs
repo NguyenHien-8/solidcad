@@ -696,8 +696,6 @@ fn an_export_with_only_dimension_parameters_says_why_it_is_empty() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A named driven dimension is a dimension parameter too: a design whose only parameter is one
 /// exports an empty table and says why, counting it (#28815).
 #[test]
@@ -717,7 +715,6 @@ fn an_export_with_only_a_driven_dimension_says_why_it_is_empty() {
     assert!(csv["note"].as_str().is_some_and(|n| n.starts_with("No user parameters to export.")), "{csv}");
 }
 
->>>>>>> nguyenhien
 /// One dimension parameter is named in the singular.
 #[test]
 fn the_export_note_counts_one_dimension_parameter_in_the_singular() {
@@ -1922,8 +1919,6 @@ fn a_definition_of_the_parameter_a_value_names_changes_it() {
     assert_eq!((r["ok"].as_bool(), r["value"].as_f64(), r["defines"].as_str()), (Some(true), Some(60.0), Some("q")), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// A diameter typed as `name = expression` into Cylinder, Sphere or Cone defines the parameter
 /// as Height and Radius do, and the size follows it, also when the feature is redefined
 /// (#34233). The diameter is kept as the radius `(name) / 2`, which the dialog shows as `name`.
@@ -1967,7 +1962,6 @@ fn a_diameter_typed_as_a_definition_defines_the_parameter() {
     assert_eq!(s.doc.features.len(), before);
 }
 
->>>>>>> nguyenhien
 /// The error of the feature named `name` in the last evaluation.
 fn feature_error(s: &Session, name: &str) -> Option<String> {
     s.model.results.iter().find(|r| r.name == name).and_then(|r| r.error.clone())
@@ -2638,8 +2632,6 @@ fn feature_commands_read_bare_numbers_beside_a_parameter_as_the_rebuild_does() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// A part whose early base sketch has width `w` capped at 50 mm by two 25 mm construction legs,
 /// followed by an extrude and four boolean holes downstream.
 fn part_with_conflicting_base_sketch() -> Session {
@@ -2858,7 +2850,6 @@ fn bench_param_conflict_precheck() {
     measure_edit("accepted_20sketches", p20sk, "45 mm", true);
 }
 
->>>>>>> nguyenhien
 #[test]
 fn parameter_group_paths_drive_geometry_and_survive_history() {
     let mut s = Session::default();
@@ -3011,8 +3002,6 @@ fn namespace_dimensions_define_qualified_users_and_reserve_roots_for_driven_name
     let opened = solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap();
     assert_eq!(opened.user_parameter_groups.membership("servo.width"), Some(group));
 }
-<<<<<<< HEAD
-=======
 
 /// A group id is kept only up to the format's largest id. An explicit id near it left no room,
 /// and a later group was accepted, then dropped when the design was reopened.
@@ -3036,4 +3025,3 @@ fn a_group_that_reopening_would_drop_is_refused() {
     assert!(error.contains("too many items"), "{error}");
     assert_eq!(s.doc.user_parameter_groups.groups().len(), 2);
 }
->>>>>>> nguyenhien

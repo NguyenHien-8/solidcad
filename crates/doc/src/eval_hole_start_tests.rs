@@ -576,8 +576,6 @@ fn one_run_on_column_finds_the_nearest_overhang_across_bodies() {
 }
 
 #[test]
-<<<<<<< HEAD
-=======
 fn face_decisions_use_the_cylinder_instead_of_its_display_facets() {
     let body = kernel::cylinder(Vec3::ZERO, Vec3::Z, 5.0, 20.0).unwrap();
     let mut state = ModelState::default();
@@ -612,7 +610,6 @@ fn face_decisions_use_the_cylinder_instead_of_its_display_facets() {
 }
 
 #[test]
->>>>>>> nguyenhien
 fn hole_reference_frame_ignores_display_tessellation() {
     let mut doc = Document::new("exact reference frame");
     doc.add_feature(feature(serde_json::json!({"type": "box", "corner": [0, 0, 0], "length": "20", "width": "16", "height": "10"})), Some("Plate"))

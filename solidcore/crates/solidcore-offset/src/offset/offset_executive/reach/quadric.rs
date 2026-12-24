@@ -171,11 +171,6 @@ pub(super) fn on_nappe(q: &Implicit, x: I3) -> bool {
 /// ([`Radical::quadric`]), in closed form; Newton started at the old edge would converge on
 /// the other nappe once the moved cone's apex passed the edge.
 ///
-<<<<<<< HEAD
-/// Not for two cones, a cone and a cylinder whose axis lines are not certified one, a
-/// cylinder's radius below zero (or a cone's cylinder at radius zero), or axes that differ
-/// in any bit: [`meet`] decides those.
-=======
 /// Two cones with equal absolute slopes also have the same quadratic part. Express
 /// the second slope `s` along the first axis, set `w = o₂ − o₁`, `z = a·w`,
 /// `R = r₂ − s z`. Subtracting their polynomials cancels the quadratic terms:
@@ -198,7 +193,6 @@ pub(super) fn on_nappe(q: &Implicit, x: I3) -> bool {
 /// farther from one, a cylinder's radius below zero (or a cone's cylinder at radius zero), two
 /// cones whose axes differ in any bit, or two cylinders' axes that differ by more than
 /// rounding: [`meet`] decides those.
->>>>>>> nguyenhien
 #[derive(Clone, Copy)]
 pub(super) struct Radical {
     origin: Vec3,
@@ -210,8 +204,6 @@ pub(super) struct Radical {
     /// Whether the two quadrics are proved to cross at an angle wherever they meet on the
     /// plane ([`Radical::crosses`]).
     crossing: bool,
-<<<<<<< HEAD
-=======
     /// Axes (or a cone's and a cylinder's axis lines) that agree within rounding, not exactly.
     skew: Option<Skew>,
 }
@@ -244,7 +236,6 @@ fn within_rounding(a: Vec3, b: Vec3) -> Option<Vec3> {
             && (a.z - c.z).abs() <= ROUNDING
     };
     [b, -b].into_iter().find(|&c| close(c))
->>>>>>> nguyenhien
 }
 
 impl Radical {
@@ -267,12 +258,6 @@ impl Radical {
         else {
             return None;
         };
-<<<<<<< HEAD
-        // the same stored axis line direction, exactly
-        if !(ab == aa || ab == -aa) {
-            return None;
-        }
-=======
         // a cone and a cylinder: the plane is built on the cone's own axis, the cylinder's may
         // be the opposite sense
         match (ta == 0.0, tb == 0.0) {
@@ -295,68 +280,10 @@ impl Radical {
                 cylinder: None,
             })
         };
->>>>>>> nguyenhien
         let axis = Dv::constant(aa);
         let w = Dv::constant(ob).sub(Dv::constant(oa));
         let z = w.dot(axis);
         let pw = w.sub(axis.scale(z));
-<<<<<<< HEAD
-        match (ta == 0.0, tb == 0.0) {
-            // two cylinders
-            (true, true) => {
-                if !(ra >= 0.0 && rb >= 0.0) {
-                    return None;
-                }
-                let k = Di::constant(2.0) - axis.dot(axis);
-                let (ra, rb) = (Di::constant(ra), Di::constant(rb));
-                Some(Self {
-                    origin: oa,
-                    normal: w.sub(axis.scale(k * z)),
-                    height: (ra * ra - rb * rb + pw.dot(pw)) * Di::constant(0.5),
-                    on: *a,
-                    crossing: false,
-                })
-            }
-            // a cone and a cylinder, the cone's origin `o₁` (`n` from the other origin is
-            // its negation: zero the same)
-            (false, true) => {
-                Self::cone_and_cylinder(oa, axis, ra, ta, on_one_line(oa, ob, aa), rb, *b)
-            }
-            // the cone's own axis: the cylinder's may be the opposite sense
-            (true, false) => Self::cone_and_cylinder(
-                ob,
-                Dv::constant(ab),
-                rb,
-                tb,
-                on_one_line(oa, ob, aa),
-                ra,
-                *a,
-            ),
-            (false, false) => None,
-        }
-    }
-
-    /// [`Radical::of`] a cone `(o, a, r1, t)` and the cylinder `cylinder` of radius `r2`,
-    /// `one_line` whether their axis lines are shown one ([`on_one_line`]).
-    fn cone_and_cylinder(
-        o: Vec3,
-        axis: Dv,
-        r1: f64,
-        t: f64,
-        one_line: bool,
-        r2: f64,
-        cylinder: Implicit,
-    ) -> Option<Self> {
-        if !(r2 > 0.0 && one_line) {
-            return None;
-        }
-        Some(Self {
-            origin: o,
-            normal: axis.scale(Di::constant(t)),
-            height: Di::constant(r2) - Di::constant(r1),
-            on: cylinder,
-            crossing: false,
-=======
         if ta == 0.0 {
             // two cylinders
             if !(ra >= 0.0 && rb >= 0.0) {
@@ -428,7 +355,6 @@ impl Radical {
             on: cylinder,
             crossing: false,
             skew,
->>>>>>> nguyenhien
         })
     }
 
@@ -514,10 +440,7 @@ impl Radical {
             height,
             on: *cylinder,
             crossing,
-<<<<<<< HEAD
-=======
             skew: None,
->>>>>>> nguyenhien
         };
         if rs == rc {
             return kept.then(|| vec![plane(m, false)]);
@@ -548,8 +471,6 @@ impl Radical {
         (self.normal, height)
     }
 
-<<<<<<< HEAD
-=======
     /// Whether the two axes (or a cone's and a cylinder's axis lines) agree only within
     /// rounding: the plane holds their meeting only with [`Radical::allowance`].
     pub fn is_skewed(&self) -> bool {
@@ -635,15 +556,12 @@ impl Radical {
         half.is_finite().then_some(half)
     }
 
->>>>>>> nguyenhien
     /// The quadric whose meeting with the plane is the two quadrics' meeting.
     pub fn quadric(&self) -> &Implicit {
         &self.on
     }
 }
 
-<<<<<<< HEAD
-=======
 fn cross(a: I3, b: I3) -> I3 {
     [
         a[1] * b[2] - a[2] * b[1],
@@ -671,7 +589,6 @@ fn near_one_line(oa: Vec3, a: Vec3, ob: Vec3, b: Vec3, radius: f64) -> Option<Ve
         .find(|&c| near && length(less(a, c)) <= NEAR)
 }
 
->>>>>>> nguyenhien
 /// Whether `n = w − a (a·w)`, `w = ob − oa`, is zero exactly: computed in error-free
 /// arithmetic, so `false` where it is not, or where a product is out of the range that
 /// arithmetic holds exactly (not shown zero). In rounded intervals the two terms of a

@@ -531,8 +531,6 @@ mod nurb_fillet_raise_tests {
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
-=======
 mod tilted_half_disc_tests {
     use super::*;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
@@ -572,7 +570,6 @@ mod tilted_half_disc_tests {
 }
 
 #[cfg(test)]
->>>>>>> nguyenhien
 mod result_breps_tests {
     use super::*;
 

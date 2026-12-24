@@ -830,14 +830,11 @@ pub fn make_vertex_loop(
     env: &mut edge::NotifyEnv<'_>,
 ) -> Result<(LoopId, VertexId)> {
     b.face(face)?;
-<<<<<<< HEAD
-=======
     let listened = env
         .context
         .as_deref()
         .is_some_and(crate::geom::context::Context::has_notify_observers);
     let face_loops_synced = !listened && b.is_face_cache_synced(face);
->>>>>>> nguyenhien
     face_notify(b, face, env, NotifyOperation::PreEdit)?;
     // the caller's face as supplied: checked before any record is made, so a face without
     // face uses leaves the B-rep as it was
@@ -907,10 +904,6 @@ pub fn make_vertex_loop(
         None,
         None,
     )?;
-<<<<<<< HEAD
-    face_notify(b, face, env, NotifyOperation::PostEdit)?;
-    sync_face_cache(b, face)?;
-=======
     if listened {
         face_notify(b, face, env, NotifyOperation::PostEdit)?;
     } else {
@@ -926,7 +919,6 @@ pub fn make_vertex_loop(
         sync_face_cache(b, face)?;
     }
     b.mark_faces_cache_synced(face, None);
->>>>>>> nguyenhien
     Ok((loop_, vertex))
 }
 
@@ -1027,8 +1019,6 @@ fn face_notify(
     ignore_status(face_notify_call(b, face, env, operation, data))
 }
 
-<<<<<<< HEAD
-=======
 fn face_notify_loops(
     b: &mut Brep,
     face: FaceId,
@@ -1052,7 +1042,6 @@ fn face_notify_loops(
     ))
 }
 
->>>>>>> nguyenhien
 fn face_notify_call(
     b: &mut Brep,
     face: FaceId,
@@ -1856,14 +1845,11 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
     } else {
         actual_face
     };
-<<<<<<< HEAD
-=======
     let listened = env
         .context
         .as_deref()
         .is_some_and(crate::geom::context::Context::has_notify_observers);
     let face_synced_before = !listened && b.is_face_cache_synced(face);
->>>>>>> nguyenhien
     let start_vertex = required(b.vertexuse(start)?.vertex, "start VU without vertex")?;
     let end_vertex = required(b.vertexuse(end)?.vertex, "end VU without vertex")?;
     let domain = required(b.face(face)?.surface.as_ref(), "face without surface")?
@@ -2074,11 +2060,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
         loop_: None,
         face: None,
     };
-<<<<<<< HEAD
-    if start_loop == end_loop {
-=======
     let cache_delta = if start_loop == end_loop {
->>>>>>> nguyenhien
         edge::insert_manifold_edge_end(b, edge_id, Some(start), true)?;
         let old_top = required(
             vertexuse::loopuse(b, start)?,
@@ -2224,11 +2206,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
             true,
             true,
         ))?;
-<<<<<<< HEAD
-        if let Some(new_face) = new_face {
-=======
         let delta = if let Some(new_face) = new_face {
->>>>>>> nguyenhien
             // separating cut
             // Not upstream: the loops' orientations are read from their UV trims first (the
             // sign of the trims' certified signed area, `face::p3::compute_loop_orientation`),
@@ -2238,10 +2216,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
             // a spline wall that walk was a quarter of a cut. Trims that do not form a closed
             // connected loop, or whose area's sign the enclosure cannot decide, still go on to
             // that walk.
-<<<<<<< HEAD
-=======
             let mut swapped = false;
->>>>>>> nguyenhien
             if !lu::is_outer_loop(b, start_loop)? {
                 if let Some(orientation) = crate::error::ignored(compute_loop_orientation(
                     k, b, new_face, new_loop, None, false,
@@ -2266,10 +2241,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
                         }
                         fp1::insert_loop(b, new_face, start_loop)?;
                         fp1::insert_loop(b, face, new_loop)?;
-<<<<<<< HEAD
-=======
                         swapped = true;
->>>>>>> nguyenhien
                     }
                 }
             }
@@ -2278,12 +2250,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
             if let Some(domain) = &off_domain {
                 drop_trims_off_domain(k, b, new_face, domain)?;
             }
-<<<<<<< HEAD
-            redistribute_inner_loops(k, b, face, new_face, start_loop, new_loop, env)?;
-            if let Some(domain) = &off_domain {
-                drop_trims_off_domain(k, b, new_face, domain)?;
-            }
-=======
             let moved_loops =
                 redistribute_inner_loops(k, b, face, new_face, start_loop, new_loop, env)?;
             if let Some(domain) = &off_domain {
@@ -2296,7 +2262,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
                 new_loop,
                 moved_loops,
             }
->>>>>>> nguyenhien
         } else {
             // Both boundary cycles belong to this face. Put one seam side first;
             // the orthogonal seam will join the two cycles into its outer loop.
@@ -2315,11 +2280,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
                 b.loopuse_mut(a)?.orientation = orientation;
                 b.loopuse_mut(z)?.orientation = orientation;
             }
-<<<<<<< HEAD
-        }
-        output.loop_ = Some(new_loop);
-        output.face = new_face;
-=======
             FaceCacheDelta::SameFaceNewLoop {
                 start_loop,
                 new_loop,
@@ -2328,7 +2288,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
         output.loop_ = Some(new_loop);
         output.face = new_face;
         delta
->>>>>>> nguyenhien
     } else {
         let (mut keep, mut delete) = if lu::is_outer_loop(b, start_loop)? {
             (start_loop, end_loop)
@@ -2353,11 +2312,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
         remove_old_loop_vertices(b, start)?;
         remove_old_loop_vertices(b, end)?;
         redistribute_seam_trims(k, b, edge_id, original_trim_owner, seam, &domain)?;
-<<<<<<< HEAD
-        fp1::remove_loop(b, face, delete)?;
-        delete_loop_records(b, delete, env)?;
-    }
-=======
         let delete_removed_from_face = b.loop_(delete)?.face == face;
         fp1::remove_loop(b, face, delete)?;
         delete_loop_records(b, delete, env)?;
@@ -2366,7 +2320,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
             delete_removed_from_face,
         }
     };
->>>>>>> nguyenhien
     brep_notify(
         b,
         env,
@@ -2422,13 +2375,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
         vertex::set_tolerance(b, end_vertex, 2.0 * end_gap, true, true)?;
     }
     // These skeleton caches are derived from the authoritative use lists.
-<<<<<<< HEAD
-    sync_face_cache(b, face)?;
-    if let Some(face) = output.face {
-        sync_face_cache(b, face)?;
-    }
-    sync_edge_cache(b, edge_id)?;
-=======
     if face_synced_before {
         match cache_delta {
             FaceCacheDelta::SplitFace {
@@ -2479,7 +2425,6 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
     }
     sync_edge_cache(b, edge_id)?;
     b.mark_faces_cache_synced(face, output.face);
->>>>>>> nguyenhien
     Ok(output)
 }
 
@@ -2492,11 +2437,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
 ///
 /// [`SolidError::NotFound`] for a dangling `v`; those of evaluating a curve. An edge at
 /// `v` whose start and end vertices cannot be resolved is skipped, not an error.
-<<<<<<< HEAD
-fn farthest_end_gap(k: &Kernel, b: &Brep, v: VertexId) -> Result<f64> {
-=======
 pub fn farthest_end_gap(k: &Kernel, b: &Brep, v: VertexId) -> Result<f64> {
->>>>>>> nguyenhien
     let p = vertex::point(b, v)?;
     let mut worst: f64 = 0.0;
     for e in vertex::edges(b, v, None)? {
@@ -2762,20 +2703,6 @@ fn shell_post_insert(
     faceuse: crate::topology::FaceuseId,
 ) -> Result<()> {
     use crate::topology::shell::ShellMembers;
-<<<<<<< HEAD
-    let members = &mut b.shell_mut(shell)?.members;
-    match members {
-        ShellMembers::Empty => *members = ShellMembers::Faceuses(vec![faceuse]),
-        ShellMembers::Faceuses(list) => list.push(faceuse),
-        _ => {
-            return Err(SolidError::invalid_input(
-                OP,
-                "faceuse insertion into a non-faceuse shell",
-            ))
-        }
-    }
-    b.faceuse_mut(faceuse)?.shell = Some(shell);
-=======
     let (len, first, prev) = {
         let members = &mut b.shell_mut(shell)?.members;
         match members {
@@ -2816,7 +2743,6 @@ fn shell_post_insert(
         }
         return Ok(());
     }
->>>>>>> nguyenhien
     let members = match &b.shell(shell)?.members {
         ShellMembers::Faceuses(members) => members.clone(),
         _ => {
@@ -2885,26 +2811,6 @@ fn sync_edge_cache(b: &mut Brep, edge_id: EdgeId) -> Result<()> {
     Ok(())
 }
 
-<<<<<<< HEAD
-fn sync_face_cache(b: &mut Brep, face: FaceId) -> Result<()> {
-    use crate::topology::loopuse as lu;
-    let loops = crate::topology::face::p2::loops(b, face, false, None)?;
-    b.face_mut(face)?.loops.clone_from(&loops);
-    for loop_ in loops {
-        let (primary, _) = lu::loop_loopuses(b, loop_)?;
-        b.loop_mut(loop_)?.face = face;
-        let mut edges = Vec::new();
-        if matches!(b.loopuse(primary)?.start, LoopuseStart::Edgeuse(_)) {
-            for eu in lu::edgeuses(b, primary, None, None)? {
-                let record = b.edgeuse(eu)?;
-                edges.push(crate::topology::LoopEdge {
-                    edge: required(record.edge, "loop edgeuse without edge")?,
-                    forward: record.orientation == OrientType::Same,
-                });
-            }
-        }
-        b.loop_mut(loop_)?.edges = edges;
-=======
 enum FaceCacheDelta {
     SplitFace {
         new_face: FaceId,
@@ -2964,13 +2870,10 @@ fn sync_face_cache(b: &mut Brep, face: FaceId) -> Result<()> {
     b.face_mut(face)?.loops.clone_from(&loops);
     for loop_ in loops {
         sync_loop_cache(b, face, loop_)?;
->>>>>>> nguyenhien
     }
     Ok(())
 }
 
-<<<<<<< HEAD
-=======
 /// Samples the first edge (or lone vertex) of `loop_` without allocating an edge list.
 fn inner_loop_first_sample(k: &Kernel, b: &Brep, loop_: LoopId) -> Result<(Point3, f64)> {
     let primary = required(
@@ -2992,7 +2895,6 @@ fn inner_loop_first_sample(k: &Kernel, b: &Brep, loop_: LoopId) -> Result<(Point
     }
 }
 
->>>>>>> nguyenhien
 fn redistribute_inner_loops(
     k: &Kernel,
     b: &mut Brep,
@@ -3001,11 +2903,7 @@ fn redistribute_inner_loops(
     start_loop: LoopId,
     new_loop: LoopId,
     env: &mut edge::NotifyEnv<'_>,
-<<<<<<< HEAD
-) -> Result<()> {
-=======
 ) -> Result<Vec<LoopId>> {
->>>>>>> nguyenhien
     use crate::intersect::point_class::{PointClassType, PointClassification};
     use crate::topology::{
         face::{p1 as fp1, p2 as fp2},
@@ -3032,12 +2930,8 @@ fn redistribute_inner_loops(
     // Not upstream (WR-527, #1526/#1527): on a plane, or on a cone or cylinder whose outer
     // loop lifts to a disk ([`new_face_outer_box`]), the region a loop bounds lies within the
     // loop's box, so an inner loop sampled outside the box of the new face's outer loop
-<<<<<<< HEAD
-    // is not in the new face and stays: only when every edge has a box.
-=======
     // is not in the new face and stays: only when every edge has a box. On any other surface
     // the box is that of the surface's patch inside the loop ([`face_patch_box`], #36481).
->>>>>>> nguyenhien
     // Not upstream (#12063): the same holds for the face that keeps the original record.
     // Each inner loop lies in one of the two faces (the cut runs between the loops, not
     // through them), so a loop sampled outside the box of this face's outer loop is in
@@ -3055,29 +2949,12 @@ fn redistribute_inner_loops(
     // classifications are `outer_only`, the boxes are those of the outer loops), which a
     // move of an inner loop does not change: one pass over the loops the face had makes
     // the same moves in the same order, without classifying the loops that stay again.
-<<<<<<< HEAD
-=======
     let mut moved_loops = Vec::new();
->>>>>>> nguyenhien
     for &loop_ in loops.iter().skip(1) {
         if loop_ == new_loop || loop_ == start_loop {
             continue;
         }
-<<<<<<< HEAD
-        let edges = lu::loop_edges(b, loop_)?;
-        let (mut point, mut tolerance) = if let Some(edge) = edges.first() {
-            edge_sample(k, b, required(*edge, "inner loop has null edge")?)?
-        } else {
-            let vertices = lu::loop_vertices(b, loop_)?;
-            let v = required(
-                *required(vertices.first(), "empty inner vertex loop")?,
-                "inner loop has null vertex",
-            )?;
-            (b.vertex(v)?.point, b.vertex(v)?.tolerance)
-        };
-=======
         let (mut point, mut tolerance) = inner_loop_first_sample(k, b, loop_)?;
->>>>>>> nguyenhien
         let (new_outer_box, kept_outer_box) = if let Some(both) = boxes {
             both
         } else {
@@ -3196,11 +3073,6 @@ fn redistribute_inner_loops(
             face_notify(b, new_face, env, NotifyOperation::PreEdit)?;
             fp1::remove_loop(b, face, loop_)?;
             fp1::insert_loop(b, new_face, loop_)?;
-<<<<<<< HEAD
-        }
-    }
-    Ok(())
-=======
             moved_loops.push(loop_);
         }
     }
@@ -3255,17 +3127,12 @@ fn face_patch_box(
         Err(_) => Ok(None),
         Ok(patch_box) => Ok(patch_box),
     }
->>>>>>> nguyenhien
 }
 
 /// The box of `new_face`'s outer loop edges, each grown by its tolerance, that holds the
 /// whole face (the fork's `sNewFOuterBox`, WR-527), or `None` where that is not shown: an
-<<<<<<< HEAD
-/// edge without a curve or a box, or faces on other surfaces.
-=======
 /// edge without a curve or a box. On a surface of another kind than the two below, the box of
 /// the surface's patch over the loop ([`face_patch_box`]).
->>>>>>> nguyenhien
 ///
 /// - **Planes.** A plane region lies within the convex hull of the loop that bounds it.
 /// - **Cones and cylinders** (#14453), when [`cone_outer_loop_lifts_to_disk`] holds and the
@@ -3306,15 +3173,11 @@ fn new_face_outer_box(
     };
     let kind = ruled(new_face)?;
     let Some(kind) = kind else {
-<<<<<<< HEAD
-        return Ok(None);
-=======
         return if missing_new {
             Ok(None)
         } else {
             face_patch_box(k, b, new_face)
         };
->>>>>>> nguyenhien
     };
     if ruled(face)? != Some(kind) {
         return Ok(None);
@@ -3389,12 +3252,8 @@ fn new_face_outer_box(
 ///   lower bound above 0 passes.
 ///
 /// `false` (no box) for anything else: not one outer loop, a missing trim, a trim with a
-<<<<<<< HEAD
-/// recorded drop failure, no NURBS form or a parameter range other than its edge's, a
-=======
 /// recorded drop failure, no NURBS form or a parameter range other than its edge's (but for
 /// rounding), a
->>>>>>> nguyenhien
 /// period that is not finite and positive, gaps of half a period or more, an undecided
 /// area, or any error but a cancellation or an unported call (which are returned).
 fn cone_outer_loop_lifts_to_disk(
@@ -3467,16 +3326,12 @@ fn cone_outer_loop_lifts_to_disk_or_err(
         let Some(bs) = trim.b_spline_base() else {
             return Ok(false);
         };
-<<<<<<< HEAD
-        if failed || range.min() != interval.min() || range.max() != interval.max() {
-=======
         // (a split edge's interval may differ from its trim's by rounding, 2e-12 on a coil's
         // walls, #36481; what the trim misses at an end is in the gaps below)
         let rounding = 1e-9 * interval.length();
         let covers = (range.min() - interval.min()).abs() <= rounding
             && (range.max() - interval.max()).abs() <= rounding;
         if failed || !covers {
->>>>>>> nguyenhien
             return Ok(false);
         }
         let Ok(curve) = NurbsCurve::of(bs) else {
@@ -5548,8 +5403,6 @@ mod tests {
             assert_eq!(out_end.vertex, Some(expected_end));
         }
     }
-<<<<<<< HEAD
-=======
 
     #[test]
     fn incremental_sync_face_cache_matches_full_sync() {
@@ -5748,5 +5601,4 @@ mod tests {
         sync_face_cache(&mut b, target_f).unwrap();
         assert_eq!(after_split, snapshot(&b));
     }
->>>>>>> nguyenhien
 }

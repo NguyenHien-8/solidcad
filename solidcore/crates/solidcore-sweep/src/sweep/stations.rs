@@ -97,10 +97,7 @@
 //! `bernstein_roots`'.
 
 use crate::curve::curve::Curve;
-<<<<<<< HEAD
-=======
 use crate::error::mass::MassFailure;
->>>>>>> nguyenhien
 use crate::error::{Result, SolidError};
 use crate::kernel::Kernel;
 use crate::math::det;
@@ -164,15 +161,10 @@ fn unit(v: Vec3, why: &'static str) -> Result<Vec3> {
 }
 
 /// One piece of a sweep's path.
-<<<<<<< HEAD
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Piece {
-=======
 #[derive(Debug, Clone, PartialEq)]
 pub enum Piece {
     /// An exact rational B-spline path.
     Spline(NurbCurve),
->>>>>>> nguyenhien
     /// From `a` to `b`.
     Line {
         /// Its start.
@@ -212,11 +204,7 @@ impl Piece {
     /// The piece's radius vector at its start (square to the axis), its unit axis and rise.
     fn screw(&self) -> Option<(Point3, Vec3, Vec3, f64, f64)> {
         let (centre, axis, start, angle, rise) = match *self {
-<<<<<<< HEAD
-            Piece::Line { .. } => return None,
-=======
             Piece::Line { .. } | Piece::Spline(_) => return None,
->>>>>>> nguyenhien
             Piece::Arc {
                 centre,
                 axis,
@@ -242,10 +230,7 @@ impl Piece {
 
     fn check(&self) -> Result<()> {
         match *self {
-<<<<<<< HEAD
-=======
             Piece::Spline(ref curve) => check_spline(curve)?,
->>>>>>> nguyenhien
             Piece::Line { a, b } => {
                 let ends_finite = finite(a) && finite(b);
                 if !ends_finite || a.distance(b) <= 1e-9 * (1.0 + a.length()) {
@@ -276,38 +261,26 @@ impl Piece {
     }
 
     /// The piece's arc length.
-<<<<<<< HEAD
-    fn length(&self) -> f64 {
-        if let Piece::Line { a, b } = *self {
-=======
     fn length(&self) -> Result<f64> {
         if let Piece::Spline(curve) = self {
             let (a, b) = curve.param_bounds();
             return spline_length(curve, a, b);
         }
         Ok(if let Piece::Line { a, b } = *self {
->>>>>>> nguyenhien
             a.distance(b)
         } else {
             self.screw().map_or(0.0, |(_, _, radial, angle, rise)| {
                 angle * det::hypot(radial.length(), rise)
             })
-<<<<<<< HEAD
-        }
-=======
         })
->>>>>>> nguyenhien
     }
 
     /// The point, unit tangent and the rotation-minimizing transport from the piece's start, at
     /// the fraction `f` of the piece's length.
     fn at(&self, f: f64) -> Result<(Point3, Vec3, Map)> {
-<<<<<<< HEAD
-=======
         if let Piece::Spline(curve) = self {
             return spline_at(curve, f);
         }
->>>>>>> nguyenhien
         if let Piece::Line { a, b } = *self {
             let t = unit(b - a, "a line piece with no length")?;
             return Ok((a + (b - a) * f, t, IDENTITY));
@@ -332,10 +305,6 @@ impl Piece {
 
     /// How far the piece's tangent turns along it (radians): 0 on a line, the angle run on an
     /// arc, `angle a / sqrt(a^2 + b^2)` on a helix (its curvature times its length).
-<<<<<<< HEAD
-    fn tangent_turn(&self) -> f64 {
-        match self.screw() {
-=======
     fn tangent_turn(&self) -> Result<f64> {
         if let Piece::Spline(curve) = self {
             let (a, b) = curve.param_bounds();
@@ -359,17 +328,12 @@ impl Piece {
             };
         }
         Ok(match self.screw() {
->>>>>>> nguyenhien
             None => 0.0,
             Some((_, _, radial, angle, rise)) => {
                 let a = radial.length();
                 angle * a / det::hypot(a, rise)
             }
-<<<<<<< HEAD
-        }
-=======
         })
->>>>>>> nguyenhien
     }
 
     /// The unit tangents at the piece's start and end.
@@ -465,13 +429,8 @@ impl Path {
                     corner(t_end, t0)?
                 }
             };
-<<<<<<< HEAD
-            let len = piece.length();
-            out.push((*piece, run, len, c));
-=======
             let len = piece.length()?;
             out.push((piece.clone(), run, len, c));
->>>>>>> nguyenhien
             run += len;
             last = Some((p1, t1));
         }
@@ -579,8 +538,6 @@ impl Path {
             let (on0, on1) = (on(p0), on(p1));
             let mut local: Vec<f64> = Vec::new();
             match *piece {
-<<<<<<< HEAD
-=======
                 Piece::Spline(ref curve) => {
                     for t in spline_plane_roots(curve, origin, n)? {
                         let (a, _) = curve.param_bounds();
@@ -593,7 +550,6 @@ impl Path {
                         }
                     }
                 }
->>>>>>> nguyenhien
                 Piece::Line { a, b } => {
                     if on0 && on1 {
                         return Err(invalid("a path piece lying in the plane"));
@@ -832,11 +788,7 @@ pub fn fractions(path: &Path, laws: &Laws<'_>) -> Result<Vec<f64>> {
     let m = path.measure()?;
     let mut turn = laws.twist.abs();
     for (i, (piece, _, _, c)) in m.pieces.iter().enumerate() {
-<<<<<<< HEAD
-        turn += piece.tangent_turn();
-=======
         turn += piece.tangent_turn()?;
->>>>>>> nguyenhien
         if i > 0 {
             if let Some((_, s)) = c.mitre {
                 // the corner's angle back from its mitre factor 1 / cos(theta / 2)
@@ -1232,8 +1184,6 @@ fn railed(
     }
     Ok(out)
 }
-<<<<<<< HEAD
-=======
 
 // Reserve at most 1/16 of the existing G1 angular budget across MAX_PIECES.
 // The same relative budget controls length integration and inversion; neither sets a new
@@ -1610,4 +1560,3 @@ mod tests {
         }
     }
 }
->>>>>>> nguyenhien

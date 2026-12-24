@@ -1,10 +1,6 @@
 //! Pipe source evaluation uses the Form author's frame; stored edit picks are world-space.
 use super::*;
-<<<<<<< HEAD
-use crate::doc::forms::{Definition, Pipe, PipeSource, Placement};
-=======
 use crate::doc::forms::{Definition, Generator, Pipe, PipeSource, Placement};
->>>>>>> nguyenhien
 use crate::forms_prototype::validation::{authoring_frame, pipe_source_state};
 use solidcraft_feature_forms::{
     pipe_network::{PipeSettings, SegmentOverride},
@@ -38,13 +34,6 @@ pub(super) fn recompute(s: &Session, definition: &mut Definition, component: u64
     definition.cage = local.recompute(&definition.cage, &state)?;
     Ok(())
 }
-<<<<<<< HEAD
-pub(super) fn create(s: &mut Session, p: &Value) -> Result<Value> {
-    super::keeps_net(s)?;
-    let args: params::Pipe = parse(p)?;
-    if s.active_sketch.is_some() {
-        return Err(error("finish the sketch before creating a Form Pipe"));
-=======
 /// The words of a command that makes a Form from sketch curves or CAD edges.
 pub(super) struct Wording {
     /// The command's label: "Form Pipe".
@@ -69,43 +58,19 @@ pub(super) fn authoring(s: &Session, wording: &Wording) -> Result<Authoring> {
     super::keeps_net(s)?;
     if s.active_sketch.is_some() {
         return Err(error(format!("finish the sketch before creating a {}", wording.tool)));
->>>>>>> nguyenhien
     }
     if s.forms_prototype.as_ref().is_some_and(|f| f.tool_original.is_some()) {
         return Err(error("apply or cancel the active Form tool first"));
     }
-<<<<<<< HEAD
-    let current = s.forms_prototype.as_ref();
-    if current.is_some_and(|f| !f.parts.is_empty() || f.consumed_features().next().is_some()) {
-        return Err(error("finish staged Forms before creating a pipe"));
-=======
     refined_weld::check_replace(s)?;
     let current = s.forms_prototype.as_ref();
     if current.is_some_and(|f| !f.parts.is_empty() || f.consumed_features().next().is_some()) {
         return Err(error(format!("finish staged Forms before creating {}", wording.made)));
->>>>>>> nguyenhien
     }
     let component = current.map_or(s.active_component, |f| f.authoring_component);
     let editing = current.and_then(|f| f.editing_feature);
     let (state, frame) = state(s, component, editing)?;
     let inverse = crate::kernel::affine::inverse(&frame).map_err(|_| error("the pipe author frame is not invertible"))?;
-<<<<<<< HEAD
-    let existing = current.and_then(|f| f.pipe.as_deref());
-    let mut old_source = existing.map(|p| p.source.clone());
-    if let Some(source) = &mut old_source {
-        source.transform_picks(&inverse);
-    }
-    if args.sketch.is_some() && args.body.is_some()
-        || args.sketch.is_some() && args.edges.is_some()
-        || args.body.is_some() && args.curves.is_some()
-        || args.curves.is_some() && args.edges.is_some()
-    {
-        return Err(error("select one sketch path or one body's edges"));
-    }
-    let sketch = args.sketch.or_else(|| {
-        if args.curves.is_some() {
-            match &old_source {
-=======
     let mut old_source = current.and_then(|f| f.pipe.as_deref()).map(|p| p.source.clone());
     if let Some(source) = &mut old_source {
         source.transform_picks(&inverse);
@@ -132,7 +97,6 @@ pub(super) fn pick_source(
     let sketch = sketch.or_else(|| {
         if curves.is_some() {
             match old_source {
->>>>>>> nguyenhien
                 Some(PipeSource::Sketch { sketch, .. }) => Some(sketch.0),
                 _ => None,
             }
@@ -140,15 +104,9 @@ pub(super) fn pick_source(
             None
         }
     });
-<<<<<<< HEAD
-    let body = args.body.clone().or_else(|| {
-        if args.edges.is_some() {
-            match &old_source {
-=======
     let body = body.or_else(|| {
         if edges.is_some() {
             match old_source {
->>>>>>> nguyenhien
                 Some(PipeSource::Edges { body, .. }) => Some(body.0.clone()),
                 _ => None,
             }
@@ -156,21 +114,6 @@ pub(super) fn pick_source(
             None
         }
     });
-<<<<<<< HEAD
-    let source = if let Some(id) = sketch {
-        let solved =
-            state.sketches.iter().find(|s| s.feature == id).ok_or_else(|| error("the pipe source sketch is missing or follows the edited Form"))?;
-        PipeSource::from_sketch(solved, args.curves.as_deref().unwrap_or_default())?
-    } else if let Some(name) = body {
-        let body = state.body(&name).ok_or_else(|| error("the pipe source body is missing or follows the edited Form"))?;
-        let edges = args.edges.unwrap_or_else(|| (0..body.body.edge_count()).take(129).collect());
-        PipeSource::from_edges(body, &edges)?
-    } else if args.curves.is_some() || args.edges.is_some() {
-        return Err(error("select a pipe source before its curves or edges"));
-    } else {
-        old_source.clone().ok_or_else(|| error("select a sketch or CAD edge path for the pipe"))?
-    };
-=======
     if let Some(id) = sketch {
         let solved = state
             .sketches
@@ -242,7 +185,6 @@ pub(super) fn create(s: &mut Session, p: &Value) -> Result<Value> {
     let current = s.forms_prototype.as_ref();
     let existing = current.and_then(|f| f.pipe.as_deref());
     let source = pick_source(&authoring, &WORDING, args.sketch, args.curves, args.body, args.edges)?;
->>>>>>> nguyenhien
     let mut settings = existing.map_or_else(PipeSettings::default, |p| p.settings.clone());
     if let Some(d) = args.diameter {
         settings.diameter = d;
@@ -274,46 +216,6 @@ pub(super) fn create(s: &mut Session, p: &Value) -> Result<Value> {
         && !existing.follow_path
         && !args.regenerate
     {
-<<<<<<< HEAD
-        if old_source.as_ref() == Some(&source) && existing.settings == settings {
-            return Ok(current.map_or_else(|| json!({"active":false}), |f| f.inspect()));
-        }
-        return Err(error("changing a sculpted pipe requires explicit regeneration from its path"));
-    }
-    let mut pipe = Pipe { source, settings, follow_path: true };
-    let built = pipe.rebuild(&state)?;
-    let cage = built.cage;
-    pipe.source.transform_picks(&frame);
-    let placement = if current.is_some_and(|f| f.pipe.is_some()) {
-        current.map(|f| f.placement.clone()).ok_or_else(|| error("the pipe edit session ended"))?
-    } else {
-        Placement::from_matrix(&frame)?
-    };
-    let diameter = pipe.settings.diameter;
-    let definition = Definition {
-        imported: None,
-        pipe: Some(Box::new(pipe)),
-        profile: None,
-        matching: None,
-        placement,
-        cage,
-        parameters: Parameters { kind: "pipe".into(), dimensions: [diameter; 3], ..Default::default() },
-        hierarchy: None,
-        symmetry: None,
-        frozen: Default::default(),
-    };
-    if let Some(current) = &mut s.forms_prototype {
-        current.adopt_pipe(definition)?;
-        current.pipe_segments = built.segments;
-    } else {
-        let mut form = crate::forms_prototype::Form::from_definition(definition, 2, None)?;
-        form.authoring_component = s.active_component;
-        form.pipe_segments = built.segments;
-        form.authoring_path = s.active_occurrence_path.clone();
-        s.forms_prototype = Some(Box::new(form));
-    }
-    Ok(s.forms_prototype.as_ref().map_or_else(|| json!({"active":false}), |f| f.inspect()))
-=======
         if existing.generator.is_none() && authoring.old_source.as_ref() == Some(&source) && existing.settings == settings {
             return Ok(current.map_or_else(|| json!({"active":false}), |f| f.inspect()));
         }
@@ -323,5 +225,4 @@ pub(super) fn create(s: &mut Session, p: &Value) -> Result<Value> {
     let built = pipe.rebuild(&authoring.state)?;
     let diameter = pipe.settings.diameter;
     install(s, &authoring.frame, pipe, built, diameter)
->>>>>>> nguyenhien
 }

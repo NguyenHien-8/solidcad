@@ -251,11 +251,7 @@ fn construction_ids_follow_copies_in_every_definition() {
         json!({"type": "two_edges", "a": axis, "b": axis}),
         json!({"type": "axis_point", "axis": axis, "point": point}),
         json!({"type": "three_points", "a": point, "b": point, "c": point}),
-<<<<<<< HEAD
-        json!({"type": "tangent", "face": plane, "at": [0, 0, 0]}),
-=======
         json!({"type": "tangent", "face": plane, "at": [0, 0, 0], "point": point}),
->>>>>>> nguyenhien
         json!({"type": "along_path", "path": axis, "t": "0.5"}),
         json!({"type": "perpendicular", "plane": plane, "line": axis}),
     ];
@@ -316,8 +312,6 @@ fn construction_reference_walk_keeps_its_depth_limit_across_geometry() {
     assert_eq!(changed, seen.len());
 }
 
-<<<<<<< HEAD
-=======
 /// A pick holds a sketch's point or curve by its id, or a face, edge or vertex by its name, inside
 /// the definition, where neither `input_sketches` nor the feature's own names list it.
 /// `picks_named` finds both through every nesting, leaves alone what names something else, and
@@ -378,7 +372,6 @@ fn picks_on_sketch_geometry_or_a_named_face_are_found_inside_the_definition() {
     assert!(nested(80));
 }
 
->>>>>>> nguyenhien
 #[test]
 fn inputs_and_expressions_match_the_golden_record() {
     check_golden("golden_exprs.txt", GOLDEN_EXPRS, &record());

@@ -95,10 +95,6 @@ impl AllocInfo {
     }
 
     pub fn from_slice<T>(slice: &[T]) -> Self {
-<<<<<<< HEAD
-        use core::mem::size_of;
-=======
->>>>>>> nguyenhien
         let element_size = size_of::<T>();
         Self {
             element_size: ElementSize::Homogeneous(element_size),
@@ -208,12 +204,8 @@ impl PaintStats {
             | Shape::LineSegment { .. }
             | Shape::Rect { .. }
             | Shape::CubicBezier(_)
-<<<<<<< HEAD
-            | Shape::QuadraticBezier(_) => {}
-=======
             | Shape::QuadraticBezier(_)
             | Shape::Clear(_) => {}
->>>>>>> nguyenhien
             Shape::Path(path_shape) => {
                 self.shape_path += AllocInfo::from_slice(&path_shape.points);
             }

@@ -45,8 +45,6 @@ pub(super) fn invisible_char(c: char) -> bool {
     )
 }
 
-<<<<<<< HEAD
-=======
 /// Whitespace where a line may be broken.
 ///
 /// Excludes the no-break spaces, which are used e.g. as thousands separators (`1\u{202F}234`).
@@ -61,7 +59,6 @@ pub(super) fn is_breaking_space(c: char) -> bool {
         )
 }
 
->>>>>>> nguyenhien
 #[inline]
 pub(super) fn is_cjk_ideograph(c: char) -> bool {
     ('\u{4E00}' <= c && c <= '\u{9FFF}')

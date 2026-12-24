@@ -359,8 +359,6 @@ fn a_block_with_a_half_ball_dimple_in_a_side_shells_closed() {
         );
     }
 }
-<<<<<<< HEAD
-=======
 
 /// The prism shell route propagates `ids::USER_1+` and `ids::OPS_HISTORY` attributes from every
 /// source edge and vertex onto its offset copy (inner walls, inner floor, and rim), skips
@@ -713,4 +711,3 @@ fn prism_shell_propagates_edge_and_vertex_attributes_matching_general_shell() {
         8,
     );
 }
->>>>>>> nguyenhien

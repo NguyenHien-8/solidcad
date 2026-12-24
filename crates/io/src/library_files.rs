@@ -29,11 +29,7 @@ pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8
             }
         }
         if !exact_destination {
-<<<<<<< HEAD
-            let current = crate::vfs::read(&source.to_string_lossy(), crate::MAX_DESIGN_BYTES)?;
-=======
             let current = crate::limits::read(&source.to_string_lossy(), crate::limits::Kind::Design)?;
->>>>>>> nguyenhien
             if current != original || contents != original {
                 return Err(Error::other("The original changed or needs rewritten contents; refresh and retry"));
             }
@@ -72,11 +68,7 @@ pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8
     std::fs::File::open(parent)?.sync_all()?;
     if moving {
         // If another program saved while we copied, keep both files and report it.
-<<<<<<< HEAD
-        let current = crate::vfs::read(&source.to_string_lossy(), crate::MAX_DESIGN_BYTES)?;
-=======
         let current = crate::limits::read(&source.to_string_lossy(), crate::limits::Kind::Design)?;
->>>>>>> nguyenhien
         if current != original {
             return Err(Error::other("The original changed while copying. Both files were kept; refresh and retry"));
         }
@@ -124,8 +116,6 @@ pub fn trash(path: &str) -> std::io::Result<()> {
     #[cfg(target_arch = "wasm32")]
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "System Trash requires the desktop app"))
 }
-<<<<<<< HEAD
-=======
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[allow(clippy::unwrap_used)]
@@ -163,4 +153,3 @@ mod tests {
         assert_eq!(std::fs::read(&destination).unwrap(), bytes);
     }
 }
->>>>>>> nguyenhien

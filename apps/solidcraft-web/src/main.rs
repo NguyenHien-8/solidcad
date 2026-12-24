@@ -41,11 +41,8 @@ mod pointer_stream;
 mod space_mouse;
 #[cfg(target_arch = "wasm32")]
 mod tickets;
-<<<<<<< HEAD
-=======
 #[cfg(any(target_arch = "wasm32", test))]
 mod unnamed_keys;
->>>>>>> nguyenhien
 #[cfg(all(target_arch = "wasm32", feature = "usage-stats"))]
 mod usage;
 #[cfg(target_arch = "wasm32")]
@@ -130,8 +127,6 @@ impl Launch {
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
-<<<<<<< HEAD
-=======
 fn linked_open_error(reply: &serde_json::Value, path: &str) -> Option<String> {
     let error = reply["error"].as_str().unwrap_or("the file could not be opened");
     if reply["ok"].as_bool() == Some(true) || error.contains("cancelled") {
@@ -164,7 +159,6 @@ fn linked_file(url: &url::Url) -> (String, String) {
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
->>>>>>> nguyenhien
 fn design_url(value: &str, page_origin: &str) -> Result<url::Url, String> {
     if value.len() > 16_384 {
         return Err("Design URL is too long".into());
@@ -632,10 +626,7 @@ mod web {
         korean_bytes: Option<Vec<u8>>,
         /// Kind requested by the in-flight fetch (`"ja"`, `"zh"`, `"zh-TW"` or `"ko"`).
         font_fetch_kind: Option<&'static str>,
-<<<<<<< HEAD
-=======
         requested_licences: bool,
->>>>>>> nguyenhien
         /// The language the fonts were last set up for (a CJK UI leads with the CJK face).
         font_language: String,
         /// The fonts a drawing's text asked for, other than Japanese, each fetched once a session.
@@ -831,14 +822,6 @@ mod web {
                 let design = solidcraft_engine::io::is_design_path(&name);
                 let path = if design && intent == Intent::Open {
                     // A design from the computer is kept in the browser (a copy), so Save works.
-<<<<<<< HEAD
-                    let path = files::free_name(&name);
-                    if let Err(e) = vfs::write(&path, &bytes) {
-                        self.app.set_status(e.to_string(), true);
-                    }
-                    files::flush(&self.files);
-                    path
-=======
                     // It comes round again once the storage has given it an unused path.
                     files::keep_arrival(&self.files, name, bytes);
                     continue;
@@ -848,18 +831,13 @@ mod web {
                     }
                     files::flush(&self.files);
                     name
->>>>>>> nguyenhien
                 } else {
                     let path = format!("{}{name}", files::UPLOAD);
                     vfs::insert(&path, bytes);
                     path
                 };
                 match intent {
-<<<<<<< HEAD
-                    Intent::Open => self.app.open_path_async(&path),
-=======
                     Intent::Open | Intent::Kept => self.app.open_path_async(&path),
->>>>>>> nguyenhien
                     Intent::Insert | Intent::Theme => self.app.drop_path(&path),
                 }
                 self.files.panel.set(false);
@@ -1627,11 +1605,7 @@ mod web {
             let ctx = ctx.clone();
             let path = path.to_owned();
             wasm_bindgen_futures::spawn_local(async move {
-<<<<<<< HEAD
-                let res = fetch_font_bytes(&path).await.map(|bytes| (path, bytes));
-=======
                 let res = fetch_bytes(&path).await.map(|bytes| (path, bytes));
->>>>>>> nguyenhien
                 *slot.borrow_mut() = Some(res);
                 ctx.request_repaint();
             });
@@ -1657,11 +1631,7 @@ mod web {
                 }
                 let (done, ctx) = (self.drawing_fonts_done.clone(), ctx.clone());
                 wasm_bindgen_futures::spawn_local(async move {
-<<<<<<< HEAD
-                    let res = fetch_font_bytes(&format!("./{}/{}", crate::FONTS, font.file())).await;
-=======
                     let res = fetch_bytes(&format!("./{}/{}", crate::FONTS, font.file())).await;
->>>>>>> nguyenhien
                     done.borrow_mut().push((font, res));
                     ctx.request_repaint();
                 });
@@ -1680,8 +1650,6 @@ mod web {
             self.tick_font(ctx);
             self.fetch_drawing_fonts(ctx);
             self.app.logic(ctx);
-<<<<<<< HEAD
-=======
             if self.app.help.about && !self.requested_licences {
                 self.requested_licences = true;
                 for file in solidcraft_engine::licences::web_documents() {
@@ -1693,7 +1661,6 @@ mod web {
                     });
                 }
             }
->>>>>>> nguyenhien
             self.form_check_worker.poll(ctx);
             self.ahead_worker.poll();
             self.api.poll();
@@ -1820,20 +1787,12 @@ mod web {
         let drawn = app.set_wgpu_split(rs, DEPTH_BITS, 0, requested);
         // The scene's counts (with its depth buffer), less those WebGL would draw at 1x.
         app.msaa_supported = solidcraft_ui_egui::gpu::scene_sample_choices(backend, supported);
-<<<<<<< HEAD
-        log::info!("SolidCraft graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
-    }
-
-    /// Fetch font bytes asynchronously through the browser.
-    async fn fetch_font_bytes(url: &str) -> Result<Vec<u8>, String> {
-=======
         app.msaa_at_setup = Some(app.preferences.msaa);
         log::info!("SolidCraft graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
     }
 
     /// Fetch a file asynchronously through the browser.
     async fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
->>>>>>> nguyenhien
         let window = web_sys::window().ok_or("no window")?;
         let resp_val = wasm_bindgen_futures::JsFuture::from(window.fetch_with_str(url)).await.map_err(|e| format!("{e:?}"))?;
         let resp: web_sys::Response = resp_val.dyn_into().map_err(|_| "response cast failed")?;
@@ -1894,14 +1853,10 @@ mod web {
                         let (panel, opener, saver, shown) = (files.clone(), files.clone(), files.clone(), files.clone());
                         let (many_panel, many_opener) = (files.clone(), files.clone());
                         let (restorable, restorer, writer) = (files.clone(), files.clone(), files.clone());
-<<<<<<< HEAD
-                        let mut services = if !launch.persists() { Services::default() } else { Services {
-=======
                         // The saving design's own files, which the browser's storage may replace.
                         let own = std::rc::Rc::<std::cell::RefCell<Vec<String>>>::default();
                         let mut services = if !launch.persists() { Services::default() } else { Services {
                             save_dialog_own: own.clone(),
->>>>>>> nguyenhien
                             // Open shows the browser's open dialog for a design where it has one
                             // (the file keeps its handle, so Save writes back to it), else the
                             // browser's files window. A command that reads another kind of file
@@ -1945,15 +1900,11 @@ mod web {
                                     SaveTarget::Disk => Box::pin(disk::pick_save(&saver, name)),
                                     SaveTarget::Browser => {
                                         saver.say("This browser saves designs in browser storage. File > Download design makes a copy on your computer.", false);
-<<<<<<< HEAD
-                                        Box::pin(std::future::ready(Some(format!("{}{name}", files::OPFS))))
-=======
                                         let (files, name, own) = (saver.clone(), name.to_string(), own.borrow().clone());
                                         Box::pin(async move {
                                             let path = files::unused_save_path(&files, &name, &own).await;
                                             path.map_err(|e| files.say(format!("save: {e}"), true)).ok()
                                         })
->>>>>>> nguyenhien
                                     }
                                     SaveTarget::Download => Box::pin(std::future::ready(Some(format!("{}{name}", files::DOWNLOADS)))),
                                 }
@@ -2034,10 +1985,7 @@ mod web {
                         let pointer_stream = crate::pointer_stream::install(&window, &mouse_canvas, &cc.egui_ctx);
                         crate::pen_detection::install(&mut app, &window, &cc.egui_ctx);
                         let wheel_samples = crate::wheel_samples::install(&window);
-<<<<<<< HEAD
-=======
                         crate::unnamed_keys::install(&window);
->>>>>>> nguyenhien
                         let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("SolidCraft browser API: {e:?}"))?;
                         let font_language = app.preferences.language.clone();
                         let linked = crate::linked::Download::start(launch.open.as_deref(), &cc.egui_ctx);
@@ -2069,10 +2017,7 @@ mod web {
                             chinese_kind: None,
                             korean_bytes: None,
                             font_fetch_kind: None,
-<<<<<<< HEAD
-=======
                             requested_licences: false,
->>>>>>> nguyenhien
                             font_language,
                             drawing_fonts_asked: Default::default(),
                             drawing_fonts_done: Default::default(),
@@ -2140,8 +2085,6 @@ fn main() {
 mod tests {
     use super::*;
 
-<<<<<<< HEAD
-=======
     #[test]
     fn linked_files_choose_the_name_and_loader_from_the_url_path() {
         for (url, name, extension) in [
@@ -2211,7 +2154,6 @@ mod tests {
         let _ = solidcraft_engine::io::vfs::remove(path);
     }
 
->>>>>>> nguyenhien
     /// The frames that compare the settings: those with input, the frame after each, and every
     /// frame after a save that changed them; not a run of pointer motion. A setting recorded a
     /// frame after the click that made it (as recent colours are) is still saved in that frame,

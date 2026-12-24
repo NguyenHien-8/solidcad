@@ -367,8 +367,6 @@ impl JsonSchema for UntrimHoles {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Untrim's `outer`: `true`, `false` or `"full"` (#34053), read as the handler reads them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UntrimOuter(pub Value);
@@ -401,7 +399,6 @@ impl JsonSchema for UntrimOuter {
     }
 }
 
->>>>>>> nguyenhien
 fn face_required(schema: &mut Schema) {
     require(schema, "face");
 }
@@ -419,15 +416,8 @@ pub struct UntrimParams {
     pub face: Option<UntrimFace>,
     #[serde(default)]
     pub holes: Option<UntrimHoles>,
-<<<<<<< HEAD
-    /// True: restore the outer boundary to the surface's natural bounds (a free-form surface's
-    /// own, an analytic surface's span of the face). Default: false.
-    #[serde(default)]
-    pub outer: Option<bool>,
-=======
     #[serde(default)]
     pub outer: Option<UntrimOuter>,
->>>>>>> nguyenhien
     /// True: untrim a surface body's face where it is, not as a copy. A solid's face is always
     /// copied out. Default: false.
     #[serde(default)]
@@ -643,10 +633,6 @@ fn trim_keep<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error>
     keep_points(d, "keep")
 }
 
-<<<<<<< HEAD
-fn trim_keep_with<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
-    keep_points(d, "keep_with")
-=======
 /// `keep_with`: as `keep`, or with a list in `with`, a list with a point or a list of points for
 /// each surface.
 fn trim_keep_with<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
@@ -675,7 +661,6 @@ fn keep_with_schema(generator: &mut SchemaGenerator) -> Schema {
         "description": "What to keep of the other surface, as `keep` says of `body`: a point on the side to keep, or points on the regions to keep. With a list of surfaces in `with`, a list with one such entry (a point, or a list of points) per surface, in order.",
         "anyOf": [point, {"type": "array", "items": points, "minItems": 1, "maxItems": MAX_PICKS}]
     })
->>>>>>> nguyenhien
 }
 
 fn keep_points_schema(generator: &mut SchemaGenerator) -> Schema {
@@ -686,14 +671,6 @@ fn keep_points_schema(generator: &mut SchemaGenerator) -> Schema {
     })
 }
 
-<<<<<<< HEAD
-/// A mutual trim's other surface, with the handler's message.
-fn trim_with<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
-    match Value::deserialize(d)? {
-        Value::Null => Ok(None),
-        Value::String(name) => Ok(Some(name)),
-        _ => Err(D::Error::custom(whole("`with` must name a surface body"))),
-=======
 /// A mutual trim's other surface, or a list of them, with the handler's message.
 fn trim_with<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
     match Value::deserialize(d)? {
@@ -701,19 +678,13 @@ fn trim_with<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error>
         v @ Value::String(_) => Ok(Some(v)),
         Value::Array(a) if !a.is_empty() && a.len() <= 64 && a.iter().all(Value::is_string) => Ok(Some(Value::Array(a))),
         _ => Err(D::Error::custom(whole("`with` must name a surface body, or list 1 to 64 of them"))),
->>>>>>> nguyenhien
     }
 }
 
 fn trim_with_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
-<<<<<<< HEAD
-        "description": "Mutual trim: another surface body; either or both may have several faces. Each is cut where the other meets it: by the other's surface (extended) when the other is one face or all its faces lie on one surface (coplanar stitched patches), else by the other's whole bounded sheet as it is, which must cut it through (a sheet that meets it only inside is refused). A surface whose edge or corner lies on the other ends on it and is kept whole; one that touches it only at a corner has no edge to sew, so `stitch` refuses it. `keep_with` says what to keep of it. Leave out `plane`, `tool` and `curves`.",
-        "type": "string"
-=======
         "description": "Mutual trim: another surface body; either or both may have several faces. Each is cut where the other meets it: by the other's surface (extended) when the other is one face or all its faces lie on one surface (coplanar stitched patches), else by the other's whole bounded sheet as it is, which must cut it through (a sheet that meets it only inside is refused). A surface whose edge or corner lies on the other ends on it and is kept whole; one that touches it only at a corner has no edge to sew, so `stitch` refuses it. `keep_with` says what to keep of it. Leave out `plane`, `tool` and `curves`. A list of surface bodies trims every surface, `body` included, by each of the others as two are (three sheets closing a corner, say), with `keep_with` one entry per surface.",
         "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 64}]
->>>>>>> nguyenhien
     })
 }
 
@@ -768,15 +739,9 @@ pub struct SurfaceTrimParams {
     pub curves: Option<Value>,
     #[serde(default, deserialize_with = "trim_with", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "trim_with_schema")]
-<<<<<<< HEAD
-    pub with: Option<String>,
-    #[serde(default, deserialize_with = "trim_keep_with", skip_serializing_if = "Option::is_none")]
-    #[schemars(schema_with = "keep_points_schema")]
-=======
     pub with: Option<Value>,
     #[serde(default, deserialize_with = "trim_keep_with", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "keep_with_schema")]
->>>>>>> nguyenhien
     pub keep_with: Option<Value>,
     /// Mutual trim only (with `with`), default false: the side of a surface that stops short of
     /// the other, nearest the other, is continued naturally up to the other's surface, or up to
@@ -1089,15 +1054,12 @@ pub struct SurfaceLoftParams {
     /// that grow the section about a million times or more).
     #[serde(default)]
     pub rail_fit: Option<RailFitParam>,
-<<<<<<< HEAD
-=======
     /// The walls follow this chain between closed planar sketch sections, as `solid.loft`'s
     /// centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D
     /// sections, body edges, connectors or ends above g0.
     #[serde(default, deserialize_with = "loft_centerline", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "loft_centerline_schema")]
     pub centerline: Option<Value>,
->>>>>>> nguyenhien
     /// Through planar sketch sections, the walls face out of the region closed sections bound,
     /// as `solid.loft`'s faces do, and along an open section's direction crossed with its sketch
     /// normal, as `surface.extrude`'s. Default: true. False keeps each wall along its skinned

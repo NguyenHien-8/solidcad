@@ -26,13 +26,10 @@ const DIR: &str = "assets/locales";
 /// catalog and is checked implicitly; keep this in step with `COMPLETE` in `ui-egui::i18n`.
 const COMPLETE: &[&str] = &["ar", "he", "ja", "vi", "zh"];
 
-<<<<<<< HEAD
-=======
 /// Languages that write their own punctuation with no space around it ("、", "（…）"), so a message
 /// that starts or ends with a space in English has no space to keep there.
 const SPACELESS: &[&str] = &["ja", "zh", "zh-TW"];
 
->>>>>>> nguyenhien
 /// What `run` found.
 #[derive(Default)]
 struct Report {
@@ -40,23 +37,16 @@ struct Report {
     missing: BTreeMap<String, Vec<String>>,
     /// Command label → the command ids that use it, for labels English does not carry.
     untranslated: BTreeMap<String, Vec<String>>,
-<<<<<<< HEAD
-=======
     /// Locale id → the messages that lost the one space English starts or ends with.
     edges: BTreeMap<String, Vec<String>>,
->>>>>>> nguyenhien
 }
 
 impl Report {
     /// Gaps that must be repaired (complete catalogs only; partial catalogs are reported).
     fn problems(&self) -> usize {
-<<<<<<< HEAD
-        self.missing.iter().filter(|(id, _)| COMPLETE.contains(&id.as_str())).map(|(_, m)| m.len()).sum::<usize>() + self.untranslated.len()
-=======
         self.missing.iter().filter(|(id, _)| COMPLETE.contains(&id.as_str())).map(|(_, m)| m.len()).sum::<usize>()
             + self.untranslated.len()
             + self.edges.values().map(Vec::len).sum::<usize>()
->>>>>>> nguyenhien
     }
 
     /// Gaps in catalogs that are still allowed to be partial.
@@ -65,8 +55,6 @@ impl Report {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// Whether a translation dropped the one space its English message starts or ends with.
 ///
 /// The code joins such a message to other text: the list separator ", ", or the sentence " It asks
@@ -78,7 +66,6 @@ fn lost_edge_space(english: &str, text: &str) -> bool {
     lost_start || lost_end
 }
 
->>>>>>> nguyenhien
 /// The registry flags. CI splits the check so the fast repository job never builds the app:
 /// that job passes `--no-registry` (catalog coverage only), and the job that already built
 /// `solidcraft-cli` passes `--cli <binary>` (everything, command labels included). With neither
@@ -117,8 +104,6 @@ fn run_with_registry(root: &Path, args: &[&str], registry: impl FnOnce() -> Resu
         if !missing.is_empty() {
             report.missing.insert(id.clone(), missing);
         }
-<<<<<<< HEAD
-=======
         if !SPACELESS.contains(&id.as_str()) {
             let lost: Vec<String> = messages
                 .iter()
@@ -131,7 +116,6 @@ fn run_with_registry(root: &Path, args: &[&str], registry: impl FnOnce() -> Resu
                 report.edges.insert(id.clone(), lost);
             }
         }
->>>>>>> nguyenhien
     }
 
     let known: Vec<&str> = english.values().filter_map(Value::as_str).collect();
@@ -151,18 +135,11 @@ fn run_with_registry(root: &Path, args: &[&str], registry: impl FnOnce() -> Resu
     if args.contains(&"--check") {
         if report.problems() > 0 {
             return Err(format!(
-<<<<<<< HEAD
-                "{} message(s) missing from a complete catalog and {} command label(s) with no English entry \
-                 (see above); `cargo xtask i18n --add-missing` writes the labels into en.json",
-                report.missing.iter().filter(|(id, _)| COMPLETE.contains(&id.as_str())).map(|(_, m)| m.len()).sum::<usize>(),
-                report.untranslated.len()
-=======
                 "{} message(s) missing from a complete catalog, {} command label(s) with no English entry and {} message(s) that lost \
                  the space English starts or ends with (see above); `cargo xtask i18n --add-missing` writes the labels into en.json",
                 report.missing.iter().filter(|(id, _)| COMPLETE.contains(&id.as_str())).map(|(_, m)| m.len()).sum::<usize>(),
                 report.untranslated.len(),
                 report.edges.values().map(Vec::len).sum::<usize>()
->>>>>>> nguyenhien
             ));
         }
         if report.reported_only() > 0 {
@@ -296,15 +273,12 @@ fn print_report(report: &Report, labels: bool) {
             println!("      {id}");
         }
     }
-<<<<<<< HEAD
-=======
     for (locale, ids) in &report.edges {
         println!("i18n: {locale} dropped the space English starts or ends with in {} message(s); restore it:", ids.len());
         for id in ids {
             println!("      {id}");
         }
     }
->>>>>>> nguyenhien
     if !report.untranslated.is_empty() {
         println!("i18n: {} command label(s) have no English catalog entry, so they stay English in every locale:", report.untranslated.len());
         for (label, ids) in &report.untranslated {
@@ -401,10 +375,6 @@ mod tests {
         let report = Report {
             missing: BTreeMap::from([("zh".into(), vec!["a".into(), "b".into()])]),
             untranslated: BTreeMap::from([("Flange".into(), vec!["sheet.flange".into()])]),
-<<<<<<< HEAD
-        };
-        assert_eq!(report.problems(), 3);
-=======
             edges: BTreeMap::from([("pl".into(), vec!["forms.selection.separator".into()])]),
         };
         assert_eq!(report.problems(), 4);
@@ -426,7 +396,6 @@ mod tests {
         write("pl", "{\"a.indent\":\"Wartość\",\"a.more\":\" Żąda {n}.\",\"a.sep\":\", \"}\n");
         run_with_registry(&root, &["--check"], || Ok(Vec::new())).unwrap();
         std::fs::remove_dir_all(root).unwrap();
->>>>>>> nguyenhien
     }
 
     #[test]

@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-use core::f32;
-
-=======
->>>>>>> nguyenhien
 use emath::{GuiRounding as _, Pos2};
 
 use crate::{
@@ -87,13 +82,7 @@ bitflags::bitflags! {
 impl Default for Scene {
     fn default() -> Self {
         Self {
-<<<<<<< HEAD
-            // SolidCraft: `<f32>::EPSILON`, the primitive's constant: `use core::f32` above makes a
-            // bare `f32::EPSILON` the deprecated module constant.
-            zoom_range: Rangef::new(<f32>::EPSILON, 1.0),
-=======
             zoom_range: Rangef::new(f32::EPSILON, 1.0),
->>>>>>> nguyenhien
             sense: Sense::click_and_drag(),
             max_inner_size: Vec2::splat(1000.0),
             drag_pan_buttons: DragPanButtons::all(),

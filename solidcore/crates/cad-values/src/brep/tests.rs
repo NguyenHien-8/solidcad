@@ -1627,8 +1627,6 @@ fn heap_bytes_charges_a_blend_face_at_least_its_points_and_knots() {
         "charged {charged}, the points and knots hold {points_and_knots}"
     );
 }
-<<<<<<< HEAD
-=======
 
 #[test]
 fn region_contacts_merges_signed_zero_vertices_and_edge_intervals() {
@@ -1700,4 +1698,3 @@ fn region_contacts_merges_signed_zero_vertices_and_edge_intervals() {
     );
     assert_eq!(vertex_actual, vertex_expected);
 }
->>>>>>> nguyenhien

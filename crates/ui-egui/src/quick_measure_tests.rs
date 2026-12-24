@@ -225,9 +225,6 @@ fn a_circle_picked_as_the_pieces_of_its_rim_is_one_edge() {
     assert_eq!(readout(&mut h), vec![row("2 edges", crate::prefs::show_mm(&h.app, total, 1))]);
 }
 
-<<<<<<< HEAD
-/// Off by default: nothing shows until Preferences › Interface turns it on.
-=======
 #[test]
 fn quick_measurement_controls_share_one_saved_setting() {
     let mut h = Harness::new();
@@ -263,7 +260,6 @@ fn quick_measurement_controls_share_one_saved_setting() {
 }
 
 /// The readout stays hidden until the user enables Quick measurement.
->>>>>>> nguyenhien
 #[test]
 fn quick_measurement_is_off_until_turned_on() {
     assert!(!crate::prefs::Prefs::default().quick_measure);

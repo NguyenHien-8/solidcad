@@ -133,8 +133,6 @@ pub struct SheetSetParams {
     /// The sheet, by id or name.
     #[serde(deserialize_with = "sheet_ref")]
     pub sheet: String,
-<<<<<<< HEAD
-=======
     /// Distances in mm from the sheet edges to the drawing border. Omitted sides keep their value.
     #[serde(default, deserialize_with = "super::present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "BorderMargins")]
@@ -143,13 +141,10 @@ pub struct SheetSetParams {
     #[serde(default, deserialize_with = "super::present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "bool")]
     pub filing_margin: Option<bool>,
->>>>>>> nguyenhien
     #[serde(flatten, deserialize_with = "super::flattened")]
     pub settings: SheetSettings,
 }
 
-<<<<<<< HEAD
-=======
 /// Any of a sheet's four border margins, in millimetres.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -176,7 +171,6 @@ fn margin<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
     Ok(Some(mm))
 }
 
->>>>>>> nguyenhien
 /// A sheet's settings, each optional.
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SheetSettings {

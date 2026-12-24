@@ -5,10 +5,7 @@
 
 /// Tools that are one command: the tool reads as that command's label.
 pub const TOOL_COMMANDS: &[(&str, &str)] = &[
-<<<<<<< HEAD
-=======
     ("checkpoint", "edit.checkpoint"),
->>>>>>> nguyenhien
     ("crash_reports", "diagnostics.crash_reports"),
     ("export", "file.export"),
     ("inspect_design", "document.inspect"),
@@ -16,10 +13,7 @@ pub const TOOL_COMMANDS: &[(&str, &str)] = &[
     ("new_design", "file.new"),
     ("open", "doc.open"),
     ("redo", "edit.redo"),
-<<<<<<< HEAD
-=======
     ("restore_checkpoint", "edit.restore_checkpoint"),
->>>>>>> nguyenhien
     ("save", "file.save"),
     ("set_parameter", "parameters.change"),
     ("undo", "edit.undo"),
@@ -38,13 +32,6 @@ pub const MESSAGE_TOOLS: &[&str] = &[
     "body_topology",
     "call_command",
     "cancel",
-<<<<<<< HEAD
-    "check_parameters",
-    "compare_picture",
-    "describe_command",
-    "documents",
-    "execute",
-=======
     "capture_views",
     "check_parameters",
     "compare_picture",
@@ -54,7 +41,6 @@ pub const MESSAGE_TOOLS: &[&str] = &[
     "documents",
     "execute",
     "finalize_part",
->>>>>>> nguyenhien
     "find_commands",
     "list_commands",
     "pending",

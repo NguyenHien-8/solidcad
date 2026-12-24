@@ -643,8 +643,6 @@ fn two_bodies_measure_the_distance_between_the_bodies() {
     assert!(r.get("closest_exact").is_none(), "{r}");
 }
 
-<<<<<<< HEAD
-=======
 /// A point and a whole body measure to the body's exact faces, not to its display mesh (#34560).
 /// The point (20, 10, 20) is 30 from the centre of a ball of radius 10, so 20 from the ball at a
 /// third of the way out; the mesh puts it at 20.0139. It is (30, 40) across from the axis of a post
@@ -714,7 +712,6 @@ fn a_point_measures_to_a_mesh_bodys_triangles() {
     assert!(close(&r["distance_mm"], 200f64.sqrt(), 1e-5) && r.get("closest_exact").is_none(), "{r}");
 }
 
->>>>>>> nguyenhien
 /// A cylinder's top circle is as long as its circumference, in the same reply: the length
 /// comes from the exact circle, not from the polyline drawn for it, which runs inside it
 /// (#9086, the report's own cylinder).
@@ -986,8 +983,6 @@ fn volume_totals_skip_open_surfaces_and_keep_closed_box_properties() {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// #35999: a closed surface body in a part is still a surface once the part is moved: no
 /// volume, no mass, the same area (the can's 600π: its bottom 100π, its side 400π, its top 100π).
 /// A solid in a moved part still measures as a solid (2000π).
@@ -1034,7 +1029,6 @@ fn a_closed_surface_in_a_moved_part_stays_a_surface() {
     );
 }
 
->>>>>>> nguyenhien
 /// #6173: Center of Mass reports the volume and centre Measure does. It measured the display
 /// mesh, whose flat facets cut curved faces short: a sphere of radius 10 came out 0.13 % small.
 #[test]
@@ -1287,8 +1281,6 @@ fn a_sketch_spline_is_refused_by_name() {
     assert!(err.contains("a sketch spline can't be measured yet"), "{err}");
 }
 
-<<<<<<< HEAD
-=======
 /// Two sketches with a point `corner5` each, a `corner1` in the first only and a `corner9` in the
 /// second only.
 pub(crate) fn two_sketches_sharing_a_point_id(s: &mut Session) -> (u64, u64) {
@@ -1337,7 +1329,6 @@ fn a_sketch_point_measured_with_its_sketch_is_that_sketchs_point() {
     assert!(err.contains(&format!("`sketch` {first} and id `{second}:corner5` name different sketches")), "{err}");
 }
 
->>>>>>> nguyenhien
 /// A circle against a datum plane is measured along its drawn polyline, and says so: a sketch
 /// circle and a body's rim alike, standing off the plane or cut by it.
 #[test]
