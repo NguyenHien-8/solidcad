@@ -320,7 +320,7 @@ fn distribution_document(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path).to_ascii_uppercase();
     let stem = [".TXT", ".MD", ".RST"].iter().find_map(|suffix| name.strip_suffix(suffix)).unwrap_or(&name);
     matches!(stem, "LICENSE" | "LICENCE" | "COPYING" | "COPYRIGHT" | "NOTICE" | "ATTRIBUTION" | "THIRD-PARTY-LICENSES" | "OFL" | "UFL")
-        || matches!(name.as_str(), "EMOJI-ICON-FONT-MIT-LICENSE.TXT" | "OCCT_LGPL_EXCEPTION.TXT")
+        || matches!(name.as_str(), "HACK-REGULAR.TXT" | "EMOJI-ICON-FONT-MIT-LICENSE.TXT" | "OCCT_LGPL_EXCEPTION.TXT")
         || ["LICENSE-", "LICENSE_", "LICENCE-", "LICENCE_"].iter().any(|prefix| {
             stem.strip_prefix(prefix)
                 .is_some_and(|suffix| !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'))
