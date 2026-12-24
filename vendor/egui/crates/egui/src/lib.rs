@@ -400,8 +400,15 @@ mod context;
 mod data;
 pub mod debug_text;
 mod drag_and_drop;
+<<<<<<< HEAD
 pub(crate) mod grid;
 pub mod gui_zoom;
+=======
+mod embedded_view;
+pub(crate) mod grid;
+pub mod gui_zoom;
+mod highlight_state;
+>>>>>>> nguyenhien
 mod hit_test;
 mod id;
 mod id_salt;
@@ -414,7 +421,11 @@ pub mod load;
 mod memory;
 pub mod os;
 mod painter;
+<<<<<<< HEAD
 mod pass_state;
+=======
+pub mod pass_state;
+>>>>>>> nguyenhien
 pub(crate) mod placer;
 pub mod plugin;
 pub mod response;
@@ -488,9 +499,13 @@ pub use self::{
         menu::{self, MenuBar},
         modal, panel, scroll_area,
     },
+<<<<<<< HEAD
     context::{Context, RepaintCause, RequestRepaintInfo},
     // SolidCraft: the result of `Context::widget_hits_at`.
     hit_test::WidgetHits,
+=======
+    context::{Context, RepaintCause, RequestRepaintInfo, ViewportState},
+>>>>>>> nguyenhien
     data::{
         Key, ScreenshotCallback,
         input::{
@@ -505,6 +520,7 @@ pub use self::{
         },
     },
     drag_and_drop::DragAndDrop,
+<<<<<<< HEAD
     epaint::text::TextWrapMode,
     grid::Grid,
     id::{Id, IdMap, IdSet},
@@ -514,11 +530,33 @@ pub use self::{
     layout::Layout,
     load::SizeHint,
     memory::{FocusDirection, Memory, Options, Theme, ThemePreference},
+=======
+    embedded_view::{EmbeddedView, EmbeddedViewOutput, EmbeddedViewPlacement},
+    epaint::text::TextWrapMode,
+    grid::Grid,
+    highlight_state::HighlightState,
+    hit_test::WidgetHits,
+    id::{Id, IdMap, IdSet},
+    id_salt::{AsIdSalt, IdSalt, IdSaltMap, IdSaltSet},
+    input_state::{InputOptions, InputState, MultiTouchInfo, PointerState, SurrenderFocusOn},
+    interaction::InteractionSnapshot,
+    layers::{LayerId, Order},
+    layout::Layout,
+    load::SizeHint,
+    memory::{Areas, FocusDirection, Memory, Options, Theme, ThemePreference},
+>>>>>>> nguyenhien
     painter::Painter,
     plugin::Plugin,
     response::{InnerResponse, Response},
     sense::Sense,
+<<<<<<< HEAD
     style::{FontSelection, Spacing, Style, TextStyle, Visuals},
+=======
+    style::{
+        CodeVisuals, DelayedHighlight, FadeOut, FontSelection, GridStyle, Spacing, Style,
+        TableStyle, TextStyle, Visuals,
+    },
+>>>>>>> nguyenhien
     text::{Galley, TextFormat},
     ui::Ui,
     ui_builder::{IdSource, UiBuilder},

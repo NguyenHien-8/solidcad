@@ -24,6 +24,10 @@
 )] // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
+<<<<<<< HEAD
+=======
+use solidcore::blend::blend_refusal::{BlendRefusal, SetbackUncertifiedWhy};
+>>>>>>> nguyenhien
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::boolean::api_brep::boolean_difference;
@@ -38,7 +42,11 @@ use solidcore::query::api_queries::{get_edges, get_faces};
 use solidcore::topology::brep::p2::is_manifold_solid;
 use solidcore::topology::brep::p5::{stitch_and_orient, StitchAndOrientOptions};
 use solidcore::topology::{edge, EdgeId, VertexId};
+<<<<<<< HEAD
 use solidcore::{Brep, Kernel};
+=======
+use solidcore::{Brep, Kernel, SolidError};
+>>>>>>> nguyenhien
 
 /// Every fix.
 fn all_fixes() -> Kernel {
@@ -131,6 +139,10 @@ struct Blended {
     event: Option<Option<BlendCornerEvent>>,
     code: i32,
     comment: String,
+<<<<<<< HEAD
+=======
+    refusal: Option<BlendRefusal>,
+>>>>>>> nguyenhien
 }
 
 /// The fork capi's `smlib_blend_setback(_open)`: the edges at `at` rounded at `radius`
@@ -166,7 +178,11 @@ fn blend_asked(
     let radii = vec![radius; edges.len()];
     let xs = vec![FilletSurfaceGeneratorType::Circular; edges.len()];
     let v = vertex_at(&b, corner);
+<<<<<<< HEAD
     let (ok, event, code, comment) = {
+=======
+    let (ok, event, code, comment, refusal) = {
+>>>>>>> nguyenhien
         let mut s = FilletSession::new(k, &mut b).unwrap();
         s.prepare_per_edge_constant_radius(k, &edges, &radii, &xs, 1, 1.0)
             .unwrap();
@@ -174,9 +190,15 @@ fn blend_asked(
         if fill {
             s.set_set_back_fill(v, setback, 0.0, open);
         }
+<<<<<<< HEAD
         let mut ok = s.create_corners(k, None).is_ok();
         let mut event = None;
         if ok {
+=======
+        let mut result = s.create_corners(k, None).map(drop);
+        let mut event = None;
+        if result.is_ok() {
+>>>>>>> nguyenhien
             for c in s.fillet_corners().unwrap() {
                 if s.corner(c).unwrap().vertex == Some(v) {
                     event = Some(s.corner(c).unwrap().blend.as_ref().map(|b| b.event));
@@ -185,16 +207,37 @@ fn blend_asked(
                     }
                 }
             }
+<<<<<<< HEAD
             ok = s.do_filleting(k, None).is_ok();
         }
         let info = s.error_info();
         (ok, event, info.code, info.comment.clone())
+=======
+            result = s.do_filleting(k, None);
+        }
+        let refusal = match result {
+            Err(SolidError::BlendRefused { refusal, .. }) => Some(refusal),
+            _ => None,
+        };
+        let info = s.error_info();
+        (
+            result.is_ok(),
+            event,
+            info.code,
+            info.comment.clone(),
+            refusal,
+        )
+>>>>>>> nguyenhien
     };
     Blended {
         body: ok.then_some(b),
         event,
         code,
         comment,
+<<<<<<< HEAD
+=======
+        refusal,
+>>>>>>> nguyenhien
     }
 }
 
@@ -401,6 +444,10 @@ fn setback_beside_a_curved_face_is_the_setback_through_either_door() {
         let bx = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 40.0, 40.0, 20.0).unwrap();
         let cyl = create_cylinder(&mut k, Point3::new(40.0, 40.0, -5.0), 20.0, 30.0).unwrap();
         let b = boolean_difference(&mut k, bx, cyl).unwrap();
+<<<<<<< HEAD
+=======
+        let v = vertex_at(&b, [20.0, 40.0, 20.0]);
+>>>>>>> nguyenhien
         let r = blend_asked(
             &mut k,
             b,
@@ -419,6 +466,17 @@ fn setback_beside_a_curved_face_is_the_setback_through_either_door() {
             "{fill} {dist}: {}",
             r.comment
         );
+<<<<<<< HEAD
+=======
+        assert_eq!(
+            r.refusal,
+            Some(BlendRefusal::SetbackUncertified {
+                vertex: v,
+                why: SetbackUncertifiedWhy::ConcaveFill,
+            }),
+            "{fill} {dist}"
+        );
+>>>>>>> nguyenhien
     }
 }
 

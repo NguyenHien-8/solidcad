@@ -5,14 +5,24 @@
 #![allow(clippy::needless_range_loop)]
 
 use cad_geom::det::DetMath;
+<<<<<<< HEAD
+=======
+use cad_geom::expected_measure::{DEFAULT_REL, ExpectedMeasure, MEASURE_ACCURACY};
+>>>>>>> nguyenhien
 use cad_values::Vec3;
 use serde_json::{Value, json};
 
 use crate::spatial::{self, Tri};
 use crate::{read_json, recipe};
 
+<<<<<<< HEAD
 /// Default relative tolerance for volume and area (our curved-face tessellation is within ~2e-4).
 pub const REL_TOL: f64 = 1e-3;
+=======
+/// Default relative tolerance for volume and area (our curved-face tessellation is within ~2e-4):
+/// the kernel cases' ([`DEFAULT_REL`]).
+pub const REL_TOL: f64 = DEFAULT_REL;
+>>>>>>> nguyenhien
 /// Default tolerance for centre of mass and bounding box, as a fraction of the bbox diagonal.
 pub(crate) const ABS_FRAC: f64 = 1e-3;
 /// Chord tolerance used to triangulate our part for the surface-distance check (mm).
@@ -69,7 +79,11 @@ impl Checks {
         self.list.push(json!({"check": what, "got": got, "want": want, "ok": ok}));
     }
     pub(crate) fn rel(&mut self, what: &str, g: f64, w: Option<f64>, rel: f64) {
+<<<<<<< HEAD
         let ok = w.is_some_and(|w| g.is_finite() && (g - w).abs() <= rel * w.abs().max(1.0));
+=======
+        let ok = w.is_some_and(|w| ExpectedMeasure::Value(w).admits(g, rel, MEASURE_ACCURACY));
+>>>>>>> nguyenhien
         self.push(what, json!(g), json!(w), ok);
     }
     pub(crate) fn vec(&mut self, what: &str, g: [f64; 3], w: Option<[f64; 3]>, tol: f64) {
@@ -223,7 +237,11 @@ fn sweep_check(recipe: &Value, entry: &Value, c: &mut Checks) {
 /// Export the session's bodies as STEP, validate the file and import it again.
 fn step_export_check(s: &solidcraft_engine::Session, volume: f64) -> (bool, String) {
     let st = s.model.state();
+<<<<<<< HEAD
     let bytes = match solidcraft_engine::io::export(&st, &[], solidcraft_engine::io::Format::Step, "oracle") {
+=======
+    let bytes = match solidcraft_engine::io::export(&st, &[], solidcraft_engine::io::Format::STEP, "oracle") {
+>>>>>>> nguyenhien
         Ok(b) => b,
         Err(e) => return (false, format!("export: {e}")),
     };
@@ -246,7 +264,11 @@ fn step_export_check(s: &solidcraft_engine::Session, volume: f64) -> (bool, Stri
             let (a, a0): (f64, f64) = (m.iter().map(|x| x.area).sum(), m0.iter().map(|x| x.area).sum());
             let faces: usize = imp.bodies.iter().map(|b| b.file_faces).sum();
             let faces0: usize = m0.iter().map(|x| x.merged.faces).sum();
+<<<<<<< HEAD
             let close = |x: f64, y: f64| (x - y).abs() <= REL_TOL * y.abs().max(1.0);
+=======
+            let close = |x: f64, y: f64| ExpectedMeasure::Value(y).admits(x, REL_TOL, MEASURE_ACCURACY);
+>>>>>>> nguyenhien
             let faces_raw: usize = st.bodies.iter().map(|b| b.body.face_count()).sum();
             // (Fewer is fine: pieces of one plane, cylinder, cone, sphere or torus are written as one face.)
             let ok = close(v, volume) && close(a, a0) && faces <= faces_raw;

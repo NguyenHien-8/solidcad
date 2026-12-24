@@ -1506,10 +1506,19 @@ impl Document {
         if namespace && parent.is_none() && self.name_taken(&name) {
             return Err(DocError::Invalid(format!("the name `{name}` is already used")));
         }
+<<<<<<< HEAD
         let id = match explicit_id {
             Some(id) => {
                 if id == 0 || id > crate::MAX_FEATURE_ID || id.checked_add(2).is_none() {
                     return Err(DocError::Invalid(format!("parameter group id {id} is out of range")));
+=======
+        // An explicit id takes at most half of the range, so what is made after it stays in it.
+        let limit = crate::MAX_FEATURE_ID / 2;
+        let id = match explicit_id {
+            Some(id) => {
+                if id == 0 || id > limit {
+                    return Err(DocError::Invalid(format!("parameter group id {id} is out of range (1 to {limit})")));
+>>>>>>> nguyenhien
                 }
                 if id < self.next_id || self.item_id_used(id) {
                     return Err(DocError::Invalid(format!("parameter group id {id} is already used or retired")));
@@ -1518,6 +1527,13 @@ impl Document {
             }
             None => self.next_item_id()?,
         };
+<<<<<<< HEAD
+=======
+        // Opening a design drops a group past the largest id.
+        if id > crate::MAX_FEATURE_ID {
+            return Err(DocError::Invalid("too many items in the design".into()));
+        }
+>>>>>>> nguyenhien
         let mut groups = self.user_parameter_groups.clone();
         let group = UserParameterGroup { id, name, parent, namespace };
         groups.groups.push(group.clone());

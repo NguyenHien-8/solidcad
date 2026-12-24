@@ -11,7 +11,11 @@ workspace = true
 [dependencies]
 solidcraft-viewport-gpu = { workspace = true }
 solidcraft-viewport = { workspace = true }
+<<<<<<< HEAD
 robust = "1.2"
+=======
+robust = { workspace = true }
+>>>>>>> nguyenhien
 solidcraft-color = { workspace = true }
 solidcraft-geom = { workspace = true }
 solidcraft-kernel-api = { workspace = true }

@@ -58,6 +58,7 @@ pub fn centre_cross(centre: [f64; 2], radius: f64, overshoot: f64) -> Option<[[[
 /// first stroke runs from the -x end to the +x end, the second from the -y end to the +y end. With
 /// every overshoot the same, the strokes are [`centre_cross`]'s to the bit.
 pub fn centre_cross_ends(centre: [f64; 2], radius: f64, overshoot: [f64; 4]) -> Option<[[[f64; 2]; 2]; 2]> {
+<<<<<<< HEAD
     if !valid(centre) || !radius.is_finite() || radius <= 0.0 || !overshoot.iter().all(|o| (0.0..=MAX_MARGIN).contains(o)) {
         return None;
     }
@@ -74,6 +75,19 @@ pub fn centre_cross_ends(centre: [f64; 2], radius: f64, overshoot: [f64; 4]) -> 
     }
     let [nx, px, ny, py] = ends;
     Some([[nx, px], [ny, py]])
+=======
+    projected_centre_cross(centre, [radius; 2], overshoot)
+}
+
+/// The same paper limits apply to a rim with different horizontal and vertical radii.
+pub(crate) fn projected_centre_cross(centre: [f64; 2], radii: [f64; 2], overshoot: [f64; 4]) -> Option<[[[f64; 2]; 2]; 2]> {
+    if !valid(centre) || !radii.iter().all(|r| r.is_finite() && *r > 0.0) || !overshoot.iter().all(|o| (0.0..=MAX_MARGIN).contains(o)) {
+        return None;
+    }
+    let ends = cad_geom::circle_points::centre_cross_ends(centre.into(), radii, overshoot, EPS)?.map(|line| line.map(Into::into));
+    // Each end must lie on the permitted paper, whichever way the longer arm points.
+    ends.into_iter().flatten().all(valid).then_some(ends)
+>>>>>>> nguyenhien
 }
 
 pub(super) fn line_edge(p: [f64; 2], q: [f64; 2]) -> Result<(Vec2, Vec2, Vec2)> {

@@ -362,7 +362,11 @@ fn trim_required(schema: &mut Schema) {
 
 impl TrimParams {
     fn read(p: &Value) -> Read<Self> {
+<<<<<<< HEAD
         let at = PickPoint::read(p, "at", "`at` must be a point [x, y]")?;
+=======
+        let at = PickPoint::read(p, "at", "`at` must be a point [x, y] of numbers (each below 1e9 in size)")?;
+>>>>>>> nguyenhien
         let sketch = sketch_of(p)?;
         let curve = text(p, "curve", "`curve` must be a curve id")?;
         Ok(TrimParams { curve, at, sketch })
@@ -453,7 +457,11 @@ impl BreakParams {
         };
         let sketch = sketch_of(p)?;
         let curve = text(p, "curve", "`curve` must be a curve id")?;
+<<<<<<< HEAD
         let at = if points.is_some() { None } else { point(p, "at", "`at` must be a point [x, y]")? };
+=======
+        let at = if points.is_some() { None } else { point(p, "at", "`at` must be a point [x, y] of numbers (each below 1e9 in size)")? };
+>>>>>>> nguyenhien
         Ok(BreakParams { curve, at, points, sketch })
     }
 }
@@ -544,7 +552,11 @@ impl ExtendParams {
             let sketch = sketch_of(p)?;
             return Ok(ExtendParams { curve: None, curves: Some(ids), at, sketch });
         }
+<<<<<<< HEAD
         let at = PickPoint::read(p, "at", "`at` must be a point [x, y]")?.map(ExtendAt::End);
+=======
+        let at = PickPoint::read(p, "at", "`at` must be a point [x, y] of numbers (each below 1e9 in size)")?.map(ExtendAt::End);
+>>>>>>> nguyenhien
         let sketch = sketch_of(p)?;
         let curve = text(p, "curve", "`curve` must be a curve id")?;
         Ok(ExtendParams { curve, curves: None, at, sketch })
@@ -753,6 +765,13 @@ pub struct OffsetParams {
     /// Offset the whole connected chain, ends that only coincide included. Default: true.
     #[serde(default)]
     pub chain: Option<bool>,
+<<<<<<< HEAD
+=======
+    /// Let both ends of an open offset of lines and arcs slide along the offset
+    /// without changing its distance. Default: false.
+    #[serde(default)]
+    pub free_ends: Option<bool>,
+>>>>>>> nguyenhien
     /// Reverse the primary side. Default: false.
     #[serde(default)]
     pub flip: Option<bool>,
@@ -817,7 +836,14 @@ fn offset_required(schema: &mut Schema) {
 fn length(p: &Value, key: &str) -> Read<Option<Expr>> {
     match p.get(key) {
         None => Ok(None),
+<<<<<<< HEAD
         Some(_) => expr(p, key).map(Some).ok_or_else(|| format!("`{key}` must be a length expression")),
+=======
+        Some(v) => expr(p, key).map(Some).ok_or_else(|| {
+            let why = if params::out_of_range(Some(v)) { params::number_problem(Some(v)) } else { "must be a length expression" };
+            format!("`{key}` {why}")
+        }),
+>>>>>>> nguyenhien
     }
 }
 
@@ -841,6 +867,10 @@ impl OffsetParams {
         // The handler reads a `side` that is not a point as left out, so this does too.
         let side = p.get("side").and_then(params::vec2).map(Point2);
         let chain = flag(p, "chain")?;
+<<<<<<< HEAD
+=======
+        let free_ends = flag(p, "free_ends")?;
+>>>>>>> nguyenhien
         let direction = p.get("direction").filter(|v| !v.is_null()).cloned();
         let symmetric = match str_(p, "direction").map(str::to_ascii_lowercase).as_deref() {
             None | Some("positive") | Some("one_side") => flag(p, "symmetric")?,
@@ -856,7 +886,26 @@ impl OffsetParams {
         let param = name_or_null(p, "param")?;
         let param2 = name_or_null(p, "param2")?;
         let sketch = sketch_of(p)?;
+<<<<<<< HEAD
         Ok(OffsetParams { curves, distance, side, chain, flip, direction, symmetric, distance2, instances, construction, param, param2, sketch })
+=======
+        Ok(OffsetParams {
+            curves,
+            distance,
+            side,
+            chain,
+            free_ends,
+            flip,
+            direction,
+            symmetric,
+            distance2,
+            instances,
+            construction,
+            param,
+            param2,
+            sketch,
+        })
+>>>>>>> nguyenhien
     }
 
     /// `instances`, as `offset_instances` reads it before it looks at the design: a number is a
@@ -1066,7 +1115,11 @@ fn move_required(schema: &mut Schema) {
 impl MoveParams {
     fn read(p: &Value) -> Read<Self> {
         let spatial = SpatialMoveParams::read(p)?;
+<<<<<<< HEAD
         let translate = point(p, "translate", "`translate` must be a move [x, y]")?;
+=======
+        let translate = point(p, "translate", "`translate` must be a move [x, y] of numbers (each below 1e9 in size)")?;
+>>>>>>> nguyenhien
         let angle = number(p, "angle", "`angle` must be finite")?;
         let copy = flag(p, "copy")?;
         let rotate_constraints = flag(p, "rotate_constraints")?;
@@ -1112,7 +1165,16 @@ impl ScaleParams {
     fn read(p: &Value) -> Read<Self> {
         let factor = match p.get("factor") {
             None => None,
+<<<<<<< HEAD
             Some(_) => Some(num(p, "factor").filter(|k| *k > 1e-9 && *k < 1e6).ok_or_else(|| "`factor` must be a positive number".to_string())?),
+=======
+            Some(_) => Some(
+                p.get("factor")
+                    .and_then(Value::as_f64)
+                    .filter(|k| params::scale_in_range(*k))
+                    .ok_or_else(|| params::scale_problem("factor", p.get("factor")))?,
+            ),
+>>>>>>> nguyenhien
         };
         let sketch = sketch_of(p)?;
         let entities = names(p, "entities")?;
@@ -1175,6 +1237,7 @@ impl TransformParams {
     fn read(p: &Value) -> Read<Self> {
         let factor = match p.get("factor") {
             None => None,
+<<<<<<< HEAD
             Some(_) => Some(num(p, "factor").filter(|k| *k > 1e-9 && *k < 1e6).ok_or_else(|| "`factor` must be a positive number".to_string())?),
         };
         let axis = |key: &str| match p.get(key) {
@@ -1184,6 +1247,27 @@ impl TransformParams {
         let (scale_x, scale_y) = (axis("scale_x")?, axis("scale_y")?);
         let angle = number(p, "angle", "`angle` must be a number (degrees)")?;
         let translate = point(p, "translate", "`translate` must be a move [x, y]")?;
+=======
+            Some(_) => Some(
+                p.get("factor")
+                    .and_then(Value::as_f64)
+                    .filter(|k| params::scale_in_range(*k))
+                    .ok_or_else(|| params::scale_problem("factor", p.get("factor")))?,
+            ),
+        };
+        let axis = |key: &str| match p.get(key) {
+            None => Ok(None),
+            Some(_) => p
+                .get(key)
+                .and_then(Value::as_f64)
+                .filter(|k| params::scale_in_range(*k))
+                .map(Some)
+                .ok_or_else(|| params::scale_problem(key, p.get(key))),
+        };
+        let (scale_x, scale_y) = (axis("scale_x")?, axis("scale_y")?);
+        let angle = number(p, "angle", "`angle` must be a number (degrees)")?;
+        let translate = point(p, "translate", "`translate` must be a move [x, y] of numbers (each below 1e9 in size)")?;
+>>>>>>> nguyenhien
         let entities = names(p, "entities")?;
         let center = point_or_id(p, "center")?;
         let sketch = sketch_of(p)?;
@@ -1713,6 +1797,21 @@ pub struct ExtendResult {
     pub param_warnings: Vec<String>,
 }
 
+<<<<<<< HEAD
+=======
+/// A line a sketch fillet used up: its radius needed the line's whole length, so no stub was
+/// left and the line was removed.
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+pub struct UsedUpLine {
+    /// The line that was removed.
+    pub line: String,
+    /// The construction line left where it was, which the arc stays tangent to. Left out when the
+    /// arc runs on into a curve that was already tangent to the line at its far end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub construction: Option<String>,
+}
+
+>>>>>>> nguyenhien
 /// What `sketch.fillet` returns.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct FilletResult {
@@ -1733,6 +1832,20 @@ pub struct FilletResult {
     /// The offsets whose corners were cut, released into ordinary curves: their curve ids.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub offset_released: Vec<String>,
+<<<<<<< HEAD
+=======
+    /// The lines whose whole length the radius needed: they were removed, and a smaller radius
+    /// later does not bring them back. Left out when every line kept a part.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub used_up_lines: Vec<UsedUpLine>,
+    /// The constraints the sketch had on those lines that went with them, as `{id, kind}`. Left
+    /// out when none did.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub released: Vec<Value>,
+    /// Says which lines were removed and what that means for a later radius. Left out when none was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+>>>>>>> nguyenhien
     /// The sketch's solve: `{solved, dof}`.
     pub sketch: Value,
     /// Everything the call added to the sketch: `{points, curves, constraints, dimensions}`.

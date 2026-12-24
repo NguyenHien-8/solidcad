@@ -19,11 +19,20 @@ const ROOTS: &[&str] = &["solidcraft", "solidcraft-cli", "solidcraft-web"];
 
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let (text, crates) = generate(root)?;
+<<<<<<< HEAD
     let rejected: Vec<&Crate> = crates.iter().filter(|c| !allows_permissive_use(&c.license)).collect();
     if !rejected.is_empty() {
         let mut report = String::new();
         report.push_str("licences: dependencies with mandatory copyleft, unrecognised or malformed licence expressions require review:\n");
         for c in &rejected {
+=======
+    let copyleft: Vec<&Crate> = crates.iter().filter(|c| !allows_permissive_use(&c.license)).collect();
+    if !copyleft.is_empty() {
+        let mut report = String::new();
+        report
+            .push_str("licences: a dependency with a copyleft licence is in the tree (AGENTS.md: no GPL, LGPL or AGPL code, not even reading it):\n");
+        for c in &copyleft {
+>>>>>>> nguyenhien
             report.push_str(&format!("  {} {} ({})\n", c.name, c.version, c.license));
         }
         if check {
@@ -51,7 +60,11 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
 /// Can the project use a crate with this licence expression without taking on a copyleft
 /// obligation?
 ///
+<<<<<<< HEAD
 /// The licences CIRNET excludes are GPL, LGPL, AGPL and MPL. A crate that offers a
+=======
+/// The licences the project refuses are GPL, LGPL and AGPL (AGENTS.md). A crate that offers a
+>>>>>>> nguyenhien
 /// permissive alternative is not one of them: the project uses it under that alternative. So the
 /// answer is about the expression, not about one identifier inside it:
 ///
@@ -61,6 +74,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
 /// * `GPL-3.0-only` -> no.
 /// * `MIT AND GPL-3.0` -> no (the project obeys both, and one of them is copyleft).
 ///
+<<<<<<< HEAD
 /// An unknown or malformed expression requires review. The legacy Cargo slash
 /// spellings used by the existing dependency inventory are accepted as explicit ORs.
 fn allows_permissive_use(expression: &str) -> bool {
@@ -95,10 +109,21 @@ fn is_approved_identifier(identifier: &str) -> bool {
             | "OFL-1.1"
             | "Ubuntu-font-1.0"
     )
+=======
+/// An expression that cannot be read (an empty licence, or one that is not SPDX) is not a
+/// failure: the check does not know, and a licence nobody can parse is not a copyleft one. The
+/// catalogue still lists the crate and its licence file.
+fn allows_permissive_use(expression: &str) -> bool {
+    let tokens = tokenize(expression);
+    let mut parser = ExprParser { tokens: &tokens, pos: 0 };
+    // `None` is "cannot be read"; that is not a copyleft licence.
+    parser.or_expr().unwrap_or(true)
+>>>>>>> nguyenhien
 }
 
 /// Is this licence identifier one of the copyleft ones?
 fn is_copyleft(identifier: &str) -> bool {
+<<<<<<< HEAD
     let id = identifier.to_ascii_uppercase();
     if let Some(base) = id.strip_suffix("-ONLY").or_else(|| id.strip_suffix("-OR-LATER")) {
         return is_gnu_copyleft_id(base);
@@ -113,6 +138,14 @@ fn is_gnu_copyleft_id(id: &str) -> bool {
 
 /// The licence expression, split into words and parentheses.
 fn tokenize(expression: &str) -> Option<Vec<String>> {
+=======
+    let id = identifier.trim().to_ascii_uppercase();
+    ["GPL", "LGPL", "AGPL"].iter().any(|prefix| id == *prefix || id.starts_with(&format!("{prefix}-")))
+}
+
+/// The licence expression, split into words and parentheses.
+fn tokenize(expression: &str) -> Vec<String> {
+>>>>>>> nguyenhien
     let mut tokens = Vec::new();
     let mut word = String::new();
     for ch in expression.chars() {
@@ -127,14 +160,25 @@ fn tokenize(expression: &str) -> Option<Vec<String>> {
             if !word.is_empty() {
                 tokens.push(std::mem::take(&mut word));
             }
+<<<<<<< HEAD
         } else {
             return None;
+=======
+        } else if !word.is_empty() {
+            // A character that is not part of a licence identifier (a slash, for example):
+            // it ends the word it was in.
+            tokens.push(std::mem::take(&mut word));
+>>>>>>> nguyenhien
         }
     }
     if !word.is_empty() {
         tokens.push(word);
     }
+<<<<<<< HEAD
     Some(tokens)
+=======
+    tokens
+>>>>>>> nguyenhien
 }
 
 /// A reader of the SPDX licence expressions: `OR` means the project picks one alternative, `AND`
@@ -190,6 +234,7 @@ impl ExprParser<'_> {
         }
         let identifier = self.tokens.get(self.pos)?.clone();
         self.pos += 1;
+<<<<<<< HEAD
         let permissive = if is_approved_identifier(&identifier) {
             true
         } else if is_copyleft(&identifier) {
@@ -208,6 +253,15 @@ impl ExprParser<'_> {
             }
         }
         Some(permissive)
+=======
+        // "GPL-2.0-only WITH Classpath-exception-2.0" is still copyleft: the exception does not
+        // make the licence permissive, so only the base counts.
+        if self.eat_keyword("WITH") {
+            self.tokens.get(self.pos)?;
+            self.pos += 1;
+        }
+        Some(!is_copyleft(&identifier))
+>>>>>>> nguyenhien
     }
 }
 
@@ -259,6 +313,7 @@ fn generate(root: &Path) -> Result<(String, Vec<Crate>), String> {
         }
         let s = |k: &str| p[k].as_str().unwrap_or_default().to_string();
         let dir = Path::new(p["manifest_path"].as_str().unwrap_or_default()).parent().map(Path::to_path_buf).unwrap_or_default();
+<<<<<<< HEAD
         let name = s("name");
         let version = s("version");
         let mut files = licence_files(&dir, p);
@@ -269,6 +324,15 @@ fn generate(root: &Path) -> Result<(String, Vec<Crate>), String> {
             files = licence_files(&supplement, &Value::Null);
         }
         crates.push(Crate { name, version, license: s("license"), repository: s("repository"), files });
+=======
+        crates.push(Crate {
+            name: s("name"),
+            version: s("version"),
+            license: s("license"),
+            repository: s("repository"),
+            files: licence_files(&dir, p),
+        });
+>>>>>>> nguyenhien
     }
     crates.sort_by(|a, b| (&a.name, &a.version).cmp(&(&b.name, &b.version)));
     Ok((render(root, &crates), crates))
@@ -420,14 +484,20 @@ mod tests {
         // The two the tree really has: the project takes the permissive one.
         assert!(allows_permissive_use("MIT OR Apache-2.0 OR LGPL-2.1-or-later"));
         assert!(allows_permissive_use("Apache-2.0 OR GPL-2.0-only"));
+<<<<<<< HEAD
         assert!(allows_permissive_use("MIT OR GPL-2.0+"));
+=======
+>>>>>>> nguyenhien
     }
 
     #[test]
     fn a_copyleft_licence_alone_cannot_be_used() {
+<<<<<<< HEAD
         assert!(!allows_permissive_use("MPL-2.0"));
         assert!(!allows_permissive_use("MPL-2.0+"));
         assert!(allows_permissive_use("MPL-2.0 OR MIT"));
+=======
+>>>>>>> nguyenhien
         assert!(!allows_permissive_use("GPL-3.0-only"));
         assert!(!allows_permissive_use("LGPL-2.1"));
         assert!(!allows_permissive_use("AGPL-3.0-or-later"));
@@ -446,6 +516,7 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
     fn malformed_or_unrecognised_licences_require_review() {
         for expression in [
             "",
@@ -475,6 +546,17 @@ mod tests {
 
     #[test]
     fn the_copyleft_identifiers_include_mpl() {
+=======
+    fn a_licence_that_cannot_be_read_is_not_a_failure() {
+        // The check does not know, and what it does not know is not copyleft.
+        assert!(allows_permissive_use(""));
+        assert!(allows_permissive_use("MIT / Apache-2.0"));
+        assert!(allows_permissive_use("SEE LICENSE IN"));
+    }
+
+    #[test]
+    fn the_copyleft_identifiers_are_the_three_families() {
+>>>>>>> nguyenhien
         assert!(is_copyleft("GPL-2.0-only"));
         assert!(is_copyleft("LGPL-2.1-or-later"));
         assert!(is_copyleft("AGPL-3.0"));

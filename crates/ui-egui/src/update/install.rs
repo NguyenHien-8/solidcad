@@ -115,16 +115,36 @@ pub fn sha256_file(path: &Path) -> Result<String, String> {
 
 /// The command that runs an installer, waits for it to finish and then starts `exe` (the
 /// installed program), so the app comes back after an update. Windows has no `wait && start` in
+<<<<<<< HEAD
 /// a plain process spawn, so PowerShell does the waiting; the installer's exit code is ignored on
 /// purpose: when the user cancels it, the old version is still there to start.
 pub fn relaunch_after(installer: &Path, args: &[String], exe: &Path) -> (PathBuf, Vec<String>) {
+=======
+/// a plain process spawn, so PowerShell does the waiting. The program starts whatever the
+/// installer returned (when it fails or is cancelled, the old version is still there to start),
+/// but the exit code is written to `result` first, so the next start can say why the version did
+/// not change (#33082: a failed update used to restart the old version without a word). Beside
+/// the code it writes the program file's time of last change after the installer, which ties the
+/// result to the program that attempt left: a later install of another version (the MSI run by
+/// hand) changes the file, and the old result is then dropped unread ([`take_install_result`]).
+pub fn relaunch_after(installer: &Path, args: &[String], exe: &Path, result: &Path) -> (PathBuf, Vec<String>) {
+>>>>>>> nguyenhien
     // PowerShell single-quoted string: only `'` needs doubling.
     let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
     // msiexec splits its command line itself, so an argument with spaces needs its own quotes.
     let list = args.iter().map(|a| if a.contains(' ') { q(&format!("\"{a}\"")) } else { q(a) }).collect::<Vec<_>>().join(",");
     let script = format!(
+<<<<<<< HEAD
         "Start-Process -FilePath {} -ArgumentList {list} -Wait; Start-Process -FilePath {}",
         q(&installer.to_string_lossy()),
+=======
+        "$p = Start-Process -FilePath {} -ArgumentList {list} -Wait -PassThru; \
+         Set-Content -LiteralPath {} -Value ('{{0}} {{1}}' -f $p.ExitCode, (Get-Item -LiteralPath {}).LastWriteTimeUtc.Ticks); \
+         Start-Process -FilePath {}",
+        q(&installer.to_string_lossy()),
+        q(&result.to_string_lossy()),
+        q(&exe.to_string_lossy()),
+>>>>>>> nguyenhien
         q(&exe.to_string_lossy())
     );
     (
@@ -203,6 +223,10 @@ pub struct Net {
     pub feed: Option<PathBuf>,
     /// The organization's update feed (policy `UpdateFeedUrl`), the only place asked (GitHub is never asked while it is set).
     pub feed_url: Option<String>,
+<<<<<<< HEAD
+=======
+    pub cap: Option<semver::Version>,
+>>>>>>> nguyenhien
 }
 
 /// GET `url` unless Cancel was pressed; check again after the response so a cancel during the
@@ -243,7 +267,11 @@ pub fn run(
     // organization has not approved and the user has not seen. When a feed is set and fails, the
     // install fails with a plain message and GitHub is never asked. Only a release GitHub offered
     // is refreshed from GitHub.
+<<<<<<< HEAD
     let (release, fallback) = match super::fetch_latest(net.feed.as_deref(), Some(&net.get), net.feed_url.as_deref()) {
+=======
+    let (release, fallback) = match super::fetch_approved(net.feed.as_deref(), Some(&net.get), net.feed_url.as_deref(), net.cap.as_ref()) {
+>>>>>>> nguyenhien
         Ok(latest) if latest.from_feed => {
             if !super::is_newer(&latest.tag, super::current_version()) {
                 return Err(format!("the update feed now names {}, which is not newer than this version", latest.tag));
@@ -251,11 +279,21 @@ pub fn run(
             (latest, false)
         }
         Ok(_) if release.from_feed => (release.clone(), true),
+<<<<<<< HEAD
         Ok(latest) if super::is_newer(&latest.tag, &release.tag) => (latest, false),
+=======
+        Ok(latest) if super::approved(&latest, net.cap.as_ref()) && super::is_newer(&latest.tag, &release.tag) => (latest, false),
+>>>>>>> nguyenhien
         Ok(_) => (release.clone(), false),
         Err(e) if net.feed_url.is_some() && net.feed.is_none() => return Err(format!("the update feed failed ({e}); nothing was installed")),
         Err(_) => (release.clone(), true),
     };
+<<<<<<< HEAD
+=======
+    if !super::approved(&release, net.cap.as_ref()) {
+        return Err(tr!("update.exceeds_approval").to_string());
+    }
+>>>>>>> nguyenhien
     *progress.selected.lock().unwrap_or_else(|e| e.into_inner()) = Some((release.clone(), fallback));
     if progress.cancel.load(Ordering::Relaxed) {
         return Err("cancelled".into());
@@ -342,6 +380,7 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
             std::fs::rename(package, target).map_err(|e| format!("replacing {}: {e}", target.display()))?;
             Ok(Outcome::Restart(target.clone()))
         }
+<<<<<<< HEAD
         Method::Exe(exe) if is_zip(package) => {
             let new = sibling(exe, ".new")?;
             if !unzip_one(package, "solidcraft.exe", &new)? {
@@ -353,10 +392,14 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
             })?;
             Ok(Outcome::Restart(exe.clone()))
         }
+=======
+        Method::Exe(exe) if is_zip(package) => apply_portable_zip(exe, package, false),
+>>>>>>> nguyenhien
         Method::Exe(exe) => {
             swap(exe, package)?;
             Ok(Outcome::Restart(exe.clone()))
         }
+<<<<<<< HEAD
         Method::PortableZip(exe) => {
             let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
             let name = exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "solidcraft.exe".into());
@@ -382,6 +425,9 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
             }
             Ok(Outcome::Restart(exe.clone()))
         }
+=======
+        Method::PortableZip(exe) => apply_portable_zip(exe, package, true),
+>>>>>>> nguyenhien
         // /passive is non-interactive. Without REBOOT=ReallySuppress, Windows Installer may
         // restart the user's computer to replace a still-running solidcraft-cli.exe (#18774).
         // Windows Installer finds the installed version only in its own context, so a per-user
@@ -397,6 +443,48 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
     }
 }
 
+<<<<<<< HEAD
+=======
+fn apply_portable_zip(exe: &Path, package: &Path, with_cli: bool) -> Result<Outcome, String> {
+    use solidcraft_engine::licences::{DOCUMENTS_DIR, distribution_documents};
+
+    let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
+    let separate_docs = dir.join(DOCUMENTS_DIR);
+    let doc_dir = if with_cli && !separate_docs.is_dir() { dir } else { &separate_docs };
+    let app = if with_cli { exe.file_name().and_then(|n| n.to_str()).unwrap_or("solidcraft.exe") } else { "solidcraft.exe" };
+    let files = std::iter::once((app, exe.to_path_buf()))
+        .chain(with_cli.then(|| ("solidcraft-cli.exe", dir.join("solidcraft-cli.exe"))))
+        .chain(distribution_documents().map(|file| (file, doc_dir.join(file))));
+    let mut extracted = Vec::new();
+    let result = (|| {
+        for (file, target) in files {
+            // For a lone exe, the downloaded zip already occupies exe.update.
+            let new = sibling(&target, ".new")?;
+            match unzip_one(package, file, &new) {
+                Ok(true) => extracted.push((target, new)),
+                Ok(false) if file == app => return Err(format!("the portable zip has no {file}")),
+                Ok(false) => {}
+                Err(error) => {
+                    let _ = std::fs::remove_file(new);
+                    return Err(error);
+                }
+            }
+        }
+        for (target, new) in extracted.iter().rev() {
+            swap(target, new)?;
+        }
+        Ok(Outcome::Restart(exe.to_path_buf()))
+    })();
+    for (_, new) in extracted {
+        let _ = std::fs::remove_file(new);
+    }
+    if result.is_ok() {
+        let _ = std::fs::remove_file(package);
+    }
+    result
+}
+
+>>>>>>> nguyenhien
 /// `path` with `suffix` appended to its file name, in the same folder.
 fn sibling(path: &Path, suffix: &str) -> Result<PathBuf, String> {
     let name = path.file_name().ok_or_else(|| format!("{} has no file name", path.display()))?;
@@ -446,6 +534,12 @@ fn unzip_one(zip: &Path, name: &str, to: &Path) -> Result<bool, String> {
     }
     // The file is closed at the end of this block (before it may be deleted below).
     let copied = {
+<<<<<<< HEAD
+=======
+        if let Some(parent) = to.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+>>>>>>> nguyenhien
         let mut out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
         let copied = std::io::copy(&mut (&mut entry).take(MAX_UNZIPPED + 1), &mut out).map_err(|e| format!("{}: {e}", to.display()))?;
         out.flush().map_err(|e| format!("{}: {e}", to.display()))?;
@@ -469,6 +563,66 @@ fn make_executable(_: &Path) -> Result<(), String> {
     Ok(())
 }
 
+<<<<<<< HEAD
+=======
+/// Where the Windows update of the program at `exe` writes the installer's exit code for that
+/// program's next start ([`relaunch_after`]). The name carries a digest of the program's path
+/// (case folded, as Windows paths are), so two installations side by side (one per user, one for
+/// all users) that share a temporary folder each read only their own result (#34881 review).
+pub fn install_result_file(exe: &Path) -> PathBuf {
+    std::env::temp_dir().join(format!("solidcraft-update-result-{:016x}.txt", path_digest(exe)))
+}
+
+/// FNV-1a over the lower-cased path: the same in the version that writes the result and the one
+/// that reads it, which `std`'s hashers do not promise.
+fn path_digest(path: &Path) -> u64 {
+    path.to_string_lossy().to_lowercase().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
+}
+
+/// Why an update did not install, read from the installer's exit code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NotInstalled {
+    /// Windows Installer was still busy with another installation (1618, `ERROR_INSTALL_ALREADY_RUNNING`),
+    /// as when an earlier attempt left `msiexec` running (#33082).
+    InstallerBusy,
+    /// Any other failure, with the installer's exit code.
+    Failed(i32),
+}
+
+/// The meaning of a Windows Installer exit code for the user: `None` when the update installed
+/// (0; 3010 and 1641 also install, with a restart of Windows pending or started) or when the user
+/// cancelled it (1602), since both need no message.
+pub fn not_installed(code: i32) -> Option<NotInstalled> {
+    match code {
+        0 | 1602 | 1641 | 3010 => None,
+        1618 => Some(NotInstalled::InstallerBusy),
+        other => Some(NotInstalled::Failed(other)),
+    }
+}
+
+/// At start: the exit code a previous Windows update left in `file`, read once (the file is
+/// deleted, so the message is shown at one start only). `None` when there is no readable code,
+/// when the file cannot be deleted (its message would then come back at every start), and when
+/// the program at `exe` is no longer the file that attempt left (its recorded time of last change
+/// differs): the result then speaks of a version that was replaced since (#34881 review).
+pub fn take_install_result(file: &Path, exe: &Path) -> Option<i32> {
+    let text = std::fs::read_to_string(file).ok()?;
+    std::fs::remove_file(file).ok()?;
+    let mut parts = text.split_whitespace();
+    let code = parts.next()?.parse().ok()?;
+    let stamp: u64 = parts.next()?.parse().ok()?;
+    (parts.next().is_none() && file_ticks(exe) == Some(stamp)).then_some(code)
+}
+
+/// A file's time of last change in .NET ticks (100 ns since 0001-01-01 UTC), the unit of
+/// PowerShell's `LastWriteTimeUtc.Ticks`; NTFS keeps the same 100 ns resolution.
+pub(super) fn file_ticks(path: &Path) -> Option<u64> {
+    const UNIX_EPOCH_TICKS: u64 = 621_355_968_000_000_000;
+    let since = std::fs::metadata(path).ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+    u64::try_from(since.as_nanos() / 100).ok()?.checked_add(UNIX_EPOCH_TICKS)
+}
+
+>>>>>>> nguyenhien
 /// At start: delete the executable a previous update moved aside (`solidcraft.exe.old`).
 pub fn clean_up_after_update(exe: Option<&Path>) {
     for file in [exe.map(Path::to_path_buf), exe.and_then(|e| e.parent()).map(|d| d.join("solidcraft-cli.exe"))].into_iter().flatten() {

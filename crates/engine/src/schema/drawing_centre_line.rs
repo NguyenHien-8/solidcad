@@ -34,6 +34,10 @@ impl JsonSchema for LineId {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct AddParams {
+<<<<<<< HEAD
+=======
+    /// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
+>>>>>>> nguyenhien
     pub view: ViewIdParam,
     pub a: CornerParam,
     pub b: CornerParam,

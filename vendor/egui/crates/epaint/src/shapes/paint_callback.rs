@@ -4,6 +4,10 @@ use core::any::Any;
 use crate::*;
 
 /// Information passed along with [`PaintCallback`] ([`Shape::Callback`]).
+<<<<<<< HEAD
+=======
+#[derive(Clone, Copy)]
+>>>>>>> nguyenhien
 pub struct PaintCallbackInfo {
     /// Viewport in points.
     ///

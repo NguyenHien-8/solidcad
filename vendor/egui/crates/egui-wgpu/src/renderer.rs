@@ -29,11 +29,14 @@ pub type CallbackResources = type_map::TypeMap;
 pub struct Callback(Box<dyn CallbackTrait>);
 
 impl Callback {
+<<<<<<< HEAD
     /// Inspect the concrete callback without preparing or painting GPU work.
     pub fn downcast_ref<T: CallbackTrait>(&self) -> Option<&T> {
         (self.0.as_ref() as &dyn std::any::Any).downcast_ref()
     }
 
+=======
+>>>>>>> nguyenhien
     /// Creates a new [`epaint::PaintCallback`] from a callback trait instance.
     pub fn new_paint_callback(
         rect: epaint::emath::Rect,
@@ -90,7 +93,11 @@ impl Callback {
 /// # Example
 ///
 /// See the [`custom3d_wgpu`](https://github.com/emilk/egui/blob/main/crates/egui_demo_app/src/apps/custom3d_wgpu.rs) demo source for a detailed usage example.
+<<<<<<< HEAD
 pub trait CallbackTrait: Send + Sync + std::any::Any {
+=======
+pub trait CallbackTrait: Send + Sync {
+>>>>>>> nguyenhien
     fn prepare(
         &self,
         _device: &wgpu::Device,
@@ -126,6 +133,10 @@ pub trait CallbackTrait: Send + Sync + std::any::Any {
 }
 
 /// Information about the screen used for rendering.
+<<<<<<< HEAD
+=======
+#[derive(Clone, Copy)]
+>>>>>>> nguyenhien
 pub struct ScreenDescriptor {
     /// Size of the window in physical pixels.
     pub size_in_pixels: [u32; 2],
@@ -265,6 +276,13 @@ impl Default for RendererOptions {
 pub struct Renderer {
     pipeline: wgpu::RenderPipeline,
 
+<<<<<<< HEAD
+=======
+    /// Draws [`Primitive::Clear`]: overwrites the pixels inside the scissor rect with transparent
+    /// black, without blending.
+    clear_pipeline: wgpu::RenderPipeline,
+
+>>>>>>> nguyenhien
     index_buffer: SlicedBuffer,
     vertex_buffer: SlicedBuffer,
 
@@ -492,6 +510,59 @@ impl Renderer {
         )
         };
 
+<<<<<<< HEAD
+=======
+        let clear_pipeline = {
+            profiling::scope!("create_clear_pipeline");
+            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("egui_clear"),
+                source: wgpu::ShaderSource::Wgsl(Cow::Borrowed(include_str!("clear.wgsl"))),
+            });
+            let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("egui_clear_pipeline_layout"),
+                bind_group_layouts: &[],
+                immediate_size: 0,
+            });
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some("egui_clear_pipeline"),
+                layout: Some(&layout),
+                vertex: wgpu::VertexState {
+                    entry_point: Some("vs_main"),
+                    module: &module,
+                    buffers: &[],
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                },
+                primitive: wgpu::PrimitiveState::default(),
+                depth_stencil: options
+                    .depth_stencil_format
+                    .map(|format| wgpu::DepthStencilState {
+                        format,
+                        depth_write_enabled: Some(false),
+                        depth_compare: Some(wgpu::CompareFunction::Always),
+                        stencil: wgpu::StencilState::default(),
+                        bias: wgpu::DepthBiasState::default(),
+                    }),
+                multisample: wgpu::MultisampleState {
+                    alpha_to_coverage_enabled: false,
+                    count: options.msaa_samples.max(1),
+                    mask: !0,
+                },
+                fragment: Some(wgpu::FragmentState {
+                    module: &module,
+                    entry_point: Some("fs_main"),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: output_color_format,
+                        blend: None, // Overwrite the target instead of blending with it.
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
+
+>>>>>>> nguyenhien
         const VERTEX_BUFFER_START_CAPACITY: wgpu::BufferAddress =
             (core::mem::size_of::<Vertex>() * 1024) as _;
         const INDEX_BUFFER_START_CAPACITY: wgpu::BufferAddress =
@@ -499,6 +570,10 @@ impl Renderer {
 
         Self {
             pipeline,
+<<<<<<< HEAD
+=======
+            clear_pipeline,
+>>>>>>> nguyenhien
             vertex_buffer: SlicedBuffer {
                 buffer: create_vertex_buffer(device, VERTEX_BUFFER_START_CAPACITY),
                 slices: Vec::with_capacity(64),
@@ -658,6 +733,22 @@ impl Renderer {
                         cbfn.0.paint(info, render_pass, &self.callback_resources);
                     }
                 }
+<<<<<<< HEAD
+=======
+                Primitive::Clear(rect) => {
+                    let rect = ScissorRect::new(
+                        &clip_rect.intersect(*rect),
+                        pixels_per_point,
+                        size_in_pixels,
+                    );
+                    if rect.width > 0 && rect.height > 0 {
+                        render_pass.set_scissor_rect(rect.x, rect.y, rect.width, rect.height);
+                        render_pass.set_pipeline(&self.clear_pipeline);
+                        render_pass.draw(0..3, 0..1);
+                        needs_reset = true;
+                    }
+                }
+>>>>>>> nguyenhien
             }
         }
 
@@ -683,6 +774,7 @@ impl Renderer {
             depth_or_array_layers: 1,
         };
 
+<<<<<<< HEAD
         let data_color32 = match &image_delta.image {
             epaint::ImageData::Color(image) => {
                 assert_eq!(
@@ -694,6 +786,11 @@ impl Renderer {
             }
         };
         let data_bytes: &[u8] = bytemuck::cast_slice(data_color32.as_slice());
+=======
+        let data_bytes: &[u8] = match &image_delta.image {
+            epaint::ImageData::Color(image) => bytemuck::cast_slice(image.pixels()),
+        };
+>>>>>>> nguyenhien
 
         let queue_write_data_to_texture = |texture, origin| {
             profiling::scope!("write_texture");
@@ -1039,6 +1136,10 @@ impl Renderer {
                         }
                         acc
                     }
+<<<<<<< HEAD
+=======
+                    Primitive::Clear(_) => acc,
+>>>>>>> nguyenhien
                 }
             })
         };
@@ -1083,7 +1184,11 @@ impl Renderer {
                         self.index_buffer.slices.push(slice);
                         index_offset += size;
                     }
+<<<<<<< HEAD
                     Primitive::Callback(_) => {}
+=======
+                    Primitive::Callback(_) | Primitive::Clear(_) => {}
+>>>>>>> nguyenhien
                 }
             }
         }
@@ -1129,7 +1234,11 @@ impl Renderer {
                         self.vertex_buffer.slices.push(slice);
                         vertex_offset += size;
                     }
+<<<<<<< HEAD
                     Primitive::Callback(_) => {}
+=======
+                    Primitive::Callback(_) | Primitive::Clear(_) => {}
+>>>>>>> nguyenhien
                 }
             }
         }

@@ -165,6 +165,13 @@ Why, in the code: `find_interior_curves` drops a leaf pair whose normals are wit
 
 *Look at the four interior contacts in the parameter-space panels: none is in the output. From #17.*
 
+<<<<<<< HEAD
+=======
+![y23_t6_ex4: an isolated tangential point, missed.](ssi/smlib-y23_t6_ex4_tangential_point.png)
+
+*Look at the close-up: the single tangential point has no output point. From #17.*
+
+>>>>>>> nguyenhien
 **Gap 2: tiny loops above the zone tolerance are missed.** Loops of diameter 2e-4 and 2e-5 on a model
 of size 2. On a NURBS paraboloid nothing is returned (2 of 26 configurations find the 2e-4 loop); on
 the analytic sphere a single point is returned (`adv`/`basic` at 1e-6 find the 2e-4 loop, 4 of 26).
@@ -185,6 +192,13 @@ steps straight through a branch point (§4.4).
 
 *Look at the marked crossing: an output curve runs through it without ending. From #17.*
 
+<<<<<<< HEAD
+=======
+![y23_fig1a: two loops crossing at two points, not split.](ssi/smlib-y23_fig1a_two_loops_cross.png)
+
+*Look at the two crossings of the loops: neither ends a curve. From #17.*
+
+>>>>>>> nguyenhien
 **Gap 4: tangent and high-order contact curves.**
 - Open tangent curves come back twice, once in each direction: `c2n_cylN_on_planeN`, `y23_t6_ex1`
   (also 3.4e-5 off the surfaces), `y23_t2_ex4` (an inflected tangent curve, 58% overlap, 3.4e-5 off;
@@ -210,10 +224,36 @@ comes back empty is reversed.
 
 *Look at the output list: the one tangent line is returned once in each direction. From #17.*
 
+<<<<<<< HEAD
+=======
+![y23_t6_ex1: a tangent line returned twice and 3.4e-5 off the surfaces.](ssi/smlib-y23_t6_ex1_tangent_line.png)
+
+*Look at the close-up: the duplicated tangent line sits off the exact curve. From #17.*
+
+![y23_t2_ex1: a straight second-order contact; the tangent curve collapses to its end points.](ssi/smlib-y23_t2_ex1_tangent_line.png)
+
+*Look at the output: two end points where a whole tangent line should be. From #17.*
+
+![y23_fig1f: a second-order contact where the sheets cross; the tangent curve collapses to its end points.](ssi/smlib-y23_fig1f_high_order_contact.png)
+
+*Look at the contact curve: only its two ends are returned. From #17.*
+
+![y23_t2_ex2: a tangential curve covered at 23%.](ssi/smlib-y23_t2_ex2_tangential_curve.png)
+
+*Look at the coverage: the output follows under a quarter of the tangent curve. From #17.*
+
+>>>>>>> nguyenhien
 ![c2n_quartic_contact_parabola: a fourth-order contact; the call fails with SM_ERR_NULL_POINTER.](ssi/smlib-c2n_quartic_contact_parabola.png)
 
 *Look at the status line: the intersection fails instead of returning the contact parabola. From #17.*
 
+<<<<<<< HEAD
+=======
+![y23_t2_ex5: two loops, one tangential along its whole length; the call fails with SM_ERR_NULL_POINTER.](ssi/smlib-y23_t2_ex5_two_loops.png)
+
+*Look at the tangential loop: nothing of it comes back at 1e-6. From #17.*
+
+>>>>>>> nguyenhien
 ### 3.4 Reconstructions against the paper
 
 Yang, Jia and Yan [16] publish no geometry for their Fig. 1, Table 2 and Table 6 examples, so #17
@@ -221,7 +261,29 @@ rebuilt them: each was fitted to the paper's figure through a camera recovered f
 keeping the stated degrees, topology and contact type, with the exact intersection known in closed
 form. An independent audit against the paper found 15 of 19 faithful in shape and topology and 4
 matching in topology with a documented shape difference. The published-data cases are the Table 3/4
+<<<<<<< HEAD
 torus/ellipsoid pairs and appendix Example 2.
+=======
+torus/ellipsoid pairs and appendix Example 2. Each image has three columns: the paper's figure, the
+case rendered from the fitted camera, and the two overlaid; the top row is the paper's surfaces panel
+and the bottom row its result panel.
+
+![Reconstruction of Yang, Jia and Yan's Fig. 1a, two loops crossing.](ssi/fit-y23_fig1a_two_loops_cross.png)
+
+*Look at the overlay column: the rebuilt surfaces and loops sit on the paper's figure. From #17.*
+
+![Reconstruction of Fig. 1f, a high-order contact.](ssi/fit-y23_fig1f_high_order_contact.png)
+
+*Look at the result panel: the rebuilt contact curve matches the paper's. From #17.*
+
+![Reconstruction of Table 2, example 5, two loops.](ssi/fit-y23_t2_ex5_two_loops.png)
+
+*Look at the overlay: both loops, the tangential one included, match the paper's. From #17.*
+
+![Reconstruction of Table 6, example 6, four boundary curves.](ssi/fit-y23_t6_ex6_four_boundary_curves.png)
+
+*Look at the four boundary curves in the result panel against the paper's. From #17.*
+>>>>>>> nguyenhien
 
 ### 3.5 The proposal, and what came of it
 
@@ -379,6 +441,13 @@ Port (`intersect/surface_intersector/p3.rs`, `compute_next_point`; `p4.rs`, `tra
   line's iso-curve with the other surface. When the one-sided unit normals on each surface
   agree to the kernel's numerical zero, the trace tests the arriving span at that point.
   The next span starts at the same point with the derivatives from the departing side.
+<<<<<<< HEAD
+=======
+  Where the surface itself turns at the line, so that the curve in space would turn by more than
+  the 1 degree the curve check allows at a knot, no corner is made there (`curve_kinks_at`): it
+  would be a kink the check refuses. The trace crosses such a crease in short spans held to the
+  tolerance.
+>>>>>>> nguyenhien
 - **Beside a seam.** The corrector accepts a guess within the tolerance and clamps it to the
   domains, so a step clipped onto a seam can come back as the seam's own point. Where the curve
   runs along the seam there, the solve is run again to rounding, and a root inside the domain is

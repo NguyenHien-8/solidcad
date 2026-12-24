@@ -147,6 +147,13 @@ const PICKED_POINTS: [&str; 7] = [
     "construct.point.average",
 ];
 
+<<<<<<< HEAD
+=======
+/// Commands of which [`table`] maps only the face picks: the rest of their geometry goes into the
+/// active component's frame with the feature, as for a command with no entry.
+const FACE_PICKS_ONLY: [&str; 2] = ["solid.pattern.rectangular", "solid.pattern.circular"];
+
+>>>>>>> nguyenhien
 /// The keys whose values name bodies, wherever they are in a command's params: a body name given
 /// with spaces around it is looked up without them. Every `Body` key of `table` is here.
 pub(crate) const BODY_NAME_KEYS: &[&str] = &[
@@ -211,7 +218,11 @@ fn table(id: &str) -> &'static [(&'static str, K)] {
         "solid.coil" => &[("base", Make), ("center", Make), ("axis", Axis)],
         // A fillet by faces picks faces; a variable or spline fillet's `start` lies near an end of
         // its edges, in their frame; a corner setback's `vertex` is a corner of the body.
+<<<<<<< HEAD
         "solid.fillet" => &[("edges", Picks), ("faces", Picks), ("start", Plane), ("setbacks", Picks), ("body", Body)],
+=======
+        "solid.fillet" => &[("edges", Picks), ("faces", Picks), ("between_faces", Picks), ("start", Plane), ("setbacks", Picks), ("body", Body)],
+>>>>>>> nguyenhien
         "solid.chamfer" => &[("edges", Picks), ("body", Body)],
         "solid.vertex_chamfer" => &[("vertices", Picks), ("body", Body)],
         // Press-in hardware drills its mounting hole as a hole does (`features::hole_with`).
@@ -222,6 +233,12 @@ fn table(id: &str) -> &'static [(&'static str, K)] {
         // vertex, face or edge it grows about, in the frame of the body picked, where it is looked for.
         "solid.scale" => &[("origin", Moved), ("about", Picks), ("bodies", Body)],
         "solid.offset_face" | "solid.shell" | "face.delete" => &[("faces", Picks), ("body", Body)],
+<<<<<<< HEAD
+=======
+        // A pattern of faces. Its directions and axes stay in the world for `to_active_frame`
+        // (`FACE_PICKS_ONLY`).
+        "solid.pattern.rectangular" | "solid.pattern.circular" => &[("faces", Picks), ("body", Body)],
+>>>>>>> nguyenhien
         // Split Face finds its faces where they are shown, and its plane in the frame of the faces
         // picked. Its tool face's point goes into that frame too: the split cuts with the tool's
         // surface as the tool body has it, so a tool face is found only on a body placed with the
@@ -928,6 +945,17 @@ impl Mapper<'_> {
                 out.insert((*k).to_string(), s.clone());
             }
         }
+<<<<<<< HEAD
+=======
+        // A centre given beside the corner goes into the component with it, so the command
+        // compares the two in one frame.
+        if key == "corner"
+            && let Some(centre) = obj.get("center")
+            && let Some(centre) = self.make(centre)
+        {
+            out.insert("center".to_string(), centre);
+        }
+>>>>>>> nguyenhien
         out.insert(key.to_string(), Value::Array(point));
         true
     }
@@ -1580,7 +1608,12 @@ impl Nested {
         });
         if outer || HOST_WORLD_PICKS.with(std::cell::Cell::get) {
             let inner = if id == "timeline.redefine" { None } else { Some(id) };
+<<<<<<< HEAD
             MAPPED.with(|m| m.set(inner.is_none_or(|i| table(i).iter().any(|(_, k)| *k != PendingPicks))));
+=======
+            let maps = |i: &str| !FACE_PICKS_ONLY.contains(&i) && table(i).iter().any(|(_, k)| *k != PendingPicks);
+            MAPPED.with(|m| m.set(inner.is_none_or(maps)));
+>>>>>>> nguyenhien
             OUTER_MOVE.with(|m| m.set(id == "solid.move"));
         }
         (Nested, outer)
@@ -2374,6 +2407,28 @@ fn map_local_with_input(
                     position.as_array().is_some_and(|coordinates| coordinates.iter().any(Value::is_string))
                         || (body.is_some() && crate::params::vec3(position).is_some_and(|p| frame_at(s, world, &m.f, p, None, None).is_none()))
                 })));
+<<<<<<< HEAD
+=======
+    // Two placements of one component have the same definition body. Compare
+    // their displayed names before either point is mapped into that definition.
+    if id == "solid.fillet"
+        && body.is_none()
+        && let Some([a, b]) = obj.get("between_faces").and_then(Value::as_array).map(Vec::as_slice)
+    {
+        let placement = |face: &Value| {
+            let Ok(crate::cmd::FaceRefForm::Point(point)) = crate::cmd::face_ref_form(face) else { return None };
+            let mut shown = Vec::new();
+            frame_at(s, world, &m.f, point, None, Some(&mut shown))?;
+            Some(shown)
+        };
+        if let (Some(first), Some(second)) = (placement(a), placement(b))
+            && (first.len() != 1 || first != second)
+        {
+            refuse("pick both faces on one solid in the same placement or give `body`");
+            return None;
+        }
+    }
+>>>>>>> nguyenhien
     if id == "solid.vertex_chamfer"
         && obj.get("body").is_none_or(Value::is_null)
         && let Some(verts) = obj.get("vertices").and_then(Value::as_array)

@@ -103,11 +103,19 @@ fn push(frame: &mut PointerFrame, mut event: PointerEvent) {
 impl WinitPointers {
     /// Read the main window's devices through XInput2 when it is an X11 window: tried once.
     #[cfg(all(unix, not(target_os = "macos")))]
+<<<<<<< HEAD
     pub fn attach_x11(&mut self, window: &dyn raw_window_handle::HasWindowHandle) {
         if std::mem::replace(&mut self.x11_tried, true) {
             return;
         }
         match crate::x11_pointers::Reader::open(window) {
+=======
+    pub fn attach_x11(&mut self, window: &dyn raw_window_handle::HasWindowHandle, wake: impl Fn() + Send + 'static) {
+        if std::mem::replace(&mut self.x11_tried, true) {
+            return;
+        }
+        match crate::x11_pointers::Reader::open(window, wake) {
+>>>>>>> nguyenhien
             Ok(reader) => self.x11 = reader,
             Err(e) => log::warn!("pen input: devices not read through XInput2 ({e}); the pen stays the mouse"),
         }
@@ -160,12 +168,20 @@ impl WinitPointers {
                 }
             }
             WindowEvent::CursorEntered { .. } => {
+<<<<<<< HEAD
                 if let Some(pos) = self.cursor {
+=======
+                if let Some(pos) = self.cursor.filter(|_| self.winit_mouse()) {
+>>>>>>> nguyenhien
                     push(&mut self.frame, mouse(Phase::Enter, pos, self.buttons, None));
                 }
             }
             WindowEvent::CursorLeft { .. } => {
+<<<<<<< HEAD
                 if let Some(pos) = self.cursor {
+=======
+                if let Some(pos) = self.cursor.filter(|_| self.winit_mouse()) {
+>>>>>>> nguyenhien
                     push(&mut self.frame, mouse(Phase::Leave, pos, self.buttons, None));
                 }
             }

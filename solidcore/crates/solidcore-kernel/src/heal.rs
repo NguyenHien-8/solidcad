@@ -7,6 +7,10 @@
 pub mod bad_gaps;
 pub mod coincident_edges;
 pub mod curve_cusps;
+<<<<<<< HEAD
+=======
+pub mod face_loops;
+>>>>>>> nguyenhien
 pub mod face_props;
 pub mod gap;
 pub mod heal_data;

@@ -7,8 +7,13 @@ use crate::prism::profile::line_family::support::HatchSeg;
 use crate::prism::profile::Loop2;
 
 use super::{
+<<<<<<< HEAD
     event, product, sweep, Bound, Budget, ClippedLine, Event, Frame, Invalid, Key, Region2, Result,
     Seg2, Site, Vec2, MAX_LENGTH_MM, UNCERTAIN,
+=======
+    event, product, sweep, Bound, Budget, ClippedLine, Event, Exact, Frame, Invalid, Key, Line,
+    Region2, Result, Seg2, Site, Vec2, MAX_LENGTH_MM, UNCERTAIN,
+>>>>>>> nguyenhien
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -64,6 +69,7 @@ impl CircularRegion {
         Ok((height.sub(radius)?.lo, height.add(radius)?.hi))
     }
 
+<<<<<<< HEAD
     pub(super) fn clip(
         &self,
         frame: &Frame,
@@ -77,6 +83,16 @@ impl CircularRegion {
             inner.events(frame, offset, 1, &mut events, budget)?;
         }
         sweep(events, budget)
+=======
+    pub(super) fn clip(&self, line: &Line<'_>, budget: &mut Budget) -> Result<ClippedLine> {
+        budget.work(1)?;
+        let mut events = Vec::new();
+        self.outer.events(line, 0, 2, &mut events, budget)?;
+        if let Some(inner) = self.inner {
+            inner.events(line, 1, 1, &mut events, budget)?;
+        }
+        sweep(events, line.frame.tangent, budget)
+>>>>>>> nguyenhien
     }
 }
 
@@ -153,21 +169,48 @@ impl Circle {
         product(self.radius, self.radius)?.div(frame.norm_squared)
     }
 
+<<<<<<< HEAD
     fn events(
         self,
         frame: &Frame,
         offset: Bound,
         boundary: usize,
+=======
+    /// The contacts of `line` with this circle, the region's `boundary`. `place` orders them
+    /// among the region's circles ([`Site::Circle`]): larger for a wider circle.
+    fn events(
+        self,
+        line: &Line<'_>,
+        boundary: usize,
+        place: i8,
+>>>>>>> nguyenhien
         events: &mut Vec<Event>,
         budget: &mut Budget,
     ) -> Result<()> {
         budget.work(1)?;
+<<<<<<< HEAD
         let (center, height) = frame.project(self.center)?;
         budget.work(1)?;
         let distance = offset.sub(height)?;
         let discriminant = self
             .scaled_radius_squared(frame)?
             .sub(distance.mul(distance)?)?;
+=======
+        let (center, _) = line.frame.project(self.center)?;
+        budget.work(1)?;
+        // With n = u·u and the centre's height h over the line, the contacts lie at
+        // (t - tc)^2 = radius^2 / n - h^2. Its n^2 multiple is worked out exactly: near a
+        // tangency the two terms cancel, and rounding them would move the contacts by the
+        // square root of that rounding.
+        let radius = Exact::sum(&[self.radius])?;
+        let squared = Exact::product(&radius, &radius)?;
+        let height = line.scaled_height(self.center)?;
+        let norm_squared = line.frame.norm_squared;
+        let discriminant = Exact::product(&squared, &line.norm)?
+            .plus_product(&height.clone().neg(), &height)?
+            .bound()?
+            .div(norm_squared.mul(norm_squared)?)?;
+>>>>>>> nguyenhien
         // Charge even a miss or a tangent that paints nothing. A discriminant
         // straddling zero is unresolved, not a reason to clamp it to zero.
         budget.work(1)?;
@@ -180,7 +223,11 @@ impl Circle {
                     key: Key::Circle(boundary, 0),
                     toggle: false,
                     boundary: 0,
+<<<<<<< HEAD
                     site: Site::Enclosed,
+=======
+                    site: Site::Circle(-place),
+>>>>>>> nguyenhien
                 },
                 budget,
             ),
@@ -190,7 +237,11 @@ impl Circle {
                 let left = center.sub(reach)?;
                 let right = center.add(reach)?;
                 // Keep distinct root identities and enclosures. The shared
+<<<<<<< HEAD
                 // sweep certifies their order and splits at tangent contacts.
+=======
+                // sweep orders them and splits at tangent contacts.
+>>>>>>> nguyenhien
                 event(
                     events,
                     Event {
@@ -198,7 +249,11 @@ impl Circle {
                         key: Key::Circle(boundary, 0),
                         toggle: true,
                         boundary: 0,
+<<<<<<< HEAD
                         site: Site::Enclosed,
+=======
+                        site: Site::Circle(-place),
+>>>>>>> nguyenhien
                     },
                     budget,
                 )?;
@@ -209,7 +264,11 @@ impl Circle {
                         key: Key::Circle(boundary, 1),
                         toggle: true,
                         boundary: 0,
+<<<<<<< HEAD
                         site: Site::Enclosed,
+=======
+                        site: Site::Circle(place),
+>>>>>>> nguyenhien
                     },
                     budget,
                 )

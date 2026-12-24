@@ -244,6 +244,13 @@ pub trait MeshGeom {
     /// Pieces of one surface joined across hidden seams, including `face` itself.
     fn surface_patch(&self, face: usize) -> Vec<usize>;
 
+<<<<<<< HEAD
+=======
+    /// The seams' face links, read once over every edge, for [`MeshGeom::surface_patch`] of many
+    /// faces: asked one face at a time, each read every edge again (#34268).
+    fn surface_patches(&self) -> SurfacePatches;
+
+>>>>>>> nguyenhien
     /// A complete circular rim may be split into several kernel edges. Keep its pieces
     /// together for picking, without joining other tangent curves or changing edge indices.
     fn circular_rim(&self, edge: usize) -> Vec<usize>;
@@ -418,11 +425,22 @@ impl MeshGeom for Mesh {
     }
 
     fn surface_patch(&self, face: usize) -> Vec<usize> {
+<<<<<<< HEAD
         if self.seams.is_empty() || self.edge_faces.is_empty() {
             return vec![face];
         }
         let adj = seam_face_adj(self);
         surface_patch_from_adj(&adj, face)
+=======
+        self.surface_patches().patch(face)
+    }
+
+    fn surface_patches(&self) -> SurfacePatches {
+        if self.seams.is_empty() || self.edge_faces.is_empty() {
+            return SurfacePatches::default();
+        }
+        SurfacePatches { adj: seam_face_adj(self) }
+>>>>>>> nguyenhien
     }
 
     fn circular_rim(&self, edge: usize) -> Vec<usize> {
@@ -709,6 +727,22 @@ impl MeshGeom for Mesh {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// A mesh's faces linked across its hidden seams ([`MeshGeom::surface_patches`]).
+#[derive(Clone, Debug, Default)]
+pub struct SurfacePatches {
+    adj: std::collections::HashMap<usize, Vec<usize>>,
+}
+
+impl SurfacePatches {
+    /// [`MeshGeom::surface_patch`] of `face`.
+    pub fn patch(&self, face: usize) -> Vec<usize> {
+        surface_patch_from_adj(&self.adj, face)
+    }
+}
+
+>>>>>>> nguyenhien
 /// Face-to-face adjacency across hidden (non-sharp) seam edges.
 ///
 /// Connecting each qualifying seam's first face to every other face on that edge induces the same

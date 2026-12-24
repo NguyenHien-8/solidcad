@@ -172,7 +172,11 @@ pub(super) fn refused(call: &'static str, e: solidcore_ops::Error, detail: Optio
         Ops::TooLarge { size, kind, at, face, why, builds, below } => Error::TooLarge { size, kind, at, face, why, builds, below },
         Ops::SetbackTooShort { least, at, builds, rails_cross, .. } => Error::SetbackTooShort { least, at, builds, rails_cross },
         Ops::CornerUnsupported { why, at } => Error::CornerUnsupported { why, at },
+<<<<<<< HEAD
         Ops::FaceClosesToPoint { at } => Error::FaceClosesToPoint { at },
+=======
+        Ops::FaceClosesToPoint { at, walls_gap } => Error::FaceClosesToPoint { at, walls_gap },
+>>>>>>> nguyenhien
         Ops::CornerRefused { corner } => Error::CornerRefused { corner },
         Ops::TurnRefused { room, why, at, .. } => Error::TurnRefused { room, why, at },
         Ops::NoEffect => Error::NoEffect,
@@ -185,7 +189,13 @@ pub(super) fn refused(call: &'static str, e: solidcore_ops::Error, detail: Optio
         | Ops::RoundTooSmall { .. }
         | Ops::LawCornerWhereItCloses { .. }
         | Ops::ChamferAngleTooLarge { .. }
+<<<<<<< HEAD
         | Ops::RoundsCross { .. }) => Error::Refused(e),
+=======
+        | Ops::RoundsCross { .. }
+        // a generic failure named by ops (`generic_status` keeps its 1001 for the status readers)
+        | Ops::NoSectorForNewEdgeuse) => Error::Refused(e),
+>>>>>>> nguyenhien
         e => super::call::error(call, e, detail),
     }
 }
@@ -227,7 +237,11 @@ fn picked_edges(call: &'static str, body: &Body, points: &[[f64; 3]], tolerance:
 /// How a blend operation names the edges to blend: by 3D points nearest each edge, or by
 /// resolved indices in SMLib's own edge order.
 #[derive(Clone, Copy)]
+<<<<<<< HEAD
 enum Edges<'a> {
+=======
+pub(crate) enum Edges<'a> {
+>>>>>>> nguyenhien
     Nearest { points: &'a [[f64; 3]], tolerance: f64 },
     Native(&'a [usize]),
 }
@@ -318,8 +332,25 @@ pub(crate) fn blend_dropping_turns(
     tolerance: f64,
 ) -> Result<(Body, Vec<bool>)> {
     let mut dropped = vec![false; points.len()];
+<<<<<<< HEAD
     let (b, _) =
         blend_call(body, kind, turn, edge_turns, Edges::Nearest { points, tolerance }, sizes, tolerance, &[], &[], Corners::Filled, &mut dropped)?;
+=======
+    let (b, _) = blend_call(
+        body,
+        kind,
+        turn,
+        edge_turns,
+        Edges::Nearest { points, tolerance },
+        sizes,
+        tolerance,
+        &[],
+        &[],
+        Corners::Filled,
+        &mut dropped,
+        false,
+    )?;
+>>>>>>> nguyenhien
     Ok((b, dropped))
 }
 
@@ -333,7 +364,24 @@ pub(crate) fn blend_dropping_turns_edges(
     sizes: &[f64],
 ) -> Result<(Body, Vec<bool>)> {
     let mut dropped = vec![false; edges.len()];
+<<<<<<< HEAD
     let (b, _) = blend_call(body, kind, turn, edge_turns, Edges::Native(edges), sizes, 0.0, &[], &[], Corners::Filled, &mut dropped)?;
+=======
+    let (b, _) = blend_call(body, kind, turn, edge_turns, Edges::Native(edges), sizes, 0.0, &[], &[], Corners::Filled, &mut dropped, false)?;
+    Ok((b, dropped))
+}
+
+/// [`blend_dropping`] as a caller's last try (solidcore#3466): with
+/// `solidcore_ops::BlendOptions::square_wall_runs`, a blend refused as running into an open run
+/// of walls square to its face, that its edge runs into at its end, built cut off by them.
+pub(crate) fn blend_dropping_into_square_walls(body: &Body, kind: Blend, turn: Turn, edges: Edges<'_>, sizes: &[f64]) -> Result<(Body, Vec<bool>)> {
+    let tolerance = match edges {
+        Edges::Nearest { tolerance, .. } => tolerance,
+        Edges::Native(_) => 0.0,
+    };
+    let mut dropped = vec![false; edges.len()];
+    let (b, _) = blend_call(body, kind, turn, &[], edges, sizes, tolerance, &[], &[], Corners::Filled, &mut dropped, true)?;
+>>>>>>> nguyenhien
     Ok((b, dropped))
 }
 
@@ -369,6 +417,10 @@ pub(crate) fn blend_holes(
         setbacks,
         open,
         &mut vec![false; points.len()],
+<<<<<<< HEAD
+=======
+        false,
+>>>>>>> nguyenhien
     )
 }
 
@@ -384,7 +436,24 @@ pub(crate) fn blend_holes_edges(
     corner_tolerance: f64,
     open: Corners,
 ) -> Result<(Body, Vec<Hole>)> {
+<<<<<<< HEAD
     blend_call(body, kind, Turn::Mitre, &[], Edges::Native(edges), sizes, corner_tolerance, corners, setbacks, open, &mut vec![false; edges.len()])
+=======
+    blend_call(
+        body,
+        kind,
+        Turn::Mitre,
+        &[],
+        Edges::Native(edges),
+        sizes,
+        corner_tolerance,
+        corners,
+        setbacks,
+        open,
+        &mut vec![false; edges.len()],
+        false,
+    )
+>>>>>>> nguyenhien
 }
 
 /// `blend_call`: [`blend_holes`], with per point in `dropped` whether it picked an edge an
@@ -409,6 +478,10 @@ fn blend_call(
     setbacks: &[f64],
     open: Corners,
     dropped: &mut [bool],
+<<<<<<< HEAD
+=======
+    square_wall_runs: bool,
+>>>>>>> nguyenhien
 ) -> Result<(Body, Vec<Hole>)> {
     let one_size = sizes.len() == 1;
     let has_swept = if edge_turns.is_empty() { turn == Turn::Swept } else { edge_turns.iter().any(|t| t.turn == Turn::Swept) };
@@ -476,10 +549,23 @@ fn blend_call(
         turn: map_turn(turn),
         judge: Some(solidcore_ops::body::FinishJudge(judged_as_kept)),
         input_checked,
+<<<<<<< HEAD
+=======
+        square_wall_runs,
+>>>>>>> nguyenhien
         edge_overflow: match crate::overflow() {
             crate::Overflow::KeepEdges => solidcore_ops::EdgeOverflow::KeepEdges,
             crate::Overflow::RollPast => solidcore_ops::EdgeOverflow::RollPast,
         },
+<<<<<<< HEAD
+=======
+        // How chamfers close a corner where every edge is chamfered (#14244); a round takes the
+        // mitre, which ops asks of every blend that is not a chamfer.
+        chamfer_corner: match crate::chamfer_corner() {
+            crate::ChamferCorner::Facet if kind == solidcore_ops::Blend::Chamfer => solidcore_ops::ChamferCorner::Facet,
+            _ => solidcore_ops::ChamferCorner::Mitre,
+        },
+>>>>>>> nguyenhien
         ..solidcore_ops::BlendOptions::default()
     };
     let corners_made = match open {

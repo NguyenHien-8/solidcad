@@ -38,7 +38,11 @@ use solidcore::surface::surface::p2::TsectCurveType;
 use solidcore_record::brep::{Curve, Curve2};
 
 use crate::error::INVALID_INPUT;
+<<<<<<< HEAD
 use crate::session::{Answer, run};
+=======
+use crate::session::{run, Answer};
+>>>>>>> nguyenhien
 use crate::{Error, Result};
 
 pub use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};
@@ -300,8 +304,11 @@ fn curve2(c: kpatch::CartesianNurbs) -> Curve2 {
 
 /// `a` and `b` intersected within their domains by `method`, at the approximation tolerance
 /// `tolerance` (`None`: the kernel's default, 1/1000 of the surfaces' size).
+<<<<<<< HEAD
 /// For an explicit Global tolerance, the precision SSI solver also resolves empty or
 /// non-crossing answers, when its result needs no additional singular-vertex splits.
+=======
+>>>>>>> nguyenhien
 ///
 /// # Errors
 /// [`Error::Argument`] for a tolerance not finite and positive; [`Error::Status`] with the
@@ -320,6 +327,7 @@ pub fn intersect(
     }
     let read = run("surface_intersection::intersect", |k| {
         // a status is the intersector's answer; any other failure is the kernel's error
+<<<<<<< HEAD
         let port = kpatch::intersect(k, &a.0, &b.0, method, tolerance);
         // An explicitly toleranced patch intersection may need to distinguish features
         // below the modelling kernel's zone tolerance. A crossing already resolved by
@@ -352,12 +360,19 @@ pub fn intersect(
             port
         };
         let found = match result {
+=======
+        let found = match kpatch::intersect(k, &a.0, &b.0, method, tolerance) {
+>>>>>>> nguyenhien
             Ok(found) => found,
             Err(e) => {
                 return match e.sm_status() {
                     Some(status) => Ok(Err(Error::Status(status))),
                     None => Err(e),
+<<<<<<< HEAD
                 };
+=======
+                }
+>>>>>>> nguyenhien
             }
         };
         Ok(kpatch::read(k, &found)?.ok_or(Error::Unsupported(CURVE_NOT_BSPLINE)))

@@ -81,6 +81,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         });
         ui_kit::settings_section(ui, "joint_move", tr!(app, "joint_move.settings"), |ui| {
             tool_group(ui, "", ui_kit::paint_assembly_move, |ui| {
+<<<<<<< HEAD
                 ui.horizontal_wrapped(|ui| {
                     let response = setting::assembly_move_handles(app, ui).backing_on_hover_text(tr!(app, "joint_move.legacy_hint"));
                     crate::scenario::publish_target("prefs:assembly_move_handles", response.rect);
@@ -89,6 +90,8 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                         ui_kit::help_icon(ui, tr!(app, "joint_move.legacy_hint"));
                     }
                 });
+=======
+>>>>>>> nguyenhien
                 let response = setting::drive_joints_ghost(app, ui);
                 crate::scenario::publish_target("prefs:drive_joints_ghost", response.rect);
                 ui.horizontal_wrapped(|ui| {

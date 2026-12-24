@@ -90,7 +90,11 @@ pub static MODES: &[Row] = &[
     Row {
         mode: Mode::Form,
         name: "Form",
+<<<<<<< HEAD
         begin: &["form.prototype.create", "form.edit", "form.pipe", "form.surface"],
+=======
+        begin: &["form.prototype.create", "form.edit", "form.extrude", "form.pipe", "form.surface"],
+>>>>>>> nguyenhien
         finish: "form.prototype.commit",
         cancel: "form.prototype.close",
         open: |s| s.forms_prototype.is_some(),

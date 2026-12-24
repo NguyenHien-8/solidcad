@@ -617,6 +617,11 @@ fn fields_tile_every_drawing_border_exactly() {
                     label_sides: LabelSides::Fixed(Sides::ALL),
                     zone_labels: true,
                     grid_border_mm: 0.0,
+<<<<<<< HEAD
+=======
+                    zone_label_cap_mm: default_zone_label_cap_mm(),
+                    zone_label_min_cap_mm: default_zone_label_min_cap_mm(),
+>>>>>>> nguyenhien
                     centring_mark_mm: None,
                     centring_mark_start: CentringMarkStart::SheetEdge,
                     trimming_mark_mm: None,
@@ -863,6 +868,26 @@ fn the_frame_writes_the_sheets_size_below_its_grid_reference_border() {
     }
 }
 
+<<<<<<< HEAD
+=======
+#[test]
+fn a_border_profile_lays_out_its_own_zone_heights() {
+    let sheet = Sheet::standard(PaperSize::AnsiB, Orientation::Landscape);
+    let base = DrawingBorderProfile::iso();
+    let large = DrawingBorderProfile { grid_border_mm: 8.5, zone_label_cap_mm: 6.0, zone_label_min_cap_mm: 6.0, ..base };
+    let too_narrow = DrawingBorderProfile { grid_border_mm: 5.0, ..large };
+
+    let labels = large.layout(&sheet).unwrap().frame_labels();
+    assert!(labels.iter().any(|label| label.align == LabelAlign::Centre));
+    assert!(labels.iter().filter(|label| label.align == LabelAlign::Centre).all(|label| label.cap_mm == 6.0));
+    assert!(too_narrow.layout(&sheet).unwrap().frame_labels().iter().all(|label| label.align != LabelAlign::Centre));
+
+    let old = serde_json::to_value(base).unwrap();
+    assert!(old.get("zone_label_cap_mm").is_none() && old.get("zone_label_min_cap_mm").is_none());
+    assert_eq!(serde_json::from_value::<DrawingBorderProfile>(old).unwrap(), base);
+}
+
+>>>>>>> nguyenhien
 /// A profile saved before had no labels and keeps printing none; the built-in one asks for them.
 #[test]
 fn a_profile_without_labels_prints_none_and_the_built_in_one_prints_them() {

@@ -174,7 +174,11 @@ fn tangent(p: &Piece, at_end: bool) -> Option<Vec3> {
             };
             unit(axis.cross(r))
         }
+<<<<<<< HEAD
         Piece::Helix { .. } => None,
+=======
+        Piece::Helix { .. } | Piece::Spline(_) => None,
+>>>>>>> nguyenhien
     }
 }
 
@@ -254,6 +258,14 @@ pub fn cornered_sweep(
                 ));
             }
             Piece::Line { .. } | Piece::Arc { .. } => {}
+<<<<<<< HEAD
+=======
+            Piece::Spline(_) => {
+                return Err(unsupported(
+                    "a spline in an exact piecewise sweep: use the centerline loft",
+                ))
+            }
+>>>>>>> nguyenhien
             Piece::Helix { .. } => {
                 return Err(unsupported(
                     "a helix: no exact class (the procedural sweep's ledger path-spline)",
@@ -321,6 +333,14 @@ pub fn cornered_sweep(
                     false,
                 )?
             }
+<<<<<<< HEAD
+=======
+            Piece::Spline(_) => {
+                return Err(unsupported(
+                    "a spline in an exact piecewise sweep: use the centerline loft",
+                ))
+            }
+>>>>>>> nguyenhien
             Piece::Helix { .. } => return Err(unsupported("a helix")),
         };
         copy_in(k, &mut swept, &mut b)?;

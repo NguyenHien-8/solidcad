@@ -28,17 +28,29 @@ cad-values = { workspace = true }
 # every build (docs/design/kernel-layer.md §3): neutral, no kernel.
 cad-geom = { workspace = true }
 solidcraft-kernel = { workspace = true }
+<<<<<<< HEAD
 harfrust = "0.12"
+=======
+harfrust = { workspace = true }
+>>>>>>> nguyenhien
 solidcraft-geom = { workspace = true }
 serde = { workspace = true }
 sha2 = { workspace = true }
 thiserror = { workspace = true }
 ttf-parser = { workspace = true }
+<<<<<<< HEAD
 unicode-bidi = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 # Installed font files outside the standard folders (MIT; already in Cargo.lock).
 winreg = "0.56"
+=======
+unicode-bidi = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+# Installed font files outside the standard folders (MIT; already in Cargo.lock).
+winreg = { workspace = true }
+>>>>>>> nguyenhien
 
 [dev-dependencies]
 serde_json = { workspace = true }

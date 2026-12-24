@@ -8,7 +8,11 @@
 
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 
+<<<<<<< HEAD
 use solidcraft_kernel_api::import::{ImportCheckProgress, ImportCheckRun, ImportCheckWait, ImportIssue};
+=======
+use solidcraft_kernel_api::import::{ImportCheckProgress, ImportCheckRun, ImportCheckWait, ImportIssue, IssueKind};
+>>>>>>> nguyenhien
 use solidcraft_kernel_api::import_records::{ImportRecords, RecordsDigest, SharedRecords};
 
 use crate::{Body, KernelError, Result, StepImport};
@@ -231,6 +235,19 @@ pub fn step_import_selection_shared(text: &str, body_index: Option<usize>) -> Re
     unread("STEP import")
 }
 
+<<<<<<< HEAD
+=======
+/// [`step_import_selection_shared`] choosing whether closed-shell surface models stay surfaces:
+/// refused.
+///
+/// # Errors
+/// Always: no kernel.
+pub fn step_import_selection_shared_mode(text: &str, body_index: Option<usize>, closed_surface_models: bool) -> Result<Arc<StepImport>> {
+    let _ = (text, body_index, closed_surface_models);
+    unread("STEP import")
+}
+
+>>>>>>> nguyenhien
 /// [`step_import_shared`] on `workers` threads: refused.
 ///
 /// # Errors
@@ -239,6 +256,19 @@ pub fn step_import_shared_with_workers(text: &str, workers: usize) -> Result<Arc
     unread("STEP import")
 }
 
+<<<<<<< HEAD
+=======
+/// [`step_import_shared_with_workers`] choosing whether closed-shell surface models stay
+/// surfaces: refused.
+///
+/// # Errors
+/// Always: no kernel.
+pub fn step_import_shared_with_workers_mode(text: &str, workers: usize, closed_surface_models: bool) -> Result<Arc<StepImport>> {
+    let _ = (text, workers, closed_surface_models);
+    unread("STEP import")
+}
+
+>>>>>>> nguyenhien
 /// One body packaged directly as an import record, over the stub's body.
 pub type NativeRecordBody<'a> = solidcraft_kernel_api::import_records::NativeRecordBody<'a, Body>;
 
@@ -298,6 +328,16 @@ pub fn records_noted(records: ImportRecords, imp: &StepImport, notes: Vec<String
     unread("records import")
 }
 
+<<<<<<< HEAD
+=======
+/// A note about a body or the file for the records' warnings: its detail alone, since the stub
+/// build makes no report of an import.
+#[must_use]
+pub fn record_note(_item: Option<u64>, _file: &str, _kind: IssueKind, _faces: usize, detail: &str) -> String {
+    detail.to_string()
+}
+
+>>>>>>> nguyenhien
 /// What [`import_trims`] lends a reader of exact bodies: the stub makes no trim curves.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NoTrims;

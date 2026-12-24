@@ -56,10 +56,24 @@ fn import_points(s: &mut Session, p: &Value) -> Result<Value> {
     let state = s.world_state().map_err(|e| bad(CMD, e.to_string()))?;
     // The parts are the design's bodies; weld beads are display only and not among them (#24180 W77).
     let parts: Vec<&solidcraft_doc::ModelBody> = state.bodies.iter().collect();
+<<<<<<< HEAD
     let placement = place(&rows, &parts, &s.doc.welds, &options).map_err(|e| refused(&[e]))?;
     if placement.placed.is_empty() || (!placement.failed.is_empty() && !params.partial.unwrap_or(false)) {
         return Err(refused(&placement.failed));
     }
+=======
+    let mut placement = place(&rows, &parts, &s.doc.welds, &options).map_err(|e| refused(&[e]))?;
+    if placement.placed.is_empty() || (!placement.failed.is_empty() && !params.partial.unwrap_or(false)) {
+        return Err(refused(&placement.failed));
+    }
+    // Imported welds take the design's standard when it names one (W42), like weld.create: the
+    // drawing never mixes standards (#29347).
+    if let Some(standard) = &s.doc.weld_standard {
+        for placed in &mut placement.placed {
+            placed.settings.symbol_standard = standard.clone();
+        }
+    }
+>>>>>>> nguyenhien
     // Every number and identity is found before the design is touched, so a refusal leaves it as it was.
     let mut welds = s.doc.welds.clone();
     let first = s.doc.next_item_id()?;

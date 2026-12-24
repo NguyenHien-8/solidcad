@@ -135,7 +135,12 @@ impl Face {
             return ask();
         }
         let Some(&other) = q.get(1 - d) else { return ask() };
+<<<<<<< HEAD
         let key = (d, other.to_bits(), reach.to_bits());
+=======
+        let bits = |x: f64| if x == 0.0 { 0 } else { x.to_bits() };
+        let key = (d, bits(other), bits(reach));
+>>>>>>> nguyenhien
         if let Some(&known) = self.lock().get(&key) {
             return Ok(known);
         }

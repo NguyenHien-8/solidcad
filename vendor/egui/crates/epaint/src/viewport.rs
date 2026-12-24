@@ -1,6 +1,10 @@
 use crate::Rect;
 
 /// Size of the viewport in whole, physical pixels.
+<<<<<<< HEAD
+=======
+#[derive(Clone, Copy)]
+>>>>>>> nguyenhien
 pub struct ViewportInPixels {
     /// Physical pixel offset for left side of the viewport.
     pub left_px: i32,

@@ -49,7 +49,10 @@ impl PaintBezier {
         ui.collapsing("Colors", |ui| {
             Grid::new("colors")
                 .num_columns(2)
+<<<<<<< HEAD
                 .spacing([12.0, 8.0])
+=======
+>>>>>>> nguyenhien
                 .striped(true)
                 .show(ui, |ui| {
                     ui.label("Fill color");

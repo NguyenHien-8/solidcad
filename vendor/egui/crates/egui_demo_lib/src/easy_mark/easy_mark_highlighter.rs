@@ -157,7 +157,11 @@ fn format_from_style(
     };
 
     let background = if emark_style.code {
+<<<<<<< HEAD
         egui_style.visuals.code_bg_color
+=======
+        egui_style.visuals.code.bg_color
+>>>>>>> nguyenhien
     } else {
         Color32::TRANSPARENT
     };

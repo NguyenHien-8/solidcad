@@ -29,7 +29,11 @@ WORK="$CARGO_TARGET_DIR/web-package"
 rm -rf "$WORK"
 mkdir -p "$WORK/$NAME"
 cp -R "$SITE/." "$WORK/$NAME/"
+<<<<<<< HEAD
 copy_docs "$WORK/$NAME"
+=======
+stage_web_docs "$WORK/$NAME"
+>>>>>>> nguyenhien
 rm -f "$DIST/$NAME.zip"
 (cd "$WORK" && zip -qr9 "$DIST/$NAME.zip" "$NAME")
 echo "wrote $DIST/$NAME.zip"

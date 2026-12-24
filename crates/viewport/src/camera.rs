@@ -861,6 +861,19 @@ impl Camera {
         let target = Camera { frame, ..*self };
         target.with_frame(right, back).unwrap_or(target)
     }
+<<<<<<< HEAD
+=======
+    /// Express this view using a different up axis without moving or rolling it on screen.
+    pub fn in_up_axis(&self, up: UpAxis) -> Camera {
+        let target = Camera { up, ..*self };
+        if self.up == up || self.frame.is_some() {
+            return target;
+        }
+        let (right, _, back) = self.basis();
+        target.with_frame(right, back).unwrap_or(target)
+    }
+
+>>>>>>> nguyenhien
     /// The same camera turned so its screen right and back are `right` and `back` (world
     /// directions). Straight up or down the heading is kept and roll carries the turn. `None`
     /// when the frame gives no finite angles.

@@ -612,7 +612,11 @@ mod tests {
         }
 
         fn link(a: u64, b: u64, ratio: f64, coupling: Coupling) -> MotionLink {
+<<<<<<< HEAD
             MotionLink { a, ia: 0, b, ib: 0, ratio, offset: 0.0, coupling: Some(coupling), lift: Vec::new(), carried_cam: false }
+=======
+            MotionLink { a, ia: 0, b, ib: 0, ratio, offset: 0.0, coupling: Some(coupling), lift: Vec::new(), carried_cam: false, offset_expr: None }
+>>>>>>> nguyenhien
         }
 
         fn gear() -> Coupling {

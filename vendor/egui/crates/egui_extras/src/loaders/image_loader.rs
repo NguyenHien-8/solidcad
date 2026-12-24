@@ -1,5 +1,9 @@
 use alloc::sync::Arc;
+<<<<<<< HEAD
 use core::{mem::size_of, task::Poll};
+=======
+use core::task::Poll;
+>>>>>>> nguyenhien
 use egui::{
     ColorImage, decode_animated_image_uri,
     load::{BytesPoll, ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint},
@@ -144,8 +148,12 @@ impl ImageLoader for ImageCrateLoader {
     }
 
     fn byte_size(&self) -> usize {
+<<<<<<< HEAD
         self.cache
             .byte_size(|image| image.pixels.len() * size_of::<egui::Color32>())
+=======
+        self.cache.byte_size(|image| size_of_val(image.pixels()))
+>>>>>>> nguyenhien
     }
 
     fn has_pending(&self) -> bool {

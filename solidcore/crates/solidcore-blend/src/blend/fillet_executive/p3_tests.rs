@@ -197,6 +197,10 @@ impl ExecutiveAccess<Handle> for Access {
             wraps_past_both_ends: false,
             concave_overflow_trim: false,
             across_cliff_join: false,
+<<<<<<< HEAD
+=======
+            crosses_gap: false,
+>>>>>>> nguyenhien
         })
     }
     fn solver_end_sections_fit(&mut self, _: &mut Kernel, _: Handle) -> Result<bool> {
@@ -795,6 +799,11 @@ fn state() -> FilletExecutive<Handle> {
             global_merge: false,
             trimming: false,
             classification: false,
+<<<<<<< HEAD
+=======
+            keep_in_fills: false,
+            run_on_past_gaps: false,
+>>>>>>> nguyenhien
         },
         error: ErrorInfo::default(),
         intersector: TopologyIntersector::new(None, None, 1e-5, 0.5),
@@ -815,9 +824,19 @@ fn state() -> FilletExecutive<Handle> {
         overflow_first: false,
         classify_only: false,
         roll_over_pass: false,
+<<<<<<< HEAD
         concave_overflow_trim: true,
         keep_edges: true,
         took_concave_overflow_trim: false,
+=======
+        seam_split: false,
+        concave_overflow_trim: true,
+        keep_edges: true,
+        split_ends_at_notches: false,
+        tolerance_factor: 1.0,
+        took_concave_overflow_trim: false,
+        crossed_gap: false,
+>>>>>>> nguyenhien
         overflow_edges: Vec::new(),
         mitred_edges: Vec::new(),
         overflow_end_pairs: Vec::new(),
@@ -830,6 +849,11 @@ fn state() -> FilletExecutive<Handle> {
         fit_setback: -1.0,
         rollover_adjusting: false,
         rail_retry: None,
+<<<<<<< HEAD
+=======
+        polygons_at_their_limit: false,
+        polygons_near_their_limit: false,
+>>>>>>> nguyenhien
     }
 }
 

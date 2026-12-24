@@ -441,6 +441,13 @@ impl solidcraft_kernel_api::HeldKernel for LoopbackKernel {
         Self::held(crate::held_kernel::bypassed(|| crate::loft_sheet_with_rails(sections, rails, fit)))
     }
 
+<<<<<<< HEAD
+=======
+    fn as_surface(&self, body: &dyn HeldBody) -> Option<Result<Arc<dyn HeldBody>, BackendError>> {
+        Self::held(crate::as_surface(Self::own(body)?))
+    }
+
+>>>>>>> nguyenhien
     fn copy_faces(&self, body: &dyn HeldBody, at: &[solidcore_record::Vec3]) -> Option<Result<Arc<dyn HeldBody>, BackendError>> {
         Self::held(crate::copy_faces(Self::own(body)?, at))
     }
@@ -1004,6 +1011,13 @@ impl solidcraft_kernel_api::HeldQueries for LoopbackQueries<'_> {
         (closest.map(|(d, f, p)| (d, f as u64, arr3(p))), untested.into_iter().map(|f| f as u64).collect())
     }
 
+<<<<<<< HEAD
+=======
+    fn sharp_edge_side(&self, edge: u64, min_angle_rad: f64, accept: f64) -> Option<bool> {
+        self.0.sharp_edge_side(usize::try_from(edge).ok()?, min_angle_rad, accept)
+    }
+
+>>>>>>> nguyenhien
     fn sharp_convex_edges(&self, min_angle_rad: f64, accept: f64) -> Vec<(u64, [f64; 2])> {
         self.0.sharp_convex_edges(min_angle_rad, accept).into_iter().map(|(e, span)| (e as u64, span)).collect()
     }
@@ -2230,7 +2244,11 @@ mod tests {
 
     /// Saving and opening a design frame it by its bodies' boxes, read their edges and find the hole a
     /// point lies on: a held body answers each from its kernel (its tight box, its edges on the
+<<<<<<< HEAD
     /// exact curves it gives, the cylinder it gives with its side from the mesh) as solidcore
+=======
+    /// exact curves it gives, and the cylinder's boundary extent and side) as solidcore
+>>>>>>> nguyenhien
     /// answers from the record, with no record made. Holes along z and along x (the axis turned
     /// to point the way solidcore's reading points it).
     #[test]
@@ -2254,6 +2272,14 @@ mod tests {
             for p in probes {
                 assert_eq!(crate::cylinder_face_at(&held, p), crate::cylinder_face_at(&solid, p), "{what}: at {p:?}");
             }
+<<<<<<< HEAD
+=======
+            for face in 0..solid.face_count() {
+                let expected = crate::cylinder_face(&solid, face);
+                assert_eq!(expected.is_some(), matches!(crate::face_surface(&solid, face), Some(crate::FaceSurface::Cylinder { .. })));
+                assert_eq!(crate::cylinder_face(&held, face), expected, "{what}: face {face}");
+            }
+>>>>>>> nguyenhien
             assert!(!held.held_record_reads().is_some_and(|(made, _)| made), "{what}: {:?}", crate::record_reads().sites);
         }
     }

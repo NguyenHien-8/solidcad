@@ -42,12 +42,20 @@ pub use loaders::install_image_loaders;
 
 /// Panic in debug builds, log otherwise.
 macro_rules! log_or_panic {
+<<<<<<< HEAD
     ($fmt: literal) => {$crate::log_or_panic!($fmt,)};
     ($fmt: literal, $($arg: tt)*) => {{
         if cfg!(debug_assertions) {
             panic!($fmt, $($arg)*);
         } else {
             log::error!($fmt, $($arg)*);
+=======
+    ($fmt: literal $(, $arg: expr)* $(,)?) => {{
+        if cfg!(debug_assertions) {
+            panic!($fmt $(, $arg)*);
+        } else {
+            log::error!($fmt $(, $arg)*);
+>>>>>>> nguyenhien
         }
     }};
 }

@@ -81,6 +81,12 @@ impl Binomials {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The rows [`Bernstein2::values_on`] keeps on hand for a low degree.
+const LOW_ROWS: usize = 8;
+
+>>>>>>> nguyenhien
 /// A tensor-product Bernstein polynomial on `[0, 1]^2`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Bernstein2 {
@@ -146,6 +152,17 @@ impl Bernstein2 {
         self.c.iter().copied().fold(f64::NEG_INFINITY, f64::max)
     }
 
+<<<<<<< HEAD
+=======
+    /// Whether every coefficient is finite. An overflow leaves an infinite or NaN coefficient,
+    /// which the coefficients' extremes pass over (`f64::min` and `f64::max` drop a NaN), so a
+    /// form that is not finite bounds nothing.
+    #[must_use]
+    pub fn is_finite(&self) -> bool {
+        self.c.iter().all(|x| x.is_finite())
+    }
+
+>>>>>>> nguyenhien
     /// The largest coefficient magnitude: a bound of `|f|` on the square.
     #[must_use]
     pub fn max_abs_coefficient(&self) -> f64 {
@@ -451,8 +468,28 @@ impl Bernstein2 {
         if bu.len() != self.du + 1 || bv.len() != self.dv + 1 {
             return None;
         }
+<<<<<<< HEAD
         // along v first: row k of the coefficients at every vs[j]
         let mut along_v = [[0.0; N]; MAX_DEGREE + 1];
+=======
+        // a low degree's rows in a small array: clearing one for the highest degree the forms
+        // take cost more than the product itself
+        if self.du < LOW_ROWS {
+            self.values_by_rows::<N, LOW_ROWS>(bu, bv)
+        } else {
+            self.values_by_rows::<N, { MAX_DEGREE + 1 }>(bu, bv)
+        }
+    }
+
+    /// [`Self::values_on`] with room for `ROWS` rows of coefficients, at least `du + 1`.
+    fn values_by_rows<const N: usize, const ROWS: usize>(
+        &self,
+        bu: &[[f64; N]],
+        bv: &[[f64; N]],
+    ) -> Option<[[f64; N]; N]> {
+        // along v first: row k of the coefficients at every vs[j]
+        let mut along_v = [[0.0; N]; ROWS];
+>>>>>>> nguyenhien
         for (row, out) in self.rows().zip(along_v.iter_mut()) {
             for (&cj, b) in row.iter().zip(bv) {
                 for (o, &bj) in out.iter_mut().zip(b) {
@@ -704,12 +741,19 @@ impl Bounded {
         Self { f, err: 0.0 }
     }
 
+<<<<<<< HEAD
     /// Whether every coefficient and the bound are finite. An overflow leaves an infinite
     /// or NaN coefficient, which the coefficients' extremes pass over, so a form that is
     /// not finite bounds nothing.
     #[must_use]
     pub fn is_finite(&self) -> bool {
         self.err.is_finite() && self.f.coefficients().iter().all(|x| x.is_finite())
+=======
+    /// Whether every coefficient and the bound are finite ([`Bernstein2::is_finite`]).
+    #[must_use]
+    pub fn is_finite(&self) -> bool {
+        self.err.is_finite() && self.f.is_finite()
+>>>>>>> nguyenhien
     }
 
     /// The product: the operands' errors carried (`|a| e_b + e_a |b| + e_a e_b`) and the
@@ -804,6 +848,27 @@ impl Bounded {
         Self { f, err }
     }
 
+<<<<<<< HEAD
+=======
+    /// The halves `[0, 1/2]` and `[1/2, 1]` of the first parameter (`along_u`) or of the
+    /// second ([`Bernstein2::split_u`], [`Bernstein2::split_v`]): one de Casteljau split, as
+    /// [`Self::quarter`] in one parameter, its levels each halving exactly and adding with one
+    /// rounding, convex combinations that carry the error unchanged.
+    #[must_use]
+    pub fn halves(&self, along_u: bool) -> (Self, Self) {
+        let (du, dv) = self.f.degrees();
+        let (low, high, levels) = if along_u {
+            let (l, h) = self.f.split_u(0.5);
+            (l, h, du)
+        } else {
+            let (l, h) = self.f.split_v(0.5);
+            (l, h, dv)
+        };
+        let err = rounded_up(self.err + gamma(levels) * self.f.max_abs_coefficient());
+        (Self { f: low, err }, Self { f: high, err })
+    }
+
+>>>>>>> nguyenhien
     /// One half of the square along `u`: `[0, 1/2]` or `[1/2, 1]` (`du` de Casteljau levels).
     #[must_use]
     pub fn half_u(&self, upper: bool) -> Self {
@@ -824,6 +889,28 @@ impl Bounded {
         Self { f, err }
     }
 
+<<<<<<< HEAD
+=======
+    /// The polynomial on `[u0, u1] x [v0, v1]` (inside the square), reparametrised to the
+    /// unit square ([`Bernstein2::restrict`]): at most two de Casteljau splits in each
+    /// parameter, `2 (du + dv)` levels in all, each a convex combination `(1 - t) a + t b`
+    /// rounded three times (`1 - t`, the products, the sum; `gamma(3)` of the coefficients'
+    /// size) that carries the error with weights summing to within `gamma(1)` of one. The
+    /// split points are rounded, so the polynomial is that on a box within a few ulps of the
+    /// one asked for; a caller that must cover a box widens it by that much.
+    #[must_use]
+    pub fn restrict(&self, u0: f64, u1: f64, v0: f64, v1: f64) -> Self {
+        let f = self.f.restrict(u0, u1, v0, v1);
+        let (du, dv) = f.degrees();
+        let levels = 2 * (du + dv);
+        let err = rounded_up(
+            self.err * (1.0 + gamma(levels))
+                + gamma(3 * levels) * self.f.max_abs_coefficient().max(f.max_abs_coefficient()),
+        );
+        Self { f, err }
+    }
+
+>>>>>>> nguyenhien
     /// `self(v, u)` with the same error bound.
     #[must_use]
     pub fn transpose_uv(&self) -> Self {

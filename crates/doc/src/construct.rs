@@ -6,6 +6,10 @@
 //! vertex the names of the edges that meet there, so they follow the model when earlier features
 //! change; the picked point is the fallback.
 
+<<<<<<< HEAD
+=======
+use cad_geom::chain::AtBranch;
+>>>>>>> nguyenhien
 use cad_geom::det::DetMath;
 use solidcraft_geom::prelude::*;
 use solidcraft_kernel::api::eval::{CurveEval as _, RecordEval as _};
@@ -55,8 +59,13 @@ pub enum GeoRef {
         name: String,
     },
     /// A body face: the one named `name`, else the one at `at`. `body` is the body the face was
+<<<<<<< HEAD
     /// picked on, saved only where the name alone finds no one face: a face two bodies share the
     /// name of, as the cut faces of a split body do (#31340).
+=======
+    /// picked on, saved only where several bodies have a face of the name, as the halves of a
+    /// split body do (#31340, #33219).
+>>>>>>> nguyenhien
     Face {
         at: Vec3,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -130,8 +139,19 @@ pub enum PointDef {
     ThreePlanes { a: GeoRef, b: GeoRef, c: GeoRef },
     /// The centre of a circular edge, a sphere or a torus.
     Center { of: GeoRef },
+<<<<<<< HEAD
     /// Where an edge (line) crosses a plane.
     EdgeAndPlane { edge: GeoRef, plane: GeoRef },
+=======
+    /// Where an edge or curve crosses a plane. Where it crosses at two points, as a round edge
+    /// does, `other_side` takes the second (`edge_plane_points` puts them in order, #33741).
+    EdgeAndPlane {
+        edge: GeoRef,
+        plane: GeoRef,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        other_side: bool,
+    },
+>>>>>>> nguyenhien
     /// At a fraction `t` (0…1) of the way along an edge or sketch curve. With `chain`, an edge
     /// brings the edges that continue it tangentially and `t` runs along all of them (#26900).
     AlongPath {
@@ -454,6 +474,16 @@ fn face_of<'a>(st: &'a ModelState, at: Vec3, name: &Option<String>, body: &Optio
     Err(bad(format!("no face at {at}")))
 }
 
+<<<<<<< HEAD
+=======
+/// For a plane read from a face whose name is on several bodies, with no body saved to tell them
+/// apart: the plane they all lie on ([`crate::name_lookup::same_plane_face`]), as [`face_of`].
+fn same_plane_of<'a>(st: &'a ModelState, at: Vec3, name: &Option<String>) -> Option<(&'a ModelBody, usize, Vec3)> {
+    let hit = crate::name_lookup::same_plane_face(st, name.as_deref()?, at)?;
+    st.bodies.get(hit.body).map(|b| (b, hit.face, hit.point))
+}
+
+>>>>>>> nguyenhien
 /// Why a face pick at `at` finds nothing, where it lies on a mesh body: the body named, and the
 /// way out. None where no mesh body is there.
 pub fn mesh_pick_refusal(st: &ModelState, at: Vec3) -> Option<String> {
@@ -883,7 +913,13 @@ fn snap_point(st: &ModelState, of: &GeoRef, kind: SnapAt, at: Vec3, end: Option<
                 .ok_or_else(|| bad("the snap point is gone"));
             }
             if let Ok((b, fi, _)) = face_of(st, *face_at, name, body)
+<<<<<<< HEAD
                 && let Some(FaceSurface::Sphere { center, .. } | FaceSurface::Torus { center, .. }) = kernel::face_surface(&b.body, fi)
+=======
+                // A lemon (a turned barrel's side, #34092) snaps to its end circles, as before it
+                // was read as a torus.
+                && let Some(FaceSurface::Sphere { center, .. } | FaceSurface::Torus { center, .. }) = kernel::face_surface(&b.body, fi).filter(|s| !s.is_lemon())
+>>>>>>> nguyenhien
             {
                 return Ok(center);
             }
@@ -1001,7 +1037,12 @@ fn model_line(st: &ModelState, g: &GeoRef) -> Result<(Vec3, Vec3)> {
                 let (body, face, _) = face_of(st, *at, name, body)?;
                 (body, face)
             };
+<<<<<<< HEAD
             match kernel::face_surface(&b.body, fi) {
+=======
+            // A lemon (a turned barrel's side, #34092) is refused, as before it was read as a torus.
+            match kernel::face_surface(&b.body, fi).filter(|s| !s.is_lemon()) {
+>>>>>>> nguyenhien
                 Some(s) => kernel::datum::surface_axis(s).map_err(|e| worded(Asked::FaceAxis, e)),
                 None => Err(bad("the face is not a cylinder, cone or torus")),
             }
@@ -1259,7 +1300,11 @@ pub(crate) fn plane(ctx: &Ctx, g: &GeoRef) -> Result<Plane> {
     match g {
         GeoRef::Plane { plane } => ctx.doc.resolve_plane_in(ctx.vals, plane, ctx.depth + 1, ctx.component, Some(ctx.st)),
         GeoRef::Face { at, name, body } => {
+<<<<<<< HEAD
             let (b, fi, q) = face_of(ctx.st, *at, name, body)?;
+=======
+            let (b, fi, q) = face_of(ctx.st, *at, name, body).or_else(|refused| same_plane_of(ctx.st, *at, name).ok_or(refused))?;
+>>>>>>> nguyenhien
             match kernel::face_surface(&b.body, fi) {
                 Some(FaceSurface::Plane { normal, point }) => {
                     let o = q - normal * (q - point).dot(normal);
@@ -1376,7 +1421,12 @@ fn centre(ctx: &Ctx, g: &GeoRef) -> Result<Vec3> {
         }
         GeoRef::Face { at, name, body } => {
             let (b, fi, _) = face_of(ctx.st, *at, name, body)?;
+<<<<<<< HEAD
             match kernel::face_surface(&b.body, fi) {
+=======
+            // A lemon (a turned barrel's side, #34092) is refused, as before it was read as a torus.
+            match kernel::face_surface(&b.body, fi).filter(|s| !s.is_lemon()) {
+>>>>>>> nguyenhien
                 Some(s) => kernel::datum::surface_centre(s).map_err(|e| worded(Asked::CentreFace, e)),
                 None => Err(bad("the face is not a sphere or torus")),
             }
@@ -1501,6 +1551,7 @@ fn resolve_path<'a>(ctx: &Ctx<'a>, g: &GeoRef, chain: bool) -> Result<PathRun<'a
     }
 }
 
+<<<<<<< HEAD
 /// Where a sketch curve starts and ends, with its direction of travel at each.
 struct CurveEnds {
     start: (Vec3, Vec3),
@@ -1512,6 +1563,17 @@ struct CurveEnds {
 /// alone. The other curves are those [`sketch_chain_ids`] names; one that cannot be read is left
 /// out. Only the curves the chain takes are measured.
 fn sketch_chain(st: &ModelState, sketch: u64, curve: &str) -> Result<Option<Vec<(String, ChainCurve)>>> {
+=======
+/// The curves in walking order, before measuring their lengths. A selection stops at a
+/// fork, while a plane or point positioned by length must refuse an ambiguous path.
+struct SketchStep {
+    id: String,
+    curves: Vec<(Curve, [f64; 2])>,
+    reversed: bool,
+}
+
+fn sketch_steps(st: &ModelState, sketch: u64, curve: &str, branch: AtBranch) -> Result<Option<Vec<SketchStep>>> {
+>>>>>>> nguyenhien
     let mut ends = Vec::new();
     let mut read = Vec::new();
     let mut picked = None;
@@ -1529,6 +1591,7 @@ fn sketch_chain(st: &ModelState, sketch: u64, curve: &str) -> Result<Option<Vec<
         if id == curve {
             picked = Some(read.len());
         }
+<<<<<<< HEAD
         ends.push(CurveEnds { start, end });
         read.push(Some((id, curves)));
     }
@@ -1537,6 +1600,37 @@ fn sketch_chain(st: &ModelState, sketch: u64, curve: &str) -> Result<Option<Vec<
     let mut pieces = Vec::with_capacity(order.len());
     for (k, reversed) in order {
         let (id, curves) = read.get_mut(k).and_then(Option::take).ok_or_else(|| bad("a curve of the chain is gone"))?;
+=======
+        ends.push(cad_geom::chain::CurveEnds { start: (start.0.into(), start.1.into()), end: (end.0.into(), end.1.into()) });
+        read.push(Some((id, curves)));
+    }
+    let Some(i) = picked else { return Ok(None) };
+    let order = cad_geom::chain::tangent_chain_order_with(&ends, i, solidcraft_geom::TANGENT_CHAIN.det_cos(), |p| point_tolerance(p.into()), branch)
+        .map_err(|_| bad("the tangent chain branches at a point, so it has no one way round: turn Tangent chain off or pick a curve of a chain that doesn't branch"))?;
+    let Some(order) = order else { return Ok(None) };
+    let mut pieces = Vec::with_capacity(order.len());
+    for (k, reversed) in order {
+        let (id, curves) = read.get_mut(k).and_then(Option::take).ok_or_else(|| bad("a curve of the chain is gone"))?;
+        pieces.push(SketchStep { id, curves, reversed });
+    }
+    Ok(Some(pieces))
+}
+
+/// The picked sketch curve and its smooth continuations up to the first corner or fork
+/// in each direction. A pick that cannot be walked stays selected on its own.
+pub fn sketch_curve_chain(st: &ModelState, sketch: u64, curve: &str) -> Vec<String> {
+    match sketch_steps(st, sketch, curve, AtBranch::Stop) {
+        Ok(Some(steps)) => steps.into_iter().map(|step| step.id).collect(),
+        _ => vec![curve.to_string()],
+    }
+}
+
+/// Only the curves used by a Plane or Point Along Path need their lengths measured.
+fn sketch_chain(st: &ModelState, sketch: u64, curve: &str) -> Result<Option<Vec<(String, ChainCurve)>>> {
+    let Some(steps) = sketch_steps(st, sketch, curve, AtBranch::Refuse)? else { return Ok(None) };
+    let mut pieces = Vec::with_capacity(steps.len());
+    for SketchStep { id, curves, reversed } in steps {
+>>>>>>> nguyenhien
         let length: f64 = curves.iter().map(|(c, i)| kernel::curves::arc_length(c, Some(*i)).unwrap_or(f64::NAN)).sum();
         if !(length.is_finite() && length >= 0.0) {
             return Err(bad("a curve of the chain has no length"));
@@ -1568,6 +1662,7 @@ fn sketch_chain_ids(st: &ModelState, sketch: u64, curve: &str) -> Result<Vec<Str
     Ok(ids)
 }
 
+<<<<<<< HEAD
 /// The order a chain of sketch curves is walked from curve `i` ([`chain_order`] for sketch
 /// curves), as [`cad_geom::chain::tangent_chain_order`] walks it, within
 /// [`solidcraft_geom::TANGENT_CHAIN`] — the angle Fillet's Tangent chain allows — and
@@ -1590,6 +1685,8 @@ fn sketch_chain_order(curves: &[CurveEnds], i: usize) -> Result<Option<Vec<(usiz
     })
 }
 
+=======
+>>>>>>> nguyenhien
 /// The ids of the curves of sketch `sketch` that a Plane or Point Along Path with Tangent chain
 /// on runs along from its curve `curve`, as the saved plane or point walks them, or `curve` alone
 /// where nothing continues it or the chain cannot be walked. The dialog lights these up as the
@@ -1759,7 +1856,11 @@ fn touched<'a>(ctx: &Ctx<'a>, g: &GeoRef) -> Result<Touched<'a>> {
     match g {
         GeoRef::Face { at, name, body } => {
             let (b, fi, _) = face_of(ctx.st, *at, name, body)?;
+<<<<<<< HEAD
             Ok(kernel::face_surface(&b.body, fi).map_or(Touched::Face(b, fi), Touched::Surface))
+=======
+            Ok(touched_face(b, fi))
+>>>>>>> nguyenhien
         }
         // A construction or origin plane, or a component's origin plane (#23006).
         GeoRef::Plane { .. } | GeoRef::Datum { .. } => {
@@ -1770,12 +1871,23 @@ fn touched<'a>(ctx: &Ctx<'a>, g: &GeoRef) -> Result<Touched<'a>> {
     }
 }
 
+<<<<<<< HEAD
 /// [`touched`] for a tangent plane, which reads only the face's surface: a face saved as a piece
+=======
+/// Face `f` of `b` as a tangent plane touches it. A lemon (a turned barrel's side, #34092) is a
+/// face with no analytic surface, as before it was read as a torus.
+fn touched_face(b: &ModelBody, f: usize) -> Touched<'_> {
+    kernel::face_surface(&b.body, f).filter(|s| !s.is_lemon()).map_or(Touched::Face(b, f), Touched::Surface)
+}
+
+/// The face a tangent plane touches, its body and its index there: a face saved as a piece
+>>>>>>> nguyenhien
 /// that no name or point finds any more is the one face its stem names now
 /// ([`crate::name_lookup::whole_again_surface_face`]), and [`whole_again_note`] says so. A name
 /// that flat faces of several bodies carry at the point, all on one plane, is that plane
 /// ([`crate::name_lookup::coplanar_level_face`]): both halves of a split keep the cut face's
 /// name (#31138).
+<<<<<<< HEAD
 fn touched_surface<'a>(ctx: &Ctx<'a>, g: &GeoRef) -> Result<Touched<'a>> {
     let GeoRef::Face { at, name: Some(n), .. } = g else { return touched(ctx, g) };
     match touched(ctx, g) {
@@ -1793,6 +1905,32 @@ fn touched_surface<'a>(ctx: &Ctx<'a>, g: &GeoRef) -> Result<Touched<'a>> {
 
 /// What a tangent plane says when its face was found as the one face its stem names now
 /// ([`touched_surface`]): the saved piece is gone and the saved point lies off the face. A
+=======
+fn tangent_face<'a>(st: &'a ModelState, at: Vec3, name: &Option<String>, body: &Option<crate::BodyName>) -> Result<(&'a ModelBody, usize)> {
+    match (face_of(st, at, name, body), name) {
+        (Err(DocError::Reselect { .. }), Some(n)) => {
+            let hit = crate::name_lookup::merged_surface_face(st, n, at)
+                .or_else(|| crate::name_lookup::whole_again_surface_face(st, n, at))
+                .or_else(|| crate::name_lookup::coplanar_level_face(st, n, at))
+                .or_else(|| crate::name_lookup::same_plane_face(st, n, at))
+                .ok_or_else(|| DocError::reselect(n.as_str()))?;
+            let b = st.bodies.get(hit.body).filter(|b| hit.face < b.body.face_count()).ok_or_else(|| DocError::reselect(n.as_str()))?;
+            Ok((b, hit.face))
+        }
+        (found, _) => found.map(|(b, f, _)| (b, f)),
+    }
+}
+
+/// [`touched`] for a tangent plane, which finds its face as [`tangent_face`] does.
+fn touched_surface<'a>(ctx: &Ctx<'a>, g: &GeoRef) -> Result<Touched<'a>> {
+    let GeoRef::Face { at, name, body } = g else { return touched(ctx, g) };
+    let (b, f) = tangent_face(ctx.st, *at, name, body)?;
+    Ok(touched_face(b, f))
+}
+
+/// What a tangent plane says when its face was found as the one face its stem names now
+/// ([`tangent_face`]): the saved piece is gone and the saved point lies off the face. A
+>>>>>>> nguyenhien
 /// tangent under an offset, a flip or an angle is read from that base. `None` for any other
 /// plane, or a face its name or point still finds.
 pub(crate) fn whole_again_note(st: &ModelState, plane: &PlaneRef) -> Option<String> {
@@ -1827,6 +1965,82 @@ fn face_surface_at(ctx: &Ctx, g: &GeoRef) -> Result<FaceSurface> {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The most faces a body may have before a tangent plane placed by a point is read on the picked
+/// face alone: walking the faces joined to it copies the whole body, so a fine faceted import
+/// cannot turn every rebuild into a whole-body walk.
+const TANGENT_POINT_FACES: usize = 10_000;
+
+/// A plane tangent to the picked `face` where the point `point_ref` is (#26900). The point must
+/// lie on that face, or on a face joined to it across smooth edges, to about the body's own
+/// tolerance. The plane touches it at its exact point nearest the point, facing as a plane
+/// touching there without a point does. A point on the picked face keeps that face, so the pick
+/// says which is meant where several meet; off it, the nearest face of the chain wins rather than the first the walk reaches,
+/// because the chain is transitive and its faces need only meet within `TANGENT_CHAIN`, so the
+/// order the walk returns says nothing about which plane is right. A point on none of them is
+/// refused rather than touched on a face it is not on.
+fn tangent_at_point(ctx: &Ctx, face: &GeoRef, point_ref: &GeoRef) -> Result<Plane> {
+    let GeoRef::Face { at: pick, name, body } = face else {
+        return Err(bad("the plane touches a body's face where the point is: pick a face"));
+    };
+    let p = point(ctx, point_ref)?;
+    let (b, picked) = tangent_face(ctx.st, *pick, name, body)?;
+    // How far off a face a point counted as on it may sit. A construction point is read on its own
+    // exact curve, not on the polyline the body is drawn with (`path_at`), so it misses its face by
+    // about the fit the record keeps between a face and its edges, not by the display chord. Slack
+    // wider than a thin slot or rib reaches clean across it and takes a face on the far side.
+    let reach = (b.body.size() * 1e-6).max(crate::name_lookup::on_tolerance(b));
+    let out_of = |f: usize, at: Vec3| b.body.face_normal_at(f, at)?.ok_or_else(|| bad("the face has no normal where the point is"));
+    // On the picked face the plane faces as one touching there without a point does: a round
+    // surface away from its axis or centre, in a hole too (#36438), any other face out of the
+    // material. That side is kept on the faces joined to it, so the plane does not turn over
+    // where a hole's wall meets the round on its rim.
+    let inward = {
+        let on =
+            kernel::point_closest(p, &b.body, kernel::Members::Faces(&[picked]))?.ok_or_else(|| bad("the face has no exact surface to touch"))?.to;
+        match touched_face(b, picked) {
+            Touched::Surface(s) => kernel::datum::surface_foot_and_normal(s, on).is_ok_and(|(_, n)| n.dist(out_of(picked, on).unwrap_or(n)) > 1.0),
+            Touched::Face(..) => false,
+        }
+    };
+    let touch = |f: usize| -> Result<Option<(f64, Plane)>> {
+        let Some(c) = kernel::point_closest(p, &b.body, kernel::Members::Faces(&[f]))?.filter(|c| c.distance <= reach) else { return Ok(None) };
+        let out = out_of(f, c.to)?;
+        Ok(Plane::from_normal(c.to, if inward { out * -1.0 } else { out }).map(|plane| (c.distance, plane)))
+    };
+    // The picked face is the one the user meant, so a point on it keeps it.
+    if let Some((_, plane)) = touch(picked)? {
+        return Ok(plane);
+    }
+    let joined = b.body.face_count() <= TANGENT_POINT_FACES;
+    let mut best: Option<(f64, Plane)> = None;
+    if joined {
+        let faces = kernel::tangent_face_chain_of_faces(&b.body, &[picked], solidcraft_geom::TANGENT_CHAIN)?;
+        for f in faces.into_iter().filter(|&f| f != picked) {
+            let found = match touch(f) {
+                Err(e) if kernel::watch::cancelled() => return Err(e),
+                // A face the kernel cannot measure is passed over, not the whole search.
+                found => found.ok().flatten(),
+            };
+            if let Some((away, plane)) = found
+                && best.as_ref().is_none_or(|&(nearest, _)| away < nearest)
+            {
+                best = Some((away, plane));
+            }
+        }
+    }
+    if let Some((_, plane)) = best {
+        return Ok(plane);
+    }
+    Err(bad(if joined {
+        "the point is not on the picked face or a face joined smoothly to it, so the plane has no face to touch there: pick the face the point is on, or move the point back onto it"
+    } else {
+        "the point is not on the picked face, and this body has too many faces to read the ones joined to it: pick the face the point is on, or move the point back onto it"
+    }))
+}
+
+>>>>>>> nguyenhien
 /// The point of face `face` of `b` nearest `at` and the face's unit normal there, both exact:
 /// the kernel's closest point on the face as it is trimmed ([`kernel::point_closest`]) and its
 /// normal at that point ([`kernel::Body::face_normal_at`]), out of the material or, on a
@@ -1921,6 +2135,7 @@ pub(crate) fn resolve_point(ctx: &Ctx, d: &PointDef) -> Result<Vec3> {
             let (pa, pb, pc) = (plane(ctx, a)?, plane(ctx, b)?, plane(ctx, c)?);
             kernel::datum::three_planes(&pa, &pb, &pc).map_err(|e| worded(Asked::ThreePlanes, e))
         }
+<<<<<<< HEAD
         PointDef::EdgeAndPlane { edge, plane: p } => match line(ctx, edge) {
             Ok(l) => kernel::datum::line_meets_plane(l, &plane(ctx, p)?).map_err(|e| worded(Asked::EdgeAndPlane, e)),
             // A sketch curve or model edge that is no line and has no axis meets the plane itself.
@@ -1928,6 +2143,13 @@ pub(crate) fn resolve_point(ctx: &Ctx, d: &PointDef) -> Result<Vec3> {
                 pieces if pieces.is_empty() => Err(e),
                 pieces => curve_plane(&pieces, &plane(ctx, p)?),
             },
+=======
+        PointDef::EdgeAndPlane { edge, plane: p, other_side } => match edge_plane_points(ctx, edge, p)?.as_slice() {
+            [] => Err(bad("the curve does not cross the plane")),
+            [q] => Ok(*q),
+            [first, second] => Ok(if *other_side { *second } else { *first }),
+            _ => Err(bad("the curve crosses the plane more than twice")),
+>>>>>>> nguyenhien
         },
         PointDef::AlongPath { path, t, chain } => {
             let t = Document::eval_in(ctx.vals, t, Kind::Unitless)?;
@@ -1966,8 +2188,50 @@ fn curve_pieces(ctx: &Ctx, g: &GeoRef) -> Result<Vec<solidcraft_sketch::WireCurv
     })
 }
 
+<<<<<<< HEAD
 /// Where a curve crosses or touches a plane, when it does so at one point only.
 fn curve_plane(pieces: &[solidcraft_sketch::WireCurve], p: &Plane) -> Result<Vec3> {
+=======
+/// Where a picked edge or curve crosses or touches a plane. A line, or a round edge whose axis
+/// meets the plane, gives the one point where the line or axis does.
+fn edge_plane_points(ctx: &Ctx, edge: &GeoRef, p: &GeoRef) -> Result<Vec<Vec3>> {
+    let l = line(ctx, edge);
+    if let Ok(l) = &l {
+        match kernel::datum::line_meets_plane(*l, &plane(ctx, p)?) {
+            // The axis of a round edge is parallel to a plane that the edge itself can cross (#33741).
+            Err(kernel::KernelError::Datum(DatumRefusal::LineParallelToPlane)) if is_round_edge(ctx.st, edge) => {}
+            met => return met.map(|q| vec![q]).map_err(|e| worded(Asked::EdgeAndPlane, e)),
+        }
+    }
+    // A sketch curve or model edge that is no line meets the plane itself.
+    let pieces = curve_pieces(ctx, edge)?;
+    if pieces.is_empty() {
+        return Err(l.err().unwrap_or_else(|| bad("the edge has no exact curve to cross the plane")));
+    }
+    let circle = l.ok().or_else(|| pieces.first().and_then(|piece| kernel::datum::curve_circle(&piece.curve).ok()).map(|(c, axis, _)| (c, axis)));
+    curve_plane(&pieces, circle, &plane(ctx, p)?)
+}
+
+/// Whether a reference is a circular edge of a body.
+fn is_round_edge(st: &ModelState, g: &GeoRef) -> bool {
+    let GeoRef::Edge { at, name } = g else { return false };
+    edge_pick(st, *at, name).is_ok_and(|(b, i, _)| kernel::datum::edge_circle(&b.body, i).is_ok())
+}
+
+/// Whether `def` is a point at an edge and a plane with two crossings to choose from: whether a
+/// dialog shows Other side (#33741). `def` and `st` are in the frame of `component`, the point's
+/// own, where YZ is the component's plane.
+pub fn has_other_side(doc: &Document, st: &ModelState, component: u64, def: &PointDef) -> bool {
+    let PointDef::EdgeAndPlane { edge, plane, .. } = def else { return false };
+    let (vals, _) = doc.param_values();
+    edge_plane_points(&Ctx { doc, vals: &vals, st, depth: 0, component }, edge, plane).is_ok_and(|points| points.len() == 2)
+}
+
+/// Where a curve crosses or touches a plane. The two points of a `circle` (centre, axis) are in
+/// order along the line where its own plane meets `p`: where the circle's curve starts can change
+/// when the model does, and the order must not. Other curves keep the order of the crossings.
+fn curve_plane(pieces: &[solidcraft_sketch::WireCurve], circle: Option<(Vec3, Vec3)>, p: &Plane) -> Result<Vec<Vec3>> {
+>>>>>>> nguyenhien
     let failed = |e: kernel::curves::CurveRefused| bad(e.to_string());
     for piece in pieces {
         match kernel::curves::plane_section(&piece.curve, piece.interval, p).map_err(failed)? {
@@ -1976,11 +2240,23 @@ fn curve_plane(pieces: &[solidcraft_sketch::WireCurve], p: &Plane) -> Result<Vec
         }
     }
     let refs: Vec<_> = pieces.iter().map(|piece| (&piece.curve, piece.interval)).collect();
+<<<<<<< HEAD
     match kernel::curves::piece_plane_crossings(&refs, p).map_err(failed)?.as_slice() {
         [q] => Ok(p.to_world(*q)),
         [] => Err(bad("the curve does not cross the plane")),
         _ => Err(bad("the curve crosses the plane more than once")),
     }
+=======
+    let mut points: Vec<Vec3> = kernel::curves::piece_plane_crossings(&refs, p).map_err(failed)?.into_iter().map(|q| p.to_world(q)).collect();
+    if let Some((centre, axis)) = circle
+        && let Some(own) = Plane::from_normal(centre, axis)
+        && let Ok((from, along)) = kernel::datum::planes_meet(&own, p)
+    {
+        let place = |q: &Vec3| kernel::affine::distance_along(from.into(), along.into(), (*q).into());
+        points.sort_by(|a, b| place(a).total_cmp(&place(b)));
+    }
+    Ok(points)
+>>>>>>> nguyenhien
 }
 
 /// Drop `at` onto the plane midway between two parallel planes. `None` when they are not
@@ -2041,7 +2317,15 @@ pub(crate) fn resolve_geo_plane(ctx: &Ctx, p: &PlaneRef) -> Result<Plane> {
             let (pa, pb, pc) = (point(ctx, a)?, point(ctx, b)?, point(ctx, c)?);
             kernel::datum::plane_through_points(pa, pb, pc).map_err(|e| worded(Asked::ThreePoints, e))
         }
+<<<<<<< HEAD
         PlaneRef::Tangent { face, at, reference, angle } => {
+=======
+        PlaneRef::Tangent { reference: Some(_), point: Some(_), .. } => {
+            Err(bad("a point places the plane where it touches, and a reference turns it: give one or the other"))
+        }
+        PlaneRef::Tangent { face, point: Some(at), .. } => tangent_at_point(ctx, face, at),
+        PlaneRef::Tangent { face, at, reference, angle, point: None } => {
+>>>>>>> nguyenhien
             let s = match touched_surface(ctx, face)? {
                 Touched::Surface(s) => s,
                 // Any other curved face: where it is nearest the point, with its normal there.
@@ -2194,11 +2478,17 @@ impl GeoRef {
     }
 
     /// [`Self::name_picks`] of a pick made on the body called `picked`: a face is named on that
+<<<<<<< HEAD
     /// body, and keeps the body where the name alone finds no one face (#31340).
+=======
+    /// body, and keeps the body where several bodies have a face of the name (#31340, #33219). A
+    /// body with no face at the point names none, so the face there is named as with no body given.
+>>>>>>> nguyenhien
     pub fn name_picks_on(&mut self, st: &ModelState, picked: Option<&str>) {
         match self {
             GeoRef::Face { at, name: name @ None, body } => {
                 let on = picked.and_then(|p| st.bodies.iter().find(|b| b.name == p && !b.body.is_mesh()));
+<<<<<<< HEAD
                 *name = match on {
                     Some(b) => face_name_on(b, *at),
                     None => crate::naming::face_names_at(st, &[*at]).into_iter().next().filter(|n| !n.is_empty()),
@@ -2217,6 +2507,31 @@ impl GeoRef {
                         },
                     };
                     *body = holding.map(crate::BodyName);
+=======
+                let on_picked = on.and_then(|b| face_name_on(b, *at).map(|n| (b, n)));
+                let on = on_picked.as_ref().map(|(b, _)| *b);
+                *name = match on_picked {
+                    Some((_, n)) => Some(n),
+                    None => crate::naming::face_names_at(st, &[*at]).into_iter().next().filter(|n| !n.is_empty()),
+                };
+                // Where several bodies have a face of the name, the body picked on is kept, or the
+                // one body whose face of the name is at the point: the point tells them apart only
+                // until an edit moves the face off it (#33219). Several bodies with that face at
+                // the point are not guessed between ([`Self::face_bodies`]).
+                if let Some(n) = name.as_deref() {
+                    let alone = crate::name_lookup::locate_face(st, n, *at);
+                    if alone.is_none() || crate::name_lookup::several_bodies_have_face(st, n) {
+                        let holding = match (on, alone) {
+                            (Some(b), _) => crate::name_lookup::locate_face_on_body(st, Some(&b.name), n, *at).map(|_| b.name.clone()),
+                            (None, Some(hit)) => st.bodies.get(hit.body).map(|b| b.name.clone()),
+                            (None, None) => match face_bodies(st, n, *at).as_slice() {
+                                [one] => Some(one.clone()),
+                                _ => None,
+                            },
+                        };
+                        *body = holding.map(crate::BodyName);
+                    }
+>>>>>>> nguyenhien
                 }
             }
             GeoRef::Edge { at, name: name @ None } => {
@@ -2292,7 +2607,11 @@ impl PointDef {
             PointDef::TwoEdges { a, b } => vec![a, b],
             PointDef::Average { points } => points.iter().collect(),
             PointDef::ThreePlanes { a, b, c } => vec![a, b, c],
+<<<<<<< HEAD
             PointDef::EdgeAndPlane { edge, plane } => vec![edge, plane],
+=======
+            PointDef::EdgeAndPlane { edge, plane, .. } => vec![edge, plane],
+>>>>>>> nguyenhien
             PointDef::AlongPath { path, .. } => vec![path],
         }
     }
@@ -2304,7 +2623,11 @@ impl PointDef {
             PointDef::TwoEdges { a, b } => vec![a, b],
             PointDef::Average { points } => points.iter_mut().collect(),
             PointDef::ThreePlanes { a, b, c } => vec![a, b, c],
+<<<<<<< HEAD
             PointDef::EdgeAndPlane { edge, plane } => vec![edge, plane],
+=======
+            PointDef::EdgeAndPlane { edge, plane, .. } => vec![edge, plane],
+>>>>>>> nguyenhien
             PointDef::AlongPath { path, .. } => vec![path],
         }
     }
@@ -2363,9 +2686,16 @@ impl PlaneRef {
             | PlaneRef::SquareToLine { line: a, point: b } => vec![a.as_mut(), b.as_mut()],
             PlaneRef::Perpendicular { plane, line } => vec![plane.as_mut(), line.as_mut()],
             PlaneRef::ThreePoints { a, b, c } => vec![a.as_mut(), b.as_mut(), c.as_mut()],
+<<<<<<< HEAD
             PlaneRef::Tangent { face, reference, .. } => {
                 let mut v = vec![face.as_mut()];
                 v.extend(reference.as_deref_mut());
+=======
+            PlaneRef::Tangent { face, reference, point, .. } => {
+                let mut v = vec![face.as_mut()];
+                v.extend(reference.as_deref_mut());
+                v.extend(point.as_deref_mut());
+>>>>>>> nguyenhien
                 v
             }
             PlaneRef::AlongPath { path, .. } => vec![path.as_mut()],

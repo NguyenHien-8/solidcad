@@ -11,7 +11,12 @@ const CELLS_PER_BLOCK: usize = 16;
 
 #[derive(Clone, Copy)]
 pub(super) struct Net<'a> {
+<<<<<<< HEAD
     pub points: &'a [CPoint],
+=======
+    /// One row of control points per `u`.
+    pub points: &'a [Vec<CPoint>],
+>>>>>>> nguyenhien
     pub u: usize,
     pub v: usize,
     pub rational: bool,
@@ -61,7 +66,11 @@ impl Net<'_> {
     }
 
     fn point(self, i: usize, j: usize) -> Result<Point3> {
+<<<<<<< HEAD
         control_point(self.points, self.v, i, j, self.rational)
+=======
+        control_point(self.points, i, j, self.rational)
+>>>>>>> nguyenhien
     }
 }
 
@@ -79,7 +88,15 @@ pub(crate) struct CellIndex {
 
 impl CellIndex {
     pub(super) fn build(net: Net<'_>) -> Result<Option<Self>> {
+<<<<<<< HEAD
         if net.u < 2 || net.v < 2 || net.u.checked_mul(net.v) != Some(net.points.len()) {
+=======
+        if net.u < 2
+            || net.v < 2
+            || net.points.len() != net.u
+            || net.points.iter().any(|row| row.len() != net.v)
+        {
+>>>>>>> nguyenhien
             return Ok(None);
         }
         let cells = (net.u - 1) * (net.v - 1);
@@ -123,7 +140,11 @@ impl CellIndex {
         initial: (usize, usize),
     ) -> Result<CellHit> {
         self.search(query, net.u, net.v, initial, |i, j| {
+<<<<<<< HEAD
             triangles_dist(query, net.points, net.rational, i, j, net.u, net.v)
+=======
+            triangles_dist(query, net.points, net.rational, i, j)
+>>>>>>> nguyenhien
         })
     }
 

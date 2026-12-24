@@ -10,6 +10,10 @@ pub mod circle_edge;
 pub mod contact;
 pub mod continuity;
 pub mod curve;
+<<<<<<< HEAD
+=======
+pub mod curve_folds;
+>>>>>>> nguyenhien
 pub mod curve_surface_gap;
 pub mod deviation;
 pub mod distance_bound;
@@ -36,8 +40,15 @@ pub mod faces_continue;
 pub mod flush_contact;
 pub mod joint_offset;
 pub mod like_features;
+<<<<<<< HEAD
 mod line_meeting;
 pub mod r#loop;
+=======
+pub mod line_contact;
+mod line_meeting;
+pub mod r#loop;
+pub mod moved_face;
+>>>>>>> nguyenhien
 pub mod normal;
 pub mod offset_wall;
 pub mod path_plane;
@@ -50,9 +61,18 @@ pub mod pull_side;
 pub mod same_surface;
 pub mod seam_bound;
 pub mod section_corners;
+<<<<<<< HEAD
 pub mod tangent_edge;
 pub mod tangent_side;
 pub mod tess;
+=======
+pub mod self_intersection;
+pub mod tangent_edge;
+pub mod tangent_side;
+pub mod tess;
+pub mod tool_reach;
+pub mod trim_onto_domain;
+>>>>>>> nguyenhien
 pub mod vertex_meet;
 pub mod walls_square;
 

@@ -219,6 +219,10 @@ fn generator_round(
                 chamfer: None,
                 ang_tol_rad: 0.1,
                 law: None,
+<<<<<<< HEAD
+=======
+                keeps_own_offset: false,
+>>>>>>> nguyenhien
             }),
         )
         .unwrap()
@@ -520,6 +524,10 @@ fn a_revolved_torus_stays_the_torus() {
                 chamfer: None,
                 ang_tol_rad: 0.1,
                 law: None,
+<<<<<<< HEAD
+=======
+                keeps_own_offset: false,
+>>>>>>> nguyenhien
             }),
         )
         .unwrap()

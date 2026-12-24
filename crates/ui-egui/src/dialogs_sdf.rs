@@ -57,7 +57,11 @@ pub fn run(app: &mut SolveApp, f: &SdfExport) -> Result<(), String> {
         match app.run("file.export", params(&form, &path)) {
             Ok(result) => {
                 let folder = result.get("path").and_then(Value::as_str).map_or_else(|| path.clone(), str::to_string);
+<<<<<<< HEAD
                 crate::toolbar::exported(app, &folder, &result);
+=======
+                crate::toolbar::exported(app, &folder, &result, false);
+>>>>>>> nguyenhien
             }
             Err(e) => app.set_status(e, true),
         }

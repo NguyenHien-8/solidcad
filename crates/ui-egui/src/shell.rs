@@ -22,6 +22,11 @@ pub(crate) struct State {
     pub content: Option<Rect>,
     /// The status bar along the window's bottom edge, while it is shown (#7243).
     pub status_bar: Option<Rect>,
+<<<<<<< HEAD
+=======
+    /// What the window's size takes from the main window's parts.
+    pub small_window: crate::small_window::Fit,
+>>>>>>> nguyenhien
 }
 
 /// Register the actual card, so fitting and pointer shielding use the same rectangle.
@@ -147,6 +152,10 @@ fn occluding_rects(app: &SolveApp, fitting: bool, input: bool, include_confirm: 
         rects.extend(crate::view_confirm::rect(app));
     }
     rects.extend(app.shell.status_bar.filter(|_| crate::status_bar::shown(app)));
+<<<<<<< HEAD
+=======
+    rects.extend(app.shell.small_window.buttons);
+>>>>>>> nguyenhien
     rects.retain(|r| r.is_finite() && r.is_positive());
     rects
 }
@@ -287,7 +296,20 @@ pub(crate) fn panel_top(app: &SolveApp, viewport: Rect, bottom: f32, side: crate
         app.viewport
             .layout
             .as_ref()
+<<<<<<< HEAD
             .map_or(content.top(), |l| if l.axis_view.is_positive() { l.axis_view.bottom().min(bottom) } else { content.top() })
+=======
+            .map_or(content.top(), |l| {
+                let mut top = content.top();
+                if l.confirm.is_positive() {
+                    top = top.max(l.confirm.bottom());
+                }
+                if l.axis_view.is_positive() && app.preferences.navigator_position == crate::prefs::NavigatorPosition::TopRight {
+                    top = top.max(l.axis_view.bottom());
+                }
+                top.min(bottom)
+            })
+>>>>>>> nguyenhien
             .min((bottom - 360.0).max(content.top()))
     } else {
         (viewport.top() + crate::viewport::AXIS_VIEW_CLEARANCE).min((bottom - 360.0).max(viewport.top()))

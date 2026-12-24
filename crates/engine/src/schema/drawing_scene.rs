@@ -298,6 +298,12 @@ pub struct SheetLineParams {
     /// when not given).
     #[serde(default = "one_mm")]
     pub band_mm: f64,
+<<<<<<< HEAD
+=======
+    /// Prefer a hidden model edge in the band. The ordinary nearest line wins by default.
+    #[serde(default)]
+    pub prefer_hidden: bool,
+>>>>>>> nguyenhien
 }
 
 fn one_mm() -> f64 {

@@ -28,7 +28,12 @@
 //! **The rule.** Where the sector gives a coincidence that `faces_coincide` lets through, and
 //! one of the two faces is a screw-swept wall (a B-spline net keeping its screw definition) of a
 //! freeform section (read from its control points: a line, every control point on the chord,
+<<<<<<< HEAD
 //! or an arc of one circle, a rational quadratic whose spans are circular, never reaches the
+=======
+//! or an arc of one circle in a plane not square to the screw axis, a rational quadratic whose
+//! spans are circular, never reaches the
+>>>>>>> nguyenhien
 //! rule: brep-bench's bars screwed through a rod; any other curve does, whatever its weights)
 //! while the other lies on a plane or a quadric (a cone, cylinder, sphere or torus), the angle the wall's definition spans (its
 //! first station to its last) is read. Past half a turn the Boolean is refused, naming the
@@ -88,16 +93,33 @@ pub fn refuse_coincident_screw_wall(
         let Some(sweep) = face::surface(b, f)?.and_then(|s| s.kept_sweep()) else {
             continue;
         };
+<<<<<<< HEAD
         if sweep.screw().is_none() {
             continue;
         }
+=======
+        let Some(motion) = sweep.screw() else {
+            continue;
+        };
+>>>>>>> nguyenhien
         // only a freeform profile: a wall of a straight or circular section is read right where
         // it touches the partner (the thread's straight and arc flanks above; brep-bench's bars
         // screwed through a rod, whose faces' walls touch the root cylinder along a helix, built
         // right before this rule refused them). Read from the geometry, not the storage: a
         // freeform section stored with weights still reaches the rule
         let tol = b.tolerance().max(partner_b.tolerance());
+<<<<<<< HEAD
         if section_is_straight_or_circular(sweep.profile(), tol)? {
+=======
+        if section_is_straight_or_circular(sweep.profile(), tol)?
+            && section_is_nontransverse_or_straight(
+                sweep.profile(),
+                motion.origin(),
+                motion.axis(),
+                tol,
+            )?
+        {
+>>>>>>> nguyenhien
             continue;
         }
         let Some(partner_surface) = face::surface(partner_b, partner)? else {
@@ -161,6 +183,40 @@ pub fn refuse_coincident_screw_wall(
     Ok(())
 }
 
+<<<<<<< HEAD
+=======
+/// Straight sections and circles in every plane except one exactly square to
+/// the screw axis retain the main circular-section exemption.
+fn section_is_nontransverse_or_straight(
+    profile: &BSplineCurve,
+    _origin: Point3,
+    axis: Vec3,
+    tol: f64,
+) -> Result<bool> {
+    let (points, _) = profile.control_polygon()?;
+    let (Some(&first), Some(&last)) = (points.first(), points.last()) else {
+        return Ok(false);
+    };
+    let chord = last - first;
+    let length = chord.length();
+    if length > tol {
+        let unit = chord * (1.0 / length);
+        if points.iter().all(|&p| {
+            let d = p - first;
+            (d - unit * d.dot(unit)).length() <= tol
+        }) {
+            return Ok(true);
+        }
+    }
+    let normal = points
+        .get(1)
+        .zip(points.get(2))
+        .map(|(&b, &c)| (b - first).cross(c - first))
+        .unwrap_or_default();
+    Ok(!crate::surface::procedural_sweep::section_plane_is_square_to_axis(normal, axis))
+}
+
+>>>>>>> nguyenhien
 /// Whether the screw section `profile` is a line or an arc of one circle, read from its control
 /// points, so that its wall is passed by the rule (module docs). Every control point within `tol`
 /// of the chord of its ends is a line: with positive weights the curve lies in its control
@@ -315,8 +371,14 @@ fn lies_on(k: &Kernel, wall: &Surface, partner: &Surface, tolerance: f64) -> Res
 
 #[cfg(test)]
 mod tests {
+<<<<<<< HEAD
     use super::section_is_straight_or_circular;
     use crate::geom::axis2_placement::Axis2Placement;
+=======
+    use super::{section_is_nontransverse_or_straight, section_is_straight_or_circular};
+    use crate::geom::axis2_placement::Axis2Placement;
+    use crate::math::{Point3, Vec3};
+>>>>>>> nguyenhien
     use crate::nurbs::b_spline_curve::{BSplineCurve, NurbCircleParam};
     use crate::nurbs::math::{CPoint, NOW};
 
@@ -385,6 +447,41 @@ mod tests {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// Circularity does not make a transverse disc a meridional flank. The
+    /// same circle in an axis plane is covered by the existing flank exemption.
+    #[test]
+    fn a_transverse_disc_is_not_a_meridional_circular_flank() {
+        let disc = BSplineCurve::create_circle_segment(
+            3,
+            &Axis2Placement::new(Point3::new(10.0, 0.0, 0.0), Vec3::X, Vec3::Y),
+            1.0,
+            0.0,
+            360.0,
+            NurbCircleParam::Quadratic,
+        )
+        .unwrap();
+        assert!(section_is_straight_or_circular(&disc, 1e-6).unwrap());
+        assert!(
+            !section_is_nontransverse_or_straight(&disc, Point3::default(), Vec3::Z, 1e-6).unwrap()
+        );
+        assert!(
+            section_is_nontransverse_or_straight(&disc, Point3::default(), Vec3::X, 1e-6).unwrap()
+        );
+        // Oblique and offset axis-parallel planes keep main's exemption too.
+        for axis in [Vec3::new(0.0, 1.0, 1.0), Vec3::X] {
+            assert!(section_is_nontransverse_or_straight(
+                &disc,
+                Point3::new(0.0, 0.0, 3.0),
+                axis,
+                1e-6,
+            )
+            .unwrap());
+        }
+    }
+
+>>>>>>> nguyenhien
     /// Circles and arcs as the kernel makes them pass; an ellipse's quarter, a conic but no
     /// circle, and a quadratic whose middle weight is not the circle's are freeform.
     #[test]

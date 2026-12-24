@@ -11,6 +11,10 @@ fn schemas_and_the_key_check_agree() {
         input_schema_for::<InsertGerberParams>(),
         &[
             "color",
+<<<<<<< HEAD
+=======
+            "component_bodies",
+>>>>>>> nguyenhien
             "components",
             "copper",
             "drills",
@@ -26,6 +30,10 @@ fn schemas_and_the_key_check_agree() {
             "representation",
             "set",
             "silkscreen",
+<<<<<<< HEAD
+=======
+            "solder_mask",
+>>>>>>> nguyenhien
             "thickness",
         ],
     );

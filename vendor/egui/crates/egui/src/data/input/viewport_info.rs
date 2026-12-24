@@ -45,6 +45,14 @@ pub struct ViewportInfo {
     /// Current monitor size in egui points.
     pub monitor_size: Option<Vec2>,
 
+<<<<<<< HEAD
+=======
+    /// The refresh rate of the current monitor, in Hz.
+    ///
+    /// `None` if unknown, which it always is on the web.
+    pub monitor_refresh_rate: Option<f32>,
+
+>>>>>>> nguyenhien
     /// The inner rectangle of the native window, in monitor space and ui points scale.
     ///
     /// This is the content rectangle of the viewport.
@@ -130,6 +138,10 @@ impl ViewportInfo {
             events: core::mem::take(&mut self.events),
             native_pixels_per_point: self.native_pixels_per_point,
             monitor_size: self.monitor_size,
+<<<<<<< HEAD
+=======
+            monitor_refresh_rate: self.monitor_refresh_rate,
+>>>>>>> nguyenhien
             inner_rect: self.inner_rect,
             outer_rect: self.outer_rect,
             minimized: self.minimized,
@@ -148,6 +160,10 @@ impl ViewportInfo {
             events,
             native_pixels_per_point,
             monitor_size,
+<<<<<<< HEAD
+=======
+            monitor_refresh_rate,
+>>>>>>> nguyenhien
             inner_rect,
             outer_rect,
             minimized,
@@ -179,6 +195,13 @@ impl ViewportInfo {
             ui.label(opt_as_str(monitor_size));
             ui.end_row();
 
+<<<<<<< HEAD
+=======
+            ui.label("Monitor refresh rate (Hz):");
+            ui.label(opt_as_str(monitor_refresh_rate));
+            ui.end_row();
+
+>>>>>>> nguyenhien
             ui.label("Inner rect:");
             ui.label(opt_rect_as_string(inner_rect));
             ui.end_row();

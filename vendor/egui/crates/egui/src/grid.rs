@@ -3,8 +3,13 @@ use alloc::sync::Arc;
 use emath::GuiRounding as _;
 
 use crate::{
+<<<<<<< HEAD
     Align2, AsIdSalt, Color32, Context, Id, IdSalt, InnerResponse, NumExt as _, Painter, Rect,
     Region, Style, Ui, UiBuilder, Vec2, vec2,
+=======
+    Align2, AsIdSalt, Color32, Context, Id, IdSalt, InnerResponse, Margin, NumExt as _, Painter,
+    Rect, Region, Style, Ui, UiBuilder, Vec2, Vec2b, vec2,
+>>>>>>> nguyenhien
 };
 
 #[cfg(debug_assertions)]
@@ -12,10 +17,33 @@ use crate::Stroke;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct State {
+<<<<<<< HEAD
     col_widths: Vec<f32>,
     row_heights: Vec<f32>,
 }
 
+=======
+    /// The width of the contents of each column, excluding the cell margins.
+    col_widths: Vec<f32>,
+
+    /// The height of the contents of each row, excluding the cell margins.
+    row_heights: Vec<f32>,
+}
+
+/// Half of `spacing` on each side, so that neighboring cells are `spacing` apart.
+fn cell_margin_from_spacing(spacing: Vec2) -> Margin {
+    // Split odd spacings so that the total stays the same:
+    let spacing = spacing.round();
+    let half = (0.5 * spacing).floor();
+    Margin {
+        left: half.x as i8,
+        right: (spacing.x - half.x) as i8,
+        top: half.y as i8,
+        bottom: (spacing.y - half.y) as i8,
+    }
+}
+
+>>>>>>> nguyenhien
 impl State {
     pub fn load(ctx: &Context, id: Id) -> Option<Self> {
         ctx.data_mut(|d| d.get_temp(id))
@@ -48,9 +76,18 @@ impl State {
         self.row_heights.get(row).copied()
     }
 
+<<<<<<< HEAD
     fn full_width(&self, x_spacing: f32) -> f32 {
         self.col_widths.iter().sum::<f32>()
             + (self.col_widths.len().at_least(1) - 1) as f32 * x_spacing
+=======
+    /// The sum of the outer widths of all columns: their widths plus their cell margins.
+    ///
+    /// This includes the outer margins of the first and last column,
+    /// which stick out of the grid when `edge_margin` is off.
+    fn outer_width(&self, margin_x: f32) -> f32 {
+        self.col_widths.iter().sum::<f32>() + self.col_widths.len() as f32 * margin_x
+>>>>>>> nguyenhien
     }
 }
 
@@ -82,9 +119,22 @@ pub(crate) struct GridLayout {
 
     // Options:
     num_columns: Option<usize>,
+<<<<<<< HEAD
     spacing: Vec2,
     min_cell_size: Vec2,
     max_cell_size: Vec2,
+=======
+
+    /// Space around the contents of each cell.
+    cell_margin: Margin,
+
+    /// The minimum size of the contents of a cell, excluding the cell margin.
+    min_cell_size: Vec2,
+
+    /// The maximum size of the contents of a cell, excluding the cell margin.
+    max_cell_size: Vec2,
+
+>>>>>>> nguyenhien
     color_picker: Option<ColorPickerFn>,
 
     // Cursor:
@@ -122,7 +172,11 @@ impl GridLayout {
             sizing_pass,
 
             num_columns: None,
+<<<<<<< HEAD
             spacing: ui.spacing().item_spacing,
+=======
+            cell_margin: cell_margin_from_spacing(ui.spacing().item_spacing),
+>>>>>>> nguyenhien
             min_cell_size: ui.spacing().interact_size,
             max_cell_size: Vec2::INFINITY,
             color_picker: None,
@@ -152,6 +206,10 @@ impl GridLayout {
 
     pub(crate) fn available_rect(&self, region: &Region) -> Rect {
         let is_last_column = Some(self.col + 1) == self.num_columns;
+<<<<<<< HEAD
+=======
+        let margin = self.cell_margin;
+>>>>>>> nguyenhien
 
         let width = if is_last_column {
             // The first frame we don't really know the widths of the previous columns,
@@ -161,7 +219,12 @@ impl GridLayout {
                     .col_width(self.col)
                     .unwrap_or(self.min_cell_size.x)
             } else {
+<<<<<<< HEAD
                 (self.initial_available.right() - region.cursor.left())
+=======
+                // The space left includes the margins of the last column:
+                (self.initial_available.right() - region.cursor.left() - margin.sum().x)
+>>>>>>> nguyenhien
                     .at_most(self.max_cell_size.x)
             }
         } else if self.max_cell_size.x.is_finite() {
@@ -181,12 +244,20 @@ impl GridLayout {
 
         let available = region.max_rect.intersect(region.cursor);
 
+<<<<<<< HEAD
         let height = region.max_rect.max.y - available.top();
+=======
+        let height = region.max_rect.max.y - available.top() - margin.sum().y;
+>>>>>>> nguyenhien
         let height = height
             .at_least(self.min_cell_size.y)
             .at_most(self.max_cell_size.y);
 
+<<<<<<< HEAD
         Rect::from_min_size(available.min, vec2(width, height))
+=======
+        Rect::from_min_size(available.min + margin.left_top(), vec2(width, height))
+>>>>>>> nguyenhien
     }
 
     pub(crate) fn next_cell(&self, cursor: Rect, child_size: Vec2) -> Rect {
@@ -197,7 +268,16 @@ impl GridLayout {
         };
         let height = self.prev_row_height(self.row);
         let size = child_size.max(vec2(width, height));
+<<<<<<< HEAD
         Rect::from_min_size(cursor.min, size).round_ui()
+=======
+        Rect::from_min_size(cursor.min + self.cell_margin.left_top(), size).round_ui()
+    }
+
+    /// The whole cell around `content_rect`, including its margin.
+    pub(crate) fn cell_rect_around(&self, content_rect: Rect) -> Rect {
+        content_rect + self.cell_margin
+>>>>>>> nguyenhien
     }
 
     #[expect(clippy::unused_self)]
@@ -248,7 +328,11 @@ impl GridLayout {
         self.curr_state
             .set_min_row_height(self.row, widget_rect.height().max(self.min_cell_size.y));
 
+<<<<<<< HEAD
         cursor.min.x += self.prev_col_width(self.col) + self.spacing.x;
+=======
+        cursor.min.x += self.prev_col_width(self.col) + self.cell_margin.sum().x;
+>>>>>>> nguyenhien
         self.col += 1;
     }
 
@@ -263,10 +347,20 @@ impl GridLayout {
         let Some(height) = self.prev_state.row_height(self.row) else {
             return;
         };
+<<<<<<< HEAD
         // Paint background for coming row:
         let size = Vec2::new(self.prev_state.full_width(self.spacing.x), height);
         let rect = Rect::from_min_size(cursor.min, size);
         let rect = rect.expand2(0.5 * self.spacing.y * Vec2::Y);
+=======
+        // Paint background for coming row.
+        // It covers the contents of the cells, half the space to the neighboring rows,
+        // and a bit more on the sides. This may stick out of the grid.
+        let margin = self.cell_margin.sum();
+        let outer_size = Vec2::new(self.prev_state.outer_width(margin.x), height + margin.y);
+        let content_rect = Rect::from_min_size(cursor.min, outer_size) - self.cell_margin;
+        let rect = content_rect.expand2(0.5 * margin.y * Vec2::Y);
+>>>>>>> nguyenhien
         let rect = rect.expand2(2.0 * Vec2::X); // HACK: just looks better with some spacing on the sides
 
         painter.rect_filled(rect, 2.0, row_color);
@@ -274,7 +368,11 @@ impl GridLayout {
 
     pub(crate) fn end_row(&mut self, cursor: &mut Rect, painter: &Painter) {
         cursor.min.x = self.initial_available.min.x;
+<<<<<<< HEAD
         cursor.min.y += self.spacing.y;
+=======
+        cursor.min.y += self.cell_margin.sum().y;
+>>>>>>> nguyenhien
         cursor.min.y += self
             .curr_state
             .row_height(self.row)
@@ -331,7 +429,12 @@ pub struct Grid {
     min_col_width: Option<f32>,
     min_row_height: Option<f32>,
     max_cell_size: Vec2,
+<<<<<<< HEAD
     spacing: Option<Vec2>,
+=======
+    cell_margin: Option<Margin>,
+    edge_margin: Vec2b,
+>>>>>>> nguyenhien
     start_row: usize,
     color_picker: Option<ColorPickerFn>,
 }
@@ -345,7 +448,12 @@ impl Grid {
             min_col_width: None,
             min_row_height: None,
             max_cell_size: Vec2::INFINITY,
+<<<<<<< HEAD
             spacing: None,
+=======
+            cell_margin: None,
+            edge_margin: Vec2b::FALSE,
+>>>>>>> nguyenhien
             start_row: 0,
             color_picker: None,
         }
@@ -368,22 +476,37 @@ impl Grid {
         self
     }
 
+<<<<<<< HEAD
     /// If `true`, add a subtle background color to every other row.
     ///
     /// This can make a table easier to read.
     /// Default is whatever is in [`crate::Visuals::striped`].
+=======
+    /// If `true`, add a subtle background color to odd rows.
+    ///
+    /// This can make a table easier to read.
+    /// Default is [`crate::style::TableStyle::striped`] of [`crate::style::Visuals::grid`].
+>>>>>>> nguyenhien
     pub fn striped(self, striped: bool) -> Self {
         if striped {
             self.with_row_color(striped_row_color)
         } else {
             // Explicitly set the row color to nothing.
+<<<<<<< HEAD
             // Needed so that when the style.visuals.striped value is checked later on,
+=======
+            // Needed so that when the style.visuals.grid.striped value is checked later on,
+>>>>>>> nguyenhien
             // it is clear that the user does not want stripes on this specific Grid.
             self.with_row_color(|_row: usize, _style: &Style| None)
         }
     }
 
+<<<<<<< HEAD
     /// Set minimum width of each column.
+=======
+    /// Set minimum width of each column, excluding the cell margin.
+>>>>>>> nguyenhien
     /// Default: [`crate::style::Spacing::interact_size`]`.x`.
     #[inline]
     pub fn min_col_width(mut self, min_col_width: f32) -> Self {
@@ -391,7 +514,11 @@ impl Grid {
         self
     }
 
+<<<<<<< HEAD
     /// Set minimum height of each row.
+=======
+    /// Set minimum height of each row, excluding the cell margin.
+>>>>>>> nguyenhien
     /// Default: [`crate::style::Spacing::interact_size`]`.y`.
     #[inline]
     pub fn min_row_height(mut self, min_row_height: f32) -> Self {
@@ -399,18 +526,57 @@ impl Grid {
         self
     }
 
+<<<<<<< HEAD
     /// Set soft maximum width (wrapping width) of each column.
+=======
+    /// Set soft maximum width (wrapping width) of each column, excluding the cell margin.
+>>>>>>> nguyenhien
     #[inline]
     pub fn max_col_width(mut self, max_col_width: f32) -> Self {
         self.max_cell_size.x = max_col_width;
         self
     }
 
+<<<<<<< HEAD
     /// Set spacing between columns/rows.
     /// Default: [`crate::style::Spacing::item_spacing`].
     #[inline]
     pub fn spacing(mut self, spacing: impl Into<Vec2>) -> Self {
         self.spacing = Some(spacing.into());
+=======
+    /// Set the spacing between the contents of neighboring cells.
+    ///
+    /// This sets [`Self::cell_margin`] to half of `spacing` on each side,
+    /// so whichever of the two you call last wins.
+    ///
+    /// Default: [`crate::style::Spacing::item_spacing`].
+    #[inline]
+    pub fn spacing(self, spacing: impl Into<Vec2>) -> Self {
+        self.cell_margin(cell_margin_from_spacing(spacing.into()))
+    }
+
+    /// Set the space around the contents of each cell.
+    ///
+    /// This replaces any earlier [`Self::spacing`], and vice versa:
+    /// whichever of the two you call last wins.
+    ///
+    /// Default: half of [`crate::style::Spacing::item_spacing`] on each side.
+    #[inline]
+    pub fn cell_margin(mut self, cell_margin: impl Into<Margin>) -> Self {
+        self.cell_margin = Some(cell_margin.into());
+        self
+    }
+
+    /// Should the grid make room for the cell margins on its outside edges?
+    ///
+    /// If `false` on an axis, the outer margins of the edge cells stick out of the grid,
+    /// so that the cell contents line up with the content around the grid.
+    ///
+    /// Default: `false` on both axes, so that the grid lines up with the content around it.
+    #[inline]
+    pub fn edge_margin(mut self, edge_margin: impl Into<Vec2b>) -> Self {
+        self.edge_margin = edge_margin.into();
+>>>>>>> nguyenhien
         self
     }
 
@@ -439,14 +605,25 @@ impl Grid {
             min_col_width,
             min_row_height,
             max_cell_size,
+<<<<<<< HEAD
             spacing,
+=======
+            cell_margin,
+            edge_margin,
+>>>>>>> nguyenhien
             start_row,
             mut color_picker,
         } = self;
         let min_col_width = min_col_width.unwrap_or_else(|| ui.spacing().interact_size.x);
         let min_row_height = min_row_height.unwrap_or_else(|| ui.spacing().interact_size.y);
+<<<<<<< HEAD
         let spacing = spacing.unwrap_or_else(|| ui.spacing().item_spacing);
         if color_picker.is_none() && ui.visuals().striped {
+=======
+        let cell_margin =
+            cell_margin.unwrap_or_else(|| cell_margin_from_spacing(ui.spacing().item_spacing));
+        if color_picker.is_none() && ui.visuals().grid_striped() {
+>>>>>>> nguyenhien
             color_picker = Some(Box::new(striped_row_color));
         }
 
@@ -457,8 +634,27 @@ impl Grid {
         // If somebody wants to wrap more things inside a cell,
         // then we should pick a default layout that matches that alignment,
         // which we do here:
+<<<<<<< HEAD
         let max_rect = ui.cursor().intersect(ui.max_rect());
 
+=======
+        let mut max_rect = ui.cursor().intersect(ui.max_rect());
+        if ui.is_grid() {
+            // In a cell of a parent grid, `cursor` is outside the cell margin:
+            let cell = ui.available_rect_before_wrap();
+            max_rect.min = cell.min;
+            max_rect.max.x = cell.max.x;
+        }
+
+        // The outer margins of the edge cells that stick out of the grid:
+        let outside = cell_margin.gate_xy(!edge_margin);
+
+        // Keep the height, so that contents centered by the parent layout stay put:
+        let max_rect = Rect::from_min_size(
+            max_rect.min - outside.left_top(),
+            max_rect.size() + vec2(outside.sum().x, 0.0),
+        );
+>>>>>>> nguyenhien
         let mut ui_builder = UiBuilder::new().max_rect(max_rect);
         if prev_state.is_none() {
             // The initial frame will be glitchy, because we don't know the sizes of things to come.
@@ -472,6 +668,7 @@ impl Grid {
             ui_builder = ui_builder.sizing_pass().invisible();
         }
 
+<<<<<<< HEAD
         ui.scope_builder(ui_builder, |ui| {
             ui.horizontal(|ui| {
                 let is_color = color_picker.is_some();
@@ -499,12 +696,49 @@ impl Grid {
             })
             .inner
         })
+=======
+        ui.scope_dyn_shrunk(
+            ui_builder,
+            outside,
+            Box::new(|ui| {
+                ui.horizontal(|ui| {
+                    let is_color = color_picker.is_some();
+                    let grid = GridLayout {
+                        num_columns,
+                        color_picker,
+                        min_cell_size: vec2(min_col_width, min_row_height),
+                        max_cell_size,
+                        cell_margin,
+                        row: start_row,
+                        ..GridLayout::new(ui, id, prev_state)
+                    };
+
+                    // paint first incoming row
+                    if is_color {
+                        let cursor = ui.cursor();
+                        let painter = ui.painter();
+                        grid.paint_row(&cursor, painter);
+                    }
+
+                    ui.set_grid(grid);
+                    let r = add_contents(ui);
+                    ui.save_grid();
+                    r
+                })
+                .inner
+            }),
+        )
+>>>>>>> nguyenhien
     }
 }
 
 fn striped_row_color(row: usize, style: &Style) -> Option<Color32> {
     if row % 2 == 1 {
+<<<<<<< HEAD
         return Some(style.visuals.faint_bg_color);
+=======
+        return Some(style.visuals.grid_stripe_fill());
+>>>>>>> nguyenhien
     }
     None
 }

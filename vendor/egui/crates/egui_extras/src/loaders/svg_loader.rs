@@ -1,5 +1,8 @@
 use alloc::sync::Arc;
+<<<<<<< HEAD
 use core::mem::size_of;
+=======
+>>>>>>> nguyenhien
 
 use ahash::HashMap;
 
@@ -118,7 +121,11 @@ impl ImageLoader for SvgLoader {
             .values()
             .flat_map(|bucket| bucket.values())
             .map(|entry| match &entry.result {
+<<<<<<< HEAD
                 Ok(image) => image.pixels.len() * size_of::<egui::Color32>(),
+=======
+                Ok(image) => size_of_val(image.pixels()),
+>>>>>>> nguyenhien
                 Err(err) => err.len(),
             })
             .sum()

@@ -1020,6 +1020,11 @@ pub(super) struct CurvedInput<'a, 'r> {
     pub face: &'a [usize],
     /// `crRev`.
     pub rev: &'a [bool],
+<<<<<<< HEAD
+=======
+    /// Axis shifts chosen against the face trims, in input face order.
+    pub spring_lifts: &'a [f64],
+>>>>>>> nguyenhien
     /// `dTol`.
     pub tol: f64,
     /// Whether the certificate must hold by more than its own rounding bound (each test's
@@ -1041,6 +1046,10 @@ pub(super) fn graph_g1_curved(
         round: cycle_round,
         face: cycle_face,
         rev: cycle_rev,
+<<<<<<< HEAD
+=======
+        spring_lifts,
+>>>>>>> nguyenhien
         tol,
         margin,
     } = *input;
@@ -1237,6 +1246,24 @@ pub(super) fn graph_g1_curved(
             el(&end1, mp)?,
             -el(&dir1, mp)?,
         )?;
+<<<<<<< HEAD
+=======
+        let lift = spring_lifts.get(el(cycle_face, m)?).copied().unwrap_or(0.0);
+        let spring = spring.axially_lifted(face.axis, lift);
+        if lift != 0.0
+            && spring
+                .from_p
+                .curve
+                .iter()
+                .chain(&spring.from_q.curve)
+                .flatten()
+                .any(|c| !c.is_finite())
+        {
+            return Err(Refusal::invalid(
+                "a cylindrical spring lift overflows its control points",
+            ));
+        }
+>>>>>>> nguyenhien
         // the face's curvature bound
         if face.kind != FaceKind::Plane && ((face.side < 0.0) == (convex > 0)) {
             let fk = el_mut(&mut face_k, el(cycle_face, m)?)?;

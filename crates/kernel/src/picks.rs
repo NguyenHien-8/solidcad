@@ -8,10 +8,17 @@
 
 #[cfg(feature = "solidcore")]
 use solidcraft_kernel_api::FacePicks;
+<<<<<<< HEAD
 use solidcraft_kernel_api::record::Vec3;
 use solidcraft_kernel_api::{Mesh, OpKind};
 
 pub use solidcraft_kernel_api::picks::{CylinderFace, CylinderStart, EdgeCircle, FieldKind, PieceSides};
+=======
+use solidcraft_kernel_api::OpKind;
+use solidcraft_kernel_api::record::Vec3;
+
+pub use solidcraft_kernel_api::picks::{CylinderFace, CylinderStart, EdgeCircle, EndOpening, FieldKind, PieceSides};
+>>>>>>> nguyenhien
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::{NO_KERNEL, unanswered};
@@ -64,6 +71,7 @@ pub fn cylinder_face_at(b: &Body, p: Vec3) -> Option<CylinderFace> {
     }
 }
 
+<<<<<<< HEAD
 /// Face `face` of `b` as a cylinder: the axis and radius of its own surface, its extent along the
 /// axis and side read from `mesh` (the body's tessellation). `None` when the face is not part of
 /// a cylinder, or has no triangles.
@@ -72,6 +80,14 @@ pub fn cylinder_face(b: &Body, mesh: &Mesh, face: usize) -> Option<CylinderFace>
     match which(OpKind::Query) {
         #[cfg(feature = "solidcore")]
         Which::Solidcore => Solidcore.cylinder_face(b, mesh, face),
+=======
+/// Face `face` of `b` as a cylinder in its surface frame, with its boundary extent and side.
+#[must_use]
+pub fn cylinder_face(b: &Body, face: usize) -> Option<CylinderFace> {
+    match which(OpKind::Query) {
+        #[cfg(feature = "solidcore")]
+        Which::Solidcore => Solidcore.cylinder_face(b, face),
+>>>>>>> nguyenhien
         #[cfg(not(feature = "solidcore"))]
         Which::Stub => unanswered("cylinder_face", None),
     }
@@ -101,6 +117,22 @@ pub fn cone_face(b: &Body, face: usize) -> Option<(CylinderFace, f64)> {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The cone the end of a thread's crest (the circle of `radius` about `axis`, the way out of the
+/// part, at `centre`) runs out into: one rim that circle, the other further out along the axis,
+/// wider in a `bore`, narrower on a shaft. `None` where there is none.
+#[must_use]
+pub fn end_opening(b: &Body, centre: Vec3, axis: Vec3, radius: f64, bore: bool) -> Option<EndOpening> {
+    match which(OpKind::Query) {
+        #[cfg(feature = "solidcore")]
+        Which::Solidcore => Solidcore.end_opening(b, centre, axis, radius, bore),
+        #[cfg(not(feature = "solidcore"))]
+        Which::Stub => unanswered("end_opening", None),
+    }
+}
+
+>>>>>>> nguyenhien
 /// The cylindrical face of `b` one of whose end circles is centred at `p`, the nearest when
 /// several are.
 #[must_use]

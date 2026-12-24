@@ -886,12 +886,22 @@ fn options_command(app: &mut SolveApp, command: &str, request: Value) -> Result<
     use solidcraft_engine::schema::tab_windows::{TabWindowOptionsReply, TabWindowSetOptionsParams};
     let change: TabWindowSetOptionsParams = serde_json::from_value(request).map_err(|error| error.to_string())?;
     let tab = app.docs.current_tab();
+<<<<<<< HEAD
+=======
+    if change.window == Some(0) {
+        return Err("main_window_has_no_options".into());
+    }
+>>>>>>> nguyenhien
     let window = change
         .window
         .or(app.view_windows.painting)
         .or_else(|| app.view_windows.last_focus.filter(|(owner, _)| *owner == tab).map(|(_, id)| id))
         .filter(|id| *id != 0)
+<<<<<<< HEAD
         .ok_or("window_not_found")?;
+=======
+        .ok_or("no_pop_out_window")?;
+>>>>>>> nguyenhien
     let current = if app.view_windows.painting == Some(window) {
         app.view_windows.painting_options.as_mut()
     } else {
@@ -956,6 +966,12 @@ pub(crate) fn command(app: &mut SolveApp, command: &str, request: Value) -> Resu
         }
         "tab.window.rename" => {
             let name = request.get("name").and_then(Value::as_str).ok_or("invalid_window_name")?;
+<<<<<<< HEAD
+=======
+            if id == 0 {
+                return Err("cannot_rename_main_window".into());
+            }
+>>>>>>> nguyenhien
             with_strip(app, Some(id), |app| {
                 if !app.docs.views.rename_window(name) {
                     return Err("invalid_window_name".into());

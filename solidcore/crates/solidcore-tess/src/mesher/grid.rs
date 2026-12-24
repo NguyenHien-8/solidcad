@@ -3,9 +3,20 @@
 //! each side by a zipped strip (after Cadium's structured and zipped grids: the larger side
 //! fans into the smaller one, so the edge nodes are used exactly as they are).
 
+<<<<<<< HEAD
 /// Most grid points of one face.
 pub(crate) const MAX_FACE_GRID: usize = 150_000;
 
+=======
+/// Most grid points of one trimmed or blended face (`coons`, `cut_grid`).
+pub(crate) const MAX_FACE_GRID: usize = 150_000;
+
+/// Most grid points of a structured four-sided parameter-box quad (`grid::structured`),
+/// so long high-aspect-ratio swept faces (such as multi-turn helical pipes) hold fine chords
+/// without letting trimmed/Coons faces expand past [`MAX_FACE_GRID`].
+pub(crate) const MAX_STRUCTURED_GRID: usize = 750_000;
+
+>>>>>>> nguyenhien
 /// Keep at most `cap` grid points (`us` × `vs`) by taking evenly spaced lines in both
 /// directions, the ends kept.
 pub(crate) fn thin(us: &mut Vec<f64>, vs: &mut Vec<f64>, cap: usize) {
@@ -199,7 +210,11 @@ pub(crate) fn interior(lines: Vec<f64>, (a, b): (f64, f64)) -> Vec<f64> {
 /// fold over.
 pub(crate) fn structured(boundary: &[[f64; 2]], q: &Quad, us: &[f64], vs: &[f64]) -> Option<(Vec<[f64; 2]>, Vec<[u32; 3]>)> {
     let (nu, nv) = (us.len(), vs.len());
+<<<<<<< HEAD
     if nu == 0 || nv == 0 || nu.checked_mul(nv)? > MAX_FACE_GRID {
+=======
+    if nu == 0 || nv == 0 || nu.checked_mul(nv)? > MAX_STRUCTURED_GRID {
+>>>>>>> nguyenhien
         return None;
     }
     let n = u32::try_from(boundary.len()).ok()?;

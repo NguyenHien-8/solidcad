@@ -54,7 +54,11 @@ fn install_kinds_are_told_apart() {
         probe(
             "linux",
             true,
+<<<<<<< HEAD
             &[("SNAP", "/snap/solidcraft/12"), ("SNAP_NAME", "solidcad"), ("SNAP_REVISION", rev)],
+=======
+            &[("SNAP", "/snap/solidcraft/12"), ("SNAP_NAME", "solidcraft"), ("SNAP_REVISION", rev)],
+>>>>>>> nguyenhien
             "/snap/solidcraft/12/usr/bin/solidcraft",
             &[],
         )
@@ -68,6 +72,7 @@ fn install_kinds_are_told_apart() {
     // An empty variable doesn't count.
     assert_eq!(probe("linux", true, &[("APPIMAGE", "")], "/opt/sc/bin/solidcraft", &[]), InstallKind::LinuxTarball);
     assert_eq!(
+<<<<<<< HEAD
         probe("linux", true, &[], "/usr/bin/solidcraft", &["/var/lib/dpkg/info/solidcad.list", "/var/lib/rpm"]),
         InstallKind::Deb { repo: false }
     );
@@ -75,6 +80,15 @@ fn install_kinds_are_told_apart() {
     for source in ["/etc/apt/sources.list.d/solidcad.list", "/etc/apt/sources.list.d/solidcad.sources"] {
         assert_eq!(
             probe("linux", true, &[], "/usr/bin/solidcraft", &["/var/lib/dpkg/info/solidcad.list", source]),
+=======
+        probe("linux", true, &[], "/usr/bin/solidcraft", &["/var/lib/dpkg/info/solidcraft.list", "/var/lib/rpm"]),
+        InstallKind::Deb { repo: false }
+    );
+    // The apt repository's source, in either format: apt updates it.
+    for source in ["/etc/apt/sources.list.d/solidcraft.list", "/etc/apt/sources.list.d/solidcraft.sources"] {
+        assert_eq!(
+            probe("linux", true, &[], "/usr/bin/solidcraft", &["/var/lib/dpkg/info/solidcraft.list", source]),
+>>>>>>> nguyenhien
             InstallKind::Deb { repo: true }
         );
     }
@@ -212,11 +226,19 @@ fn release() -> Release {
     ];
     let assets: Vec<Value> = names
         .iter()
+<<<<<<< HEAD
         .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("https://github.com/NguyenHien-8/solidcad/releases/download/v0.10.0/{n}")}))
         .collect();
     let body = json!({
         "tag_name": "v0.10.0", "name": "SolidCraft v0.10.0", "body": "**What's new**\n\n- Surface tools.",
         "html_url": "https://github.com/NguyenHien-8/solidcad/releases/tag/v0.10.0", "draft": false, "prerelease": false, "assets": assets,
+=======
+        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/{n}")}))
+        .collect();
+    let body = json!({
+        "tag_name": "v0.10.0", "name": "SolidCraft v0.10.0", "body": "**What's new**\n\n- Surface tools.",
+        "html_url": "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0", "draft": false, "prerelease": false, "assets": assets,
+>>>>>>> nguyenhien
     });
     Release::parse(body.to_string().as_bytes()).unwrap()
 }
@@ -254,20 +276,34 @@ fn each_installation_gets_its_own_file() {
     // Download: the file, or the page when there is none or a package manager updates it.
     assert_eq!(
         r.download_url(&InstallKind::WindowsMsi, "x86_64"),
+<<<<<<< HEAD
         "https://github.com/NguyenHien-8/solidcad/releases/download/v0.10.0/solidcraft-windows-x64.msi"
     );
     assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "https://github.com/NguyenHien-8/solidcad/releases/tag/v0.10.0");
+=======
+        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-windows-x64.msi"
+    );
+    assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0");
+>>>>>>> nguyenhien
     assert_eq!(r.download_url(&InstallKind::Flatpak(APP_ID.into()), "x86_64"), r.page);
     assert_eq!(r.download_url(&InstallKind::Snap { store: true }, "x86_64"), r.page);
     assert_eq!(
         r.download_url(&InstallKind::Snap { store: false }, "x86_64"),
+<<<<<<< HEAD
         "https://github.com/NguyenHien-8/solidcad/releases/download/v0.10.0/solidcraft-linux-x86_64.snap"
+=======
+        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-linux-x86_64.snap"
+>>>>>>> nguyenhien
     );
     assert_eq!(
         InstallKind::Snap { store: false }.update_command(Some("solidcraft-linux-x86_64.snap")).as_deref(),
         Some("sudo snap install --dangerous ./solidcraft-linux-x86_64.snap")
     );
+<<<<<<< HEAD
     assert_eq!(InstallKind::Flatpak(APP_ID.into()).update_command(None).as_deref(), Some("flatpak update io.github.cirnetlab.solidcad"));
+=======
+    assert_eq!(InstallKind::Flatpak(APP_ID.into()).update_command(None).as_deref(), Some("flatpak update io.tangencylabs.solidcraft"));
+>>>>>>> nguyenhien
     assert_eq!(
         InstallKind::Deb { repo: false }.update_command(Some("solidcraft-linux-x86_64.deb")).as_deref(),
         Some("sudo apt install ./solidcraft-linux-x86_64.deb")
@@ -292,7 +328,11 @@ fn release_answers_are_checked() {
     let r = Release::parse(
         json!({"tag_name": "v1.0.0", "html_url": "https://evil.example/x", "assets": [
             {"name": "solidcraft-windows-x64.msi", "browser_download_url": "https://evil.example/a.msi"},
+<<<<<<< HEAD
             {"name": "solidcraft-windows-x86.msi", "browser_download_url": "https://github.com/NguyenHien-8/solidcad/releases/download/v1.0.0/solidcraft-windows-x86.msi"},
+=======
+            {"name": "solidcraft-windows-x86.msi", "browser_download_url": "https://github.com/bherbruck/solidcraft/releases/download/v1.0.0/solidcraft-windows-x86.msi"},
+>>>>>>> nguyenhien
         ]})
         .to_string()
         .as_bytes(),
@@ -443,7 +483,11 @@ fn next_release_feed(dir: &Path) -> (PathBuf, String) {
         "tag_name": format!("v{v}"),
         "name": format!("SolidCraft {v}"),
         "body": "## What's new\n\n- Faster rebuilds.",
+<<<<<<< HEAD
         "html_url": format!("https://github.com/NguyenHien-8/solidcad/releases/tag/v{v}"),
+=======
+        "html_url": format!("https://github.com/bherbruck/solidcraft/releases/tag/v{v}"),
+>>>>>>> nguyenhien
         "assets": []
     });
     std::fs::write(&path, body.to_string()).unwrap();
@@ -1160,32 +1204,55 @@ fn releases_under_either_owner_are_accepted() {
         )
         .unwrap()
     };
+<<<<<<< HEAD
     for owner in ["NguyenHien-8/solidcad"] {
+=======
+    for owner in ["bherbruck/solidcraft", "tangency-labs/solidcraft"] {
+>>>>>>> nguyenhien
         let r = parse(owner);
         assert_eq!(r.page, format!("https://github.com/{owner}/releases/tag/v1.0.0"));
         assert_eq!(r.assets.len(), 1, "{owner}");
     }
     // Any other owner, repository, host or scheme is dropped.
+<<<<<<< HEAD
     for owner in ["evil/solidcraft", "NguyenHien-8/solidcad-evil", "NguyenHien-8.evil/solidcad", "bherbruck/solidcraft", "tangency-labs/solidcraft"] {
+=======
+    for owner in ["evil/solidcraft", "tangency-labs/solidcraft-evil", "tangency-labs.evil/solidcraft", "bherbruck/other"] {
+>>>>>>> nguyenhien
         let r = parse(owner);
         assert_eq!(r.page, RELEASES_PAGE, "{owner}");
         assert!(r.assets.is_empty(), "{owner}");
     }
+<<<<<<< HEAD
     assert!(!is_release_url("http://github.com/NguyenHien-8/solidcad/releases/x"));
     assert!(!is_release_url("https://github.com.evil.example/NguyenHien-8/solidcad/releases/x"));
     assert!(!is_release_url("https://github.com/NguyenHien-8/solidcad/issues/1"));
+=======
+    assert!(!is_release_url("http://github.com/tangency-labs/solidcraft/releases/x"));
+    assert!(!is_release_url("https://github.com.evil.example/tangency-labs/solidcraft/releases/x"));
+    assert!(!is_release_url("https://github.com/tangency-labs/solidcraft/issues/1"));
+>>>>>>> nguyenhien
 }
 
 #[test]
 fn the_version_links_to_its_release_notes() {
     // A release build opens the page of its own release; stable, candidate and nightly tags all exist.
     for v in ["0.17.0", "0.21.0-rc.2", "0.20.0-nightly.20261023.69.1"] {
+<<<<<<< HEAD
         assert_eq!(release_notes_url(v, true), format!("https://github.com/NguyenHien-8/solidcad/releases/tag/v{v}"));
     }
     // A development build has no release of its own: the release history, which is what the issue asks for.
     assert_eq!(release_notes_url("0.17.0", false), "https://github.com/NguyenHien-8/solidcad/releases");
     // Anything that is not a version never ends up in a URL.
     assert_eq!(release_notes_url("0.1/../../x", true), "https://github.com/NguyenHien-8/solidcad/releases");
+=======
+        assert_eq!(release_notes_url(v, true), format!("https://github.com/tangency-labs/solidcraft/releases/tag/v{v}"));
+    }
+    // A development build has no release of its own: the release history, which is what the issue asks for.
+    assert_eq!(release_notes_url("0.17.0", false), "https://github.com/tangency-labs/solidcraft/releases");
+    // Anything that is not a version never ends up in a URL.
+    assert_eq!(release_notes_url("0.1/../../x", true), "https://github.com/tangency-labs/solidcraft/releases");
+>>>>>>> nguyenhien
 }
 
 #[test]
@@ -1462,12 +1529,20 @@ fn install_selection_refreshes_the_button_and_progress_before_completion() {
     h.app.updater.release = Some(shown);
     h.app.updater.kind = Some(InstallKind::AppImage(target));
     h.app.updater.open = true;
+<<<<<<< HEAD
     h.app.policy = crate::policy::Policy::from_json(&format!(r#"{{"UpdateFeedUrl": "{LATEST_API}"}}"#));
     h.app.services.http_get = Some(Arc::new(move |url| {
         if url == LATEST_API {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
                 {"name": name, "browser_download_url":format!("https://github.com/NguyenHien-8/solidcad/releases/download/v999.1.0/{name}")},
                 {"name": install::SUMS, "browser_download_url":"https://github.com/NguyenHien-8/solidcad/releases/download/v999.1.0/SHA256SUMS.txt"}
+=======
+    h.app.services.http_get = Some(Arc::new(move |url| {
+        if url == LATEST_API {
+            return Ok(json!({"tag_name":"v999.1.0", "assets":[
+                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
+                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+>>>>>>> nguyenhien
             ]}).to_string().into_bytes());
         }
         Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
@@ -1507,14 +1582,22 @@ fn cancel_download_leaves_downloading_immediately() {
     h.app.updater.release = Some(shown);
     h.app.updater.kind = Some(InstallKind::AppImage(target));
     h.app.updater.open = true;
+<<<<<<< HEAD
     h.app.policy = crate::policy::Policy::from_json(&format!(r#"{{"UpdateFeedUrl": "{LATEST_API}"}}"#));
+=======
+>>>>>>> nguyenhien
     let (gate_tx, gate_rx) = std::sync::mpsc::channel();
     let gate_rx = std::sync::Mutex::new(gate_rx);
     h.app.services.http_get = Some(Arc::new(move |url| {
         if url == LATEST_API {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
+<<<<<<< HEAD
                 {"name": name, "browser_download_url":format!("https://github.com/NguyenHien-8/solidcad/releases/download/v999.1.0/{name}")},
                 {"name": install::SUMS, "browser_download_url":"https://github.com/NguyenHien-8/solidcad/releases/download/v999.1.0/SHA256SUMS.txt"}
+=======
+                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
+                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+>>>>>>> nguyenhien
             ]}).to_string().into_bytes());
         }
         // Stall checksum GET until the test ends so Cancel has to work before the body download.
@@ -1698,7 +1781,11 @@ fn an_installer_completing_during_graphics_restart_owns_the_pending_launch() {
     poll_install(&mut h.app);
     assert!(!take_graphics_restart(&mut h.app), "the installer must not receive graphics restart options or design paths");
     #[cfg(windows)]
+<<<<<<< HEAD
     let expected = install::relaunch_after(&installer, &arguments, &program);
+=======
+    let expected = install::relaunch_after(&installer, &arguments, &program, &install::install_result_file(&program));
+>>>>>>> nguyenhien
     #[cfg(not(windows))]
     let expected = (installer, arguments);
     assert_eq!(take_launch(&mut h.app), Some(expected));
@@ -1782,6 +1869,7 @@ fn the_check_asks_the_feed_and_never_github_while_the_feed_works() {
 }
 
 #[test]
+<<<<<<< HEAD
 fn without_a_feed_the_check_makes_no_network_request() {
     let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
     let get = fetcher(Ok(feed_json(true)), br#"{"tag_name":"v9.9.9","assets":[]}"#.to_vec(), asked.clone());
@@ -1789,6 +1877,13 @@ fn without_a_feed_the_check_makes_no_network_request() {
     assert!(asked.lock().unwrap().is_empty());
     assert!(fetch_latest(None, Some(&get), Some("https://api.github.com/repos/tangency-labs/solidcraft/releases/latest")).is_err());
     assert!(asked.lock().unwrap().is_empty());
+=======
+fn without_a_feed_the_check_asks_github_exactly_as_before() {
+    let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let get = fetcher(Ok(feed_json(true)), br#"{"tag_name":"v9.9.9","assets":[]}"#.to_vec(), asked.clone());
+    assert_eq!(fetch_latest(None, Some(&get), None).unwrap().tag, "v9.9.9");
+    assert_eq!(*asked.lock().unwrap(), [LATEST_API]);
+>>>>>>> nguyenhien
 }
 
 #[test]
@@ -1852,6 +1947,262 @@ fn every_other_build_keeps_the_updater() {
     assert!(h.app.updater.open, "Check now shows the update window");
 }
 
+<<<<<<< HEAD
+=======
+// ---- release notes in the interface language (#7575) ------------------------------------------
+
+const NOTES_BASE: &str = "https://github.com/tangency-labs/solidcraft/releases/download/v999.0.0/";
+
+/// A release whose notes are English, with translated notes for the languages in `translated`.
+fn release_with_translated_notes(translated: &[&str]) -> Release {
+    let assets: Vec<Value> = translated
+        .iter()
+        .map(|language| {
+            let name = format!("release-notes.{language}.md");
+            json!({"name": name, "size": 40, "browser_download_url": format!("{NOTES_BASE}{name}")})
+        })
+        .collect();
+    let body = json!({"tag_name": "v999.0.0", "body": "- Faster rebuilds.", "assets": assets});
+    Release::parse(body.to_string().as_bytes()).unwrap()
+}
+
+/// A network that serves each `release-notes.<lang>.md` as `Notes in <lang>.` and records what it was asked.
+fn notes_server(asked: Arc<std::sync::Mutex<Vec<String>>>) -> HttpGet {
+    Arc::new(move |url: &str| {
+        asked.lock().unwrap().push(url.to_string());
+        let language = url.strip_prefix(NOTES_BASE).and_then(|n| n.strip_prefix("release-notes.")).and_then(|n| n.strip_suffix(".md"));
+        match language {
+            Some(language) => Ok(format!("- Notes in {language}.").into_bytes()),
+            None => Err(FetchError::Failed(format!("unexpected {url}"))),
+        }
+    })
+}
+
+#[test]
+fn translated_notes_are_looked_for_in_the_language_then_its_base_language_and_never_for_english() {
+    assert_eq!(translated_notes_assets("de"), ["release-notes.de.md"]);
+    assert_eq!(translated_notes_assets("pt-BR"), ["release-notes.pt-BR.md", "release-notes.pt.md"]);
+    assert_eq!(translated_notes_assets("zh-TW"), ["release-notes.zh-TW.md", "release-notes.zh.md"]);
+    for none in ["en", "en-GB", "", "../x", "de/../../y", "de-", "a b"] {
+        assert!(translated_notes_assets(none).is_empty(), "{none:?} looks for no asset");
+    }
+}
+
+#[test]
+fn a_check_fetches_the_notes_in_the_interface_language_only_when_the_release_has_them() {
+    for (language, translated, asked_for, notes) in [
+        ("de", &["de", "fr"][..], Some("de"), Some("- Notes in de.")),
+        ("pt-BR", &["pt"][..], Some("pt"), Some("- Notes in pt.")),
+        ("pt-BR", &["pt", "pt-BR"][..], Some("pt-BR"), Some("- Notes in pt-BR.")),
+        ("ja", &["de"][..], None, None),
+        ("en", &["de", "en"][..], None, None),
+    ] {
+        let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let mut release = release_with_translated_notes(translated);
+        release.fetch_translated_notes(language, &notes_server(asked.clone()));
+        let expected: Vec<String> = asked_for.iter().map(|l| format!("{NOTES_BASE}release-notes.{l}.md")).collect();
+        assert_eq!(*asked.lock().unwrap(), expected, "{language} with {translated:?}: one request, only for a listed asset");
+        assert_eq!(release.translated_notes.as_ref().map(|t| t.notes.as_str()), notes, "{language} with {translated:?}");
+        let (shown, english_only) = release.notes_in(language);
+        assert_eq!(shown, notes.unwrap_or("- Faster rebuilds."), "{language}");
+        assert_eq!(english_only, notes.is_none() && language != "en", "{language}: the English-only line");
+    }
+}
+
+#[test]
+fn notes_that_fail_to_download_or_are_empty_leave_the_english_notes() {
+    for answer in [Err(FetchError::Failed("HTTP 404".into())), Ok(Vec::new()), Ok(b"  \n".to_vec()), Ok(vec![0xff, 0xfe])] {
+        let mut release = release_with_translated_notes(&["de"]);
+        let get: HttpGet = Arc::new(move |_| answer.clone());
+        release.fetch_translated_notes("de", &get);
+        assert!(release.translated_notes.is_none());
+        assert_eq!(release.notes_in("de"), ("- Faster rebuilds.", true));
+    }
+}
+
+#[test]
+fn a_rate_limited_notes_download_keeps_the_release_and_holds_the_next_request() {
+    let mut release = release_with_translated_notes(&["de"]);
+    let get: HttpGet = Arc::new(|_| Err(FetchError::RateLimited { retry_after_s: 1800 }));
+    release.fetch_translated_notes("de", &get);
+    assert_eq!(release.notes_retry_after_s, Some(1800));
+    assert_eq!(release.notes_in("de"), ("- Faster rebuilds.", true), "the English notes, said so");
+    let mut memo = Memo::default();
+    memo.checked_every(1000.0, &Ok(release.clone()), CHECK_INTERVAL_S);
+    assert_eq!(memo.rate_limited_until, 1000.0 + 1800.0, "no request before GitHub's wait is over");
+    assert_eq!(memo.next_check, 1000.0 + CHECK_INTERVAL_S);
+    // A policy interval shorter than the wait still waits.
+    memo.checked_every(1000.0, &Ok(release), 600.0);
+    assert_eq!(memo.next_check, 1000.0 + 1800.0);
+    // Without a rate limit nothing is held, as before.
+    let mut memo = Memo::default();
+    memo.checked_every(1000.0, &Ok(release_with_translated_notes(&[])), CHECK_INTERVAL_S);
+    assert_eq!(memo.rate_limited_until, 0.0);
+}
+
+#[test]
+fn translated_notes_show_only_in_the_language_they_were_fetched_for() {
+    let mut release = release_with_translated_notes(&["de"]);
+    release.fetch_translated_notes("de", &notes_server(Arc::default()));
+    assert_eq!(release.notes_in("de"), ("- Notes in de.", false));
+    assert_eq!(release.notes_in("fr"), ("- Faster rebuilds.", true), "switched to French after the check: English, said so");
+    assert_eq!(release.notes_in("en"), ("- Faster rebuilds.", false));
+    assert_eq!(release.notes_in("en-GB"), ("- Faster rebuilds.", false));
+    // A release without notes says so (update.no_notes), not that its notes are English.
+    let empty = Release::parse(br#"{"tag_name":"v999.0.0","body":"","assets":[]}"#).unwrap();
+    assert_eq!(empty.notes_in("de"), ("", false));
+}
+
+#[test]
+fn the_update_window_says_when_its_notes_are_only_in_english() {
+    let english_only = "Die Hinweise zu diesem Release gibt es nur auf Englisch.";
+    let mut h = windows_update_offer("- Faster rebuilds.");
+    h.call("ui.prefs", json!({"language": "de"}));
+    h.frames(3);
+    assert!(h.widget(english_only).is_some(), "a German window says the notes are English");
+    assert!(h.widget("Faster rebuilds.").is_some(), "and still shows them");
+    h.call("ui.prefs", json!({"language": "en"}));
+    h.frames(3);
+    assert!(h.widget("These release notes are only available in English.").is_none(), "English needs no such line");
+    assert!(h.widget("Faster rebuilds.").is_some());
+}
+
+#[test]
+fn the_update_window_shows_notes_in_the_interface_language_from_the_check() {
+    let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let latest = json!({
+        "tag_name": "v999.0.0", "body": "- Faster rebuilds.",
+        "assets": [{"name": "release-notes.de.md", "size": 40, "browser_download_url": format!("{NOTES_BASE}release-notes.de.md")}],
+    });
+    let notes = notes_server(asked.clone());
+    let mut h = crate::scenario::Harness::new();
+    h.app.home.open = false;
+    // Only the check this test starts, no automatic one beside it.
+    h.app.preferences.check_updates = false;
+    h.app.updater.kind = Some(InstallKind::WindowsMsi);
+    h.app.updater.managed = Some(None);
+    h.app.services.http_get = Some(Arc::new(move |url: &str| if url == LATEST_API { Ok(latest.to_string().into_bytes()) } else { notes(url) }));
+    h.call("ui.prefs", json!({"language": "de"}));
+    let ctx = h.ctx.clone();
+    start(&mut h.app, &ctx, true);
+    wait_for_check(&mut h);
+    assert_eq!(*asked.lock().unwrap(), [format!("{NOTES_BASE}release-notes.de.md")]);
+    h.app.updater.open = true;
+    h.frames(3);
+    assert!(h.widget("Notes in de.").is_some(), "the German notes show");
+    assert!(h.widget("Faster rebuilds.").is_none(), "instead of the English ones");
+    assert!(h.widget("Die Hinweise zu diesem Release gibt es nur auf Englisch.").is_none());
+}
+
+#[test]
+fn update_max_version_caps_offers_and_ignores_invalid_policy() {
+    let mut h = crate::scenario::Harness::new();
+    let current = parse_version(current_version()).unwrap();
+    let cap = semver::Version::new(current.major + 1, 0, 0);
+    let below = semver::Version::new(current.major, current.minor + 1, 0);
+    let above = semver::Version::new(cap.major + 1, 0, 0);
+    for (policy, tag, expected) in [
+        (cap.to_string(), below.to_string(), true),
+        (cap.to_string(), cap.to_string(), true),
+        (cap.to_string(), above.to_string(), false),
+        ("invalid".into(), above.to_string(), true),
+        ("0.0.1".into(), "0.0.1".into(), false),
+    ] {
+        h.app.policy = crate::policy::Policy::from_json(&json!({"UpdateMaxVersion": policy}).to_string());
+        for from_feed in [false, true] {
+            let mut release = Release::parse(json!({"tag_name": tag, "assets": []}).to_string().as_bytes()).unwrap();
+            release.from_feed = from_feed;
+            h.app.updater.release = Some(release);
+            assert_eq!(offered(&h.app).is_some(), expected, "policy={policy}, tag={tag}, feed={from_feed}");
+        }
+    }
+}
+
+#[test]
+fn update_max_version_fetches_approved_tag_only_for_github() {
+    let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let calls = asked.clone();
+    let get: HttpGet = Arc::new(move |url| {
+        calls.lock().unwrap().push(url.to_string());
+        let tag = if url == LATEST_API { "v9.0.0" } else { "v2.0.0" };
+        Ok(json!({"tag_name": tag, "assets": []}).to_string().into_bytes())
+    });
+    let cap = semver::Version::new(2, 0, 0);
+    assert_eq!(fetch_approved(None, Some(&get), None, Some(&cap)).unwrap().tag, "v2.0.0");
+    assert_eq!(asked.lock().unwrap().len(), 2);
+    let get = fetcher(Ok(feed_json(true)), Vec::new(), asked.clone());
+    let release = fetch_approved(None, Some(&get), Some(FEED), Some(&semver::Version::new(0, 0, 1))).unwrap();
+    assert!(!approved(&release, Some(&semver::Version::new(0, 0, 1))));
+    assert_eq!(asked.lock().unwrap().last().unwrap(), FEED);
+}
+
+#[test]
+fn update_max_version_bar_paints_approval_notice() {
+    let mut h = crate::scenario::Harness::new();
+    h.app.preferences.check_updates = false;
+    h.app.policy = crate::policy::Policy::from_json(r#"{"UpdateMaxVersion":"2.0.0"}"#);
+    let mut latest = release();
+    latest.tag = "v9.0.0".into();
+    h.app.updater.release = Some(latest);
+    h.call("ui.resize", json!({"width": 2200, "height": 900}));
+    h.frames(3);
+    let notice = tr!("update.approved_up_to", version = "2.0.0");
+    assert!(crate::scenario::rect_of("titlebar:update").is_some());
+    assert!(h.shapes.iter().any(|shape| matches!(&shape.shape,
+        egui::Shape::Text(text) if text.galley.job.text == notice)));
+}
+
+#[test]
+fn update_max_version_check_keeps_status_alongside_approval() {
+    let cases: [fn() -> (Status, String); 3] = [
+        || (Status::Checking, tr!("update.checking").to_string()),
+        || (Status::UpToDate, tr!("update.up_to_date").to_string()),
+        || (Status::Failed("rate limited".into()), tr!("update.failed", error = "rate limited")),
+    ];
+    for case in cases {
+        let mut h = crate::scenario::Harness::new();
+        // The harness installs the message catalog. Resolve expectations afterwards,
+        // just as the status renderer does, rather than retaining pre-install keys.
+        let (status, expected) = case();
+        h.app.preferences.check_updates = false;
+        h.app.policy = crate::policy::Policy::from_json(r#"{"UpdateMaxVersion":"2.0.0"}"#);
+        h.app.services.http_get = Some(Arc::new(|_| Err(FetchError::Failed("unused".into()))));
+        let mut latest = release();
+        latest.tag = "v9.0.0".into();
+        h.app.updater.release = Some(latest);
+        h.app.updater.feed = Some(PathBuf::from("unused-feed"));
+        let failed = matches!(&status, Status::Failed(_));
+        h.app.updater.status = status;
+        assert_eq!(check_status_message(&mut h.app), (expected.clone(), failed));
+        h.app.updater.open = true;
+        h.frames(3);
+        for label in [expected, tr!("update.approved_up_to", version = "2.0.0")] {
+            assert!(
+                h.shapes.iter().any(|shape| matches!(&shape.shape,
+                egui::Shape::Text(text) if text.galley.job.text == label)),
+                "missing {label}"
+            );
+        }
+    }
+}
+
+#[test]
+fn update_max_version_poll_replaces_unapproved_cached_release() {
+    let mut h = crate::scenario::Harness::new();
+    h.app.policy = crate::policy::Policy::from_json(r#"{"UpdateMaxVersion":"2.0.0"}"#);
+    let mut latest = release();
+    latest.tag = "v9.0.0".into();
+    h.app.updater.release = Some(latest);
+    let mut approved = release();
+    approved.tag = "v2.0.0".into();
+    let (tx, rx) = std::sync::mpsc::channel();
+    h.app.updater.rx = Some((rx, false));
+    tx.send(Ok(approved)).unwrap();
+    poll(&mut h.app);
+    assert_eq!(offered(&h.app).unwrap().tag, "v2.0.0");
+}
+
+>>>>>>> nguyenhien
 // ---- other SolidCraft programs at the hand-off (#33082, #30745, #22835) -----------------------
 
 fn process(pid: u32, parent: Option<u32>, exe: &str, args: &[&str], name: &str) -> solidcraft_io::processes::Process {

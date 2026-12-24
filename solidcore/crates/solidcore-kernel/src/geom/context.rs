@@ -1041,6 +1041,20 @@ impl Context {
         self.sys_notify_callback = callback;
     }
 
+<<<<<<< HEAD
+=======
+    /// Whether any notify observer (`user_notify_callback`, `sys_notify_callback`,
+    /// `metadata_relay`, or a pending candidate notification buffer) would observe a call
+    /// to [`Context::notify_observers`].
+    #[must_use]
+    pub(crate) const fn has_notify_observers(&self) -> bool {
+        self.user_notify_callback.is_some()
+            || self.sys_notify_callback.is_some()
+            || self.metadata_relay.is_some()
+            || self.pending_notifications.is_some()
+    }
+
+>>>>>>> nguyenhien
     pub(super) fn notify_observers(&mut self, event: CallbackEvent) {
         if let Some(relay) = &self.metadata_relay {
             relay.record(&event);

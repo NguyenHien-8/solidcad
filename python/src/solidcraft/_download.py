@@ -3,7 +3,11 @@
 The package carries no binary. When neither ``$SOLIDCRAFT_CLI`` nor a recent enough ``solidcraft-cli``
 on ``PATH`` is there, the client fetches this platform's CLI archive from the GitHub release of its
 exact version, checks it against that release's ``SHA256SUMS.txt`` (a mismatch is refused and
+<<<<<<< HEAD
 nothing is run), and keeps the binary under the user cache folder for the next run:
+=======
+nothing is run), and keeps the binary and its licence documents in the user cache:
+>>>>>>> nguyenhien
 
     Linux, FreeBSD   $XDG_CACHE_HOME/solidcraft/cli/<version>/  (~/.cache/...)
     macOS            ~/Library/Caches/solidcraft/cli/<version>/
@@ -27,10 +31,19 @@ import tempfile
 import urllib.error
 import urllib.request
 import zipfile
+<<<<<<< HEAD
 from pathlib import Path
 
 REPO = "tangency-labs/solidcraft"
 EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
+=======
+from pathlib import Path, PurePosixPath
+
+REPO = "tangency-labs/solidcraft"
+EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
+LICENCE_DOCS = ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-BRAND", "NOTICE", "ATTRIBUTION.md", "THIRD-PARTY-LICENSES.txt")
+LICENCES_DIR = "solidcraft-licences"
+>>>>>>> nguyenhien
 HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
 
 
@@ -127,6 +140,7 @@ def _sha256(path: Path) -> str:
 
 
 def _extract(archive: Path, name: str, dest: Path) -> None:
+<<<<<<< HEAD
     """Copies the archive's one ``solidcraft-cli`` (any folder) to ``dest``, byte for byte."""
     if name.endswith(".zip"):
         with zipfile.ZipFile(archive) as z:
@@ -146,6 +160,51 @@ def _extract(archive: Path, name: str, dest: Path) -> None:
             with src, open(dest, "wb") as out:
                 shutil.copyfileobj(src, out)
     dest.chmod(0o755)
+=======
+    """Copy the archive's CLI and any distribution documents to the staging directory."""
+    def copy_members(members, read):
+        entries = [(PurePosixPath(path.replace("\\", "/")), member) for path, member in members]
+        executables = [(path, member) for path, member in entries if path.name == EXE]
+        if len(executables) != 1:
+            raise DownloadError(f"{name} holds no single {EXE}")
+        path, binary = executables[0]
+        directories = (path.parent, path.parent.parent / "share/doc/solidcraft")
+        documents = {path: member for path, member in entries if path.parent in directories and path.name in LICENCE_DOCS}
+        selected = [(EXE, binary)]
+        for file in LICENCE_DOCS:
+            member = next((documents[d / file] for d in directories if d / file in documents), None)
+            if member is not None:
+                selected.append((file, member))
+        for file, member in selected:
+            src = read(member)
+            if src is None:
+                raise DownloadError(f"{name}: cannot read {file}")
+            with src, open(dest / file, "wb") as out:
+                shutil.copyfileobj(src, out)
+
+    if name.endswith(".zip"):
+        with zipfile.ZipFile(archive) as z:
+            copy_members(((m.filename, m) for m in z.infolist() if not m.is_dir()), z.open)
+    else:
+        with tarfile.open(archive, "r:gz") as t:
+            copy_members(((m.name, m) for m in t.getmembers() if m.isfile()), t.extractfile)
+    (dest / EXE).chmod(0o755)
+
+
+def copy_licence_docs(source: Path, dest: Path) -> None:
+    """Carry standalone documents along when copying a previously extracted CLI."""
+    directories = (source / LICENCES_DIR, source, source.parent / "share/doc/solidcraft")
+    docs = [next((folder / file for folder in directories if (folder / file).is_file()), None) for file in LICENCE_DOCS]
+    if not any(docs):
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".licences.", dir=dest) as tmp:
+        for doc in docs:
+            if doc is not None:
+                shutil.copyfile(doc, Path(tmp) / doc.name)
+        for file in Path(tmp).iterdir():
+            os.replace(file, dest / file.name)
+>>>>>>> nguyenhien
 
 
 def install_archive(version: str, archive: Path, name: str, expected: str | None) -> str:
@@ -159,6 +218,7 @@ def install_archive(version: str, archive: Path, name: str, expected: str | None
             )
     folder = cache_dir(version)
     folder.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
     fd, tmp = tempfile.mkstemp(prefix=f".{EXE}.", dir=folder)
     os.close(fd)
     try:
@@ -167,6 +227,15 @@ def install_archive(version: str, archive: Path, name: str, expected: str | None
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
+=======
+    with tempfile.TemporaryDirectory(prefix=f".{EXE}.", dir=folder) as tmp:
+        staging = Path(tmp)
+        _extract(archive, name, staging)
+        for file in LICENCE_DOCS:
+            if (staging / file).is_file():
+                os.replace(staging / file, folder / file)
+        os.replace(staging / EXE, folder / EXE)  # Publish the executable after its documents.
+>>>>>>> nguyenhien
     return str(folder / EXE)
 
 

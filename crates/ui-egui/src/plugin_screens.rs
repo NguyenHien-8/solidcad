@@ -679,7 +679,21 @@ pub(crate) fn gpu_images(app: &mut SolveApp) -> Vec<GpuImage> {
                 });
                 if let [(corners, _)] = placement.tiles.as_slice() {
                     let (version, size, rgba, corners) = (frame.version, frame.size, frame.rgba, *corners);
+<<<<<<< HEAD
                     images.push(GpuImage { id: image_id(&plugin), version, size, rgba, corners, opacity: 1.0, region: None });
+=======
+                    images.push(GpuImage {
+                        id: image_id(&plugin),
+                        version,
+                        size,
+                        rgba,
+                        corners,
+                        opacity: 1.0,
+                        region: None,
+                        moved_by: Vec::new(),
+                        tiled: false,
+                    });
+>>>>>>> nguyenhien
                     continue;
                 }
                 if run.tiles.as_ref().is_none_or(|(version, cut)| *version != frame.version || cut.len() != placement.tiles.len()) {
@@ -697,6 +711,11 @@ pub(crate) fn gpu_images(app: &mut SolveApp) -> Vec<GpuImage> {
                             corners: *corners,
                             opacity: 1.0,
                             region: None,
+<<<<<<< HEAD
+=======
+                            moved_by: Vec::new(),
+                            tiled: false,
+>>>>>>> nguyenhien
                         });
                     }
                 }

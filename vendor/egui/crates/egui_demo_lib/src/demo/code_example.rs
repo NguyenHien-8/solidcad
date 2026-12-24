@@ -87,6 +87,10 @@ impl CodeExample {
             egui::Grid::new("code_samples")
                 .striped(true)
                 .num_columns(2)
+<<<<<<< HEAD
+=======
+                .cell_margin([4, 3])
+>>>>>>> nguyenhien
                 .show(ui, |ui| {
                     self.samples_in_grid(ui);
                 });

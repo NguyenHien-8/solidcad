@@ -1,9 +1,44 @@
 //! The format registry: one table describing every file format SolidCraft reads or writes,
 //! with the options each one takes. The UI's pickers and panels, the hosts' file-dialog
+<<<<<<< HEAD
 //! filters and the web `accept` list all derive from this table, so a new format (or a new
 //! option) is added in one place. The writers and readers themselves stay where they are
 //! ([`crate::Format`] and the `read_*`/`write_*` functions); a row here only *describes* a
 //! format and names the engine command and parameters that drive it.
+=======
+//! filters and the web `accept` list all derive from this table.
+//!
+//! A format that is read is one file in `formats/`: its row, and its reader ([`FormatReader`]).
+//! One line in [`FORMATS`] registers it; the path checks ([`crate::is_step_path`] and the others),
+//! the dialogs and the commands that open and insert files take it from there. Designs, SolidCraft
+//! drawings, KiCad boards and sketch drawings have commands of their own that read them, so their
+//! rows name no reader.
+//!
+//! A format that is written lists its kinds of file ([`WriteKind`]), each with its writer
+//! ([`FormatWriter`]); [`Format`] is the one a caller named. Formats written from the whole design
+//! (URDF, SDF, MJCF, GLB, OpenUSD, Rhino) are written by the export command, which has it.
+
+mod creo;
+mod e57;
+mod freecad;
+mod gltf;
+mod iges;
+mod obj;
+mod pcd;
+mod ply;
+mod read;
+mod rhino;
+mod step;
+mod stl;
+mod text_points;
+mod threemf;
+mod usd;
+mod write;
+
+pub use read::{BrepRead, FormatReader, Imported, MeshRead, ReadOptions, SourceFile, read_brep, read_cloud, read_mesh};
+pub(crate) use write::Cadmpeg;
+pub use write::{Format, FormatWriter, WriteKind, WriteRequest};
+>>>>>>> nguyenhien
 
 /// Which side of the save/export line a format sits on. Design serializations hold the whole
 /// document and reopen losslessly (Save / Save As); artifacts are derived output (Export) or
@@ -52,9 +87,21 @@ pub struct ImportSpec {
     /// Options offered at import time; each `param` is a parameter of `doc.open` and of the
     /// matching `file.insert_*` command.
     pub options: &'static [OptionSpec],
+<<<<<<< HEAD
     /// Read through cadmpeg (FreeCAD `.FCStd`, Rhino `.3dm`). Every current host builds it;
     /// `native = false` leaves these rows out for a host that cannot.
     pub native_only: bool,
+=======
+    /// Read through cadmpeg (FreeCAD `.FCStd`, Rhino `.3dm`, Creo `.prt` and `.asm`). Every current host builds it;
+    /// `native = false` leaves these rows out for a host that cannot.
+    pub native_only: bool,
+    /// What else a command can ask to have the file read as (a PLY scan's faces as a mesh).
+    pub also_as: &'static [ImportTarget],
+    /// Parameters the import takes that the import dialog does not offer among `options`.
+    pub also_takes: &'static [&'static str],
+    /// What reads the file; `None` when a command of its own does.
+    pub reader: Option<&'static dyn FormatReader>,
+>>>>>>> nguyenhien
 }
 
 /// How a format exports.
@@ -120,10 +167,30 @@ pub struct FormatSpec {
     /// case variants their file dialogs need.
     pub extensions: &'static [&'static str],
     pub role: Role,
+<<<<<<< HEAD
+=======
+    /// The kinds of file it is written as, first the one its extension alone names.
+    pub writes: &'static [&'static WriteKind],
+>>>>>>> nguyenhien
     pub import: Option<ImportSpec>,
     pub export: Option<ExportSpec>,
 }
 
+<<<<<<< HEAD
+=======
+impl FormatSpec {
+    /// Whether a file of this format can be read as `target`.
+    pub fn reads_as(&self, target: ImportTarget) -> bool {
+        self.import.as_ref().is_some_and(|i| i.target == target || i.also_as.contains(&target))
+    }
+
+    /// Whether importing a file of this format takes the parameter `param`.
+    pub fn takes(&self, param: &str) -> bool {
+        self.import.as_ref().is_some_and(|i| i.options.iter().any(|o| o.param == param) || i.also_takes.contains(&param))
+    }
+}
+
+>>>>>>> nguyenhien
 /// Which way is up in a STEP, IGES, FreeCAD or Rhino file (see `doc.open`).
 const UP_Z: OptionSpec = OptionSpec {
     param: "up",
@@ -222,7 +289,21 @@ const KICAD_IMPORT: &[OptionSpec] = &[
             from_file: Some(crate::kicad_file_thickness),
         },
     },
+<<<<<<< HEAD
     OptionSpec { param: "representation", label: "Board", kind: OptionKind::Choice { choices: &[("brep", "Solid"), ("mesh", "Mesh")], default: 0 } },
+=======
+    OptionSpec {
+        param: "component_bodies",
+        label: "Component bodies",
+        kind: OptionKind::Choice { choices: &[("mesh", "Mesh"), ("solid", "Solid")], default: 0 },
+    },
+    OptionSpec { param: "representation", label: "Board", kind: OptionKind::Choice { choices: &[("brep", "Solid"), ("mesh", "Mesh")], default: 0 } },
+    OptionSpec {
+        param: "solder_mask",
+        label: "Solder mask",
+        kind: OptionKind::Choice { choices: &[("none", "None"), ("mesh", "Modeled")], default: 0 },
+    },
+>>>>>>> nguyenhien
 ];
 
 /// Binary is the `stl` format value, ASCII is `stla` (see `file.export`).
@@ -280,6 +361,7 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
     OptionSpec { param: "preview", label: "Display preview", kind: OptionKind::Bool { default: false } },
 ];
 
+<<<<<<< HEAD
 /// Every format, designs first, then artifacts roughly as the Export list shows them. The
 /// first row matching an extension wins in [`for_path`], so the design row stays above the
 /// design-JSON row and the sketch DXF row above the view DXF row.
@@ -526,28 +608,266 @@ pub fn find(id: &str) -> Option<&'static FormatSpec> {
 
 fn ext_of(path: &str) -> Option<String> {
     std::path::Path::new(path).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase)
+=======
+/// Every kind in this file is written from the design by the command that exports it.
+const fn from_design(
+    names: &'static [&'static str],
+    reply: &'static str,
+    label: &'static str,
+    takes: &'static [&'static str],
+    writer: &'static dyn FormatWriter,
+) -> WriteKind {
+    WriteKind { names, reply, label, extension: names[0], takes, thumbnail: false, writer, cadmpeg: None }
+}
+
+static DESIGN_KIND: WriteKind = from_design(
+    &["json", crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3]],
+    "Design",
+    "SolidCraft design",
+    &[],
+    &write::FromDesign("sc (save the document instead)"),
+);
+static GLB_KIND: WriteKind =
+    from_design(&["glb"], "Glb", "GLB", &["hierarchy", "visible_only"], &write::FromDesign("glb (its looks come from the design; use file.export)"));
+/// A robot description of the assembly with its mesh files ([`crate::urdf()`]).
+static URDF_KIND: WriteKind = from_design(&["urdf"], "Urdf", "URDF", &[], &write::FromDesign("urdf (an assembly package; use file.export)"));
+/// A Gazebo model folder of the design ([`crate::sdf_model`]).
+static SDF_KIND: WriteKind = from_design(&["sdf"], "Sdf", "SDF", &[], &write::FromDesign("sdf (a model folder; use file.export)"));
+/// A MuJoCo model of the assembly with its mesh files ([`crate::mjcf()`]). By name only: `.xml` is
+/// any XML, which an exporter plugin may claim.
+static MJCF_KIND: WriteKind = from_design(&["mjcf"], "Mjcf", "MJCF", &[], &write::FromDesign("mjcf (an assembly package; use file.export)"));
+
+static DESIGN: FormatSpec = FormatSpec {
+    id: "design",
+    label: "SolidCraft design",
+    extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
+    role: Role::Design,
+    writes: &[],
+    import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false, also_as: &[], also_takes: &[], reader: None }),
+    export: None,
+};
+
+static DRAWING: FormatSpec = FormatSpec {
+    id: "drawing",
+    label: "SolidCraft drawing",
+    extensions: &[crate::DRAWING_EXT],
+    role: Role::Design,
+    writes: &[],
+    import: Some(ImportSpec { target: ImportTarget::Drawing, options: &[], native_only: false, also_as: &[], also_takes: &[], reader: None }),
+    export: None,
+};
+
+static KICAD: FormatSpec = FormatSpec {
+    id: "kicad",
+    label: "KiCad PCB",
+    extensions: &["kicad_pcb", "kicad_pro"],
+    role: Role::Artifact,
+    writes: &[],
+    import: Some(ImportSpec { target: ImportTarget::Kicad, options: KICAD_IMPORT, native_only: false, also_as: &[], also_takes: &[], reader: None }),
+    export: None,
+};
+
+static THREEMF_TAGGED: FormatSpec = FormatSpec {
+    id: "3mf-tagged",
+    label: "3MF with face tags",
+    extensions: &["3mf"],
+    role: Role::Artifact,
+    writes: &[&threemf::TAGGED_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: Some("3mf-tagged"), options: &[], scope: ExportScope::Bodies, lossless: false }),
+};
+
+/// Writing is GLB only (one file); the glTF row reads both, comes first, and stays the row a
+/// `.glb` path finds first.
+static GLB: FormatSpec = FormatSpec {
+    id: "glb",
+    label: "GLB (glTF binary)",
+    extensions: &["glb"],
+    role: Role::Artifact,
+    writes: &[&GLB_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: None, options: &[], scope: ExportScope::Bodies, lossless: false }),
+};
+
+static URDF: FormatSpec = FormatSpec {
+    id: "urdf",
+    label: "URDF robot",
+    extensions: &["urdf"],
+    role: Role::Artifact,
+    writes: &[&URDF_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: None, options: URDF_OPTIONS, scope: ExportScope::Design, lossless: false }),
+};
+
+static SDF: FormatSpec = FormatSpec {
+    id: "sdf",
+    label: "Gazebo model (SDF)",
+    extensions: &["sdf"],
+    role: Role::Artifact,
+    writes: &[&SDF_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: None, options: SDF_OPTIONS, scope: ExportScope::Design, lossless: false }),
+};
+
+static MJCF: FormatSpec = FormatSpec {
+    id: "mjcf",
+    label: "MuJoCo model (MJCF)",
+    extensions: &["xml"],
+    role: Role::Artifact,
+    writes: &[&MJCF_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: Some("mjcf"), options: &[], scope: ExportScope::Design, lossless: false }),
+};
+
+static DESIGN_JSON: FormatSpec = FormatSpec {
+    id: "design-json",
+    label: "Design as JSON",
+    extensions: &["json"],
+    role: Role::Design,
+    writes: &[&DESIGN_KIND],
+    import: None,
+    export: Some(ExportSpec { command: "file.export", format: Some("json"), options: &[], scope: ExportScope::Design, lossless: true }),
+};
+
+static DXF_SKETCH: FormatSpec = FormatSpec {
+    id: "dxf-sketch",
+    label: "DXF drawing",
+    extensions: &["dxf"],
+    role: Role::Artifact,
+    writes: &[],
+    import: Some(ImportSpec { target: ImportTarget::Sketch, options: &[], native_only: false, also_as: &[], also_takes: &[], reader: None }),
+    export: None,
+};
+
+static VIEW_DXF: FormatSpec = FormatSpec {
+    id: "view-dxf",
+    label: "DXF of the current view",
+    extensions: &["dxf"],
+    role: Role::Artifact,
+    writes: &[],
+    import: None,
+    export: Some(ExportSpec { command: "file.export_view_dxf", format: None, options: VIEW_DXF_OPTIONS, scope: ExportScope::View, lossless: false }),
+};
+
+static SVG_SKETCH: FormatSpec = FormatSpec {
+    id: "svg-sketch",
+    label: "SVG drawing",
+    extensions: &["svg"],
+    role: Role::Artifact,
+    writes: &[],
+    import: Some(ImportSpec { target: ImportTarget::Sketch, options: &[], native_only: false, also_as: &[], also_takes: &[], reader: None }),
+    export: None,
+};
+
+/// Every format, designs first, then artifacts roughly as the Export list shows them. The
+/// first row matching an extension wins in [`for_path`], so the design row stays above the
+/// design-JSON row and the sketch DXF row above the view DXF row.
+pub static FORMATS: &[&FormatSpec] = &[
+    &DESIGN,
+    &DRAWING,
+    &step::FORMAT,
+    &iges::FORMAT,
+    &freecad::FORMAT,
+    &rhino::FORMAT,
+    &creo::FORMAT,
+    &KICAD,
+    &stl::FORMAT,
+    &threemf::FORMAT,
+    &THREEMF_TAGGED,
+    &obj::FORMAT,
+    &gltf::FORMAT,
+    &GLB,
+    &usd::FORMAT,
+    &ply::FORMAT,
+    &pcd::FORMAT,
+    &e57::FORMAT,
+    &text_points::XYZ,
+    &text_points::PTS,
+    &text_points::ASC,
+    &URDF,
+    &SDF,
+    &MJCF,
+    &DESIGN_JSON,
+    &DXF_SKETCH,
+    &VIEW_DXF,
+    &SVG_SKETCH,
+];
+
+/// Every row; in this crate's tests, a row a test added too.
+fn rows() -> impl Iterator<Item = &'static FormatSpec> {
+    let rows = FORMATS.iter().copied();
+    #[cfg(test)]
+    let rows = rows.chain(added_format_tests::added());
+    rows
+}
+
+/// The row with this id.
+pub fn find(id: &str) -> Option<&'static FormatSpec> {
+    rows().find(|f| f.id == id)
+}
+
+/// The path's extension, lower case; a Creo version number after it (`part.prt.3`) is not it.
+fn ext_of(path: &str) -> Option<String> {
+    crate::cad_extension(path)
+>>>>>>> nguyenhien
 }
 
 /// The first row matching the path's extension, any case.
 pub fn for_path(path: &str) -> Option<&'static FormatSpec> {
     let ext = ext_of(path)?;
+<<<<<<< HEAD
     FORMATS.iter().find(|f| f.extensions.contains(&ext.as_str()))
+=======
+    rows().find(|f| f.extensions.contains(&ext.as_str()))
+>>>>>>> nguyenhien
 }
 
 /// The first importing row matching the path's extension, any case.
 pub fn import_for_path(path: &str) -> Option<&'static FormatSpec> {
     let ext = ext_of(path)?;
+<<<<<<< HEAD
     FORMATS.iter().find(|f| f.import.is_some() && f.extensions.contains(&ext.as_str()))
+=======
+    rows().find(|f| f.import.is_some() && f.extensions.contains(&ext.as_str()))
+}
+
+/// What `path` becomes when it is opened, by its extension.
+pub fn target_of(path: &str) -> Option<ImportTarget> {
+    import_for_path(path)?.import.as_ref().map(|i| i.target)
+}
+
+/// Whether the file named `path` can be read as `target`.
+pub fn reads_as(path: &str, target: ImportTarget) -> bool {
+    import_for_path(path).is_some_and(|f| f.reads_as(target))
+}
+
+/// Whether importing the file named `path` takes the parameter `param`.
+pub fn takes(path: &str, param: &str) -> bool {
+    import_for_path(path).is_some_and(|f| f.takes(param))
+}
+
+/// The unit a file named `path` is in when the caller names none, and its millimetres.
+pub fn default_unit(path: &str) -> (&'static str, f64) {
+    import_for_path(path).and_then(|f| f.import.as_ref()).and_then(|i| i.reader).map_or(("mm", 1.0), FormatReader::unit)
+>>>>>>> nguyenhien
 }
 
 /// The importing rows, without the cadmpeg ones when `native` is false.
 pub fn importable(native: bool) -> impl Iterator<Item = &'static FormatSpec> {
+<<<<<<< HEAD
     FORMATS.iter().filter(move |f| f.import.as_ref().is_some_and(|i| native || !i.native_only))
+=======
+    rows().filter(move |f| f.import.as_ref().is_some_and(|i| native || !i.native_only))
+>>>>>>> nguyenhien
 }
 
 /// The exporting rows.
 pub fn exportable() -> impl Iterator<Item = &'static FormatSpec> {
+<<<<<<< HEAD
     FORMATS.iter().filter(|f| f.export.is_some())
+=======
+    rows().filter(|f| f.export.is_some())
+>>>>>>> nguyenhien
 }
 
 /// Every extension `doc.open` reads (designs, CAD files, boards, meshes, scans and sketch
@@ -595,6 +915,10 @@ pub fn import_filters(native: bool) -> Vec<(&'static str, Vec<&'static str>)> {
         match import.target {
             ImportTarget::Design => add("SolidCraft design (container or JSON)", f.extensions),
             ImportTarget::Drawing => add(f.label, f.extensions),
+<<<<<<< HEAD
+=======
+            ImportTarget::Brep if f.id == "creo" => add(f.label, f.extensions),
+>>>>>>> nguyenhien
             ImportTarget::Brep if import.native_only => add("FreeCAD and Rhino", f.extensions),
             ImportTarget::Brep => add(f.label, f.extensions),
             ImportTarget::Kicad => add(f.label, f.extensions),
@@ -655,6 +979,14 @@ pub fn plugin_open_filters() -> Vec<(String, Vec<String>)> {
 }
 
 #[cfg(test)]
+<<<<<<< HEAD
+=======
+mod added_format_tests;
+#[cfg(test)]
+mod lists_tests;
+
+#[cfg(test)]
+>>>>>>> nguyenhien
 mod tests {
     use super::*;
 
@@ -761,6 +1093,15 @@ mod tests {
         assert_eq!(writes("3dm"), vec!["3dm"]);
         assert_eq!(for_path("a.3DM").map(|f| f.id), Some("3dm"));
         assert!(writes("fcstd").is_empty(), "cadmpeg cannot write a new FreeCAD file yet");
+<<<<<<< HEAD
+=======
+        // Creo: a part or an assembly, each version a file of its own; read, never written.
+        for path in ["a.prt", "a.ASM", "a.prt.3", "a.asm.12"] {
+            assert_eq!(import_for_path(path).map(|f| f.id), Some("creo"), "{path}");
+        }
+        assert!(writes("prt").is_empty() && writes("asm").is_empty());
+        assert!(for_path("a.3").is_none() && for_path("a.step.2").is_none());
+>>>>>>> nguyenhien
         assert!(for_path("a.png").is_none());
         assert!(for_path("nodot").is_none());
     }
@@ -819,11 +1160,19 @@ mod tests {
         assert_eq!(find("STEP"), vec!["step", "stp"]);
         assert_eq!(find("IGES"), vec!["igs", "iges"]);
         assert_eq!(find("FreeCAD and Rhino"), vec!["fcstd", "3dm"]);
+<<<<<<< HEAD
+=======
+        assert_eq!(find("Creo"), vec!["prt", "asm"]);
+>>>>>>> nguyenhien
         assert_eq!(find("Mesh (3MF, STL, OBJ, glTF)"), vec!["stl", "3mf", "obj", "glb", "gltf"]);
         assert_eq!(find("OpenUSD"), vec!["usd", "usda", "usdc", "usdz"]);
         assert_eq!(find("Point cloud (PLY, PCD, E57, XYZ, PTS, ASC)"), vec!["ply", "pcd", "e57", "xyz", "pts", "asc"]);
         assert_eq!(find("Sketch drawings (DXF, SVG)"), vec!["dxf", "svg"]);
+<<<<<<< HEAD
         assert!(import_filters(false).iter().all(|(l, _)| *l != "FreeCAD and Rhino"));
+=======
+        assert!(import_filters(false).iter().all(|(l, _)| *l != "FreeCAD and Rhino" && *l != "Creo"));
+>>>>>>> nguyenhien
     }
 
     /// `doc.open` opens a DXF or SVG drawing as a sketch (#4635), so the Open lists offer them

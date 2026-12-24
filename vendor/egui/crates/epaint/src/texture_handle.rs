@@ -87,6 +87,7 @@ impl TextureHandle {
     }
 
     /// width x height
+<<<<<<< HEAD
     pub fn size(&self) -> [usize; 2] {
         self.tex_mngr
             .read()
@@ -100,6 +101,31 @@ impl TextureHandle {
         crate::Vec2::new(w as f32, h as f32)
     }
 
+=======
+    pub fn resolution(&self) -> [usize; 2] {
+        self.tex_mngr
+            .read()
+            .meta(self.id)
+            .map_or([0, 0], |tex| tex.resolution)
+    }
+
+    #[deprecated = "Renamed 'resolution'"]
+    pub fn size(&self) -> [usize; 2] {
+        self.resolution()
+    }
+
+    /// width x height
+    pub fn resolution_vec2(&self) -> crate::Vec2 {
+        let [w, h] = self.resolution();
+        crate::Vec2::new(w as f32, h as f32)
+    }
+
+    #[deprecated = "Renamed 'resolution_vec2'"]
+    pub fn size_vec2(&self) -> crate::Vec2 {
+        self.resolution_vec2()
+    }
+
+>>>>>>> nguyenhien
     /// `width x height x bytes_per_pixel`
     pub fn byte_size(&self) -> usize {
         self.tex_mngr
@@ -110,7 +136,11 @@ impl TextureHandle {
 
     /// width / height
     pub fn aspect_ratio(&self) -> f32 {
+<<<<<<< HEAD
         let [w, h] = self.size();
+=======
+        let [w, h] = self.resolution();
+>>>>>>> nguyenhien
         w as f32 / h.at_least(1) as f32
     }
 

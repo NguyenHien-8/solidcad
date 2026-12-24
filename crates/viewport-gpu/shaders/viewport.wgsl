@@ -179,12 +179,15 @@ fn turn_of(i: u32) -> Turn {
     return Turn(textureLoad(pbr_materials, at + vec2<u32>(0u, 2u), 0), textureLoad(pbr_materials, at + vec2<u32>(0u, 3u), 0).xyz);
 }
 
+<<<<<<< HEAD
 /// Whether palette entry `i` holds a strip's pattern in place of a finish (`Material::strip`).
 fn has_strip(i: u32) -> bool {
     let at = material_at(i);
     return at.y + 3u < textureDimensions(pbr_materials).y && textureLoad(pbr_materials, at, 0).w < -0.5;
 }
 
+=======
+>>>>>>> nguyenhien
 /// A palette entry's colour bytes as byte/255 (the old Unorm8x4 conversion, bit for bit).
 fn unpack_color(v: u32) -> vec4<f32> {
     return vec4<f32>(f32(v & 255u), f32((v >> 8u) & 255u), f32((v >> 16u) & 255u), f32((v >> 24u) & 255u)) / 255.0;
@@ -220,6 +223,7 @@ struct TOut {
     // sphere about it; 0 for every vertex shader that gives none), and its direction.
     @location(6) @interpolate(flat) turn_at: vec4<f32>,
     @location(7) @interpolate(flat) turn_along: vec3<f32>,
+<<<<<<< HEAD
     // Where the vertex lies on a long face with a texture along it: along the face (mm) and
     // across it (-1..1), then the texture's gloss (`textured`).
     @location(8) strip: vec3<f32>,
@@ -230,15 +234,24 @@ struct TOut {
 /// A built triangle's vertex: its value word is an f32's bits, or all ones for none
 /// (`NO_VALUE`). In a palette entry with a strip's pattern the word is the vertex's place on its
 /// face (`strip_value` in view.rs).
+=======
+};
+
+/// A built triangle's vertex: its value word is an f32's bits, or all ones for none
+/// (`NO_VALUE`).
+>>>>>>> nguyenhien
 @vertex
 fn vs_tri(@location(0) local: vec3<f32>, @location(1) n: vec3<f32>, @location(2) c: u32, @location(3) value: u32) -> TOut {
     var o = tri_vertex(local, n, c);
     let none = value == 0xffffffffu;
+<<<<<<< HEAD
     if (!none && has_strip(c)) {
         o.strip = vec3<f32>(f32(value >> 11u) / 64.0, f32(value & 2047u) / 1023.0 - 1.0, 0.0);
         o.look = c + 1u;
         return o;
     }
+=======
+>>>>>>> nguyenhien
     o.v = select(bitcast<f32>(value), 0.0, none);
     o.hv = select(1u, 0u, none);
     return o;
@@ -408,9 +421,14 @@ fn oit(c: vec4<f32>, z: f32) -> Oit {
 
 @fragment
 fn fs_oit(i: TOut) -> Oit {
+<<<<<<< HEAD
     let t = textured(i, true);
     if (clipped(i.wp)) { discard; }
     return oit(shade(t), i.pos.z);
+=======
+    if (clipped(i.wp)) { discard; }
+    return oit(shade(i), i.pos.z);
+>>>>>>> nguyenhien
 }
 
 @fragment
@@ -602,9 +620,14 @@ fn solid(i: TOut, front: bool) -> vec4<f32> {
     let k = curvature(i);
     let ndv = dot(normalize(i.n), normalize(u.back.xyz));
     let fw = fwidth(ndv);
+<<<<<<< HEAD
     let t = textured(i, front);
     if (clipped(i.wp)) { discard; }
     return solid_shaded(t, front, k, ndv, fw);
+=======
+    if (clipped(i.wp)) { discard; }
+    return solid_shaded(i, front, k, ndv, fw);
+>>>>>>> nguyenhien
 }
 
 /// `solid` while no section is shown, so with nothing to cut away: no `discard` in it. A GPU
@@ -615,6 +638,7 @@ fn solid_whole(i: TOut, front: bool) -> vec4<f32> {
     let k = curvature(i);
     let ndv = dot(normalize(i.n), normalize(u.back.xyz));
     let fw = fwidth(ndv);
+<<<<<<< HEAD
     return solid_shaded(textured(i, front), front, k, ndv, fw);
 }
 
@@ -896,6 +920,9 @@ fn textured(i: TOut, front: bool) -> TOut {
 fn strip_colour(v: f32) -> vec3<f32> {
     let c = u32(v + 0.5);
     return vec3<f32>(f32((c >> 16u) & 255u), f32((c >> 8u) & 255u), f32(c & 255u)) / 255.0;
+=======
+    return solid_shaded(i, front, k, ndv, fw);
+>>>>>>> nguyenhien
 }
 
 /// `solid` past its cut: `k`, `ndv` and `fw` its derivatives, taken before.
@@ -1259,9 +1286,14 @@ fn clip_hatch(i: TOut, base: vec3<f32>, contrast: vec3<f32>, dir: f32) -> vec3<f
 
 @fragment
 fn fs_tri(i: TOut) -> @location(0) vec4<f32> {
+<<<<<<< HEAD
     let t = textured(i, true);
     if (clipped(i.wp)) { discard; }
     return shade(t);
+=======
+    if (clipped(i.wp)) { discard; }
+    return shade(i);
+>>>>>>> nguyenhien
 }
 
 fn hover_color(i: TOut) -> vec4<f32> {
@@ -1273,8 +1305,12 @@ fn hover_color(i: TOut) -> vec4<f32> {
 /// A hovered body or face, lit over the model in a lifted colour.
 @fragment
 fn fs_hl_hover(i: TOut) -> @location(0) vec4<f32> {
+<<<<<<< HEAD
     let t = textured(i, true);
     return hover_color(t);
+=======
+    return hover_color(i);
+>>>>>>> nguyenhien
 }
 
 @fragment
@@ -1286,11 +1322,17 @@ fn fs_hl_hover_flat(i: FOut, @builtin(front_facing) front: bool) -> @location(0)
 /// A whole selected body, lit over the model from its own plan triangles in the selection colour.
 @fragment
 fn fs_hl_selected(i: TOut) -> @location(0) vec4<f32> {
+<<<<<<< HEAD
     let t = textured(i, true);
     if (clipped(i.wp)) { discard; }
     // The selection colour stays flat and plain, so it reads the same on every finish; only a
     // strip's relief shows in it.
     return lit_color(t, 1.0, vec4<f32>(u.sel.rgb, i.c.a), false);
+=======
+    if (clipped(i.wp)) { discard; }
+    // The selection colour stays flat and plain, so it reads the same on every finish.
+    return lit_color(i, 1.0, vec4<f32>(u.sel.rgb, i.c.a), false);
+>>>>>>> nguyenhien
 }
 
 /// Reference planes: shaded like `fs_tri`, but never cut by the section plane.
@@ -1654,9 +1696,13 @@ fn lit_color(i: TOut, visibility: f32, base: vec4<f32>, finish: bool) -> vec4<f3
     let diff = max(dot(n, key), 0.0);
     let fill = max(dot(n, v), 0.0);
     let h = normalize(key + v);
+<<<<<<< HEAD
     // a textured face's own gloss (`textured`), 0.35 being a plain face's
     let gloss = select(0.25, 0.25 * i.strip.z / 0.35, i.look != 0u);
     let spec = pow(max(dot(n, h), 0.0), 40.0) * gloss;
+=======
+    let spec = pow(max(dot(n, h), 0.0), 40.0) * 0.25;
+>>>>>>> nguyenhien
     if (u32(u.sky.w) & 1u) != 0u {
         return out_color(vec4<f32>(min(sky_lit(base.rgb, n, diff, fill, visibility) + vec3<f32>(spec), vec3<f32>(1.0)), base.a));
     }
@@ -1824,6 +1870,7 @@ struct IOut {
 @group(1) @binding(1) var img_s: sampler;
 
 @vertex
+<<<<<<< HEAD
 fn vs_img(@location(0) p: vec3<f32>, @location(1) uv: vec2<f32>, @location(2) a: f32) -> IOut {
     var o: IOut;
     // On a face it shows over it: the face is pushed back (`FACE_BIAS`).
@@ -1831,6 +1878,17 @@ fn vs_img(@location(0) p: vec3<f32>, @location(1) uv: vec2<f32>, @location(2) a:
     o.uv = uv;
     o.a = a;
     o.wp = p;
+=======
+fn vs_img(@location(0) p: vec3<f32>, @location(1) uv: vec2<f32>, @location(2) a: f32, @location(3) s: u32) -> IOut {
+    var o: IOut;
+    // On a face it shows over it: the face is pushed back (`FACE_BIAS`). Moved with its body and
+    // placed like its scene, as the face is (`placed_by`).
+    let w = placed_by(placement_motion(s, vec2<u32>(0u)), p);
+    o.pos = u.vp * vec4<f32>(w, 1.0);
+    o.uv = uv;
+    o.a = a;
+    o.wp = w;
+>>>>>>> nguyenhien
     return o;
 }
 

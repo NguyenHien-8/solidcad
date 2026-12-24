@@ -114,7 +114,11 @@ impl PreviewTextures {
 
 /// `image` no wider than `width`, each pixel the average of those it covers.
 fn shrink(image: &ColorImage, width: usize) -> ColorImage {
+<<<<<<< HEAD
     let [from_w, from_h] = image.size;
+=======
+    let [from_w, from_h] = image.resolution();
+>>>>>>> nguyenhien
     if from_w <= width || from_w == 0 || from_h == 0 {
         return image.clone();
     }
@@ -127,7 +131,11 @@ fn shrink(image: &ColorImage, width: usize) -> ColorImage {
             let (mut sum, mut count) = ([0u32; 4], 0u32);
             for sy in rows.clone() {
                 for sx in columns.clone() {
+<<<<<<< HEAD
                     if let Some(p) = image.pixels.get(sy * from_w + sx) {
+=======
+                    if let Some(p) = image.pixels().get(sy * from_w + sx) {
+>>>>>>> nguyenhien
                         for (total, value) in sum.iter_mut().zip(p.to_array()) {
                             *total += u32::from(value);
                         }

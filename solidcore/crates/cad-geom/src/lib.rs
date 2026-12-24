@@ -15,30 +15,65 @@ pub mod aabb2;
 pub mod affine;
 pub mod annotation;
 pub mod arc_fit;
+<<<<<<< HEAD
 pub mod bezier;
 pub mod blend_groups;
 pub mod box2;
+=======
+pub mod arc_plane;
+pub mod axis_geom;
+pub mod bend_side;
+pub mod bezier;
+pub mod blend_groups;
+pub mod box2;
+pub mod buffer;
+pub mod cage_profile;
+>>>>>>> nguyenhien
 pub mod cage_symmetry;
 pub mod carried;
 pub mod chain;
 pub mod chord_step;
 pub mod circle_points;
 pub mod constraint;
+<<<<<<< HEAD
 pub mod cylinder;
 pub mod det;
 pub mod dimension;
+=======
+pub mod cover;
+pub mod cylinder;
+pub mod det;
+pub mod dimension;
+pub mod dimension_snap;
+>>>>>>> nguyenhien
 pub mod drawing_break;
 pub mod eigen;
 pub mod ellipse_distance;
 pub mod emboss_patch;
 pub mod endpoint_incidence;
 pub mod exact;
+<<<<<<< HEAD
 pub mod extrude;
+=======
+pub mod expected_measure;
+pub mod extrude;
+pub mod facing;
+pub mod flat_loop;
+>>>>>>> nguyenhien
 pub mod forms;
 pub mod frame;
 pub mod hash;
 pub mod helix;
+<<<<<<< HEAD
 pub mod interval;
+=======
+pub mod helix_hatch;
+pub mod helix_mesh;
+pub mod in_line;
+pub mod interval;
+pub mod junction;
+pub mod label_place;
+>>>>>>> nguyenhien
 pub mod lean_geom;
 pub mod loop_close;
 pub mod loop_corner;
@@ -46,7 +81,14 @@ pub mod loop_flatten;
 pub mod loop_lines;
 pub mod mass;
 pub mod mesh_qualification;
+<<<<<<< HEAD
 pub mod numbered;
+=======
+pub mod mesh_radius;
+pub mod narrow_bump;
+pub mod numbered;
+pub mod offset_ends;
+>>>>>>> nguyenhien
 pub mod path;
 pub mod placed_copy;
 pub mod placement3;
@@ -57,6 +99,10 @@ pub mod plate_samples;
 pub mod polyline;
 pub mod profile;
 pub mod random_shapes;
+<<<<<<< HEAD
+=======
+pub mod raster;
+>>>>>>> nguyenhien
 pub mod ray_frame;
 pub mod retained_triangle;
 pub mod ribbon;
@@ -69,6 +115,10 @@ pub mod simple_region;
 pub mod simplify;
 pub mod sketch;
 pub mod space_section;
+<<<<<<< HEAD
+=======
+pub mod split_curve;
+>>>>>>> nguyenhien
 pub mod strip;
 pub mod surf;
 pub mod symmetry;

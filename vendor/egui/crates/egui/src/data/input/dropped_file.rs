@@ -2,7 +2,11 @@ use alloc::sync::Arc;
 use std::path::Path;
 
 #[cfg(target_arch = "wasm32")]
+<<<<<<< HEAD
 use core::{future::Future, pin::Pin};
+=======
+use core::pin::Pin;
+>>>>>>> nguyenhien
 
 /// A file dropped into egui.
 ///

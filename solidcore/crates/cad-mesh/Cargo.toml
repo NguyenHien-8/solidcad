@@ -13,7 +13,11 @@ categories = ["data-structures", "graphics"]
 # neutral values and serde only.
 [dependencies]
 cad-values = { version = "0.1.0", path = "../cad-values" }
+<<<<<<< HEAD
 serde = { version = "1", features = ["derive"] }
+=======
+serde = { workspace = true, features = ["derive"] }
+>>>>>>> nguyenhien
 
 [lints]
 workspace = true

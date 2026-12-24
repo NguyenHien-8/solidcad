@@ -334,7 +334,11 @@ impl SurfPtGlobalSolver<'_> {
         // Next try: Iter every ControlPoint and find the one closest to the target
         let rational = bspl.is_rational();
         let (num_u, num_v, cpts) = bspl
+<<<<<<< HEAD
             .control_points()
+=======
+            .control_rows()
+>>>>>>> nguyenhien
             .map_err(|e| chained(OP_POLY, SurfaceFailure::NoControlPoints, e))?;
 
         let mut tied: Option<(usize, usize)> = None;
@@ -346,7 +350,11 @@ impl SurfPtGlobalSolver<'_> {
 
         for ii in 0..num_u {
             for jj in 0..num_v {
+<<<<<<< HEAD
                 let this_pt = control_point(&cpts, num_v, ii, jj, rational)?;
+=======
+                let this_pt = control_point(&cpts, ii, jj, rational)?;
+>>>>>>> nguyenhien
 
                 // the best dThisDist has the smallest signed value
                 let this_dist = if op == SolverOperation::Maximize {

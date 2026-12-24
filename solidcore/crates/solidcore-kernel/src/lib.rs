@@ -57,7 +57,10 @@ pub mod intersect;
 pub mod mass;
 pub mod nurbs;
 pub mod offset;
+<<<<<<< HEAD
 pub mod open_direction;
+=======
+>>>>>>> nguyenhien
 pub mod primitive;
 pub mod prism;
 pub mod profile;

@@ -188,6 +188,10 @@ struct ViewState {
     preset: &'static str,
     axes: bool,
     scale_bar: bool,
+<<<<<<< HEAD
+=======
+    quick_measure: bool,
+>>>>>>> nguyenhien
     browser: bool,
     timeline: bool,
     tool_cursor: bool,
@@ -241,6 +245,10 @@ impl ViewState {
             preset: crate::prefs::graphics_preset(prefs),
             axes: prefs.origin_axes_across_view,
             scale_bar: prefs.scale_bar,
+<<<<<<< HEAD
+=======
+            quick_measure: prefs.quick_measure,
+>>>>>>> nguyenhien
             browser: crate::browser::panel_open(app),
             timeline: crate::timeline::panel_open(app),
             tool_cursor: app.ui.tool_cursor,
@@ -261,6 +269,11 @@ struct CachedBar {
     language: String,
     profile: String,
     bindings: BTreeMap<String, Vec<String>>,
+<<<<<<< HEAD
+=======
+    /// Where the view is and the shortcut preferences the shown keys depend on (#35620).
+    keys: crate::keymap::KeyContext,
+>>>>>>> nguyenhien
     description: Arc<Described>,
 }
 
@@ -407,6 +420,10 @@ impl Module<SolveApp> for ViewNavigation {
             && bar.language == prefs.language
             && bar.profile == prefs.keyboard_profile
             && bar.bindings == app.keymap.custom
+<<<<<<< HEAD
+=======
+            && bar.keys == crate::keymap::KeyContext::read(app)
+>>>>>>> nguyenhien
         {
             return bar.description.clone();
         }
@@ -417,6 +434,10 @@ impl Module<SolveApp> for ViewNavigation {
             language: prefs.language.clone(),
             profile: prefs.keyboard_profile.clone(),
             bindings: app.keymap.custom.clone(),
+<<<<<<< HEAD
+=======
+            keys: crate::keymap::KeyContext::read(app),
+>>>>>>> nguyenhien
             description: description.clone(),
         });
         description

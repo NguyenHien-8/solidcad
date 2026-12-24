@@ -142,7 +142,11 @@ Contents:
 - **Every operation already runs on the record and comes back as one.** A `Body` *is* its
   schema 4 record (`solidcore_record::brep::Brep`, in canonical order). The solidcore forms
   (`Body::smlib`, `Body::ops`) are caches built from that record on first use.
+<<<<<<< HEAD
 - **The adapter pattern already exists.** `crates/kernel/src/offset_backend.rs` and
+=======
+- **The adapter pattern already exists.** `crates/kernel-solidcore/src/offset_backend.rs` and
+>>>>>>> nguyenhien
   `smlib_boolean.rs` already do what an adapter must do:
   1. send the record in, tagging each face and edge with its record index;
   2. run the operation;
@@ -723,6 +727,10 @@ the way, and keeps the pcurves the kernel holds instead of fitting them again.
   STEP against 0.13 s exact; M30 × 1.5 over 64 turns (453 faces) 1.34 s against 0.59 s. What is
   left is fitting the pcurves of helices on the core's cylinder, which has no closed form on the
   cylinder's NURBS form, on either path.
+<<<<<<< HEAD
+=======
+- The OCCT adapter still crosses by STEP; moving it onto exact bodies is its own change.
+>>>>>>> nguyenhien
 
 ### What each backend loses
 

@@ -214,6 +214,11 @@ struct CachedTab {
     profile: String,
     variants: crate::sketch_families::Choices,
     bindings: BTreeMap<String, Vec<String>>,
+<<<<<<< HEAD
+=======
+    /// Where the view is and the shortcut preferences the shown keys depend on (#35620).
+    keys: crate::keymap::KeyContext,
+>>>>>>> nguyenhien
     customization: toolbar_custom::ToolbarCustom,
     commands: Commands,
     description: Arc<Described>,
@@ -226,6 +231,10 @@ impl CachedTab {
             && self.profile == app.preferences.keyboard_profile
             && self.variants == app.preferences.sketch_variants
             && self.bindings == app.keymap.custom
+<<<<<<< HEAD
+=======
+            && self.keys == crate::keymap::KeyContext::read(app)
+>>>>>>> nguyenhien
             && self.customization.panels == app.toolbar_custom.panels
             && self.customization.small == app.toolbar_custom.small
             && self.customization.menus == app.toolbar_custom.menus
@@ -551,6 +560,10 @@ impl Module<SolveApp> for CommandCatalog {
             profile: app.preferences.keyboard_profile.clone(),
             variants: app.preferences.sketch_variants.clone(),
             bindings: app.keymap.custom.clone(),
+<<<<<<< HEAD
+=======
+            keys: crate::keymap::KeyContext::read(app),
+>>>>>>> nguyenhien
             customization: app.toolbar_custom.clone(),
         });
         description
@@ -683,6 +696,26 @@ mod tests {
         assert!(find(&next_ribbon(&mut h).root, "catalog/render/jobs/render.start").is_some());
     }
 
+<<<<<<< HEAD
+=======
+    /// #35620: the keys the ribbon shows depend on where the view is and on Keep model keys out of
+    /// sketches, so the cached tab is rebuilt when either changes, as it is for a rebinding.
+    #[test]
+    fn ribbon_keys_follow_the_open_sketch_and_the_keep_model_keys_preference() {
+        let mut h = Harness::new();
+        h.app.home.open = false;
+        let id = "catalog/model/create/solid.extrude";
+        assert_eq!(action(&next_ribbon(&mut h), id).shortcut.as_deref(), Some("E"));
+        h.app.run("sketch.create", serde_json::json!({"plane":"XY"})).unwrap();
+        h.app.ui.tab = "MODEL".into();
+        assert_eq!(action(&next_ribbon(&mut h), id).shortcut.as_deref(), Some("E"), "E still extrudes from a sketch");
+        h.app.preferences.sketch_keys_only = true;
+        assert_eq!(action(&next_ribbon(&mut h), id).shortcut, None, "the preference keeps E out of the sketch");
+        h.app.preferences.sketch_keys_only = false;
+        assert_eq!(action(&next_ribbon(&mut h), id).shortcut.as_deref(), Some("E"));
+    }
+
+>>>>>>> nguyenhien
     #[test]
     fn ribbon_snapshot_shows_and_drops_a_search_reveal_on_the_next_frame() {
         let mut h = Harness::new();

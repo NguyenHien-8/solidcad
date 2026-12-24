@@ -103,7 +103,13 @@ pub static COMMANDS: &[CommandSpec] = &[
              (each_feature, the default; a body it refuses still fails its feature, with the check's reason), or never (off, \
              experimental). Results already there stand until their features are computed again (timeline.compute_all). \
              The app's preference of the same name sets it. prove?: bool (default false: check the bodies now, proving the faces \
+<<<<<<< HEAD
              built with Certify Geometry off first). Returns {mode, previous, proved?: {bodies, proved, checked, unchecked, not_proved}}",
+=======
+             built with Certify Geometry off first, and finding bodies two of whose faces cross: an edge that runs through the \
+             inside of a face). Returns {mode, previous, proved?: {bodies, proved, checked, unchecked, not_proved}, crossings?: \
+             [{body, edge, face, at}]}",
+>>>>>>> nguyenhien
         ),
     CommandSpec::new("diagnostics.crash_test", "Crash Test", crate::checked!("diagnostics.crash_test", crash_test))
         .any_part()
@@ -202,12 +208,21 @@ fn validation(s: &mut Session, p: &Value) -> Result<Value> {
     if let Some(mode) = mode {
         s.set_validation(mode);
     }
+<<<<<<< HEAD
     let proved = match p.get("prove") {
         None | Some(Value::Null | Value::Bool(false)) => None,
         Some(Value::Bool(true)) => Some(prove_bodies(s, cmd)?),
         Some(_) => return Err(bad(cmd, "`prove` must be true or false")),
     };
     let out = crate::schema::diagnostics::ValidationReply { mode: s.validation().into(), previous: previous.into(), proved };
+=======
+    let (proved, crossings) = match p.get("prove") {
+        None | Some(Value::Null | Value::Bool(false)) => (None, None),
+        Some(Value::Bool(true)) => (Some(prove_bodies(s, cmd)?), Some(crossing_bodies(s, cmd)?)),
+        Some(_) => return Err(bad(cmd, "`prove` must be true or false")),
+    };
+    let out = crate::schema::diagnostics::ValidationReply { mode: s.validation().into(), previous: previous.into(), proved, crossings };
+>>>>>>> nguyenhien
     serde_json::to_value(out).map_err(|e| EngineError::Other(format!("{cmd}: {e}")))
 }
 
@@ -233,6 +248,22 @@ fn prove_bodies(s: &Session, cmd: &str) -> Result<crate::schema::diagnostics::Fa
     Ok(out)
 }
 
+<<<<<<< HEAD
+=======
+/// Each body of the design two of whose faces cross ([`solidcraft_kernel::crossing`]: an edge
+/// runs through the inside of a face), with the first such edge found. Asked for here, not after
+/// every feature: it costs a solve for each edge lying against a face it does not bound.
+fn crossing_bodies(s: &Session, cmd: &str) -> Result<Vec<crate::schema::diagnostics::BodyCrossing>> {
+    let mut out = Vec::new();
+    for b in &s.model.state().bodies {
+        if let Some(c) = solidcraft_kernel::crossing(&b.body).map_err(|e| bad(cmd, format!("{}: {e}", b.name)))? {
+            out.push(crate::schema::diagnostics::BodyCrossing { body: b.name.clone(), edge: c.edge, face: c.face, at: c.at });
+        }
+    }
+    Ok(out)
+}
+
+>>>>>>> nguyenhien
 /// Rows `diagnostics.profile` returns at most.
 const MAX_PROFILE_ROWS: u64 = 10_000;
 

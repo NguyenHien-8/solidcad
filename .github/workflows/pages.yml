@@ -36,7 +36,11 @@ env:
 
 jobs:
   build:
+<<<<<<< HEAD
     if: ${{ !github.event.repository.private && vars.CIRNET_RELEASE_PUBLISH == 'true' }}
+=======
+    if: ${{ !github.event.repository.private }}
+>>>>>>> nguyenhien
     outputs:
       web-size: ${{ steps.web-size.outcome }}
     # Blacksmith, as CI: the web app's release build outgrew 60 minutes on GitHub's 4-core runner.
@@ -69,6 +73,13 @@ jobs:
       - name: Build the web app
         working-directory: apps/solidcraft-web
         run: trunk build --release --public-url ./
+<<<<<<< HEAD
+=======
+      - name: Stage the web app licence documents
+        run: |
+          source packaging/env.sh
+          stage_web_docs "$PWD/dist/web"
+>>>>>>> nguyenhien
       - name: Check the web app's wasm sizes (xtask/web-size-budget.toml)
         id: web-size
         # The release build above, as it ships; seconds, no build of its own. Over budget, the run

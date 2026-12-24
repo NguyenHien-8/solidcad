@@ -8,7 +8,11 @@ use std::hash::{Hash, Hasher};
 use solidcore_record::Vec3;
 use solidcraft_geom::Mesh;
 
+<<<<<<< HEAD
 use crate::body::Body;
+=======
+use crate::body::{Body, FaceInfo};
+>>>>>>> nguyenhien
 use crate::{KernelError, Result};
 
 /// Most triangles in one mesh body: kernel-api's, so every build names it.
@@ -93,6 +97,22 @@ impl TriMesh {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The one face that a mesh body reports, measured on its oriented facets.
+pub(crate) fn face_info(points: &[Vec3], triangles: &[[u32; 3]]) -> Result<FaceInfo> {
+    let measures = cad_geom::mass::faceted_area_properties(points, triangles, crate::watch::stopped);
+    let (area, centroid, plane_normal) = measures.ok_or_else(|| {
+        if crate::watch::stopped() {
+            KernelError::Stopped("mesh face measurement cancelled".into())
+        } else {
+            KernelError::Invalid("mesh face area or centroid unavailable".into())
+        }
+    })?;
+    Ok(FaceInfo { index: 0, area, centroid, plane_normal })
+}
+
+>>>>>>> nguyenhien
 #[derive(PartialEq, Eq)]
 struct MeshEdge(u32, u32);
 

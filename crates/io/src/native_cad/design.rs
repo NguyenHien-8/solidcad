@@ -621,6 +621,11 @@ impl Builder {
                 let dir = axis.map(|a| a.1).or_else(|| resolved_vec(p.pointer("/first/direction"), None));
                 let dir = dir.map(|d| rotate(&self.frame, d)).and_then(Vec3::normalized).ok_or_else(|| format!("{name}: no direction"))?;
                 FeatureKind::Pattern {
+<<<<<<< HEAD
+=======
+                    faces: Vec::new(),
+                    faces_body: None,
+>>>>>>> nguyenhien
                     body_name_template: None,
                     body_name_start: None,
                     features,
@@ -686,6 +691,11 @@ impl Builder {
                 let origin = apply(&self.frame, at.ok_or_else(|| format!("{name}: no axis"))?);
                 let axis = along.map(|d| rotate(&self.frame, d)).and_then(Vec3::normalized).ok_or_else(|| format!("{name}: no axis"))?;
                 FeatureKind::Pattern {
+<<<<<<< HEAD
+=======
+                    faces: Vec::new(),
+                    faces_body: None,
+>>>>>>> nguyenhien
                     body_name_template: None,
                     body_name_start: None,
                     features,
@@ -809,6 +819,10 @@ impl Builder {
                     tangent_chain: true,
                     // As a new fillet: keep the edges past a face the round is bigger than.
                     overflow: solidcraft_doc::FilletOverflow::NEW,
+<<<<<<< HEAD
+=======
+                    saved_radii: Vec::new(),
+>>>>>>> nguyenhien
                 }
             } else {
                 let spec = g.get("size").ok_or_else(|| format!("{name}: no size"))?;
@@ -833,6 +847,11 @@ impl Builder {
                     body: Some(body.into()),
                     tangent_chain: true,
                     measure: solidcraft_doc::ChamferMeasure::NEW,
+<<<<<<< HEAD
+=======
+                    corner: solidcraft_doc::ChamferCorner::Mitre,
+                    overflow: solidcraft_doc::FilletOverflow::NEW_CHAMFER,
+>>>>>>> nguyenhien
                 }
             };
             let label = if groups.len() > 1 { format!("{name} {}", i + 1) } else { name.to_string() };

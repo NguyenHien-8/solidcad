@@ -687,7 +687,18 @@ fn keywords(text: &str) -> &'static [&'static str] {
         "anti-aliasing" | "antialiasing" => &["antialiasing", "msaa"],
         "curved surfaces" => &["display quality"],
         "perspective" => &["perspective view"],
+<<<<<<< HEAD
         "quick measurement" => &["quick measurement in the view's corner"],
+=======
+        "quick measurement" => &[
+            "quick measurement in the view's corner",
+            "quickmeasure",
+            "measure on selection",
+            "edge length",
+            "selection measurements",
+            "automatic measurement",
+        ],
+>>>>>>> nguyenhien
         "analysis" => &["show viewport analysis status"],
         "section" => &["show viewport section status"],
         "live details" => &["live viewport details"],

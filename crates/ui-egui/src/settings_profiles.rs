@@ -79,6 +79,10 @@ const PROFILE_KEYS: &[&str] = &[
     "keyboard_profile",
     "language",
     "layout",
+<<<<<<< HEAD
+=======
+    "level_key",
+>>>>>>> nguyenhien
     "line_drag_draws_one",
     "line_hover_tangent_arc",
     "live_panel_drag_preview",
@@ -95,6 +99,10 @@ const PROFILE_KEYS: &[&str] = &[
     "nav_bridge_port",
     "navigation_bar",
     "navigator_fit",
+<<<<<<< HEAD
+=======
+    "navigator_position",
+>>>>>>> nguyenhien
     "navigator_style",
     "navigator_turn_around",
     "orbit_around",
@@ -107,6 +115,10 @@ const PROFILE_KEYS: &[&str] = &[
     "project_options_dialog",
     "quick_measure",
     "radial_context_menu",
+<<<<<<< HEAD
+=======
+    "radial_tools",
+>>>>>>> nguyenhien
     "ribbon_click_ends_tool",
     "ribbon_help",
     "ribbon_icon_grid",

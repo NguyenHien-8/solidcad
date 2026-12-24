@@ -40,6 +40,14 @@ impl EditStart {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// A dry run (`dry_run: true`) works on a copy of the session, so it finishes no open edit.
+pub(crate) fn not_a_dry_run(params: &Value) -> bool {
+    params.get("dry_run").and_then(Value::as_bool) != Some(true)
+}
+
+>>>>>>> nguyenhien
 /// A move that records no history (`capture: false`) is a pending placement, not a new edit.
 pub(crate) fn captures_history(params: &Value) -> bool {
     params.get("capture").and_then(Value::as_bool) != Some(false)
@@ -116,6 +124,10 @@ impl Session {
         if !matches!(command, "sketch.finish" | "sketch.cancel") || (self.active_sketch.is_none() && self.active_sheet_sketch.is_none()) {
             return run(self);
         }
+<<<<<<< HEAD
+=======
+        let finished = (command == "sketch.finish").then_some(self.active_sketch).flatten();
+>>>>>>> nguyenhien
         let previous = (self.open_drawing, self.model_focus);
         let selection = (!self.edit_receiver_is_focused()).then(|| self.selection.clone());
         if let Some(entry) = &self.active_sheet_sketch {
@@ -128,6 +140,14 @@ impl Session {
         (self.open_drawing, self.model_focus) = previous;
         if let Some(selection) = selection {
             self.selection = selection;
+<<<<<<< HEAD
+=======
+            if let Some(sketch) = finished
+                && self.active_sketch.is_none()
+            {
+                crate::cmd::qualify_selected_sketch_points(self, sketch);
+            }
+>>>>>>> nguyenhien
         }
         result
     }
@@ -290,11 +310,23 @@ impl Session {
     }
 
     fn finish_open_edits(&mut self) -> Result<Option<SketchFinishEvent>> {
+<<<<<<< HEAD
+=======
+        let finished = self.active_sketch;
+>>>>>>> nguyenhien
         let selection = ((self.active_sketch.is_some() || self.active_sheet_sketch.is_some()) && !self.edit_receiver_is_focused())
             .then(|| self.selection.clone());
         let result = self.finish_edit_receivers();
         if let Some(selection) = selection {
             self.selection = selection;
+<<<<<<< HEAD
+=======
+            if let Some(sketch) = finished
+                && self.active_sketch.is_none()
+            {
+                crate::cmd::qualify_selected_sketch_points(self, sketch);
+            }
+>>>>>>> nguyenhien
         }
         result
     }

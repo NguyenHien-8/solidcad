@@ -2004,6 +2004,10 @@ impl Surface {
             approx_tol_3d,
             skip_continuity_checks,
             false,
+<<<<<<< HEAD
+=======
+            &[],
+>>>>>>> nguyenhien
         )
     }
 
@@ -2033,6 +2037,51 @@ impl Surface {
             approx_tol_3d,
             skip_continuity_checks,
             true,
+<<<<<<< HEAD
+=======
+            &[],
+        )
+    }
+
+    /// Not upstream (#33282): [`Self::lift_curve_matching_parameterization`] with the
+    /// approximation also broken at `breaks`, parameters of `uv_curve` where its trace may
+    /// turn sharper than its own knots and the surface's say: where an extended UV curve
+    /// leaves its own piece, and runs off the surface onto its extension. A cubic span
+    /// across such a point is only accepted when halving it reaches the shortest span the
+    /// fit tests, a fixed share of the whole curve, and there it may lie far off: an edge's
+    /// curve extended ten of its lengths each way and lifted to a third of its tolerance
+    /// was 1.2e-4 mm off at its own ends, where the trace crossed the surface's side.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::lift_curve`]; `InvalidInput` when a break is not finite.
+    #[allow(clippy::too_many_arguments)]
+    pub fn lift_curve_matching_parameterization_breaking_at(
+        &self,
+        k: &Kernel,
+        uv_domain: &Extent2d,
+        uv_curve: &Curve,
+        interval: &Extent1d,
+        approx_tol_3d: f64,
+        skip_continuity_checks: bool,
+        breaks: &[f64],
+    ) -> Result<LiftedCurve> {
+        if breaks.iter().any(|b| !b.is_finite()) {
+            return Err(SolidError::invalid_input(
+                OP_LIFT,
+                "a break parameter is not finite",
+            ));
+        }
+        self.lift_curve_inner(
+            k,
+            uv_domain,
+            uv_curve,
+            interval,
+            approx_tol_3d,
+            skip_continuity_checks,
+            true,
+            breaks,
+>>>>>>> nguyenhien
         )
     }
 
@@ -2046,6 +2095,10 @@ impl Surface {
         approx_tol_3d: f64,
         skip_continuity_checks: bool,
         match_parameterization: bool,
+<<<<<<< HEAD
+=======
+        extra_breaks: &[f64],
+>>>>>>> nguyenhien
     ) -> Result<LiftedCurve> {
         let mut max_approx_dev = 0.0;
 
@@ -2160,6 +2213,20 @@ impl Surface {
             }
         }
 
+<<<<<<< HEAD
+=======
+        // (not upstream, #33282) the caller's breaks, but none within `EFF_ZERO_SQRT` of a
+        // break already there, all in order
+        if !extra_breaks.is_empty() {
+            for &b in extra_breaks {
+                if !break_params.iter().any(|&x| (x - b).abs() <= EFF_ZERO_SQRT) {
+                    break_params.push(b);
+                }
+            }
+            break_params.sort_by(f64::total_cmp);
+        }
+
+>>>>>>> nguyenhien
         let surface = self.clone_for_evaluation()?;
 
         let mut curves_3d: Vec<Curve> = Vec::new();
@@ -2367,6 +2434,47 @@ mod tests {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// #33282: a break that is not a number is refused, before the iso-line shortcut that
+    /// would never look at it; finite breaks and none lift the line as before.
+    #[test]
+    fn a_lift_broken_at_a_non_finite_parameter_is_refused() {
+        let k = &Kernel::default();
+        let s = bspline_surface(
+            1,
+            1,
+            &[
+                &[Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 4.0, 0.0)],
+                &[Vec3::new(4.0, 0.0, 0.0), Vec3::new(4.0, 4.0, 0.0)],
+            ],
+        );
+        let uv_line = Curve::from(crate::curve::line::Line::from_points(
+            Point3::new(0.25, 0.0, 0.0),
+            Point3::new(0.25, 1.0, 0.0),
+            2,
+        ));
+        let dom = Extent2d::from_points(Point2::new(0.0, 0.0), Point2::new(1.0, 1.0));
+        let ivl = Extent1d::from_min_max(0.0, 1.0);
+        let lift = |breaks: &[f64]| {
+            s.lift_curve_matching_parameterization_breaking_at(
+                k, &dom, &uv_line, &ivl, 1e-6, false, breaks,
+            )
+        };
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                matches!(lift(&[0.5, bad]), Err(SolidError::InvalidInput { .. })),
+                "{bad}"
+            );
+        }
+        for good in [&[][..], &[0.5][..]] {
+            let mid = lift(good).unwrap().curve.evaluate_point(k, 0.5).unwrap();
+            let want = s.evaluate_point(k, Point2::new(0.25, 0.5)).unwrap();
+            assert!(mid.distance(want) <= 1e-12, "{mid:?} vs {want:?}");
+        }
+    }
+
+>>>>>>> nguyenhien
     #[test]
     fn two_perpendicular_planes_meet_on_their_line() {
         let k = &Kernel::default();

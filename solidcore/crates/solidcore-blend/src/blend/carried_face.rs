@@ -77,6 +77,12 @@ pub struct CarriedFace {
     /// face's plane (`1.0` or `-1.0`): against the other face's outward normal, the edge being
     /// concave.
     pub other_side: f64,
+<<<<<<< HEAD
+=======
+    /// The other face's outward unit normal in the plane square to the edge, along `across` and
+    /// along the carried face's normal, where that face is a plane that holds the edge.
+    pub other: Option<[f64; 2]>,
+>>>>>>> nguyenhien
 }
 
 /// Whether `face`'s surface is a plane within `tol`, and then its unit normal (either way).
@@ -235,6 +241,57 @@ pub fn keep_room(fill_min: [f64; 3], fill_max: [f64; 3], size: f64) -> KeepRoom 
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The space behind the other face of a carried-on edge ([`behind_other`]): `outline` in the
+/// frame (`x`, `y`) from the edge's start, extruded along the edge from `along[0]` to `along[1]`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BehindOther {
+    /// The frame's first unit direction: the carried face's `across`.
+    pub x: Vec3,
+    /// The frame's second unit direction: the carried face's normal. `x` × `y` runs along the edge.
+    pub y: Vec3,
+    /// The region's outline, counter-clockwise.
+    pub outline: [[f64; 2]; 4],
+    /// Where the region starts and ends along the edge.
+    pub along: [f64; 2],
+}
+
+/// How far behind the other face's plane [`behind_other`] starts, as a part of `room`: past the
+/// blend's own contact with the face, which lies on that plane.
+const BEHIND: f64 = 1e-5;
+
+/// The space behind a flat other face of an edge of length `length`, as far as `room` from the
+/// edge's line: `other` is that face's outward unit normal along `across` and along the carried
+/// face's normal, `along` × `across` ([`CarriedFace::other`]). A blend of a concave edge between
+/// two planes adds material in front of both. The slab behind one of them can cut a bore through
+/// the other in two, whose end past the slab is then a pocket that the blend may fill: that
+/// material lies here.
+#[must_use]
+pub fn behind_other(
+    along: Vec3,
+    across: Vec3,
+    length: f64,
+    other: [f64; 2],
+    room: f64,
+) -> BehindOther {
+    let [u, w] = other;
+    let at = |back: f64, side: f64| [-back * u - side * w, -back * w + side * u];
+    let near = BEHIND * room;
+    BehindOther {
+        x: across,
+        y: along.cross(across),
+        outline: [
+            at(near, -room),
+            at(near, room),
+            at(near + room, room),
+            at(near + room, -room),
+        ],
+        along: [-room, length + room],
+    }
+}
+
+>>>>>>> nguyenhien
 impl CarriedFace {
     /// The outline of the region past the edge's line on the other face's side of it, out
     /// to `room` from the line ([`past_edge_outline`]).
@@ -347,7 +404,11 @@ pub fn carried_faces(k: &Kernel, b: &mut Brep, e: EdgeId, radius: f64) -> Result
     let reach = 4.0 * (size + radius);
     let mut out = Vec::new();
     let [first, second] = sides;
+<<<<<<< HEAD
     for ((face, normal), (_, other)) in [(first, second), (second, first)] {
+=======
+    for ((face, normal), (other_face, other)) in [(first, second), (second, first)] {
+>>>>>>> nguyenhien
         let across = normal.cross(along);
         let other_side = if other.dot(across) < 0.0 { 1.0 } else { -1.0 };
         if plane_normal(k, b, face, tol)?.is_none() || normal.dot(along).abs() > SQUARE {
@@ -369,6 +430,11 @@ pub fn carried_faces(k: &Kernel, b: &mut Brep, e: EdgeId, radius: f64) -> Result
         let Some(outline) = slab_outline(length, at_start, at_end, need, reach)? else {
             continue;
         };
+<<<<<<< HEAD
+=======
+        let flat =
+            plane_normal(k, b, other_face, tol)?.is_some() && other.dot(along).abs() <= SQUARE;
+>>>>>>> nguyenhien
         out.push(CarriedFace {
             face,
             origin,
@@ -380,6 +446,10 @@ pub fn carried_faces(k: &Kernel, b: &mut Brep, e: EdgeId, radius: f64) -> Result
             depth: [-reach, 0.0],
             reach,
             other_side,
+<<<<<<< HEAD
+=======
+            other: flat.then(|| [other.dot(across), other.dot(normal)]),
+>>>>>>> nguyenhien
         });
     }
     Ok(out)
@@ -415,7 +485,11 @@ const SAME_PLANE: f64 = 1e-9;
 /// two of them. Round a boss's foot the round adds material over that plane only, so keeping
 /// what it adds within the plane's faces loses nothing past the edges. `None` where that does
 /// not apply: fewer than two edges, no common plane, a vertex not at exactly two of the edges,
+<<<<<<< HEAD
 /// or a body without size.
+=======
+/// an edge that is not concave, or a body without size.
+>>>>>>> nguyenhien
 ///
 /// # Errors
 /// [`SolidError::InvalidInput`] for a reach that is not finite and positive; the evaluators'
@@ -496,6 +570,16 @@ pub fn carried_loop(
     if at_vertex.values().any(|&n| n != 2) {
         return Ok(None);
     }
+<<<<<<< HEAD
+=======
+    // Round a convex edge (a pocket's rim) the round takes material off: carried on, the face
+    // would close the pocket, and nothing the round adds is there to keep.
+    for &e in &edges {
+        if !is_concave_edge(k, b, e)? {
+            return Ok(None);
+        }
+    }
+>>>>>>> nguyenhien
     // Every planar face of the body on that plane facing that way, read at one of its vertices.
     let mut faces = Vec::new();
     let vertices = b.vertex_list().to_vec();
@@ -762,6 +846,32 @@ mod tests {
             .unwrap()
     }
 
+<<<<<<< HEAD
+=======
+    /// The space behind the other face of an edge along x with the carried face up (`across` is
+    /// then y): behind a wall that leans back 3 in 5 (normal (0, -4, 3) / 5), it starts a hair
+    /// behind the wall's plane, reaches `room` further back and `room` to either side, runs
+    /// counter-clockwise and spans the edge and `room` past each end.
+    #[test]
+    fn the_space_behind_the_other_face_starts_at_its_plane() {
+        let (x, y) = (Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0));
+        let b = behind_other(x, y, 7.0, [-0.8, 0.6], 10.0);
+        assert_eq!((b.x, b.y), (y, Vec3::new(0.0, 0.0, 1.0)));
+        assert_eq!(b.along, [-10.0, 17.0]);
+        let off: Vec<f64> = b.outline.iter().map(|p| p[1] * 0.6 - p[0] * 0.8).collect();
+        for (off, want) in off.iter().zip([-1e-4, -1e-4, -10.0001, -10.0001]) {
+            assert!((off - want).abs() < 1e-12, "{off} against {want}");
+        }
+        let area: f64 = (0..4)
+            .map(|i| {
+                let (p, q) = (b.outline[i], b.outline[(i + 1) % 4]);
+                (p[0] * q[1] - q[0] * p[1]) / 2.0
+            })
+            .sum();
+        assert!((area - 200.0).abs() < 1e-9, "{area}");
+    }
+
+>>>>>>> nguyenhien
     /// An L of legs 40 and width 20, 10 high: its inner upright edge at (20, 20) is concave,
     /// between the planes y = 20 (facing +y) and x = 20 (facing +x), and ends on the flat top
     /// and bottom. Both faces can be carried on: the slab's frame starts at the edge's start,
@@ -931,6 +1041,33 @@ mod tests {
         ));
     }
 
+<<<<<<< HEAD
+=======
+    /// The rim of the same L's top closes on itself in one plane, as a boss's foot does, but its
+    /// edges are convex: a round there takes material off, so no face is carried on.
+    #[test]
+    fn a_rim_of_convex_edges_is_no_foot() {
+        let mut k = Kernel::default();
+        let l = [
+            (0.0, 0.0),
+            (40.0, 0.0),
+            (40.0, 20.0),
+            (20.0, 20.0),
+            (20.0, 40.0),
+            (0.0, 40.0),
+        ];
+        let mut b = prism(&mut k, &l, 10.0);
+        let rim: Vec<EdgeId> = (0..l.len())
+            .map(|i| {
+                let (p, q) = (l[i], l[(i + 1) % l.len()]);
+                let middle = Point3::new(0.5 * (p.0 + q.0), 0.5 * (p.1 + q.1), 10.0);
+                edge_at(&k, &b, middle)
+            })
+            .collect();
+        assert_eq!(carried_loop(&k, &mut b, &rim, 2.0).unwrap(), None);
+    }
+
+>>>>>>> nguyenhien
     /// A convex edge of the same L has nothing to carry on, and neither has a concave edge
     /// of an L with tapered sides (the edge leans, so its flat top and bottom are not square
     /// to it). A radius that is not finite and positive is refused.

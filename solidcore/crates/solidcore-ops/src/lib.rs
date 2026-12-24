@@ -49,6 +49,10 @@ pub mod cancel;
 pub mod cap;
 pub mod check;
 pub mod cone_gap;
+<<<<<<< HEAD
+=======
+pub mod cone_plug;
+>>>>>>> nguyenhien
 pub mod conic_projection;
 pub mod constraint;
 pub mod contact;
@@ -82,6 +86,10 @@ pub mod faceted_exchange;
 pub mod facing_trough;
 pub mod file;
 pub mod fit_projection;
+<<<<<<< HEAD
+=======
+pub mod flat_cap;
+>>>>>>> nguyenhien
 pub mod foot_blend;
 pub mod footprint;
 pub mod form_cage;
@@ -113,6 +121,10 @@ pub mod mesh_fit;
 pub mod mid_joint;
 pub mod mid_sheet;
 pub mod morph;
+<<<<<<< HEAD
+=======
+pub mod net_sheet;
+>>>>>>> nguyenhien
 pub mod network;
 pub mod offset;
 pub mod offset_wall;
@@ -143,6 +155,10 @@ pub mod record_check;
 pub mod revolve_plane;
 pub mod round_end;
 pub mod ruled_strip;
+<<<<<<< HEAD
+=======
+pub mod seam_ends;
+>>>>>>> nguyenhien
 pub mod section_corners;
 pub mod section_nearest;
 pub mod session;
@@ -209,9 +225,17 @@ pub use blend::fit_step;
 pub use blend::largest_that_fits;
 pub use blend::plane_face_survives;
 pub use blend::rolled_off_other_face;
+<<<<<<< HEAD
 pub use blend::tangent_chain;
 pub use blend::tangent_chain_with;
 pub use blend::with_estimated_sizes;
+=======
+pub use blend::run_on_turns_ordered;
+pub use blend::tangent_chain;
+pub use blend::tangent_chain_with;
+pub use blend::with_estimated_sizes;
+pub use blend::with_voids_kept;
+>>>>>>> nguyenhien
 pub use blend::BandRoom;
 pub use blend::Blend;
 pub use blend::BlendOptions;
@@ -245,15 +269,27 @@ pub use body::backward_sheet_faces;
 pub use body::make_box;
 pub use body::make_cone;
 pub use body::make_cylinder;
+<<<<<<< HEAD
 pub use body::make_sphere;
 pub use body::make_torus;
 pub use body::make_wedge;
+=======
+pub use body::make_point;
+pub use body::make_sphere;
+pub use body::make_torus;
+pub use body::make_wedge;
+pub use body::make_wire;
+>>>>>>> nguyenhien
 pub use body::Body;
 pub use body::Contract;
 pub use body::TurnedOver;
 pub use boolean::BooleanOp;
 pub use check::CheckLevel;
 pub use check::CheckReport;
+<<<<<<< HEAD
+=======
+pub use contact::bodies_touch_along_line;
+>>>>>>> nguyenhien
 pub use contact::flush_contact_points;
 pub use contact::Gap;
 pub use error::Error;
@@ -280,6 +316,10 @@ pub use measure::points_meet;
 pub use measure::unit_direction;
 pub use measure::ClassifiedPoint;
 pub use measure::Distance;
+<<<<<<< HEAD
+=======
+pub use measure::EdgeBox;
+>>>>>>> nguyenhien
 pub use measure::EdgeCurve;
 pub use measure::EdgePoint;
 pub use measure::EdgeRayPoint;

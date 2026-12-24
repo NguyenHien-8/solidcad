@@ -161,10 +161,17 @@ pub struct SelInput {
     /// outward normal and the edge. A joint origin there lies on the face and follows it by name.
     pub from_face: Vec<(Sel, solidcraft_engine::snap::SnapKind, solidcraft_engine::snap::SnapSource)>,
     /// Whether the input offers Tangent Chain, and whether it is on: `None` for no switch. On,
+<<<<<<< HEAD
     /// an edge picked into it brings every edge that continues it smoothly as a curve (a path,
     /// rail or boundary to run along: [`crate::dialogs::Dialog::sync_input_chains`]).
     pub chain: Option<bool>,
     /// While Tangent Chain is on: each pick, with the edges its chain brought in. `None` for a
+=======
+    /// a picked edge or sketch curve brings its smooth continuations (a path,
+    /// rail or boundary to run along: [`crate::dialogs::Dialog::sync_input_chains`]).
+    pub chain: Option<bool>,
+    /// While Tangent Chain is on: each pick, with the items its chain brought in. `None` for a
+>>>>>>> nguyenhien
     /// pick that lies in an earlier pick's chain: its own chain lies in that one too, so it is
     /// walked only when that earlier pick goes ([`crate::dialogs::Dialog::sync_input_chains`]).
     pub(crate) chain_seeds: Vec<(Sel, Option<Vec<Sel>>)>,
@@ -179,6 +186,13 @@ pub struct SelInput {
     /// that control draws it right under itself, not the pick list at the top of the dialog
     /// ([`crate::dialogs::PickSlots`]).
     pub follows_control: bool,
+<<<<<<< HEAD
+=======
+    /// Points are taken as vertices only: a component's origin, which an input with snap points
+    /// otherwise takes as a construction point, is not taken. A plugin's `vertex` field, whose
+    /// plugin receives a vertex or nothing.
+    pub vertices_only: bool,
+>>>>>>> nguyenhien
 }
 
 impl SelInput {
@@ -197,6 +211,10 @@ impl SelInput {
             chain_written: Vec::new(),
             other_sketches: false,
             follows_control: false,
+<<<<<<< HEAD
+=======
+            vertices_only: false,
+>>>>>>> nguyenhien
         }
     }
 
@@ -278,7 +296,13 @@ impl SelInput {
                 Some(Sel::ConstructionPoint { name: name.clone(), feature: *feature })
             }
             Hit::ConstructionPoint { name, feature }
+<<<<<<< HEAD
                 if solidcraft_engine::origins::item(name).is_some_and(|(_, item)| item == "O") && a & (ORIGIN | SNAP_POINTS) != 0 =>
+=======
+                if solidcraft_engine::origins::item(name).is_some_and(|(_, item)| item == "O")
+                    && a & (ORIGIN | SNAP_POINTS) != 0
+                    && !self.vertices_only =>
+>>>>>>> nguyenhien
             {
                 Some(Sel::ConstructionPoint { name: name.clone(), feature: *feature })
             }
@@ -351,6 +375,18 @@ pub(crate) fn is_point(sel: &Sel) -> bool {
     matches!(sel, Sel::Vertex { .. } | Sel::SketchPoint { .. } | Sel::ConstructionPoint { .. })
 }
 
+<<<<<<< HEAD
+=======
+/// Only visible curve geometry belongs in a path. A 3D point and a brush stroke are also
+/// stored as wires. Included curves follow the sketch's Show Projected and link visibility.
+pub(crate) fn path_wire(sk: &solidcraft_engine::sketch::Sketch, w: &solidcraft_engine::sketch::Wire) -> bool {
+    w.pts.len() >= 2
+        && w.ink_diameter.is_none()
+        && (!w.fit.is_empty() || !sk.view.hide_projected)
+        && !w.link.as_deref().and_then(|id| sk.link(id)).is_some_and(|link| link.hidden)
+}
+
+>>>>>>> nguyenhien
 /// A sketch curve as a dialog's pick. A curve of another sketch than the `active` one names its
 /// sketch: curve ids repeat from one sketch to the next (#3726).
 pub(crate) fn curve_pick(id: &str, sketch: u64, active: Option<u64>) -> Sel {

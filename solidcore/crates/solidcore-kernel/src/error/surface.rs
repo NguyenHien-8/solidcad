@@ -904,7 +904,10 @@ impl SurfaceFailure {
             | Self::NodeHasNoSurface
             | Self::NodeNotSurfaceNode
             | Self::OffsetNestedTooDeep
+<<<<<<< HEAD
             | Self::OperationNotTaken
+=======
+>>>>>>> nguyenhien
             | Self::PlanarMaximumDomainInvalid
             | Self::PlanarMaximumDistanceNotFinite
             | Self::ParameterOutsideInterval { .. }
@@ -932,7 +935,13 @@ impl SurfaceFailure {
             | Self::GeneratorNotPlanar
             | Self::IsoCurveKindNotLiftable
             | Self::NoBSplineForm
+<<<<<<< HEAD
             | Self::NotACylinder
+=======
+            | Self::NoPolarConverter
+            | Self::NotACylinder
+            | Self::OperationNotTaken
+>>>>>>> nguyenhien
             | Self::NurbNotAnalytic { .. }
             | Self::PlainVolume
             | Self::PolarConversionImpossible
@@ -976,7 +985,10 @@ impl SurfaceFailure {
             | Self::NoControlPoints
             | Self::NoNonsingularStepoff
             | Self::NoParameterDirection
+<<<<<<< HEAD
             | Self::NoPolarConverter
+=======
+>>>>>>> nguyenhien
             | Self::NoTangentTowardDirection
             | Self::NoVolumeInverse
             | Self::NothingLifted
@@ -1990,7 +2002,11 @@ mod tests {
             (
                 SurfaceFailure::OperationNotTaken,
                 SM_ERR,
+<<<<<<< HEAD
                 ErrorKind::InvalidInput,
+=======
+                ErrorKind::Unsupported,
+>>>>>>> nguyenhien
             ),
             (
                 SurfaceFailure::LineCrossingSingular,
@@ -2056,7 +2072,11 @@ mod tests {
             (
                 SurfaceFailure::NoPolarConverter,
                 SM_ERR_NULL_POINTER,
+<<<<<<< HEAD
                 ErrorKind::Failed,
+=======
+                ErrorKind::Unsupported,
+>>>>>>> nguyenhien
             ),
             (SurfaceFailure::NotACylinder, SM_ERR, ErrorKind::Unsupported),
             (

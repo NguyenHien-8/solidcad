@@ -8,7 +8,10 @@
 use core::num::NonZeroU32;
 use std::sync::Arc;
 
+<<<<<<< HEAD
 use egui_winit::winit;
+=======
+>>>>>>> nguyenhien
 use winit::raw_window_handle::HasWindowHandle as _;
 
 /// The majority of `GlutinWindowContext` is taken from `eframe`

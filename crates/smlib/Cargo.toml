@@ -31,4 +31,8 @@ solidcore-attempts = ["solidcore-ops/attempts"]
 
 [dev-dependencies]
 solidcraft-profile = { workspace = true, features = ["enabled"] }
+<<<<<<< HEAD
 flate2 = "1.1"
+=======
+flate2 = { workspace = true }
+>>>>>>> nguyenhien

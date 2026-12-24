@@ -85,6 +85,13 @@ pub struct ExceededMaxStepsError {
     pub diagnostic_max_steps: u64,
 
     pub repaint_causes: Vec<RepaintCause>,
+<<<<<<< HEAD
+=======
+
+    /// Was the ui still doing multi-pass frames (see [`egui::Context::request_discard`])
+    /// when we reached [`Self::max_steps`]?
+    pub multipass: bool,
+>>>>>>> nguyenhien
 }
 
 impl Display for ExceededMaxStepsError {
@@ -100,6 +107,17 @@ impl Display for ExceededMaxStepsError {
             )?,
         }
 
+<<<<<<< HEAD
+=======
+        if self.multipass {
+            write!(
+                f,
+                "The ui kept calling Context::request_discard, \
+                and the harness waits for a single-pass frame. "
+            )?;
+        }
+
+>>>>>>> nguyenhien
         write!(
             f,
             "If you expect your ui to keep repainting \
@@ -234,6 +252,15 @@ impl<'a, State> Harness<'a, State> {
             style.visuals.text_cursor.blink = false;
             style.scroll_animation = ScrollAnimation::none();
             style.animation_time = 0.0;
+<<<<<<< HEAD
+=======
+
+            // Keep the debug overlay out of snapshots
+            #[cfg(debug_assertions)]
+            {
+                style.debug.consecutive_multipass_warning_cutoff = None;
+            }
+>>>>>>> nguyenhien
         });
         let mut input = egui::RawInput {
             screen_rect: Some(screen_rect),
@@ -440,6 +467,10 @@ impl<'a, State> Harness<'a, State> {
     /// Run until
     /// - all animations are done
     /// - no more repaints are requested
+<<<<<<< HEAD
+=======
+    /// - the last frame needed only a single pass (see [`egui::Context::request_discard`])
+>>>>>>> nguyenhien
     ///
     /// Returns the number of frames that were run.
     ///
@@ -478,7 +509,11 @@ impl<'a, State> Harness<'a, State> {
             0
         };
         let last_diagnostic_step = self.max_steps.saturating_add(diagnostic_max_steps);
+<<<<<<< HEAD
         let mut repaint_causes_at_max_steps = None;
+=======
+        let mut causes_at_max_steps = None;
+>>>>>>> nguyenhien
 
         let mut steps = 0;
         loop {
@@ -488,29 +523,55 @@ impl<'a, State> Harness<'a, State> {
             let wait_for_images = self.wait_for_pending_images && self.ctx.has_pending_images();
 
             // We only care about immediate repaints
+<<<<<<< HEAD
             if self.root_viewport_output().repaint_delay != Duration::ZERO && !wait_for_images {
                 if let Some(repaint_causes) = repaint_causes_at_max_steps {
+=======
+            let wants_repaint = self.root_viewport_output().repaint_delay == Duration::ZERO;
+            let multipass = 1 < self.output.platform_output.num_completed_passes;
+
+            if !wants_repaint && !multipass && !wait_for_images {
+                if let Some((repaint_causes, multipass)) = causes_at_max_steps {
+>>>>>>> nguyenhien
                     return Err(ExceededMaxStepsError {
                         max_steps: self.max_steps,
                         steps_to_settle: Some(steps),
                         diagnostic_max_steps,
                         repaint_causes,
+<<<<<<< HEAD
+=======
+                        multipass,
+>>>>>>> nguyenhien
                     });
                 }
                 break;
             } else if sleep || wait_for_images {
                 std::thread::sleep(Duration::from_secs_f32(self.step_dt));
             }
+<<<<<<< HEAD
             if steps > self.max_steps && repaint_causes_at_max_steps.is_none() {
                 repaint_causes_at_max_steps = Some(self.ctx.repaint_causes());
             }
             if steps > last_diagnostic_step {
+=======
+            if steps > self.max_steps && causes_at_max_steps.is_none() {
+                causes_at_max_steps = Some((self.ctx.repaint_causes(), multipass));
+            }
+            if steps > last_diagnostic_step {
+                let (repaint_causes, multipass) =
+                    causes_at_max_steps.unwrap_or_else(|| (self.ctx.repaint_causes(), multipass));
+>>>>>>> nguyenhien
                 return Err(ExceededMaxStepsError {
                     max_steps: self.max_steps,
                     steps_to_settle: None,
                     diagnostic_max_steps,
+<<<<<<< HEAD
                     repaint_causes: repaint_causes_at_max_steps
                         .unwrap_or_else(|| self.ctx.repaint_causes()),
+=======
+                    repaint_causes,
+                    multipass,
+>>>>>>> nguyenhien
                 });
             }
         }
@@ -526,6 +587,10 @@ impl<'a, State> Harness<'a, State> {
     /// Run until
     /// - all animations are done
     /// - no more repaints are requested
+<<<<<<< HEAD
+=======
+    /// - the last frame needed only a single pass (see [`egui::Context::request_discard`])
+>>>>>>> nguyenhien
     /// - the maximum number of steps is reached (See [`HarnessBuilder::with_max_steps`])
     ///
     /// Returns the number of steps that were run.
@@ -546,6 +611,10 @@ impl<'a, State> Harness<'a, State> {
     /// Run until
     /// - all animations are done
     /// - no more repaints are requested
+<<<<<<< HEAD
+=======
+    /// - the last frame needed only a single pass (see [`egui::Context::request_discard`])
+>>>>>>> nguyenhien
     /// - the maximum number of steps is reached (See [`HarnessBuilder::with_max_steps`])
     ///
     /// Returns the number of steps that were run, or None if the maximum number of steps was exceeded.
@@ -568,6 +637,10 @@ impl<'a, State> Harness<'a, State> {
     /// Runs until
     /// - all animations are done
     /// - no more repaints are requested
+<<<<<<< HEAD
+=======
+    /// - the last frame needed only a single pass (see [`egui::Context::request_discard`])
+>>>>>>> nguyenhien
     /// - the maximum number of steps is reached (See [`HarnessBuilder::with_max_steps`])
     ///
     /// Returns the number of steps that were run.

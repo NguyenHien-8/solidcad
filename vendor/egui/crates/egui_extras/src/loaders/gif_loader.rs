@@ -1,6 +1,10 @@
 use ahash::HashMap;
 use alloc::sync::Arc;
+<<<<<<< HEAD
 use core::{mem::size_of, time::Duration};
+=======
+use core::time::Duration;
+>>>>>>> nguyenhien
 use egui::{
     ColorImage, FrameDurations, Id, decode_animated_image_uri, has_gif_magic_header,
     load::{BytesPoll, ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint},
@@ -47,9 +51,13 @@ impl AnimatedImage {
             + self
                 .frames
                 .iter()
+<<<<<<< HEAD
                 .map(|image| {
                     image.pixels.len() * size_of::<egui::Color32>() + size_of::<Duration>()
                 })
+=======
+                .map(|image| size_of_val(image.pixels()) + size_of::<Duration>())
+>>>>>>> nguyenhien
                 .sum::<usize>()
     }
 

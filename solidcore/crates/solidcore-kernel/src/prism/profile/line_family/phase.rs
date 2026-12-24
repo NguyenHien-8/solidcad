@@ -24,6 +24,10 @@ pub(super) struct Param {
     lo: f64,
     hi: f64,
     nearest: f64,
+<<<<<<< HEAD
+=======
+    exact: Dyadic,
+>>>>>>> nguyenhien
 }
 
 impl Param {
@@ -38,6 +42,35 @@ impl Param {
     pub fn nearest(self) -> f64 {
         self.nearest
     }
+<<<<<<< HEAD
+=======
+
+    /// Doubles whose sum is the exact parameter, smallest first: its coefficient in pieces of 53
+    /// bits. `None` when a piece is below the normal doubles.
+    pub fn terms(self) -> Option<[f64; 3]> {
+        let magnitude = self.exact.coefficient.unsigned_abs();
+        let mut terms = [0.0; 3];
+        for (shift, term) in [0u32, 53, 106].into_iter().zip(&mut terms) {
+            let piece = magnitude.checked_shr(shift)? & ((1u128 << 53) - 1);
+            if piece == 0 {
+                continue;
+            }
+            let width = u128::BITS - piece.leading_zeros();
+            let leading = i32::try_from(shift + width - 1).ok()?;
+            let value = normal_value(
+                piece.checked_shl(53 - width)?,
+                self.exact.exponent.checked_add(leading)?,
+            )
+            .ok()?;
+            *term = if self.exact.coefficient < 0 {
+                -value
+            } else {
+                value
+            };
+        }
+        Some(terms)
+    }
+>>>>>>> nguyenhien
 }
 
 impl Dyadic {
@@ -142,6 +175,10 @@ impl Dyadic {
                 lo: 0.0,
                 hi: 0.0,
                 nearest: 0.0,
+<<<<<<< HEAD
+=======
+                exact: self,
+>>>>>>> nguyenhien
             });
         }
         let magnitude = u128::try_from(self.coefficient.checked_abs().ok_or(PARAMETER)?)
@@ -199,12 +236,20 @@ impl Dyadic {
                 lo: -upper,
                 hi: -lower,
                 nearest: -rounded,
+<<<<<<< HEAD
+=======
+                exact: self,
+>>>>>>> nguyenhien
             }
         } else {
             Param {
                 lo: lower,
                 hi: upper,
                 nearest: rounded,
+<<<<<<< HEAD
+=======
+                exact: self,
+>>>>>>> nguyenhien
             }
         };
         if !param.lo.is_finite()

@@ -27,10 +27,23 @@ unaccepted artwork Open; run `cargo xtask icons` to check the collection.
 
 Windows builds: `cargo xwin build --release --target x86_64-pc-windows-msvc -p solidcraft`.
 
+<<<<<<< HEAD
+=======
+Packaging installs the licence and attribution documents alongside the build. Native binaries
+running from the checkout can read the source documents there. When moving a binary outside
+the checkout, keep its packaged documents alongside it.
+
+>>>>>>> nguyenhien
 
 In the browser: `cd apps/solidcraft-web && trunk build --release --public-url ./` (WebGPU, or
 WebGL2 with `?webgl`; `?sample` opens the sample part).
 
+<<<<<<< HEAD
+=======
+To stage the documents for About in a local release site, run
+`source packaging/env.sh && stage_web_docs "$PWD/dist/web"` from the workspace root after the build.
+
+>>>>>>> nguyenhien
 The release web build uses Cargo's `web-release` profile (root `Cargo.toml`), which builds most
 crates for size so that the WebAssembly file is smaller to download. The geometry, sketch solver
 and drawing crates stay built for speed.

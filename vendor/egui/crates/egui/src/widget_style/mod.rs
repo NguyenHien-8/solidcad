@@ -175,7 +175,11 @@ pub struct CheckboxStyle {
 impl WidgetStyle for CheckboxStyle {}
 
 /// Dedicated separator style
+<<<<<<< HEAD
 #[derive(Debug, Clone)]
+=======
+#[derive(Debug, Clone, Copy)]
+>>>>>>> nguyenhien
 pub struct SeparatorStyle {
     /// How much space is allocated in the layout direction
     pub spacing: f32,

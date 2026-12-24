@@ -5,6 +5,11 @@ use solidcraft_engine::forms_prototype::BrowserTransform;
 use solidcraft_engine::forms_prototype::validation::BrowserCheck;
 #[cfg(target_arch = "wasm32")]
 use solidcraft_ui_egui::forms_prototype::BrowserPreview;
+<<<<<<< HEAD
+=======
+#[cfg(target_arch = "wasm32")]
+use solidcraft_ui_egui::preview::BrowserGearPreview;
+>>>>>>> nguyenhien
 
 pub mod mesh_wire;
 
@@ -25,6 +30,11 @@ pub enum Kind {
     /// History commands to evaluate ahead of the page ([`solidcraft_engine::browser_ahead`]).
     Ahead,
     Aheaded,
+<<<<<<< HEAD
+=======
+    Gear,
+    GearPreviewed,
+>>>>>>> nguyenhien
 }
 impl Kind {
     fn byte(self) -> u8 {
@@ -41,6 +51,11 @@ impl Kind {
             Self::Meshed => 9,
             Self::Ahead => 10,
             Self::Aheaded => 11,
+<<<<<<< HEAD
+=======
+            Self::Gear => 12,
+            Self::GearPreviewed => 13,
+>>>>>>> nguyenhien
         }
     }
 
@@ -57,8 +72,17 @@ impl Kind {
             Self::Preview => BrowserPreview::MAX_REQUEST,
             #[cfg(target_arch = "wasm32")]
             Self::Previewed => BrowserPreview::MAX_REPLY,
+<<<<<<< HEAD
             #[cfg(not(target_arch = "wasm32"))]
             Self::Preview | Self::Previewed => BrowserCheck::MAX_PAYLOAD,
+=======
+            #[cfg(target_arch = "wasm32")]
+            Self::Gear => BrowserGearPreview::MAX_REQUEST,
+            #[cfg(target_arch = "wasm32")]
+            Self::GearPreviewed => BrowserGearPreview::MAX_REPLY,
+            #[cfg(not(target_arch = "wasm32"))]
+            Self::Preview | Self::Previewed | Self::Gear | Self::GearPreviewed => BrowserCheck::MAX_PAYLOAD,
+>>>>>>> nguyenhien
         }
     }
 }
@@ -92,6 +116,11 @@ pub fn read(bytes: &[u8]) -> Result<(Kind, u64, &[u8]), &'static str> {
         (Some(9), 1.., false) => Kind::Meshed,
         (Some(10), 1.., false) => Kind::Ahead,
         (Some(11), 1.., false) => Kind::Aheaded,
+<<<<<<< HEAD
+=======
+        (Some(12), 1.., false) => Kind::Gear,
+        (Some(13), 1.., false) => Kind::GearPreviewed,
+>>>>>>> nguyenhien
         _ => return Err("invalid Form CAD worker frame"),
     };
     if payload.len() > kind.max_payload() {
@@ -107,6 +136,11 @@ pub fn frame_bytes(value: wasm_bindgen::JsValue) -> Result<Vec<u8>, &'static str
     let maximum = BrowserPreview::MAX_REPLY
         .max(BrowserTransform::MAX_REQUEST)
         .max(BrowserTransform::MAX_REPLY)
+<<<<<<< HEAD
+=======
+        .max(BrowserGearPreview::MAX_REQUEST)
+        .max(BrowserGearPreview::MAX_REPLY)
+>>>>>>> nguyenhien
         .max(BrowserCheck::MAX_PAYLOAD)
         .max(mesh_wire::LIMIT)
         .max(solidcraft_engine::browser_ahead::MAX_REPLY);
@@ -148,6 +182,26 @@ mod tests {
             assert!(read(&oversized).is_err());
         }
     }
+<<<<<<< HEAD
+=======
+
+    #[test]
+    fn gear_preview_request_and_reply_check_job_identity_and_transfer_bounds() {
+        for kind in [Kind::Gear, Kind::GearPreviewed] {
+            let bytes = frame(kind, 31, b"gear preview").unwrap();
+            assert_eq!(read(&bytes), Ok((kind, 31, b"gear preview".as_slice())));
+            assert!(read(&frame(kind, 0, b"missing job identity").unwrap()).is_err());
+            assert!(read(&frame(kind, 31, &[]).unwrap()).is_err());
+            assert!(frame(kind, 31, &vec![0; kind.max_payload() + 1]).is_err());
+            let mut oversized = bytes;
+            oversized.resize(HEADER + kind.max_payload() + 1, 0);
+            assert!(read(&oversized).is_err());
+        }
+        assert_ne!(Kind::Gear.byte(), Kind::GearPreviewed.byte());
+        assert_ne!(Kind::Gear.byte(), Kind::Preview.byte());
+    }
+
+>>>>>>> nguyenhien
     #[test]
     fn mesh_batches_preserve_reference_buffers_and_reject_stale_or_truncated_data() {
         use super::mesh_wire::*;

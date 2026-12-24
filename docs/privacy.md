@@ -1,11 +1,14 @@
 # Privacy
 
+<<<<<<< HEAD
 CIRNET CAD ships with anonymous usage statistics disabled. The optional statistics
 module has an empty production endpoint. The desktop updater uses a managed feed
 configured through `UpdateFeedUrl` or a local development feed.
 
 The rest of this page records the original SolidCraft behavior.
 
+=======
+>>>>>>> nguyenhien
 SolidCraft keeps your designs on your computer. This page lists everything the app sends over
 the network by itself, and how to turn each one off.
 

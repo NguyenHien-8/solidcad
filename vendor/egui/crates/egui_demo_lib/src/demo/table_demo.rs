@@ -29,7 +29,11 @@ impl Default for TableDemo {
         Self {
             demo: DemoType::Manual,
             striped: true,
+<<<<<<< HEAD
             overline: true,
+=======
+            overline: false,
+>>>>>>> nguyenhien
             resizable: true,
             clickable: true,
             num_rows: 10_000,
@@ -213,7 +217,11 @@ impl TableDemo {
                         };
 
                         let is_thick = thick_row(row_index);
+<<<<<<< HEAD
                         let row_height = if is_thick { 30.0 } else { 18.0 };
+=======
+                        let row_height = if is_thick { 30.0 } else { text_height };
+>>>>>>> nguyenhien
                         body.row(row_height, |mut row| {
                             row.set_selected(self.selection.contains(&row_index));
                             row.set_overline(self.overline && row_index % 7 == 3);
@@ -277,7 +285,11 @@ impl TableDemo {
                     });
                 }
                 DemoType::ManyHeterogenous => {
+<<<<<<< HEAD
                     let row_height = |i: usize| if thick_row(i) { 30.0 } else { 18.0 };
+=======
+                    let row_height = |i: usize| if thick_row(i) { 30.0 } else { text_height };
+>>>>>>> nguyenhien
                     body.heterogeneous_rows((0..self.num_rows).map(row_height), |mut row| {
                         let row_index = if self.reversed {
                             self.num_rows - 1 - row.index()

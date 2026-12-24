@@ -233,8 +233,21 @@ fn text_in_a_font_closes_into_profiles_with_counters() {
     let folder = Folder::new("profiles");
     let (at, height) = (v(10.0, 20.0), 7.0);
     let font = folder.font();
+<<<<<<< HEAD
     let source =
         LinkSource::Text { text: "O".into(), at, height, angle: 0.0, font: Some(font.clone()), style: Default::default(), exprs: Default::default() };
+=======
+    let source = LinkSource::Text {
+        text: "O".into(),
+        at,
+        height,
+        angle: 0.0,
+        font: Some(font.clone()),
+        color: None,
+        style: Default::default(),
+        exprs: Default::default(),
+    };
+>>>>>>> nguyenhien
     let mut sk = Sketch::new();
     sk.add_link(LinkKind::Text, source, &text_geometry_in(Some(&font), "O", at, height, 0.0).unwrap()).unwrap();
     // The block with the counter in it is 8 x 7 mm minus 4 x 3 mm; the counter is a region of its own.
@@ -499,6 +512,10 @@ fn a_font_is_kept_in_the_design_and_old_designs_read_without_one() {
         height: 5.0,
         angle: 0.0,
         font: font.map(str::to_string),
+<<<<<<< HEAD
+=======
+        color: None,
+>>>>>>> nguyenhien
         style: Default::default(),
         exprs: Default::default(),
     };
@@ -691,6 +708,10 @@ fn indic_sketch_text_falls_back_per_run_without_changing_latin_outlines() {
         height: 10.0,
         angle: 0.0,
         font: None,
+<<<<<<< HEAD
+=======
+        color: None,
+>>>>>>> nguyenhien
         style: Default::default(),
         exprs: Default::default(),
     };
@@ -765,6 +786,10 @@ fn hindi_sketch_text_in_default_font_shapes_when_indic_font_is_installed() {
         height: 10.0,
         angle: 0.0,
         font: None,
+<<<<<<< HEAD
+=======
+        color: None,
+>>>>>>> nguyenhien
         style: Default::default(),
         exprs: Default::default(),
     };
@@ -783,6 +808,10 @@ fn saved_text_and_complex_fallback_report_only_unresolved_missing_glyphs() {
         height: 7.0,
         angle: 0.0,
         font: font.map(str::to_string),
+<<<<<<< HEAD
+=======
+        color: None,
+>>>>>>> nguyenhien
         style: TextStyle { bold, ..TextStyle::default() },
         exprs: Default::default(),
     };
@@ -873,6 +902,10 @@ fn shaping_controls_hidden_by_harfrust_are_not_reported_as_missing_while_plain_l
         height: 10.0,
         angle: 0.0,
         font: font.map(str::to_string),
+<<<<<<< HEAD
+=======
+        color: None,
+>>>>>>> nguyenhien
         style: TextStyle::default(),
         exprs: Default::default(),
     };

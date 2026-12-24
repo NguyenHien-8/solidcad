@@ -450,6 +450,12 @@ pub enum Accessory<'a> {
     Readouts {
         namespace: &'a str,
         secondary_label: Option<&'a str>,
+<<<<<<< HEAD
+=======
+        /// Rows stacked one under another, each wrapping to the width, instead of a table: for
+        /// names too long to cut short (a refusal's faces).
+        wrapped: bool,
+>>>>>>> nguyenhien
         rows: Vec<Readout>,
         chosen: &'a mut Option<usize>,
         hovered: &'a mut Option<usize>,
@@ -548,6 +554,16 @@ pub enum Accessory<'a> {
         rgb: &'a mut [u8; 3],
         activated: &'a mut bool,
     },
+<<<<<<< HEAD
+=======
+    ColorWheelToggle {
+        label: &'a str,
+        caption: &'a str,
+        rgb: &'a mut [u8; 3],
+        automatic: &'a mut bool,
+        activated: &'a mut bool,
+    },
+>>>>>>> nguyenhien
     Paint {
         rgb: &'a mut [u8; 3],
         alpha: Option<&'a mut f64>,
@@ -679,6 +695,12 @@ pub struct Readout {
     pub copy_text: String,
     pub selected: Option<bool>,
     pub copy: bool,
+<<<<<<< HEAD
+=======
+    /// Drawn in the error colour: a row standing for something refused (a face the view rings
+    /// in that colour while the row is under the pointer).
+    pub flagged: bool,
+>>>>>>> nguyenhien
 }
 
 /// Compound controls for selection, value groups, text formatting and tool options.

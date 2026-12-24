@@ -5,11 +5,19 @@
   <resources>
     <stringTable>
       <string id="Recommended">Recommended defaults (users can change)</string>
+<<<<<<< HEAD
       <string id="SolidCraft">CIRNET CAD</string>
+=======
+      <string id="SolidCraft">SolidCraft</string>
+>>>>>>> nguyenhien
       <string id="SUPPORTED_SolidCraft_0_44">SolidCraft 0.44 or later</string>
       <string id="SUPPORTED_SolidCraft_0_46">SolidCraft 0.46 or later</string>
       <string id="SUPPORTED_SolidCraft_0_51">SolidCraft 0.51 or later</string>
       <string id="SUPPORTED_SolidCraft_0_54">SolidCraft 0.54 or later</string>
+<<<<<<< HEAD
+=======
+      <string id="SUPPORTED_SolidCraft_0_70">SolidCraft 0.70 or later</string>
+>>>>>>> nguyenhien
       <string id="CheckForUpdates">Check for updates</string>
       <string id="CheckForUpdates_Explain">Controls whether SolidCraft asks GitHub for the latest release at start and once a day.
 
@@ -197,6 +205,11 @@ Disabled: SolidCraft adds itself to no AI app and takes out the entries it added
 Not configured: each person chooses in Preferences.
 
 In Preferences the setting shows as set by the organization. The person's own choice is kept and comes back when the policy is removed. The change applies the next time SolidCraft starts.</string>
+<<<<<<< HEAD
+=======
+      <string id="UpdateMaxVersion">Newest approved update</string>
+      <string id="UpdateMaxVersion_Explain">The newest semantic version we allow SolidCraft to offer or install. Invalid text counts as not set.</string>
+>>>>>>> nguyenhien
       <string id="UpdateFeedUrl">Update feed</string>
       <string id="UpdateFeedUrl_Explain">An https address that SolidCraft asks for the latest release instead of GitHub, for networks that cannot reach api.github.com or organizations that host the packages they approve.
 
@@ -545,6 +558,14 @@ The change applies the next time SolidCraft starts.</string>
           <label>Update feed address:</label>
         </textBox>
       </presentation>
+<<<<<<< HEAD
+=======
+      <presentation id="UpdateMaxVersion">
+        <textBox refId="UpdateMaxVersion">
+          <label>Newest approved version:</label>
+        </textBox>
+      </presentation>
+>>>>>>> nguyenhien
       <presentation id="ThemeFile">
         <textBox refId="ThemeFile">
           <label>Theme file path:</label>

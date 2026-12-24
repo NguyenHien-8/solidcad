@@ -90,7 +90,11 @@ The required commands `cargo xtask ci`, `cargo xtask assets` and `cargo xtask ic
 cargo: command not found
 ```
 
+<<<<<<< HEAD
 The environment at that review lacked the Rust toolchain, so the PR was left as a **draft** pending the relevant repository checks on the submitted tree. This records an uncompleted historical gate; it does not describe the current toolchain or establish a later CI outcome. The root attribution file is embedded by the UI and can expand CI's affected scope.
+=======
+The environment at that review lacked the Rust toolchain, so the PR was left as a **draft** pending the relevant repository checks on the submitted tree. This records an uncompleted historical gate; it does not describe the current toolchain or establish a later CI outcome. At the time of that review, the UI embedded the root attribution file, so changes to it could expand CI's affected scope.
+>>>>>>> nguyenhien
 
 The same three required commands were attempted for the UI continuation and again could not start because `cargo` is unavailable. No successful Rust gate is inferred from the Python data checks.
 

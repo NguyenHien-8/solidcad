@@ -58,7 +58,11 @@ pub fn component_import_issues<'a>(doc: &Document, model: &'a Model) -> BTreeMap
 
 /// A note about a part that came in as a body (what was read is there, with this flaw).
 pub fn body_kind(kind: IssueKind) -> bool {
+<<<<<<< HEAD
     !lost_kind(kind) && kind != IssueKind::File
+=======
+    !lost_kind(kind) && !matches!(kind, IssueKind::File | IssueKind::UnitAssumed | IssueKind::PositionUnitAssumed)
+>>>>>>> nguyenhien
 }
 
 /// A note about a part that is not in the design.

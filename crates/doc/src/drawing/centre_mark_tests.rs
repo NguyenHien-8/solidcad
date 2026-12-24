@@ -56,6 +56,11 @@ fn with_symbols_and_centres() -> (Drawing, [u64; 3]) {
             edges: vec![name.into()],
             centre: true,
             end_of_first: None,
+<<<<<<< HEAD
+=======
+            extreme: None,
+            extreme_along: None,
+>>>>>>> nguyenhien
             path: vec![7],
         })
     };
@@ -187,6 +192,11 @@ fn centre_line_records_round_trip_and_follow_sheet_lifecycle() {
             edges: vec![name.into()],
             centre: true,
             end_of_first: None,
+<<<<<<< HEAD
+=======
+            extreme: None,
+            extreme_along: None,
+>>>>>>> nguyenhien
             path: vec![7],
         })
     };

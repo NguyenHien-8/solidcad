@@ -457,11 +457,32 @@ impl RichText {
             font_id
         };
 
+<<<<<<< HEAD
         let background_color = if code {
             style.visuals.code_bg_color
         } else {
             background_color
         };
+=======
+        let (background, expand_bg, background_margin, background_corner_radius, background_stroke) =
+            if code {
+                (
+                    style.visuals.code.bg_color,
+                    0.0,
+                    style.visuals.code.margin,
+                    style.visuals.code.corner_radius,
+                    style.visuals.code.stroke,
+                )
+            } else {
+                (
+                    background_color,
+                    expand_bg,
+                    epaint::Margin::ZERO,
+                    epaint::CornerRadius::ZERO,
+                    crate::Stroke::NONE,
+                )
+            };
+>>>>>>> nguyenhien
 
         let underline = if underline {
             crate::Stroke::new(1.0, line_color)
@@ -482,18 +503,33 @@ impl RichText {
 
         (
             text,
+<<<<<<< HEAD
             crate::text::TextFormat {
+=======
+            TextFormat {
+>>>>>>> nguyenhien
                 font_id,
                 extra_letter_spacing,
                 line_height,
                 color: text_color,
+<<<<<<< HEAD
                 background: background_color,
+=======
+                background,
+                expand_bg,
+                background_margin,
+                background_corner_radius,
+                background_stroke,
+>>>>>>> nguyenhien
                 coords,
                 italics,
                 underline,
                 strikethrough,
                 valign,
+<<<<<<< HEAD
                 expand_bg,
+=======
+>>>>>>> nguyenhien
             },
         )
     }
@@ -505,6 +541,11 @@ impl RichText {
             Some(visuals.strong_text_color())
         } else if self.weak {
             Some(visuals.weak_text_color())
+<<<<<<< HEAD
+=======
+        } else if self.code {
+            visuals.code.text_color.or(visuals.override_text_color)
+>>>>>>> nguyenhien
         } else {
             visuals.override_text_color
         }

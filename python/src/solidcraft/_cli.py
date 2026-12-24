@@ -5,9 +5,16 @@
     uvx solidcraft run replay.json --in part.sc
     uvx solidcraft install-cli [--from FILE] [--force]   # put solidcraft-cli in a user bin folder
 
+<<<<<<< HEAD
 The binary is the one the client uses (``locate_cli``): ``$SOLIDCRAFT_CLI``, the one downloaded for
 this version, a ``PATH`` one of the same minor version or newer, else this version's own, downloaded
 once (``_download``). With no arguments it prints the CLI's help.
+=======
+The binary is the one the client uses (``locate_cli``): ``$SOLIDCRAFT_CLI`` (set to ``package``
+or ``pinned`` to require this package's own version), the one downloaded for this version, a
+``PATH`` one of the same minor version or newer, else this version's own, downloaded once
+(``_download``). With no arguments it prints the CLI's help.
+>>>>>>> nguyenhien
 """
 
 from __future__ import annotations
@@ -86,6 +93,10 @@ def install_cli(args: list[str]) -> int:
             return 1
     try:
         folder.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
+=======
+        _download.copy_licence_docs(Path(cli).parent, folder / _download.LICENCES_DIR)
+>>>>>>> nguyenhien
         tmp = folder / f".{_download.EXE}.{os.getpid()}"
         shutil.copyfile(cli, tmp)
         tmp.chmod(0o755)
@@ -118,6 +129,10 @@ def seed_cache(version: str, source: Path) -> str:
         return _download.install_archive(version, source, name, expected)
     folder = _download.cache_dir(version)
     folder.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
+=======
+    _download.copy_licence_docs(source.parent, folder)
+>>>>>>> nguyenhien
     tmp = folder / f".{_download.EXE}.{os.getpid()}"
     shutil.copyfile(source, tmp)
     tmp.chmod(0o755)

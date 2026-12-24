@@ -4,6 +4,10 @@
 //! directions as arrays. Nothing is measured here: the values are handed to the kernel and its
 //! answer handed back.
 
+<<<<<<< HEAD
+=======
+use solidcore::query::face_normal_angle::NormalPast as KernelPast;
+>>>>>>> nguyenhien
 use solidcore::query::pull_side::{self as ps, Face};
 pub use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
 use solidcore::Vec3;
@@ -77,6 +81,32 @@ pub struct OnPlane {
 
 impl Answer for OnPlane {}
 
+<<<<<<< HEAD
+=======
+/// Whether a face's outward normal turns more than an angle from a direction anywhere on it
+/// ([`Body::normals_past`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NormalPast {
+    /// It does at `point`, a point of the face, and on a piece of the face about it.
+    Somewhere {
+        /// The point.
+        point: [f64; 3],
+    },
+    /// Nowhere on the face.
+    Nowhere,
+}
+
+/// What [`Body::normals_past`] finds, one entry per face asked, in order: `None` where
+/// neither is proved.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NormalsPast {
+    /// Each face's answer.
+    pub faces: Vec<Option<NormalPast>>,
+}
+
+impl Answer for NormalsPast {}
+
+>>>>>>> nguyenhien
 impl Body {
     /// The facts about each face of this body against `pull` (the kernel's
     /// [`faces_on_side`](solidcore::query::pull_side::faces_on_side)). `surfaces` gives each
@@ -145,4 +175,45 @@ impl Body {
             })
         })
     }
+<<<<<<< HEAD
+=======
+
+    /// Whether each of this body's faces `faces` (record numbers) has an outward normal that
+    /// turns more than `angle` (radians) from `direction` anywhere on it (the kernel's
+    /// [`ps::normals_past`]), in order.
+    ///
+    /// # Errors
+    /// [`crate::Error::Argument`] for a face number the body doesn't have; the kernel's refusal
+    /// of a direction with no length, an angle outside a half turn or a number that is not
+    /// finite; those of the kernel's query and the session.
+    pub fn normals_past(
+        &self,
+        order: &Order,
+        faces: &[usize],
+        direction: [f64; 3],
+        angle: f64,
+    ) -> Result<NormalsPast> {
+        let ids = faces
+            .iter()
+            .map(|&i| order::face(order, i))
+            .collect::<Result<Vec<_>>>()?;
+        let direction = Vec3::from_array(direction);
+        with_body("normals_past", self, |k, b| {
+            let found = ps::normals_past(k, b, &ids, direction, angle)?;
+            Ok(NormalsPast {
+                faces: found
+                    .into_iter()
+                    .map(|p| {
+                        p.map(|p| match p {
+                            KernelPast::Somewhere { point, .. } => NormalPast::Somewhere {
+                                point: [point.x, point.y, point.z],
+                            },
+                            KernelPast::Nowhere => NormalPast::Nowhere,
+                        })
+                    })
+                    .collect(),
+            })
+        })
+    }
+>>>>>>> nguyenhien
 }

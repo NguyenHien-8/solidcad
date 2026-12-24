@@ -921,6 +921,10 @@ mod tests {
             tails: (Tail::Keep, Tail::Trim),
             relief: (Relief::None, Relief::None),
             k_factor: None,
+<<<<<<< HEAD
+=======
+            keeps_overhang: [[false; 2]; 2],
+>>>>>>> nguyenhien
         };
         Sheet {
             thickness: 2.0,

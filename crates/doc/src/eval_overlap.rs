@@ -679,6 +679,10 @@ mod tests {
             import_report: None,
             repair: None,
             lost_projections: None,
+<<<<<<< HEAD
+=======
+            refused_faces: None,
+>>>>>>> nguyenhien
             ms: 0.0,
             state: Arc::new(ModelState::default()),
             unchecked: None,

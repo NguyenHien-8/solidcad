@@ -70,16 +70,28 @@ fn methods_per_installation() {
     }
 }
 
+<<<<<<< HEAD
 const BASE: &str = "https://github.com/NguyenHien-8/solidcad/releases/download/v9.9.9/";
+=======
+const BASE: &str = "https://github.com/bherbruck/solidcraft/releases/download/v9.9.9/";
+>>>>>>> nguyenhien
 
 fn release_with(assets: &[(&str, usize)]) -> Release {
     Release {
         tag: "v9.9.9".into(),
         name: "SolidCraft v9.9.9".into(),
         notes: String::new(),
+<<<<<<< HEAD
         page: "https://github.com/NguyenHien-8/solidcad/releases/tag/v9.9.9".into(),
         assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
         from_feed: false,
+=======
+        page: "https://github.com/bherbruck/solidcraft/releases/tag/v9.9.9".into(),
+        assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
+        from_feed: false,
+        translated_notes: None,
+        notes_retry_after_s: None,
+>>>>>>> nguyenhien
     }
 }
 
@@ -92,6 +104,10 @@ fn net(files: Vec<(String, Vec<u8>)>) -> Net {
     Net {
         feed: None,
         feed_url: None,
+<<<<<<< HEAD
+=======
+        cap: None,
+>>>>>>> nguyenhien
         get: Arc::new(move |url: &str| find(&files, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))),
         download: Arc::new(move |url: &str, to: &Path, progress: &dyn Fn(u64, Option<u64>) -> bool| {
             let body = find2(&f2, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))?;
@@ -153,6 +169,10 @@ fn an_appimage_is_replaced_only_when_it_verifies() {
     let n = Net {
         feed: None,
         feed_url: None,
+<<<<<<< HEAD
+=======
+        cap: None,
+>>>>>>> nguyenhien
         get: Arc::new(move |url: &str| {
             let body = find(&files, url).ok_or_else(|| FetchError::Failed(format!("404 {url}")))?;
             if url.ends_with(SUMS) {
@@ -185,7 +205,11 @@ fn an_appimage_is_replaced_only_when_it_verifies() {
 }
 
 #[test]
+<<<<<<< HEAD
 fn the_portable_zip_swaps_both_executables() {
+=======
+fn the_portable_zip_swaps_both_executables_and_the_licences() {
+>>>>>>> nguyenhien
     let dir = scratch("portable");
     let exe = dir.join("solidcraft.exe");
     std::fs::write(&exe, b"old app").unwrap();
@@ -195,7 +219,11 @@ fn the_portable_zip_swaps_both_executables() {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
         z.add_directory("solidcraft-9.9.9-windows-x64-portable/", o).unwrap();
+<<<<<<< HEAD
         for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("README.md", b"readme")] {
+=======
+        for (n, b) in [("solidcraft.exe", &b"new app"[..]), ("solidcraft-cli.exe", b"new cli"), ("NOTICE", b"new notice"), ("README.md", b"readme")] {
+>>>>>>> nguyenhien
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -209,6 +237,10 @@ fn the_portable_zip_swaps_both_executables() {
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"new app");
     assert_eq!(std::fs::read(dir.join("solidcraft-cli.exe")).unwrap(), b"new cli");
+<<<<<<< HEAD
+=======
+    assert_eq!(std::fs::read(dir.join("NOTICE")).unwrap(), b"new notice");
+>>>>>>> nguyenhien
     assert!(!dir.join("staging").join(name).exists(), "the zip is removed");
     // A zip without the app is refused and changes nothing.
     std::fs::write(dir.join("empty.zip"), {
@@ -235,7 +267,11 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     {
         let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut zip_bytes));
         let o = zip::write::SimpleFileOptions::default();
+<<<<<<< HEAD
         for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli")] {
+=======
+        for (n, b) in [("solidcraft.exe", &b"MZ new app"[..]), ("solidcraft-cli.exe", b"MZ new cli"), ("NOTICE", b"new notice")] {
+>>>>>>> nguyenhien
             z.start_file(format!("solidcraft-9.9.9-windows-x64-portable/{n}"), o).unwrap();
             z.write_all(b).unwrap();
         }
@@ -247,10 +283,19 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     let out = run(&r, &InstallKind::WindowsExe, &Method::Exe(exe.clone()), "x86_64", &n, &dir.join("staging"), &Progress::default()).unwrap();
     assert_eq!(out, Outcome::Restart(exe.clone()));
     assert_eq!(std::fs::read(&exe).unwrap(), b"MZ new app");
+<<<<<<< HEAD
     // Only the app: no CLI appears beside a lone .exe, and neither the zip nor a part file stays.
     let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
     left.sort();
     assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe"]);
+=======
+    let docs_dir = solidcraft_engine::licences::DOCUMENTS_DIR;
+    assert_eq!(std::fs::read(dir.join(docs_dir).join("NOTICE")).unwrap(), b"new notice");
+    // A lone exe gets its documents in a dedicated folder.
+    let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    left.sort();
+    assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe", docs_dir]);
+>>>>>>> nguyenhien
     // A zip without the app is refused and changes nothing.
     let empty = dir.join("empty.zip");
     std::fs::write(&empty, {
@@ -338,12 +383,22 @@ fn macos_disk_image_is_quarantined_before_finder_opens_it() {
 fn windows_installer_is_followed_by_the_new_version() {
     let args =
         vec!["/i".to_string(), r"C:\Users\a b\Temp\solidcraft-update\x.msi".to_string(), "/passive".to_string(), "REBOOT=ReallySuppress".to_string()];
+<<<<<<< HEAD
     let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\SolidCraft\it's.exe"));
+=======
+    let result = Path::new(r"C:\Users\a b\Temp\solidcraft-update-result.txt");
+    let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\SolidCraft\it's.exe"), result);
+>>>>>>> nguyenhien
     assert_eq!(program, PathBuf::from("powershell"));
     assert_eq!(
         out.last().unwrap(),
         &concat!(
+<<<<<<< HEAD
             r#"Start-Process -FilePath 'msiexec' -ArgumentList '/i','"C:\Users\a b\Temp\solidcraft-update\x.msi"','/passive','REBOOT=ReallySuppress' -Wait; "#,
+=======
+            r#"$p = Start-Process -FilePath 'msiexec' -ArgumentList '/i','"C:\Users\a b\Temp\solidcraft-update\x.msi"','/passive','REBOOT=ReallySuppress' -Wait -PassThru; "#,
+            r"Set-Content -LiteralPath 'C:\Users\a b\Temp\solidcraft-update-result.txt' -Value ('{0} {1}' -f $p.ExitCode, (Get-Item -LiteralPath 'C:\Program Files\SolidCraft\it''s.exe').LastWriteTimeUtc.Ticks); ",
+>>>>>>> nguyenhien
             r"Start-Process -FilePath 'C:\Program Files\SolidCraft\it''s.exe'"
         )
     );
@@ -360,10 +415,115 @@ fn windows_passive_update_always_suppresses_system_reboot() {
     assert_eq!(&args[0..3], ["/i", pkg.to_str().unwrap(), "/passive"]);
     assert!(args.iter().any(|arg| arg == "REBOOT=ReallySuppress"));
     assert_eq!(args.iter().filter(|arg| arg.starts_with("REBOOT=")).count(), 1);
+<<<<<<< HEAD
     let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\SolidCraft\solidcraft.exe"));
     assert!(command.last().unwrap().contains("'REBOOT=ReallySuppress'"), "suppression survives the PowerShell relaunch");
 }
 
+=======
+    let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\SolidCraft\solidcraft.exe"), Path::new("r.txt"));
+    assert!(command.last().unwrap().contains("'REBOOT=ReallySuppress'"), "suppression survives the PowerShell relaunch");
+}
+
+/// #33082: a failed Windows update restarted the old version without a word. The relaunch now
+/// writes the installer's exit code before it starts the program again, and still starts it
+/// whatever the code is (the old version must come back after a failure or a cancel).
+#[test]
+fn the_windows_relaunch_keeps_the_installers_exit_code_for_the_next_start() {
+    let args = vec!["/i".to_string(), "x.msi".to_string()];
+    let (_, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\S\solidcraft.exe"), Path::new(r"C:\T\result.txt"));
+    let script = out.last().unwrap();
+    let wait = script.find("-Wait -PassThru").expect("the installer's process is kept to read its exit code");
+    let keep = script
+        .find(r"Set-Content -LiteralPath 'C:\T\result.txt' -Value ('{0} {1}' -f $p.ExitCode, (Get-Item -LiteralPath 'C:\S\solidcraft.exe').LastWriteTimeUtc.Ticks)")
+        .expect("the exit code is written with the program's time of last change");
+    let start = script.find(r"Start-Process -FilePath 'C:\S\solidcraft.exe'").expect("the program still starts");
+    assert!(wait < keep && keep < start, "wait for the installer, keep its code, then start the program: {script}");
+    assert!(!script.contains("exit") && !script.contains("if ("), "the program starts whatever the code is: {script}");
+}
+
+/// #33082: which Windows Installer exit codes mean the update did not install. Success (0), the
+/// two success codes with a restart of Windows (3010 pending, 1641 started) and a cancel by the
+/// user (1602) give no message; 1618 is the busy installer the issue saw; any other code is named.
+#[test]
+fn windows_installer_exit_codes_tell_whether_the_update_installed() {
+    for code in [0, 1602, 1641, 3010] {
+        assert_eq!(not_installed(code), None, "code {code}");
+    }
+    assert_eq!(not_installed(1618), Some(NotInstalled::InstallerBusy));
+    for code in [1603, 1625, 2203, -1] {
+        assert_eq!(not_installed(code), Some(NotInstalled::Failed(code)), "code {code}");
+    }
+}
+
+/// #34881 review: two installations side by side read different result files, and one program's
+/// file is the same whatever the case of its path (Windows paths ignore case).
+#[test]
+fn each_installation_reads_its_own_update_result() {
+    let user = install_result_file(Path::new(r"C:\Users\a\AppData\Local\Programs\SolidCraft\solidcraft.exe"));
+    let all = install_result_file(Path::new(r"C:\Program Files\SolidCraft\solidcraft.exe"));
+    assert_ne!(user, all);
+    assert_eq!(all, install_result_file(Path::new(r"C:\PROGRAM FILES\SolidCraft\SOLIDCRAFT.EXE")));
+    assert_eq!(all.parent(), Some(std::env::temp_dir().as_path()));
+}
+
+/// #33082: the exit code is read at one start only (the file is removed), and a file that holds
+/// no number gives nothing rather than a wrong message.
+#[test]
+fn an_update_result_is_read_once() {
+    let dir = std::env::temp_dir().join(format!("solidcraft-update-result-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("result.txt");
+    let exe = dir.join("solidcraft.exe");
+    std::fs::write(&exe, "program").unwrap();
+    std::fs::write(&file, format!("1603 {}\r\n", file_ticks(&exe).unwrap())).unwrap();
+    assert_eq!(take_install_result(&file, &exe), Some(1603));
+    assert!(!file.exists(), "read once");
+    assert_eq!(take_install_result(&file, &exe), None);
+    std::fs::write(&file, "not a code").unwrap();
+    assert_eq!(take_install_result(&file, &exe), None);
+    assert!(!file.exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// #34881 review: a failed attempt's result is dropped once the program file has changed since
+/// (the MSI installed by hand after it), so a successful recovery is never reported as a failure;
+/// the file is still removed. A result without the program's time is dropped the same way.
+#[test]
+fn an_update_result_is_dropped_once_another_version_is_installed() {
+    let dir = std::env::temp_dir().join(format!("solidcraft-update-result-replaced-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("result.txt");
+    let exe = dir.join("solidcraft.exe");
+    std::fs::write(&exe, "old version").unwrap();
+    let stamp = file_ticks(&exe).unwrap();
+    std::fs::write(&file, format!("1603 {}", stamp + 1)).unwrap();
+    assert_eq!(take_install_result(&file, &exe), None, "the program changed after the failed attempt");
+    assert!(!file.exists());
+    std::fs::write(&file, "1603").unwrap();
+    assert_eq!(take_install_result(&file, &exe), None, "no time of last change: nothing ties it to this program");
+    assert!(!file.exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// #34881 review: the relaunch script writes PowerShell's `LastWriteTimeUtc.Ticks` and the next
+/// start compares it with [`file_ticks`], so both must read the same number for the same file,
+/// down to the 100 ns tick; checked against PowerShell itself, on a file written just now.
+#[cfg(windows)]
+#[test]
+fn file_ticks_read_what_powershell_writes() {
+    let dir = std::env::temp_dir().join(format!("solidcraft-update-ticks-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let exe = dir.join("solidcraft.exe");
+    std::fs::write(&exe, "program").unwrap();
+    let script = format!("(Get-Item -LiteralPath '{}').LastWriteTimeUtc.Ticks", exe.display());
+    let out = std::process::Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &script]).output().unwrap();
+    let theirs: u64 = String::from_utf8_lossy(&out.stdout).trim().parse().unwrap();
+    assert_eq!(file_ticks(&exe), Some(theirs));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+>>>>>>> nguyenhien
 #[test]
 fn an_updated_appimage_takes_the_release_file_name() {
     let new = |p: &str| release_named(Path::new(p), "v0.17.0", "x86_64");
@@ -402,7 +562,11 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     let target = dir.join("SolidCraft.AppImage");
     let name = "solidcraft-linux-x86_64.AppImage";
     let shown = release_with(&[(name, 3), (SUMS, 100)]);
+<<<<<<< HEAD
     let base = "https://github.com/NguyenHien-8/solidcad/releases/download/v10.0.0/";
+=======
+    let base = "https://github.com/tangency-labs/solidcraft/releases/download/v10.0.0/";
+>>>>>>> nguyenhien
     let feed = serde_json::json!({
         "tag_name": "v10.0.0",
         "assets": [
@@ -422,6 +586,7 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     ] {
         std::fs::write(&target, b"old").unwrap();
         let chosen_base = if expected == "10.0.0" { base } else { BASE };
+<<<<<<< HEAD
         let feed_path = dir.join("refresh.json");
         match &answer {
             Ok(body) => std::fs::write(&feed_path, body).unwrap(),
@@ -431,6 +596,16 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
             feed: Some(feed_path),
             feed_url: None,
             get: Arc::new(move |url| {
+=======
+        let n = Net {
+            feed: None,
+            feed_url: None,
+            cap: None,
+            get: Arc::new(move |url| {
+                if url == super::LATEST_API {
+                    return answer.clone();
+                }
+>>>>>>> nguyenhien
                 assert_eq!(url, format!("{chosen_base}{SUMS}"), "checksums from the chosen release");
                 Ok(format!("{}  {name}\n", hex(if corrupt { b"bad" } else { b"new" })).into_bytes())
             }),
@@ -490,6 +665,10 @@ mod feed {
         let n = Net {
             feed: None,
             feed_url: Some(FEED.into()),
+<<<<<<< HEAD
+=======
+            cap: None,
+>>>>>>> nguyenhien
             get: Arc::new(move |url| {
                 a.lock().unwrap().push(url.to_string());
                 match url {
@@ -555,6 +734,10 @@ mod feed {
         let n = Net {
             feed: None,
             feed_url: Some(FEED.into()),
+<<<<<<< HEAD
+=======
+            cap: None,
+>>>>>>> nguyenhien
             get: Arc::new(get),
             download: Arc::new(|_, to, _| std::fs::write(to, b"new").map_err(|e| FetchError::Failed(e.to_string()))),
         };
@@ -611,3 +794,50 @@ mod feed {
         let _ = std::fs::remove_dir_all(target.parent().unwrap());
     }
 }
+<<<<<<< HEAD
+=======
+
+#[test]
+fn update_max_version_blocks_install_before_package_download() {
+    let dir = scratch("update-cap");
+    let target = dir.join("SolidCraft.AppImage");
+    std::fs::write(&target, b"old version").unwrap();
+    let mut network = net(Vec::new());
+    network.cap = Some(semver::Version::new(1, 0, 0));
+    network.download = Arc::new(|_, _, _| panic!("an unapproved release must never be downloaded"));
+    let release = release_with(&[]);
+    let progress = Progress::default();
+    let error =
+        run(&release, &InstallKind::AppImage(target.clone()), &Method::AppImage(target.clone()), "x86_64", &network, &dir, &progress).unwrap_err();
+    // Translation lookup can return the message key before a catalogue is installed.
+    assert_eq!(error, tr!("update.exceeds_approval").to_string());
+    assert!(progress.selection().is_none(), "an unapproved release must never be selected");
+    assert_eq!(std::fs::read(target).unwrap(), b"old version");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn update_max_version_failed_tag_refresh_keeps_approved_selection() {
+    for rate_limited in [false, true] {
+        let mut network = net(Vec::new());
+        network.cap = Some(semver::Version::new(9, 9, 9));
+        network.get = Arc::new(move |url| {
+            if url == super::LATEST_API {
+                Ok(br#"{"tag_name":"v99.0.0","assets":[]}"#.to_vec())
+            } else if rate_limited {
+                Err(FetchError::RateLimited { retry_after_s: 60 })
+            } else {
+                Err(FetchError::Failed("tag unavailable".into()))
+            }
+        });
+        let release = release_with(&[]);
+        let progress = Progress::default();
+        let target = PathBuf::from("unused.AppImage");
+        // No assets: selection is recorded before package lookup fails, without any I/O.
+        let error = run(&release, &InstallKind::AppImage(target.clone()), &Method::AppImage(target), "x86_64", &network, Path::new("."), &progress)
+            .unwrap_err();
+        assert!(error.contains("no package"));
+        assert_eq!(progress.selection().unwrap().0.tag, release.tag);
+    }
+}
+>>>>>>> nguyenhien

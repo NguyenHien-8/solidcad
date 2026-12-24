@@ -1,6 +1,10 @@
 use alloc::sync::Arc;
 
+<<<<<<< HEAD
 use emath::{Rect, TSTransform};
+=======
+use emath::{GuiRounding as _, Rect, TSTransform};
+>>>>>>> nguyenhien
 use epaint::text::{Galley, LayoutJob, TextWrapMode, cursor::CCursor};
 
 use crate::{
@@ -10,7 +14,10 @@ use crate::{
     Sense, SizedAtomKind, TextBuffer, TextStyle, TextFormat, Ui, Vec2, Widget, WidgetAtom,
     WidgetInfo, WidgetWithState,
     class::{ClassName, Classes, HasClasses},
+<<<<<<< HEAD
     epaint,
+=======
+>>>>>>> nguyenhien
     os::OperatingSystem,
     output::OutputEvent,
     response,
@@ -98,6 +105,17 @@ pub struct TextEdit<'t> {
     classes: Classes,
 }
 
+<<<<<<< HEAD
+=======
+fn default_align(multiline: bool) -> Align2 {
+    if multiline {
+        Align2::LEFT_TOP
+    } else {
+        Align2::LEFT_CENTER
+    }
+}
+
+>>>>>>> nguyenhien
 impl WidgetWithState for TextEdit<'_> {
     type State = TextEditState;
 }
@@ -404,6 +422,12 @@ impl<'t> TextEdit<'t> {
     }
 
     /// Set the align of the inner text.
+<<<<<<< HEAD
+=======
+    ///
+    /// The default is [`Align2::LEFT_CENTER`] for singleline text, and [`Align2::LEFT_TOP`] for
+    /// multiline text, unless the style sets an alignment.
+>>>>>>> nguyenhien
     #[inline]
     pub fn align(mut self, align: Align2) -> Self {
         self.align = Some(align);
@@ -414,7 +438,12 @@ impl<'t> TextEdit<'t> {
     #[deprecated = "Use `align` instead"]
     #[inline]
     pub fn horizontal_align(mut self, align: Align) -> Self {
+<<<<<<< HEAD
         self.align.get_or_insert(Align2::LEFT_TOP).set_x(align);
+=======
+        let default_align = default_align(self.multiline);
+        self.align.get_or_insert(default_align).set_x(align);
+>>>>>>> nguyenhien
         self
     }
 
@@ -422,7 +451,12 @@ impl<'t> TextEdit<'t> {
     #[deprecated = "Use `align` instead"]
     #[inline]
     pub fn vertical_align(mut self, align: Align) -> Self {
+<<<<<<< HEAD
         self.align.get_or_insert(Align2::LEFT_TOP).set_y(align);
+=======
+        let default_align = default_align(self.multiline);
+        self.align.get_or_insert(default_align).set_y(align);
+>>>>>>> nguyenhien
         self
     }
 
@@ -547,7 +581,11 @@ impl<'t> TextEdit<'t> {
 
         let align = align
             .or(atom_layout_style.align2)
+<<<<<<< HEAD
             .unwrap_or_else(|| ui.layout().align2());
+=======
+            .unwrap_or_else(|| default_align(multiline));
+>>>>>>> nguyenhien
 
         let text_color = text_color
             .or_else(|| ui.visuals().override_text_color)
@@ -753,8 +791,12 @@ impl<'t> TextEdit<'t> {
                     }
 
                     // Align the hint text the same as the input text so the hint, the
+<<<<<<< HEAD
                     // cursor, and the typed text all share one alignment. The default
                     // `align` is `LEFT_TOP`, which keeps multi line text edits unchanged.
+=======
+                    // cursor, and the typed text all share one alignment.
+>>>>>>> nguyenhien
                     atoms.push_right(atom.atom_align(align));
                 }
 
@@ -890,7 +932,20 @@ impl<'t> TextEdit<'t> {
             );
 
             if did_interact || response.clicked() {
+<<<<<<< HEAD
                 ui.memory_mut(|mem| mem.request_focus(response.id));
+=======
+                // A new press moves the caret, so it ends any composition even when this
+                // widget already has focus. The frames of a drag that follows must not:
+                // on Android an interrupt hides and re-shows the soft keyboard (#8884).
+                let new_press = ui.input(|i| i.pointer.any_pressed());
+                ui.memory_mut(|mem| {
+                    mem.request_focus(response.id);
+                    if new_press {
+                        mem.interrupt_ime();
+                    }
+                });
+>>>>>>> nguyenhien
                 state.cursor_purpose = TextEditCursorPurpose::Selection;
 
                 state.last_interaction_time = ui.input(|i| i.time);
@@ -930,7 +985,14 @@ impl<'t> TextEdit<'t> {
                 .set_char_range(Some(CCursorRange::one(ccursor)));
             state.cursor_purpose = TextEditCursorPurpose::Selection;
             state.last_interaction_time = ui.input(|i| i.time);
+<<<<<<< HEAD
             ui.memory_mut(|mem| mem.request_focus(id));
+=======
+            ui.memory_mut(|mem| {
+                mem.request_focus(id);
+                mem.interrupt_ime(); // the text was inserted at the click position
+            });
+>>>>>>> nguyenhien
 
             text_changed = true;
             ui.ctx().request_repaint(); // The galley is now stale
@@ -988,6 +1050,12 @@ impl<'t> TextEdit<'t> {
             state.text_offset = align_offset;
         }
 
+<<<<<<< HEAD
+=======
+        // Centered text can land between pixels, which blurs it:
+        let galley_pos = galley_pos.round_to_pixels(ui.pixels_per_point());
+
+>>>>>>> nguyenhien
         let selection_changed = if let (Some(cursor_range), Some(prev_cursor_range)) =
             (cursor_range, prev_cursor_range)
         {

@@ -930,7 +930,11 @@ mod tests {
         *h.app = app;
         selection::sync(&mut h.app);
         h.app.home.open = false;
+<<<<<<< HEAD
         h.frames(3);
+=======
+        crate::forms_prototype::settle(&mut h);
+>>>>>>> nguyenhien
         let source = h.app.session.forms_prototype.as_ref().unwrap().inspect();
         let document = h.app.session.doc.clone();
         let recovery = solidcraft_engine::recovery::capture_bytes(&h.app.session).unwrap();

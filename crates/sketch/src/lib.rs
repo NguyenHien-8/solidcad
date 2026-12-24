@@ -49,6 +49,10 @@ mod sparse;
 mod spline_points;
 mod symmetry_seed;
 mod text;
+<<<<<<< HEAD
+=======
+mod text_corners;
+>>>>>>> nguyenhien
 mod thin;
 pub mod tolerance;
 mod union_find;
@@ -93,6 +97,10 @@ pub use dims::LinearAxis;
 pub use dims::chain_centres;
 pub use dims::circles_axis;
 pub use dims::clear_start;
+<<<<<<< HEAD
+=======
+pub use dims::decode_text;
+>>>>>>> nguyenhien
 pub use dims::default_text;
 pub use dims::default_text_offset;
 pub use dims::dim_frame;

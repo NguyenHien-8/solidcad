@@ -2,11 +2,23 @@
 //! image task and reused across passes; immutable prepared inputs are borrowed.
 //! Completed work is merged in ordinal order, independently of worker scheduling.
 use super::*;
+<<<<<<< HEAD
 use rayon::prelude::*;
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},
 };
+=======
+
+#[path = "image_parallel/pool.rs"]
+mod pool;
+#[path = "image_parallel/source.rs"]
+mod source;
+#[path = "image_parallel/worker.rs"]
+mod worker;
+
+pub(super) use pool::{Pool, camera, photons};
+>>>>>>> nguyenhien
 
 const TILE_PIXELS: usize = 64;
 const WORKER_STACK_BYTES: usize = 2 * 1024 * 1024;
@@ -27,6 +39,7 @@ pub(super) fn admitted_workers(admission: &Admission) -> job::Result<usize> {
         .ok_or_else(|| invalid("CPU worker admission is missing or invalid"))
 }
 
+<<<<<<< HEAD
 #[derive(Clone, Copy)]
 struct CameraResult {
     pixel: direct::Pixel,
@@ -45,6 +58,8 @@ struct Worker {
     failure: Option<JobError>,
 }
 
+=======
+>>>>>>> nguyenhien
 fn reserve<T>(length: usize) -> job::Result<Vec<T>> {
     let mut values = Vec::new();
     values.try_reserve_exact(length).map_err(|_| error(TraceError::AllocationFailed))?;
@@ -53,6 +68,7 @@ fn reserve<T>(length: usize) -> job::Result<Vec<T>> {
     }
     Ok(values)
 }
+<<<<<<< HEAD
 
 #[derive(Clone, Copy)]
 struct Source<'a> {
@@ -397,3 +413,5 @@ pub(super) fn camera(task: &mut ImageTask) -> job::Result<()> {
 pub(super) fn photons(task: &mut ImageTask) -> job::Result<()> {
     with_pool(task, Pool::photons)
 }
+=======
+>>>>>>> nguyenhien

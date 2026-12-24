@@ -6,6 +6,10 @@
 use crate::SolveApp;
 use crate::ui_kit;
 use crate::ui_kit::BackingTooltipExt as _;
+<<<<<<< HEAD
+=======
+use solidcraft_engine::licences;
+>>>>>>> nguyenhien
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 static BUILD: std::sync::OnceLock<(&'static str, &'static str)> = std::sync::OnceLock::new();
@@ -28,10 +32,15 @@ pub fn build_date() -> &'static str {
 }
 /// The user and developer guide (docs/book, published by .github/workflows/pages.yml).
 pub const DOCS_URL: &str = "https://docs.solidcraft.io/";
+<<<<<<< HEAD
 const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/ATTRIBUTION.md"));
 /// ATTRIBUTION.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
 static ATTRIBUTION_BLOCKS: std::sync::LazyLock<Vec<crate::update::Block>> = std::sync::LazyLock::new(|| crate::update::parse_markdown(ATTRIBUTION));
 use solidcraft_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, THIRD_PARTY};
+=======
+/// ATTRIBUTION.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
+static ATTRIBUTION_BLOCKS: std::sync::OnceLock<Vec<crate::update::Block>> = std::sync::OnceLock::new();
+>>>>>>> nguyenhien
 
 #[derive(Default)]
 pub struct HelpState {
@@ -330,6 +339,18 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
     crate::messages::show(app, ctx);
 }
 
+<<<<<<< HEAD
+=======
+/// SolidCraft's own licences in About: each section's id, its title's message id and its text.
+const LICENCES: [(&str, &str, fn() -> solidcraft_engine::Result<&'static str>); 3] =
+    [("notice", "help.notice", licences::notice), ("mit", "help.mit", licences::license_mit), ("apache", "help.apache", licences::license_apache)];
+
+/// A licence text, or why it can't be read.
+fn text_or_error(text: solidcraft_engine::Result<&'static str>) -> std::borrow::Cow<'static, str> {
+    text.map_or_else(|e| e.to_string().into(), Into::into)
+}
+
+>>>>>>> nguyenhien
 fn about(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.help.about {
         return;
@@ -360,8 +381,19 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
                 ctx.copy_text(diagnostics(app));
             }
             egui::ScrollArea::vertical().max_height(solidcraft_theme::Tokens::get().control_height * 15.0).show(ui, |ui| {
+<<<<<<< HEAD
                 ui_kit::section(ui, "attributions", tr!("help.attributions"), false, |ui| {
                     crate::update::markdown_blocks(ui, &ATTRIBUTION_BLOCKS, &solidcraft_theme::Tokens::get());
+=======
+                ui_kit::section(ui, "attributions", tr!("help.attributions"), false, |ui| match licences::attribution() {
+                    Ok(text) => {
+                        let blocks = ATTRIBUTION_BLOCKS.get_or_init(|| crate::update::parse_markdown(text));
+                        crate::update::markdown_blocks(ui, blocks, &solidcraft_theme::Tokens::get());
+                    }
+                    Err(e) => {
+                        ui_kit::text(ui, &e.to_string(), ui_kit::Text::Report("attributions", false));
+                    }
+>>>>>>> nguyenhien
                 });
                 ui_kit::section(ui, "fonts", tr!("help.fonts"), false, |ui| {
                     ui_kit::text(ui, tr!("help.font_details"), ui_kit::Text::Report("fonts", false));
@@ -370,18 +402,34 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
                     // Indented, so the licences read as the children of Licences (#14388).
                     ui.spacing_mut().indent = solidcraft_theme::Tokens::get().space_14;
                     ui.indent("licence_list", |ui| {
+<<<<<<< HEAD
                         for (id, title, text) in
                             [("notice", "help.notice", NOTICE), ("mit", "help.mit", LICENSE_MIT), ("apache", "help.apache", LICENSE_APACHE)]
                         {
                             ui_kit::section(ui, id, solidcraft_ui_text::tr_by_id(title), false, |ui| {
                                 ui_kit::text(ui, text, ui_kit::Text::Report(id, false));
+=======
+                        for (id, title, text) in LICENCES {
+                            ui_kit::section(ui, id, solidcraft_ui_text::tr_by_id(title), false, |ui| {
+                                ui_kit::text(ui, &text_or_error(text()), ui_kit::Text::Report(id, false));
+>>>>>>> nguyenhien
                             });
                         }
                         ui_kit::section(ui, "third_party", tr!("help.third_party"), false, |ui| {
                             if ui_kit::button(ui, solidcraft_ui_text::tr_label("Copy all licences"), ui_kit::Button::Normal).clicked() {
+<<<<<<< HEAD
                                 ctx.copy_text(solidcraft_engine::licences::all());
                             }
                             ui_kit::text_lines(ui, "sc_third_party", THIRD_PARTY);
+=======
+                                // A text that can't be read is reported, and the clipboard keeps what it held.
+                                match licences::all() {
+                                    Ok(text) => ctx.copy_text(text),
+                                    Err(e) => app.set_status(e.to_string(), true),
+                                }
+                            }
+                            ui_kit::text_lines(ui, "sc_third_party", &text_or_error(licences::third_party()));
+>>>>>>> nguyenhien
                         });
                     });
                 });
@@ -401,6 +449,7 @@ mod tests {
         use crate::update::{Block, Span};
         // #7776: every table line of ATTRIBUTION.md is a row, every `|---|` line marks a header,
         // and no `#`, `**` or `|` is left in what reads as running text.
+<<<<<<< HEAD
         let lines: Vec<&str> = ATTRIBUTION.lines().map(str::trim).filter(|l| l.starts_with('|')).collect();
         let rules = lines.iter().filter(|l| l.chars().all(|c| matches!(c, '-' | ':' | '|' | ' '))).count();
         let rows: Vec<_> = ATTRIBUTION_BLOCKS.iter().filter(|b| matches!(b, Block::Row { .. })).collect();
@@ -409,6 +458,18 @@ mod tests {
         assert_eq!((rows.len(), headers), (lines.len() - rules, rules));
         assert!(ATTRIBUTION_BLOCKS.iter().any(|b| matches!(b, Block::Heading(s) if s == &[Span::Text("Attribution".into())])));
         for block in ATTRIBUTION_BLOCKS.iter() {
+=======
+        let attribution = licences::attribution().unwrap();
+        let blocks = crate::update::parse_markdown(attribution);
+        let lines: Vec<&str> = attribution.lines().map(str::trim).filter(|l| l.starts_with('|')).collect();
+        let rules = lines.iter().filter(|l| l.chars().all(|c| matches!(c, '-' | ':' | '|' | ' '))).count();
+        let rows: Vec<_> = blocks.iter().filter(|b| matches!(b, Block::Row { .. })).collect();
+        let headers = rows.iter().filter(|b| matches!(b, Block::Row { header: true, .. })).count();
+        assert!(rows.len() > 500 && rules > 5, "{} rows, {rules} rules", rows.len());
+        assert_eq!((rows.len(), headers), (lines.len() - rules, rules));
+        assert!(blocks.iter().any(|b| matches!(b, Block::Heading(s) if s == &[Span::Text("Attribution".into())])));
+        for block in &blocks {
+>>>>>>> nguyenhien
             if let Block::Paragraph(spans) | Block::Item(_, spans) = block {
                 for span in spans {
                     if let Span::Text(t) = span {
@@ -441,7 +502,10 @@ mod tests {
     #[test]
     fn about_knows_its_build_and_diagnostics_say_where_it_runs() {
         assert!(!commit().is_empty() && !build_date().is_empty(), "{} {}", commit(), build_date());
+<<<<<<< HEAD
         assert!(ATTRIBUTION.contains("ATTRIBUTION") || ATTRIBUTION.contains("Attribution"));
+=======
+>>>>>>> nguyenhien
         let app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         let d = diagnostics(&app);
         assert!(d.contains(VERSION) && d.contains(std::env::consts::OS) && d.contains("Renderer: CPU"), "{d}");

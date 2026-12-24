@@ -59,6 +59,23 @@ pub fn kernel_record(record: &Brep) -> k::Record {
         .iter()
         .zip(forward)
         .map(|(f, forward)| k::Face {
+<<<<<<< HEAD
+=======
+            deviation: match &f.surface {
+                solidcore_record::brep::Surface::Blend { definition } => {
+                    use solidcore_record::brep::blend::BlendDefinition;
+                    match definition.as_ref() {
+                        BlendDefinition::Procedural(d) => Some(d.bound),
+                        BlendDefinition::ExactRound(_) => Some(0.0),
+                        BlendDefinition::Offset(d) => Some(d.bound),
+                        // net_bound compares against the offset of B, not of S.
+                        BlendDefinition::BlendOffset(_) => None,
+                    }
+                }
+                solidcore_record::brep::Surface::Sweep { definition } => Some(definition.bound),
+                _ => Some(0.0),
+            },
+>>>>>>> nguyenhien
             parameters: solidcore_convert::surface(f.parameters()).ok(),
             surface: solidcore_convert::surface(&f.surface).ok(),
             domain: f.domain,
@@ -252,6 +269,29 @@ impl<'a> Query<'a> {
         )
     }
 
+<<<<<<< HEAD
+=======
+    /// Partial wall-segment answer using certified enclosures for unreadable faces.
+    #[must_use]
+    pub fn ray_known_in_segment(
+        &self,
+        o: Vec3,
+        d: Vec3,
+        accept: f64,
+        reach: f64,
+    ) -> (Vec<(f64, usize, Vec3)>, Option<usize>) {
+        let (hits, untested) = self
+            .inner
+            .ray_known_in_segment(vec3(o), vec3(d), accept, reach);
+        (
+            hits.into_iter()
+                .map(|(s, f, q)| (s, f, record_vec3(q)))
+                .collect(),
+            untested,
+        )
+    }
+
+>>>>>>> nguyenhien
     /// Nearest point on the body's analytic faces strictly inside the ball about `center` of
     /// radius `radius`, and the untested non-analytic faces whose enclosing boxes may enter it
     /// ([`k::Query::closest_in_ball_known`]).
@@ -268,6 +308,17 @@ impl<'a> Query<'a> {
         (best.map(|(d, f, q)| (d, f, record_vec3(q))), untested)
     }
 
+<<<<<<< HEAD
+=======
+    /// Whether manifold edge `e` meets its two adjacent faces outward (`Some(true)`, convex) or
+    /// inward (`Some(false)`, concave) by more than `min_angle_rad` radians
+    /// ([`k::Query::sharp_edge_side`]).
+    #[must_use]
+    pub fn sharp_edge_side(&self, e: usize, min_angle_rad: f64, accept: f64) -> Option<bool> {
+        self.inner.sharp_edge_side(e, min_angle_rad, accept)
+    }
+
+>>>>>>> nguyenhien
     /// Parameter spans `[t_lo, t_hi]` along manifold edges whose adjacent faces meet convexly by
     /// more than `min_angle_rad` radians ([`k::Query::sharp_convex_edges`]).
     #[must_use]

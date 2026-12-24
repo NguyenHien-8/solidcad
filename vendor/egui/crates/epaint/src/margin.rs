@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 use emath::{Rect, Vec2, vec2};
+=======
+use emath::{Rect, Vec2, Vec2b, vec2};
+>>>>>>> nguyenhien
 
 /// A value for all four sides of a rectangle,
 /// often used to express padding or spacing.
@@ -10,7 +14,11 @@ use emath::{Rect, Vec2, vec2};
 ///
 /// All values are stored as [`i8`] to keep the size of [`Margin`] small.
 /// If you want floats, use [`crate::MarginF32`] instead.
+<<<<<<< HEAD
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+=======
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+>>>>>>> nguyenhien
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct Margin {
     pub left: i8,
@@ -90,6 +98,23 @@ impl Margin {
         vec2(self.rightf(), self.bottomf())
     }
 
+<<<<<<< HEAD
+=======
+    /// Keep the margins on the axes where `gate` is `true`, and zero them on the others.
+    ///
+    /// `gate.x` is for [`Self::left`] and [`Self::right`],
+    /// and `gate.y` is for [`Self::top`] and [`Self::bottom`].
+    #[inline]
+    pub const fn gate_xy(self, gate: Vec2b) -> Self {
+        Self {
+            left: if gate.x { self.left } else { 0 },
+            right: if gate.x { self.right } else { 0 },
+            top: if gate.y { self.top } else { 0 },
+            bottom: if gate.y { self.bottom } else { 0 },
+        }
+    }
+
+>>>>>>> nguyenhien
     /// Are the margin on every side the same?
     #[doc(alias = "symmetric")]
     #[inline]
@@ -105,6 +130,17 @@ impl From<i8> for Margin {
     }
 }
 
+<<<<<<< HEAD
+=======
+impl From<[i8; 2]> for Margin {
+    /// `[x, y]`: see [`Margin::symmetric`].
+    #[inline]
+    fn from([x, y]: [i8; 2]) -> Self {
+        Self::symmetric(x, y)
+    }
+}
+
+>>>>>>> nguyenhien
 impl From<f32> for Margin {
     #[inline]
     fn from(v: f32) -> Self {

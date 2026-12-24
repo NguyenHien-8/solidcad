@@ -402,6 +402,17 @@ pub(super) fn retained_entries(app: &SolveApp) -> impl Iterator<Item = &Entry> {
         .iter()
         .filter(move |entry| !entry.name.as_ref().is_some_and(|name| combined.is_some_and(|preview| preview.replaced.contains(name))))
 }
+<<<<<<< HEAD
+=======
+/// The context the main view does not draw itself, so Form mode draws it with the cage: the
+/// staged parts (pieces split off by Unweld, the other objects of an import as New Body) and the
+/// other Form previewed beside this one. The named entries are the design's bodies, which the
+/// main view draws.
+pub(super) fn drawn_with_form(app: &SolveApp) -> impl Iterator<Item = &Entry> {
+    retained_entries(app).filter(|entry| entry.name.is_none())
+}
+#[cfg(test)]
+>>>>>>> nguyenhien
 pub(super) fn render_entries(app: &SolveApp) -> impl Iterator<Item = &Entry> {
     retained_entries(app).chain(
         combine_preview::ready(app)
@@ -422,6 +433,7 @@ pub(super) fn occludes(app: &SolveApp, origin: Vec3, direction: Vec3, depth: f64
     })
 }
 
+<<<<<<< HEAD
 pub(super) fn append(app: &SolveApp, scene: &mut GpuScene) {
     let tokens = Tokens::get();
     let ghost = scene.color(tokens.text_dim.to_array());
@@ -454,6 +466,8 @@ pub(super) fn append(app: &SolveApp, scene: &mut GpuScene) {
         }
     }
 }
+=======
+>>>>>>> nguyenhien
 pub(super) fn inspect(app: &SolveApp) -> serde_json::Value {
     let mut ghost_bounds = solidcraft_engine::geom::Aabb3::EMPTY;
     for p in app.forms_prototype.context.ghosts.iter().flat_map(|mesh| mesh.positions.iter()) {
@@ -475,7 +489,11 @@ pub(super) fn wait_for_worker(app: &mut SolveApp) {
         super::wait_for_answer(&mut pending.done);
     }
 }
+<<<<<<< HEAD
 #[cfg(all(test, not(target_arch = "wasm32")))]
+=======
+#[cfg(not(target_arch = "wasm32"))]
+>>>>>>> nguyenhien
 pub(super) fn in_flight(app: &SolveApp) -> bool {
     app.forms_prototype.context.pending.is_some() || app.forms_prototype.context.ghost_job.is_some()
 }
@@ -484,6 +502,7 @@ mod tests {
     use super::*;
 
     #[test]
+<<<<<<< HEAD
     fn context_draws_protected_sharp_seams_and_hides_unprotected_seams() {
         let mut app = SolveApp::new(Default::default(), Default::default());
         let mesh = Mesh {
@@ -511,6 +530,8 @@ mod tests {
     }
 
     #[test]
+=======
+>>>>>>> nguyenhien
     fn browser_context_admits_small_planar_sources_and_bounds_index_inputs() {
         let mut app = SolveApp::new(Default::default(), Default::default());
         app.session.execute("solid.box", &json!({"length":10,"width":10,"height":2,"body_name":"Support","operation":"new"})).unwrap();
@@ -790,6 +811,46 @@ mod tests {
         assert!(!complete(&app));
         assert_eq!(build(app.session.scratch(), None, 0.05, false).unwrap().len(), 1);
     }
+<<<<<<< HEAD
+=======
+    /// The main view draws the design's bodies; a part Unweld stages (or a multi-object import
+    /// as New Body) is in no body of the design, so Form mode's scene draws it with the cage, all
+    /// of its triangles, and none of the named bodies the main view already draws.
+    #[test]
+    fn staged_parts_are_drawn_with_the_form_in_the_main_view() {
+        let mut app = fixture();
+        preview_split(&mut app);
+        app.forms_prototype.context.entries = build(app.session.scratch(), None, 0.05, false).unwrap();
+        assert!(app.forms_prototype.context.entries.iter().any(|entry| entry.name.is_some()), "the design's box is context too");
+        let staged: usize = drawn_with_form(&app).map(|entry| entry.mesh.triangle_indices().len()).sum();
+        assert!(staged > 0, "Unweld stages a part");
+        app.viewport.gpu = Some(crate::gpu::GpuTarget {
+            format: egui_wgpu::wgpu::TextureFormat::Rgba8Unorm,
+            depth: Some(egui_wgpu::wgpu::TextureFormat::Depth32Float),
+            samples: 1,
+            tess: false,
+            oit: false,
+            edges: false,
+        });
+        let proj = crate::viewport::projection(&app, egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0)));
+        // `GpuScene::tri` adds one corner: a triangle is three of them.
+        let corner_bytes = {
+            let mut one = GpuScene::default();
+            let color = one.color(Tokens::get().body.to_array());
+            one.tri([0.0; 3], [0.0, 0.0, 1.0], color);
+            one.tris.len()
+        };
+        let drawn = |app: &mut SolveApp| {
+            super::super::view_scene(app, &proj);
+            app.preview.slot.lock().unwrap().clone().unwrap().tris.len() / corner_bytes / 3
+        };
+        let with_parts = drawn(&mut app);
+        app.forms_prototype.context.entries.clear();
+        app.forms_prototype.context.version += 1;
+        let without = drawn(&mut app);
+        assert_eq!(with_parts - without, staged, "the staged part's triangles are in the Form's scene");
+    }
+>>>>>>> nguyenhien
     #[test]
     fn a_late_companion_preview_cannot_return_after_cancel() {
         let mut app = fixture();

@@ -25,6 +25,11 @@ mod measure;
 mod mesh_fit;
 mod modelling;
 mod nets;
+<<<<<<< HEAD
+=======
+#[cfg(feature = "backend-occt")]
+mod occt;
+>>>>>>> nguyenhien
 mod picks;
 mod pipe;
 mod planar;
@@ -46,6 +51,11 @@ pub use query::QueryForm;
 use crate::body::Body;
 use crate::{KernelError, Result};
 
+<<<<<<< HEAD
+=======
+#[cfg(feature = "backend-occt")]
+pub(crate) use occt::Occt;
+>>>>>>> nguyenhien
 
 /// solidcore, through `solidcore-ops`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

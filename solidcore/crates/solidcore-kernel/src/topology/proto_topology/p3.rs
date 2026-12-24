@@ -452,6 +452,23 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         crossing: Option<(O, f64)>,
         along: [bool; 2],
     ) -> Result<(Option<ProtoVertexId>, bool)> {
+<<<<<<< HEAD
+=======
+        self.find_or_create_proto_vertex_crossing_in(k, geometry, pc1, pc2, crossing, None, along)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn find_or_create_proto_vertex_crossing_in(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ProtoBrep<O>,
+        pc1: &mut PointClassification<O>,
+        pc2: &mut PointClassification<O>,
+        crossing: Option<(O, f64)>,
+        crossing_domain: Option<Extent1d>,
+        along: [bool; 2],
+    ) -> Result<(Option<ProtoVertexId>, bool)> {
+>>>>>>> nguyenhien
         // Skip PtXSects that don't classify to Region, Face, Edge, or Vertex in both Breps
         if !can_imprint(pc1.point_class()) {
             return Ok((None, false));
@@ -461,10 +478,29 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         }
 
         // Not upstream (#15718): a point on one edge of a coincident line edge pair in each
+<<<<<<< HEAD
         // B-rep is where two coincident pieces cross within their tolerance, no event
         if pc1.point_class() == PointClassType::Edge && pc2.point_class() == PointClassType::Edge {
             if let (Some(e1), Some(e2)) = (pc1.object(), pc2.object()) {
                 if self.are_coincident_edges(e1, e2) {
+=======
+        // B-rep is where two coincident pieces cross within their tolerance, no event: the
+        // crossing of the two edges, or the end of a curve that runs along them, is known
+        // along the pair no better than the tolerance over the sine of a small angle. The
+        // end of a face pair's curve that crosses both edges at an enclosed clear angle
+        // (`crosses_edges_clear`) is an event: a twisted face above one edge of the pair
+        // passes through the plane of the other edge's face along that curve, and without
+        // the vertex the curve makes no edge, the face is not split and takes one class on
+        // both sides of it. This covers the curve as the surface intersection gave it, with
+        // its end on the pair. With the two faces a little apart within the tolerance their
+        // curve can turn and run along the pair without an end on it, and this rule does
+        // not see it.
+        if pc1.point_class() == PointClassType::Edge && pc2.point_class() == PointClassType::Edge {
+            if let (Some(e1), Some(e2)) = (pc1.object(), pc2.object()) {
+                if self.are_coincident_edges(e1, e2)
+                    && !crosses_edges_clear(k, geometry, crossing, pc1, pc2)?
+                {
+>>>>>>> nguyenhien
                     return Ok((None, false));
                 }
             }
@@ -525,6 +561,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             };
             let apart = vertex_point(pc1)?.distance(vertex_point(pc2)?);
             if apart.is_nan() || apart > tol {
+<<<<<<< HEAD
+=======
+                self.apart_vertex_crossings += 1;
+>>>>>>> nguyenhien
                 return Ok((None, false));
             }
         }
@@ -541,8 +581,23 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let point_tol = zone_tol3d(k, point_tol);
         let limit = crate::query::face::p2::proto_vertex_capture_distance(self);
         let region = crossing_region(
+<<<<<<< HEAD
             k, geometry, crossing, along, pc1, pc2, position, point_tol, limit,
         )?;
+=======
+            k,
+            geometry,
+            crossing,
+            crossing_domain,
+            along,
+            pc1,
+            pc2,
+            position,
+            point_tol,
+            limit,
+        )?;
+        self.ensure_pv_spatial_synced();
+>>>>>>> nguyenhien
         let within =
             self.find_proto_vertex_within_if(k, position, point_tol, Some(&region), |id| {
                 self.proto_vertex_incidence_conflicts(k, geometry, id, [pc1, pc2])
@@ -676,6 +731,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
         // DD3: Check for overlapping PEs (the status is ignored upstream; passed on as the
         // fork does, bcc6f01).
+<<<<<<< HEAD
+=======
+        self.sync_edge_def_index(&*geometry)?;
+>>>>>>> nguyenhien
         let overlapping: Vec<Option<ProtoEdgeId>> =
             self.check_overlapping_proto_edges(k, geometry, classification1, ci1, ci2)?;
 
@@ -704,16 +763,36 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         if can_imprint(ci1.start.point_class()) && can_imprint(ci2.start.point_class()) {
             // (the curve the interval lies on, and its parameter at this end)
             let crossing = classification1.curve().map(|c| (c, ci1.interval.min()));
+<<<<<<< HEAD
+=======
+            let crossing_domain = crossing_curve_domain(
+                geometry,
+                classification1.curve(),
+                ci1.interval.min(),
+                classification1,
+                classification2,
+                &ci1.start,
+                &ci2.start,
+            )?;
+>>>>>>> nguyenhien
             let along = [
                 runs_along_seam(geometry, &ci1.start, &ci1.mid, &ci2.start, &ci2.mid)?,
                 runs_along_seam(geometry, &ci2.start, &ci2.mid, &ci1.start, &ci1.mid)?,
             ];
+<<<<<<< HEAD
             match split_soft(self.find_or_create_proto_vertex_crossing(
+=======
+            match split_soft(self.find_or_create_proto_vertex_crossing_in(
+>>>>>>> nguyenhien
                 k,
                 geometry,
                 &mut ci1.start,
                 &mut ci2.start,
                 crossing,
+<<<<<<< HEAD
+=======
+                crossing_domain,
+>>>>>>> nguyenhien
                 along,
             ))? {
                 Ok(r) => start_pv = r.0,
@@ -737,16 +816,36 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         if can_imprint(ci1.end.point_class()) && can_imprint(ci2.end.point_class()) {
             // (the curve the interval lies on, and its parameter at this end)
             let crossing = classification1.curve().map(|c| (c, ci1.interval.max()));
+<<<<<<< HEAD
+=======
+            let crossing_domain = crossing_curve_domain(
+                geometry,
+                classification1.curve(),
+                ci1.interval.max(),
+                classification1,
+                classification2,
+                &ci1.end,
+                &ci2.end,
+            )?;
+>>>>>>> nguyenhien
             let along = [
                 runs_along_seam(geometry, &ci1.end, &ci1.mid, &ci2.end, &ci2.mid)?,
                 runs_along_seam(geometry, &ci2.end, &ci2.mid, &ci1.end, &ci1.mid)?,
             ];
+<<<<<<< HEAD
             match split_soft(self.find_or_create_proto_vertex_crossing(
+=======
+            match split_soft(self.find_or_create_proto_vertex_crossing_in(
+>>>>>>> nguyenhien
                 k,
                 geometry,
                 &mut ci1.end,
                 &mut ci2.end,
                 crossing,
+<<<<<<< HEAD
+=======
+                crossing_domain,
+>>>>>>> nguyenhien
                 along,
             ))? {
                 Ok(r) => end_pv = r.0,
@@ -832,11 +931,19 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 for o in &overlapping {
                     ids.push(o.ok_or(dangling("overlapping proto edge is null"))?);
                 }
+<<<<<<< HEAD
                 self.proto_edge_mut(pe)
                     .ok_or(dangling("proto edge is deleted"))?
                     .append_overlapping_pes(&ids);
                 for o in ids {
                     self.proto_edge_mut(o)
+=======
+                self.pe_meta_mut(pe)
+                    .ok_or(dangling("proto edge is deleted"))?
+                    .append_overlapping_pes(&ids);
+                for o in ids {
+                    self.pe_meta_mut(o)
+>>>>>>> nguyenhien
                         .ok_or(dangling("proto edge is deleted"))?
                         .add_overlapping_pe(pe);
                 }
@@ -944,7 +1051,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             }
         };
         // The split's new EdgeDefinition starts unowned (tangency-labs/solidcore#518).
+<<<<<<< HEAD
         self.edge_def_mut(new_ed)
+=======
+        self.ed_meta_mut(new_ed)
+>>>>>>> nguyenhien
             .ok_or(dangling("edge definition is deleted"))?
             .set_proto_edge(None);
 
@@ -1035,7 +1146,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
     /// Sets an edge definition's interval.
     fn set_ed_interval(&mut self, ed: EdgeDefId, ivl: Extent1d) -> Result<()> {
+<<<<<<< HEAD
         self.edge_def_mut(ed)
+=======
+        self.ed_meta_mut(ed)
+>>>>>>> nguyenhien
             .ok_or(dangling("edge definition is deleted"))?
             .set_xsect_interval(ivl);
         Ok(())
@@ -1043,7 +1158,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
     /// Sets an edge definition's 3D curve.
     fn set_ed_curve_3d(&mut self, ed: EdgeDefId, curve: Option<O>) -> Result<()> {
+<<<<<<< HEAD
         self.edge_def_mut(ed)
+=======
+        self.ed_meta_mut(ed)
+>>>>>>> nguyenhien
             .ok_or(dangling("edge definition is deleted"))?
             .set_xsect_curve_3d(curve);
         Ok(())
@@ -1084,7 +1203,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             if uv.is_some() {
                 let copy = curve_of(&*geometry, uv)?.copy(k)?;
                 let handle = geometry.insert_curve(copy).ok_or_else(full)?;
+<<<<<<< HEAD
                 self.edge_def_mut(new_ed)
+=======
+                self.ed_meta_mut(new_ed)
+>>>>>>> nguyenhien
                     .ok_or(dangling("edge definition is deleted"))?
                     .set_xsect_curve_uv(which, Some(handle));
             }
@@ -1226,7 +1349,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // this maximum after clamping it, giving the upper child `[dT, dT]`.
         let old_max = lower.max();
         lower.set_min_max(lower.min(), dt)?;
+<<<<<<< HEAD
         self.proto_edge_mut(pe)
+=======
+        self.pe_meta_mut(pe)
+>>>>>>> nguyenhien
             .ok_or(dangling("proto edge is deleted"))?
             .set_xsect_interval(lower);
         let mut upper = self
@@ -1234,14 +1361,22 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .ok_or(dangling("proto edge is deleted"))?
             .xsect_interval();
         upper.set_min_max(dt, old_max)?;
+<<<<<<< HEAD
         self.proto_edge_mut(new_pe)
+=======
+        self.pe_meta_mut(new_pe)
+>>>>>>> nguyenhien
             .ok_or(dangling("proto edge is deleted"))?
             .set_xsect_interval(upper);
 
         // add split child ProtoEdges to pNewPV connected ProtoEdge list
         {
             let v = self
+<<<<<<< HEAD
                 .proto_vertex_mut(new_pv)
+=======
+                .pv_meta_mut(new_pv)
+>>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?;
             v.add_proto_edge(pe);
             v.add_proto_edge(new_pe);
@@ -1252,6 +1387,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .proto_edge(pe)
             .ok_or(dangling("proto edge is deleted"))?
             .end_proto_vertex();
+<<<<<<< HEAD
         {
             let n = self
                 .proto_edge_mut(new_pe)
@@ -1262,12 +1398,21 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         self.proto_edge_mut(pe)
             .ok_or(dangling("proto edge is deleted"))?
             .set_end_proto_vertex(Some(new_pv));
+=======
+        self.pe_set_end_pv(new_pe, old_end)?;
+        self.pe_set_start_pv(new_pe, Some(new_pv))?;
+        self.pe_set_end_pv(pe, Some(new_pv))?;
+>>>>>>> nguyenhien
 
         // edit upper split child -> EndProtoVertex -> ProtoEdge list
         let end = old_end.ok_or(dangling("proto edge has no end proto vertex"))?;
         {
             let v = self
+<<<<<<< HEAD
                 .proto_vertex_mut(end)
+=======
+                .pv_meta_mut(end)
+>>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?;
             v.add_proto_edge(new_pe);
             v.remove_proto_edge(pe)?;
@@ -1284,9 +1429,13 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .to_vec();
 
         // clear new UpperSplitChild->EdgeDefinitions
+<<<<<<< HEAD
         self.proto_edge_mut(new_pe)
             .ok_or(dangling("proto edge is deleted"))?
             .clear_edge_definitions();
+=======
+        self.pe_clear_edge_defs(new_pe)?;
+>>>>>>> nguyenhien
 
         for ed in eds {
             self.edge_definition_split(k, geometry, ed, dt, Some(new_pv), Some(new_pe))?;
@@ -1389,11 +1538,25 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // for an edge of coincident faces, whose overlaps the proto faces resolve).
         let (s1, n1) = (e1.start_proto_vertex(), e1.end_proto_vertex());
         let (s2, n2) = (e2.start_proto_vertex(), e2.end_proto_vertex());
+<<<<<<< HEAD
         let shared: Vec<(bool, bool)> =
             [(true, true), (true, false), (false, true), (false, false)]
                 .into_iter()
                 .filter(|&(a, b)| (if a { s1 } else { n1 }) == (if b { s2 } else { n2 }))
                 .collect();
+=======
+        let mut shared_buf = [(false, false); 4];
+        let mut shared_len = 0usize;
+        for (a, b) in [(true, true), (true, false), (false, true), (false, false)] {
+            if (if a { s1 } else { n1 }) == (if b { s2 } else { n2 }) {
+                if let Some(slot) = shared_buf.get_mut(shared_len) {
+                    *slot = (a, b);
+                    shared_len += 1;
+                }
+            }
+        }
+        let shared = shared_buf.get(..shared_len).unwrap_or_default();
+>>>>>>> nguyenhien
         let fold = if shared.is_empty() {
             None
         } else {
@@ -1406,7 +1569,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             if coincident || unended {
                 return Ok(deleted);
             }
+<<<<<<< HEAD
             let Some(at) = self.leave_a_proto_vertex_together(k, &*geometry, pe1, pe2, &shared)?
+=======
+            let Some(at) = self.leave_a_proto_vertex_together(k, &*geometry, pe1, pe2, shared)?
+>>>>>>> nguyenhien
             else {
                 return Ok(deleted);
             };
@@ -1503,6 +1670,22 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             return Ok(deleted);
         }
 
+<<<<<<< HEAD
+=======
+        // Not upstream: the solutions are those of the two curves over the intervals the
+        // proto edges had when this call began, and each split below keeps the piece before
+        // the split under the edge's id and hands the rest to a new proto edge. A solution
+        // past an earlier split lies on that new edge: `pieces1` and `pieces2` are the pieces
+        // each edge has been split into so far, and each solution goes to the piece that
+        // holds it ([`Self::piece_holding`]). Taken against the shortened edge, a point past
+        // it was left unsplit, and an overlap past it neither split nor combined ("two proto
+        // edges overlap along less than their definitions can split"); the caller's later
+        // pairs do not recover them where the new edge meets the other at a proto vertex
+        // (which only looks for a fold there).
+        let mut pieces1: Vec<ProtoEdgeId> = vec![pe1];
+        let mut pieces2: Vec<ProtoEdgeId> = vec![pe2];
+
+>>>>>>> nguyenhien
         // Found an intersection. If it's interior to either ProtoEdge, split it.
         for sol in sols.as_slice() {
             // Point intersection branch (proto edges that meet at a proto vertex are split
@@ -1511,6 +1694,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 let t1 = sol.start.param(0)?;
                 let t2 = sol.start.param(1)?;
 
+<<<<<<< HEAD
                 let iv1 = self
                     .proto_edge(pe1)
                     .ok_or(dangling("proto edge is deleted"))?
@@ -1524,6 +1708,15 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     .xsect_interval();
                 if iv2.contains_value(t2, -EFF_ZERO) {
                     self.proto_edge_split(k, geometry, pe2, t2)?;
+=======
+                if let Some(p1) = self.piece_holding(&pieces1, t1, t1, -EFF_ZERO) {
+                    let (_, split_off) = self.proto_edge_split(k, geometry, p1, t1)?;
+                    pieces1.extend(split_off);
+                }
+                if let Some(p2) = self.piece_holding(&pieces2, t2, t2, -EFF_ZERO) {
+                    let (_, split_off) = self.proto_edge_split(k, geometry, p2, t2)?;
+                    pieces2.extend(split_off);
+>>>>>>> nguyenhien
                 }
             } else if sol.solution_type == SolutionType::RangeOfValues {
                 // Check whether the two PEs run in the same direction or opposite.
@@ -1537,6 +1730,22 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 let (t11, t12) = (sol.start.param(0)?, sol.end.param(0)?);
                 let (t21, t22) = (sol.start.param(1)?, sol.end.param(1)?);
 
+<<<<<<< HEAD
+=======
+                // Not upstream: the pieces of the two edges that hold the overlap, after the
+                // splits made so far (see `pieces1`). With no split made, the edges as before.
+                // An overlap no one piece holds (across a split point, or past the edge) is
+                // taken against the edge as on main, which refuses one across a split
+                // (`OverlapBelowSplitResolution`) rather than leave two coincident pieces
+                // uncombined.
+                let pe1 = self
+                    .piece_holding(&pieces1, t11, t12, EFF_ZERO)
+                    .unwrap_or(pe1);
+                let pe2 = self
+                    .piece_holding(&pieces2, t21, t22, EFF_ZERO)
+                    .unwrap_or(pe2);
+
+>>>>>>> nguyenhien
                 let collapses = self.overlap_collapses_to_an_end(k, &*geometry, pe1, t11, t12)?
                     || self.overlap_collapses_to_an_end(k, &*geometry, pe2, t21, t22)?;
                 // Not upstream (#22813): two proto edges that meet at a proto vertex are
@@ -1617,11 +1826,19 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                         let (npv, _npe) = self.proto_edge_split(k, geometry, pe2, t_mid)?;
                         let lpv = self.which_pv_to_combine(k, &*geometry, pe2, t_mid, npv)?;
                         self.combine_and_delete_pvs(Some(spv), lpv)?;
+<<<<<<< HEAD
                         if let Some(pv_mut) = self.proto_vertex_mut(spv) {
+=======
+                        if let Some(pv_mut) = self.pv_meta_mut(spv) {
+>>>>>>> nguyenhien
                             pv_mut.absorb(&[p0, p1], true);
                             pv_mut.set_raw_tolerance(max2(pv_mut.raw_tolerance(), gap));
                             pv_mut.set_position(pv_mut.position());
                         }
+<<<<<<< HEAD
+=======
+                        self.pv_spatial_update(spv);
+>>>>>>> nguyenhien
                         self.remove_proto_edge(pe1)?;
                         self.forget_proto_edge(pe1);
                         deleted.extend(self.delete_proto_edge_object(pe1));
@@ -1632,11 +1849,19 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                         let (npv, _npe) = self.proto_edge_split(k, geometry, pe1, t_mid)?;
                         let lpv = self.which_pv_to_combine(k, &*geometry, pe1, t_mid, npv)?;
                         self.combine_and_delete_pvs(Some(spv), lpv)?;
+<<<<<<< HEAD
                         if let Some(pv_mut) = self.proto_vertex_mut(spv) {
+=======
+                        if let Some(pv_mut) = self.pv_meta_mut(spv) {
+>>>>>>> nguyenhien
                             pv_mut.absorb(&[p0, p1], true);
                             pv_mut.set_raw_tolerance(max2(pv_mut.raw_tolerance(), gap));
                             pv_mut.set_position(pv_mut.position());
                         }
+<<<<<<< HEAD
+=======
+                        self.pv_spatial_update(spv);
+>>>>>>> nguyenhien
                         self.remove_proto_edge(pe2)?;
                         self.forget_proto_edge(pe2);
                         deleted.extend(self.delete_proto_edge_object(pe2));
@@ -1666,7 +1891,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
                 let (npv12, npe12) = self.proto_edge_split(k, geometry, pe1_to_split, t12)?;
                 let (npv22, npe22) = self.proto_edge_split(k, geometry, pe2_to_split, t22)?;
+<<<<<<< HEAD
                 let _ = npe12;
+=======
+                pieces1.extend(npe11.into_iter().chain(npe12));
+                pieces2.extend(npe21.into_iter().chain(npe22));
+>>>>>>> nguyenhien
 
                 // Combine PVs:
                 let pv1 = self.which_pv_to_combine(k, &*geometry, pe1_to_split, t12, npv12)?;
@@ -1927,6 +2157,28 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             && self.proto_edge_split_point(k, geometry, pe, tb)?.is_none())
     }
 
+<<<<<<< HEAD
+=======
+    /// Not upstream: of `pieces` (a proto edge and the pieces split off it so far in
+    /// [`Self::split_intersecting_proto_edges`], all in its curve's parameters), the first
+    /// not deleted whose interval holds `ta` and `tb`, each within `tol` of it (a negative
+    /// `tol` asks for a value inside it by that much).
+    fn piece_holding(
+        &self,
+        pieces: &[ProtoEdgeId],
+        ta: f64,
+        tb: f64,
+        tol: f64,
+    ) -> Option<ProtoEdgeId> {
+        pieces.iter().copied().find(|&p| {
+            self.proto_edge(p).is_some_and(|e| {
+                let iv = e.xsect_interval();
+                iv.contains_value(ta, tol) && iv.contains_value(tb, tol)
+            })
+        })
+    }
+
+>>>>>>> nguyenhien
     /// Whether an overlap from `ta` to `tb` along `pe` has both its ends at one end of
     /// `pe`: neither is a point [`Self::proto_edge_split`] splits at, and both lie nearer
     /// the same end of the proto edge's interval.
@@ -1960,7 +2212,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         if let (Some(a), Some(b)) = (pv1, pv2) {
             if a != b {
                 self.combine_proto_vertex(a, b)?;
+<<<<<<< HEAD
                 self.proto_vertex_mut(b)
+=======
+                self.pv_meta_mut(b)
+>>>>>>> nguyenhien
                     .ok_or(dangling("proto vertex is deleted"))?
                     .clear_vertex_definitions();
                 self.remove_proto_vertex(b)?;
@@ -2070,7 +2326,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 let mut was_deleted2 = false;
 
                 if in_deleted(&deleted_v1, b1v2) {
+<<<<<<< HEAD
                     self.vertex_def_mut(vd2)
+=======
+                    self.vd_meta_mut(vd2)
+>>>>>>> nguyenhien
                         .ok_or(dangling("vertex definition is deleted"))?
                         .set_final_vertex(1, None);
                     was_deleted1 = true;
@@ -2079,7 +2339,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     xs1 = xsect_tol(brep, b1v1, b1v2)?;
                 }
                 if in_deleted(&deleted_v2, b2v2) {
+<<<<<<< HEAD
                     self.vertex_def_mut(vd2)
+=======
+                    self.vd_meta_mut(vd2)
+>>>>>>> nguyenhien
                         .ok_or(dangling("vertex definition is deleted"))?
                         .set_final_vertex(2, None);
                     was_deleted2 = true;
@@ -2142,11 +2406,19 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     let merge_away = |s: &mut Self, deleted_v: &mut [Option<O>]| -> Result<()> {
                         set_slot(deleted_v, jj, gone);
                         if keep_second {
+<<<<<<< HEAD
                             s.vertex_def_mut(vd1)
                                 .ok_or(dangling("vertex definition is deleted"))?
                                 .set_final_vertex(which, Some(keep));
                         }
                         s.vertex_def_mut(vd2)
+=======
+                            s.vd_meta_mut(vd1)
+                                .ok_or(dangling("vertex definition is deleted"))?
+                                .set_final_vertex(which, Some(keep));
+                        }
+                        s.vd_meta_mut(vd2)
+>>>>>>> nguyenhien
                             .ok_or(dangling("vertex definition is deleted"))?
                             .set_final_vertex(which, None);
                         Ok(())
@@ -2217,7 +2489,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                                             self.find_edge_definition_from_edge(Some(edge), which)?;
                                         if let Some(ed) = found {
                                             let d = self
+<<<<<<< HEAD
                                                 .edge_def_mut(ed)
+=======
+                                                .ed_meta_mut(ed)
+>>>>>>> nguyenhien
                                                 .ok_or(dangling("edge definition is deleted"))?;
                                             if which == 1 {
                                                 // the curve may have been deleted [B673]
@@ -2233,7 +2509,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                                             // Don't remove the PE if empty.
                                             self.remove_edge_definition(ed, false)?;
                                             deleted_curves.extend(
+<<<<<<< HEAD
                                                 self.edge_def_mut(ed)
+=======
+                                                self.ed_meta_mut(ed)
+>>>>>>> nguyenhien
                                                     .ok_or(dangling("edge definition is deleted"))?
                                                     .destruct(),
                                             );
@@ -2266,9 +2546,13 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 }
 
                 if was_deleted1 || was_deleted2 {
+<<<<<<< HEAD
                     self.proto_vertex_mut(pv)
                         .ok_or(dangling("proto vertex is deleted"))?
                         .remove_vertex_definition(vd2)?;
+=======
+                    self.pv_remove_vertex_def(pv, vd2)?;
+>>>>>>> nguyenhien
                     if let Some(slot) = vds.get_mut(jj) {
                         *slot = None;
                     }
@@ -2300,10 +2584,14 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                             keep.push(vd);
                         }
                     }
+<<<<<<< HEAD
                     *self
                         .proto_vertex_mut(this_pv)
                         .ok_or(dangling("proto vertex is deleted"))?
                         .vertex_definitions_mut() = keep;
+=======
+                    self.pv_set_vertex_defs(this_pv, keep)?;
+>>>>>>> nguyenhien
                 }
             }
 
@@ -2324,9 +2612,13 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                         let hit = d.final_edge(1).is_some_and(|e| deleted_edges1.contains(&e))
                             || d.final_edge(2).is_some_and(|e| deleted_edges2.contains(&e));
                         if hit {
+<<<<<<< HEAD
                             self.proto_edge_mut(this_pe)
                                 .ok_or(dangling("proto edge is deleted"))?
                                 .remove_edge_definition(ed)?;
+=======
+                            self.pe_remove_edge_def(this_pe, ed)?;
+>>>>>>> nguyenhien
                             // No Destruct(): this EdgeDefinition was imprinted, so its
                             // curves belong to the Breps' Edges (the deleted Edge took
                             // its own along). The destructor deletes only the curves no
@@ -2572,7 +2864,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             for ed in eds {
                 self.remove_edge_definition(ed, false)?;
                 deleted_curves.extend(
+<<<<<<< HEAD
                     self.edge_def_mut(ed)
+=======
+                    self.ed_meta_mut(ed)
+>>>>>>> nguyenhien
                         .ok_or(dangling("edge definition is deleted"))?
                         .destruct(),
                 );
@@ -2580,17 +2876,28 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             }
 
             // remove PE from End and Start ProtoVertex->PE list
+<<<<<<< HEAD
             self.proto_vertex_mut(start)
                 .ok_or(dangling("proto vertex is deleted"))?
                 .remove_proto_edge(overlap)?;
             self.proto_vertex_mut(end)
+=======
+            self.pv_meta_mut(start)
+                .ok_or(dangling("proto vertex is deleted"))?
+                .remove_proto_edge(overlap)?;
+            self.pv_meta_mut(end)
+>>>>>>> nguyenhien
                 .ok_or(dangling("proto vertex is deleted"))?
                 .remove_proto_edge(overlap)?;
 
             // remove the OverlappingPEs from this PE; clear the end vertices
             {
                 let e = self
+<<<<<<< HEAD
                     .proto_edge_mut(overlap)
+=======
+                    .pe_meta_mut(overlap)
+>>>>>>> nguyenhien
                     .ok_or(dangling("proto edge is deleted"))?;
                 e.clear_overlapping_pes();
                 e.set_start_proto_vertex(None);
@@ -3119,7 +3426,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     /// Those of [`Self::is_same_edge_face_crossing`]; [`SolidError::InvalidInput`] for a
     /// deleted listed proto vertex.
     fn find_proto_vertex_holding(
+<<<<<<< HEAD
         &self,
+=======
+        &mut self,
+>>>>>>> nguyenhien
         k: &Kernel,
         geometry: &impl ProtoBrep<O>,
         position: Point3,
@@ -3127,6 +3438,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         pc2: &PointClassification<O>,
         within: Option<ProtoVertexId>,
     ) -> Result<Option<ProtoVertexId>> {
+<<<<<<< HEAD
         let distance = |id: ProtoVertexId| -> Result<f64> {
             let pv = self
                 .proto_vertex(id)
@@ -3139,13 +3451,54 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             None => BIG_DOUBLE,
         };
         for &id in self.proto_vertices() {
+=======
+        let mut held = within;
+        let mut min_dist = match within {
+            Some(id) => {
+                let pv = self
+                    .proto_vertex(id)
+                    .ok_or(dangling("proto vertex is deleted"))?;
+                face_p2::proto_vertex_distance_to(pv, position)
+            }
+            None => BIG_DOUBLE,
+        };
+        // Hoist `is_same_edge_face_crossing`'s query-only guard so non-(Edge, Face)
+        // crossings and unset-parameter queries skip scanning `self.proto_vertices()`.
+        let (on_edge, on_face, edge_side) = match (pc1.point_class(), pc2.point_class()) {
+            (PointClassType::Edge, PointClassType::Face) => (pc1, pc2, 1),
+            (PointClassType::Face, PointClassType::Edge) => (pc2, pc1, 2),
+            _ => return Ok(held),
+        };
+        let (Some(edge), Some(_face)) = (on_edge.object(), on_face.object()) else {
+            return Ok(held);
+        };
+        if !on_edge.are_parameters_set() || !on_face.are_parameters_set() {
+            return Ok(held);
+        }
+        let cands = self.proto_vertices_matching_vds(
+            geometry,
+            edge_side,
+            edge,
+            pc1.object(),
+            pc2.object(),
+        )?;
+        let ids: &[ProtoVertexId] = cands.as_deref().unwrap_or_else(|| self.proto_vertices());
+        for &id in ids {
+>>>>>>> nguyenhien
             if Some(id) == within
                 || !self.is_same_edge_face_crossing(k, geometry, id, pc1, pc2)?
                 || self.proto_vertex_incidence_conflicts(k, geometry, id, [pc1, pc2])?
             {
                 continue;
             }
+<<<<<<< HEAD
             let dist = distance(id)?;
+=======
+            let pv = self
+                .proto_vertex(id)
+                .ok_or(dangling("proto vertex is deleted"))?;
+            let dist = face_p2::proto_vertex_distance_to(pv, position);
+>>>>>>> nguyenhien
             if dist < min_dist {
                 held = Some(id);
                 min_dist = dist;
@@ -3240,7 +3593,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     ///
     /// Those of [`edge_piece_in_face_band`]; [`SolidError::InvalidInput`] for a deleted
     /// listed object.
+<<<<<<< HEAD
     fn is_same_edge_face_crossing(
+=======
+    pub(super) fn is_same_edge_face_crossing(
+>>>>>>> nguyenhien
         &self,
         k: &Kernel,
         geometry: &impl ProtoBrep<O>,
@@ -3479,6 +3836,58 @@ fn edge_direction<O: ClassObject>(
     }))
 }
 
+<<<<<<< HEAD
+=======
+/// When an intersection curve crosses one face's boundary edge (`Edge` on that side, `Face`
+/// on the other) and continues past `t` only because that face's padded UV domain extends
+/// outside its trim loop (`PointClassType::Unknown` on exactly one side of `t`), return the
+/// sub-domain of the curve lying on the face's inside side of `t`. This keeps
+/// [`Curve::crossing_reach_within`] invariant to arbitrary UV domain padding outside the
+/// face's trim loop.
+fn crossing_curve_domain<O: ClassObject>(
+    geometry: &impl ProtoBrep<O>,
+    curve: Option<O>,
+    t: f64,
+    cc1: &CurveClassification<O>,
+    cc2: &CurveClassification<O>,
+    pc1: &PointClassification<O>,
+    pc2: &PointClassification<O>,
+) -> Result<Option<Extent1d>> {
+    let edge_cc = match (pc1.point_class(), pc2.point_class()) {
+        (PointClassType::Edge, PointClassType::Face) => cc1,
+        (PointClassType::Face, PointClassType::Edge) => cc2,
+        _ => return Ok(None),
+    };
+    let Some(crv) = curve.and_then(|c| geometry.curve(c)) else {
+        return Ok(None);
+    };
+    let dom = crv.natural_interval();
+    if !(dom.min() < t && t < dom.max()) {
+        return Ok(None);
+    }
+    let mut left_mid: Option<PointClassType> = None;
+    let mut right_mid: Option<PointClassType> = None;
+    for idx in 0..edge_cc.size() {
+        let iv = edge_cc.at(idx)?;
+        if (iv.interval.max() - t).abs() == 0.0 {
+            left_mid = Some(iv.mid.point_class());
+        }
+        if (iv.interval.min() - t).abs() == 0.0 {
+            right_mid = Some(iv.mid.point_class());
+        }
+    }
+    match (left_mid, right_mid) {
+        (Some(PointClassType::Unknown), Some(right)) if right != PointClassType::Unknown => {
+            Ok(Some(Extent1d::from_min_max(t, dom.max())))
+        }
+        (Some(left), Some(PointClassType::Unknown)) if left != PointClassType::Unknown => {
+            Ok(Some(Extent1d::from_min_max(dom.min(), t)))
+        }
+        _ => Ok(None),
+    }
+}
+
+>>>>>>> nguyenhien
 /// Not upstream: the uncertainty region of a point at `position`, known to `tolerance`,
 /// that the classifications `pc1`, `pc2` name (docs/booleans.md, "One point or two").
 /// Where the point lies on an edge and a curve fixes it there (`crossing`: the curve of
@@ -3498,13 +3907,30 @@ fn edge_direction<O: ClassObject>(
 /// so its two crossings 1.4e-4 apart are one point with the end of the line the two touch
 /// along). Of several crossings the one known worst counts. Not upstream
 /// (tangency-labs/solidcore#3339): an edge `along` marks (the interval runs along that seam,
+<<<<<<< HEAD
 /// [`runs_along_seam`]) is not crossed there and gives no crossing. Any other point has the ball
 /// of its tolerance.
+=======
+/// [`runs_along_seam`]) is not crossed there and gives no crossing. Not upstream
+/// (tangency-labs/solidcraft#32231): nor does an edge whose own curve the crossing one is (a
+/// lamina's edge run against the other B-rep), where that curve crosses an edge of the other
+/// B-rep there: the two edges fix the point. Their curves are the edges' own, with no
+/// intersection curve's error between them, and the chords from the crossing may prove a reach
+/// where the tangents do not ([`Curve::crossing_reach_by_chords`]). An intersection curve has
+/// the tangents' bound alone: a boss 1.5e-5 past the edge of a half torus's flat face
+/// (tangency-labs/solidcraft#18274) crosses that edge twice, and is joined at one point. Where
+/// the curve crosses only a face, the edge's own curve proves no reach and leaves `limit`, as
+/// for a point with no curve. Any other point has the ball of its tolerance.
+>>>>>>> nguyenhien
 #[allow(clippy::too_many_arguments)] // the point, what fixes it and how well
 fn crossing_region<O: ClassObject>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     crossing: Option<(O, f64)>,
+<<<<<<< HEAD
+=======
+    crossing_domain: Option<Extent1d>,
+>>>>>>> nguyenhien
     along: [bool; 2],
     pc1: &PointClassification<O>,
     pc2: &PointClassification<O>,
@@ -3525,21 +3951,47 @@ fn crossing_region<O: ClassObject>(
     // (the crossing curve and its parameter, `None` for a face's surface; the edge and its
     // parameter, the edge's classification)
     let mut crossings = Vec::new();
+<<<<<<< HEAD
     if let Some((curve, t)) = crossing.and_then(|(c, t)| geometry.curve(c).map(|c| (c, t))) {
+=======
+    // (whether the crossing curve is one B-rep's edge and crosses the other's)
+    let mut between_edges = false;
+    if let Some((curve, t)) = crossing.and_then(|(c, t)| geometry.curve(c).map(|c| (c, t))) {
+        let own = |pc| crossing.is_some_and(|(c, _)| on_edge_curve(geometry, pc, c));
+        // (the other B-rep's edge, where the curve crosses one)
+        let crossed = [(edge1, pc1), (edge2, pc2)]
+            .into_iter()
+            .zip(along)
+            .any(|((edge, pc), along)| edge.is_some() && !along && !own(pc));
+>>>>>>> nguyenhien
         for ((edge, pc), along) in [(edge1, pc1), (edge2, pc2)].into_iter().zip(along) {
             // (not upstream, tangency-labs/solidcore#3339: an interval running along a seam
             // ends where it leaves it, not where it crosses it)
             if along {
                 continue;
             }
+<<<<<<< HEAD
             if let Some((e, s)) = edge {
                 crossings.push((Some((curve, t)), e, s, pc));
+=======
+            // (not upstream, tangency-labs/solidcraft#32231: a curve does not cross itself)
+            if crossed && own(pc) {
+                between_edges = true;
+                continue;
+            }
+            if let Some((e, s)) = edge {
+                crossings.push((Some((curve, t, crossing_domain)), e, s, pc));
+>>>>>>> nguyenhien
             }
         }
     } else {
         let on_face = |pc: &PointClassification<O>| pc.point_class() == PointClassType::Face;
         match (edge1, edge2) {
+<<<<<<< HEAD
             (Some((a, t)), Some((e, s))) => crossings.push((Some((a, t)), e, s, pc2)),
+=======
+            (Some((a, t)), Some((e, s))) => crossings.push((Some((a, t, None)), e, s, pc2)),
+>>>>>>> nguyenhien
             (Some((e, s)), None) if on_face(pc2) => crossings.push((None, e, s, pc1)),
             (None, Some((e, s))) if on_face(pc1) => crossings.push((None, e, s, pc2)),
             _ => {}
@@ -3552,9 +4004,30 @@ fn crossing_region<O: ClassObject>(
             continue;
         };
         let reach = match curve {
+<<<<<<< HEAD
             Some((curve, t)) => curve
                 .crossing_reach(k, t, edge, s, position, tolerance)?
                 .map_or(limit, |reach| reach.min(limit)),
+=======
+            Some((curve, t, within)) => {
+                let mut reach = match within {
+                    Some(dom) => curve.crossing_reach_within(
+                        k,
+                        t,
+                        edge,
+                        s,
+                        position,
+                        tolerance,
+                        Some(dom),
+                    )?,
+                    None => curve.crossing_reach(k, t, edge, s, position, tolerance)?,
+                };
+                if reach.is_none() && between_edges {
+                    reach = curve.crossing_reach_by_chords(k, t, edge, s, position, tolerance)?;
+                }
+                reach.map_or(limit, |reach| reach.min(limit))
+            }
+>>>>>>> nguyenhien
             None => limit,
         };
         if worst.is_none_or(|(_, old, _, _)| reach > old) {
@@ -3663,6 +4136,80 @@ fn crossing_sine<O: ClassObject>(
     Ok(sine1.min(sine2))
 }
 
+<<<<<<< HEAD
+=======
+/// Not upstream: whether the curve of `crossing` (an interval's curve and its parameter at
+/// the end `pc1` and `pc2` classify) crosses the two edges those lie on at a clear angle,
+/// enclosed: for each edge [`Curve::crossing_reach`] proves a stretch about the curve's point
+/// on which every tangent of the curve makes at least an angle `theta` with every tangent of
+/// the edge, and the reach it returns, the two edges' intersection tolerance over
+/// `sin theta`, is no more than that tolerance over the sine of
+/// [`SECTOR_CLEAR_ANGLE`](crate::query::edge::SECTOR_CLEAR_ANGLE). A curve that leaves the
+/// edges at a clear angle and bends to run along them inside that stretch has no such
+/// enclosure. `false` with no curve, for the own curve of either edge, where a
+/// classification has no edge curve or parameter, and where no reach is proved.
+///
+/// The curve is taken as the surface intersection gave it. Where the two faces touch at
+/// that point (a twisted face through the plane of the other face), a face moved within its
+/// tolerance meets the other in another curve, which need not end on the edges at all: the
+/// angle says how well this curve's end is placed along the edges, not that every curve of
+/// the two faces within their tolerances ends there.
+///
+/// # Errors
+///
+/// Those of the zone tolerances; an unported or cancelled evaluation.
+fn crosses_edges_clear<O: ClassObject>(
+    k: &Kernel,
+    geometry: &impl ProtoBrep<O>,
+    crossing: Option<(O, f64)>,
+    pc1: &PointClassification<O>,
+    pc2: &PointClassification<O>,
+) -> Result<bool> {
+    let Some((curve_object, t)) = crossing else {
+        return Ok(false);
+    };
+    if on_edge_curve(geometry, pc1, curve_object) || on_edge_curve(geometry, pc2, curve_object) {
+        return Ok(false);
+    }
+    let Some(curve) = geometry.curve(curve_object) else {
+        return Ok(false);
+    };
+    let at = match curve.evaluate(k, t, 0, true, false) {
+        Ok(d) => d.first().copied(),
+        Err(e) if e.is_unported_or_cancelled() => return Err(e),
+        Err(_) => None,
+    };
+    let Some(at) = at else {
+        return Ok(false);
+    };
+    let tolerance = xsect_tol_3d_from_zones(
+        k,
+        pc1.obj_zone_tol_3d(k, geometry)?,
+        pc2.obj_zone_tol_3d(k, geometry)?,
+    );
+    let limit = tolerance / crate::math::det::sin(crate::query::edge::SECTOR_CLEAR_ANGLE);
+    for pc in [pc1, pc2] {
+        if !pc.are_parameters_set() {
+            return Ok(false);
+        }
+        let Some(edge) = pc
+            .edge_object()
+            .and_then(|e| geometry.edge_curve(e))
+            .flatten()
+            .and_then(|c| geometry.curve(c))
+        else {
+            return Ok(false);
+        };
+        let reach = curve.crossing_reach(k, t, edge, pc.t_param(), at, tolerance)?;
+        // (a NaN is not clear)
+        if !reach.is_some_and(|reach| reach <= limit) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+>>>>>>> nguyenhien
 /// Not upstream (solidcraft#22787): whether `pc` lies on an edge whose curve is `curve`.
 fn on_edge_curve<O: ClassObject>(
     geometry: &impl ProtoBrep<O>,
@@ -3988,7 +4535,11 @@ mod tests {
     use crate::error::SM_ERR;
     use crate::geom::extent2d::Extent2d;
     use crate::intersect::point_class::PointClassType;
+<<<<<<< HEAD
     use crate::math::{Point2, Point3};
+=======
+    use crate::math::{det, Point2, Point3};
+>>>>>>> nguyenhien
     use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
     use crate::surface::surface::Surface;
     use crate::surface::volume::Volume;
@@ -4033,6 +4584,12 @@ mod tests {
         /// Optional override `(v, edges)` for `vertex_common_edges` and `other_vtx`
         /// returned by `edge_other_vertex` (for closed-loop edge tests).
         closed_loop: Option<(H, Vec<H>)>,
+<<<<<<< HEAD
+=======
+        /// The points `brep_point_3d_classify` was asked about: vertex `1000 + i` is at
+        /// `points[i]`.
+        points: Vec<Point3>,
+>>>>>>> nguyenhien
     }
 
     impl Pool {
@@ -4055,6 +4612,10 @@ mod tests {
                 squeezed: Vec::new(),
                 deleted: Vec::new(),
                 closed_loop: None,
+<<<<<<< HEAD
+=======
+                points: Vec::new(),
+>>>>>>> nguyenhien
             }
         }
     }
@@ -4076,6 +4637,13 @@ mod tests {
         }
         /// Vertices 4.. lie on the x axis: 4 at x = 20, then 1.5e-5 and 2.8e-5 past it.
         fn classification_vertex_point(&self, vertex: H) -> Option<Point3> {
+<<<<<<< HEAD
+=======
+            // the vertices `brep_point_3d_classify` made, at the points it was asked about
+            if let Some(&p) = vertex.0.checked_sub(1000).and_then(|i| self.points.get(i)) {
+                return Some(p);
+            }
+>>>>>>> nguyenhien
             let dx = match vertex.0 {
                 4 => 0.0,
                 5 => 1.5e-5,
@@ -4118,6 +4686,12 @@ mod tests {
             }))
         }
         fn vertex_point(&self, vertex: H) -> Result<Point3> {
+<<<<<<< HEAD
+=======
+            if let Some(&p) = vertex.0.checked_sub(1000).and_then(|i| self.points.get(i)) {
+                return Ok(p);
+            }
+>>>>>>> nguyenhien
             Ok(match vertex.0 {
                 2 => Point3::new(0.0, 5.0, 0.0),
                 3 => Point3::new(0.0, -5.0, 0.0),
@@ -4136,8 +4710,15 @@ mod tests {
         fn edge_interval(&self, _edge: H) -> Option<Extent1d> {
             Some(self.curves.first()?.natural_interval())
         }
+<<<<<<< HEAD
         fn edge_curve(&self, _edge: H) -> Option<Option<H>> {
             Some(Some(H(0, ClassObjectKind::Curve)))
+=======
+        /// Edge `10 + i` is on curve `i`, every other one on curve 0.
+        fn edge_curve(&self, edge: H) -> Option<Option<H>> {
+            let i = edge.0.saturating_sub(10);
+            Some(Some(H(i, ClassObjectKind::Curve)))
+>>>>>>> nguyenhien
         }
         fn topology_tolerance(&self, _topo: H) -> Option<f64> {
             Some(1e-5)
@@ -4208,11 +4789,23 @@ mod tests {
             &mut self,
             _k: &Kernel,
             _brep: H,
+<<<<<<< HEAD
             _point: Point3,
             _tolerance: f64,
             _boundary_intersections: bool,
         ) -> Result<PointClassification<H>> {
             Err(SolidError::invalid_input("test", "unused"))
+=======
+            point: Point3,
+            tolerance: f64,
+            _boundary_intersections: bool,
+        ) -> Result<PointClassification<H>> {
+            // a vertex of its own at each point classified (where a split puts one)
+            self.points.push(point);
+            let mut pc = PointClassification::new(tolerance);
+            pc.set_class_object(PointClassType::Vertex, Some(vtx(999 + self.points.len())));
+            Ok(pc)
+>>>>>>> nguyenhien
         }
         fn brep_make_edge_in_face(
             &mut self,
@@ -4259,6 +4852,54 @@ mod tests {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// Two edges cross at 30 degrees (tangency-labs/solidcraft#32231), known along either to
+    /// `1e-5 / sin 30 = 2e-5`: whichever edge's own curve ends an interval there, the region
+    /// reaches that far, as where no curve does. The own curve counted as crossing its edge
+    /// gave the capture distance. It still does where the curve is in a face of the other
+    /// B-rep, or both edges are on it: nothing there says at what angle the edge is crossed.
+    #[test]
+    fn an_edge_s_own_curve_does_not_cross_it_where_it_crosses_another_edge() {
+        let k = Kernel::default();
+        let mut pool = Pool::new();
+        let p = Point3::new(5.0, 0.0, 0.0);
+        let (sin, cos) = det::sin_cos(30.0_f64.to_radians());
+        let d = Vec3::new(cos, sin, 0.0);
+        pool.curves
+            .push(Curve::from(Line::from_points(p - d, p + d, 3)));
+        let on_edge = |i: usize| {
+            let mut pc = PointClassification::new(1e-5);
+            pc.set_class_object(PointClassType::Edge, Some(edg(10 + i)));
+            pc.set_t_param(0.5, false);
+            pc
+        };
+        let mut on_face = PointClassification::new(1e-5);
+        on_face.set_class_object(PointClassType::Face, Some(H(60, ClassObjectKind::Face)));
+        let limit = 1e-2;
+        let half = |own: Option<usize>, pc1: &PointClassification<H>, pc2: &_| {
+            let crossing = own.map(|i| (H(i, ClassObjectKind::Curve), 0.5));
+            let region = crossing_region(
+                &k, &pool, crossing, None, [false; 2], pc1, pc2, p, 1e-5, limit,
+            )
+            .unwrap();
+            0.5 * (region.b - region.a).length()
+        };
+        for own in [None, Some(0), Some(1)] {
+            let found = half(own, &on_edge(0), &on_edge(1));
+            assert!((2e-5..2.001e-5).contains(&found), "{own:?}: {found}");
+        }
+        for found in [
+            half(Some(0), &on_edge(0), &on_face),
+            half(Some(1), &on_face, &on_edge(1)),
+            half(None, &on_edge(0), &on_face),
+            half(Some(0), &on_edge(0), &on_edge(0)),
+        ] {
+            assert!((found - limit).abs() < 1e-12, "{found}");
+        }
+    }
+
+>>>>>>> nguyenhien
     fn region_pc(o: H) -> PointClassification<H> {
         let mut pc = PointClassification::new(1e-5);
         pc.set_class_object(PointClassType::Region, Some(o));
@@ -4622,6 +5263,225 @@ mod tests {
         assert_eq!(e.kind(), crate::error::ErrorKind::Failed, "{e}");
     }
 
+<<<<<<< HEAD
+=======
+    /// A polyline that crosses a line at `x = 2`, then runs along it from `x = 5` to `x = 7`
+    /// and leaves it. The crossing is the first solution: it splits the line, which keeps
+    /// `0..2` and hands `2..10` to a new proto edge, and the polyline likewise. The overlap
+    /// is the next solution, past both splits. It is split out of and combined with the
+    /// pieces that hold it: one proto edge from `x = 5` to `x = 7` carrying both definitions.
+    /// Taken against the shortened edges, the overlap lay past their ends and the pair was
+    /// refused ("two proto edges overlap along less than their definitions can split"), and
+    /// a point past a split was left unsplit.
+    #[test]
+    fn solutions_past_a_split_go_to_the_piece_that_holds_them() {
+        use crate::nurbs::b_spline_curve::BSplineCurve;
+        let k = Kernel::default();
+        let mut pool = Pool::new();
+        let corners = [
+            Vec3::new(1.0, -1.0, 0.0),
+            Vec3::new(3.0, 1.0, 0.0),
+            Vec3::new(5.0, 0.0, 0.0),
+            Vec3::new(7.0, 0.0, 0.0),
+            Vec3::new(8.0, 1.0, 0.0),
+        ];
+        let mut legs: Vec<BSplineCurve> = corners
+            .windows(2)
+            .map(|w| BSplineCurve::create_line_segment(3, w[0], w[1]).unwrap())
+            .collect();
+        pool.curves.push(Curve::from(
+            BSplineCurve::create_by_joining(&mut legs, None).unwrap(),
+        ));
+        let (b1, b2) = (
+            H(100, ClassObjectKind::Other),
+            H(101, ClassObjectKind::Other),
+        );
+        let (e1, e2) = (Brep::new(), Brep::new());
+        let mut m =
+            ProtoTopologyManager::new(&k, (b1, &e1), (b2, &e2), b1, 1e-5, 1e-3, -1.0).unwrap();
+        let mut edge = |m: &mut ProtoTopologyManager<H>, ci: usize, from: Vec3, to: Vec3| {
+            let ivl = pool.curves[ci].natural_interval();
+            let s = m.new_proto_vertex(from, 1e-5).unwrap();
+            let t = m.new_proto_vertex(to, 1e-5).unwrap();
+            m.add_proto_vertex(s);
+            m.add_proto_vertex(t);
+            let pe = m.new_proto_edge(&k, Some(s), Some(t), ivl).unwrap();
+            m.add_proto_edge(pe);
+            for pv in [s, t] {
+                m.proto_vertex_mut(pv).unwrap().add_proto_edge(pe);
+            }
+            let curve = H(ci, ClassObjectKind::Curve);
+            let ed = EdgeDefinition::new(
+                Some(curve),
+                ivl,
+                edg(2 * ci),
+                edg(2 * ci + 1),
+                1e-5,
+                None,
+                None,
+                None,
+            );
+            let ed = m.insert_edge_definition(ed).unwrap();
+            m.add_edge_definition(&k, &mut pool, pe, ed).unwrap();
+            pe
+        };
+        let line = edge(
+            &mut m,
+            0,
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(10.0, 0.0, 0.0),
+        );
+        let poly = edge(&mut m, 1, corners[0], corners[4]);
+
+        m.split_intersecting_proto_edges(&k, &mut pool, line, poly)
+            .unwrap();
+
+        let ends = |m: &ProtoTopologyManager<H>, pe: ProtoEdgeId| {
+            let p = m.proto_edge(pe).unwrap();
+            let at = |v: Option<ProtoVertexId>| m.proto_vertex(v.unwrap()).unwrap().position();
+            (at(p.start_proto_vertex()), at(p.end_proto_vertex()))
+        };
+        let near = |a: Vec3, b: Vec3| a.distance(b) < 1e-6;
+        // the line is cut at the crossing and at both ends of the overlap
+        let mut cuts: Vec<f64> = m
+            .proto_edges()
+            .iter()
+            .flat_map(|&pe| {
+                let (s, t) = ends(&m, pe);
+                [s, t]
+            })
+            .filter(|p| p.y.abs() < 1e-9)
+            .map(|p| p.x)
+            .collect();
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
+        assert_eq!(cuts.len(), 5, "{cuts:?}");
+        for (x, want) in cuts.iter().zip([0.0, 2.0, 5.0, 7.0, 10.0]) {
+            assert!((x - want).abs() < 1e-6, "{cuts:?}");
+        }
+        // one proto edge stands for the overlap, carrying both curves' definitions
+        let overlap: Vec<ProtoEdgeId> = m
+            .proto_edges()
+            .iter()
+            .copied()
+            .filter(|&pe| {
+                let (s, t) = ends(&m, pe);
+                (near(s, corners[2]) && near(t, corners[3]))
+                    || (near(s, corners[3]) && near(t, corners[2]))
+            })
+            .collect();
+        assert_eq!(overlap.len(), 1, "{:?}", m.proto_edges());
+        assert_eq!(
+            m.proto_edge(overlap[0]).unwrap().edge_definitions().len(),
+            2
+        );
+    }
+
+    /// A polyline that crosses a line twice, at `x = 2` and at `x = 4` (a zigzag from
+    /// (1, -1) up through (3, 1) and down to (5, -1)). The first crossing splits both edges,
+    /// each keeping the piece before it and handing the rest to a new proto edge; the second
+    /// lies past that split, on the new pieces. It is split there too: the line is cut at
+    /// 0, 2, 4 and 10, each crossing is an end of two pieces of the line and two of the
+    /// polyline, and there are six pieces. Taken against the shortened edges, the second crossing lay past their
+    /// ends and was left unsplit, so neither edge had an end at `x = 4`.
+    #[test]
+    fn a_second_crossing_past_a_split_splits_both_edges() {
+        use crate::nurbs::b_spline_curve::BSplineCurve;
+        let k = Kernel::default();
+        let mut pool = Pool::new();
+        let corners = [
+            Vec3::new(1.0, -1.0, 0.0),
+            Vec3::new(3.0, 1.0, 0.0),
+            Vec3::new(5.0, -1.0, 0.0),
+        ];
+        let mut legs: Vec<BSplineCurve> = corners
+            .windows(2)
+            .map(|w| BSplineCurve::create_line_segment(3, w[0], w[1]).unwrap())
+            .collect();
+        pool.curves.push(Curve::from(
+            BSplineCurve::create_by_joining(&mut legs, None).unwrap(),
+        ));
+        let (b1, b2) = (
+            H(100, ClassObjectKind::Other),
+            H(101, ClassObjectKind::Other),
+        );
+        let (e1, e2) = (Brep::new(), Brep::new());
+        let mut m =
+            ProtoTopologyManager::new(&k, (b1, &e1), (b2, &e2), b1, 1e-5, 1e-3, -1.0).unwrap();
+        let mut edge = |m: &mut ProtoTopologyManager<H>, ci: usize, from: Vec3, to: Vec3| {
+            let ivl = pool.curves[ci].natural_interval();
+            let s = m.new_proto_vertex(from, 1e-5).unwrap();
+            let t = m.new_proto_vertex(to, 1e-5).unwrap();
+            m.add_proto_vertex(s);
+            m.add_proto_vertex(t);
+            let pe = m.new_proto_edge(&k, Some(s), Some(t), ivl).unwrap();
+            m.add_proto_edge(pe);
+            for pv in [s, t] {
+                m.proto_vertex_mut(pv).unwrap().add_proto_edge(pe);
+            }
+            let curve = H(ci, ClassObjectKind::Curve);
+            let ed = EdgeDefinition::new(
+                Some(curve),
+                ivl,
+                edg(2 * ci),
+                edg(2 * ci + 1),
+                1e-5,
+                None,
+                None,
+                None,
+            );
+            let ed = m.insert_edge_definition(ed).unwrap();
+            m.add_edge_definition(&k, &mut pool, pe, ed).unwrap();
+            pe
+        };
+        let line = edge(
+            &mut m,
+            0,
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(10.0, 0.0, 0.0),
+        );
+        let poly = edge(&mut m, 1, corners[0], corners[2]);
+
+        m.split_intersecting_proto_edges(&k, &mut pool, line, poly)
+            .unwrap();
+
+        let ends = |m: &ProtoTopologyManager<H>, pe: ProtoEdgeId| {
+            let p = m.proto_edge(pe).unwrap();
+            let at = |v: Option<ProtoVertexId>| m.proto_vertex(v.unwrap()).unwrap().position();
+            (at(p.start_proto_vertex()), at(p.end_proto_vertex()))
+        };
+        // the pieces whose two ends lie on the x axis: the line's, and the polyline's middle
+        let mut cuts: Vec<f64> = m
+            .proto_edges()
+            .iter()
+            .map(|&pe| ends(&m, pe))
+            .filter(|(s, t)| s.y.abs() < 1e-9 && t.y.abs() < 1e-9)
+            .flat_map(|(s, t)| [s.x, t.x])
+            .collect();
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
+        assert_eq!(cuts.len(), 4, "{cuts:?}");
+        for (x, want) in cuts.iter().zip([0.0, 2.0, 4.0, 10.0]) {
+            assert!((x - want).abs() < 1e-6, "{cuts:?}");
+        }
+        // each crossing is an end of four pieces, two of the line and two of the polyline
+        // (the polyline's middle piece runs from one crossing to the other)
+        for x in [2.0, 4.0] {
+            let at = Vec3::new(x, 0.0, 0.0);
+            let ends_there: usize = m
+                .proto_edges()
+                .iter()
+                .map(|&pe| {
+                    let (s, t) = ends(&m, pe);
+                    usize::from(s.distance(at) < 1e-6) + usize::from(t.distance(at) < 1e-6)
+                })
+                .sum();
+            assert_eq!(ends_there, 4, "x = {x}: {:?}", m.proto_edges());
+        }
+        assert_eq!(m.proto_edges().len(), 6, "{:?}", m.proto_edges());
+    }
+
+>>>>>>> nguyenhien
     /// An interval whose end proto vertices exist but whose `CreateProtoEdge` fails (its
     /// uv curve, over `5..6`, refuses the interval's trim) makes no edge. The helper drops
     /// the failure as upstream does, `(None, false)`; where the result needs the edge (an

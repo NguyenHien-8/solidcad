@@ -10,9 +10,12 @@ Intersection", ACM Transactions on Graphics 42(6), Article 211, 2023 (CC BY 4.0)
 paper's published surfaces, nineteen are reconstructions of its figures with closed-form truth.
 Each cites the paper in its `source` field.
 
+<<<<<<< HEAD
 These fixtures are for developer testing and correctness reports. Preserve their source and
 licence information when reusing them. They are not inputs to the desktop or web application build.
 
+=======
+>>>>>>> nguyenhien
 ## A case
 
 - `surfaces`: the two surfaces (plane, cylinder, cone, sphere, torus as typed parameters; B-spline
@@ -33,6 +36,7 @@ points; the status; or a crash) and returns the verdict. `crates/smlib/tests/ssi
 the scorer on every case, and, as an ignored test, its parity with the Python scorer on the raw
 runner outputs (see that file).
 
+<<<<<<< HEAD
 For a reproducible Python parity run, set `SSI_RECORD_RAW` to an output directory
 when running `solidcore_global_intersect_at_1e_6`. The test writes each actual
 engine result as runner JSON. Fetch the pinned reference with
@@ -48,6 +52,8 @@ The recovery solver is used for empty or ambiguous non-crossing results; the
 primary kernel's resolved crossings and singular-vertex topology are kept.
 
 
+=======
+>>>>>>> nguyenhien
 ## Scoring rules
 
 With an approximation tolerance `tol`, `acc_tol = 10 * tol`. The coverage tolerance is `cov_tol`,

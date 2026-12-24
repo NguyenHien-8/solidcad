@@ -210,7 +210,13 @@ use super::p1::SplitHints;
 use crate::blend::fillet_corner::p3::FilletCorner;
 use crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs;
 use crate::blend::fillet_solver::edge_section::edge_section;
+<<<<<<< HEAD
 use crate::blend::fillet_solver::p1::{FilletSolver, FilletSolverOps, FilletSurfaceGeneratorType};
+=======
+use crate::blend::fillet_solver::p1::{
+    FilletSolver, FilletSolverOps, FilletSolverType, FilletSurfaceGeneratorType,
+};
+>>>>>>> nguyenhien
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p3::PointSolveOptions;
 use crate::curve::curve::{Curve, CurveKind};
@@ -409,6 +415,22 @@ impl RailRailSolvers<'_> {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// Whether solver `i` rolls a round of one chord length (a constant-distance solver that
+    /// holds no chamfer's setbacks), whose radius is an unknown of its solves.
+    fn holds_a_chord(&self, i: usize) -> Result<bool> {
+        match self {
+            Self::Indexed(_) => Ok(false),
+            Self::Live(solvers) => match solvers.get(i) {
+                Some((_, ops)) => Ok(ops.solver_type()? == FilletSolverType::ConstDist
+                    && ops.solver().station_setbacks().is_none()),
+                None => Ok(false),
+            },
+        }
+    }
+
+>>>>>>> nguyenhien
     #[allow(clippy::too_many_arguments)]
     fn rail_rail_intersect(
         &mut self,
@@ -1456,6 +1478,36 @@ fn rail_end_guesses(
         .chain(defaults.iter().skip(skip).copied())
 }
 
+<<<<<<< HEAD
+=======
+/// The rail's point of `tsect`, the section where geometry `g`'s rail `rail_index` ends, on the
+/// rail's base surface.
+///
+/// Not upstream (WR-630; the fork's tangency-labs/smlib@3f22e97): on the base surface
+/// continued, as the solve found it (over the surface's extended domain). Clamped to the
+/// surface's own domain, a rail meeting a side edge's line just past the edge's end (a cliff
+/// overflow) was placed on the edge's end vertex instead.
+///
+/// # Errors
+///
+/// Without the rail's offset surface; those of the evaluation.
+fn rail_surface_point(
+    fb: &FilletBrep,
+    k: &Kernel,
+    solvers: &RailSolvers<'_>,
+    g: FilletGeomId,
+    rail_index: usize,
+    tsect: &TsectPnt,
+) -> Result<Point3> {
+    let uv = tsect.uv_pos(srf(rail_index, OP_RAIL_EU)?);
+    let base = solvers
+        .offset_surface(fb, g, rail_index)?
+        .ok_or_else(|| missing_set_up(OP_RAIL_EU, FilletSetUp::RailOffsetSurface))?
+        .base_surface();
+    with_out_of_bounds_enabled_in_place(base, || base.evaluate_point(k, uv))
+}
+
+>>>>>>> nguyenhien
 /// Where the rolling ball in the normal section at the vertex touches one support.
 /// The end topology also needs this point to size a continuation along a tangent seam.
 pub(crate) fn corner_section_contact(
@@ -2035,15 +2087,40 @@ fn crossed_seam(
     surfaces: [(&Surface, &Extent2d); 2],
     tol: f64,
 ) -> Result<Option<[bool; 2]>> {
+<<<<<<< HEAD
     let [(surf1, domain1), (surf2, domain2)] = surfaces;
     let crossed = [
         on_closed_seam(k, surf1, domain1, Some(at), tol)?,
         on_closed_seam(k, surf2, domain2, Some(at), tol)?,
     ];
+=======
+    let crossed = seams_through(k, at, surfaces, tol)?;
+>>>>>>> nguyenhien
     let [on1, on2] = crossed;
     Ok((on1 != on2).then_some(crossed))
 }
 
+<<<<<<< HEAD
+=======
+/// Not upstream (solidcore-native): for each of the two `surfaces`, whether it is closed with its
+/// seam through `at` ([`on_closed_seam`]).
+///
+/// # Errors
+/// Those of the seam tests.
+fn seams_through(
+    k: &Kernel,
+    at: Point3,
+    surfaces: [(&Surface, &Extent2d); 2],
+    tol: f64,
+) -> Result<[bool; 2]> {
+    let [(surf1, domain1), (surf2, domain2)] = surfaces;
+    Ok([
+        on_closed_seam(k, surf1, domain1, Some(at), tol)?,
+        on_closed_seam(k, surf2, domain2, Some(at), tol)?,
+    ])
+}
+
+>>>>>>> nguyenhien
 /// Not upstream (solidcore-native, solidcraft#27122): whether a trace of the intersection of
 /// `surfaces` that stopped at `stop` stopped there only because it reached the seam of one of
 /// them ([`crossed_seam`]), its domain's side, while `end` lies off that seam
@@ -2306,6 +2383,15 @@ fn joined_across_seam(
 /// end too. The piece of each between its point and the seam, joined ([`joined_across_seam`]).
 /// `None` where no two candidates are.
 ///
+<<<<<<< HEAD
+=======
+/// Also two that are one curve cut on no seam (#36541): the closed form of a plane's section of
+/// a sphere or an oblique cylinder is a whole circle or ellipse, and trimmed to the plane's
+/// domain it is cut where its own angle starts too, a point of the curve like any other. Its
+/// halves are joined the same way, with a UV curve on both surfaces. A point on both surfaces'
+/// seams is left as it was.
+///
+>>>>>>> nguyenhien
 /// # Errors
 /// Those of the drops, trims, reversals, the seam tests and the join.
 fn candidates_across_seam(
@@ -2356,9 +2442,16 @@ fn candidates_across_seam(
             if seam.distance(start) < near || seam.distance(end) < near {
                 continue;
             }
+<<<<<<< HEAD
             let Some(crossed) = crossed_seam(k, seam, surfaces, approx_tol)? else {
                 continue;
             };
+=======
+            let crossed = seams_through(k, seam, surfaces, approx_tol)?;
+            if crossed == [true, true] {
+                continue;
+            }
+>>>>>>> nguyenhien
             for (j, b) in candidates.iter().enumerate() {
                 if i == j {
                     continue;
@@ -2965,7 +3058,12 @@ pub fn srf_srf_intersection_with_context(
 
     // error: didn't find a curve within tol of endPoints
     if best_dist == NO_CURVE && best_len == NO_CURVE {
+<<<<<<< HEAD
         // Not upstream (#21416): one curve the intersectors cut at a closed surface's seam
+=======
+        // Not upstream (#21416, #36541): one curve the intersectors cut at a closed surface's
+        // seam, or where a closed section's own angle starts
+>>>>>>> nguyenhien
         // (with a heading only by its side, and kept where the joined curve leaves on it)
         let pairs = wanted_heading.is_none() || opts.heading_side_only;
         if let (Some(start_pnt), Some(end_pnt), true) = (start, end, pairs) {
@@ -3186,6 +3284,26 @@ fn rails_crossing(rails: [RailAtVertex; 2], closing: Option<usize>) -> Point3 {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// Where the rails of two rounds that meet round the outside of a corner cross, to second
+/// order: of [`rail_crossings`]' the one behind the vertex along both rails and nearest their
+/// points at the vertex; `None` where they cross behind it nowhere (the inside of a corner).
+fn rails_crossing_behind(rails: [RailAtVertex; 2]) -> Option<Point3> {
+    let [r0, r1] = rails;
+    let (eu, ev) = (r0.leaving, r0.binormal);
+    let mid = (r0.at_vertex() + r1.at_vertex()) * 0.5 - r0.point;
+    let m = Point2::new(mid.dot(eu), mid.dot(ev));
+    rail_crossings(rails)?
+        .into_iter()
+        .flatten()
+        .filter(|&(_, ahead)| ahead == [false, false])
+        .map(|(x, _)| x)
+        .min_by(|a, b| a.distance(m).total_cmp(&b.distance(m)))
+        .map(|x| r0.point + eu * x.x + ev * x.y)
+}
+
+>>>>>>> nguyenhien
 /// The crossings of two rails' osculating circles ([`rails_crossing`]) that lie ahead of the
 /// vertex along both rails ([`rail_crossings`]).
 fn crossings_ahead(rails: [RailAtVertex; 2]) -> Option<[Option<Point2>; 2]> {
@@ -3330,6 +3448,28 @@ fn second_order_rail_guess(
     foot_uv(k, common, rails_crossing(rails, closing), OP)
 }
 
+<<<<<<< HEAD
+=======
+/// [`second_order_rail_guess`] round the outside of a corner ([`rails_crossing_behind`]).
+///
+/// # Errors
+/// As [`second_order_rail_guess`].
+fn behind_rail_guess(
+    k: &Kernel,
+    target: &Brep,
+    face: Option<FaceId>,
+    pairs: [(&FilletSolver, usize); 2],
+    ends: [Option<(EdgeId, f64, bool)>; 2],
+) -> Result<Option<Point2>> {
+    const OP: &str = OP_RAIL_RAIL;
+    let common = face_surface(target, face, OP)?;
+    let rails = rails_at_vertex(k, target, common, pairs, ends, OP)?;
+    rails_crossing_behind(rails)
+        .map(|p| foot_uv(k, common, p, OP))
+        .transpose()
+}
+
+>>>>>>> nguyenhien
 /// Which of a corner's two rounded edges (`leavings`: the unit directions they leave the
 /// vertex along) leaves the vertex `cp_vertex` along the tangent of its side edge there (`side`,
 /// an edge use of it), within `tol_rad`: the face between them closes to a point at the
@@ -3776,6 +3916,22 @@ impl FilletBrep {
                 closing,
             ))?
         };
+<<<<<<< HEAD
+=======
+        // the crossing round the outside of a corner, for two rounds of one chord length
+        let behind_guess = if solvers.holds_a_chord(s1)? && solvers.holds_a_chord(s2)? {
+            ignore_status(behind_rail_guess(
+                k,
+                target,
+                face,
+                [(fs1, rail_index1), (fs2, rail_index2)],
+                ends,
+            ))?
+            .flatten()
+        } else {
+            None
+        };
+>>>>>>> nguyenhien
         // two crossings within the filleted edges' tolerance are one
         let mut same_tol = 0.0_f64;
         for (e, _, _) in ends.iter().flatten() {
@@ -3804,6 +3960,33 @@ impl FilletBrep {
             hold_end_radii,
             OP,
         );
+<<<<<<< HEAD
+=======
+        // Not upstream: a round of one chord length solves for its radius too, and its equations
+        // hold as well for the ball on the far side of both surfaces, of the radius reversed.
+        // Round the outside of a corner the rails cross behind the vertex, and the midpoint lies
+        // ahead of it, on that ball's side: the solve ran against the radius' bound of 0 and
+        // found no crossing. There it is solved again from the crossing itself.
+        let found = match (behind_guess, &found) {
+            (Some(guess), Ok(false)) => {
+                (tsect1, tsect2) = (start1.clone(), start2.clone());
+                solvers.rail_rail_intersect(
+                    k,
+                    target,
+                    s1,
+                    guess,
+                    rail_index1,
+                    s2,
+                    rail_index2,
+                    &mut tsect1,
+                    &mut tsect2,
+                    hold_end_radii,
+                    OP,
+                )
+            }
+            _ => found,
+        };
+>>>>>>> nguyenhien
         // the second-order guess's crossing, where it is another one nearer the corner's vertex
         let found = match (second_guess, &found) {
             (Some(guess), Ok(true)) => {
@@ -4415,6 +4598,7 @@ impl FilletBrep {
             // vertex stays as any pass takes it.
             // Not upstream (#23834): nor is one found there where the end face runs on
             // tangentially past that far end into a face H (a rib's side into the fillet at its
+<<<<<<< HEAD
             // foot): it is looked for on the edge between the rail's face and H (below).
             if found && !is_closed {
                 let slack = EFF_ZERO * (1.0 + ivl.length());
@@ -4425,6 +4609,34 @@ impl FilletBrep {
                     edgeuse_parameter < ivl.min() - slack
                 };
                 if past_far {
+=======
+            // foot): it is looked for on the edge between the rail's face and H (below). A
+            // side edge with no line to continue on holds the solve at that far end, which it
+            // takes within its tolerance: a rail that misses the end by more than the corner's
+            // runs past it there too.
+            if found && !is_closed {
+                let slack = EFF_ZERO * (1.0 + ivl.length());
+                let far_is_max = edge::start_vertex(target, side_edge)? == cp_vertex;
+                let (past_far, at_far) = if far_is_max {
+                    (
+                        edgeuse_parameter > ivl.max() + slack,
+                        edgeuse_parameter >= ivl.max() - slack,
+                    )
+                } else {
+                    (
+                        edgeuse_parameter < ivl.min() - slack,
+                        edgeuse_parameter <= ivl.min() + slack,
+                    )
+                };
+                let misses_far = !past_far && at_far && {
+                    let on_rail = rail_surface_point(self, k, solvers, g1, rail_index, &tsect1)?;
+                    let end = edge::curve(target, side_edge)?
+                        .ok_or_else(|| edge_without_curve(OP, side_edge))?
+                        .evaluate_point(k, if far_is_max { ivl.max() } else { ivl.min() })?;
+                    on_rail.distance(end) > corners.corner(corner)?.approx_tol_3d
+                };
+                if past_far || misses_far {
+>>>>>>> nguyenhien
                     let far = if far_is_max {
                         edge::end_vertex(target, side_edge)?
                     } else {
@@ -4444,7 +4656,11 @@ impl FilletBrep {
                         }
                         _ => false,
                     };
+<<<<<<< HEAD
                     if corners.corner(corner)?.roll_over || runs_on {
+=======
+                    if (past_far && corners.corner(corner)?.roll_over) || runs_on {
+>>>>>>> nguyenhien
                         found = false;
                     }
                 }
@@ -4570,6 +4786,7 @@ impl FilletBrep {
             }
 
             // force solution to lie on SideEdge->Curve: the rail/base surface point
+<<<<<<< HEAD
             let uv = tsect1.uv_pos(srf(rail_index, OP)?);
             let base = solvers
                 .offset_surface(self, g1, rail_index)?
@@ -4581,6 +4798,9 @@ impl FilletBrep {
             // surface's own domain, a rail meeting a side edge's line just past the
             // edge's end (a cliff overflow) was placed on the edge's end vertex instead.
             let pnt = with_out_of_bounds_enabled_in_place(base, || base.evaluate_point(k, uv))?;
+=======
+            let pnt = rail_surface_point(self, k, solvers, g1, rail_index, &tsect1)?;
+>>>>>>> nguyenhien
 
             // project it onto the side edge's curve
             let side_e =
@@ -5436,7 +5656,19 @@ impl FilletBrep {
                 let uv_other = tsect.uv_pos(other_srf(first, OP)?);
                 let foot_on_support = |face, uv| -> Result<Point3> {
                     let surface = face_surface(target, Some(face), OP)?;
+<<<<<<< HEAD
                     if at_cliff && matches!(surface.kind(), SurfaceKind::Plane(_)) {
+=======
+                    // (#32012) a plane's own extent may end at the face's edge (a box's side, a
+                    // face read from a STEP file): a foot past it is on the plane all the same,
+                    // not on that edge
+                    let past_extent = matches!(surface.kind(), SurfaceKind::Plane(_))
+                        && (at_cliff
+                            || !surface
+                                .natural_uv_domain_with_nurb(k)?
+                                .contains_point(uv, 0.0));
+                    if past_extent {
+>>>>>>> nguyenhien
                         let mut extended = surface.clone_for_evaluation()?;
                         crate::surface::surface::p3::set_out_of_bounds_enabled(&mut extended, true);
                         return extended.evaluate_point(k, uv);
@@ -7480,6 +7712,45 @@ mod tests {
             "{a:?} {b:?}"
         );
 
+<<<<<<< HEAD
+=======
+        // #36541: the same branch cut at the same point with `a`'s seam elsewhere, through
+        // (0, 0, 1), and `b`'s through (0, 0, -1): a cut on no seam, joined, with a UV curve on
+        // both surfaces
+        assert_eq!(
+            seams_through(&k, seam, surfaces(&top, &about_x), approx_tol).unwrap(),
+            [false, false]
+        );
+        let got =
+            candidates_across_seam(&k, &cands, start, end, surfaces(&top, &about_x), approx_tol)
+                .unwrap()
+                .expect("joined off the seams");
+        assert!(got.uv_curve1.is_some() && got.uv_curve2.is_some());
+        let (a, b) = curve_ends(&k, &got.curve_3d.expect("a curve"));
+        assert!(
+            a.distance(start) <= 1e-9 && b.distance(end) <= 1e-9,
+            "{a:?} {b:?}"
+        );
+        // two branches meeting at the branch point (0, 0, 1) on no seam: still not joined
+        assert_eq!(
+            seams_through(&k, z, surfaces(&at_45, &about_x), approx_tol).unwrap(),
+            [false, false]
+        );
+        let turned = [
+            candidate(branch(&k, 1.0, 0.0, 90.0)),
+            candidate(branch(&k, -1.0, 90.0, 180.0)),
+        ];
+        let got = candidates_across_seam(
+            &k,
+            &turned,
+            on_branch(1.0, 0.0),
+            on_branch(-1.0, 180.0),
+            surfaces(&at_45, &about_x),
+            approx_tol,
+        );
+        assert!(got.unwrap().is_none());
+
+>>>>>>> nguyenhien
         // the second piece turns back over the first at the seam
         let cands = [
             candidate(branch(&k, 1.0, 20.0, 45.0)),

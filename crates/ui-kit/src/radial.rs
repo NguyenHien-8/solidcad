@@ -90,6 +90,18 @@ fn paint_sector(p: &egui::Painter, center: Pos2, k: usize, fill: Color32, stroke
 }
 
 pub fn radial_menu(ui: &mut Ui, center: Pos2, items: &[Item], hot: Option<usize>) -> Option<Item> {
+<<<<<<< HEAD
+=======
+    paint_menu(ui, center, items, hot, true)
+}
+
+/// The same geometry and captions as the live ring, without command targets or activation.
+pub fn radial_menu_preview(ui: &mut Ui, center: Pos2, items: &[Item]) {
+    paint_menu(ui, center, items, None, false);
+}
+
+fn paint_menu(ui: &mut Ui, center: Pos2, items: &[Item], hot: Option<usize>, interactive: bool) -> Option<Item> {
+>>>>>>> nguyenhien
     let t = Tokens::get();
     let accent = solidcraft_theme::TabAccent::current(ui.ctx());
     let mut picked = None;
@@ -120,7 +132,13 @@ pub fn radial_menu(ui: &mut Ui, center: Pos2, items: &[Item], hot: Option<usize>
         let at = center + unit(a) * 104.0;
         let target = Rect::from_center_size(at, vec2(t.space_24 * 2.0 + t.space_12, t.space_24 + t.space_16 + t.space_2));
         let response = ui.interact(target, ui.scope_id().with(("radial", k)), Sense::hover());
+<<<<<<< HEAD
         solidcraft_ui_registry::publish_target(&format!("radial:{}", item.id), target);
+=======
+        if interactive {
+            solidcraft_ui_registry::publish_target(&format!("radial:{}", item.id), target);
+        }
+>>>>>>> nguyenhien
         let ink = if lit { accent.ink } else { t.form_ink };
         crate::icons::paint_accented(
             &painter,
@@ -143,8 +161,15 @@ pub fn radial_menu(ui: &mut Ui, center: Pos2, items: &[Item], hot: Option<usize>
             galley = layout(scale);
         }
         painter.galley(at + vec2(-galley.size().x / 2.0, t.space_10), galley, ink);
+<<<<<<< HEAD
         response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
         if lit && ui.input(|i| i.pointer.primary_clicked() && i.pointer.interact_pos().is_some_and(|p| contains(k, p - center))) {
+=======
+        if interactive {
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+        }
+        if interactive && lit && ui.input(|i| i.pointer.primary_clicked() && i.pointer.interact_pos().is_some_and(|p| contains(k, p - center))) {
+>>>>>>> nguyenhien
             picked = Some(item.clone());
         }
     }

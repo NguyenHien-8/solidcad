@@ -78,6 +78,13 @@ pub struct CornerOverride {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[walk(length = "Gap")]
     pub gap: Option<Expr>,
+<<<<<<< HEAD
+=======
+    /// Whether a butt here copes its butting member to the through member's real shape; none: the
+    /// frame's Coped. Only a butt (Auto's butts included) is coped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coped: Option<bool>,
+>>>>>>> nguyenhien
 }
 
 impl CornerOverride {
@@ -95,6 +102,11 @@ struct RawOverride {
     kind: CornerType,
     #[serde(default)]
     gap: Option<Expr>,
+<<<<<<< HEAD
+=======
+    #[serde(default)]
+    coped: Option<bool>,
+>>>>>>> nguyenhien
 }
 
 #[derive(Deserialize)]
@@ -114,7 +126,11 @@ impl From<RawOverride> for CornerOverride {
                 RawMember::Ref(m) => m,
             })
             .collect();
+<<<<<<< HEAD
         CornerOverride { members, kind: r.kind, gap: r.gap }
+=======
+        CornerOverride { members, kind: r.kind, gap: r.gap, coped: r.coped }
+>>>>>>> nguyenhien
     }
 }
 
@@ -127,6 +143,11 @@ pub struct Override {
     pub corner: CornerType,
     pub flip: bool,
     pub gap: f64,
+<<<<<<< HEAD
+=======
+    /// Whether a butt here is coped; none: the frame's Coped.
+    pub coped: Option<bool>,
+>>>>>>> nguyenhien
 }
 
 /// The largest weld gap (mm).

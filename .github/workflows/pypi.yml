@@ -10,6 +10,11 @@
 # Off until the maintainer turns it on (docs/releasing.md, "Python packages"): the repository
 # variable PYTHON_PUBLISH set to "true", the environments `pypi` and `testpypi`, and this workflow
 # registered as the trusted publisher of the `solidcraft` project on pypi.org and test.pypi.org.
+<<<<<<< HEAD
+=======
+# TestPyPI has a switch of its own, the repository variable TESTPYPI_PUBLISH: until it is "true",
+# publishing a pre-release uploads nothing.
+>>>>>>> nguyenhien
 # Both environments deploy from `v*` tags only (Settings > Environments > Deployment branches and
 # tags): PyPI trusts this file's name and the environment, not the ref, and workflow_dispatch runs
 # from any ref, so a changed copy of this file dispatched from a branch must not reach the upload
@@ -43,7 +48,11 @@ concurrency:
 jobs:
   wheels:
     name: Fetch the release's wheel, or build a post release's
+<<<<<<< HEAD
     if: vars.CIRNET_RELEASE_PUBLISH == 'true' && vars.PYTHON_PUBLISH == 'true'
+=======
+    if: vars.PYTHON_PUBLISH == 'true'
+>>>>>>> nguyenhien
     runs-on: blacksmith-4vcpu-ubuntu-2404
     outputs:
       found: ${{ steps.result.outputs.found }}
@@ -57,6 +66,10 @@ jobs:
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           EVENT_PRERELEASE: ${{ github.event.release.prerelease }}
+<<<<<<< HEAD
+=======
+          TESTPYPI_PUBLISH: ${{ vars.TESTPYPI_PUBLISH }}
+>>>>>>> nguyenhien
         run: |
           # Source mode: a dispatched tag with no GitHub release, v<release>.post<N>, is the Python
           # package alone, built below from python/ at that tag for the release it names.
@@ -83,6 +96,14 @@ jobs:
           if [ "$EVENT" = release ] && [ "$ACTION" = published ] && [ "$prerelease" != true ]; then skip=true; fi
           # `released` of a release that is still a pre-release can't happen; never send one to PyPI.
           if [ "$EVENT" = release ] && [ "$ACTION" = released ] && [ "$prerelease" = true ]; then skip=true; fi
+<<<<<<< HEAD
+=======
+          # TestPyPI refuses every upload until this workflow is its trusted publisher.
+          if [ "$EVENT" = release ] && [ "$index" = testpypi ] && [ "$TESTPYPI_PUBLISH" != true ]; then
+            echo "TESTPYPI_PUBLISH isn't true: $TAG is not uploaded to TestPyPI." >>"$GITHUB_STEP_SUMMARY"
+            skip=true
+          fi
+>>>>>>> nguyenhien
           mkdir -p dist
           if [ "$skip" = false ] && [ "$source" = false ]; then
             # Only the pure-Python wheel: it downloads the release's solidcraft-cli on first use.

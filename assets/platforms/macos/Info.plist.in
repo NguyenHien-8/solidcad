@@ -7,6 +7,7 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
+<<<<<<< HEAD
   <string>CIRNET CAD</string>
   <key>CFBundleName</key>
   <string>CIRNET CAD</string>
@@ -14,6 +15,15 @@
   <string>SolidCraft</string>
   <key>CFBundleIdentifier</key>
   <string>io.github.cirnetlab.solidcad</string>
+=======
+  <string>SolidCraft</string>
+  <key>CFBundleName</key>
+  <string>SolidCraft</string>
+  <key>CFBundleExecutable</key>
+  <string>SolidCraft</string>
+  <key>CFBundleIdentifier</key>
+  <string>io.tangencylabs.solidcraft</string>
+>>>>>>> nguyenhien
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -45,7 +55,11 @@
   <array>
     <dict>
       <key>CFBundleURLName</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.workshop</string>
+=======
+      <string>io.tangencylabs.solidcraft.workshop</string>
+>>>>>>> nguyenhien
       <key>CFBundleURLSchemes</key>
       <array>
         <string>solidcraft</string>
@@ -63,7 +77,11 @@
       <!-- solidcraft: designs saved before .sc (compatibility shim, docs/compatibility.md). -->
       <array><string>sc</string><string>solidcraft</string></array>
       <key>LSItemContentTypes</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.design</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.design</string></array>
+>>>>>>> nguyenhien
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -79,7 +97,11 @@
       <key>CFBundleTypeIconFile</key>
       <string>Part</string>
       <key>LSItemContentTypes</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.part</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.part</string></array>
+>>>>>>> nguyenhien
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -93,7 +115,11 @@
       <key>CFBundleTypeIconFile</key>
       <string>Assembly</string>
       <key>LSItemContentTypes</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.assembly</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.assembly</string></array>
+>>>>>>> nguyenhien
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -107,7 +133,11 @@
       <key>CFBundleTypeIconFile</key>
       <string>Drawing</string>
       <key>LSItemContentTypes</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.drawing</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.drawing</string></array>
+>>>>>>> nguyenhien
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -121,7 +151,11 @@
       <key>CFBundleTypeIconFile</key>
       <string>DrawingTemplate</string>
       <key>LSItemContentTypes</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.drawing-template</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.drawing-template</string></array>
+>>>>>>> nguyenhien
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -145,7 +179,11 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.design</string>
+=======
+      <string>io.tangencylabs.solidcraft.design</string>
+>>>>>>> nguyenhien
       <key>UTTypeDescription</key>
       <string>SolidCraft design</string>
       <key>UTTypeConformsTo</key>
@@ -160,13 +198,21 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.part</string>
+=======
+      <string>io.tangencylabs.solidcraft.part</string>
+>>>>>>> nguyenhien
       <key>UTTypeDescription</key>
       <string>SolidCraft Part</string>
       <key>UTTypeIconFile</key>
       <string>Part</string>
       <key>UTTypeConformsTo</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.design</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.design</string></array>
+>>>>>>> nguyenhien
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -177,13 +223,21 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.assembly</string>
+=======
+      <string>io.tangencylabs.solidcraft.assembly</string>
+>>>>>>> nguyenhien
       <key>UTTypeDescription</key>
       <string>SolidCraft Assembly</string>
       <key>UTTypeIconFile</key>
       <string>Assembly</string>
       <key>UTTypeConformsTo</key>
+<<<<<<< HEAD
       <array><string>io.github.cirnetlab.solidcad.design</string></array>
+=======
+      <array><string>io.tangencylabs.solidcraft.design</string></array>
+>>>>>>> nguyenhien
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -194,7 +248,11 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.drawing</string>
+=======
+      <string>io.tangencylabs.solidcraft.drawing</string>
+>>>>>>> nguyenhien
       <key>UTTypeDescription</key>
       <string>SolidCraft Drawing</string>
       <key>UTTypeIconFile</key>
@@ -211,7 +269,11 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+<<<<<<< HEAD
       <string>io.github.cirnetlab.solidcad.drawing-template</string>
+=======
+      <string>io.tangencylabs.solidcraft.drawing-template</string>
+>>>>>>> nguyenhien
       <key>UTTypeDescription</key>
       <string>SolidCraft Drawing Template</string>
       <key>UTTypeIconFile</key>

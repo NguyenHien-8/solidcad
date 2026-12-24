@@ -54,6 +54,10 @@ mod open_documents;
 mod open_with;
 mod openaxis;
 mod own_runner;
+<<<<<<< HEAD
+=======
+mod settings_file;
+>>>>>>> nguyenhien
 mod single_instance;
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 mod space_mouse;
@@ -68,6 +72,10 @@ mod winit_pointers;
 mod x11_pointers;
 
 use solidcraft_engine::{Session, io};
+<<<<<<< HEAD
+=======
+use solidcraft_ui_egui::save_job::SaveAsEnd;
+>>>>>>> nguyenhien
 use solidcraft_ui_egui::{OpenFilter, Services, SolveApp};
 
 /// Windows: put the restored window back inside the monitor's work area if it is out of reach
@@ -86,7 +94,12 @@ fn fit_window_to_work_area(ctx: &egui::Context, window: &dyn raw_window_handle::
     }
     let work = Area::new(x as f32 / scale, y as f32 / scale, w as f32 / scale, h as f32 / scale);
     let now = Area::new(outer.min.x, outer.min.y, outer.width(), outer.height());
+<<<<<<< HEAD
     let fitted = window_fit::fit(now, work, (960.0, 600.0));
+=======
+    let [min_w, min_h] = solidcraft_ui_egui::window_chrome::MIN_INNER_SIZE;
+    let fitted = window_fit::fit(now, work, (min_w, min_h));
+>>>>>>> nguyenhien
     if fitted != now {
         // The frame (title bar, borders) keeps its size; only the inner size follows.
         let inner_size = egui::vec2((inner.width() - (now.w - fitted.w)).max(1.0), (inner.height() - (now.h - fitted.h)).max(1.0));
@@ -372,7 +385,13 @@ impl eframe::App for App {
         self.come_forward.tick(ctx, window);
         // X11: the pen and mouse devices for the raw input stream, once the window is there.
         #[cfg(all(unix, not(target_os = "macos")))]
+<<<<<<< HEAD
         self.pointers.attach_x11(window);
+=======
+        let wake = ctx.clone();
+        #[cfg(all(unix, not(target_os = "macos")))]
+        self.pointers.attach_x11(window, move || wake.request_repaint());
+>>>>>>> nguyenhien
         self.solve.desktop_pen_reader = self.pointers.reads_pens();
         #[cfg(target_os = "macos")]
         for f in if self.solve.file_picker_busy() { Vec::new() } else { open_documents::take() } {
@@ -1100,8 +1119,17 @@ impl DialogFolder {
         picked.iter().map(|p| p.path().to_string_lossy().into_owned()).collect()
     }
 
+<<<<<<< HEAD
     /// A file was chosen in a dialog of this kind: remember its folder for the next one.
     fn picked(&self, kind: DialogKind, file: &std::path::Path) {
+=======
+    /// A file was chosen in a dialog of this kind: remember its folder for the next one. A design's
+    /// is remembered once the file is written ([`Self::save_as_ended`]): the folder may refuse it.
+    fn picked(&self, kind: DialogKind, file: &std::path::Path) {
+        if kind == DialogKind::Design {
+            return;
+        }
+>>>>>>> nguyenhien
         self.chosen(file);
         if kind == DialogKind::Export
             && let (Some(folder), Ok(mut state)) = (parent_folder(file), self.0.lock())
@@ -1110,6 +1138,23 @@ impl DialogFolder {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// A Save As ended (#36253). The folder that took the file is remembered. One that refused it
+    /// is not: the next dialog opens in the folder used before. With none, the system would choose,
+    /// and may reopen the one that refused, so the dialog opens in the folder the message named.
+    fn save_as_ended(&self, end: SaveAsEnd) {
+        match end {
+            SaveAsEnd::Written(path) => self.chosen(std::path::Path::new(&path)),
+            SaveAsEnd::Refused { try_folder } => {
+                if let Ok(mut state) = self.0.lock() {
+                    state.folder.get_or_insert_with(|| try_folder.into());
+                }
+            }
+        }
+    }
+
+>>>>>>> nguyenhien
     /// A folder picker's answer as a path. The picked folder itself is remembered, so the next
     /// dialog opens there. [`answer`] remembers a file's parent, which would open one level above
     /// a folder the user just chose.
@@ -1156,11 +1201,24 @@ impl DialogFolder {
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The patterns a native file dialog lists `ext` by, after their `*.`: with a Creo file's versions
+/// (`plate.prt.3`). The macOS dialog takes extensions, not patterns, and goes by a name's last one.
+fn dialog_patterns(ext: &str) -> Vec<String> {
+    if cfg!(target_os = "macos") { io::dialog_last_extensions(ext) } else { io::dialog_patterns(ext) }
+}
+
+>>>>>>> nguyenhien
 /// Extensions as given and in lower and upper case, each once (Linux dialogs match case).
 fn any_case(exts: &[&str]) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
     for e in exts {
+<<<<<<< HEAD
         for v in [e.to_string(), e.to_ascii_lowercase(), e.to_ascii_uppercase()] {
+=======
+        for v in dialog_patterns(e).iter().flat_map(|p| [p.to_string(), p.to_ascii_lowercase(), p.to_ascii_uppercase()]) {
+>>>>>>> nguyenhien
             if !all.contains(&v) {
                 all.push(v);
             }
@@ -1174,7 +1232,11 @@ fn any_case(exts: &[&str]) -> Vec<String> {
 fn case_variants(exts: &[&str]) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
     for e in exts {
+<<<<<<< HEAD
         let mut forms = vec![e.to_ascii_lowercase(), e.to_ascii_uppercase()];
+=======
+        let mut forms: Vec<String> = dialog_patterns(e).iter().flat_map(|p| [p.to_ascii_lowercase(), p.to_ascii_uppercase()]).collect();
+>>>>>>> nguyenhien
         if e.eq_ignore_ascii_case("fcstd") {
             forms.push("FCStd".into());
         }
@@ -1289,7 +1351,11 @@ fn services(cc: &eframe::CreationContext<'_>, native_window: Option<&winit::wind
     let any_parent = parent.clone();
     let (open_folder, many_folder, file_folder, save_folder, browse_folder) =
         (folder.clone(), folder.clone(), folder.clone(), folder.clone(), folder.clone());
+<<<<<<< HEAD
     let (files_folder, folders_folder) = (folder.clone(), folder.clone());
+=======
+    let (files_folder, folders_folder, ended_folder) = (folder.clone(), folder.clone(), folder.clone());
+>>>>>>> nguyenhien
     #[cfg(target_os = "macos")]
     let any_folder = folder.clone();
     Services {
@@ -1391,6 +1457,10 @@ fn services(cc: &eframe::CreationContext<'_>, native_window: Option<&winit::wind
             let folder = save_folder.clone();
             Box::pin(async move { folder.answer(kind, future.await) })
         })),
+<<<<<<< HEAD
+=======
+        save_as_ended: Some(Box::new(move |end| ended_folder.save_as_ended(end))),
+>>>>>>> nguyenhien
         graphics_adapters: Vec::new(),
         graphics_adapter_at_start: None,
         graphics_backend: None,
@@ -1420,6 +1490,11 @@ fn services(cc: &eframe::CreationContext<'_>, native_window: Option<&winit::wind
         // Already an installed app: only the browser build offers to install.
         install_app: None,
         persist_design: None,
+<<<<<<< HEAD
+=======
+        // The system's save dialog asks before it replaces a file.
+        save_dialog_own: Default::default(),
+>>>>>>> nguyenhien
         can_restore: None,
         restore_file: None,
         download_design: None,
@@ -1748,7 +1823,11 @@ impl solidcraft_ui_egui::agent_chat::backend::Secrets for Keychain {
 /// The per-user settings folder: eframe's storage (`app.ron`) and the anti-aliasing preference.
 fn settings_dir() -> Result<Option<std::path::PathBuf>, String> {
     let selected = std::env::var_os("SOLIDCRAFT_SETTINGS_DIR");
+<<<<<<< HEAD
     startup::settings_directory(selected.as_deref(), eframe::storage_dir("CIRNET CAD"))
+=======
+    startup::settings_directory(selected.as_deref(), eframe::storage_dir("SolidCraft"))
+>>>>>>> nguyenhien
 }
 
 /// The anti-aliasing preference, kept next to eframe's storage (it is needed before the
@@ -1896,7 +1975,11 @@ fn app_viewport(custom_titlebar: bool) -> Result<egui::ViewportBuilder, eframe::
     #[cfg(not(target_os = "macos"))]
     let icon =
         egui::IconData { rgba: app_icon::rgba(64).map_err(|e| eframe::Error::AppCreation(std::io::Error::other(e).into()))?, width: 64, height: 64 };
+<<<<<<< HEAD
     Ok(solidcraft_ui_egui::window_chrome::viewport("CIRNET CAD", APP_ID, custom_titlebar).with_icon(icon))
+=======
+    Ok(solidcraft_ui_egui::window_chrome::viewport("SolidCraft", APP_ID, custom_titlebar).with_icon(icon))
+>>>>>>> nguyenhien
 }
 
 /// The window's app id: it names the desktop entry, so it is the packages' reverse-DNS id.
@@ -1983,7 +2066,11 @@ pub fn run() -> eframe::Result {
     // A start after a crash: open what the crashed run had open.
     let restart = watchdog::claim().flatten();
     #[cfg(target_os = "macos")]
+<<<<<<< HEAD
     objc2_foundation::NSProcessInfo::processInfo().setProcessName(objc2_foundation::ns_string!("CIRNET CAD"));
+=======
+    objc2_foundation::NSProcessInfo::processInfo().setProcessName(objc2_foundation::ns_string!("SolidCraft"));
+>>>>>>> nguyenhien
     mark("main");
     // The kernel's fix set, named to solidcore-ops before any call runs on it.
     solidcraft_engine::kernel::start();
@@ -2652,8 +2739,13 @@ pub fn run() -> eframe::Result {
         // The agent chat's MCP bridge reaches the app through an endpoint of its own, started
         // on a free port the first time the chat connects (docs/agent-chat.md).
         let ctx = cc.egui_ctx.clone();
+<<<<<<< HEAD
         let wake = wake.clone();
         app.agent_chat.control_starter = Some(Box::new(move |tx| control_server::listen_agent(tx, ctx.clone(), &wake)));
+=======
+        let agent_wake = wake.clone();
+        app.agent_chat.control_starter = Some(Box::new(move |tx| control_server::listen_agent(tx, ctx.clone(), &agent_wake)));
+>>>>>>> nguyenhien
         // Later launches with a file hand it to this window instead of opening another app. Not
         // when driven over the control channel or by `--new-instance`.
         if !new_instance && !sample && control_port.is_none() {
@@ -2703,11 +2795,25 @@ pub fn run() -> eframe::Result {
         } else {
             files
         };
+<<<<<<< HEAD
         // A shutdown or restart closes the app cleanly instead of killing it (#7345).
         #[cfg(unix)]
         {
             let ctx = cc.egui_ctx.clone();
             if let Err(error) = system_quit::install(move || ctx.request_repaint()) {
+=======
+        // A shutdown or restart closes the app cleanly instead of killing it (#7345). The window
+        // runs its logic when woken, as for a control request: a repaint alone waits for a frame
+        // the compositor does not give a covered window on Wayland, and the app stayed open (#35638).
+        #[cfg(unix)]
+        {
+            let ctx = cc.egui_ctx.clone();
+            let quit_wake = wake.clone();
+            if let Err(error) = system_quit::install(move || {
+                ctx.request_repaint();
+                quit_wake.run_logic_now();
+            }) {
+>>>>>>> nguyenhien
                 log::warn!("shutdown signals: {error}");
             }
         }
@@ -3028,6 +3134,11 @@ fn gpu_ready(a: &mut App, gpu: &GpuSetup, built: solidcraft_ui_egui::WgpuBuilt) 
     native_crash::reinstall();
     // Reflect a confirmed probe fallback or an unsupported saved count in Graphics.
     solidcraft_ui_egui::prefs::check_msaa(app, u32::from(gpu.samples));
+<<<<<<< HEAD
+=======
+    // A new device after a lost one is set up with the choice saved by then (`recovery_msaa`).
+    app.msaa_at_setup = Some(app.preferences.msaa);
+>>>>>>> nguyenhien
     let info = gpu.rs.adapter.get_info();
     // As the adapter step names it (`startup_step`), so a report reads the API, adapter and driver
     // of the run that failed (`crash::graphics`).
@@ -3804,9 +3915,39 @@ mod prefs_writer_tests {
 
 #[cfg(test)]
 mod dialog_folder_tests {
+<<<<<<< HEAD
     use super::{DialogFolder, DialogKind};
     use std::path::{Path, PathBuf};
 
+=======
+    use super::{DialogFolder, DialogKind, SaveAsEnd};
+    use std::path::{Path, PathBuf};
+
+    /// Creo saves each version as a file of its own (`plate.prt.3`): the Open dialog lists them,
+    /// and not another file with something else after the extension.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn the_open_dialog_lists_creo_versions() {
+        let creo = super::case_variants(&["prt", "asm"]);
+        // A pattern here is an extension, with at most one `*`, at its end.
+        let listed = |name: &str| {
+            creo.iter().any(|p| match p.strip_suffix('*') {
+                Some(start) => name.contains(&format!(".{start}")),
+                None => name.ends_with(&format!(".{p}")),
+            })
+        };
+        for name in ["plate.prt", "plate.prt.3", "TOP.ASM.12", "plate.prt.104", "top.asm"] {
+            assert!(listed(name), "{name}: {creo:?}");
+        }
+        for name in ["plate.prt.bak", "plate.prt.zip", "plate.3", "notes.txt"] {
+            assert!(!listed(name), "{name}: {creo:?}");
+        }
+        assert_eq!(creo.first().map(String::as_str), Some("prt"), "the plain extension comes first");
+        assert_eq!(super::case_variants(&["step"]), ["step", "STEP"]);
+        assert!(super::any_case(&["prt"]).contains(&"prt.1*".to_string()), "the assistant's file picker too");
+    }
+
+>>>>>>> nguyenhien
     /// #7756: a file dialog opens where the last one left off, not in the home folder.
     #[test]
     fn the_next_dialog_opens_in_the_folder_of_the_file_chosen_last() {
@@ -3911,6 +4052,37 @@ mod dialog_folder_tests {
         folder.picked(DialogKind::Export, Path::new("/gone/output/lid.stl"));
         assert_eq!(folder.folder_for(DialogKind::Export, exists), Some(PathBuf::from("/home/sam/Prints")));
     }
+<<<<<<< HEAD
+=======
+
+    /// #36253: choosing where to save a design is not yet a save. The folder may refuse the file,
+    /// so the next dialog still opens in the folder used before.
+    #[test]
+    fn a_folder_chosen_for_a_design_is_not_remembered_before_the_save_is_written() {
+        let folder = DialogFolder::default();
+        folder.picked(DialogKind::Design, Path::new("/home/lid.sc"));
+        assert_eq!(folder.folder_for(DialogKind::Design, |_| true), None, "nothing was remembered before");
+        folder.picked(DialogKind::Open, Path::new("/work/bracket.step"));
+        folder.picked(DialogKind::Design, Path::new("/home/lid.sc"));
+        for kind in [DialogKind::Open, DialogKind::Design, DialogKind::Export] {
+            assert_eq!(folder.folder_for(kind, |_| true), Some(PathBuf::from("/work")), "{kind:?}");
+        }
+    }
+
+    /// #36253: a folder that took a design is remembered; one that refused it leaves the folder
+    /// used before, or the one the message named when there was none.
+    #[test]
+    fn only_a_folder_that_took_the_design_is_remembered() {
+        let folder = DialogFolder::default();
+        let refused = || SaveAsEnd::Refused { try_folder: "/home/sam".into() };
+        folder.save_as_ended(refused());
+        assert_eq!(folder.folder(), Some(PathBuf::from("/home/sam")));
+        folder.save_as_ended(SaveAsEnd::Written("/work/lid.sc".into()));
+        assert_eq!(folder.folder(), Some(PathBuf::from("/work")));
+        folder.save_as_ended(refused());
+        assert_eq!(folder.folder(), Some(PathBuf::from("/work")));
+    }
+>>>>>>> nguyenhien
 }
 
 #[cfg(test)]

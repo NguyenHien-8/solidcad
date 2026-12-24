@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+=======
+//! Per-pass state, which is reset at the start of each pass.
+
+>>>>>>> nguyenhien
 use ahash::HashMap;
 
 use crate::{Align, Id, IdMap, LayerId, Rangef, Rect, Vec2, WidgetRects, id::IdSet, style};
@@ -43,7 +48,11 @@ pub struct PerLayerState {
     pub widget_with_tooltip: Option<Id>,
 }
 
+<<<<<<< HEAD
 #[derive(Clone, Debug)]
+=======
+#[derive(Clone, Copy, Debug)]
+>>>>>>> nguyenhien
 pub struct ScrollTarget {
     // The range that the scroll area should scroll to.
     pub range: Rangef,
@@ -225,6 +234,12 @@ pub struct PassState {
 
     pub accesskit_state: Option<AccessKitPassState>,
 
+<<<<<<< HEAD
+=======
+    /// The embedded views on screen this pass, in the order they were added.
+    pub(crate) embedded_views: Vec<crate::embedded_view::EmbeddedViewShown>,
+
+>>>>>>> nguyenhien
     /// Highlight these widgets the next pass.
     pub highlight_next_pass: IdSet,
 
@@ -247,6 +262,10 @@ impl Default for PassState {
             scroll_target: [None, None],
             scroll_delta: (Vec2::default(), style::ScrollAnimation::none()),
             accesskit_state: None,
+<<<<<<< HEAD
+=======
+            embedded_views: Vec::new(),
+>>>>>>> nguyenhien
             highlight_next_pass: Default::default(),
 
             #[cfg(debug_assertions)]
@@ -271,6 +290,10 @@ impl PassState {
             scroll_target,
             scroll_delta,
             accesskit_state,
+<<<<<<< HEAD
+=======
+            embedded_views,
+>>>>>>> nguyenhien
             highlight_next_pass,
 
             #[cfg(debug_assertions)]
@@ -288,6 +311,10 @@ impl PassState {
         *root_ui_min_rect = None;
         *scroll_target = [None, None];
         *scroll_delta = Default::default();
+<<<<<<< HEAD
+=======
+        embedded_views.clear();
+>>>>>>> nguyenhien
 
         #[cfg(debug_assertions)]
         {

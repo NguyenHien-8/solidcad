@@ -14,8 +14,13 @@
   "ar": {
     "forms.prototype.delete_edges": "حذف الحواف",
     "forms.prototype.delete_points": "حذف النقاط",
+<<<<<<< HEAD
     "forms.prototype.select_edges_for_tool": "حدّد حافة واحدة أو أكثر من الشكل لاستخدام هذه الأداة.",
     "forms.prototype.select_points_for_tool": "حدّد نقطة واحدة أو أكثر من الشكل لاستخدام هذه الأداة."
+=======
+    "forms.prototype.select_edges_for_tool": "حدّد حافة واحدة أو أكثر من الشكل الحر لاستخدام هذه الأداة.",
+    "forms.prototype.select_points_for_tool": "حدّد نقطة واحدة أو أكثر من الشكل الحر لاستخدام هذه الأداة."
+>>>>>>> nguyenhien
   },
   "he": {
     "forms.prototype.delete_edges": "מחיקת קצוות",

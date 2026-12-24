@@ -452,6 +452,10 @@ impl MovePreview {
             replaced,
             outlines: Vec::new(),
             error: None,
+<<<<<<< HEAD
+=======
+            refused: None,
+>>>>>>> nguyenhien
             warning: None,
             bounds,
             layer,

@@ -29,6 +29,10 @@ mod isolated;
 mod meeting_index;
 mod merge;
 mod open_lens;
+<<<<<<< HEAD
+=======
+mod open_splits;
+>>>>>>> nguyenhien
 mod open_step;
 mod overhang;
 pub mod p1;
@@ -37,6 +41,10 @@ pub mod past_axis;
 mod past_opening;
 mod periodic_boundary;
 pub mod reach;
+<<<<<<< HEAD
+=======
+mod short_wall;
+>>>>>>> nguyenhien
 mod spline_seams;
 mod spurs;
 mod step_gaps;

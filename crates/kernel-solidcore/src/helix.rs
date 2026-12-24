@@ -2,7 +2,10 @@
 
 use cad_geom::det::DetMath;
 use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
+<<<<<<< HEAD
 use solidcraft_geom::Mesh;
+=======
+>>>>>>> nguyenhien
 use solidcraft_geom::prelude::*;
 
 use crate::body::Body;
@@ -18,11 +21,14 @@ pub const MIN_HELIX_TURNS: f64 = 1e-3;
 /// The size a helical sweep's pitch must exceed: the screw sweep's lower bound.
 pub const MIN_HELIX_PITCH: f64 = 1e-6;
 
+<<<<<<< HEAD
 /// Rotate `v` about the unit axis `k` by `ang` (Rodrigues).
 fn rot(v: Vec3, k: Vec3, ang: f64) -> Vec3 {
     v * ang.det_cos() + k.cross(v) * ang.det_sin() + k * (k.dot(v) * (1.0 - ang.det_cos()))
 }
 
+=======
+>>>>>>> nguyenhien
 /// Whether a screw motion sweeps `region` on `plane` without folding over itself: about `axis`
 /// through `axis_origin`, rising `pitch` per turn. Per radian of turn a point `r` from the axis
 /// origin moves `k × r + (pitch / 2π) k`, so its speed across the plane, along the plane's unit
@@ -184,6 +190,7 @@ fn check_turns_clear(plane: &Plane, lp: &Loop2, axis_origin: Vec3, k: Vec3, pitc
     Ok(())
 }
 
+<<<<<<< HEAD
 /// A screw sweep of a convex polygon (in `plane`'s coordinates) as a closed triangle mesh,
 /// wound outward: `stations` sections per turn, flat end caps. Watertight by construction, for
 /// faceted booleans (modelled threads).
@@ -224,6 +231,8 @@ pub fn sweep_helix_mesh(plane: &Plane, polygon: &[Vec2], axis_origin: Vec3, axis
     Ok(mesh)
 }
 
+=======
+>>>>>>> nguyenhien
 /// Which side of the section's `plane` a loft to a point's `apex` lies on, `true` along its
 /// normal: solidcore's proof, refused within its distance of the plane.
 fn apex_above(plane: &Plane, apex: Vec3) -> Result<bool> {
@@ -258,6 +267,70 @@ pub(crate) fn loft_to_point_plan(plane: &Plane, lp: &Loop2, apex: Vec3) -> Resul
     Ok(crate::smlib_sweeps::pieces([&base]))
 }
 
+<<<<<<< HEAD
+=======
+/// (#15860) A loft through the closed planar `sections`, in order, closing at `apex` past the
+/// last (a point section after them): the sections are matched as a plain loft matches them,
+/// `joins` (as a joined loft's, empty for none) saying which segments go on with the drawn curve
+/// of the one before, so each drawn curve is one wall, as in a plain loft (#17014); each wall
+/// runs through its piece of every section to the apex. The first section is the base, kept as
+/// it is wound: the solid is oriented whichever side of it the apex lies on, and its walls are
+/// named after the base's segments. With guide `rails` (polylines through every section on to
+/// the apex), the walls follow them, `fit` as [`loft_to_point_with_rails`] takes it.
+pub fn loft_sections_to_point(sections: &[(Plane, Loop2)], joins: &[bool], apex: Vec3, rails: &[Vec<Vec3>], fit: crate::RailFit) -> Result<Body> {
+    let _span = solidcraft_profile::span("kernel", "loft_sections_to_point");
+    let Some((plane, _)) = sections.first() else {
+        return Err(KernelError::Invalid("loft to a point: no section".into()));
+    };
+    if !apex.is_finite() || sections.iter().any(|(_, lp)| lp.segs.is_empty() || lp.segs.len() > 10_000) {
+        return Err(KernelError::Invalid("loft to a point: bad section or apex".into()));
+    }
+    // an apex in the base's plane is refused here, with its reason; the side it lies on is
+    // no matter, as solidcore orients the stitched solid
+    apex_above(plane, apex)?;
+    apex_past_last(sections, apex)?;
+    let joins = joins.contains(&true).then_some(joins);
+    let runs = joins.is_some();
+    let (mut pieces, first) = crate::build::loft_plan_joined(sections, joins)?;
+    if first != 0 {
+        // the plan runs from the section given last: back to the order given
+        pieces.reverse();
+    }
+    if rails.is_empty() {
+        crate::smlib_sweeps::loft_sections_to_point(&pieces, apex)
+    } else {
+        crate::smlib_sweeps::loft_sections_to_point_with_rails(&pieces, apex, rails, fit, runs)
+    }
+}
+
+/// (#34991 review) Refuses a loft's `apex` that is not past its last section: it must lie on
+/// the far side of the last section's plane from the section before it, or the walls run from
+/// the last section back through the others to reach it and fold through themselves. The side
+/// of the apex is solidcore's proof ([`apex_above`]); the section before stands on the side its
+/// points lie on, on average (sampled along each segment), so a tilted section that crosses
+/// the last plane counts by where most of it is. One section (the plain loft to a point) has
+/// nothing before its last.
+fn apex_past_last(sections: &[(Plane, Loop2)], apex: Vec3) -> Result<()> {
+    let [.., (before_plane, before), (last_plane, _)] = sections else {
+        return Ok(());
+    };
+    let refused =
+        || KernelError::Invalid("loft to a point: the point must lie past the last section, on the side away from the section before it".into());
+    let above = apex_above(last_plane, apex).map_err(|_| refused())?;
+    let heights: Vec<f64> = before
+        .segs
+        .iter()
+        .flat_map(|s| (0..8).map(move |i| s.point_at(i as f64 / 8.0)))
+        .map(|q| last_plane.height(before_plane.to_world(q)))
+        .collect();
+    let mean = heights.iter().sum::<f64>() / heights.len().max(1) as f64;
+    if !mean.is_finite() || mean == 0.0 || (mean > 0.0) == above {
+        return Err(refused());
+    }
+    Ok(())
+}
+
+>>>>>>> nguyenhien
 /// [`loft_to_point`] following 1…[`crate::MAX_LOFT_RAILS`] guide `rails` (polylines from the loop
 /// to the apex), `fit` saying how one or two reshape the section on the way (#20985); three or more
 /// warp it onto them. Without rails, the plain loft to a point.
@@ -338,6 +411,26 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
+=======
+    fn exact_coil_topology_does_not_follow_reference_mesh_stations() {
+        let plane = Plane { origin: Vec3::ZERO, x: Vec3::X, y: Vec3::Z };
+        let section = [Vec2::new(18.0, -2.0), Vec2::new(22.0, -2.0), Vec2::new(22.0, 2.0), Vec2::new(18.0, 2.0)];
+        // A closed four-corner reference has 2 * 4 * (3 * stations) side triangles
+        // and 2 * (4 - 2) cap triangles: changing stations changes 196 to 388.
+        // The exact circular section instead sweeps to one smooth wall and two
+        // caps, exactly three faces, irrespective of that reference tessellation.
+        for (stations, triangles) in [(8, 196), (16, 388)] {
+            let reference = cad_geom::helix_mesh::sweep_helix_mesh(&plane, &section, Vec3::ZERO, Vec3::Z, 8.0, 3.0, stations).unwrap();
+            assert_eq!(reference.triangles.len(), triangles);
+            let region = Region2 { outer: Loop2::circle(Vec2::new(20.0, 0.0), 2.0), holes: vec![] };
+            let exact = sweep_helix(&plane, &region, Vec3::ZERO, Vec3::Z, 8.0, 3.0).unwrap();
+            assert_eq!(exact.face_count(), 3);
+        }
+    }
+
+    #[test]
+>>>>>>> nguyenhien
     fn coil_volume_is_section_times_helix_length() {
         // A 2 mm circle in a plane through the Z axis, 20 mm out, 3 turns, pitch 8: a screw
         // motion of an axial section sweeps π r² · 2πR · turns (spline helix: 4738.1).

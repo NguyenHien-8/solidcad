@@ -8,6 +8,11 @@
 
 pub mod a_object;
 pub mod affine_fit;
+<<<<<<< HEAD
+=======
+pub mod analytic_contact;
+pub mod analytic_sign;
+>>>>>>> nguyenhien
 pub mod assert_array;
 pub mod attribute;
 pub mod axial_section;

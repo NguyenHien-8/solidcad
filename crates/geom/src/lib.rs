@@ -25,7 +25,15 @@ pub mod drawing_detail;
 pub mod drawing_sheet;
 pub mod drawing_view;
 pub mod env;
+<<<<<<< HEAD
 pub mod fill;
+=======
+/// The one-surface fill of a closed loop: `solidcore_nurbs::fill`, moved there from here, under its
+/// old path while callers move.
+pub mod fill {
+    pub use solidcore_nurbs::fill::*;
+}
+>>>>>>> nguyenhien
 pub mod fill_general;
 pub mod fill_iso;
 pub mod fill_matched;
@@ -79,6 +87,10 @@ pub use mesh::Mesh;
 pub use mesh::MeshBufferLimits;
 pub use mesh::MeshGeom;
 pub use mesh::MeshMeasure;
+<<<<<<< HEAD
+=======
+pub use mesh::SurfacePatches;
+>>>>>>> nguyenhien
 pub use mesh::TANGENT_CHAIN;
 pub use mesh::find_close_pair;
 pub use mesh::weld_distance;
@@ -98,12 +110,20 @@ pub use solidcraft_math::Region2Geom;
 pub use solidcraft_math::Ring;
 pub use solidcraft_math::Seg2Geom;
 pub use solidcraft_math::Similarity2;
+<<<<<<< HEAD
+=======
+pub use solidcraft_math::TextCorner;
+>>>>>>> nguyenhien
 pub use solidcraft_math::UnitVec3;
 pub use solidcraft_math::Vec2Geom;
 pub use solidcraft_math::Vec3Geom;
 pub use solidcraft_math::bezier;
 pub use solidcraft_math::chord_step;
 pub use solidcraft_math::cubic_cleanup_chord;
+<<<<<<< HEAD
+=======
+pub use solidcraft_math::cubic_cleanup_corners;
+>>>>>>> nguyenhien
 pub use solidcraft_math::regions_apart;
 
 /// The geometry traits of the record's plain data ([`cad_values::Vec3`],

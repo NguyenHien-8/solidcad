@@ -1,9 +1,18 @@
+<<<<<<< HEAD
 //! The generated plugin-author builders and `panel!` macro (plugin-ui/solidcraft_ui.rs)
 //! compile and make trees the vocabulary takes. A test of its own, so `cargo xtask plugin-ui` (the
 //! library's staleness test) still builds when the generated file is out of date.
 
 use serde_json::{Value, json};
 use solidcraft_ui_kit::plugin_ui::check;
+=======
+//! The frozen UI version 2 plugin-author builders and `panel!` macro (plugin-ui/solidcraft_ui.rs)
+//! still compile, and the trees they make are still taken: through `legacy::upgrade`, as the app
+//! reads a `ui_version` 2 panel. Plugins that copied the file keep building and drawing.
+
+use serde_json::{Value, json};
+use solidcraft_ui_kit::plugin_ui::checked;
+>>>>>>> nguyenhien
 
 #[allow(dead_code)]
 #[macro_use]
@@ -16,6 +25,14 @@ fn declared(name: &str) -> bool {
     ["post", "set-peck", "set-depth"].contains(&name)
 }
 
+<<<<<<< HEAD
+=======
+/// A version 2 tree checked as the app checks it before drawing.
+fn check_v2(tree: &Value) -> Result<(), solidcraft_ui_kit::plugin_ui::Refusal> {
+    checked(tree, 2, "plugin-panel:drill:main", &declared).map(drop)
+}
+
+>>>>>>> nguyenhien
 #[test]
 fn the_generated_builders_make_a_tree_the_vocabulary_takes() {
     let tree = Column::new("drill")
@@ -23,7 +40,11 @@ fn the_generated_builders_make_a_tree_the_vocabulary_takes() {
         .child(Checkbox::new("peck").label("Peck").value(Bind("/peck")).on_change("set-peck").into_json())
         .child(Button::new("post").label("Post").tone("primary").on_press("post").into_json())
         .into_json();
+<<<<<<< HEAD
     assert_eq!(check(&tree, &declared), Ok(()));
+=======
+    assert_eq!(check_v2(&tree), Ok(()));
+>>>>>>> nguyenhien
 }
 
 #[test]
@@ -48,5 +69,9 @@ fn the_panel_macro_writes_the_same_tree_as_the_json() {
         ]}
     ]});
     assert_eq!(tree, json);
+<<<<<<< HEAD
     assert_eq!(check(&tree, &declared), Ok(()));
+=======
+    assert_eq!(check_v2(&tree), Ok(()));
+>>>>>>> nguyenhien
 }

@@ -211,6 +211,10 @@ mod tests {
             path: "a.svg".into(),
             x: 10.0,
             y: 5.0,
+<<<<<<< HEAD
+=======
+            z: 0.0,
+>>>>>>> nguyenhien
             scale: 1.0,
             angle: 0.0,
             natural: Some((20.0, 10.0)),

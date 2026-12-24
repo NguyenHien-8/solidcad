@@ -1354,8 +1354,15 @@ impl TopologyFailure {
     }
 
     /// The failure's stable [`ErrorKind`]: [`ErrorKind::Missing`] for
+<<<<<<< HEAD
     /// [`TopologyFailure::Missing`], [`TopologyFailure::RadialFaceWithoutSurface`] and
     /// [`TopologyFailure::RadialRimWithoutEdge`] and [`TopologyFailure::UvTrimCurveNotMade`],
+=======
+    /// [`TopologyFailure::Missing`], [`ErrorKind::InvalidInput`] for
+    /// [`TopologyFailure::RadialFaceWithoutSurface`], [`TopologyFailure::RadialRimWithoutEdge`]
+    /// and [`TopologyFailure::SurfaceWithoutNurbs`], [`ErrorKind::Failed`] for
+    /// [`TopologyFailure::UvTrimCurveNotMade`],
+>>>>>>> nguyenhien
     /// [`ErrorKind::InvalidInput`] for
     /// [`TopologyFailure::InvalidValue`] and for a check of the caller's arguments, state or
     /// body, [`ErrorKind::Unsupported`] for a kind or configuration the routine does not
@@ -1430,6 +1437,10 @@ impl TopologyFailure {
             | Self::TouchPointNotClassified
             | Self::TrimBoundaryNotBuilt
             | Self::UvTrimCurvesNotMade
+<<<<<<< HEAD
+=======
+            | Self::UvTrimCurveNotMade
+>>>>>>> nguyenhien
             | Self::ZeroSurfaceTangent => ErrorKind::Failed,
             Self::AttributeSlotEmpty
             | Self::BrepSideNotOneOrTwo { .. }
@@ -1538,7 +1549,14 @@ impl TopologyFailure {
             | Self::VertexusesOnDifferentFaces
             | Self::VerticesNotJoinable
             | Self::VerticesShareNoRegion
+<<<<<<< HEAD
             | Self::ZeroLengthVector => ErrorKind::InvalidInput,
+=======
+            | Self::ZeroLengthVector
+            | Self::SurfaceWithoutNurbs { .. }
+            | Self::RadialFaceWithoutSurface
+            | Self::RadialRimWithoutEdge => ErrorKind::InvalidInput,
+>>>>>>> nguyenhien
             Self::CurveEndWithoutTangent
             | Self::CurveNotBSpline { .. }
             | Self::CurveStoreFull
@@ -1554,7 +1572,10 @@ impl TopologyFailure {
             | Self::RadialSweepNeedsCones
             | Self::SurfaceDiscontinuous
             | Self::SurfaceNotTransformable { .. }
+<<<<<<< HEAD
             | Self::SurfaceWithoutNurbs { .. }
+=======
+>>>>>>> nguyenhien
             | Self::UnorientedLoopsOnNonG1Surface
             | Self::VertexLoopInSharedFace
             | Self::VoidOwnerUndecided
@@ -1567,10 +1588,14 @@ impl TopologyFailure {
             Self::FaceNotMade { class }
             | Self::MatrixNotDecomposed { class }
             | Self::NoPlaneThroughCurves { class } => *class,
+<<<<<<< HEAD
             Self::Missing(_)
             | Self::RadialFaceWithoutSurface
             | Self::RadialRimWithoutEdge
             | Self::UvTrimCurveNotMade => ErrorKind::Missing,
+=======
+            Self::Missing(_) => ErrorKind::Missing,
+>>>>>>> nguyenhien
         }
     }
 }
@@ -2107,6 +2132,20 @@ mod tests {
     /// recorded with (#21871).
     #[test]
     fn topology_causes_have_their_class_whatever_their_status() {
+<<<<<<< HEAD
+=======
+        crate::error::tests::assert_reviewed_class(&[
+            (
+                TopologyFailure::RadialFaceWithoutSurface,
+                ErrorKind::InvalidInput,
+            ),
+            (
+                TopologyFailure::RadialRimWithoutEdge,
+                ErrorKind::InvalidInput,
+            ),
+            (TopologyFailure::UvTrimCurveNotMade, ErrorKind::Failed),
+        ]);
+>>>>>>> nguyenhien
         crate::error::tests::assert_kind_of_cause(&[
             (TopologyFailure::BinormalStaysZero, ErrorKind::Failed),
             (TopologyFailure::CoincidenceUndecided, ErrorKind::Failed),
@@ -2142,11 +2181,14 @@ mod tests {
             (TopologyFailure::NoStepInsideInterval, ErrorKind::Failed),
             (TopologyFailure::OutOfMemory("x"), ErrorKind::Failed),
             (TopologyFailure::RadialCapWithoutPlane, ErrorKind::Failed),
+<<<<<<< HEAD
             (
                 TopologyFailure::RadialFaceWithoutSurface,
                 ErrorKind::Missing,
             ),
             (TopologyFailure::RadialRimWithoutEdge, ErrorKind::Missing),
+=======
+>>>>>>> nguyenhien
             (TopologyFailure::RadialRimsNotAnnulus, ErrorKind::Failed),
             (TopologyFailure::RadialRimsNotEllipses, ErrorKind::Failed),
             (TopologyFailure::RadialRimsOffEndPlane, ErrorKind::Failed),
@@ -2160,7 +2202,10 @@ mod tests {
             (TopologyFailure::TestVectorZero, ErrorKind::Failed),
             (TopologyFailure::TouchPointNotClassified, ErrorKind::Failed),
             (TopologyFailure::TrimBoundaryNotBuilt, ErrorKind::Failed),
+<<<<<<< HEAD
             (TopologyFailure::UvTrimCurveNotMade, ErrorKind::Missing),
+=======
+>>>>>>> nguyenhien
             (TopologyFailure::UvTrimCurvesNotMade, ErrorKind::Failed),
             (TopologyFailure::ZeroSurfaceTangent, ErrorKind::Failed),
         ]);
@@ -2353,7 +2398,11 @@ mod tests {
             (
                 TopologyFailure::SurfaceWithoutNurbs { entity: None },
                 SM_ERR_NULL_POINTER,
+<<<<<<< HEAD
                 K::Unsupported,
+=======
+                K::InvalidInput,
+>>>>>>> nguyenhien
             ),
             (TopologyFailure::FaceWithoutEdges, SM_ERR, K::Unsupported),
             (TopologyFailure::VoidOwnerUndecided, SM_ERR, K::Unsupported),
@@ -2411,12 +2460,20 @@ mod tests {
             (
                 TopologyFailure::RadialFaceWithoutSurface,
                 SM_ERR_NULL_POINTER,
+<<<<<<< HEAD
                 K::Missing,
+=======
+                K::InvalidInput,
+>>>>>>> nguyenhien
             ),
             (
                 TopologyFailure::RadialRimWithoutEdge,
                 SM_ERR_NULL_POINTER,
+<<<<<<< HEAD
                 K::Missing,
+=======
+                K::InvalidInput,
+>>>>>>> nguyenhien
             ),
             (
                 TopologyFailure::RadialSweepNeedsCones,
@@ -3017,7 +3074,11 @@ mod tests {
             (
                 TopologyFailure::UvTrimCurveNotMade,
                 SM_ERR_NULL_POINTER,
+<<<<<<< HEAD
                 ErrorKind::Missing,
+=======
+                ErrorKind::Failed,
+>>>>>>> nguyenhien
             ),
         ];
         for (failure, status, kind) in cases {

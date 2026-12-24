@@ -38,6 +38,14 @@ pub(crate) mod living_hinge {
     mod tests;
 }
 #[path = "."]
+<<<<<<< HEAD
+=======
+pub(crate) mod solid_sweep {
+    #[path = "solid_sweep_tests.rs"]
+    mod tests;
+}
+#[path = "."]
+>>>>>>> nguyenhien
 pub(crate) mod component {
     #[path = "."]
     pub(crate) mod drag {
@@ -96,6 +104,10 @@ pub(crate) mod features {
     mod lineage_face_tests;
     mod loft_centerline_tests;
     mod loft_rails_tests;
+<<<<<<< HEAD
+=======
+    mod loft_spacing_tests;
+>>>>>>> nguyenhien
     mod model_axis_tests;
     mod offset_chain_tangent_tests;
     mod offset_edit_guard_tests;

@@ -4,7 +4,11 @@ use egui::accesskit::Role;
 use egui::load::SizedTexture;
 use egui::{
     Align, AtomExt as _, Button, Color32, ColorImage, Direction, DragValue, Event, Grid,
+<<<<<<< HEAD
     IntoAtoms as _, Layout, PointerButton, RangeSlider, Response, RichText, Slider, Stroke,
+=======
+    IntoAtoms as _, Layout, Margin, PointerButton, RangeSlider, Response, RichText, Slider, Stroke,
+>>>>>>> nguyenhien
     StrokeKind, TextEdit, TextWrapMode, TextureHandle, TextureOptions, Ui, UiBuilder, Vec2,
     Widget as _, WidgetAtom, include_image,
 };
@@ -254,8 +258,19 @@ fn test_widget_layout(
                     TextWrapMode::Truncate,
                     TextWrapMode::Wrap,
                 ];
+<<<<<<< HEAD
                 Grid::new("wrapping")
                     .spacing(Vec2::new(test_size.x * 0.5, 4.0))
+=======
+                let column_spacing = (test_size.x * 0.5) as i8;
+                Grid::new("wrapping")
+                    .cell_margin(Margin {
+                        left: column_spacing / 2,
+                        right: column_spacing - column_spacing / 2,
+                        top: 2,
+                        bottom: 2,
+                    })
+>>>>>>> nguyenhien
                     .show(ui, |ui| {
                         for mode in &modes {
                             ui.label(format!("{mode:?}"));
@@ -469,3 +484,25 @@ impl HarnessExt for Harness<'_> {
             .unwrap()
     }
 }
+<<<<<<< HEAD
+=======
+
+/// A `TextEdit` centered in a taller row must still draw its text on the pixel grid.
+#[test]
+fn text_edit_text_is_on_the_pixel_grid() {
+    let ctx = egui::Context::default();
+    for row_height in [18.0, 19.5] {
+        let mut galley_pos = egui::Pos2::ZERO;
+        let output = ctx.run_ui(Default::default(), |ui| {
+            ui.horizontal(|ui| {
+                ui.set_min_height(row_height);
+                ui.spacing_mut().interact_size.y = row_height;
+                let mut text = String::from("Hello");
+                galley_pos = egui::TextEdit::singleline(&mut text).show(ui).galley_pos;
+            });
+        });
+        output.drop_without_applying_deltas();
+        assert_eq!(galley_pos, galley_pos.round(), "row height {row_height}");
+    }
+}
+>>>>>>> nguyenhien

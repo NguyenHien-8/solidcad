@@ -40,12 +40,21 @@ pub(super) fn export_bodies(s: &Session, cmd: &str, named: &[String], format: Fo
     // placed component are one object: they stay where they are to each other (#27495). It is one
     // mesh with each body a shell of its own, not an object with components, which SuperSlicer
     // splits into its parts and drops onto the bed one by one (#28199).
+<<<<<<< HEAD
     let parts = if matches!(format, Format::ThreeMf | Format::ThreeMfTagged) { sent_component_parts(s, &bodies) } else { Vec::new() };
     let mut doc = s.doc.painted(&*s.world_state()?);
     let mut laid = super::print_face::lay_on_print_faces(s, &mut doc, &bodies, &parts);
     // What meshing the bodies reported goes with the print-face warnings. Only a 3MF has parts.
     let write = |format| {
         let parts = if matches!(format, Format::ThreeMf | Format::ThreeMfTagged) { parts.as_slice() } else { &[] };
+=======
+    let parts = if format.takes("objects") { sent_component_parts(s, &bodies) } else { Vec::new() };
+    let mut doc = s.doc.painted(&*s.world_state()?);
+    let mut laid = super::print_face::lay_on_print_faces(s, &mut doc, &bodies, &parts);
+    // What meshing the bodies reported goes with the print-face warnings. Only a 3MF has parts.
+    let write = |format: Format| {
+        let parts = if format.takes("objects") { parts.as_slice() } else { &[] };
+>>>>>>> nguyenhien
         solidcraft_io::export_with_parts_as_noted(
             &doc,
             &bodies,
@@ -60,10 +69,17 @@ pub(super) fn export_bodies(s: &Session, cmd: &str, named: &[String], format: Fo
     };
     let mut fell_back = false;
     let ((bytes, notes), ext) = match (format, write(format)) {
+<<<<<<< HEAD
         (_, Ok(b)) => (b, extension(format)),
         (Format::ThreeMf, Err(_)) => {
             fell_back = true;
             (write(Format::StlBinary)?, "stl")
+=======
+        (_, Ok(b)) => (b, format.extension()),
+        (f, Err(_)) if f == Format::THREE_MF => {
+            fell_back = true;
+            (write(Format::STL_BINARY)?, "stl")
+>>>>>>> nguyenhien
         }
         (_, Err(e)) => return Err(e.into()),
     };
@@ -84,6 +100,7 @@ fn sent_component_parts(s: &Session, bodies: &[String]) -> Vec<(String, Vec<Stri
         .collect()
 }
 
+<<<<<<< HEAD
 /// The file extension a sent file gets.
 fn extension(format: Format) -> &'static str {
     match format {
@@ -98,6 +115,13 @@ pub(super) fn open_in_easyprint(s: &mut Session, p: &Value) -> Result<Value> {
     let format = match str_(p, "format").map(str::to_ascii_lowercase).as_deref() {
         None | Some("3mf") => Format::ThreeMf,
         Some("stl") => Format::StlBinary,
+=======
+pub(super) fn open_in_easyprint(s: &mut Session, p: &Value) -> Result<Value> {
+    let cmd = "file.open_in_easyprint";
+    let format = match str_(p, "format").map(str::to_ascii_lowercase).as_deref() {
+        None | Some("3mf") => Format::THREE_MF,
+        Some("stl") => Format::STL_BINARY,
+>>>>>>> nguyenhien
         Some(other) => return Err(bad(cmd, format!("unknown mesh format `{other}` (3mf, stl)"))),
     };
     let upload = s.easyprint_upload.clone().ok_or_else(|| bad(cmd, "not supported yet: this app has no way to reach EasyPrint"))?;

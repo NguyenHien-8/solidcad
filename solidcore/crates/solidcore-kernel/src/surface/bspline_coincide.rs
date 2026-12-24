@@ -27,6 +27,10 @@
 
 mod exact_rat;
 mod exact_verify;
+<<<<<<< HEAD
+=======
+pub(crate) mod extrusion;
+>>>>>>> nguyenhien
 
 use cad_geom::interval::{next_down, next_up, norm3_upper, Ivl};
 

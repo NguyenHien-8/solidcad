@@ -9,6 +9,11 @@ pub(super) struct StatusLine {
     navigation: NodeId,
     sketch: NodeId,
     feature: NodeId,
+<<<<<<< HEAD
+=======
+    selection: NodeId,
+    component: NodeId,
+>>>>>>> nguyenhien
 }
 
 impl StatusLine {
@@ -20,6 +25,11 @@ impl StatusLine {
             navigation: root.child("navigation")?,
             sketch: root.child("sketch")?,
             feature: root.child("feature")?,
+<<<<<<< HEAD
+=======
+            selection: root.child("selection")?,
+            component: root.child("component")?,
+>>>>>>> nguyenhien
             id,
         })
     }
@@ -88,6 +98,21 @@ impl Module<SolveApp> for StatusLine {
                 hints: Hints::default(),
             });
         }
+<<<<<<< HEAD
+=======
+        for (id, label, value) in [
+            (&self.selection, "ui.selection", status_bar::selection_summary(app).map(Text::User)),
+            (&self.component, "ui.active_component", status_bar::active_component(app)),
+        ] {
+            if let Some(value) = value {
+                children.push(Node {
+                    id: id.clone(),
+                    kind: NodeKind::StatusItem { label: message(label), value, severity: Severity::Info },
+                    hints: Hints::default(),
+                });
+            }
+        }
+>>>>>>> nguyenhien
         Node {
             id: self.id.as_node_id().clone(),
             kind: NodeKind::Group { purpose: GroupPurpose::Toolbar, label: None, children },

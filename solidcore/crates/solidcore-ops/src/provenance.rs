@@ -290,9 +290,18 @@ impl Body {
             ));
         }
         let mut b = self.lock();
+<<<<<<< HEAD
         for (e, p) in at {
             put(&mut b, e, p)?;
         }
+=======
+        b.replace_attributes(
+            P::ID,
+            at.into_iter()
+                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried(p)))),
+        )
+        .map_err(crate::error::status)?;
+>>>>>>> nguyenhien
         Ok(())
     }
 

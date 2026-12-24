@@ -637,6 +637,10 @@ impl Sketch {
             outputs: outputs.clone(),
             distance,
             closed: true,
+<<<<<<< HEAD
+=======
+            free_ends: false,
+>>>>>>> nguyenhien
             topology: Some(OffsetTopology { version: 1, id: association.clone(), roles }),
         });
         candidate.validate_offset_topologies()?;

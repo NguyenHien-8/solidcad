@@ -423,9 +423,24 @@ pub fn tick_wait(app: &mut SolveApp, ctx: &egui::Context) {
 }
 
 /// Open the dialog with `format` (`stl`, `3mf` or `3mf-tagged`) chosen, whatever was used last:
+<<<<<<< HEAD
 /// File › Export STL… and Export 3MF…. The user can still change it in the dialog.
 pub fn start_with_format(app: &mut SolveApp, format: &str) {
     app.start("file.save_mesh");
+=======
+/// File › Export STL… and Export 3MF…. The user can still change it in the dialog. With File ›
+/// Export › Visible bodies only ticked, Bodies starts with the bodies the view shows (#26619).
+pub fn start_with_format(app: &mut SolveApp, format: &str) {
+    app.start("file.save_mesh");
+    if app.preferences.export_visible_only {
+        let visible = body_picks(app, true);
+        if let Some(dialog) = app.dialog.as_mut().filter(|d| matches!(d.kind, Kind::SaveMesh(_)))
+            && let Some(input) = dialog.inputs.first_mut()
+        {
+            input.items = visible;
+        }
+    }
+>>>>>>> nguyenhien
     // A format the organization set stays: Export STL… opens the dialog with it.
     if !app.policy.locks("save_mesh_format")
         && let Some(index) = FORMATS.iter().position(|f| f.1 == format)
@@ -631,7 +646,12 @@ fn prepare_menu(app: &mut SolveApp, k: &mut SaveMesh) {
 
 /// Register installed slicer icons for desktop catalogue rows.
 pub(crate) fn prepare_images(ctx: &egui::Context, app: &mut SolveApp, k: &mut SaveMesh) {
+<<<<<<< HEAD
     if !k.open {
+=======
+    // Add app uses the same picker. Leave its answer for the app form.
+    if !k.open || k.app.on {
+>>>>>>> nguyenhien
         return;
     }
     prepare_menu(app, k);
@@ -996,12 +1016,25 @@ pub(crate) fn report(app: &mut SolveApp, result: &Value) {
     let say = |app: &mut SolveApp, line: String| {
         if skipped.is_empty() { app.set_localized_status(line, false) } else { app.set_localized_status_sticky(line) }
     };
+<<<<<<< HEAD
+=======
+    // The slicer's own one-window setting is off, so it opens each file in a new window: name the
+    // setting (#22558), whichever way the file went.
+    let one_window = |line: String, s: &str| match result.get("one_window_setting").and_then(Value::as_str) {
+        Some(setting) => format!("{line}. {}", tr!("ui.slicer_one_window_off", slicer = s, setting = setting)),
+        None => line,
+    };
+>>>>>>> nguyenhien
     match result.get("slicer_error").and_then(Value::as_str) {
         Some(e) => app.set_status(e.to_string(), true),
         None => match result.get("slicer").and_then(Value::as_str) {
             // A file kept in the user's folder: say where, and skip the hint about the slicer's own folder.
             Some(s) if result.get("copy").and_then(Value::as_bool) == Some(true) => {
+<<<<<<< HEAD
                 let line = tr!("ui.sent_to_slicer_saved", slicer = s, path = path);
+=======
+                let line = one_window(tr!("ui.sent_to_slicer_saved", slicer = s, path = path), s);
+>>>>>>> nguyenhien
                 app.set_localized_status(line, false);
             }
             Some(s) => {
@@ -1019,7 +1052,11 @@ pub(crate) fn report(app: &mut SolveApp, result: &Value) {
                 if result.get("stl_fallback").and_then(Value::as_bool) == Some(true) {
                     line = format!("{line}. {}", tr!("ui.slicer_stl_fallback"));
                 }
+<<<<<<< HEAD
                 say(app, line);
+=======
+                say(app, one_window(line, s));
+>>>>>>> nguyenhien
             }
             None => {
                 let saved = tr!("ui.saved_to", path = path);
@@ -2264,6 +2301,29 @@ mod tests {
         assert!(h.app.status.as_ref().is_some_and(|s| !s.2) && h.app.status_sticky_at != h.app.status.as_ref().map(|s| s.1));
     }
 
+<<<<<<< HEAD
+=======
+    /// #22558: a send to a slicer whose own one-window setting is off names that setting in the
+    /// status line, also when the file was kept in the user's folder, so the next part can go to
+    /// the open window; a send without it says only where the file went.
+    #[test]
+    fn a_send_to_a_new_slicer_window_names_the_slicers_own_setting() {
+        let mut h = crate::scenario::Harness::new();
+        let sent = json!({"path": "/tmp/out.3mf", "slicer": "OrcaSlicer", "one_window_setting": "Allow only one OrcaSlicer instance"});
+        report(&mut h.app, &sent);
+        let status = h.app.status.as_ref().map(|s| s.0.clone()).unwrap_or_default();
+        assert!(status.starts_with("Sent to OrcaSlicer. "), "{status}");
+        assert!(status.contains("new OrcaSlicer window") && status.contains("\u{201c}Allow only one OrcaSlicer instance\u{201d}"), "{status}");
+        let kept = json!({"path": "/kept/out.3mf", "slicer": "OrcaSlicer", "copy": true, "one_window_setting": "Allow only one OrcaSlicer instance"});
+        report(&mut h.app, &kept);
+        let status = h.app.status.as_ref().map(|s| s.0.clone()).unwrap_or_default();
+        assert!(status.contains("/kept/out.3mf") && status.contains("\u{201c}Allow only one OrcaSlicer instance\u{201d}"), "{status}");
+        report(&mut h.app, &json!({"path": "/tmp/out.3mf", "slicer": "OrcaSlicer"}));
+        let plain = h.app.status.as_ref().map(|s| s.0.clone()).unwrap_or_default();
+        assert_eq!(plain, "Sent to OrcaSlicer", "nothing more when the slicer took it into the open window");
+    }
+
+>>>>>>> nguyenhien
     /// The toast of a skipped body is still up after the usual time, and goes when it is dismissed.
     #[test]
     fn the_skipped_body_toast_stays_until_dismissed() {
@@ -2295,6 +2355,29 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
+=======
+    fn add_app_keeps_the_picked_program_out_of_the_slicer_list() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.run("solid.box", json!({"length": 20, "width": 10, "height": 5})).unwrap();
+        h.app.services.pick_program = Some(Box::new(|_| Box::pin(async { None })));
+        h.app.start("file.send_to_app");
+        h.settle();
+
+        let Kind::SaveMesh(k) = &mut h.app.dialog.as_mut().unwrap().kind else { panic!("expected Send to App") };
+        k.app.adding = Some(AddApp::default());
+        // The native picker leaves its answer here for the next desktop frame.
+        let program = std::env::current_exe().unwrap().to_string_lossy().into_owned();
+        h.app.slicer_menu.picked = Some(program.clone());
+        h.settle();
+
+        let Kind::SaveMesh(k) = &h.app.dialog.as_ref().unwrap().kind else { panic!("expected Send to App") };
+        assert_eq!(k.app.adding.as_ref().unwrap().program, program);
+        assert!(h.app.preferences.custom_slicers.is_empty());
+    }
+
+    #[test]
+>>>>>>> nguyenhien
     fn send_to_app_asks_for_an_app_and_a_format_and_a_design_copy_needs_no_bodies() {
         let mut k = app_dialog("viewer", "step");
         let mut input = SelInput::new("Bodies", BODIES, true);

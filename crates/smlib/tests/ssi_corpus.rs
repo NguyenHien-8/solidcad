@@ -365,6 +365,125 @@ fn parity_with_python_scorer() {
 
 // ---- The kernel --------------------------------------------------------------------------------
 
+<<<<<<< HEAD
+=======
+/// The cases SMLib's GlobalSurfaceIntersect passes at approximation tolerance 1e-6, as score.py
+/// grades the corpus runner's output. A fix that makes another case pass adds it here.
+const GSI_1E6_PASS: &[&str] = &[
+    "c1_cone_plane_ellipse",
+    "c1_cone_plane_hyperbola",
+    "c1_cyl_cyl_two_loops",
+    "c1_plane_cyl_ellipse",
+    "c1_plane_halfcyl_arc",
+    "c1_plane_sphere_circle",
+    "c1_sphere_cyl_two_loops",
+    "c1_torus_plane_nested",
+    "c1n_cylN_plane_ellipse",
+    "c1n_parab_parab_circle",
+    "c1n_parab_plane_circle",
+    "c1n_saddle_plane_hyperbola",
+    "c1n_sphereN_cylN_two_loops",
+    "c1n_torusN_planeN_nested",
+    "c2_cones_tangent_ruling",
+    "c2_cyl_cyl_external",
+    "c2_cyl_on_plane",
+    "c2_sphere_in_cyl",
+    "c2_sphere_in_torus",
+    "c2n_cylN_on_planeN",
+    "c2n_parabcyl_plane",
+    "c2n_quartic_circle",
+    "c2n_quartic_contact_parabola",
+    "c2n_sphereN_in_cyl",
+    "c3_sphere_on_plane",
+    "c3_sphere_torus_outer",
+    "c3_spheres_external",
+    "c3_spheres_internal",
+    "c3n_four_points",
+    "c3n_parab_apex",
+    "c3n_parab_parab_apex",
+    "c4_cone_apex_plane",
+    "c4_steinmetz",
+    "c4_viviani_figure8",
+    "c4n_cusp",
+    "c4n_saddle_tangent_plane",
+    "c4n_viviani_nurbs",
+    "c5_corner_to_corner",
+    "c5_curve_on_edge",
+    "c5_cyl_end_circle",
+    "c5_cyl_quilt_seam",
+    "c5_hemisphere_equator",
+    "c5_shared_border_L",
+    "c5n_curve_on_edge",
+    "c5n_cylN_quilt_seam",
+    "c6_cyl_overlap",
+    "c6_planes_identical",
+    "c6_planes_overlap",
+    "c6_spheres_overlap",
+    "c6n_cyl_vs_nurbscyl",
+    "c6n_plane_vs_nurbsplane",
+    "c6n_sphere_vs_nurbssphere",
+    "c7_angle_planes_1e-3",
+    "c7_angle_planes_1e-4",
+    "c7_angle_planes_1e-5",
+    "c7_offset_planes_1e-3",
+    "c7_offset_planes_1e-5",
+    "c7_offset_spheres_1e-3",
+    "c7_offset_spheres_1e-5",
+    "c7_sunk_cyl_1e-3",
+    "c7_sunk_cyl_1e-4",
+    "c7_sunk_cyl_1e-5",
+    "c7_sunk_cyl_1e-6",
+    "c7_tiny_loop_parab_1e-4",
+    "c7_tiny_loop_parab_1e-5",
+    "c7_tiny_loop_sphere_1e-4",
+    "c7_tiny_loop_sphere_1e-5",
+    "c7_tiny_loop_sphere_1e-6",
+    "c8_cone_plane_seam",
+    "c8_cyl_plane_seam_line",
+    "c8_sphere_cyl_through_poles",
+    "c8_sphere_plane_poles",
+    "c8_sphere_plane_poles_seam",
+    "c8_sphere_polar_cap",
+    "c8_torus_axis_plane_seam",
+    "c8_torus_equator_seam",
+    "c8n_cylN_seam_line",
+    "c8n_sphereN_polar_cap",
+    "c8n_sphereN_poles",
+    "c8n_torusN_equator_seam",
+    "c9n_deg6_circle",
+    "c9n_elevated_paraboloids",
+    "c9n_many_spans_plane_sphere",
+    "c9n_rational_deg5_cyl_arc",
+    "c9n_rational_deg5_sphere_arc",
+    "c9n_refined_torus_sphere",
+    "y23_appendix_ex2",
+    "y23_fig1a_two_loops_cross",
+    "y23_fig1b_two_arcs_and_point",
+    "y23_fig1c_boundary_triangle",
+    "y23_fig1d_two_quads",
+    "y23_fig1e_loops_touching",
+    "y23_fig1f_high_order_contact",
+    "y23_fig1g_three_points",
+    "y23_t2_ex1_tangent_line",
+    "y23_t2_ex2_tangential_curve",
+    "y23_t2_ex3_loop_two_curves",
+    "y23_t2_ex4_tangential_curve_saddle",
+    "y23_t2_ex5_two_loops",
+    "y23_t2_ex6_loop_and_point",
+    "y23_t3_ex1_torus_ellipsoid",
+    "y23_t3_ex2_torus_ellipsoid",
+    "y23_t3_ex3_torus_ellipsoid",
+    "y23_t3_ex4_torus_ellipsoid",
+    "y23_t3_ex5_torus_ellipsoid",
+    "y23_t6_ex1_tangent_line",
+    "y23_t6_ex2_tangential_arc",
+    "y23_t6_ex3_two_crossing_curves",
+    "y23_t6_ex4_tangential_point",
+    "y23_t6_ex5_four_boundary_curves",
+    "y23_t6_ex6_four_boundary_curves",
+];
+
+>>>>>>> nguyenhien
 /// The corpus runner's samples per curve.
 const RUNNER_SAMPLES: usize = 4001;
 
@@ -479,6 +598,7 @@ fn global_intersect_scores() -> Vec<Score> {
         })
         .collect();
     let ran = t0.elapsed();
+<<<<<<< HEAD
     if let Some(directory) = std::env::var_os("SSI_RECORD_RAW") {
         let directory = std::path::Path::new(&directory);
         std::fs::create_dir_all(directory).expect("create SSI raw output directory");
@@ -509,6 +629,8 @@ fn global_intersect_scores() -> Vec<Score> {
             }
         }
     }
+=======
+>>>>>>> nguyenhien
     let pairs: Vec<(&Case, &Outcome)> = cases.iter().zip(&outcomes).collect();
     let scores = par_map(&pairs, |(case, out)| score_case(case, out, Tolerances::at(1e-6)));
 
@@ -531,6 +653,7 @@ fn global_intersect_scores() -> Vec<Score> {
     scores
 }
 
+<<<<<<< HEAD
 /// Global patch intersections must agree with the closed-form truth of every case,
 /// including the near-degenerate cases below the B-rep modelling zone tolerance.
 #[test]
@@ -555,4 +678,21 @@ fn coincident_cylinder_boundaries_with_default_tolerance() {
         let score = score_case(&case, &outcome, Tolerances::default_tol());
         assert_eq!(score.verdict, Verdict::Pass, "{id}: {:?} {:?}", score.detail, score.flags);
     }
+=======
+/// solidcore passes exactly the cases [`GSI_1E6_PASS`] lists: a case that starts passing is
+/// added there, one that stops is a regression. The self-crossing curves (Viviani's figure eight,
+/// the crossing loops) are split at their crossings since solidcore's
+/// singular-point split (WR-77; once the opt-in `ssi_split_curves_at_singular_points`,
+/// tangency-labs/solidcore#2110).
+#[test]
+fn solidcore_global_intersect_at_1e_6() {
+    let scores = global_intersect_scores();
+    let passed: std::collections::BTreeSet<&str> = scores.iter().filter(|s| s.verdict == Verdict::Pass).map(|s| s.id.as_str()).collect();
+    let listed: std::collections::BTreeSet<&str> = GSI_1E6_PASS.iter().copied().collect();
+    assert_eq!(listed.len(), GSI_1E6_PASS.len(), "GSI_1E6_PASS lists a case twice");
+    let newly: Vec<_> = passed.difference(&listed).collect();
+    let lost: Vec<_> = listed.difference(&passed).collect();
+    assert!(newly.is_empty() && lost.is_empty(), "now pass (add to GSI_1E6_PASS): {newly:?}; no longer pass: {lost:?}");
+    assert_eq!(passed.len(), 111);
+>>>>>>> nguyenhien
 }

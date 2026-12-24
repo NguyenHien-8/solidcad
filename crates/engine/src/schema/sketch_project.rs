@@ -769,6 +769,13 @@ pub struct ProjectResult {
     /// What was left out because the sketch shows it already (`sketch.project` only).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub already_projected: Vec<String>,
+<<<<<<< HEAD
+=======
+    /// What was left out because it has no line on the sketch plane: a plane parallel to it, the
+    /// sketch's own plane among them, picked with references that do project (#34442).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub projects_to_nothing: Vec<String>,
+>>>>>>> nguyenhien
     /// What the command added to the sketch, as every sketch command reports it (the engine adds
     /// it): `{points, curves, constraints, dimensions}`, and `wires` when there are any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -810,8 +817,20 @@ pub struct SketchLinkResult {
 /// What `sketch.project_to_surface` returns.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct ProjectToSurfaceResult {
+<<<<<<< HEAD
     /// One link for each curve, in order.
     pub links: Vec<LinkMade>,
+=======
+    /// One link for each curve that lands on the face, in order.
+    pub links: Vec<LinkMade>,
+    /// The curves that miss the face (beside it, seen along the direction), left out, each with
+    /// the reason.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skipped: Vec<SkippedCurve>,
+    /// When curves were left out: how many, and which, in words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+>>>>>>> nguyenhien
     /// What the command added to the sketch, as every sketch command reports it (the engine adds
     /// it): `{points, curves, constraints, dimensions}`, and `wires` when there are any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -821,6 +840,20 @@ pub struct ProjectToSurfaceResult {
     pub param_warnings: Vec<String>,
 }
 
+<<<<<<< HEAD
+=======
+/// A curve `sketch.project_to_surface` left out, as it misses the face.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct SkippedCurve {
+    /// The sketch the curve is drawn in.
+    pub sketch: u64,
+    /// The curve's id.
+    pub curve: String,
+    /// Why it was left out.
+    pub reason: String,
+}
+
+>>>>>>> nguyenhien
 /// What `sketch.fit_curves_to_section` returns.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct FitSectionResult {

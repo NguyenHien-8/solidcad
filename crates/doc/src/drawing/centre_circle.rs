@@ -60,7 +60,11 @@ pub struct Resolved {
 }
 
 impl Document {
+<<<<<<< HEAD
     /// Finds each hole face-on, as a centre mark does, then the one circle through their centres
+=======
+    /// Finds each hole face-on, then the one circle through their centres
+>>>>>>> nguyenhien
     /// in the view's plane. Never a best fit: a centre off the circle by more than the bodies'
     /// tolerance leaves it unmeasurable, naming that hole.
     pub fn resolve_centre_circles(&self, model: &Model, drawing: &Drawing, wanted: &[u64]) -> Result<Vec<Resolved>> {
@@ -93,6 +97,7 @@ pub enum HoleFit {
 }
 
 impl Document {
+<<<<<<< HEAD
     /// How the centres of `holes`, each found face-on in `view` as a pitch circle finds them, lie
     /// ([`HoleFit`]). `None` when the view or a hole isn't found so.
     pub fn hole_centres_fit(&self, model: &Model, drawing: &Drawing, view: u64, holes: &[ModelEdge]) -> Option<HoleFit> {
@@ -102,11 +107,46 @@ impl Document {
         Some(match circle_through(&flat, found.tol) {
             Ok(_) => HoleFit::Circle,
             Err(Off::Line) => line_ends(&flat).map_or(HoleFit::Neither, HoleFit::Line),
+=======
+    /// How the centres of `holes` lie in `view` ([`HoleFit`]). A line can also join projected
+    /// arc centres, but a pitch circle needs face-on holes. `None` for an unresolved pick.
+    pub fn hole_centres_fit(&self, model: &Model, drawing: &Drawing, view: u64, holes: &[ModelEdge]) -> Option<HoleFit> {
+        let basis = drawing.resolve_view(view).ok()?.basis;
+        let mut lookup = Lookup::new(self, model);
+        let Ok(found) = find_holes(&mut lookup, holes, &basis) else {
+            // A third mark on the line extends it. An off-line pick still needs a real pitch circle.
+            let mut flat = Vec::with_capacity(holes.len());
+            let mut tol = 0.0_f64;
+            for edge in holes {
+                let mark = lookup.mark_circle(edge, &basis).ok()?;
+                flat.push(basis.to_local(mark.centre));
+                tol = tol.max(lookup.tolerance(edge).ok()?);
+            }
+            if spread_three(&flat, tol).is_some() {
+                return None;
+            }
+            return line_picks(&flat);
+        };
+        let flat: Vec<Vec2> = found.holes.iter().map(|(centre, _)| basis.to_local(*centre)).collect();
+        Some(match circle_through(&flat, found.tol) {
+            Ok(_) => HoleFit::Circle,
+            Err(Off::Line) => line_picks(&flat).unwrap_or(HoleFit::Neither),
+>>>>>>> nguyenhien
             Err(Off::Circle(..)) => HoleFit::Neither,
         })
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The farthest points can both name the last pick when every centre coincides.
+/// Send two distinct picks in their original order so line resolution can report why.
+fn line_picks(flat: &[Vec2]) -> Option<HoleFit> {
+    let [a, b] = line_ends(flat)?;
+    Some(HoleFit::Line(if a == b && flat.len() >= 2 { [0, 1] } else { [a, b] }))
+}
+
+>>>>>>> nguyenhien
 /// Holes found face-on in a view's plane.
 struct Found {
     /// Each hole's centre in the design frame and its radius.
@@ -117,7 +157,11 @@ struct Found {
     tol: f64,
 }
 
+<<<<<<< HEAD
 /// Finds each of `holes` face-on in the plane `basis`, as a centre mark does.
+=======
+/// Finds each of `holes` face-on in the plane `basis` for a pitch circle.
+>>>>>>> nguyenhien
 fn find_holes(lookup: &mut Lookup<'_>, holes: &[ModelEdge], basis: &Plane) -> std::result::Result<Found, Status> {
     let mut found = Found { holes: Vec::with_capacity(holes.len()), exact: true, tol: 0.0 };
     for edge in holes {

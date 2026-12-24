@@ -618,6 +618,7 @@ mod tests {
         assert!(fillet_radii(&rounded, &[(seam, 2.0)]).is_err());
     }
 
+<<<<<<< HEAD
     /// Each separate bottom round follows its tangent chain. When an earlier round meets
     /// the bottom edge, its end arc is tangent to that edge at one end and to the upright
     /// at the other. The four bottom rounds thus also round all four upright edges.
@@ -629,6 +630,17 @@ mod tests {
     /// The 1 mm shell's cavity starts at `s = 1`. In each corner cube the cavity's
     /// furthest point from the sphere centre is at distance `sqrt(3) < r`. The
     /// cylindrical sides have the corresponding bound `sqrt(2) < r`.
+=======
+    /// A 40 x 80 x 27 box (and the same shelled 1 mm, open at the top) with its bottom edges
+    /// rounded R2 as four separate fillets (mitred at the bottom corners), then one vertical
+    /// edge R2: the same solid whichever of its picks comes first. Horizontal sections: below
+    /// z = r above the bottom, s up, the rectangle moved in by d = r − ρ, ρ = √(r² − (r − s)²),
+    /// with the rounded corner a quarter disc of radius ρ less than its square (the sphere octant
+    /// where the three rounds meet); above, the rectangle less that corner at r. With
+    /// ∫ ρ = π r² / 4, ∫ ρ² = 2 r³ / 3, ∫ d = r² (1 − π/4) and ∫ d² = r³ (5/3 − π/2) over the
+    /// bottom r. The shell's cavity, 38 x 78 x 26, lies clear of both rounds (the bottom round's
+    /// arc passes 2 − √2 from the outer corner along the diagonal, the cavity's corner 1).
+>>>>>>> nguyenhien
     #[test]
     fn issue2422_vertical_after_separate_bottom_rounds() {
         use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
@@ -637,6 +649,7 @@ mod tests {
         let b = box_solid(origin, origin + Vec3::new(l, w, h)).unwrap();
         let bottom = [Vec3::new(15.0, 7.2, -2.0), Vec3::new(35.0, 47.2, -2.0), Vec3::new(15.0, 87.2, -2.0), Vec3::new(-5.0, 47.2, -2.0)];
         let spandrel = 1.0 - FRAC_PI_4;
+<<<<<<< HEAD
         let lower = l * w * r - 2.0 * (l + w) * r * r * spandrel + 4.0 * r * r * r * (5.0 / 3.0 - FRAC_PI_2 - 2.0 * spandrel / 3.0);
         let upper = (h - r) * (l * w - 4.0 * spandrel * r * r);
         let solid = lower + upper;
@@ -709,6 +722,27 @@ mod tests {
                 let got = vol(&filled);
                 eprintln!("cavity edge at {other:?}: {got:.10} vs {want:.10} mm³");
                 assert!((got - want).abs() < 1e-6 * want, "{selection:?}: {got} vs {want}");
+=======
+        let solid = l * w * r - 2.0 * (l + w) * r * r * spandrel + 4.0 * r * r * r * (5.0 / 3.0 - FRAC_PI_2) - spandrel * 2.0 * r * r * r / 3.0
+            + (h - r) * (l * w - spandrel * r * r);
+        let cavity = (l - 2.0) * (w - 2.0) * (h - 1.0);
+        // The issue has no design attached. Reconstruct its outside corner and bottom mitre,
+        // using the reported picks, with and without the open cavity visible in the screenshot.
+        let picks = [Vec3::new(-5.0, 87.2, 12.5), Vec3::new(-4.283446394180081, 86.48344639418008, -1.5001085324947512)];
+        for (base, want) in [(b.clone(), solid), (crate::shell(&b, &[Vec3::new(15.0, 47.2, 25.0)], 1.0).unwrap(), solid - cavity)] {
+            // Each fillet with its tangent chain, as the Fillet feature asks for it by default
+            // (tangent propagation).
+            let mut rounded = base;
+            for edge in bottom {
+                rounded = fillet(&rounded, &crate::tangent_chain(&rounded, &[edge]).unwrap(), 2.0).unwrap();
+            }
+            for selection in [&picks[..1], &picks[..], &[picks[1], picks[0]][..]] {
+                let result = fillet(&rounded, &crate::tangent_chain(&rounded, selection).unwrap(), 2.0).unwrap();
+                assert!(result.validity().is_empty(), "{:?}", result.validity());
+                assert!((vol(&result) - want).abs() < 1e-6 * want, "{selection:?}: {} vs {want}", vol(&result));
+                assert_eq!(result.classify_point(Vec3::new(-4.9, 87.1, 10.0)).unwrap(), crate::PointClass::Outside);
+                assert_eq!(result.classify_point(Vec3::new(-4.1, 86.3, 10.0)).unwrap(), crate::PointClass::Inside);
+>>>>>>> nguyenhien
             }
         }
     }

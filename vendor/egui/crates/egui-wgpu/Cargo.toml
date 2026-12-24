@@ -56,6 +56,14 @@ fragile-send-sync-non-atomic-wasm = ["wgpu/fragile-send-sync-non-atomic-wasm"]
 ## with a different backend (e.g. Vulkan or GL) on macOS without pulling in Metal.
 macos-window-resize-jitter-fix = ["wgpu/metal"]
 
+<<<<<<< HEAD
+=======
+## Lets egui present above the child windows of its window on Windows,
+## see `WgpuConfiguration::present_above_child_windows`.
+## This requires the `wgpu/dx12` backend. It does nothing on other platforms.
+windows-present-above-child-windows = ["dep:windows", "wgpu/dx12"]
+
+>>>>>>> nguyenhien
 [dependencies]
 epaint = { workspace = true, default-features = false, features = ["bytemuck"] }
 
@@ -67,9 +75,23 @@ profiling.workspace = true
 thiserror.workspace = true
 type-map.workspace = true
 web-time.workspace = true
+<<<<<<< HEAD
 wgpu = { workspace = true, features = ["wgsl"] }
+=======
+wgpu = { workspace = true, features = ["wgsl", "web"] }
+>>>>>>> nguyenhien
 
 # Optional dependencies:
 
 egui = { workspace = true, optional = true, default-features = false }
 winit = { workspace = true, optional = true, default-features = false }
+<<<<<<< HEAD
+=======
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { workspace = true, optional = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_DirectComposition",
+  "Win32_System_LibraryLoader",
+] }
+>>>>>>> nguyenhien

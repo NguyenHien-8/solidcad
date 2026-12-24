@@ -212,6 +212,10 @@ mod tests {
             profile: None,
             matching: None,
             frozen: Default::default(),
+<<<<<<< HEAD
+=======
+            result: None,
+>>>>>>> nguyenhien
         }
     }
 

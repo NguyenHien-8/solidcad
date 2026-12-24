@@ -16,7 +16,12 @@ from pathlib import Path
 
 import pytest
 
+<<<<<<< HEAD
 from solidcraft import _download
+=======
+import solidcraft as sc
+from solidcraft import _download, _mcp
+>>>>>>> nguyenhien
 
 from test_cli import env_with, run
 
@@ -43,6 +48,7 @@ def release(tmp_path: Path, body: bytes, sums_override: str | None = None, name:
     name = name or _download.asset_name(VERSION)
     assert name, "no CLI archive for the platform the tests run on"
     top = name.rsplit(".", 2 if name.endswith(".tar.gz") else 1)[0]
+<<<<<<< HEAD
     if name.endswith(".zip"):
         with zipfile.ZipFile(folder / name, "w") as z:
             z.writestr(f"{top}/README.md", "readme")
@@ -50,6 +56,16 @@ def release(tmp_path: Path, body: bytes, sums_override: str | None = None, name:
     else:
         with tarfile.open(folder / name, "w:gz") as t:
             for member, data in ((f"{top}/README.md", b"readme"), (f"{top}/{_download.EXE}", body)):
+=======
+    files = {f"{top}/README.md": b"readme", f"{top}/{_download.EXE}": body, f"{top}/NOTICE": b"release notice"}
+    if name.endswith(".zip"):
+        with zipfile.ZipFile(folder / name, "w") as z:
+            for member, data in files.items():
+                z.writestr(member, data)
+    else:
+        with tarfile.open(folder / name, "w:gz") as t:
+            for member, data in files.items():
+>>>>>>> nguyenhien
                 info = tarfile.TarInfo(member)
                 info.size, info.mode = len(data), 0o755
                 t.addfile(info, io.BytesIO(data))
@@ -78,6 +94,10 @@ def test_a_matching_download_runs_and_is_cached(tmp_path):
     assert r.stdout.splitlines()[0] == '["downloaded", "--version"]'
     assert f"downloading solidcraft-cli {VERSION}" in r.stderr
     assert cache_file(tmp_path).is_file()
+<<<<<<< HEAD
+=======
+    assert cache_file(tmp_path).with_name("NOTICE").read_bytes() == b"release notice"
+>>>>>>> nguyenhien
     # Next time from the cache: no download line, and the release folder is not needed.
     for f in folder.iterdir():
         f.unlink()
@@ -186,6 +206,10 @@ def test_install_cli_copies_it_to_the_user_bin_folder(tmp_path):
     assert r.returncode == 0, r.stderr
     dest = tmp_path / "bin" / _download.EXE
     assert dest.read_bytes() == fake_binary("downloaded")
+<<<<<<< HEAD
+=======
+    assert (dest.parent / _download.LICENCES_DIR / "NOTICE").read_bytes() == b"release notice"
+>>>>>>> nguyenhien
     assert "is not on PATH" in r.stdout and f'export PATH="{tmp_path / "bin"}:$PATH"' in r.stdout
     # Another file there is never replaced without --force.
     dest.write_text("#!/bin/sh\necho mine\n")
@@ -208,3 +232,91 @@ def test_install_cli_from_a_file_seeds_the_cache_offline(tmp_path):
     (folder / "SHA256SUMS.txt").write_text(f"{'cd' * 32}  {archive.name}\n")
     r = run(["install-cli", "--from", str(archive), "--force"], env)
     assert r.returncode == 1 and "does not match" in r.stderr
+<<<<<<< HEAD
+=======
+
+
+@pytest.mark.parametrize("mode", ["package", "pinned"])
+def test_pinned_env_ignores_newer_path_and_app_clis(tmp_path, mode):
+    major, minor = VERSION.split(".")[:2]
+    newer = f"{major}.{int(minor) + 1}.0"
+    path_cli(tmp_path, newer)
+    app_cli(tmp_path, newer)
+    folder = release(tmp_path, fake_binary("downloaded"))
+    env = env_for(
+        tmp_path,
+        folder.as_uri(),
+        XDG_BIN_HOME=str(tmp_path / "app-bin"),
+        SOLIDCRAFT_CLI=mode,
+    )
+    r = run(["x"], env)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines()[0] == '["downloaded", "x"]'
+    assert cache_file(tmp_path).is_file()
+    # Second run uses the cached package binary without re-downloading.
+    for f in folder.iterdir():
+        f.unlink()
+    r = run(["y"], env)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines()[0] == '["downloaded", "y"]'
+    assert "downloading" not in r.stderr
+
+
+def test_pinned_env_fails_cleanly_when_downloads_are_disabled(tmp_path):
+    major, minor = VERSION.split(".")[:2]
+    newer = f"{major}.{int(minor) + 1}.0"
+    path_cli(tmp_path, newer)
+    app_cli(tmp_path, newer)
+    folder = release(tmp_path, fake_binary("downloaded"))
+    env = env_for(
+        tmp_path,
+        folder.as_uri(),
+        XDG_BIN_HOME=str(tmp_path / "app-bin"),
+        SOLIDCRAFT_CLI="package",
+        SOLIDCRAFT_NO_DOWNLOAD="1",
+    )
+    r = run(["x"], env)
+    assert r.returncode == 1
+    assert "path-cli" not in r.stdout and "app-cli" not in r.stdout
+    assert VERSION in r.stderr and "SOLIDCRAFT_NO_DOWNLOAD" in r.stderr and "Traceback" not in r.stderr
+
+
+def test_path_named_package_with_separator_is_not_treated_as_pinned(tmp_path):
+    exe = tmp_path / "package"
+    exe.write_bytes(fake_binary("literal-package"))
+    exe.chmod(0o755)
+    r = run(["x"], env_for(tmp_path, (tmp_path / "nowhere").as_uri(), SOLIDCRAFT_CLI=str(exe)))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines()[0] == '["literal-package", "x"]'
+
+
+def test_find_cli_returns_default_and_pinned_paths(tmp_path, monkeypatch):
+    assert "find_cli" in sc.__all__
+    major, minor = VERSION.split(".")[:2]
+    newer = f"{major}.{int(minor) + 1}.0"
+    path_cli(tmp_path, newer)
+    app_cli(tmp_path, newer)
+    folder = release(tmp_path, fake_binary("downloaded"))
+    (tmp_path / "home").mkdir(exist_ok=True)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("XDG_BIN_HOME", str(tmp_path / "app-bin"))
+    monkeypatch.setenv("SOLIDCRAFT_DOWNLOAD_URL", folder.as_uri())
+    monkeypatch.setenv("PATH", str(tmp_path / "empty-bin") + os.pathsep + os.path.dirname(sys.executable))
+    monkeypatch.delenv("SOLIDCRAFT_CLI", raising=False)
+    monkeypatch.delenv("SOLIDCRAFT_NO_DOWNLOAD", raising=False)
+    monkeypatch.setattr(_mcp, "__file__", str(tmp_path / "_mcp.py"))
+
+    # Default mode still picks the newer CLI on PATH.
+    assert sc.find_cli() == str(tmp_path / "empty-bin" / "solidcraft-cli")
+
+    # pinned=True ignores SOLIDCRAFT_CLI, PATH, and installed apps, downloading the package version.
+    monkeypatch.setenv("SOLIDCRAFT_CLI", "/some/other/solidcraft-cli")
+    pinned_path = sc.find_cli(pinned=True)
+    assert pinned_path == str(cache_file(tmp_path))
+    assert Path(pinned_path).is_file()
+
+    # SOLIDCRAFT_CLI=package makes default sc.find_cli() return the same package binary.
+    monkeypatch.setenv("SOLIDCRAFT_CLI", "package")
+    assert sc.find_cli() == pinned_path
+>>>>>>> nguyenhien

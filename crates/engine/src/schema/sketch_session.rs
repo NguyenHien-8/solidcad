@@ -98,7 +98,11 @@ macro_rules! point_key {
         fn $name<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Point2>, D::Error> {
             params::vec2(&Value::deserialize(d)?)
                 .map(|p| Some(Point2(p)))
+<<<<<<< HEAD
                 .ok_or_else(|| refuse(concat!("`", $key, "` must be a point [x, y]")))
+=======
+                .ok_or_else(|| refuse(concat!("`", $key, "` must be a point [x, y] of numbers (each below 1e9 in size)")))
+>>>>>>> nguyenhien
         }
     )+};
 }
@@ -109,7 +113,11 @@ point_key!(to_point: "to", at_point: "at");
 fn from_point<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Point2>, D::Error> {
     match Value::deserialize(d)? {
         Value::Null => Ok(None),
+<<<<<<< HEAD
         v => params::vec2(&v).map(|p| Some(Point2(p))).ok_or_else(|| refuse("`from` must be a point [x, y]")),
+=======
+        v => params::vec2(&v).map(|p| Some(Point2(p))).ok_or_else(|| refuse("`from` must be a point [x, y] of numbers (each below 1e9 in size)")),
+>>>>>>> nguyenhien
     }
 }
 
@@ -787,9 +795,23 @@ impl MoveOne {
     /// `near` when the key is there (`near: null` is refused), and `point` only without it.
     /// `k` is the entry's position, which the handler's messages name.
     fn read(m: &Value, k: usize) -> Result<Self, String> {
+<<<<<<< HEAD
         let to = m.get("to").and_then(params::vec2).map(Point2).ok_or_else(|| format!("moves[{k}]: `to` must be a point [x, y]"))?;
         let near = match m.get("near") {
             Some(v) => Some(params::vec2(v).map(Point2).ok_or_else(|| format!("moves[{k}]: `near` must be a point [x, y]"))?),
+=======
+        let to = m
+            .get("to")
+            .and_then(params::vec2)
+            .map(Point2)
+            .ok_or_else(|| format!("moves[{k}]: `to` must be a point [x, y] of numbers (each below 1e9 in size)"))?;
+        let near = match m.get("near") {
+            Some(v) => Some(
+                params::vec2(v)
+                    .map(Point2)
+                    .ok_or_else(|| format!("moves[{k}]: `near` must be a point [x, y] of numbers (each below 1e9 in size)"))?,
+            ),
+>>>>>>> nguyenhien
             None => None,
         };
         let point = match (near, m.get("point")) {

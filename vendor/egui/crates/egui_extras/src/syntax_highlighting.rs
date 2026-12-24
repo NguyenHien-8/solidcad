@@ -627,17 +627,27 @@ impl Highlighter {
                 } else {
                     egui::Stroke::NONE
                 };
+<<<<<<< HEAD
                 job.sections.push(LayoutSection {
                     leading_space: 0.0,
                     byte_range: as_byte_range(text, range),
                     format: TextFormat {
+=======
+                job.sections.push(LayoutSection::new(
+                    as_byte_range(text, range),
+                    TextFormat {
+>>>>>>> nguyenhien
                         font_id: theme.font_id.clone(),
                         color: text_color,
                         italics,
                         underline,
                         ..Default::default()
                     },
+<<<<<<< HEAD
                 });
+=======
+                ));
+>>>>>>> nguyenhien
             }
         }
 

@@ -67,4 +67,8 @@ Do not make animation a prerequisite for the still. Do not advertise the animati
 
 Use [roadmap.json](roadmap.json) for the broader F00–F12 and S01–S06 sequence. The current PR's validation report is [VALIDATION.md](VALIDATION.md). Package validation checks the specification and its references; renderer/physics validation remains work for the corresponding implementation.
 
+<<<<<<< HEAD
 Before merge, run the repository's required checks in an environment with the required Rust toolchain and dependencies. `ATTRIBUTION.md` is embedded by the UI and can expand the CI scope even though this contribution contains no application behavior change. Do not report a successful `cargo xtask ci` run unless it actually completed on the submitted tree.
+=======
+Before merge, run the repository's required checks in an environment with the required Rust toolchain and dependencies. The UI reads `ATTRIBUTION.md` at runtime, and edits to it select the UI's tests in CI. Do not report a successful `cargo xtask ci` run unless it actually completed on the submitted tree.
+>>>>>>> nguyenhien

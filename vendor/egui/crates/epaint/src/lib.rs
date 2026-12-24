@@ -70,7 +70,11 @@ pub use self::{
     stroke::{PathStroke, Stroke, StrokeKind},
     tessellator::{TessellationOptions, Tessellator},
     text::{FontFamily, FontId, Fonts, FontsView, Galley, TextOptions},
+<<<<<<< HEAD
     texture_atlas::TextureAtlas,
+=======
+    texture_atlas::{PreparedDisc, TextureAtlas},
+>>>>>>> nguyenhien
     texture_handle::TextureHandle,
     textures::TextureManager,
     viewport::ViewportInPixels,
@@ -188,11 +192,23 @@ pub struct ClippedPrimitive {
     pub primitive: Primitive,
 }
 
+<<<<<<< HEAD
 /// A rendering primitive - either a [`Mesh`] or a [`PaintCallback`].
+=======
+/// A rendering primitive: a [`Mesh`], a [`PaintCallback`], or a rect to clear.
+>>>>>>> nguyenhien
 #[derive(Clone, Debug)]
 pub enum Primitive {
     Mesh(Mesh),
     Callback(PaintCallback),
+<<<<<<< HEAD
+=======
+
+    /// Sets the pixels of this rect (in points) to transparent black, without blending.
+    ///
+    /// Only the part inside [`ClippedPrimitive::clip_rect`] is cleared. See [`Shape::Clear`].
+    Clear(emath::Rect),
+>>>>>>> nguyenhien
 }
 
 // ---------------------------------------------------------------------------

@@ -92,7 +92,11 @@ fn refusal(id: &str, params: &Value, dry_run: bool) -> Option<String> {
         if let Some(why) = crate::tools::dry_run_refusal(c, Some(params)) {
             return Some(format!("{why}: a dry run never writes; run the script without dry_run"));
         }
+<<<<<<< HEAD
         if let Some(group) = solidcraft_engine::plugin::command_group(c) {
+=======
+        if let Some(group) = solidcraft_engine::plugin::command_group_for(c, params) {
+>>>>>>> nguyenhien
             return Some(format!("`{c}` reaches outside the open design ({group}), which a dry run never does: run the script without dry_run"));
         }
     }
@@ -149,6 +153,11 @@ struct Steps {
     /// One row per command that can change geometry: `{step, line, command, delta?, expectation?}`.
     rows: Vec<Value>,
     reads: usize,
+<<<<<<< HEAD
+=======
+    /// Whether a non-read command reached execution, even if it failed after mutating session state.
+    attempted_write: bool,
+>>>>>>> nguyenhien
     /// The step that stopped the run, with why.
     failed: Option<Value>,
 }
@@ -200,6 +209,10 @@ fn command(
         }
     };
     if let Some(why) = contract(id, &params, mode.in_process, mode.level) {
+<<<<<<< HEAD
+=======
+        let why = crate::tools::enrich_command_error(id, &params, why);
+>>>>>>> nguyenhien
         steps.failed = Some(fail_row(json!(why)));
         return Err(command_error(id, why));
     }
@@ -211,6 +224,12 @@ fn command(
         // A step that changes geometry without a delta leaves the last read stale.
         *last = None;
     }
+<<<<<<< HEAD
+=======
+    // Mark before executing because commands such as `sketch.edit` can mutate session state
+    // (closing an active sketch) before returning an error, and a JS catch clears `steps.failed`.
+    steps.attempted_write |= !is_pure_read(id);
+>>>>>>> nguyenhien
     let reply = match exec(b, id, params.clone()) {
         Ok(r) => r,
         Err(e) => {
@@ -380,6 +399,16 @@ fn flag(a: &Map<String, Value>, key: &str, default: bool) -> Result<bool, String
     }
 }
 
+<<<<<<< HEAD
+=======
+/// Whether `id` is explicitly declared read-only (`Effect::Read` and non-undoable), so running it
+/// leaves the design and authoring state unchanged. Unknown commands and `.noundo()` edits such as
+/// `edit.undo`, `edit.redo`, `sketch.edit`, or `sketch.finish` return `false` and keep rollback.
+fn is_pure_read(id: &str) -> bool {
+    solidcraft_engine::find_command(id).is_some_and(|spec| !spec.undoable && spec.effect == solidcraft_engine::plugin::Effect::Read)
+}
+
+>>>>>>> nguyenhien
 /// `run_script {source, dry_run?, rollback?, deltas?, report?, allow_invalid?}`.
 pub(crate) fn run_script(b: &mut dyn Backend, a: &Map<String, Value>, opts: Options, ctx: &CallContext) -> Value {
     let Some(source) = a.get("source").and_then(Value::as_str) else {
@@ -412,7 +441,14 @@ pub(crate) fn run_script(b: &mut dyn Backend, a: &Map<String, Value>, opts: Opti
     let start = Undo::begin(b);
     let mut steps = Steps::default();
     let result = on_worker(b, ctx, &mode, source, &mut steps);
+<<<<<<< HEAD
     let mut reply = json!({"ok": result.is_ok(), "steps": steps.rows, "commands": steps.ran.len() - steps.reads, "reads": steps.reads});
+=======
+    let commands = steps.ran.len().saturating_sub(steps.reads);
+    let rollback_steps = steps.ran.iter().filter(|id| !is_pure_read(id)).count();
+    let needs_rollback = rollback_steps > 0 || steps.attempted_write;
+    let mut reply = json!({"ok": result.is_ok(), "steps": steps.rows, "commands": commands, "reads": steps.reads});
+>>>>>>> nguyenhien
     match &result {
         Ok(outcome) => {
             reply["value"] = outcome.value.clone();
@@ -433,16 +469,32 @@ pub(crate) fn run_script(b: &mut dyn Backend, a: &Map<String, Value>, opts: Opti
         crate::batch_report::attach(b, before.as_ref(), &mut reply);
     }
     let go_back = dry_run || (result.is_err() && rollback);
+<<<<<<< HEAD
     if go_back {
         let (went_back, undone) = start.rollback(b, steps.ran.len());
+=======
+    if go_back && needs_rollback {
+        let (went_back, undone) = if rollback_steps == 0 && matches!(start, Undo::None) { (false, 0) } else { start.rollback(b, rollback_steps) };
+>>>>>>> nguyenhien
         reply["rolled_back"] = json!(went_back);
         reply["undone"] = json!(undone);
     } else {
         start.finish(b);
+<<<<<<< HEAD
     }
     if dry_run {
         reply["dry_run"] = json!(true);
     } else if result.is_err() && !rollback && !steps.ran.is_empty() {
+=======
+        if go_back {
+            reply["rolled_back"] = json!(false);
+            reply["undone"] = json!(0);
+        }
+    }
+    if dry_run {
+        reply["dry_run"] = json!(true);
+    } else if result.is_err() && !rollback && needs_rollback {
+>>>>>>> nguyenhien
         reply["note"] = json!("rollback: false, so the steps that ran stay in the design");
     }
     text_result(&reply, result.is_err(), opts)

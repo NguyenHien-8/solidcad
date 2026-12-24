@@ -484,7 +484,11 @@ impl NotifyRecords {
     }
 
     /// The visits noted since this last ran ([`Self::note_visits`]).
+<<<<<<< HEAD
     pub(crate) fn take_visits(&mut self) -> u64 {
+=======
+    pub fn take_visits(&mut self) -> u64 {
+>>>>>>> nguyenhien
         std::mem::take(&mut self.visits)
     }
 

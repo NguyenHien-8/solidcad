@@ -35,6 +35,11 @@ mod fillet_approximation_tolerance;
 mod fillet_closed_rim_rail;
 #[path = "../fillet_copied_body.rs"]
 mod fillet_copied_body;
+<<<<<<< HEAD
+=======
+#[path = "../fillet_corner_pole_check.rs"]
+mod fillet_corner_pole_check;
+>>>>>>> nguyenhien
 #[path = "../fillet_face_owned_surface_context.rs"]
 mod fillet_face_owned_surface_context;
 #[path = "../fillet_law_face_owned_drop_point.rs"]

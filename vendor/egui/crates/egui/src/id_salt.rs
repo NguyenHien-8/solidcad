@@ -94,6 +94,7 @@ pub type IdSaltMap<V> = nohash_hasher::IntMap<IdSalt, V>;
 /// `IdSalt::new("foo")`, and `IdSalt::new(IdSalt::new("foo"))` prints as
 /// `IdSalt::new(IdSalt::new("foo"))`, etc.
 #[cfg(debug_assertions)]
+<<<<<<< HEAD
 mod id_salt_source {
     use super::{AsIdSalt, IdSalt};
     use epaint::mutex::RwLock;
@@ -111,6 +112,25 @@ mod id_salt_source {
 
     pub(super) fn get(id_salt: IdSalt) -> Option<String> {
         SOURCE_MAP.read().get(&id_salt).cloned()
+=======
+pub(crate) mod id_salt_source {
+    use super::{AsIdSalt, IdSalt};
+    use crate::id::id_source::SourceMap;
+    use std::sync::LazyLock;
+
+    static SOURCE_MAP: LazyLock<SourceMap<IdSalt>> = LazyLock::new(SourceMap::default);
+
+    pub(super) fn maybe_insert(id_salt: IdSalt, source: &impl AsIdSalt) {
+        SOURCE_MAP.touch_or_insert_with(id_salt, || format!("{source:?}"));
+    }
+
+    pub(super) fn get(id_salt: IdSalt) -> Option<String> {
+        SOURCE_MAP.get(id_salt)
+    }
+
+    pub(crate) fn purge(generation: u64) {
+        SOURCE_MAP.purge(generation);
+>>>>>>> nguyenhien
     }
 }
 

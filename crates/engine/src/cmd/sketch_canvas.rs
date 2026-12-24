@@ -12,7 +12,11 @@ use super::CommandSpec;
 use crate::params::{bad, bool_, num, str_, vec2};
 use crate::schema::canvas::{
     CanvasCalibrateParams, CanvasCalibrated, CanvasDecalParams, CanvasDeleteParams, CanvasDeleted, CanvasEditParams, CanvasEdited, CanvasFrame,
+<<<<<<< HEAD
     CanvasFrameSketchParams, CanvasFramed, CanvasInsertParams, CanvasPlaced, CanvasStraightenParams, CanvasStraightened,
+=======
+    CanvasFrameSketchParams, CanvasFramed, CanvasInsertParams, CanvasPlaced, CanvasStraightenParams, CanvasStraightened, width_problem,
+>>>>>>> nguyenhien
 };
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{EngineError, Result, Session};
@@ -155,9 +159,16 @@ pub(crate) fn place(s: &mut Session, p: &Value, cmd: &str, decal: bool, mut byte
         })
         .map(|q| pl.to_local(q));
     let center = p.get("center").and_then(vec2).or(at).unwrap_or(Vec2::ZERO);
+<<<<<<< HEAD
     let width = num(p, "width").unwrap_or(100.0);
     if !(width > 1e-6 && width < 1e7) {
         return Err(bad(cmd, "`width` must be positive"));
+=======
+    // A number of 1e9 or more is no `num`: it is out of range, not left out.
+    let width = num(p, "width").or_else(|| p.get("width").and_then(Value::as_f64)).unwrap_or(100.0);
+    if !(width > 1e-6 && width < 1e7) {
+        return Err(bad(cmd, format!("`width` {}", width_problem(width))));
+>>>>>>> nguyenhien
     }
     let opacity = num(p, "opacity").unwrap_or(if decal { 1.0 } else { 0.5 }).clamp(0.0, 1.0);
     // `"auto"`: framed in the sketch being edited only when the image lies on its plane, as the
@@ -288,9 +299,15 @@ fn anchor_param(p: &Value, cmd: &str) -> Result<Option<Option<CanvasAnchor>>> {
 fn edit_canvas(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "canvas.edit";
     let i = find(s, p, cmd)?;
+<<<<<<< HEAD
     let width = num(p, "width");
     if width.is_some_and(|w| !(w > 1e-6 && w < 1e7)) {
         return Err(bad(cmd, "`width` must be positive"));
+=======
+    let width = num(p, "width").or_else(|| p.get("width").and_then(Value::as_f64));
+    if let Some(w) = width.filter(|w| !(*w > 1e-6 && *w < 1e7)) {
+        return Err(bad(cmd, format!("`width` {}", width_problem(w))));
+>>>>>>> nguyenhien
     }
     let height = match p.get("height") {
         None => None,
@@ -327,6 +344,15 @@ fn edit_canvas(s: &mut Session, p: &Value) -> Result<Value> {
         c.locked = l;
     }
     if let Some(a) = anchor {
+<<<<<<< HEAD
+=======
+        // An anchored image takes its shape from its sketch's points: a stretch set before
+        // goes, so it neither shapes the image where the frame does not (an inserted part's
+        // image) nor comes back when the anchor is cleared.
+        if a.is_some() {
+            c.height = None;
+        }
+>>>>>>> nguyenhien
         c.anchor = a;
     }
     if let Some(v) = p.get("center").and_then(vec2) {
@@ -725,6 +751,32 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
+=======
+    fn an_image_width_outside_the_limits_is_named_as_out_of_range_not_as_not_positive() {
+        let mut s = Session::default();
+        for width in [0.0, -5.0, 1e-7, 1e7, 1e12] {
+            let e = s.execute("canvas.insert", &json!({"path": png(40, 20), "width": width})).unwrap_err().to_string();
+            if width <= 0.0 {
+                assert!(e.contains("`width` must be positive"), "insert {width}: {e}");
+            } else {
+                assert!(e.contains("`width` must be between 1e-6 and 1e7"), "insert {width}: {e}");
+            }
+        }
+        assert!(s.doc.canvases.is_empty(), "nothing was placed");
+        let canvas = s.execute("canvas.insert", &json!({"path": png(40, 20), "width": 40})).unwrap()["canvas"].as_u64().unwrap();
+        for width in [0.0, -5.0, 1e-7, 1e7, 1e12] {
+            let e = s.execute("canvas.edit", &json!({"canvas": canvas, "width": width})).unwrap_err().to_string();
+            if width <= 0.0 {
+                assert!(e.contains("`width` must be positive"), "edit {width}: {e}");
+            } else {
+                assert!(e.contains("`width` must be between 1e-6 and 1e7"), "edit {width}: {e}");
+            }
+        }
+    }
+
+    #[test]
+>>>>>>> nguyenhien
     fn origin_plane_canvases_read_upright_from_their_named_views() {
         for (name, right, up, normal) in [
             ("XY", Vec3::X, Vec3::Y, Vec3::Z),

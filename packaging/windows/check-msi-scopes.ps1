@@ -50,9 +50,12 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft.exe')
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft-cli.exe')
 foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-BRAND', 'NOTICE', 'ATTRIBUTION.md', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
+<<<<<<< HEAD
 Copy-Item (Join-Path $Root 'solidcore/LICENSE') (Join-Path $Stage 'SOLIDCORE-LICENSE')
 Copy-Item (Join-Path $Root 'solidcore/NOTICE') (Join-Path $Stage 'SOLIDCORE-NOTICE')
 Copy-Item (Join-Path $Root 'solidcore/ATTRIBUTION.md') (Join-Path $Stage 'SOLIDCORE-ATTRIBUTION.md')
+=======
+>>>>>>> nguyenhien
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
 foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
   Copy-Item (Join-Path $Root "assets/icons/documents/windows/exports/$kind.ico") (Join-Path $Stage 'icons')
@@ -152,11 +155,19 @@ function Invoke-Msi([string[]] $Arguments, [string] $What) {
   Write-Host "==> msiexec $($Arguments -join ' ')  ->  $($p.ExitCode)  ($What)"
   return $p.ExitCode
 }
+<<<<<<< HEAD
 $MachineDir = if ($Arch -eq 'x86') { "${env:ProgramFiles(x86)}\CIRNET CAD" } else { "$env:ProgramFiles\CIRNET CAD" }
 $UserDir = "$env:LOCALAPPDATA\Programs\CIRNET CAD"
 $MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\CIRNET CAD.lnk"
 $UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\CIRNET CAD.lnk"
 # The installed CIRNET CAD versions in one Windows Installer context: 4 all users, 2 this user
+=======
+$MachineDir = if ($Arch -eq 'x86') { "${env:ProgramFiles(x86)}\SolidCraft" } else { "$env:ProgramFiles\SolidCraft" }
+$UserDir = "$env:LOCALAPPDATA\Programs\SolidCraft"
+$MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
+$UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
+# The installed SolidCraft versions in one Windows Installer context: 4 all users, 2 this user
+>>>>>>> nguyenhien
 # (unmanaged). Windows lists both in Programs and Features, and keeps a per-user product's
 # uninstall entry under HKLM too, so the context is what tells them apart.
 function Get-Installed([int] $Context) {
@@ -164,12 +175,25 @@ function Get-Installed([int] $Context) {
   $found = @()
   foreach ($product in @(Invoke-Com $Installer 'ProductsEx' 'GetProperty' @('', '', $Context))) {
     if ($null -eq $product) { continue }
+<<<<<<< HEAD
     if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'CIRNET CAD') {
+=======
+    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'SolidCraft') {
+>>>>>>> nguyenhien
       $found += Invoke-Com $product 'InstallProperty' 'GetProperty' @('VersionString')
     }
   }
   return ,$found
 }
+<<<<<<< HEAD
+=======
+# The same while msiexec is still working. An upgrade registers the new product, then removes the old
+# one, so a product Windows just listed can be gone before its name is read, and the read throws. That
+# only means "not finished": the wait loops ask again, and the checks after them use Get-Installed.
+function Get-InstalledSoFar([int] $Context) {
+  try { return ,(Get-Installed $Context) } catch { return ,@() }
+}
+>>>>>>> nguyenhien
 function Get-PathEntries([string] $Scope, [string] $Dir) {
   $path = [Environment]::GetEnvironmentVariable('PATH', $Scope)
   return @(($path -split ';') | Where-Object { $_.TrimEnd('\') -ieq $Dir.TrimEnd('\') }).Count
@@ -182,12 +206,21 @@ function Assert-Machine([string] $Version) {
   Check (Test-Path "$MachineDir\solidcraft-cli.exe") 'all users: solidcraft-cli.exe'
   Check (Test-Path $MachineMenu) 'all users: Start menu shortcut in ProgramData'
   Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: solidcraft:// under HKLM\Software\Classes'
+<<<<<<< HEAD
   Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'CirnetCad.Design') 'all users: .sc under HKLM\Software\Classes'
   foreach ($type in @(@('.scprt', 'CirnetCad.Part', 'part'), @('.scasm', 'CirnetCad.Assembly', 'assembly'), @('.scdwg', 'CirnetCad.Drawing', 'drawing'), @('.scdwgt', 'CirnetCad.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[0])") -eq $type[1]) "all users: $($type[0]) under HKLM\Software\Classes"
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "all users: $($type[1]) shows its own icon"
   }
   Check ((Get-ItemProperty 'HKLM:\Software\CIRNET CAD' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $MachineDir) 'all users: HKLM\Software\CIRNET CAD InstallDir'
+=======
+  Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'all users: .sc under HKLM\Software\Classes'
+  foreach ($type in @(@('.scprt', 'Solidcraft.Part', 'part'), @('.scasm', 'Solidcraft.Assembly', 'assembly'), @('.scdwg', 'Solidcraft.Drawing', 'drawing'), @('.scdwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+    Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[0])") -eq $type[1]) "all users: $($type[0]) under HKLM\Software\Classes"
+    Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "all users: $($type[1]) shows its own icon"
+  }
+  Check ((Get-ItemProperty 'HKLM:\Software\SolidCraft' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $MachineDir) 'all users: HKLM\Software\SolidCraft InstallDir'
+>>>>>>> nguyenhien
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 1) 'all users: install folder once on the system PATH'
   $v = Get-Installed 4
   Check ($v.Count -eq 1 -and $v[0] -eq $Version) "all users: one installed product, version $Version (found $($v -join ', '))"
@@ -195,7 +228,11 @@ function Assert-Machine([string] $Version) {
 function Assert-NoMachine {
   Check (-not (Test-Path "$MachineDir\solidcraft.exe")) 'no all-users files'
   Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no solidcraft:// under HKLM'
+<<<<<<< HEAD
   Check (-not (Test-Path 'HKLM:\Software\CIRNET CAD')) 'no HKLM\Software\CIRNET CAD'
+=======
+  Check (-not (Test-Path 'HKLM:\Software\SolidCraft')) 'no HKLM\Software\SolidCraft'
+>>>>>>> nguyenhien
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 0) 'not on the system PATH'
   Check ((Get-Installed 4).Count -eq 0) 'no all-users product'
 }
@@ -204,12 +241,21 @@ function Assert-User([string] $Version) {
   Check (Test-Path "$UserDir\solidcraft-cli.exe") 'just for me: solidcraft-cli.exe'
   Check (Test-Path $UserMenu) "just for me: Start menu shortcut in the user's profile"
   Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: solidcraft:// under HKCU\Software\Classes'
+<<<<<<< HEAD
   Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'CirnetCad.Design') 'just for me: .sc under HKCU\Software\Classes'
   foreach ($type in @(@('.scprt', 'CirnetCad.Part', 'part'), @('.scasm', 'CirnetCad.Assembly', 'assembly'), @('.scdwg', 'CirnetCad.Drawing', 'drawing'), @('.scdwgt', 'CirnetCad.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[0])") -eq $type[1]) "just for me: $($type[0]) under HKCU\Software\Classes"
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
   }
   Check ((Get-ItemProperty 'HKCU:\Software\CIRNET CAD' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $UserDir) 'just for me: HKCU\Software\CIRNET CAD InstallDir'
+=======
+  Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'just for me: .sc under HKCU\Software\Classes'
+  foreach ($type in @(@('.scprt', 'Solidcraft.Part', 'part'), @('.scasm', 'Solidcraft.Assembly', 'assembly'), @('.scdwg', 'Solidcraft.Drawing', 'drawing'), @('.scdwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+    Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[0])") -eq $type[1]) "just for me: $($type[0]) under HKCU\Software\Classes"
+    Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
+  }
+  Check ((Get-ItemProperty 'HKCU:\Software\SolidCraft' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $UserDir) 'just for me: HKCU\Software\SolidCraft InstallDir'
+>>>>>>> nguyenhien
   Check ((Get-Command-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\solidcraft.exe') -like "$UserDir*") 'just for me: App Paths under HKCU'
   Check ((Get-PathEntries 'User' $UserDir) -eq 1) "just for me: install folder once on the user's PATH"
   $v = Get-Installed 2
@@ -219,10 +265,17 @@ function Assert-NoUser {
   Check (-not (Test-Path "$UserDir\solidcraft.exe")) 'no per-user files'
   Check (-not (Test-Path 'HKCU:\Software\Classes\solidcraft')) 'no solidcraft:// under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.sc')) 'no .sc under HKCU'
+<<<<<<< HEAD
   Check (-not (Test-Path 'HKCU:\Software\Classes\CirnetCad.Design')) 'no CirnetCad.Design under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .scprt under HKCU'
   Check (-not (Test-Path $UserMenu)) "no Start menu shortcut in the user's profile"
   Check (-not (Test-Path 'HKCU:\Software\CIRNET CAD')) 'no HKCU\Software\CIRNET CAD'
+=======
+  Check (-not (Test-Path 'HKCU:\Software\Classes\Solidcraft.Design')) 'no Solidcraft.Design under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .scprt under HKCU'
+  Check (-not (Test-Path $UserMenu)) "no Start menu shortcut in the user's profile"
+  Check (-not (Test-Path 'HKCU:\Software\SolidCraft')) 'no HKCU\Software\SolidCraft'
+>>>>>>> nguyenhien
   Check ((Get-PathEntries 'User' $UserDir) -eq 0) "not on the user's PATH"
   Check ((Get-Installed 2).Count -eq 0) 'no per-user product'
 }
@@ -287,7 +340,11 @@ $r = [ordered]@{ user = [Security.Principal.WindowsIdentity]::GetCurrent().Name 
 $r.admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $p = Start-Process msiexec -ArgumentList '/i', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1', '/l*v', 'C:\sc-scope-test\user-install.log' -Wait -PassThru
 $r.perUserExit = $p.ExitCode
+<<<<<<< HEAD
 $r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\CIRNET CAD\solidcraft.exe"
+=======
+$r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\SolidCraft\solidcraft.exe"
+>>>>>>> nguyenhien
 $r.perUserHandler = Test-Path 'HKCU:\Software\Classes\solidcraft\shell\open\command'
 $r.machineHandler = Test-Path 'HKLM:\Software\Classes\solidcraft'
 $p = Start-Process msiexec -ArgumentList '/x', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1' -Wait -PassThru
@@ -365,7 +422,11 @@ public static class Win {
   function Save-Window([string] $Name) {
     Start-Sleep -Milliseconds 1500
     $h = Wait-Window
+<<<<<<< HEAD
     if ($h -eq [IntPtr]::Zero) { throw 'no "CIRNET CAD Setup" window' }
+=======
+    if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }
+>>>>>>> nguyenhien
     [Win]::SetForegroundWindow($h) | Out-Null
     $r = New-Object Win+RECT
     [Win]::GetWindowRect($h, [ref] $r) | Out-Null
@@ -377,7 +438,11 @@ public static class Win {
     $g.Dispose(); $bmp.Dispose()
     Write-Output "  saved $Name.png ($w x $hgt)"
   }
+<<<<<<< HEAD
   function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "CIRNET CAD Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
+=======
+  function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
+>>>>>>> nguyenhien
 
   # A first install through the wizard, choosing "just for me".
   $p = Start-Process msiexec -ArgumentList '/i', "`"$V1`"", 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0', '/l*v', "`"$(Join-Path $Out 'ui-install.log')`"" -PassThru
@@ -399,7 +464,11 @@ if ($Ui) {
   Send '{ENTER}'
   Save-Window 'wizard-5-ready'
   Send '{ENTER}'
+<<<<<<< HEAD
   for ($i = 0; $i -lt 120 -and -not ((Test-Path "$UserDir\solidcraft.exe") -and (Get-Installed 2).Count); $i++) { Start-Sleep -Milliseconds 500 }
+=======
+  for ($i = 0; $i -lt 120 -and -not ((Test-Path "$UserDir\solidcraft.exe") -and (Get-InstalledSoFar 2).Count); $i++) { Start-Sleep -Milliseconds 500 }
+>>>>>>> nguyenhien
   Save-Window 'wizard-6-finish'
   Send '{ENTER}'
   $p.WaitForExit(60000) | Out-Null
@@ -413,7 +482,11 @@ if ($Ui) {
   Send '{ENTER}'
   Save-Window 'wizard-8-upgrade-ready'
   Send '{ENTER}'
+<<<<<<< HEAD
   for ($i = 0; $i -lt 120 -and ((Get-Installed 2) -notcontains '99.0.2'); $i++) { Start-Sleep -Milliseconds 500 }
+=======
+  for ($i = 0; $i -lt 120 -and ((Get-InstalledSoFar 2) -notcontains '99.0.2'); $i++) { Start-Sleep -Milliseconds 500 }
+>>>>>>> nguyenhien
   Save-Window 'wizard-9-upgrade-finish'
   Send '{ENTER}'
   $p.WaitForExit(60000) | Out-Null

@@ -29,6 +29,7 @@ use crate::SolveApp;
 use crate::agent_chat::backend::HttpRequest;
 
 /// Where reports go: the one address the app ever posts them to.
+<<<<<<< HEAD
 #[cfg(not(test))]
 pub const ENDPOINT: &str = "";
 #[cfg(test)]
@@ -43,6 +44,12 @@ pub const INSTALL_ENDPOINT: &str = "https://telemetry.example.invalid/v1/install
 fn configured() -> bool {
     ENDPOINT.starts_with("https://") && INSTALL_ENDPOINT.starts_with("https://")
 }
+=======
+pub const ENDPOINT: &str = "https://metrics.solidcraft.io/v1/report";
+
+/// Where Delete my data goes: this followed by the installation id, sent as `DELETE`.
+pub const INSTALL_ENDPOINT: &str = "https://metrics.solidcraft.io/v1/install/";
+>>>>>>> nguyenhien
 
 /// The most deletions waiting to be sent.
 pub const MAX_FORGET: usize = 10;
@@ -50,7 +57,11 @@ pub const MAX_FORGET: usize = 10;
 /// The only addresses the host's HTTP for usage statistics may reach: the report endpoint, and
 /// an installation's delete address.
 pub fn allowed_url(url: &str) -> bool {
+<<<<<<< HEAD
     configured() && (url == ENDPOINT || url.strip_prefix(INSTALL_ENDPOINT).is_some_and(valid_id))
+=======
+    url == ENDPOINT || url.strip_prefix(INSTALL_ENDPOINT).is_some_and(valid_id)
+>>>>>>> nguyenhien
 }
 
 /// The version of the report's fields ([`Report::v`]).
@@ -267,7 +278,11 @@ pub fn off(app: &SolveApp) -> Option<Off> {
 
 /// Usage statistics are on and the person has been told: count and send.
 pub fn active(app: &SolveApp) -> bool {
+<<<<<<< HEAD
     configured() && app.usage.hosted && off(app).is_none() && app.usage.store.notice_ok
+=======
+    app.usage.hosted && off(app).is_none() && app.usage.store.notice_ok
+>>>>>>> nguyenhien
 }
 
 /// A new random installation id (a version 4 UUID). None when the system has no randomness.
@@ -574,7 +589,11 @@ fn forget(app: &mut SolveApp, now: f64) {
 /// Reports go only from release builds (`update::release_build`): a development build counts but
 /// never sends.
 fn may_send() -> bool {
+<<<<<<< HEAD
     configured() && (cfg!(test) || crate::update::release_build())
+=======
+    cfg!(test) || crate::update::release_build()
+>>>>>>> nguyenhien
 }
 
 /// Post the oldest finished day, or take the answer to the one on its way.
@@ -664,13 +683,21 @@ pub fn notice_toast(app: &mut SolveApp, ui: &egui::Ui, free: egui::Rect) -> Opti
         return None;
     }
     app.record_viewport_module(ui.ctx(), "notices");
+<<<<<<< HEAD
     crate::notice_host::paint(app, ui, free, Some("usage_stats")).into_iter().next()
+=======
+    crate::notice_host::paint(app, ui, free, None, Some("usage_stats")).into_iter().next()
+>>>>>>> nguyenhien
 }
 
 /// Whether the notice shows: at every start until the person chooses OK, or turns sharing off
 /// (in Preferences, by policy or by the environment). Closed with ×, it is back at the next start.
 pub fn notice_pending(app: &SolveApp) -> bool {
+<<<<<<< HEAD
     configured() && app.usage.hosted && off(app).is_none() && !app.usage.store.notice_ok && !app.usage.notice_hidden
+=======
+    app.usage.hosted && off(app).is_none() && !app.usage.store.notice_ok && !app.usage.notice_hidden
+>>>>>>> nguyenhien
 }
 
 #[cfg(test)]

@@ -55,7 +55,11 @@ pub(super) fn source_keys(doc: &Document, vals: &BTreeMap<String, Value>, st: &M
         FeatureKind::Move { copy: true, .. } | FeatureKind::FrameMember { .. } => {
             Ok(st.bodies.iter().filter(|body| body.feature == src.id).map(|body| Some(body_key(&body.name, &[]))).collect())
         }
+<<<<<<< HEAD
         FeatureKind::Rib { .. } => Ok(vec![None; more::rib_tools(vals, st, src, None)?.len()]),
+=======
+        FeatureKind::Rib { .. } => Ok(tool_keys(st, src, &more::rib_source_tools(vals, st, src)?)),
+>>>>>>> nguyenhien
         _ => {
             let moved = pattern_source_at_faces(doc, vals, st, st, src)?;
             let tools = feature_tools_with_constructor(
@@ -130,6 +134,10 @@ pub(super) fn tool_keys(st: &ModelState, src: &Feature, tools: &[Traced]) -> Vec
                 | FeatureKind::SurfaceLoft { .. }
                 | FeatureKind::SurfaceNetwork { .. }
                 | FeatureKind::Pipe { .. }
+<<<<<<< HEAD
+=======
+                | FeatureKind::Rib { new_body: true, .. }
+>>>>>>> nguyenhien
                 | FeatureKind::Coil { sketch: None, .. }
         )
     {

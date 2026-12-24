@@ -11,7 +11,11 @@ use crate::schema::{ParamCheck, input_schema_for, output_schema_for};
 fn schemas_and_the_key_check_agree() {
     assert_keys(
         input_schema_for::<InterferenceParams>(),
+<<<<<<< HEAD
         &["against", "bodies", "budget_s", "envelopes", "exclude_pairs", "ignore_thread_engagement", "limit", "skip_within"],
+=======
+        &["against", "bodies", "budget_s", "envelopes", "exclude_pairs", "ignore_thread_engagement", "limit", "skip_within", "thread_from_drill"],
+>>>>>>> nguyenhien
     );
 }
 

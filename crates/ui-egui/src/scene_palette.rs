@@ -306,7 +306,11 @@ impl PaletteArena {
     pub fn set_material(&mut self, slot: PaletteIndex, m: Material) {
         let at = slot.0 as usize;
         if at >= self.materials.len() {
+<<<<<<< HEAD
             if !(m.pbr || m.strip.is_some()) || at >= self.entries.len() {
+=======
+            if !m.pbr || at >= self.entries.len() {
+>>>>>>> nguyenhien
                 return;
             }
             self.materials.resize(at + 1, Material::default());

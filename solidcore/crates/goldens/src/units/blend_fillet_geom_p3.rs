@@ -1287,7 +1287,11 @@ fn rust_with_error(i: &Inputs) -> Result<(Output, Option<SolidError>), HarnessEr
                 corner,
                 corners,
                 &bases,
+<<<<<<< HEAD
                 &tg.brep,
+=======
+                &mut tg.brep,
+>>>>>>> nguyenhien
                 Some(&mut error_info),
             )
         }

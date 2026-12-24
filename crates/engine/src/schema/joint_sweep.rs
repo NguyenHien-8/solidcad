@@ -17,7 +17,11 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use super::check::whole;
+<<<<<<< HEAD
 use super::motion::{JointRef, PartPlace, PartRef, Stop, require};
+=======
+use super::motion::{Against, ExcludeRef, JointRef, PartPlace, PartRef, Stop, require};
+>>>>>>> nguyenhien
 
 /// The largest `refine` the handler takes, in mm (`positive(p, "refine", 1e3, …)`).
 const MAX_REFINE_MM: f64 = 1e3;
@@ -62,6 +66,7 @@ pub struct SweepParams {
     #[serde(default, deserialize_with = "super::present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Vec<PartRef>")]
     pub occurrences: Option<Vec<PartRef>>,
+<<<<<<< HEAD
     /// The parts that stay: each of `occurrences` is checked only against these.
     #[serde(default)]
     pub against: Option<Vec<PartRef>>,
@@ -72,6 +77,18 @@ pub struct SweepParams {
     /// pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
     #[serde(default)]
     pub exclude_pairs: Option<Vec<[PartRef; 2]>>,
+=======
+    /// Check the selected occurrences against these parts, or "*" for the rest of the design.
+    #[serde(default)]
+    pub against: Option<Against>,
+    /// Check the pairs of the design's contact sets instead (not with `occurrences`).
+    #[serde(default)]
+    pub contact_sets: Option<bool>,
+    /// Pairs left out: `[a, b]`, each an occurrence id or name (all bodies under it)
+    /// or a placed body name. Occurrence names take precedence. Default: none.
+    #[serde(default)]
+    pub exclude_pairs: Option<Vec<[ExcludeRef; 2]>>,
+>>>>>>> nguyenhien
     /// Seconds the sweep may take (above 0, at most 86400): past them it stops and returns what
     /// it found, `stopped_by` `budget`, and its work is then not capped. Default: no time budget;
     /// the work caps (4096 samples, 64 bisection steps, 500 million triangle tests) stop it the

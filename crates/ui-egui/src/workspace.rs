@@ -38,7 +38,11 @@ pub const TABS: &[&str] = &["MODEL", "SURFACE", "ASSEMBLE", "INSERT", "INSPECT",
 
 /// The contextual tab Assemble mode opens while it runs, as a sketch opens SKETCH
 /// ([`crate::environment::Assemble`]).
+<<<<<<< HEAD
 pub const ASSEMBLE_MODE_TAB: &str = "ASSEMBLE MODE";
+=======
+pub const ASSEMBLE_MODE_TAB: &str = solidcraft_engine::ribbon::ASSEMBLE_MODE_TAB;
+>>>>>>> nguyenhien
 
 pub const DRAWING_TABS: &[&str] = &["DRAWING LAYOUT", "DRAWING ANNOTATE", "DRAWING PARTS", "DRAWING REVIEW"];
 
@@ -76,6 +80,43 @@ pub fn enter(app: &mut crate::SolveApp, workspace: &str) -> Result<(), String> {
     enter_legacy(app, workspace)
 }
 
+<<<<<<< HEAD
+=======
+/// The workspace shown, as [`enter`] takes it: `design`, `drawing`, `render`, or a plugin
+/// workspace's namespaced id.
+pub fn current_workspace(app: &crate::SolveApp) -> &str {
+    if let Some(id) = crate::plugin_workspaces::active_id(app) {
+        id
+    } else if crate::drawing_workspace::active(app) {
+        "drawing"
+    } else if crate::render_workspace::active(app) {
+        "render"
+    } else {
+        "design"
+    }
+}
+
+/// Where the user is now, most specific first, for a device that shows a screen for each place
+/// (a device app on the navigation bridge): `SKETCH` while a sketch is being edited, then the
+/// ribbon tab shown (in a plugin workspace, the tab of its own ribbon), then the tab a contextual
+/// tab such as SKETCH goes back to, then the workspace ([`current_workspace`]). Each name once,
+/// as the app keeps it: ribbon tabs by their registry names ("SHEET METAL"). A sketch suspended
+/// because another view has the focus (the workspace follows the view) is not where the user is:
+/// [`focused_sketch`] decides, as it does for the ribbon.
+pub fn where_now(app: &crate::SolveApp) -> Vec<&str> {
+    let sketching = (app.session.active_sketch.is_some() || app.session.sheet_sketching()) && focused_sketch(app).is_some();
+    let tab = crate::plugin_workspaces::ribbon_tab(app).unwrap_or(&app.ui.tab);
+    let places = [sketching.then_some("SKETCH"), Some(tab), app.ui.mode_return_tab.as_deref(), Some(current_workspace(app))];
+    let mut names: Vec<&str> = Vec::new();
+    for name in places.into_iter().flatten() {
+        if !name.is_empty() && !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
+}
+
+>>>>>>> nguyenhien
 fn enter_legacy(app: &mut crate::SolveApp, workspace: &str) -> Result<(), String> {
     match workspace {
         "drawing" => {
@@ -290,7 +331,11 @@ pub(crate) fn run_option(app: &mut crate::SolveApp, id: &str, params: serde_json
                     };
                     app.set_status(message, false);
                 }
+<<<<<<< HEAD
                 Err(reason) => app.set_status(reason, true),
+=======
+                Err(reason) => app.report_layout_error(id, &reason),
+>>>>>>> nguyenhien
             }
         }
         _ => {}
@@ -680,6 +725,7 @@ pub fn ungrouped(tab: &str, panel: &str, commands: &[&CommandSpec]) -> Vec<&'sta
     commands.iter().map(|c| c.id).filter(|id| !groups.iter().any(|g| g.ids.contains(id))).collect()
 }
 
+<<<<<<< HEAD
 pub struct Section {
     pub tab: &'static str,
     pub panel: &'static str,
@@ -1336,12 +1382,19 @@ pub const RIBBON_LABELS: &[(&str, &str)] = &[
 pub fn ribbon_button_label(command: &CommandSpec) -> &str {
     RIBBON_LABELS.iter().find(|(id, _)| *id == command.id).map_or(command.label, |(_, label)| *label)
 }
+=======
+pub use solidcraft_engine::ribbon::{
+    AGENT_ONLY, RIBBON_LABELS, SECTIONS, destination, layout, layout_for, legacy_destination, legacy_panel, legacy_render_destination, panels,
+    ribbon_button_label,
+};
+>>>>>>> nguyenhien
 
 /// Families keep their full menu title while using the first command's compact ribbon name.
 pub fn ribbon_family_label(family: &crate::sketch_families::Family) -> &'static str {
     family.commands.first().and_then(|first| RIBBON_LABELS.iter().find(|(id, _)| id == first)).map_or(family.label, |(_, label)| *label)
 }
 
+<<<<<<< HEAD
 /// Registry placement → default ribbon destination, after explicit id overrides.
 pub const PLACEMENTS: &[(&str, &str, &str, &str)] = &[
     ("SOLID", "CREATE", "MODEL", "CREATE"),
@@ -1454,6 +1507,8 @@ pub fn legacy_panel(tab: &str, panel: &str) -> Option<(&'static str, &'static st
     })
 }
 
+=======
+>>>>>>> nguyenhien
 /// Timeline and browser icon of the sheet metal and plastic features (`None`: not one of them).
 pub fn feature_icon(k: &FeatureKind) -> Option<&'static str> {
     Some(match k {
@@ -1563,6 +1618,19 @@ pub fn choosable_tabs() -> impl Iterator<Item = &'static str> {
     TABS.iter().copied().chain(SPECIALTY_TABS.iter().map(|o| o.tab))
 }
 
+<<<<<<< HEAD
+=======
+/// Every ribbon tab SolidCraft itself has, the ones a sketch, Assemble mode or a form opens and the
+/// drawing and render tabs included; not a plugin workspace's own. Besides the workspaces, these
+/// are the places [`where_now`] can name.
+pub fn builtin_tabs() -> impl Iterator<Item = &'static str> {
+    choosable_tabs()
+        .chain(DRAWING_TABS.iter().copied())
+        .chain(RENDER_TABS.iter().copied())
+        .chain(crate::environment::ENVIRONMENTS.iter().map(|environment| environment.tab()))
+}
+
+>>>>>>> nguyenhien
 /// The person's choice. Every tab is on until explicitly hidden.
 pub fn tab_turned_on(app: &crate::SolveApp, tab: &str) -> bool {
     choosable_tabs().any(|t| t == tab) && !app.preferences.hidden_toolbar_tabs.iter().any(|t| t == tab)
@@ -1825,6 +1893,51 @@ mod tests {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /// Where the user is, most specific first: an open sketch, the tab it was opened from, the
+    /// workspace; in a plugin workspace, its ribbon's tab and its id.
+    #[test]
+    fn where_now_names_the_sketch_the_tab_and_the_workspace() {
+        let mut h = crate::scenario::Harness::new();
+        assert_eq!(where_now(&h.app), ["MODEL", "design"]);
+        h.app.ui.tab = "SHEET METAL".into();
+        assert_eq!(where_now(&h.app), ["SHEET METAL", "design"]);
+        h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
+        assert_eq!(where_now(&h.app), ["SKETCH", "SHEET METAL", "design"]);
+        h.app.session.active_sketch = None;
+        h.app.ui.tab = "INSPECT".into();
+        h.app.ui.mode_return_tab = None;
+        crate::plugin_workspaces::discovered(&mut h.app, &[workspace_plugin()]);
+        enter(&mut h.app, "plugin:manufacture/cam").unwrap();
+        assert_eq!(current_workspace(&h.app), "plugin:manufacture/cam");
+        assert_eq!(where_now(&h.app), ["Machining", "plugin:manufacture/cam"]);
+    }
+
+    /// With the workspace following the view, a sketch suspended in another view is not where the
+    /// user is: the focused view's place is; back in the sketch's own view, the sketch is again.
+    /// Without that preference the sketch stays where the user is in every view.
+    #[test]
+    fn where_now_names_a_sketch_only_in_the_view_that_edits_it() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        assert!(h.app.preferences.workspace_follows_view);
+        let owner = h.app.docs.views.active().id;
+        let other = crate::documents::view_duplicate(&mut h.app, owner).unwrap();
+        crate::documents::focus_view(&mut h.app, owner);
+        h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
+        assert_eq!(where_now(&h.app).first(), Some(&"SKETCH"));
+        crate::documents::focus_view(&mut h.app, other);
+        assert!(h.app.session.active_sketch.is_some(), "the sketch is suspended, not finished");
+        assert!(!where_now(&h.app).contains(&"SKETCH"), "{:?}", where_now(&h.app));
+        crate::documents::focus_view(&mut h.app, owner);
+        assert_eq!(where_now(&h.app).first(), Some(&"SKETCH"));
+        h.app.preferences.workspace_follows_view = false;
+        crate::documents::focus_view(&mut h.app, other);
+        assert_eq!(where_now(&h.app).first(), Some(&"SKETCH"), "without the preference the sketch is global");
+    }
+
+>>>>>>> nguyenhien
     #[test]
     fn plugin_workspace_switcher_entry_uses_the_shared_command_and_live_enablement() {
         let mut h = crate::scenario::Harness::new();
@@ -2799,6 +2912,30 @@ mod tests {
         assert_eq!(h.app.ui.tab, "SHEET METAL");
     }
 
+<<<<<<< HEAD
+=======
+    #[test]
+    fn sheet_metal_opens_fillet_and_chamfer_without_leaving_the_tab() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
+        h.app.run("sketch.rectangle.two_point", json!({"p0":[0,0],"p1":[40,30]})).unwrap();
+        h.app.run("sketch.finish", json!({})).unwrap();
+        h.app.run("sheet.flange", json!({"name":"Sheet", "body_name":"Sheet"})).unwrap();
+        h.frames(3);
+        assert_eq!(h.app.ui.tab, "SHEET METAL");
+        for id in ["solid.fillet", "solid.chamfer"] {
+            assert_eq!(destination(solidcraft_engine_app::find_command(id).unwrap()), Some(("MODEL", "MODIFY")));
+            h.step(&json!({"click":{"handle":format!("button:{id}")}})).unwrap();
+            h.frames(2);
+            assert_eq!(h.app.dialog.as_ref().and_then(|d| d.command()), Some(id));
+            assert_eq!(h.app.ui.tab, "SHEET METAL");
+            h.step(&json!({"key":"Escape"})).unwrap();
+            h.frames(2);
+            assert!(h.app.dialog.is_none());
+        }
+    }
+
+>>>>>>> nguyenhien
     /// Rotate Member sits in Weldments' MODIFY panel, after CREATE, as a button of its own.
     #[test]
     fn weldments_modify_panel_lists_rotate_member() {

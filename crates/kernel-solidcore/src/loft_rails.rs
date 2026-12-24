@@ -265,12 +265,25 @@ pub(crate) type ToPoint = (Vec<Vec<CurveN<4>>>, Vec<f64>);
 /// two rails move each station as between sections ([`moved`]); three or more warp it, as
 /// solidcore's loft along three or more rails warps its own.
 pub(crate) fn railed_to_point(base: &Section, apex: Vec3, rails: &[Vec<Vec3>], fit: RailFit) -> Result<ToPoint> {
+<<<<<<< HEAD
+=======
+    railed_sections_to_point(std::slice::from_ref(base), apex, rails, fit)
+}
+
+/// [`railed_to_point`] through `sections` in loft order, the apex past the last (#15860): the
+/// sections and the stations between them and on to the apex, without the apex, and where each
+/// lies along the loft (0 at the first section) with the apex's 1 after them. The apex is the
+/// last section shrunk onto it, in its plane moved there; the rails run through every section
+/// and end at it. With one section, [`railed_to_point`].
+pub(crate) fn railed_sections_to_point(sections: &[Section], apex: Vec3, rails: &[Vec<Vec3>], fit: RailFit) -> Result<ToPoint> {
+>>>>>>> nguyenhien
     if rails.is_empty() || rails.len() > crate::MAX_LOFT_RAILS {
         return Err(KernelError::Invalid(format!("a loft to a point takes 1…{} guide rails", crate::MAX_LOFT_RAILS)));
     }
     if !apex.is_finite() {
         return Err(KernelError::Invalid("loft to a point: the apex".into()));
     }
+<<<<<<< HEAD
     let tip = Section {
         plane: base.plane.map(|p| Plane { origin: apex, ..p }),
         curves: base.curves.iter().map(|c| with(c, &vec![apex; c.ctrl.len()])).collect(),
@@ -279,6 +292,19 @@ pub(crate) fn railed_to_point(base: &Section, apex: Vec3, rails: &[Vec<Vec3>], f
         pieces: base.pieces.clone(),
     };
     let (mut rows, along) = railed_ending(&[base.clone(), tip], true, rails, fit, true)?;
+=======
+    let Some(last) = sections.last() else { return Err(KernelError::Invalid("loft to a point: no section".into())) };
+    let tip = Section {
+        plane: last.plane.map(|p| Plane { origin: apex, ..p }),
+        curves: last.curves.iter().map(|c| with(c, &vec![apex; c.ctrl.len()])).collect(),
+        numbers: last.numbers.clone(),
+        segs: Vec::new(),
+        pieces: last.pieces.clone(),
+    };
+    let mut all = sections.to_vec();
+    all.push(tip);
+    let (mut rows, along) = railed_ending(&all, true, rails, fit, true)?;
+>>>>>>> nguyenhien
     rows.pop();
     Ok((rows, along))
 }
@@ -496,7 +522,11 @@ fn railed_ending(sections: &[Section], closed: bool, rails: &[Vec<Vec3>], fit: R
             let f = at(s);
             let Guided { station, pairs, gs, normal } = guided(f, &mut cursors)?;
             if many {
+<<<<<<< HEAD
                 out.push(warped(&station, &gs, &pairs, normal, size)?);
+=======
+                out.push(warped(&station, &gs, &pairs, normal, size, fit)?);
+>>>>>>> nguyenhien
             } else {
                 out.push(moved(&station, &pairs, middle(v0 + f * (v1 - v0))?, fit, size, &planes)?);
             }
@@ -539,10 +569,18 @@ fn refined_for_rails(sections: &[Section], rails: usize) -> Result<Vec<Section>>
 /// `station` warped so that its points guided by three or more rails (`pairs`, at wire
 /// parameters `gs`) land on the rails, by solidcore's warp (`warp_rail_station`), as its own
 /// loft along three or more rails warps its stations.
+<<<<<<< HEAD
 fn warped(station: &[CurveN<4>], gs: &[f64], pairs: &[(Vec3, Vec3)], normal: Vec3, size: f64) -> Result<Vec<CurveN<4>>> {
     let curves: Vec<solidcore_ops::sweep::LoftCurve> = station.iter().map(loft_curve).collect();
     let pairs: Vec<([f64; 3], [f64; 3])> = pairs.iter().map(|(p, q)| ([p.x, p.y, p.z], [q.x, q.y, q.z])).collect();
     let moved = solidcore_ops::sweep::railed::warp_rail_station(&curves, gs, &pairs, [normal.x, normal.y, normal.z], size)
+=======
+fn warped(station: &[CurveN<4>], gs: &[f64], pairs: &[(Vec3, Vec3)], normal: Vec3, size: f64, fit: RailFit) -> Result<Vec<CurveN<4>>> {
+    let leaning = fit == RailFit::LeaningWarp;
+    let curves: Vec<solidcore_ops::sweep::LoftCurve> = station.iter().map(loft_curve).collect();
+    let pairs: Vec<([f64; 3], [f64; 3])> = pairs.iter().map(|(p, q)| ([p.x, p.y, p.z], [q.x, q.y, q.z])).collect();
+    let moved = solidcore_ops::sweep::railed::warp_rail_station(&curves, gs, &pairs, [normal.x, normal.y, normal.z], size, leaning)
+>>>>>>> nguyenhien
         .map_err(|e| KernelError::Invalid(format!("loft along guide rails: {e}")))?;
     Ok(moved.into_iter().map(curve_n).collect())
 }
@@ -573,7 +611,11 @@ fn moved(
     let curves: Vec<solidcore_ops::sweep::LoftCurve> = station.iter().map(loft_curve).collect();
     let pairs: Vec<([f64; 3], [f64; 3])> = pairs.iter().map(|(p, q)| ([p.x, p.y, p.z], [q.x, q.y, q.z])).collect();
     let fit = match fit {
+<<<<<<< HEAD
         RailFit::Scale => solidcore_ops::sweep::railed::RailFit::Scale,
+=======
+        RailFit::Scale | RailFit::LeaningWarp => solidcore_ops::sweep::railed::RailFit::Scale,
+>>>>>>> nguyenhien
         RailFit::Stretch => solidcore_ops::sweep::railed::RailFit::Stretch,
     };
     let moved =

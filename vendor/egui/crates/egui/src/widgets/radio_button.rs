@@ -1,6 +1,10 @@
 use crate::{
     Atom, Atoms, IdSalt, IntoAtoms, NumExt as _, Response, Role, Sense, Ui, Vec2, Widget,
+<<<<<<< HEAD
     WidgetAtom, WidgetInfo, epaint,
+=======
+    WidgetAtom, WidgetInfo,
+>>>>>>> nguyenhien
 };
 
 /// One out of several alternatives, either selected or not.

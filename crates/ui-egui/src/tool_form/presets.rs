@@ -36,13 +36,21 @@ pub(crate) fn pick<'a>(
     selected
 }
 
+<<<<<<< HEAD
 #[derive(Clone, Debug)]
+=======
+#[derive(Clone, Debug, PartialEq)]
+>>>>>>> nguyenhien
 pub(crate) struct NamePrompt {
     pub name: String,
     pub renaming: bool,
 }
 
+<<<<<<< HEAD
 #[derive(Clone, Debug, Default)]
+=======
+#[derive(Clone, Debug, Default, PartialEq)]
+>>>>>>> nguyenhien
 pub(crate) struct PersonalState {
     pub selected: String,
     pub prompt: Option<NamePrompt>,

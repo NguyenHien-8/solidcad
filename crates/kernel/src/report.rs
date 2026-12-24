@@ -8,13 +8,25 @@
 #[cfg(not(feature = "solidcore"))]
 pub const STUB_BACKEND: &str = "stub";
 
+<<<<<<< HEAD
 /// The selected geometry backend for this process, including
+=======
+/// The selected geometry backend for this process, including the opt-in measurement backend and
+>>>>>>> nguyenhien
 /// the loopback (`SOLIDCRAFT_KERNEL=loopback`): its bodies are stored in its own form, so the
 /// caches it writes are its own, never solidcore's. In the stub build, `"stub"`.
 pub fn active_backend() -> &'static str {
     #[cfg(not(feature = "solidcore"))]
     return STUB_BACKEND;
+<<<<<<< HEAD
     #[cfg(feature = "solidcore")]
+=======
+    #[cfg(feature = "backend-occt")]
+    {
+        crate::foreign::kernel().name()
+    }
+    #[cfg(all(feature = "solidcore", not(feature = "backend-occt")))]
+>>>>>>> nguyenhien
     {
         #[cfg(feature = "backend-loopback")]
         if solidcraft_kernel_solidcore::loopback::on() {
@@ -74,7 +86,11 @@ pub fn kernel_route() -> KernelRoute {
         None if backend == "solidcore" => "all solidcore".to_owned(),
         // The stub build: nothing makes bodies.
         None if !cfg!(feature = "solidcore") => "no kernel".to_owned(),
+<<<<<<< HEAD
         // The loopback holds every body.
+=======
+        // The loopback holds every body; Open CASCADE takes only the operations it supports.
+>>>>>>> nguyenhien
         None if backend == "loopback" => backend.to_owned(),
         None => format!("{backend} first, solidcore the rest"),
     };
@@ -84,7 +100,12 @@ pub fn kernel_route() -> KernelRoute {
 /// The route this process runs, as a design records it (`docs/design/kernel-layer.md` §5): each
 /// operation not on solidcore by name, `*` for the kernel asked first for the rest
 /// ([`solidcraft_kernel_api::route::Route::spelling`]). Empty on the all-solidcore route, so a
+<<<<<<< HEAD
 /// design built on it records nothing; a backend the router runs itself (the loopback) is `*` then.
+=======
+/// design built on it records nothing; a backend the router runs itself (the loopback, Open
+/// CASCADE) is `*` then.
+>>>>>>> nguyenhien
 pub fn route_spelling() -> std::collections::BTreeMap<String, String> {
     let spelling = solidcraft_kernel_api::asked::route().spelling();
     match active_backend() {
@@ -102,7 +123,18 @@ pub fn route_spelling_words(spelling: &std::collections::BTreeMap<String, String
 /// The backend whose persistent geometry caches can be trusted. An experimental
 /// process that explicitly changes kernels cannot safely label older geometry.
 pub fn persistent_cache_backend() -> Option<&'static str> {
+<<<<<<< HEAD
     Some(active_backend())
+=======
+    #[cfg(feature = "backend-occt")]
+    {
+        crate::foreign::cache_kernel().map(|k| k.name())
+    }
+    #[cfg(not(feature = "backend-occt"))]
+    {
+        Some(active_backend())
+    }
+>>>>>>> nguyenhien
 }
 
 /// The kernel a persistent geometry cache records as the one that computed it, and is taken only

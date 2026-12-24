@@ -2,7 +2,11 @@ use core::ops::RangeInclusive;
 
 use crate::{
     Color32, IntoAtoms, Label, NumExt as _, Pos2, Rangef, Rect, Response, Role, Sense,
+<<<<<<< HEAD
     TextWrapMode, Ui, Widget, WidgetInfo, WidgetText, emath, style::HandleShape,
+=======
+    TextWrapMode, Ui, Widget, WidgetInfo, WidgetText, style::HandleShape,
+>>>>>>> nguyenhien
 };
 
 use super::drag_value::{GetSetValue, clamp_value_to_range, get, set};

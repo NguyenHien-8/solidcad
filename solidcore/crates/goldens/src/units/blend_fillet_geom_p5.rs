@@ -406,7 +406,13 @@ fn rust(i: &Inputs) -> Result<Rec, HarnessError> {
     match &i.query {
         Query::IntFillet { v } => {
             let vid = rm.vertex(*v)?;
+<<<<<<< HEAD
             let r = rm.fb.calc_fillet_int_fillet(&k, vid, CornerLookup::default(), &solvers, &target);
+=======
+            let r =
+                rm.fb
+                    .calc_fillet_int_fillet(&k, vid, CornerLookup::default(), &solvers, &mut target);
+>>>>>>> nguyenhien
             o.push(status_of!(r));
             let p = rm.fb.vertex_point(vid).map_err(h)?;
             o.extend([p.x, p.y, p.z]);

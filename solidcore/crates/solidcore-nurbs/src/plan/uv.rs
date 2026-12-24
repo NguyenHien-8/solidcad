@@ -304,6 +304,36 @@ pub fn project_with(
     hint: Option<[f64; 2]>,
     accept: f64,
 ) -> Option<[f64; 2]> {
+<<<<<<< HEAD
+=======
+    nearest(s, dom, starts, p, hint, accept).map(|(uv, _)| uv)
+}
+
+/// The distance from `p` to the surface, found as [`project_with`] finds parameters; `None` where
+/// that is more than `accept`.
+pub fn distance_with(
+    s: &EvalSurface,
+    dom: &Domain,
+    starts: &Starts,
+    p: Vec3,
+    hint: Option<[f64; 2]>,
+    accept: f64,
+) -> Option<f64> {
+    nearest(s, dom, starts, p, hint, accept)
+        .map(|(_, d)| d)
+        .filter(|d| *d <= accept)
+}
+
+/// The parameters [`project_with`] gives and their distance to `p` (on a plane, however far).
+fn nearest(
+    s: &EvalSurface,
+    dom: &Domain,
+    starts: &Starts,
+    p: Vec3,
+    hint: Option<[f64; 2]>,
+    accept: f64,
+) -> Option<([f64; 2], f64)> {
+>>>>>>> nguyenhien
     if let EvalSurface::Plane { origin, du, dv } = s {
         let r = p - *origin;
         let (a, b, c) = (du.len2(), du.dot(*dv), dv.len2());
@@ -313,12 +343,21 @@ pub fn project_with(
         }
         let (g0, g1) = (du.dot(r), dv.dot(r));
         let uv = [(c * g0 - b * g1) / det, (a * g1 - b * g0) / det];
+<<<<<<< HEAD
         return (uv[0].is_finite() && uv[1].is_finite()).then_some(uv);
+=======
+        let on = *origin + *du * uv[0] + *dv * uv[1];
+        return (uv[0].is_finite() && uv[1].is_finite()).then(|| (uv, on.dist(p)));
+>>>>>>> nguyenhien
     }
     let mut best: Option<([f64; 2], f64)> = None;
     if let Some((uv, d)) = hint.and_then(|h| newton(s, dom, p, h)) {
         if d <= accept {
+<<<<<<< HEAD
             return Some(uv);
+=======
+            return Some((uv, d));
+>>>>>>> nguyenhien
         }
         best = Some((uv, d));
     }
@@ -353,7 +392,11 @@ pub fn project_with(
             break;
         }
     }
+<<<<<<< HEAD
     best.filter(|(_, d)| *d <= accept).map(|(uv, _)| uv)
+=======
+    best.filter(|(_, d)| *d <= accept)
+>>>>>>> nguyenhien
 }
 
 /// Evenly spaced starts along each direction of [`project`]'s search of the whole surface.
@@ -489,6 +532,28 @@ mod tests {
         assert!(project(&s, &dom, Vec3::new(5.0, 0.0, 1.0), None, 1e-3).is_none());
     }
 
+<<<<<<< HEAD
+=======
+    #[test]
+    fn the_distance_to_a_surface_is_to_its_nearest_point() {
+        let plane = EvalSurface::Plane {
+            origin: Vec3::new(0.0, 0.0, 2.0),
+            du: Vec3::X * 2.0,
+            dv: Vec3::Y,
+        };
+        // 0.25 mm off each surface, from a hint well along it.
+        for (s, p) in [
+            (cylinder(), Vec3::new(3.25, 0.0, 1.0)),
+            (plane, Vec3::new(7.0, -4.0, 2.25)),
+        ] {
+            let (dom, starts) = (domain(&s), Starts::default());
+            let to = |accept| distance_with(&s, &dom, &starts, p, Some([0.6, 0.4]), accept);
+            assert!(to(0.3).is_some_and(|d| (d - 0.25).abs() < 1e-9), "{s:?}");
+            assert_eq!(to(0.2), None, "{s:?}");
+        }
+    }
+
+>>>>>>> nguyenhien
     /// A quadratic spline round a square in u (first and last columns the same), straight
     /// up in v, `last` moving its last u column.
     fn ring(last: [f64; 4], u_knots: Vec<f64>) -> EvalSurface {

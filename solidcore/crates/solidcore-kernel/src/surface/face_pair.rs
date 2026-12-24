@@ -137,6 +137,27 @@ pub fn facing_planes(
     }))
 }
 
+<<<<<<< HEAD
+=======
+/// Radius of a round tangent to both sides of a wall. The diagonal of the
+/// enclosing box bounds each face's reach from the supplied point on it,
+/// including a sloping end where the two points lie at different heights.
+/// Returns no radius for walls that do not face across material.
+///
+/// # Errors
+/// As for [`facing_planes`], including a non-finite reach.
+pub fn full_round_radius(
+    kernel: &Kernel,
+    walls: [&OutwardPlane; 2],
+    bounds: [Point3; 2],
+) -> Result<Option<f64>> {
+    let [a, b] = walls;
+    let [lo, hi] = bounds;
+    let reach = (hi - lo).length();
+    Ok(facing_planes(kernel, a, b, [reach; 2])?.map(|pair| pair.thickness * 0.5))
+}
+
+>>>>>>> nguyenhien
 const DRAFT_OP: &str = "surface::face_pair::drafted_planes";
 
 /// Two planes whose outward normals point apart, leaning apart past the zone tolerance over the
@@ -406,6 +427,20 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
+=======
+    fn full_round_uses_wall_spacing_even_at_a_sloping_end() {
+        let a = plane([0.0, 16.0, 5.0], [-1.0, 0.0, 0.0]);
+        let b = plane([6.0, 24.0, 5.0], [1.0, 0.0, 0.0]);
+        let bounds = [Vec3::new(0.0, 0.0, 0.0), Vec3::new(6.0, 24.0, 10.0)];
+        let k = kernel();
+        assert_eq!(full_round_radius(&k, [&a, &b], bounds).unwrap(), Some(3.0));
+        let tilted = plane([6.0, 24.0, 5.0], [1.0, 0.1, 0.0]);
+        assert_eq!(full_round_radius(&k, [&a, &tilted], bounds).unwrap(), None);
+    }
+
+    #[test]
+>>>>>>> nguyenhien
     fn a_plates_two_faces_are_its_thickness_apart_with_the_mid_plane_between() {
         // A plate 2 thick: top at z = 2 facing up, bottom at z = 0 facing down. The points need
         // not be above one another.

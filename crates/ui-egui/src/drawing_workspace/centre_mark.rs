@@ -1,7 +1,11 @@
 //! The Drawing workspace's Center Mark tool (#25430): a click on a circle or an arc in a view marks
 //! its centre with `drawing.center_mark.add`, one undo step, with the automatic marks' overshoot
 //! ([`CENTRE_MARK_OVERSHOOT_MM`]). It picks with the drawing tools' shared pick ([`edge_pick`]) and
+<<<<<<< HEAD
 //! shades only what it can mark: a round edge, not a line, an outline or an ellipse. The tool stays
+=======
+//! shades a round edge or an open model arc seen obliquely, never an outline. The tool stays
+>>>>>>> nguyenhien
 //! in hand for the next hole; Esc leaves it.
 use serde_json::json;
 use solidcraft_engine::doc::ids;
@@ -11,7 +15,11 @@ use solidcraft_engine::render::VisualStyle;
 use solidcraft_kernel::api::record::Vec2;
 
 use super::close_panel;
+<<<<<<< HEAD
 use super::edge_pick::{self, Picked, Shape};
+=======
+use super::edge_pick::{self, Of, Picked, Shape};
+>>>>>>> nguyenhien
 use crate::{SolveApp, drawing_sheet_page::OnScreen};
 
 /// The tool's card, as Detail View's (@Nathan-Dane on #25430 and #25431): one line on what a click
@@ -38,13 +46,21 @@ pub(crate) fn on_sheet(
 ) {
     if clicked {
         match edge_pick::pick(app, sheet, point, band, true) {
+<<<<<<< HEAD
             Ok(Some((view, edge))) if round(app, &edge) => mark(app, view, &edge),
+=======
+            Ok(Some((view, edge))) if markable(app, view, &edge) => mark(app, view, &edge),
+>>>>>>> nguyenhien
             Ok(Some(_)) => app.set_status(tr!("ui.drawing_centre_mark_tool.not_round").to_owned(), true),
             Ok(None) => say_why_nothing(app, objects, point, band),
             Err(error) => app.set_status(error, true),
         }
     }
+<<<<<<< HEAD
     if let Some((_, edge)) = edge_pick::hovered(app, at, sheet, point, band, true).filter(|(_, edge)| round(app, edge)) {
+=======
+    if let Some((_, edge)) = edge_pick::hovered(app, at, sheet, point, band, true).filter(|(view, edge)| markable(app, *view, edge)) {
+>>>>>>> nguyenhien
         edge_pick::paint_pick(painter, at, edge.shape, &edge.stroke);
     }
 }
@@ -70,10 +86,26 @@ fn shaded(app: &SolveApp, view: u64) -> bool {
     resolved.is_some_and(|resolved| resolved.visual_style.value == VisualStyle::Shaded)
 }
 
+<<<<<<< HEAD
 /// Whether `edge` has a centre to mark: a circle or an arc in the model, not a line, an outline,
 /// an ellipse or a curve round only as the view sees it ([`Picked::has_centre`]).
 fn round(app: &SolveApp, edge: &Picked) -> bool {
     !edge.is_outline() && matches!(edge.shape, Shape::Round(_)) && edge.has_centre(app)
+=======
+/// Both centre tools can use the centre of an open model arc even when its stroke is
+/// foreshortened or reduced to a chord. Keep the stroke's actual shape for dimension picks.
+pub(super) fn markable(app: &SolveApp, view: u64, edge: &Picked) -> bool {
+    let Of::Edge(index) = edge.of else { return false };
+    if matches!(edge.shape, Shape::Round(_)) {
+        return edge.has_centre(app);
+    }
+    let Ok(drawing) = app.session.drawing("drawing.inspect") else { return false };
+    let Ok(resolved) = drawing.resolve_view(view) else { return false };
+    // A section's edge numbers belong to the cut body, and a broken view has several translations.
+    resolved.cut.is_none()
+        && resolved.breaks.is_none()
+        && app.session.doc.can_mark_open_arc(&app.session.model, &edge.body, index, &edge.path, &resolved.basis)
+>>>>>>> nguyenhien
 }
 
 /// Marks the centre of `edge` in view `view`, one undo step. A refusal (a part the view leaves

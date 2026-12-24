@@ -9,6 +9,10 @@
 //! |----------------------------------------|-------------------------------------------|
 //! | [`OffsetFailure::BlendRailWithoutSupport`], [`OffsetFailure::FollowedBlendIncomplete`] | `SM_ERR_NULL_POINTER` (the face move's) |
 //! | [`OffsetFailure::Collapses`]           | `SM_ERR` (#2350, solidcore-native)        |
+<<<<<<< HEAD
+=======
+//! | [`OffsetFailure::NarrowerThanWall`]    | `SM_ERR` (solidcore#3772, solidcore-native) |
+>>>>>>> nguyenhien
 //! | [`OffsetFailure::Defect`]              | the site's (`SM_ERR`, or another through `with_status`) |
 //! | [`OffsetFailure::DistanceUnresolved`]  | `SM_ERR_INVALID_INPUT` (solidcore-native) |
 //! | [`OffsetFailure::DraftClosesWall`]     | `SM_ERR` (#20767, solidcore-native)       |
@@ -136,6 +140,20 @@ pub enum OffsetFailure {
         /// no radius is proved) `|distance|`, an upper bound on its least radius.
         radius: f64,
     },
+<<<<<<< HEAD
+=======
+    /// Not upstream (solidcore#3772): a plane face of an inset (a ledge or a strip between
+    /// two walls) narrower than the wall, whose offset closes up before it is built (its
+    /// neighbours' offsets meet past it), where the faces beside it could not be mated
+    /// across it. The extended offset's [`Self::Collapses`] for a plane, which has no
+    /// radius of curvature to name.
+    NarrowerThanWall {
+        /// The plane face the wall closes up.
+        face: FaceId,
+        /// The offset distance asked for (signed, as the operation takes it).
+        distance: f64,
+    },
+>>>>>>> nguyenhien
     /// Where an offset edge's curve meets a neighbour's offset surface, the curve has no
     /// tangent or the surface no tangent plane: whether the curve passes through the surface
     /// or touches it cannot be decided there.
@@ -1005,6 +1023,10 @@ impl OffsetFailure {
             Self::Folds { face, .. }
             | Self::NotCertified { face, .. }
             | Self::Collapses { face, .. }
+<<<<<<< HEAD
+=======
+            | Self::NarrowerThanWall { face, .. }
+>>>>>>> nguyenhien
             | Self::WallsMeetAcross { face, .. }
             | Self::SheetFaceVanishes { face, .. }
             | Self::SheetClosedBesideOpen { face }
@@ -1210,6 +1232,10 @@ impl OffsetFailure {
             | Self::BreakthroughWindingUnresolved { .. }
             | Self::BrepNotGiven
             | Self::Collapses { .. }
+<<<<<<< HEAD
+=======
+            | Self::NarrowerThanWall { .. }
+>>>>>>> nguyenhien
             | Self::CrossingUndecided
             | Self::CurveKindUnsupported { .. }
             | Self::Defect { .. }
@@ -1320,6 +1346,10 @@ impl OffsetFailure {
             | Self::BreakthroughWindingUnresolved { .. }
             | Self::BrepNotGiven
             | Self::Collapses { .. }
+<<<<<<< HEAD
+=======
+            | Self::NarrowerThanWall { .. }
+>>>>>>> nguyenhien
             | Self::CrossingUndecided
             | Self::CurveKindUnsupported { .. }
             | Self::DistanceUnresolved { .. }
@@ -1356,7 +1386,10 @@ impl OffsetFailure {
             | Self::GapEndWithoutEdge { .. }
             | Self::InvalidValue(_)
             | Self::LaminaEdgeOtherSide
+<<<<<<< HEAD
             | Self::LocalFaceNotListed
+=======
+>>>>>>> nguyenhien
             | Self::LoopGapUncertified { .. }
             | Self::LoopsCross { .. }
             | Self::LooseTangentEdge { .. }
@@ -1407,6 +1440,10 @@ impl OffsetFailure {
             | Self::WallsTouch { .. } => false,
             Self::Defect { .. }
             | Self::Inconsistent(_)
+<<<<<<< HEAD
+=======
+            | Self::LocalFaceNotListed
+>>>>>>> nguyenhien
             | Self::LoopGapEndsAmbiguous { .. }
             | Self::LoopGapPassLimit { .. }
             | Self::SplitAtEdgeEnd { .. }
@@ -1445,6 +1482,10 @@ impl OffsetFailure {
             Self::BlendSectionNotFound { .. }
             | Self::BreakthroughWindingUnresolved { .. }
             | Self::Collapses { .. }
+<<<<<<< HEAD
+=======
+            | Self::NarrowerThanWall { .. }
+>>>>>>> nguyenhien
             | Self::CrossingUndecided
             | Self::Defect { .. }
             | Self::DraftClosesWall { .. }
@@ -1562,8 +1603,15 @@ impl OffsetFailure {
             | Self::SheetNonManifold { .. }
             | Self::SheetClosedBesideOpen { .. }
             | Self::SheetNotJoined { .. }
+<<<<<<< HEAD
             | Self::VertexCurveNotArc => ErrorKind::Unsupported,
             Self::Collapses { .. }
+=======
+            | Self::VertexCurveNotArc
+            | Self::NotCertified { .. } => ErrorKind::Unsupported,
+            Self::Collapses { .. }
+            | Self::NarrowerThanWall { .. }
+>>>>>>> nguyenhien
             | Self::ExtendedFaceCollapses { .. }
             | Self::MoveCollapses { .. }
             | Self::ShellLeavesNoCavity { .. }
@@ -1575,7 +1623,12 @@ impl OffsetFailure {
             | Self::LoopGapEndsAmbiguous { .. }
             | Self::LoopGapPassLimit { .. }
             | Self::SplitAtEdgeEnd { .. }
+<<<<<<< HEAD
             | Self::StageFailed => ErrorKind::StageFailed,
+=======
+            | Self::StageFailed
+            | Self::LocalFaceNotListed => ErrorKind::StageFailed,
+>>>>>>> nguyenhien
             Self::BrepNotGiven
             | Self::DistanceUnresolved { .. }
             | Self::EdgeHasNoCurve { .. }
@@ -1595,7 +1648,10 @@ impl OffsetFailure {
             | Self::FaceuseNotGiven
             | Self::FollowedBlendIncomplete
             | Self::InvalidValue(_)
+<<<<<<< HEAD
             | Self::LocalFaceNotListed
+=======
+>>>>>>> nguyenhien
             | Self::ShellFaceNotOfBody { .. }
             | Self::ShellHasNoRegion { .. }
             | Self::ShellWallUnresolved { .. }
@@ -1611,10 +1667,16 @@ impl OffsetFailure {
             | Self::GapCornerBlendNotMade { .. }
             | Self::Inconsistent(_)
             | Self::VertexArcsNotOneSphere => ErrorKind::Failed,
+<<<<<<< HEAD
             Self::Folds { .. }
             | Self::NotCertified { .. }
             | Self::TubeFolds { .. }
             | Self::TubeNotCertified { .. } => ErrorKind::OffsetFolds,
+=======
+            Self::Folds { .. } | Self::TubeFolds { .. } | Self::TubeNotCertified { .. } => {
+                ErrorKind::OffsetFolds
+            }
+>>>>>>> nguyenhien
             Self::LoopsCross { .. } => ErrorKind::OffsetLoopsCross,
             Self::Missing(_) => ErrorKind::Missing,
             Self::SectionOrderLost { .. } | Self::WallsTouch { .. } => ErrorKind::OffsetWallsTouch,
@@ -1799,6 +1861,16 @@ impl core::fmt::Display for OffsetFailure {
                  across it, which the offset does not build)",
                 face.index()
             ),
+<<<<<<< HEAD
+=======
+            Self::NarrowerThanWall { face, distance } => write!(
+                f,
+                "the offset of face {} by {distance} closes up: the face is a plane narrower \
+                 than the wall, so its offset is empty, and the faces beside it could not be \
+                 mated across it",
+                face.index()
+            ),
+>>>>>>> nguyenhien
             Self::WallsMeetAcross {
                 face,
                 distance,
@@ -2929,10 +3001,17 @@ mod tests {
             ),
             (
                 O::LocalFaceNotListed,
+<<<<<<< HEAD
                 ErrorKind::InvalidInput,
                 false,
                 false,
                 true,
+=======
+                ErrorKind::StageFailed,
+                false,
+                true,
+                true,
+>>>>>>> nguyenhien
             ),
             (
                 O::LoopGapEndsAmbiguous {
@@ -2996,11 +3075,28 @@ mod tests {
                 true,
             ),
             (
+<<<<<<< HEAD
+=======
+                O::NarrowerThanWall {
+                    face,
+                    distance: -5.0,
+                },
+                ErrorKind::OffsetCollapses,
+                false,
+                false,
+                false,
+            ),
+            (
+>>>>>>> nguyenhien
                 O::NotCertified {
                     face,
                     distance: 2.0,
                 },
+<<<<<<< HEAD
                 ErrorKind::OffsetFolds,
+=======
+                ErrorKind::Unsupported,
+>>>>>>> nguyenhien
                 false,
                 false,
                 false,
@@ -3360,6 +3456,10 @@ mod tests {
                 O::BreakthroughWindingUnresolved { .. } => "BreakthroughWindingUnresolved",
                 O::BrepNotGiven => "BrepNotGiven",
                 O::Collapses { .. } => "Collapses",
+<<<<<<< HEAD
+=======
+                O::NarrowerThanWall { .. } => "NarrowerThanWall",
+>>>>>>> nguyenhien
                 O::CrossingUndecided => "CrossingUndecided",
                 O::CurveKindUnsupported { .. } => "CurveKindUnsupported",
                 O::Defect { .. } => "Defect",
@@ -3735,14 +3835,26 @@ mod tests {
             ),
         ];
         for (cause, status, entity) in samples {
+<<<<<<< HEAD
             assert!(cause.replaces_upstream_status(), "{cause:?}");
             assert!(!cause.is_phrase() && !cause.is_defect(), "{cause:?}");
+=======
+            // the creator's face list is the executive's own (`build_local`): a defect
+            let defect = matches!(cause, OffsetFailure::LocalFaceNotListed);
+            assert!(cause.replaces_upstream_status(), "{cause:?}");
+            assert!(!cause.is_phrase(), "{cause:?}");
+            assert_eq!(cause.is_defect(), defect, "{cause:?}");
+>>>>>>> nguyenhien
             let e = SolidError::offset("offset::op", cause);
             assert_eq!(e.upstream_status(), Some(status), "{cause:?}");
             assert_eq!(super::super::upstream_status(&e), Some(status));
             assert_eq!(e.sm_status(), Some(status), "{cause:?}");
             assert_eq!(e.entity(), entity, "{cause:?}");
+<<<<<<< HEAD
             assert!(!e.is_defect(), "{cause:?}");
+=======
+            assert_eq!(e.is_defect(), defect, "{cause:?}");
+>>>>>>> nguyenhien
         }
         // a solidcore-native refusal (#21743) replaced no status: it is not an upstream
         // status, but reports `SM_ERR` to the comparison and names its edge

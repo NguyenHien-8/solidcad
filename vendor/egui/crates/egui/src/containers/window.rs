@@ -7,7 +7,10 @@ use crate::collapsing_header::CollapsingState;
 use crate::*;
 
 use super::scroll_area::{DragScroll, ScrollBarVisibility, ScrollSource};
+<<<<<<< HEAD
 use super::{Area, Frame, Resize, ScrollArea, area, resize};
+=======
+>>>>>>> nguyenhien
 
 /// Where the user can drag to move a [`Window`].
 ///
@@ -618,6 +621,18 @@ impl Window<'_> {
                         }
                     });
                 }
+<<<<<<< HEAD
+=======
+            } else if let Some(new_pos) = area.new_pos() {
+                // `Area::begin` would apply `current_pos`, but the pivot is restored
+                // to its pre-begin value below, so apply it here instead.
+                // Like drag-anywhere, an ongoing drag takes precedence.
+                ctx.memory_mut(|mem| {
+                    if let Some(state) = mem.areas_mut().get_mut(area.id) {
+                        state.pivot_pos = Some(new_pos);
+                    }
+                });
+>>>>>>> nguyenhien
             }
             area::AreaState::load(ctx, area.id).and_then(|s| s.pivot_pos)
         } else {
@@ -758,6 +773,14 @@ impl Window<'_> {
                 outer_rect,
                 window_frame,
             );
+<<<<<<< HEAD
+=======
+            let resize_stroke = area_content_ui.resize_line_stroke(
+                area.id().with("resize"),
+                resize_interaction.state(),
+                window_frame.stroke,
+            );
+>>>>>>> nguyenhien
 
             paint_resize_corner(
                 &area_content_ui,
@@ -765,6 +788,10 @@ impl Window<'_> {
                 outer_rect,
                 &window_frame,
                 resize_interaction,
+<<<<<<< HEAD
+=======
+                resize_stroke,
+>>>>>>> nguyenhien
             );
 
             {
@@ -783,7 +810,16 @@ impl Window<'_> {
 
             collapsing.store(ctx);
 
+<<<<<<< HEAD
             paint_frame_interaction(&area_content_ui, outer_rect, resize_interaction);
+=======
+            paint_frame_interaction(
+                &area_content_ui,
+                outer_rect,
+                resize_interaction,
+                resize_stroke,
+            );
+>>>>>>> nguyenhien
 
             outer_response.inner
         };
@@ -810,6 +846,10 @@ fn paint_resize_corner(
     outer_rect: Rect,
     window_frame: &Frame,
     i: ResizeInteraction,
+<<<<<<< HEAD
+=======
+    resize_stroke: Stroke,
+>>>>>>> nguyenhien
 ) {
     let cr = window_frame.corner_radius;
 
@@ -843,10 +883,15 @@ fn paint_resize_corner(
     let offset =
         ((2.0_f32.sqrt() * (1.0 + radius) - radius) * 45.0_f32.to_radians().cos()).max(2.0);
 
+<<<<<<< HEAD
     let stroke = if corner_response.drag {
         ui.visuals().widgets.active.fg_stroke
     } else if corner_response.hover {
         ui.visuals().widgets.hovered.fg_stroke
+=======
+    let stroke = if corner_response.any() {
+        resize_stroke
+>>>>>>> nguyenhien
     } else {
         window_frame.stroke
     };
@@ -963,6 +1008,13 @@ impl ResizeInteraction {
     pub fn any_dragged(&self) -> bool {
         self.left.drag || self.right.drag || self.top.drag || self.bottom.drag
     }
+<<<<<<< HEAD
+=======
+
+    fn state(&self) -> HighlightState {
+        HighlightState::new(self.any_hovered(), self.any_dragged())
+    }
+>>>>>>> nguyenhien
 }
 
 fn resize_response(
@@ -1223,6 +1275,7 @@ fn do_resize_interaction(
     interaction
 }
 
+<<<<<<< HEAD
 /// Fill in parts of the window frame when we resize by dragging that part
 fn paint_frame_interaction(ui: &Ui, rect: Rect, interaction: ResizeInteraction) {
     use epaint::tessellator::path::add_circle_quadrant;
@@ -1234,6 +1287,17 @@ fn paint_frame_interaction(ui: &Ui, rect: Rect, interaction: ResizeInteraction) 
     } else {
         return;
     };
+=======
+/// Paint the highlighted window edges while hovering or resizing.
+///
+/// `stroke` comes from [`Ui::resize_line_stroke`].
+fn paint_frame_interaction(ui: &Ui, rect: Rect, interaction: ResizeInteraction, stroke: Stroke) {
+    use epaint::tessellator::path::add_circle_quadrant;
+
+    if interaction.state() == HighlightState::Idle || stroke == interaction.window_frame.stroke {
+        return;
+    }
+>>>>>>> nguyenhien
 
     let [left, right, top, bottom]: [bool; 4];
 
@@ -1255,7 +1319,10 @@ fn paint_frame_interaction(ui: &Ui, rect: Rect, interaction: ResizeInteraction) 
     let rect = rect.shrink(interaction.window_frame.stroke.width * 0.5);
 
     // Make sure the inner part of the stroke is at a pixel boundary:
+<<<<<<< HEAD
     let stroke = visuals.bg_stroke;
+=======
+>>>>>>> nguyenhien
     let half_stroke = stroke.width * 0.5;
     let rect = rect
         .shrink(half_stroke)
@@ -1328,12 +1395,22 @@ fn title_ui(
 
     let button_size = Vec2::splat(ui.spacing().icon_width);
 
+<<<<<<< HEAD
     // Since the heading height is higher than the button size, we need to allocate the buttons
     // with the headers height as size, otherwise they'd look slightly off-center.
     // The shrink is then used to render the buttons with the right size.
     let heading_font_height =
         ui.fonts_mut(|f| f.row_height(&TextStyle::Heading.resolve(ui.style())));
     let button_allocation_size = Vec2::splat(heading_font_height);
+=======
+    // The heading is usually taller than the buttons, so we allocate the buttons with the
+    // heading's height, otherwise they'd look slightly off-center.
+    // The shrink is then used to render the buttons with the right size.
+    // With large icons the allocation must still fit the button, or the button grows the window.
+    let heading_font_height =
+        ui.fonts_mut(|f| f.row_height(&TextStyle::Heading.resolve(ui.style())));
+    let button_allocation_size = Vec2::splat(heading_font_height.max(button_size.y));
+>>>>>>> nguyenhien
     let button_shrink = (button_allocation_size - button_size) * 0.5;
 
     let collapse_atom_id = IdSalt::new("__window_collapse_button");
@@ -1566,6 +1643,41 @@ mod tests {
         run_frame(ctx, vec![]);
     }
 
+<<<<<<< HEAD
+=======
+    /// `Window::current_pos` moves the window regardless of the drag mode.
+    #[test]
+    fn current_pos_moves_window_in_every_drag_mode() {
+        use crate::WindowDrag;
+
+        for mode in [
+            WindowDrag::Anywhere,
+            WindowDrag::TitleBar,
+            WindowDrag::OnTouch,
+        ] {
+            let ctx = Context::default();
+            let config = move |window: Window<'static>| {
+                window
+                    .default_pos([100.0, 100.0])
+                    .resizable(false)
+                    .drag_area(mode)
+            };
+            for _ in 0..3 {
+                run_frame_with(&ctx, vec![], config, 1);
+            }
+            let moved = run_frame_with(
+                &ctx,
+                vec![],
+                move |window| config(window).current_pos([300.0, 200.0]),
+                1,
+            );
+            let next = run_frame_with(&ctx, vec![], config, 1);
+            assert_eq!(moved.min, pos2(300.0, 200.0), "{mode:?}");
+            assert_eq!(next.min, pos2(300.0, 200.0), "{mode:?}");
+        }
+    }
+
+>>>>>>> nguyenhien
     /// The position of a window that was resized below its default size survives a restart (#8522).
     #[test]
     fn shrunk_window_keeps_its_position_after_restart() {

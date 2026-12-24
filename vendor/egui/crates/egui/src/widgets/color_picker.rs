@@ -3,7 +3,11 @@
 use crate::util::fixed_cache::FixedCache;
 use crate::{
     Context, DragValue, Id, Painter, Popup, PopupCloseBehavior, Response, Role, Sense, Ui,
+<<<<<<< HEAD
     Widget as _, WidgetInfo, epaint, lerp, remap_clamp,
+=======
+    Widget as _, WidgetInfo, lerp, remap_clamp,
+>>>>>>> nguyenhien
 };
 use epaint::{
     ColorImage, Rect, RectShape, RoundedRect, Shape, Stroke, StrokeKind, Vec2,
@@ -61,7 +65,11 @@ fn background_checkers(painter: &Painter, bounds: RoundedRect) {
 /// Paint a gradient image over the given rounded rect, with an outline.
 fn paint_gradient(ui: &Ui, id: Id, bounds: RoundedRect, outline: Stroke, image: ColorImage) {
     let (rect, corner_radius) = bounds.into_parts();
+<<<<<<< HEAD
     let [width, height] = image.size;
+=======
+    let [width, height] = image.resolution();
+>>>>>>> nguyenhien
     let texture = ui
         .ctx()
         .load_texture_cached("color_gradient", id, image, TextureOptions::LINEAR);
